@@ -153,7 +153,7 @@ import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
 import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
 import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
 import { authorizedSubject, isDevAccount } from "./research-contributor-access-tool.js";
-import { researchTrialWindows, switchHolds } from "./research-trial.js";
+import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
@@ -250,8 +250,7 @@ function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchC
   const auth = authorizedSubject({ authInfo }, undefined);
   if ("error" in auth) return false;
   const accountKey = service.accountKeyForSubject(auth.subject);
-  return switchHolds(mode, isDevAccount(accountKey, devAccountKeysFromEnv()),
-    mode === "trial" && researchTrialWindows.window(accountKey)?.geminiFinalCheck === true);
+  return geminiFinalCheckForAccount(mode, accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /** "hrp.20.6.10.universal.20.5.34.build.5640e6d": semver build identifiers only. */

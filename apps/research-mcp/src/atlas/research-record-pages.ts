@@ -4,6 +4,7 @@ import type {
 } from "@askrigor/evidence-repository";
 import { DISCONNECTED_REPLY, REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
 import { atlasPageProblems } from "./page-guard.js";
+import type { GeminiFinalCheckMode } from "../config.js";
 import { ACCOUNT_PATH, FULL_CALL_LOG_DELETION_NOTICE, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
 
 export const RECORD_PATH = "/atlas/account/research-record";
@@ -13,6 +14,7 @@ export const RECORD_PAGE_SIZE = 25;
 export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
   "deleteConfirmed" | "ungroupedTimelineIds"> & {
   isDevAccount(accountKey: string): boolean;
+  readonly geminiFinalCheckMode: GeminiFinalCheckMode;
   enabled(accountKey: string): Promise<boolean>;
 };
 
@@ -63,18 +65,21 @@ ${hiddenFields(token, ACCOUNT_PATH)}
 }
 
 export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], notices: ResearchRecordNotice[],
-  isDevAccount: boolean, token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>, hasContextOnlyTimeline: boolean): SafeHtml {
+  { isDevAccount, geminiOffersNotes }: { isDevAccount: boolean; geminiOffersNotes: boolean },
+  token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>, hasContextOnlyTimeline: boolean): SafeHtml {
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
 until you delete it${isDevAccount ? ". Revoking research access stops recording and keeps your saved steps."
       : " or revoke research access. Revoking research access deletes your saved steps."}
 Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>
-<p>AskRigor cannot see your AI's own reasoning, the text it writes between calls, pages it reads with its own browser,
-or an answer it never sends to the final check (<code>finalize_research</code>). ChatGPT and Claude can include a note
-with a step about a conclusion, a next step, or something read outside AskRigor. Gemini's tool list offers that note
-only with six of its tools: its two literature searches, reading a paper in full and continuing it, and its study and
-review audits. Gemini links steps with its signed run.
+<p>AskRigor sees what your app sends in a tool call. When recording is on, your record can include a plain answer
+your AI registers before the research or a draft it sends in a research note. Either can be saved even if your AI
+never runs the final check. AskRigor cannot see your AI's own reasoning, the text it writes between calls, or pages
+it reads with its own browser.</p>
+<p>ChatGPT and Claude can include a note with a step about a conclusion, a next step, or something read outside AskRigor.
+${geminiOffersNotes ? html`Gemini's tool list offers that note only with six of its tools: its two literature searches,
+reading a paper in full and continuing it, and its study and review audits.` : ""} Gemini links steps with its signed run.
 Without it, AskRigor cannot tell two parallel Gemini chats apart.</p>
 <form method="post" action="${RECORD_PATH}/preference">
 ${hiddenFields(token("record-preference"), ACCOUNT_PATH)}

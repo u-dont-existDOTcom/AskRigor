@@ -28,12 +28,14 @@ import {
 import {
   atlasPagesEnabledFromEnv,
   devAccountKeysFromEnv,
+  geminiFinalCheckModeFromEnv,
   livingEvidenceReuseConfigFromEnv,
   publicDossiersEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   researchContributorAccessConfigFromEnv,
   researchAccessPoolOptions,
 } from "../config.js";
+import { geminiFinalCheckForAccount } from "../research-trial.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 import {
   PERSON_DISPUTE_PROBLEMS,
@@ -1242,10 +1244,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       ]).then(async ([enabled, { groups, notices }]) => {
         const deletion = recordDeletion(groups, "all");
         const record = runtime.researchRecord!;
+        const isDevAccount = record.isDevAccount(key);
+        const geminiOffersNotes = geminiFinalCheckForAccount(record.geminiFinalCheckMode, key, isDevAccount);
         const contextOnly = groups.length > 0 && !groups.some(group => group.id === "ungrouped") &&
           (await record.ungroupedTimelineIds(key, { limit: 1 })).length > 0;
         return {
-          researchRecord: recordSection(enabled, groups, notices, record.isDevAccount(key), token, deletion, contextOnly),
+          researchRecord: recordSection(enabled, groups, notices, { isDevAccount, geminiOffersNotes }, token, deletion, contextOnly),
           forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
@@ -2057,6 +2061,7 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
       }),
       ...(shared.researchRecord === undefined ? {} : {
         researchRecord: {
+          get geminiFinalCheckMode() { return geminiFinalCheckModeFromEnv(env.ASKRIGOR_GEMINI_FINAL_CHECK ?? ""); },
           isDevAccount: (key: string) => fullCallLogByDefault(key, env),
           enabled: (key: string) => shared.researchRecord!.preference(key, fullCallLogByDefault(key, env)),
           setPreference: shared.researchRecord.setPreference.bind(shared.researchRecord),

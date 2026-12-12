@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { protocolTextPage } from "@askrigor/protocol";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +8,7 @@ import type { ResearchRecordEntry } from "@askrigor/evidence-repository";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
 import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { researchRecordMessage } from "../apps/research-mcp/src/research-record-note.js";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { PROTOCOL_PAGE_IN_TEXT, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 
 // Review of #654 at 55ad8dec, point 1: a page's or HRP core's exact bytes stay the last text block when the research
@@ -90,7 +93,9 @@ describe("through ResearchErrorLogTransport with the record on", () => {
       ["load_protocol", { protocol: "hrp", section: "core" }, page, pageBytes, pageCopy],
       ["manage_research_access", { action: "register_plain_answer" }, registration, coreBytes, coreCopy],
     ] as const) {
-      it(`keeps the exact bytes last on ${route} for ${tool}`, async () => {
+      // Gemini does not publish manage_research_access. This injected shape exercises only the formatter.
+      const synthetic = route === "/mcp/gemini" && tool === "manage_research_access" ? " (synthetic registration)" : "";
+      it(`keeps the exact bytes last on ${route} for ${tool}${synthetic}`, async () => {
         const rows: ResearchRecordEntry[] = [];
         const record = new ResearchRecordCapture({ preference: async () => true,
           append: async (row: ResearchRecordEntry) => { rows.push(row); return true; }, noteFailure: vi.fn() });
@@ -107,8 +112,35 @@ describe("through ResearchErrorLogTransport with the record on", () => {
         expect(typeof notice).toBe("string");
         expectBytesLast(result, bytes, notice as string, copyOf);
         expect(rows).toHaveLength(1);
+        expectBytesLast(rows[0]!.result as Record<string, unknown>, bytes, notice as string, copyOf);
         await transport.close();
       });
     }
   }
+
+  it("records the canonical page returned by Gemini's registered load_protocol tool", async () => {
+    const rows: ResearchRecordEntry[] = [];
+    const record = new ResearchRecordCapture({ preference: async () => true,
+      append: async (row) => { rows.push(row); return true; }, noteFailure: vi.fn() });
+    const transport = new ResearchErrorLogTransport(undefined, "/mcp/gemini", undefined, undefined, undefined,
+      { accountKey: "a".repeat(64) }, record);
+    const server = createAskRigorServer("gemini", { geminiFinalCheckMode: "on" });
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const args = { protocol: "hrp", page: 2 };
+    const bytes = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
+    const page = protocolTextPage(bytes, args.page);
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "load_protocol", arguments: args } });
+      await vi.waitFor(() => expect(sent).toHaveBeenCalledOnce());
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ app: "gemini", tool: "load_protocol", outcome: "answered", arguments: args });
+      const reply = (sent.mock.calls[0]![0] as { result: Record<string, unknown> }).result;
+      const notice = "This step was kept in your research record without an AI note, which this tool does not yet request.";
+      for (const result of [reply, rows[0]!.result as Record<string, unknown>]) {
+        expect(result.structuredContent).toMatchObject({ ok: true, page: args.page, scope_sha256: page.scope_sha256 });
+        expectBytesLast(result, page.text, notice, pageCopy);
+      }
+    } finally { await server.close(); }
+  });
 });

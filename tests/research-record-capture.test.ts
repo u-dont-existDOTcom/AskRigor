@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ResearchErrorLogEntry, ResearchRecordEntry, ResearchRecordStep } from "@askrigor/evidence-repository";
+import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION,
+  type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry,
+  type ResearchRecordStep } from "@askrigor/evidence-repository";
 import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGrouping } from
   "../apps/research-mcp/src/research-record-capture.js";
 import { RESEARCH_NOTE_GUIDANCE, researchRecordNote, withoutResearchRecordInputs } from
@@ -380,6 +382,44 @@ describe("a note sent as a top-level research_note", () => {
   afterEach(() => { vi.restoreAllMocks(); });
   const note = "The trial's masking was described in its methods. Next: its harms table. https://example.org listed two arms.";
   const args = { protocol: "hrp", section: "index" };
+
+  it.each([true, false])("keeps a refused call's note out of both diagnostic logs (recording %s)", async (recording) => {
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 37),
+    });
+    const subject = "synthetic-refusal-test";
+    await service.acceptFreeContributor(subject, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true,
+      proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true });
+    const key = service.accountKeyForSubject(subject);
+    expect(await service.setKeepFullCallLog(key, true)).toBe(true);
+    const secret = "synthetic-private-token";
+    for (const route of ["/mcp", "/mcp/claude", "/mcp/gemini"] as const) {
+      const anonymous: ResearchErrorLogEntry[] = [];
+      const full: ResearchFullCallLogEntry[] = [];
+      const rows: ResearchRecordEntry[] = [];
+      const record = new ResearchRecordCapture({ preference: async () => recording,
+        append: async row => { rows.push(row); return true; }, noteFailure: vi.fn() });
+      const transport = new ResearchErrorLogTransport({ record: async row => { anonymous.push(row); }, sweep: async () => 0 },
+        route, service, undefined, { record: async row => { full.push(row); return true; }, sweep: async () => 0 },
+        { accountKey: key, scrub: [secret] }, record);
+      try {
+        await transport.refuse({ jsonrpc: "2.0", id: 1, method: "tools/call", params: {
+          name: "search_pubmed", arguments: { query: "synthetic", research_note: note + " " + secret },
+        } });
+        await vi.waitFor(() => { expect(full).toHaveLength(1); expect(anonymous).toHaveLength(1); });
+        expect(full[0]).toMatchObject({ tool: "search_pubmed", route, outcome: "refused" });
+        expect(JSON.parse(full[0]!.payload).arguments).toEqual({ query: "synthetic" });
+        expect(anonymous[0]).toMatchObject({ tool: "search_pubmed", route, kind: "auth_refused" });
+        for (const forbidden of ["research_note", note, secret]) {
+          expect(JSON.stringify([anonymous, full])).not.toContain(forbidden);
+        }
+        expect(rows).toHaveLength(recording ? 1 : 0);
+        if (recording) expect(rows[0]).toMatchObject({ tool: "search_pubmed", route, outcome: "refused",
+          arguments: { query: "synthetic", research_note: note + " [auth omitted]" } });
+      } finally { await transport.close(); }
+    }
+  });
 
   async function geminiCall(callArgs: Record<string, unknown>, recording = true) {
     const rows: ResearchRecordEntry[] = [];

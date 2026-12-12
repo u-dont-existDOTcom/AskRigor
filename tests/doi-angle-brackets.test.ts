@@ -156,11 +156,13 @@ describe("DOIs with \"<\" or \">\"", () => {
   it("is named, escaped, where a literature result lists one", () => {
     expect(angleBracketDoiNote([{ doi: "10.1000/plain" }])).toBe("");
     const note = angleBracketDoiNote([{ doi: CANONICAL }, { doi: "10.1000/plain" }]);
-    expect(note).toContain("which an app with an older AskRigor tool list refuses at acquire_open_full_text: there, " +
-      "give it with %3C for \"<\" and %3E for \">\"");
+    expect(note).toContain("If your app refuses a DOI with angle brackets in acquire_open_full_text, use %3C for \"<\" and %3E for \">\"");
     expect(note).toContain(CANONICAL.replaceAll("<", "%3C").replaceAll(">", "%3E"));
     expect(note).toContain("later_inputs.doi");
-    expect(angleBracketDoiNote({ resolved_doi: CANONICAL, candidates: [{ doi: CANONICAL }] })).toContain("A DOI listed here");
+    expect(angleBracketDoiNote({ resolved_doi: CANONICAL, candidates: [{ doi: CANONICAL }] })).toBe(note);
+    const action = angleBracketDoiNote([{ doi: CANONICAL }], "action");
+    expect(action).toContain(escapedDoi(CANONICAL));
+    expect(action).not.toContain("later_inputs");
   });
 });
 
@@ -252,17 +254,31 @@ describe("acquire_open_full_text with such a DOI", () => {
     expect(both.isError).toBe(true);
     expect(JSON.stringify(both.content)).toContain("doi is also given at the top level");
   });
+});
 
-  it("names such a DOI where a Europe PMC search lists it, and nothing where none is", async () => {
-    const page = (doi: string) => JSON.stringify({ version: "6.9", hitCount: 1, nextCursorMark: "*",
-      request: { queryString: "synthetic group average", resultType: "lite", cursorMark: "*", pageSize: 20, format: "json" },
-      resultList: { result: [{ source: "MED", id: "40123499", pmid: "40123499", doi, title: "Synthetic SICI-form record" }] } });
-    for (const [doi, named] of [[SICI, true], ["10.1234/plain.example", false]] as const) {
-      vi.stubGlobal("fetch", vi.fn(async () => new Response(page(doi), { status: 200 })));
-      const result = await client.callTool({ name: "search_europe_pmc", arguments: { query: "synthetic group average" } });
-      const text = (result.content as Array<{ text: string }>).map(({ text: line }) => line).join("\n");
-      expect(text.includes("%3C1::AID-SYN1%3E") && text.includes("later_inputs.doi"), doi).toBe(named);
-      vi.unstubAllGlobals();
-    }
-  });
+describe("DOI guidance in literature search results", () => {
+  it.each(["/mcp", "/mcp/claude", "gemini-on", "gemini-off"] as const)(
+    "gives DOI guidance on %s only if that app had a list that refused the DOI", async (surface) => {
+      const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
+      const gemini = surface === "gemini-on" || surface === "gemini-off";
+      const server = gemini ? createAskRigorServer("gemini", { geminiFinalCheckMode: surface === "gemini-on" ? "on" : "off" })
+        : createAskRigorServer("standard", { mcpSurface: surface });
+      const reader = new Client({ name: "doi-guidance-test", version: "1" });
+      const [a, b] = InMemoryTransport.createLinkedPair();
+      const page = (doi: string) => JSON.stringify({ version: "6.9", hitCount: 1, nextCursorMark: "*",
+        request: { queryString: "synthetic group average", resultType: "lite", cursorMark: "*", pageSize: 20, format: "json" },
+        resultList: { result: [{ source: "MED", id: "40123499", pmid: "40123499", doi, title: "Synthetic SICI-form record" }] } });
+      try {
+        await server.connect(b);
+        await reader.connect(a);
+        for (const doi of [SICI, "10.1234/plain.example"]) {
+          vi.stubGlobal("fetch", vi.fn(async () => new Response(page(doi), { status: 200 })));
+          const result = await reader.callTool({ name: "search_europe_pmc", arguments: { query: "synthetic group average" } });
+          expect(result.structuredContent).toMatchObject({ data: [expect.objectContaining({ doi })] });
+          const summary = (result.content as Array<{ text: string }>)[0]!.text;
+          expect(summary.includes("%3C"), doi).toBe(!gemini && doi === SICI);
+          expect(summary.includes("later_inputs.doi"), doi).toBe(!gemini && doi === SICI);
+        }
+      } finally { vi.unstubAllGlobals(); await reader.close(); await server.close(); }
+    });
 });
