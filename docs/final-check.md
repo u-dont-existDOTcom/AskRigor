@@ -550,7 +550,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   read. None of it is in HRP's always-loaded core; an AI that never loads that section still gets the words in every
   result about a source.
 - **What it doesn't catch.** A source the answer names without a link or marker passes with no reading: the gap 1c
-  accepts. Whether the AI's own account is true can't be checked. Where the words sit is not checked: readings in one
+  accepts. Three linked forms can also pass without a declaration when they are the only appearance of the address.
+  The link scan skips block quotes, does not resolve Markdown reference links such as `[report][1]` against their
+  definitions, and drops an HTML anchor's `href`. These additional gaps are awaiting owner review.
+  Whether the AI's own account is true can't be checked. Where the words sit is not checked: readings in one
   closing paragraph pass, as before. Whether the check may hold an answer back when the bracket isn't beside the source
   is the owner's open choice: it is measured on saved drafts (`source-placement.ts`, `scripts/measure-source-placement.mts`),
   never held, and the final check never calls the measure.

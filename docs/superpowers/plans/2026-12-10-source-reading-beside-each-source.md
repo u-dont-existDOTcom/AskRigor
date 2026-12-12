@@ -59,6 +59,11 @@ answer's words saying it. The new reading names are runtime values only; no publ
 
 ## The costs the owner accepted, and the test that shows each
 
+Additional coverage gaps awaiting owner review affect links inside block quotes, Markdown reference-style links,
+and HTML anchors. An address appearing only in one of these forms can pass without a reading. The owner accepted
+the gap for sources named without a link. These three forms do have a link. The “documents the linked forms” test
+in `tests/own-account-readings.test.ts` exercises each through the final check.
+
 | Cost | Test |
 | --- | --- |
 | 1c: more rounds | `tests/own-account-readings.test.ts`: "holds a draft with two links no receipt ties, naming both and the three fields" |

@@ -143,6 +143,16 @@ describe("1c's costs, shown", () => {
     passes(check({ answer_draft: draft(STUDY, "A blog post by an invented coach describes a routine.") }));
   });
 
+  it.each([
+    ["> As [the report](" + BLOG + ") explains."],
+    ["As [the report][1] explains.\n\n[1]: " + BLOG],
+    ['As <a href="' + BLOG + '">the report</a> explains.']
+  ])("documents the linked forms currently missed by the source-reading check: %s", (body) => {
+    const result = check({ answer_draft: draft(STUDY, body) });
+    passes(result);
+    expect(result.own_reading).toEqual({ linked: 1, read: 1, readings: [] });
+  });
+
   it("asks a reading for a shop page, a link that is not evidence", () => {
     expect(held(check({ answer_draft: draft(STUDY, `You can buy it [here](${SHOP}).`) }))).toContain(SHOP);
   });
