@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
-  BUCKET, EMPTY_BODY_SHA256, READ_KEY, WRITE_KEY, credentialFile, indentXml, makeCertificate, runScript,
-  scriptEnvironment, signatureProblem, startFakeS3, toolPath, type FakeS3, type Run,
+  BUCKET, EMPTY_BODY_SHA256, READ_KEY, WRITE_KEY, canonicalQuery, credentialFile, indentXml, makeCertificate,
+  queryParameters, runScript, scriptEnvironment, signatureProblem, startFakeS3, toolPath, type FakeS3, type Run,
 } from "./helpers/offsite-backup-fixtures.js";
 
 // Owner decision 501b: the daily locked copy that leaves the production server for an outside bucket. Every program
@@ -186,6 +186,7 @@ afterAll(async () => {
 beforeEach(() => {
   s3.objects.clear();
   s3.objects.now = () => Date.now();
+  s3.objects.plusInVersionIds = false;
   s3.versionPage.size = 1000;
   s3.versionLayout.rewrite = (xml) => xml;
   s3.requests.length = 0;
@@ -995,6 +996,74 @@ describe("recovering after a break-in on the server", () => {
     expect(fetched).toEqual([version(`daily/${R2}/${DATA}`, 0), version(`daily/${R2}/${DATA}`, 1)]);
     expect(readdirSync(join(work, "tmp"))).toEqual([]);
     expectNoSecrets(first.stdout, first.stderr, second.stdout, second.stderr);
+  });
+
+  // RFC 3986 encoding once, as AWS Signature Version 4 wants each query name and value.
+  const once = (value: string) => encodeURIComponent(value)
+    .replace(/[!'()*]/gu, (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase());
+  const queryOf = (path: string) => path.split("?").slice(1).join("?");
+
+  it("sends each query already in the canonical form it signs: the first and a continued page, and a version download",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    s3.versionPage.size = 3;
+    expect((await restore(["versions", read()])).status).toBe(0);
+    const pages = s3.requests.map(({ path }) => path).filter((path) => path.includes("versions"));
+    // The fake bucket's order: keys ascending, each key's versions newest first. The third entry ends page one.
+    const ordered = [...s3.objects.history].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1
+      : b.lastModified - a.lastModified));
+    expect(pages[0]).toBe(`/${BUCKET}?prefix=daily%2F&versions=`);
+    expect(pages[1]).toBe(`/${BUCKET}?key-marker=${once(ordered[2]!.key)}&prefix=daily%2F`
+      + `&version-id-marker=${once(ordered[2]!.versionId)}&versions=`);
+    expect(pages[1]).toMatch(/&version-id-marker=v\d{4}\.[0-9a-f]{6}%2FQ%3D&versions=$/u);
+    s3.requests.length = 0;
+    const manifest = version(`daily/${R1}/manifest.txt`);
+    expect((await restore(["restore-version", read(), identity(), R1, manifest, "restore_check"])).status).toBe(0);
+    expect(s3.requests.map(({ path }) => path)).toContain(`/${BUCKET}/daily/${R1}/manifest.txt?versionId=${once(manifest)}`);
+    // The bucket rebuilds the canonical string by the specification: decode once ("+" and %2B stay a plus), encode once
+    // with only unreserved characters bare, sort by name, "=" after every name.
+    expect(canonicalQuery(queryParameters("versions&prefix=daily%2f&key-marker=a%2Bb+c%26d")!))
+      .toBe("key-marker=a%2Bb%2Bc%26d&prefix=daily%2F&versions=");
+    expect(queryParameters("prefix=%zz")).toBeNull();
+    // Every query on the wire is exactly the canonical string the bucket rebuilds from it, so no curl can sign another.
+    for (const { path, problem } of s3.requests) {
+      expect(problem, path).toBeNull();
+      expect(queryOf(path), path).toBe(canonicalQuery(queryParameters(queryOf(path))!));
+    }
+  });
+
+  // curl 8.14.0 to 8.18.x decode a %2B in a query and sign it as a space (curl issue 20543, fixed in 8.19.0).
+  const curlVersion = /^curl (\d+)\.(\d+)/u.exec(spawnSync(toolPath("curl"), ["--version"], { encoding: "utf8" }).stdout);
+  const curlSignsPlusAsSpace = curlVersion !== null && Number(curlVersion[1]) === 8 && Number(curlVersion[2]) >= 14
+    && Number(curlVersion[2]) <= 18;
+
+  it("refuses, with curl 8.14 to 8.18, to send a query holding a \"+\" that curl would sign as a space",
+    { timeout: 60_000 }, async () => {
+    s3.objects.plusInVersionIds = true;
+    at(1797131402 + 3);
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    s3.requests.length = 0;
+    const manifest = version(`daily/${R1}/manifest.txt`);
+    expect(manifest).toContain("+");
+    const refused = await restore(["restore-version", read(), identity(), R1, manifest, "restore_check"],
+      { CURL_VERSION: "8.18.0" });
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toBe("curl 8.18 signs a \"+\" in a request's query as a space, and the bucket would refuse "
+      + "this request (curl issue 20543, fixed in curl 8.19.0). Run the restore with curl 8.19 or newer, or 8.13 or older.\n");
+    expect(s3.requests.some(({ path }) => path.includes("%2B"))).toBe(false);
+  });
+
+  it.skipIf(curlSignsPlusAsSpace)("restores through a version id holding a \"+\" with a curl that signs it as sent",
+    { timeout: 60_000 }, async () => {
+    s3.objects.plusInVersionIds = true;
+    at(1797131402 + 3);
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    s3.requests.length = 0;
+    const manifest = version(`daily/${R1}/manifest.txt`);
+    const result = await restore(["restore-version", read(), identity(), R1, manifest, "restore_check"]);
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(s3.requests.some(({ path }) => path.includes(`versionId=${once(manifest)}`) && path.includes("%2B"))).toBe(true);
   });
 
   it("stops at a listing entry it cannot read, and reports, without listing them, names the server never writes",

@@ -25,11 +25,15 @@ export type S3Version = { key: string; versionId: string; lastModified: number; 
 export class VersionedObjects extends Map<string, Buffer> {
   history: S3Version[] = [];
   now: () => number = () => Date.now();
+  // AWS version ids can also carry "+", which curl 8.14 to 8.18 sign wrongly in a query (curl issue 20543); a test that
+  // means to send one turns this on.
+  plusInVersionIds = false;
   private count = 0;
   private record(key: string, body: Buffer | null) {
     const last = this.history.at(-1)?.lastModified ?? 0;
-    // Version ids carry "+", "/" and "=", as AWS's do, so a client must encode them in a query.
-    const versionId = `v${String(++this.count).padStart(4, "0")}+${randomBytes(3).toString("hex")}/Q=`;
+    // Version ids carry "/" and "=", as AWS's do, so a client must encode them in a query.
+    const versionId = `v${String(++this.count).padStart(4, "0")}${this.plusInVersionIds ? "+" : "."}`
+      + `${randomBytes(3).toString("hex")}/Q=`;
     this.history.push({ key, versionId, lastModified: Math.max(this.now(), last + 1), body });
   }
   override set(key: string, value: Buffer): this {
@@ -61,8 +65,29 @@ export type FakeS3 = {
 
 const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
 const hmac = (key: Buffer | string, value: string) => createHmac("sha256", key).update(value).digest();
+// RFC 3986 encoding, once: every byte of the UTF-8 text except A-Z a-z 0-9 - . _ ~ as %XX in capitals.
 const encode = (value: string) => encodeURIComponent(value)
   .replace(/[!'()*]/gu, (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase());
+
+// The query of a request as S3 reads it: split on "&", each part at its first "=", each name and value
+// percent-decoded once ("+" stays a plus). Null when an escape is malformed.
+export function queryParameters(rawQuery: string): Array<[string, string]> | null {
+  if (rawQuery === "") return [];
+  try {
+    return rawQuery.split("&").map((part): [string, string] => {
+      const at = part.indexOf("=");
+      return at < 0 ? [decodeURIComponent(part), ""]
+        : [decodeURIComponent(part.slice(0, at)), decodeURIComponent(part.slice(at + 1))];
+    });
+  } catch { return null; }
+}
+const byBytes = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+// The canonical query string of AWS Signature Version 4, rebuilt from the decoded parameters: each name and value
+// encoded once, sorted by encoded name and then value, every name followed by "=".
+export function canonicalQuery(parameters: Array<[string, string]>): string {
+  return parameters.map(([name, value]) => [encode(name), encode(value)] as const)
+    .sort(([a, x], [b, y]) => byBytes(a, b) || byBytes(x, y)).map(([name, value]) => `${name}=${value}`).join("&");
+}
 
 // A self-signed certificate for 127.0.0.1, so the scripts keep their HTTPS-only rule; curl trusts it via CURL_CA_BUNDLE.
 export function makeCertificate(directory: string): { cert: string; key: string } {
@@ -76,7 +101,7 @@ export function makeCertificate(directory: string): { cert: string; key: string 
 }
 
 export function signatureProblem(method: string, url: URL, headers: Record<string, string | string[] | undefined>,
-  body: Buffer): string | null {
+  body: Buffer, rawQuery = url.search.slice(1)): string | null {
   const match = /^AWS4-HMAC-SHA256 Credential=([^/]+)\/(\d{8})\/([^/]+)\/s3\/aws4_request, SignedHeaders=([a-z0-9;-]+), Signature=([0-9a-f]{64})$/u
     .exec(String(headers.authorization ?? ""));
   if (match === null) return "unsigned";
@@ -89,8 +114,9 @@ export function signatureProblem(method: string, url: URL, headers: Record<strin
   const payload = String(headers["x-amz-content-sha256"]);
   if (payload !== sha256(body)) return "payload hash";
   if (!signed.split(";").includes("host") || !signed.split(";").includes("x-amz-content-sha256")) return "headers";
-  const query = [...url.searchParams].map(([name, value]) => [encode(name), encode(value)] as const)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([name, value]) => `${name}=${value}`).join("&");
+  const parameters = queryParameters(rawQuery);
+  if (parameters === null) return "malformed query";
+  const query = canonicalQuery(parameters);
   const canonical = [method, url.pathname, query,
     signed.split(";").map((name) => `${name}:${String(headers[name] ?? "").trim()}\n`).join(""), signed, payload].join("\n");
   const toSign = ["AWS4-HMAC-SHA256", String(headers["x-amz-date"]), `${day}/${region}/s3/aws4_request`, sha256(canonical)]
@@ -126,10 +152,10 @@ export function indentXml(xml: string): string {
 }
 
 // ListObjectVersions: keys in order, each key's versions newest first, resumed after the given key and version id.
-function versionListing(objects: VersionedObjects, url: URL, pageSize: number): string {
-  const prefix = url.searchParams.get("prefix") ?? "";
-  const keyMarker = url.searchParams.get("key-marker") ?? "";
-  const versionMarker = url.searchParams.get("version-id-marker") ?? "";
+function versionListing(objects: VersionedObjects, query: Map<string, string>, pageSize: number): string {
+  const prefix = query.get("prefix") ?? "";
+  const keyMarker = query.get("key-marker") ?? "";
+  const versionMarker = query.get("version-id-marker") ?? "";
   const latest = new Map<string, string>();
   for (const version of objects.history) latest.set(version.key, version.versionId);
   const ordered = objects.history.filter(({ key }) => key.startsWith(prefix))
@@ -172,8 +198,11 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
         const body = Buffer.concat(chunks);
         const method = request.method ?? "";
         const url = new URL(request.url ?? "/", "https://127.0.0.1");
-        const problem = signatureProblem(method, url, request.headers, body);
-        requests.push({ method, path: url.pathname + url.search, problem,
+        // The query exactly as sent, before any URL parser can normalize it.
+        const rawQuery = (request.url ?? "").split("?").slice(1).join("?");
+        const problem = signatureProblem(method, url, request.headers, body, rawQuery);
+        const query = new Map(queryParameters(rawQuery) ?? []);
+        requests.push({ method, path: request.url ?? "", problem,
           payloadHash: String(request.headers["x-amz-content-sha256"] ?? "") });
         if (problem !== null) { response.writeHead(403).end(); return; }
         if (!url.pathname.startsWith(`/${BUCKET}`)) { response.writeHead(404).end(); return; }
@@ -188,21 +217,21 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
           response.writeHead(200).end();
           return;
         }
-        if (key === "" && url.searchParams.get("list-type") === "2") {
-          const prefix = url.searchParams.get("prefix") ?? "";
+        if (key === "" && query.get("list-type") === "2") {
+          const prefix = query.get("prefix") ?? "";
           const listed = [...objects.keys()].filter((name) => name.startsWith(prefix)).sort();
           response.writeHead(200, { "content-type": "application/xml" }).end(
             `<?xml version="1.0" encoding="UTF-8"?><ListBucketResult><Name>${BUCKET}</Name><IsTruncated>false</IsTruncated>`
             + listed.map((name) => `<Contents><Key>${name}</Key></Contents>`).join("") + "</ListBucketResult>");
           return;
         }
-        if (key === "" && url.searchParams.has("versions")) {
+        if (key === "" && query.has("versions")) {
           response.writeHead(200, { "content-type": "application/xml" }).end(
-            versionLayout.rewrite(versionListing(objects, url, versionPage.size)));
+            versionLayout.rewrite(versionListing(objects, query, versionPage.size)));
           return;
         }
-        const versionId = url.searchParams.get("versionId");
-        if (versionId !== null) {
+        const versionId = query.get("versionId");
+        if (versionId !== undefined) {
           const version = objects.history.find((entry) => entry.key === key && entry.versionId === versionId);
           if (version === undefined) { response.writeHead(404).end(); return; }
           // S3 answers a GET of a hide marker's version with 405 Method Not Allowed.

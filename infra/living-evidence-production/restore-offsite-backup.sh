@@ -39,7 +39,8 @@ for program in curl sha256sum; do command -v "$program" > /dev/null || fail "Ins
 # not add that header, which S3 requires, to a GET by themselves (an independent review read their source). Every
 # request here has no body, so each one sends the SHA-256 of the empty string explicitly (empty_body_sha256 below).
 [[ $(curl --version) =~ ^curl\ ([0-9]+)\.([0-9]+) ]] || fail "Could not read curl's version."
-if ((BASH_REMATCH[1] < 7 || (BASH_REMATCH[1] == 7 && BASH_REMATCH[2] < 87))); then
+curl_major=$((10#${BASH_REMATCH[1]})) curl_minor=$((10#${BASH_REMATCH[2]}))
+if ((curl_major < 7 || (curl_major == 7 && curl_minor < 87))); then
   fail "The restore needs curl 7.87 or newer to sign its requests."
 fi
 
@@ -80,7 +81,7 @@ excluded_table_data=(
 version_pattern='^[A-Za-z0-9._+/=-]{1,1024}$'
 work=$(mktemp -d -- "${TMPDIR:-/tmp}/askrigor-offsite-restore.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-# RFC 3986 encoding for a query value. Queries are sent already in canonical order, so every curl signs them alike.
+# RFC 3986 encoding for a query value: every byte except the unreserved A-Z a-z 0-9 - . _ ~ as %XX in capitals, once.
 encode() {
   local text=$1 out='' character i
   for ((i = 0; i < ${#text}; i++)); do
@@ -92,11 +93,26 @@ encode() {
   done
   printf '%s' "$out"
 }
+# A query string in the canonical form AWS Signature Version 4 signs: from NAME ENCODED_VALUE pairs, each value already
+# encoded once by encode(), sorted by name, and every name followed by "=" even with no value. Sent in this form, the
+# bytes on the wire are the bytes every curl from 7.87 signs, and the bytes the bucket rebuilds to check the signature.
+canonical_query() {
+  local pairs=() sorted=() IFS
+  while (($# >= 2)); do pairs+=("$1=$2"); shift 2; done
+  mapfile -t sorted < <(printf '%s\n' "${pairs[@]}" | LC_ALL=C sort -t = -k 1,1)
+  IFS='&'
+  printf '?%s' "${sorted[*]}"
+}
 # GET one object or listing (path after the bucket) into a private file. The key stays out of arguments and output.
 # Each try may take at most 3 hours (a 5,000,000,000-byte copy needs about 463 kB/s), so a stalled download ends.
 empty_body_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 fetch() {
   local status
+  # curl 8.14 to 8.18 decode a %2B in a query value and sign it as a space, so the bucket refuses the request (curl issue
+  # 20543, fixed in 8.19.0). An S3 version id or a continuation marker can hold a "+".
+  if [[ $1 == *\?*%2B* ]] && ((curl_major == 8 && curl_minor >= 14 && curl_minor <= 18)); then
+    fail "curl $curl_major.$curl_minor signs a \"+\" in a request's query as a space, and the bucket would refuse this request (curl issue 20543, fixed in curl 8.19.0). Run the restore with curl 8.19 or newer, or 8.13 or older."
+  fi
   status=$(printf 'url = "%s/%s%s"\nuser = "%s:%s"\naws-sigv4 = "aws:amz:%s:s3"\n' "$endpoint" "$bucket" "$1" \
       "$access_key_id" "$secret_access_key" "$region" |
     curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 10800 --retry 4 \
@@ -105,7 +121,7 @@ fetch() {
   [[ $status == 200 ]] || fail "Downloading from the bucket failed (HTTP status ${status:-none}). Check the read key."
 }
 runs() {
-  fetch '?list-type=2&prefix=daily' "$work/listing.xml"
+  fetch "$(canonical_query list-type 2 prefix daily)" "$work/listing.xml"
   if grep -q '<IsTruncated>true</IsTruncated>' "$work/listing.xml"; then
     echo "The bucket lists more than one page of copies; showing the first page only." >&2
   fi
@@ -120,15 +136,14 @@ field() { sed -n "s|.*<$1>\([^<]*\)</$1>.*|\1|p" <<< "$element"; }
 # split into entries. An entry whose name, version id, upload time or size cannot be read stops the command, so an
 # unreadable listing never looks like an empty bucket. Names the server never writes are counted and left out.
 object_versions() {
-  local key_marker='' version_marker='' pages=0 query element key run object version uploaded latest size kind
+  local key_marker='' version_marker='' pages=0 pairs element key run object version uploaded latest size kind
   local entries unreadable others=0
   : > "$work/versions.txt"
   while :; do
-    query="?"
-    [[ -n $key_marker ]] && query+="key-marker=$(encode "$key_marker")&"
-    query+="prefix=$(encode "$1")"
-    [[ -n $version_marker ]] && query+="&version-id-marker=$(encode "$version_marker")"
-    fetch "$query&versions=" "$work/page.xml"
+    pairs=(prefix "$(encode "$1")" versions '')
+    [[ -n $key_marker ]] && pairs+=(key-marker "$(encode "$key_marker")")
+    [[ -n $version_marker ]] && pairs+=(version-id-marker "$(encode "$version_marker")")
+    fetch "$(canonical_query "${pairs[@]}")" "$work/page.xml"
     tr -d '\r\n' < "$work/page.xml" > "$work/page.flat"
     entries=0 unreadable=0
     while IFS= read -r element || [[ -n $element ]]; do
@@ -244,7 +259,7 @@ if [[ $command == restore-version ]]; then
   if ((outside > clock_minutes)); then
     fail "That manifest version was uploaded at $uploaded, $outside minutes outside the 3 hours in which the server makes run $run, and $clock_minutes minutes are allowed for the server's clock. Treat it as not written by the server. Only if you know the server's clock was that far off when it made this run, run again with --clock-difference=$outside."
   fi
-  fetch "/daily/$run/manifest.txt?versionId=$(encode "$manifest_version")" "$work/manifest.txt"
+  fetch "/daily/$run/manifest.txt$(canonical_query versionId "$(encode "$manifest_version")")" "$work/manifest.txt"
 else
   fetch "/daily/$run/manifest.txt" "$work/manifest.txt"
 fi
@@ -293,7 +308,7 @@ if [[ $command == restore-version ]]; then
   found=
   while read -r _ object _ kind version size; do
     [[ $object == "$file" && $kind != hide-marker && $size == "$bytes" ]] || continue
-    fetch "/daily/$run/$file?versionId=$(encode "$version")" "$work/$file"
+    fetch "/daily/$run/$file$(canonical_query versionId "$(encode "$version")")" "$work/$file"
     if matches; then found=$version; break; fi
   done < "$work/versions.txt"
   [[ -n $found ]] || fail "No version of $file in run $run matches its manifest."
