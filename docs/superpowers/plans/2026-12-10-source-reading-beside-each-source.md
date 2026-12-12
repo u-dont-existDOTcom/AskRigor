@@ -3,8 +3,13 @@
 Decided 10 December 2026 (owner answer 493: "493 1c 2b 3b"). The patches came from `578cc6fd`.
 GPT's finished branch included `main` at `b07cee28` and its plain-guidance first-result path; the review of 12
 December 2026 merged `main` on top each time it moved, last at `a5d53e88` (`git log --merges` names each merge). On
-that tree one test fails, `tests/sense-check.test.ts`: `full-protocol.ts` now imports `source-reading.ts`, which the
-sense check's pinned list of files does not hold. It is the fix round's first item.
+that tree two test files fail, and both are the fix round's first items. `tests/sense-check.test.ts` fails on every
+run: `full-protocol.ts` now imports `source-reading.ts`, which the sense check's pinned list of files does not hold.
+`tests/final-check-panel.test.ts` fails in 14 tests only when `ASKRIGOR_EXPLORER_BASE` names `main`, as GitHub's pull
+request run sets it (`.github/workflows/ci.yml`) and no laptop gate did: those tests require the final check's
+result to equal `main`'s, and W55 changes it on purpose in four places (the check's description, the sentence on
+`StudyReadDepthDisclosure`, the new `own_reading` field, and ", not audited" in the reading words it names). Nothing
+else differs. The comparison has to put those four aside, as it does for #612's lines, and say it expects them.
 Nothing here is released:
 it changes research rules, what people see and which answers are "checked", so the release needs the owner's yes, and
 the rule wording below is a draft the owner sees first.
