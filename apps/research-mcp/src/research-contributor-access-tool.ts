@@ -2263,7 +2263,12 @@ async function registerPlainAnswer(
     }),
   };
   };
-  // Measure the actual client response, including the stale-tool notice and any copy of the payload in text.
+  // Measure the actual client response, including the stale-tool notice and any copy of the payload in text. In both
+  // own-AI ways, the second (the AI plans alone) as well as the third, an accepted plan is measured against the limit of a
+  // result that carries HRP's core, and one whose result does not fit even without what AskRigor holds goes back to the AI
+  // to be shortened; before 12 Dec 2026 it was returned whatever its size, with what AskRigor holds dropped above
+  // MCP_RESULT_MAX_BYTES. Kept for both ways (the review of 12 Dec 2026, finding 3), since a result too large fails in the
+  // app; the trial plan says so.
   const fits = (result: CallToolResult) => planningResultFits(shown(result), chatGpt);
   const sizeProblem = "The caller's plan alone exceeds the client response limit. Shorten the plan or register a shorter research target.";
   if (callerPlan !== undefined && !fits(resultWith(undefined, coreElsewhere))) return ownAiRepair([sizeProblem]);

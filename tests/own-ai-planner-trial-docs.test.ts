@@ -98,3 +98,12 @@ it("says how plan_research recognises the additions, and records an unrecognised
   expect(prose).toContain("So is a `plan_research` result in a third-arm run whose `additions_recognised` is not " +
     "`recognised`");
 });
+
+// The review of 12 Dec 2026, finding 3: the size check of the fix round applies in the ChatGPT arm too, and the plan
+// says so rather than that the first two arms' checks are unchanged.
+it("says the size check applies in both arms where ChatGPT plans", () => {
+  expect(prose).toContain("but for one size check added on 12 December to both arms where ChatGPT plans");
+  expect(prose).toContain("Since 12 December 2026, in the ChatGPT arm as in the third arm, the registration that " +
+    "accepts ChatGPT's checked plan is measured against the app's limit for a result carrying HRP's core");
+  expect(prose).toContain("Before, an accepted plan was returned whatever its size");
+});

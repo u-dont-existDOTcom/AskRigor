@@ -915,6 +915,33 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(60_000);
   });
 
+  // The review of 12 Dec 2026, finding 3: the size check holds in the second way too, where the AI plans alone, since a
+  // result too large for ChatGPT fails in the app; another app, whose limit is larger, still gets the plan.
+  it("sends a plan too large for ChatGPT back for shortening in the second way too", async () => {
+    const claims = Array.from({ length: 5 }, (_, i) => i + "問".repeat(240) + ".");
+    const original = { ...registration, plainAnswer: { text: claims.join(" "), claims, researchTarget: "標".repeat(5000) } };
+    const tasks = [...SUBMITTED.reply.tasks, ...Array.from({ length: 4 }, () => SUBMITTED.reply.tasks[3]!)]
+      .map((task, i) => ({ ...task, task: i + "検".repeat(178) }));
+    const large = { ...SUBMITTED, reply: { ...SUBMITTED.reply, about: "説".repeat(580), tasks } };
+    for (const chatGpt of [true, false]) {
+      const memory = memoryPlanner();
+      const call = await fixture("trial", memory.planner, chatGpt);
+      await call(open({ ownAiPlanner: true }));
+      const result = await call(submit(receiptOf(await call(original)), large, original));
+      if (chatGpt) {
+        expect(result.structuredContent, words(result)).toMatchObject({ ok: false,
+          planner_trial: { source: "caller", status: "not_ready", cost_usd: 0 } });
+        expect(result.structuredContent?.problems).toContainEqual(expect.stringContaining("response limit"));
+        expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(60_000);
+      } else {
+        expect(result.structuredContent, words(result)).toMatchObject({ ok: true,
+          planner_trial: { source: "caller", status: "accepted", cost_usd: 0 } });
+      }
+      expect(memory.adds).toHaveLength(0);
+      expect(memory.plans).toHaveLength(0);
+    }
+  });
+
   it("keeps a caller menu just below the limit even when the skip record needs more room", async () => {
     const tasks = [...SUBMITTED.reply.tasks, ...Array.from({ length: 4 }, () => SUBMITTED.reply.tasks[3]!)]
       .map((task, i) => ({ ...task, task: i + "検".repeat(178) }));

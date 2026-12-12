@@ -3,7 +3,8 @@
 **Protocol set before the runs · 30 November 2026**
 
 **Third arm added · 10 December 2026** (owner answer 497b). The first two arms, their switch and their checks are
-as set on 30 November.
+as set on 30 November, but for one size check added on 12 December to both arms where ChatGPT plans ("What AskRigor
+checks").
 
 **Third arm's time, pass rule and settings decided · 12 December 2026** (the owner's answer "504 1b 2b 3a"). The
 time limit in the pass rule is not set yet: it is the owner's question 506.
@@ -39,6 +40,12 @@ marked study task, the required searches, a later family follow-up and a checkli
 that people's reports matter, the plan also needs the marked community task and both community searches.
 The plan names its deepest study reading and contains a task of that kind. Errors name the fields or tasks
 to fix. The AI can resubmit the corrected plan with the same receipt.
+
+Since 12 December 2026, in the ChatGPT arm as in the third arm, the registration that accepts ChatGPT's checked plan
+is measured against the app's limit for a result carrying HRP's core (60,000 bytes for ChatGPT). What AskRigor
+already holds for the question is dropped first; a plan whose result is still too large goes back to ChatGPT to be
+shortened. Before, an accepted plan was returned whatever its size, and what AskRigor holds was dropped above
+40,000 bytes. A result too large for the app fails there, so the check stays in both arms.
 
 The AI declares whether open discovery and the treatment-options checklist apply. AskRigor checks the
 declaration and the order and type of the tasks it points to. Whether an exemption fits the person's
