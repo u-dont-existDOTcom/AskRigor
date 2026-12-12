@@ -140,6 +140,23 @@ enrolled (such as weight, age, severity or other conditions); and their key meas
 example answers, and saying what each answer would change. It applies to any field and any language. No word list or
 check reads the questions, so it creates no step and no note.
 
+Checks that do not fit the question (owner answer 483a, 9 December 2026). In a theoretical-physics research the
+result's notes asked for health declarations (which treatment each study tested, how a lab prepared samples), and the
+AI tried to satisfy them without saying they did not fit, so the person had to notice (lesson 129). Universal
+`corrections_and_calibration` now says what to do when an AskRigor check, tool instruction or protocol rule assumes
+something that neither the question nor its answer can involve: it is wrong for the question even if it accepts "not
+applicable", unless it was written for questions like this one or names them where it accepts "not applicable"; a
+demand that is hard, slow or costly, or that found a real gap, is not wrong; when unsure, or where following it could
+protect anyone's health or safety, the AI follows it. For a wrong one the AI invents nothing and does no work only it
+asks for, says in one plain sentence near the end what did not fit, why and what it did instead, and offers one report
+in the correction-report form (owner question 78), shown first and sent only after the person's yes, each once per
+fault in a conversation. The same guidance appears right after the closing-questions line (`CHECK_FIT_GUIDANCE` in
+`final-check-messages.ts`) in every result except a pass after a pass in the same turn, or a result that sends the AI
+on to full research first. When the check stops, its own report is the one offered. After a first pass, adding the
+sentence and the offer is a change that takes the one further check, like closing questions. Whether a step fits is
+the AI's judgment, in any language: no word list or check reads it, so it creates no step, no note and no limit, and
+the six checks are unchanged.
+
 The check line, unchecked line, checked-draft digest, second reading and stopped-check report still operate.
 When the server keeps shared answers and the caller has a research account, the result also carries a runtime-only
 `share_offer` (owner answer 200a): its `line`, the owner's sentence word for word, ends the delivered answer after the

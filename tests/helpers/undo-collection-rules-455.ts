@@ -1,3 +1,4 @@
+import { undoCheckFit483aUniversal } from "./undo-check-fit-483a.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -29,6 +30,7 @@ export function undoCollectionRules455Hrp(text: string): string {
 
 /** Universal 20.5.48 (owner answer 458 1a) back to 20.5.47, byte for byte; other versions pass through. */
 export function undoCollectionRules455Universal(text: string): string {
+  text = undoCheckFit483aUniversal(text);
   if (!text.includes('version="20.5.48" revisionDate="2026-12-02"')) return text;
   return rewind(text, record().universal, "COLLECTION_RULES_455_UNIVERSAL");
 }
