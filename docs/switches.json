@@ -305,11 +305,11 @@
       ],
       "who": "dev",
       "gates": "Inside a dev account's own test window, the person's AI can submit the research plan itself instead of AskRigor's paid planning call, for a comparison.",
-      "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions.md:474-478)",
+      "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions.md:480-484)",
       "since": null,
       "finished": "untested",
-      "paid": "no: that arm makes no paid planning call (docs/design-decisions.md:476)",
-      "next_step": "The comparison, on the owner's yes (docs/design-decisions.md:477-478).",
+      "paid": "no: that arm makes no paid planning call (docs/design-decisions.md:482)",
+      "next_step": "The comparison, on the owner's yes (docs/design-decisions.md:483-484).",
       "next_step_due": null,
       "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md:57).",
       "code": [
@@ -444,7 +444,7 @@
       "modes": null,
       "who": "dev_default",
       "gates": "The 30-day error log keeps the search words of failed searches for a dev account unless it turned that off; every other account starts off and can turn it on.",
-      "owner_answer": "Owner answers 432 1b 2a 3a and 433a, 27 to 28 Nov 2026 (docs/design-decisions.md:599); the developer-account default stays on, owner answer 434a, 28 Nov 2026 (docs/design-decisions.md:607)",
+      "owner_answer": "Owner answers 432 1b 2a 3a and 433a, 27 to 28 Nov 2026 (docs/design-decisions.md:605); the developer-account default stays on, owner answer 434a, 28 Nov 2026 (docs/design-decisions.md:613)",
       "since": "docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:21-22",
       "finished": "yes",
       "paid": "no",
@@ -481,7 +481,7 @@
       "modes": null,
       "who": "owner_tool",
       "gates": "A dev account can open a test window of at most two hours that turns one research switch on or off for itself, so the same question can be asked with it and without it.",
-      "owner_answer": "Owner answers 413a and 412a and promise P90, 24 Nov 2026, and the full-protocol line, 28 Nov 2026, as the code cites them (apps/research-mcp/src/research-contributor-access-tool.ts:1573); docs/design-decisions.md names the window (docs/design-decisions.md:115)",
+      "owner_answer": "Owner answers 413a and 412a and promise P90, 24 Nov 2026, and the full-protocol line, 28 Nov 2026, as the code cites them (apps/research-mcp/src/research-contributor-access-tool.ts:1574); docs/design-decisions.md names the window (docs/design-decisions.md:115)",
       "since": null,
       "finished": "yes",
       "paid": "no",
@@ -504,7 +504,7 @@
       "paid": "no: Gemini runs only on a key declared to have no billing",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry; the code cites owner answer 146b (apps/research-mcp/src/register-tools.ts:4711).",
+      "note": "docs/design-decisions.md has no entry; the code cites owner answer 146b (apps/research-mcp/src/register-tools.ts:4729).",
       "code": [
         "apps/research-mcp/src/register-tools.ts:2830",
         "apps/research-mcp/src/register-tools.ts:3033",
@@ -517,7 +517,7 @@
       "modes": null,
       "who": "owner_tool",
       "gates": "Only a dev account may turn findings-card saving off or on for itself, for regression runs.",
-      "owner_answer": "Test runs never save or show cards: owner answer 171, 24 Oct 2026 (docs/design-decisions.md:552)",
+      "owner_answer": "Test runs never save or show cards: owner answer 171, 24 Oct 2026 (docs/design-decisions.md:558)",
       "since": "docs/audits/2026-10-25-owner-answers-165-176-production-release.md:65",
       "finished": "yes",
       "paid": "no",
@@ -542,11 +542,11 @@
       ],
       "who": "owner_tool",
       "gates": "In shadow mode, the owner's own news check, run from a dev account with saving off, stages checked news cards privately; no page shows them.",
-      "owner_answer": "The owner, 17 and 18 Nov 2026; stage 1 (shadow) built 21 Nov (docs/design-decisions.md:340)",
+      "owner_answer": "The owner, 17 and 18 Nov 2026; stage 1 (shadow) built 21 Nov (docs/design-decisions.md:346)",
       "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md:22",
       "finished": "no",
       "paid": "no",
-      "next_step": "A page only after a clean shadow period, and its own release (docs/design-decisions.md:340).",
+      "next_step": "A page only after a clean shadow period, and its own release (docs/design-decisions.md:346).",
       "next_step_due": null,
       "code": [
         "apps/research-mcp/src/config.ts:556",
@@ -572,7 +572,7 @@
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry; the code cites the Atlas phase 2 design, section 3 (apps/research-mcp/src/config.ts:511).",
+      "note": "docs/design-decisions.md has no entry; the code cites the Atlas phase 2 design, section 3 (apps/research-mcp/src/config.ts:523).",
       "code": [
         "apps/research-mcp/src/config.ts:530",
         "apps/research-mcp/src/findings/runtime.ts:176",
@@ -630,13 +630,13 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Gemini's signed-in connection gets finalize_research with signed run receipts; at dev or trial it is the dev accounts' only.",
-      "owner_answer": "Owner answer 440a and follow-up, 29 Nov 2026 (docs/design-decisions.md:524)",
+      "owner_answer": "Owner answer 440a and follow-up, 29 Nov 2026 (docs/design-decisions.md:530)",
       "since": "docs/audits/2026-11-29-owner-answer-442-production-release.md:23",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "On for everyone since 30 Nov 2026 (docs/audits/2026-11-30-gemini-final-check-everyone-production-release.md:11); docs/design-decisions.md still says the switch defaults to off and waits for testing (docs/design-decisions.md:524).",
+      "note": "On for everyone since 30 Nov 2026 (docs/audits/2026-11-30-gemini-final-check-everyone-production-release.md:11); docs/design-decisions.md still says the switch defaults to off and waits for testing (docs/design-decisions.md:530).",
       "code": [
         "apps/research-mcp/src/config.ts:504",
         "apps/research-mcp/src/register-tools.ts:4000",
@@ -660,7 +660,7 @@
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry for the switch; the code cites decision 171, section 4C (apps/research-mcp/src/config.ts:524).",
+      "note": "docs/design-decisions.md has no entry for the switch; the code cites decision 171, section 4C (apps/research-mcp/src/config.ts:536).",
       "code": [
         "apps/research-mcp/src/config.ts:542",
         "apps/research-mcp/src/atlas/pages-http.ts:1921"
@@ -711,16 +711,18 @@
         "enabled"
       ],
       "who": "everyone_by_setting",
-      "gates": "A saved finding that passed AskRigor's checks shows on the Atlas pages at once, labelled \"Not checked by supervisors yet\".",
-      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions.md:312)",
+      "gates": "A saved finding that passed AskRigor's checks shows on the Atlas pages at once, labelled \"Not checked by supervisors yet\", except a finding the final check tied to a safety claim the answer declared, and every finding of a card whose tie can't be told, which wait for the daily quick-answer test.",
+      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions.md:316); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim (docs/design-decisions.md:318)",
       "since": null,
       "finished": "yes",
       "paid": "no",
-      "next_step": "A release turns it on in runtime.env (docs/design-decisions.md:312).",
+      "next_step": "A release turns it on in runtime.env; the owner's answer of 10 Dec 2026 switches it on with the next release (docs/design-decisions.md:319).",
       "next_step_due": null,
-      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:108).",
+      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:108). Not yet asked of the owner: whether a card whose answer sends no safety list waits, as built, or shows at once (docs/design-decisions.md:321).",
       "code": [
-        "apps/research-mcp/src/config.ts:572"
+        "apps/research-mcp/src/config.ts:574",
+        "apps/research-mcp/src/findings/runtime.ts:156",
+        "apps/research-mcp/src/atlas/publication.ts:646"
       ]
     },
     {
@@ -932,7 +934,7 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Every account outside the dev accounts starts with Keep my failed searches on; a saved preference still comes first.",
-      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions.md:607)",
+      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions.md:613)",
       "since": null,
       "finished": "yes",
       "paid": "no",
@@ -940,7 +942,7 @@
       "next_step_due": null,
       "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:23).",
       "code": [
-        "apps/research-mcp/src/config.ts:593",
+        "apps/research-mcp/src/config.ts:595",
         "apps/research-mcp/src/failed-search-preference.ts:18"
       ]
     },
@@ -952,13 +954,13 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Google's Gemini app signs in through AskRigor's own authorization server for /mcp/gemini.",
-      "owner_answer": "Owner answer 386b, 20 Nov 2026 (docs/design-decisions.md:518)",
+      "owner_answer": "Owner answer 386b, 20 Nov 2026 (docs/design-decisions.md:524)",
       "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md:18",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions.md:518).",
+      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions.md:524).",
       "code": [
         "apps/research-mcp/src/gemini-sign-in/config.ts:65"
       ]
@@ -1302,7 +1304,7 @@
       "setting": "ASKRIGOR_DEV_ACCOUNT_KEYS",
       "what": "which accounts are the owner's dev accounts; every dev switch reads it; never write its value",
       "code": [
-        "apps/research-mcp/src/config.ts:573",
+        "apps/research-mcp/src/config.ts:587",
         "apps/research-mcp/src/atlas/pages-http.ts:1877"
       ]
     },
@@ -1931,14 +1933,14 @@
       "setting": "ASKRIGOR_TRUSTED_CLIENT_IP_HEADER",
       "what": "which header gives a client's address",
       "code": [
-        "apps/research-mcp/src/config.ts:603"
+        "apps/research-mcp/src/config.ts:617"
       ]
     },
     {
       "setting": "ASKRIGOR_UNPAYWALL_EMAIL",
       "what": "contact address sent to Unpaywall",
       "code": [
-        "apps/research-mcp/src/actions/open-full-text-route.ts:923"
+        "apps/research-mcp/src/actions/open-full-text-route.ts:1025"
       ]
     },
     {
@@ -1946,35 +1948,35 @@
       "what": "key: the secret that signs continuations",
       "code": [
         "apps/research-mcp/src/actions/research-routes.ts:423",
-        "apps/research-mcp/src/register-tools.ts:5929"
+        "apps/research-mcp/src/register-tools.ts:5953"
       ]
     },
     {
       "setting": "CROSSREF_MAILTO",
       "what": "contact email sent to Crossref",
       "code": [
-        "apps/research-mcp/src/config.ts:599"
+        "apps/research-mcp/src/config.ts:613"
       ]
     },
     {
       "setting": "NCBI_API_KEY",
       "what": "optional key for NCBI requests",
       "code": [
-        "apps/research-mcp/src/config.ts:593"
+        "apps/research-mcp/src/config.ts:607"
       ]
     },
     {
       "setting": "NCBI_EMAIL",
       "what": "contact email sent to NCBI",
       "code": [
-        "apps/research-mcp/src/config.ts:592"
+        "apps/research-mcp/src/config.ts:606"
       ]
     },
     {
       "setting": "NCBI_TOOL",
       "what": "tool name sent to NCBI",
       "code": [
-        "apps/research-mcp/src/config.ts:591"
+        "apps/research-mcp/src/config.ts:605"
       ]
     },
     {
@@ -1995,7 +1997,7 @@
       "setting": "OPENALEX_API_KEY",
       "what": "key used for OpenAlex source lookups",
       "code": [
-        "apps/research-mcp/src/register-tools.ts:4521"
+        "apps/research-mcp/src/register-tools.ts:4539"
       ]
     },
     {
