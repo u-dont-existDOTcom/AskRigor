@@ -90,7 +90,8 @@ function checkRow(row: GeminiSignInRow): void {
 export class PostgresGeminiSignInRowStore implements GeminiSignInRowStore {
   private readonly table: string;
 
-  constructor(private readonly pool: Pool, schema = "living_evidence") {
+  constructor(private readonly pool: Pool, schema = "living_evidence",
+    private readonly reads: Pool = pool) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
     this.table = `${schema}.gemini_oauth_store`;
   }
@@ -124,7 +125,7 @@ export class PostgresGeminiSignInRowStore implements GeminiSignInRowStore {
 
   async get(model: GeminiSignInModel, key: Buffer, now: Date): Promise<GeminiSignInStoredRow | undefined> {
     checkKey(key, "KEY");
-    const result = await this.pool.query<{
+    const result = await this.reads.query<{
       key: Buffer; payload: Buffer; consumed_at: Date | null; expires_at: Date | null;
     }>(
       `SELECT key, payload, consumed_at, expires_at FROM ${this.table}
@@ -136,7 +137,7 @@ export class PostgresGeminiSignInRowStore implements GeminiSignInRowStore {
 
   async getSessionByUid(uidKey: Buffer, now: Date): Promise<GeminiSignInStoredRow | undefined> {
     checkKey(uidKey, "UID_KEY");
-    const result = await this.pool.query<{
+    const result = await this.reads.query<{
       key: Buffer; payload: Buffer; consumed_at: Date | null; expires_at: Date | null;
     }>(
       `SELECT key, payload, consumed_at, expires_at FROM ${this.table}
@@ -169,7 +170,7 @@ export class PostgresGeminiSignInRowStore implements GeminiSignInRowStore {
 
   async grantKeysOfAccount(accountRef: Buffer, now: Date): Promise<Buffer[]> {
     checkKey(accountRef, "ACCOUNT_REF");
-    const result = await this.pool.query<{ grant_key: Buffer }>(
+    const result = await this.reads.query<{ grant_key: Buffer }>(
       `SELECT grant_key FROM ${this.table}
         WHERE model = 'Grant' AND account_ref = $1 AND grant_key IS NOT NULL
           AND (expires_at IS NULL OR expires_at > $2)`,

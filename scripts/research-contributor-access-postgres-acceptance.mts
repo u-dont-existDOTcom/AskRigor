@@ -1,3 +1,6 @@
+import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
+import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
+import { printResearchLogs } from "./read-research-error-log.mts";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -31,6 +34,12 @@ import {
   PostgresResearchContributorAccessStore,
   PostgresResearchCallRecordStore,
   PostgresResearchErrorLogStore,
+  PostgresResearchFullCallLogStore,
+  FULL_CALL_LOG_DEV_DAILY_CALLS,
+  FULL_CALL_LOG_OPT_IN_DAILY_CALLS,
+  FULL_CALL_LOG_PAYLOAD_BYTES,
+  SIGN_IN_REFUSALS,
+  type ResearchFullCallLogEntry,
   PostgresResearchUserCounts,
   PostgresTermsPageAnswerStore,
   PostgresResearchDossierEraser,
@@ -498,6 +507,7 @@ async function verify(
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
+    await verifyFullCallLogs({ admin, restricted, checks, accessUrl });
     // The public user count (the owner's request of 20 Nov 2026): two aggregates, on the access role.
     await verifyUserCounts({ admin, restricted, checks });
     // Owner answer 303a: learn mode, a dev account's own menu choices, and the plan's lane in the call record (0035).
@@ -758,6 +768,8 @@ async function verify(
       "WITHDRAWAL_REVIEW_RACE_BROKE_ATOMICITY",
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
+    await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
+    await verifyLargeRecordDeletion(admin, accessUrl, SCHEMA, checks);
 
     process.stdout.write(`${JSON.stringify({
       status: "PASS",
@@ -912,6 +924,145 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   }
 }
 
+async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; checks: string[]; accessUrl: string }): Promise<void> {
+  const { admin, restricted, checks, accessUrl } = context;
+  const table = SCHEMA + ".research_full_call_log";
+  const store = new PostgresResearchFullCallLogStore(restricted, SCHEMA);
+  const accountStore = new PostgresResearchContributorAccessStore({ connectionString: accessUrl, schema: SCHEMA });
+  const service = new ResearchContributorAccessService({ store: accountStore, identitySecret: Buffer.alloc(32, 72) });
+  const subject = "auth0|synthetic-log-db-fixture";
+  const key = service.accountKeyForSubject(subject);
+  const devSubject = "auth0|synthetic-log-db-dev";
+  const dev = service.accountKeyForSubject(devSubject);
+  const now = async () => (await admin.query<{ t: Date }>("SELECT clock_timestamp() AS t")).rows[0]!.t;
+  const entry = (account_key: string, t: Date): ResearchFullCallLogEntry => ({
+    account_key, received_at: t.toISOString(), duration_ms: 71, route: "/mcp", app: "chatgpt", tool: "search_pubmed",
+    outcome: "answered", payload: '{"arguments":{"query":"synthetic"},"result":{"content":[],"structuredContent":{}}}',
+  });
+  const count = async (key: string) => Number((await admin.query("SELECT count(*) AS n FROM " + table +
+    " WHERE account_key = $1", [key])).rows[0]!.n);
+  const earlier = await now();
+  const errorStore = new PostgresResearchErrorLogStore(restricted, SCHEMA);
+  const errorTable = SCHEMA + ".research_error_log";
+  const errorTimes: Date[] = [];
+  try {
+    await admin.query("INSERT INTO " + SCHEMA + ".research_use_accounts " +
+      "(account_key,status,mode,activated_at,created_at,updated_at) " +
+      "VALUES ($1,'ACTIVE','PAID_PRIVATE',$3,$3,$3),($2,'ACTIVE','PAID_PRIVATE',$3,$3,$3)", [key, dev, earlier]);
+    assert(!await store.record(entry(key, earlier), false), "FULL_LOG_DEFAULT_OFF");
+    assert(await store.record(entry(dev, earlier), true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert(await service.setKeepFullCallLog(dev, false) && await count(dev) === 0, "FULL_LOG_OFF_DELETES");
+    assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_EXPLICIT_OFF_OVERRIDES_DEV");
+
+    assert(await service.setKeepFullCallLog(key, true), "FULL_LOG_OPT_IN");
+    assert(!await store.record(entry(key, earlier), false), "FULL_LOG_HONORS_CONSENT_TIME");
+    const fresh = new Date((await now()).getTime() + 100);
+    const row = entry(key, fresh);
+    let rejectedOversize = false;
+    try {
+      await store.record({ ...row, payload: "x".repeat(FULL_CALL_LOG_PAYLOAD_BYTES + 1) }, false);
+    } catch (error) {
+      rejectedOversize = (error as { code?: string }).code === "23514";
+    }
+    assert(rejectedOversize, "FULL_LOG_SQL_BYTE_CAP");
+    const accepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 2 }, () => store.record(row, false)));
+    assert(accepted.filter(Boolean).length === FULL_CALL_LOG_OPT_IN_DAILY_CALLS &&
+      await count(key) === FULL_CALL_LOG_OPT_IN_DAILY_CALLS, "FULL_LOG_OPT_IN_UTC_DAY_CAP");
+    assert(await service.setKeepFullCallLog(dev, true), "FULL_LOG_DEV_REENABLE");
+    const devRow = entry(dev, new Date(Math.max(fresh.getTime() + 100, (await now()).getTime() + 1)));
+    const devAccepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_DEV_DAILY_CALLS + 2 }, () => store.record(devRow, true)));
+    assert(devAccepted.filter(Boolean).length === FULL_CALL_LOG_DEV_DAILY_CALLS &&
+      await count(dev) === FULL_CALL_LOG_DEV_DAILY_CALLS, "FULL_LOG_DEV_UTC_DAY_CAP");
+    await expectPermissionDenied(() => restricted.query("SELECT payload FROM " + table));
+    await expectPermissionDenied(() => restricted.query("DELETE FROM " + table));
+    assert((await admin.query("SELECT relpersistence FROM pg_class WHERE oid = $1::regclass", [table]))
+      .rows[0]?.relpersistence === "u", "FULL_LOG_UNLOGGED");
+    assert((await admin.query("SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS allowed", [table]))
+      .rows[0]?.allowed === false, "FULL_LOG_CANONICAL_READER_EXCLUDED");
+    // Insert an old row as the administrator to exercise retention independent of append's time guard.
+    await admin.query("INSERT INTO " + table + " (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)" +
+      " VALUES ($1,clock_timestamp()-interval '720 hours',0,'/mcp','chatgpt','search_pubmed','answered','{}',$2)",
+      [key, FULL_CALL_LOG_OPT_IN_DAILY_CALLS]);
+    assert(await store.sweep() === 1 && await count(key) === FULL_CALL_LOG_OPT_IN_DAILY_CALLS, "FULL_LOG_EXPIRY");
+
+    const reasons = [...SIGN_IN_REFUSALS, "absent", "scope_missing", "expired"] as const;
+    for (const [index, reason] of reasons.entries()) {
+      const stamp = new Date(fresh.getTime() + index);
+      errorTimes.push(stamp);
+      await errorStore.record({
+        received_at: stamp.toISOString(), duration_ms: 20, tool: "manage_research_access", app: "chatgpt", route: "/mcp",
+        outcome: "error", kind: "auth_refused", source: "server", paper_identifiers: [],
+        shape: { fields: [], word_counts: {}, options: {} },
+        sign_in: { reason, challenge: reason === "scope_missing" ? "insufficient_scope" : "invalid_token",
+          ...(reason === "expired" ? { verified: { expired: true, expiredMinutes: index === 0 ? 2 : 8,
+            researchUse: true, offlineAccess: false } } : {}) },
+      });
+    }
+    const stored = (await admin.query("SELECT * FROM " + errorTable + " WHERE received_at = ANY($1::timestamptz[]) " +
+      "AND tool = 'manage_research_access' ORDER BY received_at", [errorTimes])).rows;
+    assert(isDeepStrictEqual(stored.map(({ sign_in }) => sign_in.reason), [...reasons]), "SIGN_IN_LOG_REASONS");
+    const storedText = JSON.stringify(stored);
+    assert(!/synthetic-log-db-fixture|account_key|client_id|authorization|access_token/.test(storedText), "SIGN_IN_LOG_PRIVATE_FIELDS");
+
+    await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_reader')" +
+      " THEN CREATE ROLE askrigor_error_log_reader NOLOGIN; END IF; END $$");
+    await admin.query("GRANT USAGE ON SCHEMA " + SCHEMA + " TO askrigor_error_log_reader");
+    await admin.query("GRANT SELECT ON " + table + ", " + errorTable + " TO askrigor_error_log_reader");
+    const reader = await admin.connect();
+    try {
+      await reader.query("BEGIN READ ONLY");
+      await reader.query("SET LOCAL ROLE askrigor_error_log_reader");
+      const printed: string[] = [];
+      const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
+      await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
+      const expiredGroups = JSON.parse(printed[0]!).counts.filter(({ reason }: { reason?: string }) => reason === "expired");
+      assert(expiredGroups.length === 1 && expiredGroups[0].calls === "2" &&
+        expiredGroups[0].expired_minutes_min === 2 && expiredGroups[0].expired_minutes_median === 5 &&
+        expiredGroups[0].expired_minutes_max === 8, "ERROR_LOG_READER_GROUPS_DIFFERENT_EXPIRY_MINUTES");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { ...window, account: key.slice(0, 12) }, (line) => printed.push(line));
+      const capMessage = "This day reached the daily cap; later calls were not kept.";
+      assert(printed.length === FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 1 && printed[0] === capMessage &&
+        printed.slice(1).every((line) => JSON.parse(line).payload === row.payload), "FULL_LOG_READER_SINGLE_ACCOUNT_PAGINATION");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { from: new Date(devRow.received_at), to: window.to, account: dev },
+        (line) => printed.push(line));
+      assert(printed.length === FULL_CALL_LOG_DEV_DAILY_CALLS + 1 && printed[0] === capMessage &&
+        printed.slice(1).every((line) => JSON.parse(line).received_at === devRow.received_at), "FULL_LOG_READER_DEV_CAP_NOTICE");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { from: new Date(fresh.getTime() + 1), to: window.to, account: key.slice(0, 12) },
+        (line) => printed.push(line));
+      assert(isDeepStrictEqual(printed, [capMessage]), "FULL_LOG_READER_CAP_NOTICE_WITHOUT_DISPLAYED_ROWS");
+      await reader.query("COMMIT");
+    } finally { reader.release(); }
+
+    await service.revoke(subject);
+    assert(await count(key) === 0 && !await store.record(entry(key, await now()), false), "FULL_LOG_REVOKE_DELETES");
+    await service.acceptFreeContributor(subject, FREE_AGREEMENT);
+    assert(!await store.record(entry(key, await now()), false), "FULL_LOG_REACCEPT_STARTS_OFF");
+    assert(await service.setKeepFullCallLog(key, true) &&
+      await store.record(entry(key, new Date((await now()).getTime() + 1)), false), "FULL_LOG_REACCEPT_CAN_OPT_IN_AGAIN");
+    assert(await service.setKeepFullCallLog(dev, false), "FULL_LOG_DEV_EXPLICIT_OPT_OUT");
+    await service.revoke(devSubject);
+    await service.acceptFreeContributor(devSubject, FREE_AGREEMENT);
+    assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_DEV_OPT_OUT_SURVIVES_REVOKE");
+
+    const bounded = await restricted.query<{ saved: boolean }>(
+      "SELECT " + SCHEMA + ".append_research_full_call_log($1,false,clock_timestamp(),0," +
+      "'/mcp','chatgpt','search_pubmed','answered',NULL,NULL,'{}',9999) AS saved", [key]);
+    const caps = (await admin.query<{ daily_cap: number }>("SELECT daily_cap FROM " + table +
+      " WHERE account_key = $1 ORDER BY id", [key])).rows.map((row) => row.daily_cap);
+    assert(bounded.rows[0]?.saved === true && isDeepStrictEqual(caps, [FULL_CALL_LOG_OPT_IN_DAILY_CALLS, 5000]),
+      "FULL_LOG_CAP_BOUNDED_IN_POSTGRES");
+    checks.push("full_call_log_consent_utc_quota_payload_cap_expiry_revoke_and_scoped_reader");
+  } finally {
+    await admin.query("DELETE FROM " + errorTable + " WHERE received_at = ANY($1::timestamptz[])", [errorTimes]);
+    await admin.query("DELETE FROM " + table + " WHERE account_key IN ($1,$2)", [key, dev]);
+    await admin.query("DELETE FROM " + SCHEMA + ".research_use_accounts WHERE account_key IN ($1,$2)", [key, dev]);
+    await accountStore.close();
+  }
+}
+
 async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks: string[] }): Promise<void> {
   const { admin, restricted, checks } = context;
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
@@ -1009,6 +1160,14 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const planRows = await record.list(planKey, at);
   assert(planRows.length === 2 && planRows[0]?.planNext === "ask" && !Object.hasOwn(planRows[1]!, "planNext"),
     "CALL_RECORD_PLAN_DECISION_WRONG");
+  // The tool can complete two plans in the same millisecond. The second write must lead that tie,
+  // and the inspect inserted between them still sorts last because it has an earlier timestamp.
+  await record.record({ ...entry, accountKey: planKey, action: "plan_research", planNext: "go_on" });
+  const tied = await record.list(planKey, at);
+  assert(isDeepStrictEqual(tied.map((row) => [row.action, row.planNext]), [
+    ["plan_research", "go_on"], ["plan_research", "ask"], ["inspect", undefined],
+  ]), "CALL_RECORD_EQUAL_TIMESTAMPS_NOT_NEWEST_INSERTION_FIRST");
+  checks.push("list_calls_equal_timestamps_order_by_newest_insertion_under_restricted_role");
   await restricted.query(`DELETE FROM ${SCHEMA}.research_call_record WHERE account_key IN ($1, $2, $3)`,
     [accountKey, otherKey, planKey]);
   checks.push("call_record_kept_7_days_own_account_only");
@@ -5202,7 +5361,10 @@ export async function verifyAtlasParticipation(context: {
     assert(
       accessFunctions.join() === [...ATLAS_PARTICIPATION_FUNCTIONS, ...HELD_ACCESS_FUNCTIONS,
         ...ATLAS_REPORT_ACCESS_FUNCTIONS, "withdraw_pending_research_contribution_proposals",
-        "research_contribution_identity_keys",
+        "research_contribution_identity_keys", "append_research_full_call_log",
+        "expire_research_full_call_log", "valid_research_sign_in_facts",
+        "append_research_record", "set_research_record_preference", "note_research_record_failure", "list_research_record",
+        "read_research_record_steps", "delete_research_record",
         ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,
     );
