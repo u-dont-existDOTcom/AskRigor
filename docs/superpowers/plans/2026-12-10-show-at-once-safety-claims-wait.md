@@ -83,3 +83,24 @@ now save with a receipt that ties none (`tests/atlas-publication.test.ts`, `test
   the setting is on).
 - A safety review of findings; any change to the daily quick-answer test, the person mark or the owner's review; Gemini.
 - A per-finding mark the AI sets (it would need a new input), holding every harm finding, a word list, a new reviewer.
+
+## After GPT's review (12 Dec 2026)
+
+GPT reviewed the draft, and its fix round changed five things. The design above is as first built.
+
+- **Lost declarations.** When parsing drops a safety declaration, cuts the list at its limit of 20, or discards a
+  non-empty list given in `later_inputs`, every finding of the card waits. An empty list ties nothing only when it was
+  given as an empty list.
+- **Safety quotes as whole words.** A safety quote is found as the declaration check finds it: as whole words, with a
+  link's edges as boundaries. A finding's quote is still found as the card check finds it. A safety quote found nowhere
+  holds every finding, as before.
+- **Each occurrence compared.** Occurrences are compared by their places in the block, between the two link forms too,
+  where a link whose text and target differ counts as one place. A second copy of a sentence no longer undoes a tie.
+  Quotes found only in different link forms still tie.
+- **Bounded memory.** Occurrences are read one at a time, not listed.
+- **One transaction.** With the setting on, the store publishes the card and keeps its waiting findings in one
+  transaction (`keepNewUnshownFor`), so a failed write leaves nothing on the lists. With the setting off the two calls
+  are as on `main`.
+
+Two of the when-in-doubt cases are the build's choices and wait for the owner (`docs/design-decisions.md`): a call
+without `safety_claims`, and quotes found only in different link forms.

@@ -1071,8 +1071,12 @@ Since owner answer 240a the save path keeps each finding it publishes for
 AskRigor's research until the quick-answer test shows it
 (`../../docs/atlas-quick-answer-test.md`). The owner, 17 Nov 2026, asked for
 what passed the checks to show at once: `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS=enabled`
-in `runtime.env` makes the save path keep nothing, so a saved finding shows on
-the pages at once, unreviewed and labelled "Not checked by supervisors yet".
+in `runtime.env` makes a saved finding show on the pages at once, unreviewed and
+labelled "Not checked by supervisors yet". One kind still waits for the
+quick-answer test with the setting on (owner answer 490a with 2b, 10 Dec 2026):
+a finding the final check tied to a safety claim the answer declared, and every
+finding of a card whose tie can't be told (its safety list left out, cut short
+or not found in the answer, or a final check from before the tie was signed).
 Leave it unset, which is off, for now: it goes on only once the later release
 that marks an unconfirmed claim about a named person "Unverifiable" (the owner,
 19 Nov 2026, 353b and 356a) has shipped and has read the findings already shown.
