@@ -5,9 +5,8 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
-  PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
-  REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
+  CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, firstPassMessages,
+  PASSING_LIMITS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE, repeatPassMessages, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
@@ -347,7 +346,9 @@ import {
   studyMethodAuditRouteOutputSchema
 } from "./actions/open-full-text-route.js";
 import type { ReportedFiguresCheck } from "./actions/study-method-audit.js";
-import { CHECK_ROUND_LIMIT, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
+import {
+  CHECK_ROUND_LIMIT, readCheckRound, recordRoundReviewGaps, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS
+} from "./check-rounds.js";
 import {
   COMMUNITY_SKIP_CAVEAT_START,
   HARM_NOT_CHECKED_CAVEAT_START,
@@ -3555,7 +3556,8 @@ function defineResearchOperations(
       // Owner answer 200a: a research account's answer ends with the offer to share a de-identified copy of it.
       if (!researchPending && sharing !== undefined && researcher !== undefined) result.share_offer = { ...SHARE_OFFER };
       // Owner answer 301a: the review's one note, after every other part of the result is settled, so no later pass of
-      // the check can drop it and nothing else of the result depends on it.
+      // the check can drop it and its advice cannot change the checks.
+      let hasReviewGaps = false;
       if (reviewing !== undefined) {
         const review = await reviewing;
         const reviewNote = answerReviewNote(review);
@@ -3563,7 +3565,8 @@ function defineResearchOperations(
         // not run is named apart for the reader (Fable's check of 17 Nov 2026).
         if (review.reviewing.status === "reviewed") lateCoverage.push("review");
         if (reviewNote !== undefined) {
-          addLateNote(reviewNote, review.reviewing.status === "reviewed" && review.reviewing.review.gaps.length > 0
+          hasReviewGaps = review.reviewing.status === "reviewed" && review.reviewing.review.gaps.length > 0;
+          addLateNote(reviewNote, hasReviewGaps
             ? { checker: "review" } : { checker: "review", call: true,
               ...(review.reviewing.status === "reviewed" ? {} : { notRun: true as const }) });
         }
@@ -3611,6 +3614,18 @@ function defineResearchOperations(
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
+      let earlierReviewGaps = false;
+      if (result.round_token !== undefined && checkedInput !== undefined && secret !== undefined &&
+          (hasReviewGaps || result.turn_already_passed === true)) {
+        const round = recordRoundReviewGaps(result.round_token, hasReviewGaps, {
+          secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+        });
+        result.round_token = round.token;
+        earlierReviewGaps = round.namedEarlier;
+      }
+      const passMessages = result.turn_already_passed === true
+        ? repeatPassMessages(hasReviewGaps ? "current" : earlierReviewGaps ? "earlier" : "none")
+        : firstPassMessages(passing && hasReviewGaps);
       const reportedModel = checkedInput?.reported_model;
       const provenance = passing ? checkedAnswerProvenance(
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
@@ -3634,8 +3649,7 @@ function defineResearchOperations(
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
-          (result.notes === undefined ? "" : `\n${!passing ? "Notes about the call:" : result.turn_already_passed === true
-            ? REPEAT_PASS_NOTES_HEADING : PASSING_NOTES_HEADING}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
+          (result.notes === undefined ? "" : `\n${passing ? passMessages.notesHeading : "Notes about the call:"}\n` + result.notes.map((note) => `- ${note}`).join("\n")) +
           // Owner answer 205a: the panel lists a passing check's limits in full, so its answer states only those
           // that matter for this person; the panel shows no limits under a check that has not passed.
           (passing
@@ -3700,7 +3714,7 @@ function defineResearchOperations(
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
-            `\n${result.turn_already_passed === true ? REPEAT_PASS_GUIDANCE : FIRST_PASS_GUIDANCE}`) +
+            `\n${passMessages.guidance}`) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.

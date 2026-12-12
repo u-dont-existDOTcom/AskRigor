@@ -11,7 +11,6 @@ import {
   researchAccountReference,
 } from "@askrigor/evidence-repository";
 
-import { PASSING_NOTES_HEADING } from "../apps/research-mcp/src/final-check-messages.js";
 import { createFindingsLedgerMemory, type CheckFindings } from "../apps/research-mcp/src/findings-ledger.js";
 import { finalCheckAsked, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
@@ -29,6 +28,7 @@ import {
   type ResearchReviewerSource,
 } from "../apps/research-mcp/src/research-reviewer.js";
 import { ANSWER_REVIEW_ASKED, ASKED_LIMIT, type ResearchLane } from "../apps/research-mcp/src/research-steering.js";
+import passWording from "./fixtures/final-check-pass-guidance.json" with { type: "json" };
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -126,6 +126,12 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   };
   return { reviewer, seen };
 }
+const reply = (body: unknown) => ({ id: "msg_synthetic", type: "message", role: "assistant",
+  model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null,
+  content: [{ type: "text", text: JSON.stringify(body), citations: null }],
+  usage: { input_tokens: 100, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0,
+    server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } } }) as unknown as Anthropic.Beta.BetaMessage;
+
 const OFF: ResearchReviewer = { enabled: false, review: async () => { throw new Error("never called"); } };
 
 /** The parts of a final check's result the review may not change. */
@@ -154,16 +160,84 @@ describe("AskRigor's own review at the final check (owner answer 301a)", () => {
       // The note comes last among the notes, and the result's words list it under the notes' heading.
       expect(notesOf(after), status).toEqual([...notesOf(before), note]);
       expect(text(after)).toContain(`- ${note}`);
+      if (status === "not_ready") {
+        expect(text(after)).toContain("\nNotes about the call:\n");
+        expect(text(after)).not.toContain("gap AskRigor's own review names");
+      }
       expect(text(before)).not.toContain("AskRigor's own review");
     }
     // A passing check's notes are introduced by the passing heading.
     const passed = await reviewed(request());
-    expect(text(passed)).toContain(`${PASSING_NOTES_HEADING}\n`);
-    expect(text(passed).indexOf(`- ${note}`)).toBeGreaterThan(text(passed).indexOf(PASSING_NOTES_HEADING));
+    const heading = passWording.R1.first.notesHeading;
+    expect(text(passed)).toContain(`${heading}\n`);
+    expect(text(passed).indexOf(`- ${note}`)).toBeGreaterThan(text(passed).indexOf(heading));
     // The review read the research target and the draft as given, for this account, with no words passed on.
     expect(memory.seen[0]).toEqual({ accountKey: service.accountKeyForSubject("auth0|dev"),
       source: { asked: undefined, researchTarget: TARGET, answer: request().answer_draft } });
     expect(memory.seen).toHaveLength(3);
+  });
+
+  // The fixture holds the four complete R0 and R1 strings from the frozen replay on #655.
+  it.each([
+    { state: "one gap first delivered on the repeat pass", reviewer: memoryReviewer(
+      vi.fn<() => ResearchReviewerCall["reviewing"]>()
+        .mockReturnValueOnce({ status: "skipped", reason: "timeout" })
+        .mockReturnValue({ status: "reviewed", review: { gaps: GAPS.slice(0, 1), searches: 1 } }),
+    ).reviewer, expected: { first: passWording.R0.first, repeat: passWording.R1.repeat } },
+    { state: "no review", reviewer: OFF, expected: passWording.R0 },
+    { state: "no gaps", reviewer: memoryReviewer(() => ({
+      status: "reviewed", review: { gaps: [], searches: 1 },
+    })).reviewer, expected: passWording.R0 },
+    { state: "did not run", reviewer: memoryReviewer(() => ({
+      status: "skipped", reason: "timeout",
+    })).reviewer, expected: passWording.R0 },
+  ])("uses the exact first- and repeat-pass wording with $state", async ({ reviewer, expected }) => {
+    const service = await accounts();
+    const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: reviewer });
+    // Keep a separate receipt note so both headings are visible even with the reviewer off.
+    const input = request({ receipts: [audit(), "rr1~not-a-receipt~x"] });
+    const first = await finalize(input);
+    const repeat = await finalize({ ...input, carried_state: first.structuredContent?.carry_forward,
+      round_token: first.structuredContent?.round_token });
+    expect(first.structuredContent?.turn_already_passed).toBeUndefined();
+    expect(repeat.structuredContent?.turn_already_passed).toBe(true);
+    for (const [result, words] of [[first, expected.first], [repeat, expected.repeat]] as const) {
+      expect(result.structuredContent?.status).toBe("ready_with_limits");
+      const lines = text(result).split("\n");
+      expect(lines.filter((line) => line.startsWith("Notes about the call"))).toEqual([words.notesHeading]);
+      expect(lines.filter((line) => line.startsWith("This check passed (") ||
+        line.startsWith("This turn's check had already passed before this call ("))).toEqual([words.guidance]);
+    }
+  });
+
+  it("recalls gaps from the earlier check when the once-per-question reviewer returns given_before", async () => {
+    const service = await accounts();
+    const create = vi.fn(async () => reply({ found: "There is a gap in the answer.", gaps: GAPS }));
+    const reviewer = createResearchReviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER: "on",
+      ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/synthetic/reviewer" },
+      readFile: () => "sk-ant-api03-synthetic-key-for-tests-only-0123456789",
+      client: () => ({ beta: { messages: { create } } }) });
+    const review = vi.spyOn(reviewer, "review");
+    const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: reviewer });
+    const input = request({ receipts: [audit(), "rr1~not-a-receipt~x"] });
+    const first = await finalize(input);
+    expect(text(first).split("\n")).toContain(passWording.R1.first.guidance);
+    expect(notesOf(first).at(-1)).toContain(GAPS[0]!.next_question);
+
+    const revised = { ...input, answer_draft: input.answer_draft + " The result for deficient adults is uncertain." };
+    const repeat = await finalize({ ...revised, round_token: first.structuredContent?.round_token });
+    expect((await review.mock.results[1]!.value).reviewing).toEqual({ status: "skipped", reason: "given_before" });
+    expect(repeat.structuredContent?.turn_already_passed).toBe(true);
+    expect(repeat.structuredContent?.round).toEqual(first.structuredContent?.round);
+    expect(notesOf(repeat).join(" ")).not.toContain(GAPS[0]!.next_question);
+    expect(text(repeat).split("\n")).toContain(passWording.earlierReviewRepeat.guidance);
+    expect(text(repeat).split("\n")).toContain(passWording.earlierReviewRepeat.notesHeading);
+
+    // Same question and same reviewer cache, but a new turn has no signed round token.
+    const nextTurn = await finalize({ ...revised, carried_state: first.structuredContent?.carry_forward });
+    expect(text(nextTurn).split("\n")).toContain(passWording.R0.first.guidance);
+    expect(text(nextTurn)).not.toContain("AskRigor's own review");
+    expect(create).toHaveBeenCalledTimes(1);
   });
 
   it("makes no call for another account, nor while it is off", async () => {
@@ -440,11 +514,6 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
     async () => {
       const service = await accounts();
       const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
-      const reply = (body: unknown) => ({ id: "msg_synthetic", type: "message", role: "assistant",
-        model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null,
-        content: [{ type: "text", text: JSON.stringify(body), citations: null }],
-        usage: { input_tokens: 100, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0,
-          server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } } }) as unknown as Anthropic.Beta.BetaMessage;
       // A planner and a review of AskRigor's own, each with a client that answers from memory: no network.
       const planned: unknown[] = [];
       const planner = createResearchPlanner({ env: { ASKRIGOR_RESEARCH_PLANNER: "on",
