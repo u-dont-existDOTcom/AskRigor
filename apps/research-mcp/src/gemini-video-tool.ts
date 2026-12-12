@@ -283,6 +283,7 @@ async function readVideoClaims(
     if (!dependencies.geminiKeyUnbilled) return refusal("gemini_video_spend_not_authorized", false, SPEND_GUIDANCE);
     if (geminiApiKey === "") return refusal("gemini_provider_not_configured", false);
     // Owner answer 146b: only a dev account the server's settings list may name a trial arm.
+    // switch: gemini-model-trial
     if (input.model_trial !== undefined && !await (dependencies.devAccount ?? (async () => false))()) {
       return refusal("gemini_model_trial_dev_only", false,
         "model_trial is for the dev accounts AskRigor's owner lists in the server's settings; call again without it.");
