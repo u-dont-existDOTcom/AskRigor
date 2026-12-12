@@ -1,7 +1,9 @@
 # How each source was read, said beside the source (owner answer 493: 1c, 2b, 3b)
 
 Decided 10 December 2026 (owner answer 493: "493 1c 2b 3b"). The patches came from `578cc6fd`.
-The finished branch includes `main` at `b07cee28` and its plain-guidance first-result path. Nothing here is released:
+GPT's finished branch included `main` at `b07cee28` and its plain-guidance first-result path; the review of 12
+December 2026 merged `main` at `525f5024` on top (the switch registry, the sense check, findings shown at once).
+Nothing here is released:
 it changes research rules, what people see and which answers are "checked", so the release needs the owner's yes, and
 the rule wording below is a draft the owner sees first.
 
@@ -82,7 +84,16 @@ way. The alternative for the owner is “how each source was read goes beside th
 Additional coverage gaps awaiting owner review affect links inside block quotes, Markdown reference-style links,
 and HTML anchors. An address appearing only in one of these forms can pass without a reading. The owner accepted
 the gap for sources named without a link. These three forms do have a link. The “documents the linked forms” test
-in `tests/own-account-readings.test.ts` exercises each through the final check.
+in `tests/own-account-readings.test.ts` exercises each through the final check. The review of 12 December 2026 ran
+more forms through the final check, and each passes the same way and is left out of the panel's count: a collapsed or
+shortcut reference link, a footnote's definition, an image's address, an address inside code, and an address written
+without `http://` or `https://`. `docs/final-check.md` lists them ("What it doesn't catch"), with two more limits the
+review ran: a link longer than 300 characters can't be declared, and a bare address takes in the text that follows it
+without a space.
+
+In the table below, two costs were not in the owner's question as written: it estimated 3 to 6 more words per source
+(the brackets for a source AskRigor has no record of are 8 to 12 words, counted under the table), and it did not name
+a link that is not evidence, which follows from 1c's words ("each such link"). Both are put to the owner.
 
 | Cost | Test |
 | --- | --- |

@@ -556,16 +556,27 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   read. None of it is in HRP's always-loaded core; an AI that never loads that section still gets the words in every
   result about a source.
 - **What it doesn't catch.** A source the answer names without a link or marker passes with no reading: the gap 1c
-  accepts. Three linked forms can also pass without a declaration when they are the only appearance of the address.
-  The link scan skips block quotes, does not resolve Markdown reference links such as `[report][1]` against their
-  definitions, and drops an HTML anchor's `href`. These additional gaps are awaiting owner review.
+  accepts. An address the link scan does not read as a link also passes with no reading when that is its only
+  appearance, and is left out of the panel's count of the sources the answer links: a link inside a block quote; a
+  Markdown reference link (`[report][1]`, `[report][]`, `[report]`) or a footnote, whose address sits in a
+  definition line (`[1]: …`, `[^1]: …`); an HTML anchor's `href`; an image's address; an address inside code; and an
+  address written without `http://` or `https://` (`www.example.org/page`). The block quote, the `[report][1]` form
+  and the anchor were found by the second review and are pinned by a test; the review of 12 December 2026 ran each of
+  these forms through the final check.
+  These additional gaps are awaiting owner review. A bare address ends at the next space or at one of the marks the
+  scan lists, so where text follows it without a space (Japanese or Chinese words, a curly quotation mark, the Arabic
+  comma), those characters count as part of the address: the step names the source that way, and an entry that gives
+  it that way passes. Whether the quoted words say how the source was read is not checked either: `quote` is the
+  AI's declaration, and any words the draft shows pass.
   Whether the AI's own account is true can't be checked. Where the words sit is not checked: readings in one
   closing paragraph pass, as before. Whether the check may hold an answer back when the bracket isn't beside the source
   is the owner's open choice: it is measured on saved drafts (`source-placement.ts`, `scripts/measure-source-placement.mts`),
   never held, and the final check never calls the measure.
 - **Limits.** `source_reading` keeps at most 60 entries, and the cap is not raised: an answer whose key sources and
   unrecorded links and markers need more than 60 entries can't pass, since the entries past the 60th are dropped with
-  a note and their sources stay held, named. 1c does not reach Gemini's final check (`gemini-final-check.ts`): it takes
+  a note and their sources stay held, named. An entry's `source` takes at most 300 characters, so a link longer than
+  that can't be declared: its entry is dropped with a note, and the link stays held until the answer shortens or drops
+  it (run in the review of 12 December 2026). 1c does not reach Gemini's final check (`gemini-final-check.ts`): it takes
   no `source_reading`, and a new input would change Gemini's tool list, so it is unchanged. A direct call to the
   legacy `finalize_research` over Gemini's route (an excluded account, or the switch off), which Gemini's tool list
   doesn't show, runs this full check, 1c included.
