@@ -68,7 +68,7 @@ Listed for the owner before 499a; each said Gemini does not ask for a note. Chan
 
 Changed for 499a:
 
-- The account page: after the ChatGPT and Claude sentence, "Gemini's tool list offers that note only with six of its
+- If Gemini's list for the account offers the note field, the account page says "Gemini's tool list offers that note only with six of its
   tools: its two literature searches, reading a paper in full and continuing it, and its study and review audits."
 - The privacy data map: "Gemini does not advertise a note input in this stage." became "Gemini's tool list, with its
   final check on, offers a note input (`research_note`) on six tools only: `search_pubmed`, `search_europe_pmc`,
@@ -148,4 +148,5 @@ address) is unchanged.
 
 - ChatGPT and Claude: each app refreshes AskRigor once, as #648 needs; the one refresh covers this build too.
 - Gemini: its list changes (the note on six tools), so the owner removes AskRigor in Gemini's settings and adds it
-  again once. Until then it keeps its earlier list, without the note field, and its steps are kept without a note.
+  again once. Until then its earlier list does not offer the note field. With recording on, AskRigor still keeps
+  a note the app sends anyway.

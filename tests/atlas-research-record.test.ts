@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FULL_CALL_LOG_TRUNCATED, researchAccountKeyForSubject, type ResearchRecordGroup, type ResearchRecordStep } from "@askrigor/evidence-repository";
 import { decodeResearchRecordAttachment, RESEARCH_RECORD_DATA_HEADING, verifyResearchRecordDownload } from "../apps/research-mcp/src/atlas/research-record-download.js";
+import { researchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { geminiFinalCheckModeFromEnv } from "../apps/research-mcp/src/config.js";
 import {
   privateRecordPageProblems, RECORD_PAGE_SIZE, RECORD_PATH, type AtlasResearchRecord,
 } from "../apps/research-mcp/src/atlas/research-record-pages.js";
@@ -55,6 +57,7 @@ async function researchFixture(dev = false, subject = SUBJECT) {
   const allById = () => new Map([...rows.values()].flat().map((step) => [step.id, step]));
   const registrationIds = new Set<string>();
   const record: AtlasResearchRecord = {
+    get geminiFinalCheckMode() { return geminiFinalCheckModeFromEnv(); },
     isDevAccount: (account) => dev && account === key,
     async enabled(account) { return active && account === key && enabled; },
     async setPreference(account, choice) {
@@ -117,8 +120,11 @@ describe("the signed-in Atlas research record", () => {
     expect(account.body).toContain("Ungrouped steps");
     expect(account.body).toContain("2026-10-26 (UTC) · 3 steps that could not be saved");
     expect(account.body).toContain("2026-10-25 (UTC) · 1 step with only part of the call saved");
-    expect(account.body).toContain("AI's own reasoning, the text it writes between calls, pages it reads with its own browser,");
-    expect(account.body).toContain("an answer it never sends to the final check");
+    const disclosure = account.body.replace(/\s+/gu, " ");
+    expect(disclosure).toContain("AskRigor sees what your app sends in a tool call.");
+    expect(disclosure).toContain("your record can include a plain answer your AI registers before the research or a draft it sends in a research note.");
+    expect(disclosure).toContain("Either can be saved even if your AI never runs the final check.");
+    expect(disclosure).toContain("AskRigor cannot see your AI's own reasoning, the text it writes between calls, or pages it reads with its own browser.");
     expect(account.body).not.toContain("<script>");
     expect((await f.get("/atlas/account", f.other)).body).not.toContain("Which paper");
     expect((await f.get("/atlas/account")).body).not.toContain("Keep my research record");
@@ -136,6 +142,23 @@ describe("the signed-in Atlas research record", () => {
     }
     expect(privateRecordPageProblems('<pre class="record-text"><script>alert(1)</script></pre>')).toContain("script");
     expect(privateRecordPageProblems('<a href="https://youtube.com">paper</a>')).toContain("youtube_link");
+  });
+
+  it.each([false, true])("shows the six-tool offer only for the catalog served to the account (dev %s)", async (dev) => {
+    const f = await researchFixture(dev);
+    const offered = async () => (await f.get("/atlas/account", f.cookie)).body.includes("six of its tools");
+    const trial = { claimAccounting: false, hrpCore: false, indirectEvidence: false, geminiFinalCheck: true };
+    try {
+      for (const [mode, expected] of [["on", true], ["off", false], ["dev", dev], ["trial", false]] as const) {
+        vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", mode);
+        expect(await offered(), mode).toBe(expected);
+      }
+      researchTrialWindows.set(f.key, { ...trial, minutes: 1 });
+      expect(await offered(), "active trial").toBe(dev);
+    } finally {
+      researchTrialWindows.set(f.key, { ...trial, minutes: 0 });
+      vi.unstubAllEnvs();
+    }
   });
 
   it("shows paged, folded steps and downloads the complete research in order with no HTML interpretation", async () => {
