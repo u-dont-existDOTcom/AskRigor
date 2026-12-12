@@ -241,7 +241,7 @@ function renderFinalCheck(doc, structuredContent) {
     const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
       typeof entry.source === "string" && Object.hasOwn(OWN_READING_WORDS, entry.reading)) : [];
     if (ownReadings.length > 0) {
-      appendText("p", "Reported readings: " +
+      appendText("p", "What the AI says it read: " +
         ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]).join("; ") + ".", checked);
     }
     const explorerRows = result.evidence_explorer?.rows;
@@ -259,7 +259,7 @@ function renderFinalCheck(doc, structuredContent) {
       }
       if (apart.length > 0) {
         /* Owner answer 493 point 2: a reading through another tool says how much that tool read (tool_read). */
-        appendText("p", "Reported readings: " + apart.map((entry) =>
+        appendText("p", "What the AI says it read: " + apart.map((entry) =>
           entry.name + ", " + (entry.reading === "other_tool" && Object.hasOwn(OTHER_TOOL_WORDS, entry.tool_read)
             ? OTHER_TOOL_WORDS[entry.tool_read] : ANSWER_READING_LABELS[entry.reading]) +
           (entry.reading === "other_tool" ? "" : ", unseen by AskRigor") +

@@ -218,7 +218,7 @@ describe("1c's costs, shown", () => {
     const result = check({ answer_draft: draft(STUDY, `[Rapport](${BLOG}) (${quote}).`),
       later_inputs: withEntries({ source: BLOG, reading: "own_summary", quote }) });
     passes(result);
-    expect(render(result)).toContain(`Reported readings: ${BLOG}, only a summary of it, unseen by AskRigor.`);
+    expect(render(result)).toContain(`What the AI says it read: ${BLOG}, only a summary of it, unseen by AskRigor.`);
   });
 
   it("refuses examined for a search result alone", () => {
@@ -342,8 +342,8 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
     passes(result);
     const shown = render(result);
     expect(shown).toContain("AskRigor read part or all of 1 of the 2 links in this answer.");
-    const apart = shown.find((line) => line.startsWith("Reported readings"));
-    expect(apart).toBe("Reported readings: " +
+    const apart = shown.find((line) => line.startsWith("What the AI says it read"));
+    expect(apart).toBe("What the AI says it read: " +
       `${BLOG}, part of it, examined, not audited, unseen by AskRigor.`);
     // Nowhere else does the panel give the blog a reading, and nowhere is it said to be AskRigor's: that line is shown
     // once, and no other line names the blog. (Written without String.prototype.includes on the address, which code

@@ -807,11 +807,11 @@ describe("the result names each reading up front, and the panel lists it", () =>
     const checked = fold(render(passed), "What AskRigor checked");
     expect(checked.children.map(({ textContent }) => textContent)).toContain(`What AskRigor read: "Trial" (${DOI}), ` +
       `full text read, methods audited by AskRigor; ${PMID}, abstract only.`);
-    expect(checked.textContent).not.toContain("Reported readings");
+    expect(checked.textContent).not.toContain("What the AI says it read");
     const blocked = check({ later_inputs: {} });
     expect(blocked.source_reading).toHaveLength(1);
     expect(render(blocked).textContent).not.toContain("What AskRigor read");
-    expect(render(blocked).textContent).not.toContain("Reported readings");
+    expect(render(blocked).textContent).not.toContain("What the AI says it read");
     // Only the panel's own words: an entry it does not know is left out.
     expect(fold(render({ ...passed, source_reading: [{ source: DOI, name: "Trial", reading: "figures_read" }] }),
       "What AskRigor checked").textContent).not.toContain("What AskRigor read");
@@ -841,7 +841,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     ]);
     const lines = fold(render(passed), "What AskRigor checked").children.map(({ textContent }) => textContent);
     expect(lines).toContain(`What AskRigor read: "Trial" (${DOI}), full text read, methods audited by AskRigor.`);
-    expect(lines).toContain(`Reported readings: ${PMID}, abstract only, unseen by AskRigor ` +
+    expect(lines).toContain(`What the AI says it read: ${PMID}, abstract only, unseen by AskRigor ` +
       `(AskRigor's receipts show: only a search result); "Elsewhere" (${OTHER_DOI}), abstract read through ` +
       "another tool, not audited, unseen by AskRigor.");
     // A PubMed record without an abstract shows its record, not an abstract.
@@ -875,7 +875,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(abstract.next_steps).toEqual([]);
     expect(abstract.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "abstract_only",
       shown: false, receipts: "lead_abstract_readable" }]);
-    expect(lines(abstract)).toContain(`Reported readings: "Trial" (${DOI}), ` +
+    expect(lines(abstract)).toContain(`What the AI says it read: "Trial" (${DOI}), ` +
       "abstract only, unseen by AskRigor (AskRigor's receipts show: only its abstract was readable).");
     expect(lines(abstract).join("\n")).not.toContain("What AskRigor read");
     // The result's line tells the AI the same, before the answer is written.
@@ -887,7 +887,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(part.next_steps).toEqual([]);
     expect(part.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "partial_text",
       shown: false, receipts: "lead_part_readable" }]);
-    expect(lines(part)).toContain(`Reported readings: "Trial" (${DOI}), ` +
+    expect(lines(part)).toContain(`What the AI says it read: "Trial" (${DOI}), ` +
       "part of the text read, unseen by AskRigor (AskRigor's receipts show: only part of its text was readable).");
     expect(lines(part).join("\n")).not.toContain("What AskRigor read");
     // An abstract said to be read where a lead found part of the text readable is the AI's account too.
@@ -898,7 +898,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(run("CANDIDATE_FOUND_FETCH_BLOCKED", "route_error").source_reading![0]).toMatchObject({ reading: "route_error", shown: true });
     // A secondary account stands apart, with the lead's own words beside it.
     const words = (state: string) => fold(render(run(state, "secondary_only")), "What AskRigor checked").children
-      .map(({ textContent }) => textContent).find((line) => line.startsWith("Reported readings"));
+      .map(({ textContent }) => textContent).find((line) => line.startsWith("What the AI says it read"));
     expect(words("ABSTRACT_ONLY")).toContain("(AskRigor's receipts show: only its abstract was readable)");
     expect(words("PARTIAL_TEXT_READABLE")).toContain("(AskRigor's receipts show: only part of its text was readable)");
     expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, its full text needs a login or a subscription)");

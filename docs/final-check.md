@@ -478,7 +478,7 @@ its name as a limit gives it, its reading, whether AskRigor's receipts show that
 reading they do show), so the answer can say it before a check blocks. Under a passing check the panel lists only the
 readings AskRigor's receipts show, "What AskRigor read: "Trial" (10.1000/…), full text read, methods audited by
 AskRigor; …", so the reader sees them even when the answer is reworded, and lists the remaining readings separately:
-"Reported readings: "Cohort" (…), abstract only, unseen by AskRigor (AskRigor's receipts show:
+"What the AI says it read: "Cohort" (…), abstract only, unseen by AskRigor (AskRigor's receipts show:
 only a search result); …". A receipt shows a reading when it shows that reading or a deeper one of the same text:
 an audit or a full reading (of AskRigor's copy or the AI's), a PubMed record (its abstract, unless the record had none,
 which its receipt now signs), a DOI's record, a search's listing, a full-text lead, by the state it signs, in the words
@@ -487,7 +487,7 @@ its text, "only part of its text was readable"; a paywall, "not read, its full t
 and so on), or a full-text service failure. A lead shows no reading of the text (Greptile's review of 12 Nov 2026; until
 then a lead's readable abstract counted as an abstract read): its result tells the AI where a copy is and what state it
 is in, and gives none of the copy's text and no handle to read it. So an abstract or a part the answer says it read, on
-a lead alone, is listed under “Reported readings”, with the lead's words beside it ("… abstract only, unseen by AskRigor (AskRigor's
+a lead alone, is listed under “What the AI says it read”, with the lead's words beside it ("… abstract only, unseen by AskRigor (AskRigor's
 receipts show: only its abstract was readable)"), unless another receipt shows it, as a PubMed record's abstract does;
 what an entry may say without being held back is as it was. Another source's description and another tool's
 reading are never shown by a receipt. Before
