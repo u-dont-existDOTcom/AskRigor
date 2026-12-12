@@ -1,8 +1,8 @@
 # Off-server locked daily copy (owner decision 501b)
 
-The owner checked that netcup makes no automatic backups of the production server. The runbook declared host loss a
-durability limit, and the daily research-record export (draft 654) stays on the same disk. Owner decision 501b: a
-storage service outside netcup receives a locked (encrypted) copy straight from the server every day.
+The runbook declared host loss a durability limit, and the daily research-record export (draft 654) stays on the same
+disk. Owner decision 501b: a storage service outside the hosting provider receives a locked (encrypted) copy straight
+from the server every day.
 
 ## What is built (switched off)
 
