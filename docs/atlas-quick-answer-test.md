@@ -16,8 +16,9 @@ A finding is tied when its `answer_quote` and a declared safety quote overlap in
 locates safety quotes using the declaration's whole-word check. If a safety quote is missing, the whole card waits.
 The check signs the tied findings in its receipt (`sfy`), and no word list or finding kind decides it.
 
-As built, the final check also holds the whole card when the AI omits its safety list, and holds a finding when link
-forms make its overlap uncertain. The owner's decision on these two cases is pending.
+As built, the final check also holds the whole card when the AI omits its safety list; the owner's decision on that
+case is pending. It holds a finding found with a safety quote in a paragraph whose renderings can't be lined up (nested
+links).
 
 The test also reads the shown findings through `list_publications`, taking the unreviewed ones still on the lists
 and missing from the log (step 6). A pass changes nothing; a headline or a fail goes to `keep_for_research` as step 5

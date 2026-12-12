@@ -383,6 +383,18 @@ describe("the final check signs the findings tied to a declared safety claim (ow
     }
   });
 
+  it("leaves a finding found by one link's target untied from a safety quote in another link's text, apart", () => {
+    // The review of 12 Dec 2026 (finding 3): quotes found in one paragraph only in different link forms tied, even
+    // clearly apart. Now their places are compared as any others: each link counts as one place.
+    const label = "Velorin is safe in this trial";
+    const draft = `The trial page is [here](velorin-trial-target). Much later, the leaflet says [${label}](leaflet-ref).` +
+      `\n\n${DRAFT}`;
+    const result = check(cardOf({ ...SAFE, answer_quote: "velorin-trial-target" }, BENEFIT),
+      [{ ...SAFE_CLAIM, quote: label }], draft);
+    expect(result.findings_card).toMatchObject({ status: "checked" });
+    expect(tiedPlaces(result)).toEqual([]);
+  });
+
   it("leaves disjoint quotes in identical link text and target untied", () => {
     const draft = `The trial used [velorin:control](velorin:control).\n\n${DRAFT}`;
     expect(tiedPlaces(check(cardOf({ ...SAFE, answer_quote: "control" }),

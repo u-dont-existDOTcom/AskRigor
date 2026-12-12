@@ -102,8 +102,9 @@ GPT reviewed the draft, and its fix round changed five things. The design above 
   transaction (`keepNewUnshownFor`), so a failed write leaves nothing on the lists. With the setting off the two calls
   are as on `main`.
 
-Two of the when-in-doubt cases are the build's choices and wait for the owner (`docs/design-decisions.md`): a call
-without `safety_claims`, and quotes found only in different link forms.
+One of the when-in-doubt cases is the build's choice and waits for the owner (`docs/design-decisions.md`): a call
+without `safety_claims`. The second named here, quotes found only in different link forms, was removed after Claude's
+review (below).
 
 ## After Claude's review (12 Dec 2026)
 
@@ -118,3 +119,8 @@ without `safety_claims`, and quotes found only in different link forms.
   without a `safety_claims` of its own. Anything else makes every finding of the card wait. This replaces "Lost
   declarations" above: a list inside a `later_inputs` sent as text or as a list, which is dropped whole, signed no tie,
   and an empty list in `later_inputs` beside an empty top-level list now makes the card wait too.
+- **No link-form rule.** A finding no longer waits merely because it and a safety quote are found in one paragraph
+  only in different link forms: their places are compared as any others, a link whose text and target differ counting
+  as one place, so they tie only when they overlap. A finding found only by one link's target and a safety quote found
+  only by another link's text, clearly apart, no longer tie. A paragraph whose renderings can't be lined up (nested
+  links) still ties by itself. This replaces "Quotes found only in different link forms still tie" above.

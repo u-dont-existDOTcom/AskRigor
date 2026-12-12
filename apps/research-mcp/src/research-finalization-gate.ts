@@ -6562,10 +6562,11 @@ function safetyQuotesOverlap(left: SafetyQuoteMatch, right: SafetyQuoteMatch, li
  * kind and direction are never read, so benefit and harm are treated alike.
  *
  * When in doubt a finding counts as tied. Every finding: with no answer, with no safety_claims (passed as undefined
- * whenever safetyClaimsComplete finds the call's declaration incomplete), or when a safety quote is found nowhere. One finding: when its own quote is found nowhere, when it and a safety quote are found in one block only in
- * different link forms, or when their places there can't be compared. An empty list declares no safety claim and ties
- * nothing. Leaving the list out, and the different link forms, are the build's choices, not the owner's answer
- * (docs/design-decisions.md).
+ * whenever safetyClaimsComplete finds the call's declaration incomplete), or when a safety quote is found nowhere.
+ * One finding: when its own quote is found nowhere, or when its places and a safety quote's in one block can't be
+ * lined up between the two forms (nested links). Found only in different link forms and clearly apart, they don't tie
+ * (the review of 12 Dec 2026, finding 3). An empty list declares no safety claim and ties nothing. Leaving the list
+ * out is the build's choice, not the owner's answer (docs/design-decisions.md).
  */
 function safetyClaimTies(
   draft: string | undefined,
@@ -6593,10 +6594,9 @@ function safetyClaimTies(
       const matches = safetyQuoteMatches(findingViews, forms, false, placesOf);
       if (!matches.length) continue;
       foundFindings.add(index);
-      if (declared.some((claim) => claim.length > 0 && (
-        !matches.some((a) => claim.some((b) => a.view.byTarget === b.view.byTarget)) ||
-        matches.some((a) => claim.some((b) => safetyQuotesOverlap(a, b, links)))
-      ))) tied.add(index);
+      if (declared.some((claim) => matches.some((a) => claim.some((b) => safetyQuotesOverlap(a, b, links))))) {
+        tied.add(index);
+      }
     }
   }
   if (foundClaims.size !== claims.length) return every;
