@@ -3,11 +3,13 @@
 > W17d, 10 December 2026: this record is kept from draft 591. The rebuild keeps the caller route only, so the
 > server-reader fixes named below are history. The rebuild kept the rechecked rubric below. The fix round of
 > 12 December 2026 then changed one sentence of the second reader's prompt: its candidates are labelled by position
-> (`f1` to `f3`) in place of the first reader's own IDs, and the sentence no longer calls the candidates "hints
-> only". The first-reader and repair-reader prompts are as they were, but the rubric ID is derived from all three,
-> so it is no longer the rechecked one: after that round it was
-> `d67f0002be31c1ac4c51bcc715e1392ccdc1ad0b4b4527f888840e98129af56f`, and inspect's `sense_check.rubric_id` gives
-> the running one. No run recorded here used the new second-reader prompt.
+> (`f1` to `f3`) in place of the first reader's own IDs, and the sentence no longer called the candidates "hints
+> only" (rubric `d67f0002be31c1ac4c51bcc715e1392ccdc1ad0b4b4527f888840e98129af56f`). A later commit the same day
+> put the two words back while keeping the explanation of the IDs: "The candidate IDs (f followed by the original
+> finding position) and exact passages are hints only." The first-reader and repair-reader prompts are as they
+> were, but the rubric ID is derived from all three, so it is no longer the rechecked one: it is now
+> `5c91f9ea919299edbbf37354170e58291fd39afdf569f7513d116ff6fdcf7c02`, and inspect's `sense_check.rubric_id` gives
+> the running one. No run recorded here, and no reader run since, used this exact second-reader prompt.
 
 ## Scope
 

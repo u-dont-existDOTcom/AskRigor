@@ -34,20 +34,26 @@ takes draft 591's caller route by removal: AskRigor reads no draft itself.
 - [ ] Owner decision before the switch is set: which flagged problems the writer is told to fix or dispute. As
   built, only those a reader at another company confirms with the same kind of problem; one confirmed with a
   different kind stays an open note.
+- [x] The instruction's words after Claude's review of the fix round (findings 1, 3 and 4; the switch is off, so
+  nothing live changed): the Claude reader's status must have no `apiKeySource`, and no `ANTHROPIC_API_KEY`,
+  `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK` or `CLAUDE_CODE_USE_VERTEX` may be set
+  for the run, with account details from the status kept out of the declaration; the sentence on repeated model
+  calls names the draft review, the second reader, the meaning judge and the dossier privacy reader; the second
+  reader's prompt calls the positional IDs and passages "hints only" again, which moved the rubric ID to
+  `5c91f9ea…`.
 - [ ] Also before the switch is set (Claude's review of the fix round, 12 December 2026):
-  - The Claude sign-in check requires four status fields that stay the same with an API key, a bearer token or
-    another endpoint in the environment (Claude Code 2.1.337: `apiKeySource` alone shows the key, and nothing
-    shows the other two). The instruction says in words to skip Claude for a key or an override, without a check.
-  - The caller must offer the second reader exactly the findings the server will find usable, but is told only to
-    check each quotation; a difference loses the second reading and the one attempt.
-  - The instruction's sentence on repeated model calls names the draft review and the dossier privacy reader; the
-    second reader and the meaning judge are tried again the same way.
-  - The second reader's changed prompt sentence no longer calls its candidates "hints only", and no recorded run
-    used the changed prompt.
-  - Where `ASKRIGOR_PLAIN_GUIDANCE` also holds, inspect's text still opens with this instruction's orders, and a
-    paid private account's also says the person has not agreed to share the research with any other service.
-  - With the switch on, inspect's text for a text client grows from about 6,300 to about 36,500 characters (a
-    fixture on the Claude surface), and the instruction is in it three times.
+  - Run the two readers once on the planted and clean passages with the final second-reader prompt: no reader run
+    has used it, nor the fix round's wording before it.
+  - Finding 2: the caller must offer the second reader exactly the findings the server will find usable, but is
+    told only to check each quotation; a difference loses the second reading and the one attempt. Suggested: a
+    `caller` declaration with `first` alone returns the exact second-reader input without using the attempt, as
+    `prepare_repair` does for the repair.
+  - Finding 8: where `ASKRIGOR_PLAIN_GUIDANCE` also holds, inspect's text still opens with this instruction's
+    orders, and a paid private account's also says the person has not agreed to share the research with any other
+    service. With the switch on, inspect's text for a text client grew from about 6,300 to about 36,500 characters
+    at the fix round (a fixture on the Claude surface), and the instruction, now about 5,400 characters, is in it
+    three times.
+  - The skill line returns with the change that sets the switch (above).
 
 The development evidence and earlier review dispositions are kept in the
 [whole-answer review plan](2026-12-03-whole-answer-review-reliability.md) and its

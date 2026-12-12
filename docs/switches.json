@@ -357,13 +357,13 @@
       "owner_answer": "Decided by the owner, 30 Nov 2026 (build) and 8 Dec 2026 (no Venice); rebuilt without a server reader, 10 Dec 2026; which flagged problems must be fixed awaits the owner (docs/design-decisions.md:259-260)",
       "since": null,
       "finished": "untested",
-      "paid": "no: AskRigor makes no API call for it; the person's own AI runs both readers. Each submission reruns the ordinary final check, whose own readers, where they are on, can make a call (apps/research-mcp/src/sense-check.ts:260-261)",
-      "next_step": "The owner's decision on which flagged problems must be fixed, the open points before the switch is set (docs/superpowers/plans/2026-12-10-w17d-sense-check-own-ai.md:37), then a trial on the owner's development accounts.",
+      "paid": "no: AskRigor makes no API call for it; the person's own AI runs both readers. Each submission reruns the ordinary final check, whose own readers, where they are on, can make a call (apps/research-mcp/src/sense-check.ts:263-264)",
+      "next_step": "The owner's decision on which flagged problems must be fixed, the open points before the switch is set (docs/superpowers/plans/2026-12-10-w17d-sense-check-own-ai.md:44), then a trial on the owner's development accounts.",
       "next_step_due": null,
       "note": "Built behind the switch, off, not released; nothing sets it (docs/design-decisions.md:259).",
       "code": [
-        "apps/research-mcp/src/sense-check.ts:266",
-        "apps/research-mcp/src/sense-check.ts:271",
+        "apps/research-mcp/src/sense-check.ts:269",
+        "apps/research-mcp/src/sense-check.ts:274",
         "apps/research-mcp/src/register-tools.ts:2562",
         "apps/research-mcp/src/register-tools.ts:3114",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1640"

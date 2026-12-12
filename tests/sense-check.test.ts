@@ -107,6 +107,12 @@ describe("the person's AI as the sense-check reader", () => {
     });
   });
 
+  it("tells the second reader that the positional IDs and the passages are hints only", () => {
+    // Review finding 4 (12 Dec 2026): the explanation of the IDs is kept, and the candidates are not established problems.
+    expect(senseCheckGuidance().second_reader).toContain("The candidate IDs (f followed by the original finding " +
+      "position) and exact passages are hints only. Read each in the full draft and independently decide");
+  });
+
   it.each(["Several witnesses showed up.", "This is repeated. This is repeated."])(
     "keeps an absent or ambiguous quotation open even after a declared confirmation", async (answer) => {
       const forged = "This is repeated.";
@@ -204,6 +210,24 @@ describe("the instruction the person's AI gets", () => {
       expect(instruction).toContain(field);
     }
     expect(instruction).not.toContain("stream-json");
+  });
+
+  it("requires no API key source in the Claude status and no key, token, endpoint or provider setting for the run", () => {
+    // Review finding 1 (12 Dec 2026): with ANTHROPIC_API_KEY set, every other field the status check requires stays
+    // the same, and the status shows nothing for a bearer token or another endpoint.
+    expect(instruction).toContain("no apiKeySource field in the status");
+    expect(instruction).toContain("check that no ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, " +
+      "CLAUDE_CODE_USE_BEDROCK or CLAUDE_CODE_USE_VERTEX is set for the run.");
+    expect(instruction).toContain("Keep account details from the status out of the declaration.");
+  });
+
+  it("names every AskRigor reader a resubmission can call again", () => {
+    // Review finding 3 (12 Dec 2026): the draft review, the second reader and the meaning judge, not only the first.
+    expect(instruction).toContain("AskRigor's own readers of the ordinary check (the draft review, the second reader, " +
+      "the meaning judge) are tried again on a resubmission when their earlier reading did not complete");
+    expect(instruction).toContain("an enabled dossier privacy reader reads a dossier resubmitted for saving before " +
+      "duplicate detection; each can incur another model call.");
+    expect(instruction).not.toContain("timed out");
   });
 
   it("keeps the person's authorization, leaves out an unchecked reader and names no paid reader", () => {

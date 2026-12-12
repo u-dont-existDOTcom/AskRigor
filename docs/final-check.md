@@ -893,7 +893,8 @@ inputs, the passing result's `round_token` and its `carry_forward` as `carried_s
 asking a model to calculate hashes. The initial JSON is `{question, question_source, answer}`; the second adds
 `candidates: [{id, quotes: ["exact quotation", ...]}]` for the usable findings. Assign each candidate its
 one-based position in the first reply (`f1`, `f2`, `f3`). Keep those positions when skipping an unusable finding.
-Send only those IDs and exact quotation strings. The second reader returns its verdicts with the supplied IDs.
+Send only those IDs and exact quotation strings. The second reader's prompt calls the IDs and passages hints only
+and asks it to decide independently; it returns its verdicts with the supplied IDs.
 
 `question_source` is `asked` or `research_target` on this route; `none` is not used. Supply the original question
 in `later_inputs.asked`; a target substituted for a missing question produces an explicit limit. The question
@@ -933,9 +934,13 @@ person's subscription, not an API key. Without that check, that reader is left o
 
 - **Claude.** Before supplying the question or draft, run `claude auth status --json` with empty stdin using the
   reader's exact executable, working directory, settings and environment. Require exit code 0, `loggedIn: true`,
-  `authMethod: "claude.ai"`, `apiProvider: "firstParty"` and a recognized `subscriptionType` for the signed-in plan.
-  Skip the reader for an API key, a provider or endpoint override, or an inconclusive status. Keep account
-  details out of the declaration. [Claude CLI reference](https://code.claude.com/docs/en/cli-reference)
+  `authMethod: "claude.ai"`, `apiProvider: "firstParty"`, a recognized `subscriptionType` for the signed-in plan
+  and no `apiKeySource` field, and check that no `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`,
+  `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK` or `CLAUDE_CODE_USE_VERTEX` is set for the run. The status
+  shows a key in the environment only as `apiKeySource`, and shows nothing for a bearer token or another endpoint,
+  so the run's environment is checked too. Skip the reader for an API key, a provider or endpoint override, or an
+  inconclusive status. Keep account details from the status out of the declaration.
+  [Claude CLI reference](https://code.claude.com/docs/en/cli-reference)
 - **codex:** `codex login status` reports a ChatGPT sign-in, and no `OPENAI_API_KEY` or `CODEX_API_KEY` is set for
   the run.
 - **gemini:** its settings select the Google sign-in (`oauth-personal`), and no `GEMINI_API_KEY`, `GOOGLE_API_KEY`

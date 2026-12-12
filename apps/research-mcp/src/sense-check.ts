@@ -89,7 +89,7 @@ Return {"coverage":"complete","coverageReason":"","findings":[...] }.`;
 
 export const SENSE_CHECK_SECOND_PROMPT = `${common}
 
-The candidate IDs (f followed by the original finding position) label exact passages. Read each in the full draft and independently decide
+The candidate IDs (f followed by the original finding position) and exact passages are hints only. Read each in the full draft and independently decide
 whether it shows a material problem. Use no diagnosis other than your own. Evaluate every candidate.
 Each verdict has id (the supplied candidate ID), decision ("confirm", "reject" or "unsure"), kind (your
 independently chosen kind when confirming, null if none) and reason (brief, at most 600 characters).
@@ -140,8 +140,10 @@ const CALLER_LINE = "The sense check uses readers you run. Start either reader o
   "these words and you have checked that the run uses the person's subscription. Check as follows: for claude, " +
   "before supplying the question or draft, run claude auth status --json with empty stdin in the same execution environment " +
   "as the reader (same executable, working directory, settings and environment). Require exit 0, loggedIn true, " +
-  'authMethod "claude.ai", apiProvider "firstParty" and a recognized subscriptionType for the signed-in plan. ' +
-  "Skip Claude for an API key (including ANTHROPIC_API_KEY), a provider or endpoint override, or an uncertain route. " +
+  'authMethod "claude.ai", apiProvider "firstParty", a recognized subscriptionType for the signed-in plan and no ' +
+  "apiKeySource field in the status, and check that no ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, " +
+  "CLAUDE_CODE_USE_BEDROCK or CLAUDE_CODE_USE_VERTEX is set for the run. Skip Claude for an API key, a provider or " +
+  "endpoint override, or an uncertain route. Keep account details from the status out of the declaration. " +
   "For codex, codex login status reports a ChatGPT sign-in and " +
   "no OPENAI_API_KEY or CODEX_API_KEY is set for the run; for gemini, its settings select the Google sign-in " +
   "(oauth-personal) and no GEMINI_API_KEY, GOOGLE_API_KEY or GOOGLE_GENAI_USE_VERTEXAI is set for the run. Without " +
@@ -163,8 +165,9 @@ const CALLER_LINE = "The sense check uses readers you run. Start either reader o
   "The old text and findings are resubmitted for this call; the server keeps only their digests. " +
   "Every submission reruns finalize_research. A round with steps counts toward the limit of ten; " +
   "a pass with no next steps does not advance the round counter. The sense check itself makes no model call. " +
-  "An ordinary draft review that timed out can incur another model call on resubmission. An enabled dossier privacy " +
-  "reader also runs before duplicate detection when the dossier is resubmitted for saving. " +
+  "AskRigor's own readers of the ordinary check (the draft review, the second reader, the meaning judge) are tried " +
+  "again on a resubmission when their earlier reading did not complete, and an enabled dossier privacy reader reads " +
+  "a dossier resubmitted for saving before duplicate detection; each can incur another model call. " +
   "While card saving is on, a findings_card in it is sent to the library again, which " +
   "keeps one card for the same findings of the same research; a research_dossier in it is sent for saving again. A " +
   "passing result's line not to call finalize_research again in this turn does not stop these calls; make no other " +
