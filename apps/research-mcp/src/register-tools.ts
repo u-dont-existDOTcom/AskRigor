@@ -5379,6 +5379,9 @@ async function invokeOpenFullTextMcp(
   const studyMapShape = receipt !== undefined &&
     (operationId === "validate_study_method_audit" || operationId === "validate_review_method_audit")
     ? ` ${gemini ? STUDY_MAP_AT_AUDIT_GEMINI : STUDY_MAP_AT_AUDIT}` : "";
+  // W49 (bug reports 103, 119 and 134): a study audit that marked any area says so from the receipt it just signed,
+  // after the reading's words and the study map's shape, and again as structuredContent.audit_limits_guidance for an
+  // app that hands its model only the structured result (audit-limits.ts).
   const auditGuidance = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), !gemini);
   return withResearchReceipt({
     content: [{

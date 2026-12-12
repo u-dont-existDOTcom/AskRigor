@@ -164,8 +164,9 @@ const labelled = (area: AuditArea) => `${AUDIT_AREA_LABEL[area]} (${area})`;
 const programs = (which: readonly AuditProgram[]) => which.map((program) => PROGRAM_WORDS[program]).join(" or ");
 
 /**
- * The sentence a study audit's result adds, once, from the receipt it just signed: what it marked, and how the answer
- * says it. Nothing for another kind of receipt, one without marks, or one from before this build. On Gemini, whose
+ * The sentence a study audit's result gives, once in its text and once as structuredContent.audit_limits_guidance (for
+ * an app that hands its model only that), from the receipt it just signed: what it marked, and how the answer says it.
+ * Nothing for another kind of receipt, one without marks, or one from before this build. On Gemini, whose
  * catalog has no final check, it stops at the answer's words, as readingResultNote does.
  */
 export function auditLimitsResultNote(receipt: string | undefined, secret: string | undefined, finalCheck = true): string {

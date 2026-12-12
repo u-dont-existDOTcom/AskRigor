@@ -3648,6 +3648,8 @@ export function finalizeResearch(
   // limit; one the draft cites gets notes until later_inputs.audit_limits gives each owed area words the draft shows,
   // matched exactly, with no tie to the paragraph citing it. Which words say which area is the model's declaration.
   // The quote must occur in the text the reader sees, including link labels.
+  // Notes and limits only: nothing here holds the answer back or counts a round. The marks are those of the paper's
+  // latest-issued audit, across the identifiers receipts tie together (auditKey, above), as the figures check's are.
   {
     const blocks = shownBlocks.map((block) => caveatText(visibleText(block)));
     const shown = (quote: string) => {
