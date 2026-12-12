@@ -8,6 +8,14 @@ How to use this:
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident.
 
+## Collecting a long-draft review
+
+On 10 December 2026 the owner confirmed that an unchanged final check collecting a pending long review keeps its
+signed round state. Counting the two-minute wait would spend the revision check after a pass or advance a stuck
+step before the AI received the advice. The existing input digests identify a collection. Genuine revisions use
+ordinary accounting. Keeping a second server-side copy of the round state was also considered. The signed token
+already provides that state.
+
 ## Atlas research requests
 
 **Propose new investigations separately from findings; complement rather than replace existing research registries and funding platforms.**
@@ -137,6 +145,27 @@ Not done: every account (the owner's direction, with about 10 calls a day for a 
 **On a dev account AskRigor reviews the draft at the final check: one model call of AskRigor's own reads the person's words and the draft (two web searches at most) and names up to three things the person would most likely have to ask next; the check adds them as one note, as advice, and changes nothing else.**\
 Why: the owner, 13 Nov, choosing 301a: a good first answer is the one a chain of follow-up questions would have ended on, and AskRigor can ask that of a model itself rather than leave it to the person's AI. It is advice only because owner answers 193a, 195a and 217b allow the final check no new blocking check: its status, next steps, receipts and findings card are the same with the review as without it. A question is reviewed once (a key of the account and the person's words, for an hour), so the AI revises once and checks again, and a review that did not run says so in one line. The owner raised the ceiling for all paid Claude API features together from USD 3 to 7 a day for it ("you could spend upo to $7 per day if needed").\
 Not done: every account; a blocking check on what it finds; showing it on the call record or the account page; the rubric is the owner's and may be replaced (its version is in the key). · Decided: 13 Nov 2026 (owner answer 301a, in the owner's Inbox).
+
+**Review long drafts in sections, read across the sections, and show every surviving point.** Owner answer 485b
+on 9 December 2026 replaces the 30 November policy of skipping the draft above 24,000 UTF-16 units. The single-call
+decision above still applies through that limit. Both paths use the same dev-account switch and provide advice.
+
+On six saved answers with 30 previously identified faults, the first scorer and a second, blinded scorer found the
+following results across two runs. Counts use the same scorer order in both columns.
+
+| Method | Known faults per run | Distinct known faults found in either run |
+| --- | --- | --- |
+| Sections plus cross pass, every point | 1.92 / 1.50 | 13 / 11 |
+| Whole draft in one call | 1.08 / 1.00 | 8 / 7 |
+| Sections merged down to three points | 1.25 / 1.08 | 9 / 8 |
+
+The owner chose the higher coverage and accepted about ten points per answer. The whole-draft call missed more
+known faults, and merging to three discarded findings. On a separate reconstruction the chosen method identified
+two of the three planted faults under both scorers. The scorers counted 17 and 29 false alarms among 120 points.
+They attributed 13 and 26 of those, respectively, to information missed across a cut. A presence check now asks
+for the passage elsewhere and requires a literal quotation after whitespace normalization before suppressing a
+missing claim. Its effect on real answers still needs the owner's comparative measurement.
+[Public test record](audits/2026-12-09-long-draft-review-test.md)
 
 **An app that makes the final check's AI readings itself says so in the call (`later_inputs.ai_readings` `"caller"`), and the server then makes none for that call, on any account: no review of the draft, no second reading, no meaning judge. The rule checks are the same, and the result, the receipt and the check line say who made the readings.**\
 Why: the owner, 15 Nov, choosing 310a: the owner's runner researches on the owner's Claude plan and can run the same three rubrics there, but a dev account's check paid for the review (about USD 0.11) on every call that carried the answer, so the runner could not use the server's check at all. What only the server can do is the part that costs nothing: verify its own signed proof of what was read and tie the answer's links, readings and declared figures to it. Judging meaning can be done by any good model, and the result says who did it. The owner's Inbox reply the same day: "this should be for all accounts"; the second reading is the one reading the server makes for every account, so the mark is read for every account. A pass tests safety statements, harms and figures only as far as the call declares them (the runner's replay of 15 Nov: with sources and readings alone, a stopped answer passed), so the result counts what the call declared.\

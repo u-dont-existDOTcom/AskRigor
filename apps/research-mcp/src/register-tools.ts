@@ -44,7 +44,7 @@ import { ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwit
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
 import {
-  answerReviewNote, researchReviewerFromEnv, type ResearchReviewer, type ResearchReviewerCall,
+  answerReviewNote, researchReviewerFromEnv, type LongReviewRound, type ResearchReviewer, type ResearchReviewerCall,
 } from "./research-reviewer.js";
 import {
   abstractDocument, lookUpSourceLines, quoteCache, SOURCE_LINE_CONFIRMED, sourceLineConfirmed, sourceLineDocument,
@@ -3149,18 +3149,30 @@ function defineResearchOperations(
       // Owner answer 302: a light look-up's draft is not reviewed, and the review counts nothing for it. The lane is
       // the one accepted in the caller's trial receipt or given by AskRigor's planner for this account and target.
       // It can neither fail the check nor hold it up. With no lane, the draft is reviewed as before.
-      const reviewed = (lane: ResearchLane | undefined) => lane === "light" ? LIGHT_LANE_NOT_REVIEWED
-        : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
-          researcher!.accountKey);
+      const previousRound = reviewer?.enabled && checkedInput?.round_token && secret !== undefined
+        ? readCheckRound(checkedInput.round_token, { secret, bind: roundBinding(checkedInput.research_target),
+            now: new Date() }).previous : undefined;
+      const reviewed = (lane: ResearchLane | undefined, collectOnly: boolean) => {
+        const source = { asked, researchTarget: checkedInput!.research_target, answer: draft! };
+        const accountKey = researcher!.accountKey;
+        // A provisional check can collect work it already started, but never admits a new paid review.
+        if (collectOnly && !reviewer!.hasPending?.(source, accountKey)) return undefined;
+        let longReview: LongReviewRound | undefined;
+        const outcome = lane === "light" ? Promise.resolve(LIGHT_LANE_NOT_REVIEWED)
+          : reviewer!.review(source, accountKey, {
+              collectOnly,
+              ...(previousRound?.reviewTicket === undefined ? {} : { previousTicket: previousRound.reviewTicket }),
+              onLongReview: state => { longReview = state; },
+            }).catch(() => REVIEW_FAILED);
+        return { outcome, longReview };
+      };
       const lane = !laneAsked ? undefined
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
-      const startReview = () => reviewer?.enabled !== true ? undefined
-        : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
-      const mightHavePendingResearch = reviewer?.enabled === true && checkedInput !== undefined && secret !== undefined &&
-        ((checkedInput.full_research_pending?.length ?? 0) > 0 ||
-          (checkedInput.round_token !== undefined && readCheckRound(checkedInput.round_token, {
-            secret, bind: roundBinding(checkedInput.research_target), now: new Date()
-          }).previous?.fullResearch !== undefined));
+      const startReview = (collectOnly = false) => reviewer?.enabled !== true ? undefined
+        : lane!.then(found => reviewed(found, collectOnly), () => reviewed(undefined, collectOnly))
+          .catch(() => ({ outcome: Promise.resolve(REVIEW_FAILED), longReview: undefined }));
+      const mightHavePendingResearch = reviewer?.enabled === true &&
+        ((checkedInput?.full_research_pending?.length ?? 0) > 0 || previousRound?.fullResearch !== undefined);
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
@@ -3219,7 +3231,12 @@ function defineResearchOperations(
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
       let result = finalizeResearch(input, gateOptions);
       const researchPending = fullResearchPendingOf(result);
-      const reviewing = researchPending ? undefined : earlyReview ?? startReview();
+      const dispatched = await (earlyReview ?? startReview(researchPending));
+      const reviewing = dispatched?.outcome;
+      if (dispatched?.longReview !== undefined) {
+        gateOptions = { ...gateOptions, longReview: dispatched.longReview };
+        result = finalizeResearch(input, gateOptions);
+      }
       // Atlas news (the 23 Nov 2026 news audit): a news card whose DOI the full-text tool admitted no copy of, with no
       // record or text of it read (a short news item), is read in that DOI's PubMed record, which AskRigor fetches
       // itself; with a record whose own DOI is the card's, the check is made again with it. Its own deadline; past it,
@@ -3558,14 +3575,14 @@ function defineResearchOperations(
       // the check can drop it and nothing else of the result depends on it.
       if (reviewing !== undefined) {
         const review = await reviewing;
-        const reviewNote = answerReviewNote(review);
+        const reviewNote = answerReviewNote(review, result.turn_already_passed === true);
         // Only a review that ran looked for what an earlier one found; only its gaps are about the answer. One that did
         // not run is named apart for the reader (Fable's check of 17 Nov 2026).
         if (review.reviewing.status === "reviewed") lateCoverage.push("review");
         if (reviewNote !== undefined) {
           addLateNote(reviewNote, review.reviewing.status === "reviewed" && review.reviewing.review.gaps.length > 0
             ? { checker: "review" } : { checker: "review", call: true,
-              ...(review.reviewing.status === "reviewed" ? {} : { notRun: true as const }) });
+              ...(review.reviewing.status === "skipped" ? { notRun: true as const } : {}) });
         }
       }
       // Owner answer 310a: what a call that leaves the AI readings to its caller did not get from the server, and a

@@ -315,7 +315,7 @@ function nonSpace(line: string, from: number): number {
 const onlySpaces = (line: string, from: number): boolean => nonSpace(line, from) === line.length;
 
 /** An ATX heading's text without its markers, or undefined. */
-function atxHeading(line: string, at: number): string | undefined {
+export function atxHeading(line: string, at: number): string | undefined {
   let end = at;
   while (end < line.length && line[end] === "#") end += 1;
   if (end - at < 1 || end - at > 6 || (end < line.length && line[end] !== " ")) return undefined;
@@ -329,7 +329,7 @@ function atxHeading(line: string, at: number): string | undefined {
 }
 
 /** A code fence's character and length, or undefined; a backtick fence's info string has no backtick. */
-function fenceOpening(line: string, at: number): { character: string; length: number } | undefined {
+export function fenceOpening(line: string, at: number): { character: string; length: number } | undefined {
   const character = line[at];
   if (character !== "`" && character !== "~") return undefined;
   let end = at;
@@ -339,7 +339,7 @@ function fenceOpening(line: string, at: number): { character: string; length: nu
 }
 
 /** A closing fence repeats the opening character at least as many times, followed only by spaces. */
-function closesFence(line: string, at: number, fence: { character: string; length: number }): boolean {
+export function closesFence(line: string, at: number, fence: { character: string; length: number }): boolean {
   let end = at;
   while (line[end] === fence.character) end += 1;
   return end - at >= fence.length && onlySpaces(line, end);

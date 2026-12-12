@@ -161,7 +161,8 @@ pass they take the one further check; after a repeat pass none is added). A note
 so; a note saying something in the answer is wrong (a quote not in the paper's text, two studies that may be one
 dataset) is fixed now. A change that fixes the answer itself (what a note says is wrong in it, a limit that changes
 what this person should believe or do, limits repeated word for word, or an error found in it) is checked once more,
-the turn's last. A pass after a pass in the same turn, known from the carried state's turn and last status and the
+the turn's last. Collecting a pending long review with the same verified turn token and unchanged check inputs
+keeps the first pass's guidance and the opportunity to check a revision. A pass after a pass in the same turn, known from the carried state's turn and last status and the
 round token, with no stored state, says it is the turn's last check and sets the runtime-only `turn_already_passed`;
 there the limits guidance, the repeated-limits note and the notes' heading ask for the fix with no further check.
 Since 13 November 2026 everything such a result says follows that (Greptile's review of 12 November, P2: its guidance
@@ -829,6 +830,28 @@ development measurement on #393's run is `docs/audits/2026-11-02-meaning-judge-d
 question put it, it returns notes only and stops no answer until a regression run has measured it against the
 owner's judges.
 
+For a draft over 24,000 UTF-16 units, the first eligible check starts a sectioned review and returns promptly.
+Call again in about two minutes. A running review reports elapsed time. A finished review delivers its points
+once, including when the draft has changed. With a verified token for this turn and the same draft, research
+records and declaration digests as the previous check, collection reissues the previous round state exactly.
+The ten-round limit and the repeated-step counts advance only on ordinary checks. Changed inputs always take
+the ordinary path. After delivery, an unchanged repeat also takes that path. Without a verified token the
+call is a first check and can still collect a pending review for the question.
+
+The review cuts at headings and, where needed, within a section to stay under 20,000 UTF-16 units per part.
+Each part gets the original rubric, its position and the whole outline. The cross pass reads the opening, the outline
+and the part findings. A missing claim can be removed when another part contains the model's quoted sentence after
+whitespace normalization. Whole-answer missing claims are checked against every part. The note gives whole-answer
+points first and then the surviving points in draft order, with a label for each part. It names any unread parts.
+
+At most three sectioned-review calls run simultaneously in the process. A call has up to 60 seconds and the review
+has 240 seconds in total. Finished findings wait only in process memory until delivery or one hour. The same
+question gets one hour of duplicate suppression after delivery. If the service restarted, returning the preceding
+signed token lets it report the interrupted review once. A retry goes through the usual account and budget limits.
+Each long review uses one account count and reserves USD 1.80. The account, daily spending and owner limits apply
+before any part is sent.
+
+The following single-call behavior applies through 24,000 UTF-16 units.
 Owner answer 301a (13 November 2026) adds AskRigor's own review of the draft, for the owner's dev accounts only, and
 no blocking rule. When a dev account's call carries an answer draft, whatever the check's status, one Claude API call
 (`apps/research-mcp/src/research-reviewer.ts`, the owner's rubric, up to two web searches) reads the person's words
