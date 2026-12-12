@@ -296,7 +296,7 @@ function computeTable(table: FoundTable, factBudget: number): TableFactsTable {
 
 type CellForm =
   | "blank" | "dash" | "text" | "fraction" | "count_percent" | "count_paren" | "plain_number" | "percentage_only"
-  | "per_mille" | "fractional_count" | "inequality" | "range" | "plus_minus" | "censored" | "other_numeric"
+  | "per_mille" | "fractional_count" | "negative_number" | "inequality" | "range" | "plus_minus" | "censored" | "other_numeric"
   | "ambiguous_token" | "unlinked_superscript";
 
 interface CellReading {
@@ -439,7 +439,9 @@ class TableComputation {
       return { form: Array.from(shape).every((character) => DASHES.has(character)) ? "dash" : "text", values, tokens };
     }
     let form: CellForm;
-    if (shape === "#/#") form = whole(0) && whole(1) ? "fraction" : "fractional_count";
+    if ((shape === "#/#" && values.some((value) => value.negative)) ||
+      ((shape === "#(#%)" || shape === "#(#)" || shape === "#") && values[0]!.negative)) form = "negative_number";
+    else if (shape === "#/#") form = whole(0) && whole(1) ? "fraction" : "fractional_count";
     else if (shape === "#(#%)") form = whole(0) ? "count_percent" : "fractional_count";
     else if (shape === "#(#)") form = whole(0) ? "count_paren" : "other_numeric";
     else if (shape === "#(#‰)" || shape === "#(#‱)") form = "per_mille";

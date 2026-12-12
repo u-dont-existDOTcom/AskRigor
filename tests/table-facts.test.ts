@@ -541,7 +541,8 @@ describe.each(FORMATS)("read as %s", (current) => {
         expect(facts(document, "risk_difference")).toHaveLength(0);
       });
 
-      it.each([["dash", "–"], ["blank", ""], ["text", "NR"]])("returns a %s cell itself with its reason, and no number", (form, text) => {
+      it.each([["dash", "–"], ["blank", ""], ["text", "NR"], ["negative_number", "-37 (-27.0%)"],
+        ["negative_number", "−37/137"], ["fractional_count", "37.4 (27.3%)"]])("returns a %s cell itself with its reason, and no number", (form, text) => {
         const document = read([simple(["", "Group A (N = 137)", "Group B (N = 149)"], ["Outcome", text, "19 (12.8%)"])]);
         const table = document.tables[0]!;
         const position = table.cells.find((cell) => cell.text === text && !cell.header && cell.row_label !== undefined)!;
