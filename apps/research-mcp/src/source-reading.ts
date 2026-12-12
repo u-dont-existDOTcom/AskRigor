@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { rule, type CheckRule } from "./check-rules.js";
+import { BRACKET_FORM } from "./full-protocol.js";
 import { verifyResearchReceipt } from "./research-receipts.js";
 
 /**
@@ -336,16 +337,11 @@ export const DECLARABLE_WITHOUT_RECEIPT: ReadonlySet<AnswerReading> = new Set(["
   "conference_abstract", "secondary_only", "metadata_only"]);
 
 /**
- * W55 point 4 (owner answer 493): the bracket's form, said by every text that asks for a source's reading: one short
- * bracket right after the source's name, where the answer first uses it as evidence, with one invented example; a
- * closing paragraph doesn't count; a source from the AI's own search gets one too, marked as its own account; and
- * "examined, not audited" is only ever the AI's own account (3b). Where one result gives several such texts, it says
- * this once, in the last (onceBracketForm).
+ * W55 point 4 (owner answer 493): the bracket's form (BRACKET_FORM), said by every text that asks for a source's
+ * reading. It is defined in full-protocol.ts, which must import nothing local (tests/sense-check.test.ts), and
+ * re-exported here for the modules and tests that read it with the rest of a source's reading.
  */
-export const BRACKET_FORM = "Say how each source was read in a short bracket right after its name, where the answer " +
-  "first uses it as evidence, as in \"Example Trial 2024 (abstract only, not audited)\"; a closing paragraph doesn't " +
-  "count. A source from your own search gets one too, ending \"by the AI's own account\", and \"examined, not " +
-  "audited\" is only ever your own account.";
+export { BRACKET_FORM };
 
 /**
  * A text that holds the bracket's form more than once, with it said only in its last place (in a final check's result,

@@ -1,4 +1,18 @@
-import { BRACKET_FORM } from "./source-reading.js";
+/**
+ * W55 point 4 (owner answer 493): the bracket's form, said by every text that asks for a source's reading: one short
+ * bracket right after the source's name, where the answer first uses it as evidence, with one invented example; a
+ * closing paragraph doesn't count; a source from the AI's own search gets one too, marked as its own account; and
+ * "examined, not audited" is only ever the AI's own account (3b). Where one result gives several such texts, it says
+ * this once, in the last (onceBracketForm in source-reading.ts).
+ *
+ * It lives here, not in source-reading.ts (which re-exports it), because this file is part of the sense check's own
+ * module graph, which tests/sense-check.test.ts pins to three files with no network or provider code: importing
+ * source-reading.ts here would pull check-rules.ts and research-receipts.ts into that graph.
+ */
+export const BRACKET_FORM = "Say how each source was read in a short bracket right after its name, where the answer " +
+  "first uses it as evidence, as in \"Example Trial 2024 (abstract only, not audited)\"; a closing paragraph doesn't " +
+  "count. A source from your own search gets one too, ending \"by the AI's own account\", and \"examined, not " +
+  "audited\" is only ever your own account.";
 
 // The owner, Inbox, 27 November 2026: "maybe even "follow every step of AskRigor protocol precisely" would work best ...
 // is there any way AskRigor can inject that in". HRP already says to load the protocol and do every triggered step, but
@@ -13,7 +27,7 @@ import { BRACKET_FORM } from "./source-reading.js";
 const INSPECT_OPENING = "Follow every step of the AskRigor protocol precisely. Give any urgent action first, before " +
   "further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP " +
   "ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
-// W55 point 4 (owner answer 493): the first results also give the bracket's form (source-reading.ts, BRACKET_FORM), so
+// W55 point 4 (owner answer 493): the first results also give the bracket's form (BRACKET_FORM, above), so
 // an AI that never loads HRP's StudyReadDepthDisclosure still sees where each source's reading goes.
 const RESEARCH_DEPTH_GUIDANCE = "Do each step diligently: read what a step says to read, at the depth it says. " +
   "Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says " +
