@@ -59,6 +59,17 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
 
+  it("describes how to account for every marked area inside the later input only", () => {
+    const description = laterInputs.laterInputShape("finalize_research").audit_limits.description;
+    // It starts with what a marked area is and ends by saying nothing is held back.
+    expect(description?.startsWith("For each area a key source's method audit in this research marked (a limit, " +
+      "something it could not establish from the paper, or a program the paper does not describe): Beside the result")).toBe(true);
+    expect(description?.endsWith(" None of it holds the answer back.")).toBe(true);
+    for (const words of ["Beside the result", "most affect it", "every other marked area", "a few words",
+      "{source, area, quote}", "{source, area, reason}", "60"]) expect(description).toContain(words);
+    expect(finalizeResearchPublishedInputSchema({ relaxed: false }).properties).not.toHaveProperty("audit_limits");
+  });
+
   it("names the later inputs and their exact fields in the finalization result text", async () => {
     const result = await connected(frozenSurfaceServer("mcp"), (client) =>
       client.callTool({ name: "finalize_research", arguments: call({
@@ -248,7 +259,9 @@ describe("later_inputs (owner answer 189a)", () => {
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
         : operation.name === "finalize_research" ? ["full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
-          "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name", "search_coverage",
+          "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
+          // W49: the answer's words on each area a key study's method audit marked, notes only.
+          "audit_limits", "name_forms", "key_name", "search_coverage",
           // AskRigor#431: each listed video claim's status, a note only.
           "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.

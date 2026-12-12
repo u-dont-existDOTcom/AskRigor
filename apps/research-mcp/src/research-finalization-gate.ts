@@ -150,6 +150,7 @@ import type { NewsCard } from "./news/card.js";
 import { signedNewsClaims } from "./news/claims.js";
 import type { NewsLine, NewsLineLookup, NewsLineRequest, NewsWebPage } from "./news/web-page.js";
 import { newsStagingSchema } from "./news/staging.js";
+import { AuditLimitsByStudy, auditLimitReasonsSchema, reviewAuditLimits } from "./audit-limits.js";
 
 /**
  * Server-side completion gate for MCP research (finalize_research).
@@ -1824,6 +1825,7 @@ const finalizeResearchRetainedOutputSchema = z.object({
 }).strict();
 
 export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema.extend({
+  audit_limit_reasons: auditLimitReasonsSchema.optional(),
   full_research_next: fullResearchNextSchema.optional(),
   check_delta: checkDeltaSchema.extend({ summary: z.string() }).optional(),
   next_steps: finalizeResearchRetainedOutputSchema.shape.next_steps.describe(
@@ -3221,7 +3223,8 @@ export function finalizeResearch(
     comparisonQuotes: [] as EvidenceQuote[],
   };
   const threadReadings = new Map<string, AnswerReading>();
-  for (const { kind, claims, issuedAt } of verified) {
+  for (const receipt of verified) {
+    const { kind, claims, issuedAt } = receipt;
     if (PAPER_TIE_KINDS.has(kind)) {
       papers.tie(claims);
       comparisonPapersById.tie(claims);
@@ -3253,21 +3256,6 @@ export function finalizeResearch(
         if (typeof value === "string" && value.length > 0) validatedIds.add(normalizeIdentifier(value));
       }
     }
-    if (kind === "study_audit" && typeof claims.fig === "string") {
-      const figures = {
-        status: claims.fig,
-        values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
-        impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
-        order: typeof claims.t === "number" ? claims.t : 0
-      };
-      for (const key of ["id", "doi", "pmid", "pmcid"]) {
-        const value = claims[key];
-        if (typeof value !== "string" || value.length === 0) continue;
-        const id = normalizeIdentifier(value);
-        const earlier = studyFigures.get(id);
-        if (earlier === undefined || earlier.order <= figures.order) studyFigures.set(id, figures);
-      }
-    }
     if (kind === "full_text_route_failure" && typeof claims.doi === "string" && claims.doi !== "") {
       const doi = normalizeIdentifier(claims.doi);
       const pmcid = typeof claims.pmcid === "string" ? claims.pmcid.toUpperCase() : "";
@@ -3289,6 +3277,31 @@ export function finalizeResearch(
         const tried = leadAttempts.get(doi) ?? new Set<string>();
         tried.add(typeof claims.pmcid === "string" ? claims.pmcid.toUpperCase() : "");
         leadAttempts.set(doi, tried);
+      }
+    }
+  }
+  // Resolve aliases only after every signed identifier tie has been read. A later PubMed record can link
+  // two audits that have no identifier in common. A page shared by two papers does not link their IDs.
+  const auditKey = (id: string) => linkedPapers.identity(id);
+  const studyAuditLimits = new AuditLimitsByStudy(auditKey);
+  for (const receipt of verified) {
+    if (receipt.kind !== "study_audit") continue;
+    const { claims } = receipt;
+    const order = receiptOrder(receipt);
+    studyAuditLimits.add(claims, order);
+    if (typeof claims.fig === "string") {
+      const figures = {
+        status: claims.fig,
+        values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
+        impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
+        order
+      };
+      for (const key of PAPER_ID_FIELDS) {
+        const value = claims[key];
+        if (typeof value !== "string" || value.length === 0) continue;
+        const id = auditKey(value);
+        const earlier = studyFigures.get(id);
+        if (earlier === undefined || earlier.order <= figures.order) studyFigures.set(id, figures);
       }
     }
   }
@@ -3655,6 +3668,33 @@ export function finalizeResearch(
       }
     }
   }
+  let auditLimitReasons: FinalizeResearchOutput["audit_limit_reasons"];
+  // W49 (bug reports 103, 119 and 134; audit-limits.ts): what each key source's latest study audit here marked, the
+  // areas limitation_identified or unclear and a program the paper does not describe. Each key source with any gets a
+  // limit. A cited source gets a note for each group of areas with neither a shown quote nor an AI reason.
+  // Only the panel result receives the reasons. The meaning judge still gets the audit's marked areas.
+  // The quote must occur in the text the reader sees, including link labels. As quoteLocator compares a quote by its
+  // text, a link in the quote counts by its label, so a sentence copied exactly with its link is found, and a link's
+  // edges are word boundaries too ("drink[1](…)" ends the word "drink"; the review of #421). Words only in a link's
+  // address are not shown, in the quote or in the answer, and are refused (the review of #672, 12 Dec 2026).
+  // Notes and limits only: nothing here holds the answer back or counts a round. The marks are those of the paper's
+  // latest-issued audit, across the identifiers receipts tie together (auditKey, above), as the figures check's are.
+  {
+    const blocks = shownBlocks.map((block) =>
+      [caveatText(visibleText(block)), caveatText(visibleTextWithLinkEdges(block))] as const);
+    const shown = (quote: string) => {
+      const words = quoteForm(quote.replace(MARKDOWN_LINK_TEXT, "$1"));
+      return /[\p{L}\p{N}]/u.test(words) &&
+        blocks.some((forms) => forms.some((block) => wholeOccurrence(block, words)));
+    };
+    const review = reviewAuditLimits(input.key_sources.map((source, index) => ({
+      id: source.id, key: normalizeIdentifier(source.id), name: keySourceName(source),
+      marks: studyAuditLimits.get(source.id), cited: citedSources.has(index)
+    })), input.audit_limits ?? [], shown, normalizeIdentifier);
+    if (review.reasons.length > 0) auditLimitReasons = review.reasons;
+    for (const limit of review.limits) requireLimit(limit);
+    for (const { kind, note } of review.notes) addStep(kind, note);
+  }
   // The studies the draft links that aren't key sources (the owner, 6 November 2026: a ChatGPT answer's "Tanzania
   // cohort" link, a study a claim rests on, gave no reading at all). Only a link that names one paper exactly names a
   // study here (exactLinkPaper; the review of #422, third round): a page receipts of one paper sign, a doi.org link, or
@@ -3735,10 +3775,7 @@ export function finalizeResearch(
   // sharing identical results each reach the answer as the server's caveat.
   // Which study is right, and why, stay the model's to say.
   const keyFigures = input.key_sources.flatMap((source) => {
-    const own = normalizeIdentifier(source.id);
-    const doi = isPmid(own) ? pubmedDois.get(own) : undefined;
-    const figures = [own, ...(doi === undefined || doi === "" ? [] : [doi])]
-      .map((id) => studyFigures.get(id)).find((entry) => entry !== undefined);
+    const figures = studyFigures.get(auditKey(source.id));
     return figures === undefined ? [] : [{ source, figures, marker: source.answer_marker ?? source.id }];
   });
   for (const { source, figures, marker } of keyFigures) {
@@ -5259,8 +5296,7 @@ export function finalizeResearch(
     const checked = checkStudyMap(studyMap, options.studyMapLookup, {
       requests: studyMapRequests,
       // The identical-results test of the key studies' audited figures, for any study of the map.
-      figures: studyMapLinks.map(({ linkIds }) =>
-        linkIds.map((id) => studyFigures.get(id)?.values).find((values) => values !== undefined) ?? []),
+      figures: studyMapLinks.map(({ id }) => studyFigures.get(auditKey(id))?.values ?? []),
       shown: (quote) => showing(quote).length > 0,
       absenceClaims: absenceClaims.flatMap(({ quote, studies }, index) => {
         const resting = new Set((studies ?? []).map(normalizeIdentifier)).size;
@@ -5400,6 +5436,7 @@ export function finalizeResearch(
       summary: checkDeltaText(comparison.delta, { stopped: status === "stopped", stillChecking: status === "not_ready",
         researchPending: fullResearchPending }) } }),
     ...(shownNotes.length === 0 ? {} : { notes: shownNotes }),
+    ...(auditLimitReasons === undefined ? {} : { audit_limit_reasons: auditLimitReasons }),
     ...(researchPlan(input) === undefined ? {} : { research_plan: researchPlan(input) }),
     next_steps: nextSteps,
     next_step_kinds: stepKinds,
