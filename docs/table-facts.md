@@ -208,6 +208,7 @@ change.
 
 | Limit | Value | Past it |
 | --- | --- | --- |
+| HTML article elements per page, including nested articles | 32 | All tables are refused with `article_table_binding_unestablished` and detail `article_binding_limit`. The document is incomplete. The count is checked before reading any article for identity. Within the limit, only outermost articles are candidates. |
 | Tables per document | 300 | counted in `tables_beyond_limit` and as `limit_reached` |
 | Cells per table / per document | 20,000 / 200,000 | `limit_reached` (`computation_limit`) |
 | Rows / columns per table | 5,000 / 500 | `limit_reached` (`computation_limit`) |

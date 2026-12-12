@@ -27,6 +27,7 @@ const orderedParser = new XMLParser({
 
 /** Limits on what one document's tables may hold; past one, a table's status says the limit was reached. */
 export const TABLE_LIMITS = Object.freeze({
+  htmlArticlesPerPage: 32,
   tablesPerDocument: 300,
   cellsPerTable: 20_000,
   cellsPerDocument: 200_000,
@@ -382,14 +383,21 @@ interface HtmlWalkContext {
 export function discoverHtmlTables(html: string, contentSha256: string, binding: HtmlTableBinding): TableDiscovery {
   const root = htmlDocumentTree(html);
   const byId = new Map<string, MarkupElement>();
-  const collect = (element: MarkupElement) => {
+  const articles: MarkupElement[] = [];
+  let articleCount = 0;
+  const collect = (element: MarkupElement, insideArticle: boolean) => {
     for (const child of element.children) {
       if (!isElement(child)) continue;
       if (child.attributes.id !== undefined && !byId.has(child.attributes.id)) byId.set(child.attributes.id, child);
-      collect(child);
+      const isArticle = child.name === "article";
+      if (isArticle) {
+        articleCount += 1;
+        if (!insideArticle && articleCount <= TABLE_LIMITS.htmlArticlesPerPage) articles.push(child);
+      }
+      collect(child, insideArticle || isArticle);
     }
   };
-  collect(root);
+  collect(root, false);
   const hrefTarget = (href: string | undefined): string | undefined => {
     if (href === undefined || !href.startsWith("#") || href.length < 2) return undefined;
     let id = href.slice(1);
@@ -412,8 +420,9 @@ export function discoverHtmlTables(html: string, contentSha256: string, binding:
   let pageBinding: string | undefined;
   if (binding.embedded) {
     pageBinding = "admitted_text_is_an_embedded_block";
+  } else if (articleCount > TABLE_LIMITS.htmlArticlesPerPage) {
+    pageBinding = "article_binding_limit";
   } else {
-    const articles = descendants(root, "article");
     const identified = articles.filter((article) => article.start !== undefined && article.end !== undefined &&
       binding.identifies(html.slice(article.start, article.end)));
     if (identified.length === 1) admitted = identified[0];

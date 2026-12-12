@@ -228,7 +228,8 @@ function assembleDocument(source: TableFactsSource, tables: TableFactsTable[], b
   return {
     version: TABLE_FACTS_VERSION,
     // A table limit, a document limit or a table that failed is said as such, never shown as full coverage (2.3).
-    status: beyond > 0 || statuses.limit_reached > 0 || statuses.failed > 0 ? "incomplete" : "complete",
+    status: statuses.limit_reached > 0 || statuses.failed > 0 || tables.some((table) =>
+      table.detail === "article_binding_limit") ? "incomplete" : "complete",
     content_sha256: source.content_sha256, url: source.url, source_class: source.source_class, format: source.format,
     tables_found: tables.length + beyond, tables_beyond_limit: beyond, statuses,
     facts_total: tables.reduce((sum, table) => sum + table.facts.length, 0),

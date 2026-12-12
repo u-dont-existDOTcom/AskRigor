@@ -9,6 +9,7 @@ import { htmlFragmentIdentifiesArticle } from "../packages/sources/src/candidate
 import type { FrozenArticleIdentity } from "../packages/sources/src/full-text-admission.js";
 import { acquireOpenFullText, type AcquireOpenFullTextRuntime } from "../packages/sources/src/open-full-text.js";
 import { buildHtmlTableFacts, type TableFactsDocument } from "../packages/sources/src/publisher-table-facts.js";
+import { TABLE_LIMITS } from "../packages/sources/src/publisher-table-index.js";
 import { syntheticPdf, syntheticArticleText } from "./helpers/synthetic-full-text.js";
 import { htmlFromTableWrap, htmlPage, SOURCE, tableWrap } from "./helpers/table-facts-fixtures.js";
 
@@ -25,6 +26,24 @@ const byCaption = (document: TableFactsDocument, caption: string) =>
   document.tables.find((table) => table.caption?.includes(caption))!;
 
 describe("HTML tables bound to the admitted article", () => {
+  it("checks the article limit before reading identity, and counts every table when binding stops", () => {
+    const limit = TABLE_LIMITS.htmlArticlesPerPage;
+    const identifies = vi.fn(() => true);
+    const page = (depth: number) => "<article>".repeat(depth) + twoGroups("Inner") + "</article>".repeat(depth)
+      + twoGroups("Outside");
+    buildHtmlTableFacts(page(limit), HTML_SOURCE, { embedded: false, identifies });
+    expect(identifies).toHaveBeenCalledTimes(1);
+    identifies.mockClear();
+    const start = performance.now();
+    const document = buildHtmlTableFacts(page(limit + 1), HTML_SOURCE, { embedded: false, identifies });
+    expect(performance.now() - start).toBeLessThan(2_000);
+    expect(identifies).not.toHaveBeenCalled();
+    expect(document).toMatchObject({ status: "incomplete", tables_found: 2, statuses: { refused: 2 }, facts_total: 0 });
+    for (const table of document.tables) expect(table).toMatchObject({
+      reason: "article_table_binding_unestablished", detail: "article_binding_limit", facts: [],
+    });
+  });
+
   it("reads the article's tables and refuses those in regions the text extractor leaves out", () => {
     const document = read(htmlPage({ tables: [twoGroups("Table 1")],
       before: `<nav>${twoGroups("Table N")}</nav>`,
