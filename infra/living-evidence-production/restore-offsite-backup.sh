@@ -34,7 +34,7 @@ case $command in
   restore-version) (($# == 6 || $# == 7)) || usage ;;
   *) usage ;;
 esac
-for program in curl sha256sum; do command -v "$program" > /dev/null || fail "Install $program first."; done
+for program in curl python3 sha256sum; do command -v "$program" > /dev/null || fail "Install $program first."; done
 # curl signs with the payload hash given in an x-amz-content-sha256 header only from 7.87.0, and curl 7.87 and 7.88 do
 # not add that header, which S3 requires, to a GET by themselves (an independent review read their source). Every
 # request here has no body, so each one sends the SHA-256 of the empty string explicitly (empty_body_sha256 below).
@@ -124,78 +124,199 @@ fetch() {
   fi
   [[ $status == 200 ]] || fail "Downloading from the bucket failed (HTTP status ${status:-none}). Check the read key."
 }
-runs() {
-  fetch "$(canonical_query list-type 2 prefix daily)" "$work/listing.xml"
-  if grep -q '<IsTruncated>true</IsTruncated>' "$work/listing.xml"; then
-    echo "The bucket lists more than one page of copies; showing the first page only." >&2
+# The bucket's listings are XML. This reader, run as `python3 -I` with the standard library only, parses one page with a
+# real XML parser and prints what the shell needs. It refuses a page that is not one complete document, lacks
+# IsTruncated or is for another prefix, and any document type or entity. Its lines are "entry RUN OBJECT UPLOADED STATE
+# VERSION BYTES ORDER" for each version or hide marker with a name the server writes (versions), or "run RUN" for each
+# manifest (objects), then "page ENTRIES UNREADABLE OTHERS TRUNCATED NEXT NEXT_VERSION", the markers percent-encoded once
+# ("%" for none). ORDER is the upload time with nine fractional digits, so versions sort by the bucket's full time.
+listing_reader=$(cat <<'PY'
+import re, sys, urllib.parse, xml.etree.ElementTree as ET
+
+def stop(reason):
+    sys.stderr.write(reason + "\n")
+    sys.exit(2)
+
+mode, path, prefix = sys.argv[1:4]
+with open(path, "rb") as handle:
+    data = handle.read()
+try:
+    text = data.decode("utf-8")
+except UnicodeDecodeError:
+    stop("is not UTF-8")
+# S3 listings use no document type, entity, comment or CDATA section; refusing every "<!" keeps entity expansion out.
+if "<!" in text:
+    stop("holds a declaration this script does not accept")
+try:
+    root = ET.fromstring(data)
+except ET.ParseError:
+    stop("is not one complete XML document")
+namespace = ""
+if root.tag.startswith("{"):
+    namespace = root.tag[: root.tag.index("}") + 1]
+    if namespace != "{http://s3.amazonaws.com/doc/2006-03-01/}":
+        stop("has an unknown XML namespace")
+expected = {"versions": "ListVersionsResult", "objects": "ListBucketResult"}[mode]
+if root.tag != namespace + expected:
+    stop("is not a " + expected)
+
+def one(element, name, required=True):
+    found = element.findall(namespace + name)
+    if len(found) > 1:
+        raise ValueError(name + " twice")
+    if not found:
+        if required:
+            raise ValueError("no " + name)
+        return None
+    return found[0].text or ""
+
+# Every value goes back to the shell percent-encoded once (RFC 3986), so no byte of a marker can reach a query unencoded.
+def encoded(value):
+    return urllib.parse.quote(value, safe="-_.~") if value else "%"
+
+try:
+    truncated = one(root, "IsTruncated")
+    if truncated not in ("true", "false"):
+        raise ValueError("IsTruncated is neither true nor false")
+    if one(root, "Prefix") != prefix:
+        raise ValueError("the listing is for another prefix")
+except ValueError as problem:
+    stop("is incomplete: " + str(problem))
+
+time_pattern = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$")
+name_pattern = re.compile(r"^daily/(\d{4}-\d{2}-\d{2}T\d{6}Z)/(manifest\.txt|[a-z0-9_]+\.pgdump\.age)$")
+version_pattern = re.compile(r"^[A-Za-z0-9._+/=-]{1,1024}$")
+entries = unreadable = others = 0
+lines = []
+if mode == "versions":
+    for element in root:
+        if element.tag == namespace + "Version":
+            kind = "version"
+        elif element.tag == namespace + "DeleteMarker":
+            kind = "hide-marker"
+        else:
+            continue
+        entries += 1
+        try:
+            key = one(element, "Key")
+            version = one(element, "VersionId")
+            latest = one(element, "IsLatest")
+            uploaded = one(element, "LastModified")
+            size = one(element, "Size", kind == "version")
+            moment = time_pattern.match(uploaded)
+            if not version_pattern.match(version) or latest not in ("true", "false") or moment is None:
+                raise ValueError("unreadable field")
+            if kind == "version" and not re.match(r"^\d{1,15}$", size):
+                raise ValueError("unreadable size")
+        except ValueError:
+            unreadable += 1
+            continue
+        name = name_pattern.match(key)
+        if name is None:
+            others += 1
+            continue
+        state = "hide-marker" if kind == "hide-marker" else "current" if latest == "true" else "older"
+        # The upload time as the bucket gave it, and beside it the same time with nine fractional digits for ordering.
+        order = moment.group(1) + "." + (moment.group(2) or "").ljust(9, "0") + "Z"
+        lines.append(" ".join(["entry", name.group(1), name.group(2), uploaded, state, version,
+                               size if kind == "version" else "-", order]))
+    next_key = next_version = None
+    if truncated == "true":
+        next_key = one(root, "NextKeyMarker", False)
+        next_version = one(root, "NextVersionIdMarker", False)
+        if not next_key:
+            stop("is truncated but gives no next key marker")
+        if next_version is None:
+            stop("is truncated but gives no next version id marker")
+    lines.append(" ".join(["page", str(entries), str(unreadable), str(others), truncated,
+                           encoded(next_key), encoded(next_version)]))
+else:
+    for element in root.findall(namespace + "Contents"):
+        entries += 1
+        try:
+            key = one(element, "Key")
+        except ValueError:
+            unreadable += 1
+            continue
+        name = re.match(r"^daily/(\d{4}-\d{2}-\d{2}T\d{6}Z)/manifest\.txt$", key)
+        if name:
+            lines.append("run " + name.group(1))
+    token = None
+    if truncated == "true":
+        token = one(root, "NextContinuationToken", False)
+        if not token:
+            stop("is truncated but gives no continuation token")
+    lines.append(" ".join(["page", str(entries), str(unreadable), "0", truncated, encoded(token), "-"]))
+sys.stdout.write("\n".join(lines) + "\n")
+PY
+)
+# Parses the page in $2 for mode $1 (versions or objects) and prefix $3 into $work/page.lines.
+read_listing() {
+  if ! python3 -I -c "$listing_reader" "$1" "$2" "$3" > "$work/page.lines" 2> "$work/reader.err"; then
+    fail "A page of the bucket's listing could not be read: it $(head -c 200 -- "$work/reader.err" | tr -cd '[:print:]'). Nothing was listed or restored."
   fi
-  grep -o '<Key>daily/[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}T[0-9]\{6\}Z/manifest\.txt</Key>' "$work/listing.xml" |
-    sed 's|^<Key>daily/||; s|/manifest\.txt</Key>$||' | sort -u || true
+  [[ $(tail -n 1 -- "$work/page.lines") =~ ^page\ ([0-9]+)\ ([0-9]+)\ ([0-9]+)\ (true|false)\ ([^ ]+)\ ([^ ]+)$ ]] ||
+    fail "The listing reader gave no page summary."
+  page=("${BASH_REMATCH[@]:1}")
+  if ((page[1] > 0)); then
+    fail "This script could not read ${page[1]} of the ${page[0]} entries on a page of the bucket's listing. Nothing was listed or restored."
+  fi
 }
-# One field of the listing element being read.
-field() { sed -n "s|.*<$1>\([^<]*\)</$1>.*|\1|p" <<< "$element"; }
-# Every version and hide marker under a prefix, through all pages, as lines of
-# "RUN OBJECT UPLOADED KIND VERSION_ID BYTES", oldest upload first. KIND is current, older or hide-marker.
-# A listing may come on one line or indented with one tag per line, so each page is joined into one line before it is
-# split into entries. An entry whose name, version id, upload time or size cannot be read stops the command, so an
-# unreadable listing never looks like an empty bucket. Names the server never writes are counted and left out.
+# Every complete copy (a run with a manifest) under daily/, through all pages, sorted, into $work/runs.txt.
+runs() {
+  local token='' pages=0 pairs
+  : > "$work/runs.raw"
+  while :; do
+    pairs=(list-type 2 prefix "$(encode daily/)")
+    [[ -n $token ]] && pairs+=(continuation-token "$token")
+    fetch "$(canonical_query "${pairs[@]}")" "$work/listing.xml"
+    read_listing objects "$work/listing.xml" daily/
+    sed -n 's/^run //p' -- "$work/page.lines" >> "$work/runs.raw"
+    [[ ${page[3]} == true ]] || break
+    [[ ${page[4]} != "$token" ]] || fail "The bucket's listing repeats its continuation token."
+    token=${page[4]}
+    ((++pages < 1000)) || fail "The bucket's listing has more than 1000 pages."
+  done
+  sort -u -o "$work/runs.txt" -- "$work/runs.raw"
+}
+# Every version and hide marker under a prefix, through all pages, into $work/versions.txt as lines of
+# "RUN OBJECT UPLOADED STATE VERSION_ID BYTES ORDER", oldest upload first. STATE is current, older or hide-marker.
+# An entry this script cannot read stops the command, so an unreadable listing never looks like an empty bucket.
+# Names the server never writes are counted and left out.
 object_versions() {
-  local key_marker='' version_marker='' pages=0 pairs element key run object version uploaded latest size kind
-  local entries unreadable others=0
-  : > "$work/versions.txt"
+  local key_marker='' version_marker='' pages=0 pairs others=0
+  : > "$work/versions.raw"
   while :; do
     pairs=(prefix "$(encode "$1")" versions '')
-    [[ -n $key_marker ]] && pairs+=(key-marker "$(encode "$key_marker")")
-    [[ -n $version_marker ]] && pairs+=(version-id-marker "$(encode "$version_marker")")
+    [[ -n $key_marker ]] && pairs+=(key-marker "$key_marker")
+    [[ -n $version_marker ]] && pairs+=(version-id-marker "$version_marker")
     fetch "$(canonical_query "${pairs[@]}")" "$work/page.xml"
-    tr -d '\r\n' < "$work/page.xml" > "$work/page.flat"
-    entries=0 unreadable=0
-    while IFS= read -r element || [[ -n $element ]]; do
-      case $element in '<Version>'*) kind=version ;; '<DeleteMarker>'*) kind=hide-marker ;; *) continue ;; esac
-      ((++entries))
-      key=$(field Key) version=$(field VersionId) uploaded=$(field LastModified) latest=$(field IsLatest)
-      size=$(field Size)
-      if [[ $uploaded =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(\.[0-9]+)?Z$ ]]; then
-        uploaded=${BASH_REMATCH[1]}Z
-      else
-        uploaded=
-      fi
-      if [[ -z $key || -z $uploaded || ! $version =~ $version_pattern ]] ||
-          [[ $kind == version && ! $size =~ ^[0-9]+$ ]]; then
-        ((++unreadable))
-        continue
-      fi
-      if [[ ! $key =~ ^daily/([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z)/(manifest\.txt|[a-z0-9_]+\.pgdump\.age)$ ]]; then
-        ((++others))
-        continue
-      fi
-      run=${BASH_REMATCH[1]} object=${BASH_REMATCH[2]}
-      if [[ $kind == version ]]; then
-        if [[ $latest == true ]]; then kind=current; else kind=older; fi
-      else
-        size=-
-      fi
-      printf '%s %s %s %s %s %s\n' "$run" "$object" "$uploaded" "$kind" "$version" "$size" >> "$work/versions.txt"
-    done < <(sed -e 's/<Version>/\n&/g; s/<DeleteMarker>/\n&/g' -- "$work/page.flat")
-    if ((unreadable > 0)); then
-      fail "This script could not read $unreadable of the $entries entries on a page of the bucket's version listing. Nothing was listed or restored."
+    read_listing versions "$work/page.xml" "$1"
+    sed -n 's/^entry //p' -- "$work/page.lines" >> "$work/versions.raw"
+    others=$((others + page[2]))
+    [[ ${page[3]} == true ]] || break
+    [[ ${page[5]} == % ]] && page[5]=''
+    if [[ ${page[4]} == "$key_marker" && ${page[5]} == "$version_marker" ]]; then
+      fail "The bucket's version listing does not move on to a next page."
     fi
-    grep -q '<IsTruncated>true</IsTruncated>' "$work/page.flat" || break
-    key_marker=$(sed -n 's|.*<NextKeyMarker>\([^<]*\)</NextKeyMarker>.*|\1|p' "$work/page.flat")
-    version_marker=$(sed -n 's|.*<NextVersionIdMarker>\([^<]*\)</NextVersionIdMarker>.*|\1|p' "$work/page.flat")
-    [[ -n $key_marker ]] || fail "The bucket's version listing has no next page marker."
+    key_marker=${page[4]} version_marker=${page[5]}
     ((++pages < 1000)) || fail "The bucket's version listing has more than 1000 pages."
   done
   if ((others > 0)); then
     echo "Left out of the list: $others versions or hide markers under $1 with names the server never writes." >&2
   fi
-  sort -k3,3 -k1,1 -k2,2 -o "$work/versions.txt" -- "$work/versions.txt"
+  sort -k7,7 -k1,1 -k2,2 -o "$work/versions.txt" -- "$work/versions.raw"
 }
 
+# A listing read completely that holds nothing ends with status 3 and says so; a listing that could not be read ends
+# with status 1, as every other failure does.
 if [[ $command == list ]]; then
-  listed=$(runs)
-  [[ -n $listed ]] || fail "The bucket holds no complete copy."
-  printf '%s\n' "$listed"
+  runs
+  if [[ ! -s $work/runs.txt ]]; then
+    echo "The bucket holds no complete copy under daily/ (its listing was read completely)."
+    exit 3
+  fi
+  cat -- "$work/runs.txt"
   exit 0
 fi
 if [[ $command == versions ]]; then
@@ -205,9 +326,12 @@ if [[ $command == versions ]]; then
     prefix=daily/$3/
   fi
   object_versions "$prefix"
-  [[ -s $work/versions.txt ]] || fail "The bucket holds no version of any copy under $prefix."
+  if [[ ! -s $work/versions.txt ]]; then
+    echo "The bucket holds no version or hide marker of any copy under $prefix (its listing was read completely)."
+    exit 3
+  fi
   printf 'RUN OBJECT UPLOADED STATE VERSION BYTES\n'
-  cat -- "$work/versions.txt"
+  cut -d ' ' -f 1-6 -- "$work/versions.txt"
   exit 0
 fi
 
@@ -223,8 +347,9 @@ command -v age > /dev/null || fail "Install age first."
 command -v docker > /dev/null || fail "Install Docker first."
 [[ -f $identity && -r $identity ]] || fail "The age identity file is missing or unreadable. Plug in the offline copy."
 if [[ $run == latest ]]; then
-  run=$(runs | tail -n 1)
-  [[ -n $run ]] || fail "The bucket holds no complete copy."
+  runs
+  run=$(tail -n 1 -- "$work/runs.txt")
+  [[ -n $run ]] || fail "The bucket holds no complete copy under daily/ (its listing was read completely)."
 fi
 [[ $run =~ $run_pattern ]] || fail "Name the copy as listed, for example 2026-12-13T031000Z."
 if [[ $command == restore-version && ! $manifest_version =~ $version_pattern ]]; then
@@ -310,7 +435,7 @@ if [[ $command == restore-version ]]; then
   # The oldest version of the copy whose size and SHA-256 match the chosen manifest. That SHA-256 already pins the
   # bytes, so only the manifest version's upload time is checked against the run's window.
   found=
-  while read -r _ object _ kind version size; do
+  while read -r _ object _ kind version size _; do
     [[ $object == "$file" && $kind != hide-marker && $size == "$bytes" ]] || continue
     fetch "/daily/$run/$file$(canonical_query versionId "$(encode "$version")")" "$work/$file"
     if matches; then found=$version; break; fi

@@ -852,6 +852,36 @@ describe("restoring on a trusted machine", () => {
       for (const call of calls) expect(call).toContain(` --header x-amz-content-sha256: ${EMPTY_BODY_SHA256} `);
     });
 
+  it("follows every page of the current listing for latest, and tells a listing read empty from one not read",
+    { timeout: 60_000 }, async () => {
+      const empty = await restore(["list", join(work, "cfg", "read")]);
+      expect(empty).toMatchObject({ status: 3, stderr: "",
+        stdout: "The bucket holds no complete copy under daily/ (its listing was read completely).\n" });
+      const none = await restore(["versions", join(work, "cfg", "read")]);
+      expect(none).toMatchObject({ status: 3, stderr: "",
+        stdout: "The bucket holds no version or hide marker of any copy under daily/ (its listing was read completely).\n" });
+      writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 });
+      const unread = await restore(["versions", join(work, "cfg", "read")]);
+      expect(unread).toMatchObject({ status: 1, stdout: "" });
+      expect(unread.stderr).toMatch(/HTTP status 403/u);
+      writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
+      await made();
+      expect((await backup({ FAKE_EPOCH: "1797217802" })).status).toBe(0);
+      s3.requests.length = 0;
+      // One key per page: the second run's manifest is on the fourth page.
+      s3.listPage.size = 1;
+      expect(await restore(["list", join(work, "cfg", "read")]))
+        .toMatchObject({ status: 0, stderr: "", stdout: `${RUN}\n2026-12-14T031002Z\n` });
+      const pages = s3.requests.map(({ path }) => path);
+      expect(pages[0]).toBe(`/${BUCKET}?list-type=2&prefix=daily%2F`);
+      expect(pages).toHaveLength(4);
+      expect(pages.slice(1).every((path) => /^\/[^?]+\?continuation-token=t%2F[A-Za-z0-9_-]+%3D&list-type=2&prefix=daily%2F$/u
+        .test(path))).toBe(true);
+      rmSync(join(work, "restored.bin"), { force: true });
+      expect((await restore(["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", "restore_two"]))
+        .stdout).toMatch(/^Restored copy 2026-12-14T031002Z of askrigor_living_evidence into restore_two: /u);
+    });
+
   it("refuses a damaged copy, a busy or wrong target, an old pg_restore and an exposed read key before restoring",
     { timeout: 60_000 }, async () => {
       await made();
@@ -954,7 +984,8 @@ describe("recovering after a break-in on the server", () => {
   const BREAK_IN = 1797260000;
   const DATA = "askrigor_living_evidence.pgdump.age";
   const at = (epoch: number) => { s3.objects.now = () => epoch * 1000; };
-  const stamp = (time: number) => new Date(time).toISOString().replace(/\.\d+Z$/u, "Z");
+  // The upload time as the bucket gives it, fractional seconds included.
+  const stamp = (time: number) => new Date(time).toISOString();
   const lockedLength = Buffer.byteLength("age-encryption.org/v1 synthetic stub\n" + rot13(plain));
   const forgedPlain = "PGDMP forged by whoever holds the server key\n";
   const forged = Buffer.from("age-encryption.org/v1 synthetic stub\n" + rot13(forgedPlain));
@@ -1136,9 +1167,67 @@ describe("recovering after a break-in on the server", () => {
       const damaged = await restore(["versions", read()]);
       expect(damaged.status).toBe(1);
       expect(damaged.stderr).toBe(`This script could not read 1 of the ${s3.objects.history.length} entries on a page `
-        + "of the bucket's version listing. Nothing was listed or restored.\n");
+        + "of the bucket's listing. Nothing was listed or restored.\n");
       expect(damaged.stdout).toBe("");
     }
+  });
+
+  it("follows a continuation marker holding an ampersand, an XML escape the reader decodes, across a page boundary",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    // A name the server never writes, parked so that it ends the first page of the run's listing.
+    const parked = `daily/${R1}/askrigor_living_evidence.pgdump.age&notes`;
+    s3.objects.set(parked, Buffer.from("parked by whoever holds the server key"));
+    const listed = s3.objects.history.filter(({ key }) => key.startsWith(`daily/${R1}/`))
+      .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : b.lastModified - a.lastModified));
+    s3.versionPage.size = listed.findIndex(({ key }) => key === parked) + 1;
+    const result = await restore(["versions", read(), R1]);
+    expect(result.stderr).toBe(`Left out of the list: 1 versions or hide markers under daily/${R1}/ with names the server `
+      + "never writes.\n");
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim().split("\n")).toHaveLength(1 + listed.length - 1);
+    const continued = s3.requests.map(({ path }) => path).filter((path) => path.includes("key-marker="));
+    expect(continued).toHaveLength(1);
+    expect(continued[0]).toContain(`key-marker=${once(parked)}&`);
+    expect(continued[0]).toContain("%26notes&");
+  });
+
+  it("refuses a page cut short inside a complete transfer, or without its truncation element, as unreadable",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    const cases: Array<[string, (xml: string) => string, string]> = [
+      ["cut after its first entry", (xml) => xml.slice(0, xml.indexOf("</Version>") + "</Version>".length),
+        "is not one complete XML document"],
+      ["without IsTruncated", (xml) => xml.replace(/<IsTruncated>\w+<\/IsTruncated>/u, ""),
+        "is incomplete: no IsTruncated"],
+      ["for another prefix", (xml) => xml.replace(/<Prefix>[^<]*<\/Prefix>/u, "<Prefix>daily/other/</Prefix>"),
+        "is incomplete: the listing is for another prefix"],
+      ["with a document type", (xml) => xml.replace("?>", "?><!DOCTYPE x [<!ENTITY e \"e\">]>"),
+        "holds a declaration this script does not accept"],
+    ];
+    for (const [name, rewrite, reason] of cases) {
+      s3.versionLayout.rewrite = rewrite;
+      const result = await restore(["versions", read()]);
+      expect(result.status, name).toBe(1);
+      expect(result.stdout, name).toBe("");
+      expect(result.stderr, name).toBe(`A page of the bucket's listing could not be read: it ${reason}. Nothing was listed `
+        + "or restored.\n");
+    }
+  });
+
+  it("orders versions by the bucket's full upload time, fractions of a second included", { timeout: 60_000 },
+    async () => {
+    at(1797131402 + 3);
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    // The copy uploaded again 0.4 s after the manifest, within the same second.
+    s3.objects.now = () => (1797131402 + 3) * 1000 + 400;
+    s3.objects.set(`daily/${R1}/${DATA}`, s3.objects.get(`daily/${R1}/${DATA}`)!);
+    const result = await restore(["versions", read(), R1]);
+    expect(result.status).toBe(0);
+    const rows = result.stdout.trim().split("\n").slice(1).map((line) => line.split(" "));
+    expect(rows.map(([, object, uploaded]) => `${object} ${uploaded}`)).toEqual(s3.objects.history.map((entry) =>
+      `${entry.key.split("/")[2]} ${stamp(entry.lastModified)}`));
+    expect(rows.at(-1)![1]).toBe(DATA);
   });
 
   it("takes a run whose server clock ran up to 15 minutes off, and one further off only with --clock-difference",
@@ -1169,7 +1258,7 @@ describe("recovering after a break-in on the server", () => {
       const marker = s3.objects.history.find((entry) => entry.key === `daily/${R1}/manifest.txt` && entry.body === null)!;
       const cases: Array<[string, string, RegExp]> = [
         [R2, version(`daily/${R2}/manifest.txt`, 1),
-          /^That manifest version was uploaded at 2026-12-14T14:53:23Z, 524 minutes outside the 3 hours in which the server makes run 2026-12-14T031002Z, and 15 minutes are allowed for the server's clock\. Treat it as not written by the server\. Only if you know the server's clock was that far off when it made this run, run again with --clock-difference=524\.$/mu],
+          /^That manifest version was uploaded at 2026-12-14T14:53:23\.000Z, 524 minutes outside the 3 hours in which the server makes run 2026-12-14T031002Z, and 15 minutes are allowed for the server's clock\. Treat it as not written by the server\. Only if you know the server's clock was that far off when it made this run, run again with --clock-difference=524\.$/mu],
         [FAKE, version(`daily/${FAKE}/manifest.txt`), /outside the 3 hours in which the server makes run/u],
         [R1, marker.versionId, /^Run 2026-12-13T031002Z has no manifest version .+\. Pick one from the versions list\.$/mu],
         [R1, "v9999+unknown/Q=", /has no manifest version/u],

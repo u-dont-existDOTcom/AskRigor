@@ -62,6 +62,8 @@ export type FakeS3 = {
   cut: (method: string, keyPattern: RegExp, keep: number | "all") => void;
   // Entries per page of a version listing (S3 allows up to 1000).
   versionPage: { size: number };
+  // Keys per page of a current-object listing (ListObjectsV2).
+  listPage: { size: number };
   // Rewrites each version listing before it is sent, so a test can change its layout or damage an entry.
   versionLayout: { rewrite: (xml: string) => string };
   close: () => Promise<void>;
@@ -130,6 +132,9 @@ export function signatureProblem(method: string, url: URL, headers: Record<strin
 }
 
 const iso = (time: number) => new Date(time).toISOString();
+// Text in an XML element, escaped as S3 escapes it.
+const xml = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;")
+  .replace(/"/gu, "&quot;");
 
 // The same XML with one tag per line and four spaces per level, the layout in which Backblaze's API page for S3 List
 // Object Versions prints its example answer. An element that holds only text stays on one line.
@@ -175,11 +180,12 @@ function versionListing(objects: VersionedObjects, query: Map<string, string>, p
   const truncated = start + pageSize < ordered.length;
   const last = page.at(-1);
   return `<?xml version="1.0" encoding="UTF-8"?><ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">`
-    + `<Name>${BUCKET}</Name><Prefix>${prefix}</Prefix><KeyMarker>${keyMarker}</KeyMarker>`
-    + `<VersionIdMarker>${versionMarker}</VersionIdMarker><MaxKeys>${pageSize}</MaxKeys><IsTruncated>${truncated}</IsTruncated>`
-    + (truncated && last ? `<NextKeyMarker>${last.key}</NextKeyMarker><NextVersionIdMarker>${last.versionId}</NextVersionIdMarker>` : "")
+    + `<Name>${BUCKET}</Name><Prefix>${xml(prefix)}</Prefix><KeyMarker>${xml(keyMarker)}</KeyMarker>`
+    + `<VersionIdMarker>${xml(versionMarker)}</VersionIdMarker><MaxKeys>${pageSize}</MaxKeys><IsTruncated>${truncated}</IsTruncated>`
+    + (truncated && last ? `<NextKeyMarker>${xml(last.key)}</NextKeyMarker>`
+      + `<NextVersionIdMarker>${xml(last.versionId)}</NextVersionIdMarker>` : "")
     + page.map((version) => {
-      const common = `<Key>${version.key}</Key><VersionId>${version.versionId}</VersionId>`
+      const common = `<Key>${xml(version.key)}</Key><VersionId>${xml(version.versionId)}</VersionId>`
         + `<IsLatest>${latest.get(version.key) === version.versionId}</IsLatest><LastModified>${iso(version.lastModified)}</LastModified>`;
       return version.body === null
         ? `<DeleteMarker>${common}<Owner><ID>synthetic</ID></Owner></DeleteMarker>`
@@ -191,6 +197,7 @@ function versionListing(objects: VersionedObjects, query: Map<string, string>, p
 export async function startFakeS3(certificate: { cert: string; key: string }): Promise<FakeS3> {
   const objects = new VersionedObjects();
   const versionPage = { size: 1000 };
+  const listPage = { size: 1000 };
   const versionLayout = { rewrite: (xml: string) => xml };
   const requests: S3Request[] = [];
   const refusals: Array<{ method: string; keyPattern: RegExp; status: number }> = [];
@@ -235,11 +242,21 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
       return [200, none];
     }
     if (key === "" && query.get("list-type") === "2") {
+      // ListObjectsV2: current keys in order, listPage.size per page, resumed from an opaque continuation token.
       const prefix = query.get("prefix") ?? "";
       const listed = [...objects.keys()].filter((name) => name.startsWith(prefix)).sort();
-      return [200, Buffer.from(`<?xml version="1.0" encoding="UTF-8"?><ListBucketResult><Name>${BUCKET}</Name>`
-        + "<IsTruncated>false</IsTruncated>" + listed.map((name) => `<Contents><Key>${name}</Key></Contents>`).join("")
-        + "</ListBucketResult>")];
+      const token = query.get("continuation-token");
+      // Tokens carry "/" and "=", as Amazon's do, so a client must encode them.
+      const after = token === undefined ? "" : Buffer.from(token.replace(/^t\/|=$/gu, ""), "base64url").toString();
+      const start = token === undefined ? 0 : listed.findIndex((name) => name > after);
+      const page = start < 0 ? [] : listed.slice(start, start + listPage.size);
+      const truncated = start >= 0 && start + listPage.size < listed.length;
+      return [200, Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>`
+        + `<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Name>${BUCKET}</Name>`
+        + `<Prefix>${xml(prefix)}</Prefix><KeyCount>${page.length}</KeyCount><MaxKeys>${listPage.size}</MaxKeys>`
+        + `<IsTruncated>${truncated}</IsTruncated>`
+        + (truncated ? `<NextContinuationToken>t/${Buffer.from(page.at(-1)!).toString("base64url")}=</NextContinuationToken>` : "")
+        + page.map((name) => `<Contents><Key>${xml(name)}</Key></Contents>`).join("") + "</ListBucketResult>")];
     }
     if (key === "" && query.has("versions")) {
       return [200, Buffer.from(versionLayout.rewrite(versionListing(objects, query, versionPage.size)))];
@@ -261,6 +278,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
     objects,
     requests,
     versionPage,
+    listPage,
     versionLayout,
     refuse: (method, keyPattern, status) => { refusals.push({ method, keyPattern, status }); },
     cut: (method, keyPattern, keep) => { cuts.push({ method, keyPattern, keep }); },
