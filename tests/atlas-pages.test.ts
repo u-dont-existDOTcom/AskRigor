@@ -2155,11 +2155,11 @@ describe("the Health pages (owner answer 229a)", () => {
     return { store, shown, numbers, placements, source, before };
   }
 
-  it("lists all 22 subcategories with how many shown items each holds", async () => {
+  it("lists all 23 subcategories with how many shown items each holds", async () => {
     const { source, before } = await placed();
     const model = await loadAtlasHealth(source);
     expect(model.subcategories.map(({ key }) => key)).toEqual(HEALTH.subcategories.map(({ key }) => key));
-    expect(model.subcategories).toHaveLength(22);
+    expect(model.subcategories).toHaveLength(23);
     expect(Object.fromEntries(model.subcategories.filter(({ count }) => count > 0).map(({ key, count }) => [key, count])))
       .toEqual({ sleep: 2, "joints-muscles-and-pain": 1 });
     expect(before.unplaced - model.unplaced).toBe(3);
@@ -2188,6 +2188,34 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(eyes.findings).toEqual([]);
     expect(renderAtlasSubcategory(eyes)).toContain("Nothing is here yet.");
     expect(await loadAtlasSubcategory(source, "colds")).toBeUndefined();
+  });
+
+
+  it("links a single unreviewed methodological case study from both collections without counting it as an accepted finding", async () => {
+    const { source } = await placed();
+    const base = await serve(pages(source));
+    const health = await text(base, "/atlas/health");
+    expect(health.body).toContain('<a href="/atlas/health/vaccines">Vaccines</a>');
+    const vaccines = await text(base, "/atlas/health/vaccines");
+    expect(vaccines.response.status).toBe(200);
+    expect(vaccines.body).toContain('href="/atlas/topics/steve-kirsch"');
+    expect(vaccines.body).toContain('href="/atlas/topics/vaccine-research"');
+    expect(vaccines.body).not.toContain("Nothing is here yet.");
+    const statistics = await text(base, "/atlas/topics/statistical-evaluation-of-data");
+    expect(statistics.response.status).toBe(200);
+    expect(statistics.body).toContain('href="/atlas/topics/steve-kirsch"');
+    expect(statistics.body).toContain('content="noindex"');
+    const kirsch = await text(base, "/atlas/topics/steve-kirsch");
+    expect(kirsch.response.status).toBe(200);
+    expect(kirsch.body).toContain("27 of 208");
+    expect(kirsch.body).toContain("226 cases (94.2%)");
+    expect(kirsch.body).toContain("not of separately refitted bootstrap intervals");
+    expect(kirsch.body).toContain("No publication-approved author response");
+    expect(kirsch.body).toContain('content="noindex"');
+    expect(atlasPageProblems(kirsch.body)).toEqual([]);
+    expect((await text(base, "/atlas/topics")).body).toContain('href="/atlas/topics/statistical-evaluation-of-data"');
+    expect((await text(base, "/atlas")).body).toContain('href="/atlas/topics/statistical-evaluation-of-data"');
+    expect(await loadAtlasTopic(source, "not-a-methodology-topic")).toBeUndefined();
   });
 
   it("puts harms, no-effect findings and clear results the wrong way under what failed or harmed", () => {
@@ -2246,7 +2274,7 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(listed).not.toContain(shown.effect);
     expect(listed).not.toContain(shown.hip);
     expect(listed).toContain(shown.nothingFound);
-    expect(unplaced.placements!.subcategories).toHaveLength(22);
+    expect(unplaced.placements!.subcategories).toHaveLength(23);
 
     const done = await review.run({ action: "place_items", placements: [
       { item: shown.nothingFound, subcategory: "brain-and-memory" }, { item: shown.hip, subcategory: null }] });

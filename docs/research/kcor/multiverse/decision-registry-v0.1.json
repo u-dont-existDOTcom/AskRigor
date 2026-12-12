@@ -1,0 +1,431 @@
+{
+  "schema_version": "0.1",
+  "title": "KCOR m206 multiverse decision registry",
+  "created": "2026-12-06",
+  "status": "DRAFT_UNREVIEWED_NOT_EXECUTABLE",
+  "purpose": "Register candidate analytical decision nodes, estimand boundaries, data-generating scenarios, and validation requirements for a defensibility-first multiverse around KCOR m206.",
+  "baseline": {
+    "repository": "skirsch/KCOR",
+    "commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+    "edition": "m206 / KCOR 7.7",
+    "default_interval": "full-refit person-history percentile bootstrap",
+    "default_bootstrap_draws": 999,
+    "default_bootstrap_workers": 5,
+    "default_bootstrap_seed": 33080,
+    "source_documents": [
+      "https://github.com/skirsch/KCOR/blob/cd780a1c5df388700f472a22848b3baf7b93bde1/docs/executables.md",
+      "https://github.com/skirsch/KCOR/blob/cd780a1c5df388700f472a22848b3baf7b93bde1/KCOR%20critique/iterative%20review/candidates/m206/README.md"
+    ]
+  },
+  "governing_principles": [
+    "Define the estimand before comparing specifications.",
+    "Assess pipeline defensibility before equivalence.",
+    "Use E/N/U only after documenting the target and relevant precision.",
+    "Do not combine different populations, anchors, horizons, or estimands into one pooled result.",
+    "Keep analytical specifications separate from data-generating scenarios.",
+    "Do not interpret specification frequencies as probabilities unless a defensible probability model over specifications is supplied.",
+    "Preserve all failures, boundary hits, unavailable intervals, and diagnostic flags.",
+    "Separate discovery/development data and seeds from untouched validation data and seeds.",
+    "AI analysts discover options; they do not vote on correctness or replace independent validation."
+  ],
+  "classification": {
+    "defensibility": [
+      "DEFENSIBLE",
+      "CONTESTED",
+      "UNSUPPORTED",
+      "UNKNOWN"
+    ],
+    "equivalence": [
+      "E",
+      "N",
+      "U"
+    ],
+    "initial_state": "UNKNOWN_PENDING_REVIEW"
+  },
+  "estimands": [
+    {
+      "id": "KCOR_ANCHORED_DESCRIPTIVE",
+      "status": "FORMULA_REQUIRES_SOURCE_TRANSCRIPTION",
+      "description": "Baseline-normalized cumulative descriptive contrast for a fixed population, exposure contrast, reference period, and follow-up endpoint.",
+      "required_fields": [
+        "target_population",
+        "exposure_contrast",
+        "outcome",
+        "time_origin",
+        "reference_period",
+        "followup_horizon",
+        "exact_formula",
+        "aggregation_rule"
+      ],
+      "pooling_rule": "Only pipelines targeting the same declared population, exposure contrast, reference period, horizon, and formula may enter the same equivalence panel."
+    },
+    {
+      "id": "KCOR_UNANCHORED_DESCRIPTIVE",
+      "status": "FORMULA_REQUIRES_SOURCE_TRANSCRIPTION",
+      "description": "Unanchored cumulative descriptive quantity. Keep separate from the anchored target unless an exact transformation establishes equivalence.",
+      "required_fields": [
+        "target_population",
+        "exposure_contrast",
+        "outcome",
+        "time_origin",
+        "followup_horizon",
+        "exact_formula",
+        "aggregation_rule"
+      ],
+      "pooling_rule": "Never pool with KCOR_ANCHORED_DESCRIPTIVE by default."
+    },
+    {
+      "id": "CAUSAL_INTERVENTION_EFFECT",
+      "status": "NOT_IDENTIFIED_BY_KCOR_OUTPUT_ALONE",
+      "description": "A causal intervention effect requires a separately stated counterfactual estimand and defensible identification assumptions.",
+      "required_fields": [
+        "treatment_strategy",
+        "target_population",
+        "outcome",
+        "time_zero",
+        "followup_horizon",
+        "counterfactual_contrast",
+        "candidate_causal_graphs",
+        "identification_assumptions"
+      ],
+      "pooling_rule": "Do not relabel a descriptive KCOR contrast as this estimand."
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "cohort_construction",
+      "domain": "data_and_population",
+      "candidate_options": [
+        "fixed_cohort_weekly_histories",
+        "age_by_dose_disjoint_strata",
+        "overlapping_groups_with_reconstructed_totals",
+        "all_ages_pooled",
+        "alternative_age_strata"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "N_OR_U_PENDING_TARGET",
+      "estimand_impact": "LIKELY_TARGET_POPULATION_OR_DEPENDENCE_CHANGE",
+      "constraints": [
+        "Preserve full person-history accounting.",
+        "Document overlapping versus disjoint dependence.",
+        "Do not silently change the population represented by a pooled row."
+      ]
+    },
+    {
+      "id": "anchor_reference",
+      "domain": "time_and_estimand",
+      "candidate_options": [
+        "four_week_reference",
+        "seven_week_reference",
+        "other_explicit_reference_period"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_UNLESS_TARGET_HELD_FIXED",
+      "estimand_impact": "CHANGES_REFERENCE_DEFINED_TARGET_WHEN_REFERENCE_CHANGES",
+      "constraints": [
+        "Store each reference period as a distinct estimand unless the same target is estimated by a different calibration method.",
+        "Report anchored and unanchored targets separately."
+      ]
+    },
+    {
+      "id": "quiet_fitting_windows",
+      "domain": "time_and_nuisance_estimation",
+      "candidate_options": [
+        "current_configured_window",
+        "alternative_predeclared_quiet_window",
+        "multiple_quiet_windows",
+        "window_excluding_known_effect_or_selection_period"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_DGP_AND_TARGET",
+      "estimand_impact": "SAME_TARGET_ONLY_IF_WINDOWS_IDENTIFY_SAME_NUISANCE_STRUCTURE",
+      "constraints": [
+        "A quiet window must be justified independently of the observed result.",
+        "Window overlap with intervention effects or time-varying selection is a distinct stress condition.",
+        "Record all window selection provenance."
+      ]
+    },
+    {
+      "id": "stabilization_skip",
+      "domain": "time_and_nuisance_estimation",
+      "candidate_options": [
+        "current_configured_skip",
+        "shorter_skip",
+        "longer_skip"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_TARGET",
+      "estimand_impact": "POTENTIAL_TIME_OR_POPULATION_CHANGE",
+      "constraints": [
+        "Record the exact time origin and weeks removed.",
+        "Do not assume a different skip is merely a numerical setting."
+      ]
+    },
+    {
+      "id": "baseline_hazard",
+      "domain": "structural_model",
+      "candidate_options": [
+        "fixed_slope_gompertz",
+        "estimated_slope_gompertz",
+        "weibull",
+        "piecewise_baseline"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_COMMON_TARGET_MAP",
+      "estimand_impact": "SAME_TARGET_ONLY_IF_OUTPUTS_MAP_TO_IDENTICAL_DECLARED_QUANTITY",
+      "constraints": [
+        "Separate model fit quality from causal identification.",
+        "Preserve model misspecification scenarios."
+      ]
+    },
+    {
+      "id": "frailty_distribution",
+      "domain": "structural_model",
+      "candidate_options": [
+        "gamma",
+        "lognormal",
+        "two_point",
+        "bimodal",
+        "mixture"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET_AND_INFORMATION",
+      "estimand_impact": "MODEL_ASSUMPTION_CHANGE; TARGET_MAPPING_MUST_BE_EXPLICIT",
+      "constraints": [
+        "Do not treat optimizer convergence as evidence that the frailty family is correct.",
+        "Include zero and near-zero variance boundary regimes.",
+        "Record parameter identifiability and boundary pile-up."
+      ]
+    },
+    {
+      "id": "frailty_dependence",
+      "domain": "structural_model",
+      "candidate_options": [
+        "independent_person_frailties",
+        "correlated_group_frailties",
+        "clustered_or_shared_frailty"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_DGP",
+      "estimand_impact": "DEPENDENCE_ASSUMPTION_CHANGE",
+      "constraints": [
+        "Match bootstrap resampling unit to the generating dependence structure.",
+        "Preserve within-person longitudinal histories."
+      ]
+    },
+    {
+      "id": "frailty_fitting_algorithm",
+      "domain": "estimation",
+      "candidate_options": [
+        "m206_opening_calibration_and_profile_search",
+        "alternative_optimizer_with_same_objective",
+        "alternative_theta_grid_or_refinement"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "E_ONLY_IF_OBJECTIVE_AND_TARGET_ARE_IDENTICAL",
+      "estimand_impact": "ESTIMATOR_IMPLEMENTATION_CHANGE",
+      "constraints": [
+        "Record parameter bounds, starting values, tolerances, objective, and fallback behavior.",
+        "Report boundary hits and failed fits rather than replacing them silently."
+      ]
+    },
+    {
+      "id": "interval_method",
+      "domain": "uncertainty",
+      "candidate_options": [
+        "m206_percentile_full_refit_person_history_bootstrap",
+        "basic_full_refit_bootstrap",
+        "bca_full_refit_bootstrap",
+        "cluster_resampling_if_clustered_dgp"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "E_FOR_POINT_TARGET_N_FOR_UNCERTAINTY_PROCEDURE",
+      "estimand_impact": "SAME_POINT_TARGET_DIFFERENT_UNCERTAINTY_METHOD",
+      "constraints": [
+        "Keep the original-data point estimate distinct from bootstrap draws.",
+        "Use full refits for every bootstrap draw.",
+        "Record the resampling unit and all unavailable or failed draws.",
+        "Do not treat bootstrap draws as independent outer datasets."
+      ]
+    },
+    {
+      "id": "diagnostic_and_acceptance_policy",
+      "domain": "reporting_and_decision_rules",
+      "candidate_options": [
+        "report_all_results_with_fit_and_residual_flags",
+        "predeclared_fit_status_acceptance",
+        "predeclared_residual_screen_acceptance"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_FOR_ANALYSIS_SET_IF_FILTERED",
+      "estimand_impact": "CHANGES_REPORTED_ANALYSIS_SET_NOT_THE_POINT_ESTIMAND",
+      "constraints": [
+        "Primary coverage includes all generated datasets and reports failures.",
+        "Accepted-only coverage is secondary and uses a frozen acceptance rule.",
+        "Residual flags are not operational fit failures unless the method specification says so."
+      ]
+    },
+    {
+      "id": "followup_horizon",
+      "domain": "time_and_estimand",
+      "candidate_options": [
+        "four_week_endpoint",
+        "seven_week_endpoint",
+        "longer_followup_endpoint",
+        "multiple_prespecified_endpoints"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "N_ACROSS_DIFFERENT_HORIZONS",
+      "estimand_impact": "CHANGES_TIME_SPECIFIC_TARGET",
+      "constraints": [
+        "Report each horizon separately.",
+        "Do not count repeated horizons on the same outer datasets as independent replications."
+      ]
+    }
+  ],
+  "dgp_scenarios": [
+    {
+      "id": "NULL_EQUAL_GAMMA",
+      "truth": "null",
+      "frailty": "equal_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "NULL_UNEQUAL_GAMMA",
+      "truth": "null",
+      "frailty": "unequal_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "ZERO_VS_POSITIVE_FRAILTY",
+      "truth": "null",
+      "frailty": "one_arm_zero_other_positive",
+      "status": "PRIOR_BOUNDARY_SUITE_SUMMARY_ONLY"
+    },
+    {
+      "id": "NEAR_ZERO_FRAILTY",
+      "truth": "null",
+      "frailty": "one_arm_small_positive_variance",
+      "status": "PRIOR_BOUNDARY_SUITE_SUMMARY_ONLY"
+    },
+    {
+      "id": "NON_GAMMA_FRAILTY",
+      "truth": "null",
+      "frailty": "lognormal_two_point_bimodal_or_mixture",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "BASELINE_HAZARD_MISSPECIFICATION",
+      "truth": "null",
+      "frailty": "alternative_baseline_hazard",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "TIME_VARYING_SELECTION_REBOUND",
+      "truth": "null",
+      "frailty": "time_varying_unrelated_health_selection",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "EFFECT_TIMING",
+      "truth": "known_nonnull",
+      "frailty": "immediate_delayed_transient_or_anchor_overlapping",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "INCOMPLETE_HISTORY_OR_EXIT",
+      "truth": "known_or_null",
+      "frailty": "missingness_exhaustion_or_informative_exit",
+      "status": "CANDIDATE"
+    }
+  ],
+  "compatibility_rules": [
+    {
+      "id": "different_estimands_never_pool",
+      "rule": "Different populations, exposure contrasts, reference periods, horizons, or causal targets are separate estimand panels unless an explicit common-target mapping is justified."
+    },
+    {
+      "id": "DGP_is_not_analysis_specification",
+      "rule": "Generating truth scenarios are indexed separately from the analysis pipeline universe."
+    },
+    {
+      "id": "no_posthoc_failure_exclusion",
+      "rule": "Retain all outer replicates; report all operational failures and unavailable intervals. Any accepted-only summary uses a predeclared rule."
+    },
+    {
+      "id": "no_probability_from_spec_frequency",
+      "rule": "Specification counts or proportions are descriptive unless a justified probability distribution over specifications is supplied."
+    },
+    {
+      "id": "no_ai_vote",
+      "rule": "AI analyst agreement, persona counts, or model counts are not evidence of estimator correctness."
+    }
+  ],
+  "metrics": [
+    "bias",
+    "rmse",
+    "coverage_with_exact_binomial_interval",
+    "interval_width",
+    "false_positive_rate",
+    "power_under_known_nonnull",
+    "zero_boundary_frequency_original_fit",
+    "zero_boundary_frequency_bootstrap_refits",
+    "optimizer_convergence_and_fit_failures",
+    "valid_bootstrap_draw_count",
+    "residual_screen_flag_rate",
+    "paired_difference_from_reference_pipeline"
+  ],
+  "validation_stages": [
+    {
+      "id": "DISCOVERY",
+      "purpose": "Generate candidate decision nodes and identify plausible alternatives.",
+      "data_policy": "Exploratory; results may be inspected; no confirmatory claims."
+    },
+    {
+      "id": "DEVELOPMENT",
+      "purpose": "Debug and refine candidate pipelines.",
+      "data_policy": "All outcomes visible; all results remain development evidence."
+    },
+    {
+      "id": "FROZEN_VALIDATION",
+      "purpose": "Evaluate a fixed pipeline universe on independent outer datasets and seeds.",
+      "data_policy": "No pipeline changes after validation outcomes are visible; any change creates a new version and requires a new holdout."
+    },
+    {
+      "id": "EMPIRICAL_SENSITIVITY",
+      "purpose": "Describe how results on real observational data vary across defensible pipelines.",
+      "data_policy": "No known-truth or causal validation claim without an independently justified counterfactual."
+    }
+  ],
+  "ai_analyst_protocol": {
+    "purpose": "Discover candidate decision nodes and pipelines; expose analyst/prompt dependence.",
+    "not_for": "Voting, ranking a best result, probability of truth, or replacing statistical review.",
+    "conditions": [
+      "neutral_methodologist",
+      "skeptical_methodologist",
+      "supportive_methodologist",
+      "confirmation_seeking_as_separate_steering_stress_test"
+    ],
+    "required_controls": [
+      "same data and source commit",
+      "same explicit estimand",
+      "blind to other analysts' outputs",
+      "complete prompt/transcript/code provenance",
+      "independent reviewer",
+      "deterministic code replay"
+    ]
+  },
+  "open_gaps": [
+    "Exact anchored and unanchored estimand formulas need transcription from the m206 source and manuscript.",
+    "Raw 600-replicate boundary outputs and full run manifest are missing from the GitHub dossier.",
+    "The independence of S8 and Round 9 from all m206 development decisions is not established.",
+    "Candidate option defensibility and E/N/U classifications have not yet been independently reviewed.",
+    "No executable multiverse runner has been implemented."
+  ],
+  "nonclaims": [
+    "This registry does not modify m206.",
+    "This registry does not validate any vaccine effect.",
+    "This registry is not a frozen preregistration.",
+    "This registry does not assert that all listed candidate options are defensible or equivalent."
+  ]
+}

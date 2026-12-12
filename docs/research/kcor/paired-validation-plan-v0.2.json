@@ -1,0 +1,417 @@
+{
+  "schema_version": "0.2",
+  "title": "KCOR v7.7 paired known-truth validation plan",
+  "created": "2026-12-07",
+  "status": "PLANNED_NOT_RUN_DESIGN_FROZEN",
+  "owner_goal": "Evaluate promoted KCOR v7.7 on known-truth DGPs using the frozen per-stratum unanchored target, with the anchored point presentation reported separately, and compare with pinned v7.6 only on identical outer datasets.",
+  "no_new_simulation_results_claimed": true,
+  "source_freeze": {
+    "repository": "skirsch/KCOR",
+    "primary": {
+      "commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+      "version": "v7.7 (m206)",
+      "role": "primary promoted pipeline"
+    },
+    "comparator": {
+      "commit": "13fea2f962ef7da41b299e45a5c0c58c472f0c31",
+      "version": "v7.6",
+      "role": "historical comparator"
+    },
+    "source_hash_registry": "multiverse/decision-registry-v0.4.json",
+    "archived_candidate_overlay": "Historical m206 overlay is retained as separate evidence; do not use it as a substitute for promoted root v7.7.",
+    "candidate_base_status": "The archived candidate materializer inherits a PR6 pre-refresh root without a commit SHA. Its overlay hashes are verified, but the full historical candidate materializer is not reproducible from the current public root.",
+    "pipeline_universe": "multiverse/pipeline-universe-v1.0.json"
+  },
+  "estimand_freeze": {
+    "primary": "KCOR_V77_PER_STRATUM_UNANCHORED",
+    "secondary": "KCOR_V77_PER_STRATUM_ANCHORED_POINT",
+    "manuscript_target": "KCOR_PAPER_COHORT_LEVEL_UNANCHORED (not established as implemented by root v7.7)",
+    "unanchored_formula": "K_U,y(t)=H0_tilde_A,y(t)/H0_tilde_B,y(t)",
+    "anchored_formula": "K_A,y(t;t0)=K_U,y(t)/K_U,y(t0), code-defined single-point reference",
+    "target_population": "Each configured five-year YearOfBirth band and YAML-declared dose pair separately; direct all-age and ASMR pooled rows are separate targets.",
+    "reference": {
+      "stabilization_skip_weeks": 2,
+      "reporting_anchor_accumulating_weeks": 4,
+      "effective_zero_based_index": 5
+    },
+    "opening_calibration": {
+      "post_skip_weeks": 4,
+      "distinct_from_reporting_anchor": true,
+      "gamma_default_per_year": 0.085,
+      "gamma_default_per_week": "0.085/52",
+      "formula": "k_d(theta)=expm1(theta*H_open,d)/(theta*F_gamma(4)), with theta=0 limit H_open,d/F_gamma(4), F_gamma(w)=expm1(gamma*w)/gamma"
+    },
+    "interpretation": "Descriptive depletion-neutralized cumulative cohort/stratum contrast. Not ATE/ATT, not an instantaneous hazard ratio, and not counterfactual survival.",
+    "manuscript_code_alignment": "PENDING: root paper describes cohort-level frailty, delta iteration, reference-window mean anchoring and block bootstrap; root executable uses per-stratum fitting, opening-calibrated profile search, a single-week point anchor and full-refit multinomial history bootstrap."
+  },
+  "primary_dgp": {
+    "baseline_hazard": "h0(t)=k*exp(gamma*t)",
+    "k_per_week": 0.0013,
+    "gamma_per_week": 0.0016346153846153847,
+    "follow_up_weeks": 260,
+    "population_per_arm": 1000000,
+    "weekly_event_generation": "Sequential binomial deaths from each arm's current risk set; no non-death exits in the primary calibration cases.",
+    "stabilization_skip_weeks": 2,
+    "opening_calibration_weeks": 4,
+    "reporting_anchor_weeks": 4,
+    "quiet_windows_after_skip": [
+      [
+        0,
+        24
+      ],
+      [
+        33,
+        50
+      ]
+    ],
+    "note": "Proposed new DGP; not asserted to reproduce the missing historical 0/4 boundary experiment."
+  },
+  "dgp_matrix": [
+    {
+      "id": "equal_gamma_null",
+      "theta": [
+        1,
+        1
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "primary"
+    },
+    {
+      "id": "unequal_gamma_null",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "primary"
+    },
+    {
+      "id": "zero_vs_positive_boundary",
+      "theta": [
+        0,
+        4
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "primary"
+    },
+    {
+      "id": "positive_vs_zero_boundary",
+      "theta": [
+        4,
+        0
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "primary"
+    },
+    {
+      "id": "near_zero_01_vs_05",
+      "theta": [
+        0.1,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "secondary"
+    },
+    {
+      "id": "near_zero_025_vs_05",
+      "theta": [
+        0.25,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "secondary"
+    },
+    {
+      "id": "non_gamma_frailty",
+      "theta": [
+        "lognormal",
+        "gamma"
+      ],
+      "frailty_family": "misspecified",
+      "causal_effect": "none",
+      "truth": "derive analytic target from the exact DGP before execution",
+      "priority": "secondary"
+    },
+    {
+      "id": "baseline_misspecification_weibull",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "baseline": "Weibull",
+      "causal_effect": "none",
+      "truth": "derive analytic target from the exact DGP before execution",
+      "priority": "secondary"
+    },
+    {
+      "id": "baseline_misspecification_piecewise",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "baseline": "piecewise",
+      "causal_effect": "none",
+      "truth": "derive analytic target from the exact DGP before execution",
+      "priority": "secondary"
+    },
+    {
+      "id": "post_anchor_harm",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": {
+        "arm": 1,
+        "multiplier": 1.4,
+        "start_week_after_anchor": 20
+      },
+      "truth": "(H0(t0)+1.4*DeltaH0(t))/(H0(t0)+DeltaH0(t))",
+      "priority": "positive_control"
+    },
+    {
+      "id": "post_anchor_benefit",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": {
+        "arm": 1,
+        "multiplier": 0.65,
+        "start_week_after_anchor": 20
+      },
+      "truth": "(H0(t0)+0.65*DeltaH0(t))/(H0(t0)+DeltaH0(t))",
+      "priority": "positive_control"
+    },
+    {
+      "id": "constant_effect_from_baseline",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": {
+        "arm": 1,
+        "multiplier": 1.4,
+        "start_week": 0
+      },
+      "truth": {
+        "unanchored": 1.4,
+        "anchored": 1
+      },
+      "priority": "estimand_invariant"
+    },
+    {
+      "id": "time_varying_selection_rebound",
+      "theta": [
+        1,
+        1
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none; unrelated time-varying health advantage changes",
+      "truth": {
+        "causal_effect": 1,
+        "observed_contrast": "can differ from 1"
+      },
+      "priority": "causal_identification_stress"
+    },
+    {
+      "id": "independent_non_death_censoring",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none; independent non-death exits",
+      "truth": {
+        "underlying_cohort_contrast": 1
+      },
+      "priority": "risk_set_stress"
+    },
+    {
+      "id": "informative_non_death_exit",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none; exit depends on latent risk",
+      "truth": {
+        "causal_effect": 1,
+        "observed_contrast": "can differ from 1"
+      },
+      "priority": "causal_identification_stress"
+    },
+    {
+      "id": "zero_gap_offset_positive_frailty",
+      "theta": [
+        4,
+        0.5
+      ],
+      "frailty_family": "gamma",
+      "causal_effect": "none",
+      "truth": {
+        "anchored": 1,
+        "unanchored": 1
+      },
+      "priority": "deterministic_regression"
+    }
+  ],
+  "paired_method_rules": {
+    "methods": [
+      "v7.6",
+      "v7.7_m206"
+    ],
+    "generate_once": "Each outer DGP dataset is generated once and passed to both methods.",
+    "data_identity": "Store identical outer dataset ID and SHA-256 for each method result.",
+    "bootstrap_pairing": "Use identical resampling indices when resampling units are compatible. Otherwise pair only at outer-dataset level and report the different bootstrap implementations explicitly.",
+    "estimand_check": "Before comparing numerical outputs, verify both methods compute the same anchored or unanchored estimand. Never compare different targets as if they were one metric.",
+    "outputs": [
+      "point estimate",
+      "interval lower/upper",
+      "coverage",
+      "interval width",
+      "fit status",
+      "theta by arm",
+      "zero-boundary hits",
+      "quiet-window diagnostics",
+      "residual flags",
+      "bootstrap failures",
+      "undefined anchor references"
+    ],
+    "pipeline_universe": "Apply the same frozen v7.7 five-pipeline universe to each identical outer dataset; compare only within the code-defined per-stratum unanchored target. Report anchored point outputs separately. v7.6 remains a historical comparator, not a member of the v7.7 pipeline universe."
+  },
+  "seed_and_holdout_policy": {
+    "master_seed": "To be selected and committed before confirmatory run",
+    "derivation": "SeedSequence(master_seed, dgp_id, outer_replicate, stage, method_id, bootstrap_draw_id)",
+    "seed_manifest": "Commit a complete deterministic seed list or derivation spec and its SHA-256 before execution.",
+    "holdout": "Confirmatory seeds and outputs must not be used to tune estimator, windows, thresholds, interval type or registry decisions.",
+    "note": "A fresh seed alone does not establish independence if its outcomes are inspected during development."
+  },
+  "run_scale": {
+    "smoke": {
+      "outer_replicates": 3,
+      "bootstrap_draws": 10,
+      "purpose": "execution and schema only"
+    },
+    "development": {
+      "outer_replicates": 30,
+      "bootstrap_draws": 99,
+      "purpose": "debug only; never confirmatory"
+    },
+    "confirmatory": {
+      "outer_replicates": 600,
+      "bootstrap_draws": 999,
+      "purpose": "nominal coverage and bias assessment after freeze"
+    },
+    "sharding": "Partition the confirmatory 600 outer replicates into deterministic non-overlapping shards (e.g. 50 per shard); merge only after verifying every shard manifest and dataset ID.",
+    "compute_note": "The 600x999 full-refit run may require a larger GitHub-hosted runner or multiple shards. Measure runtime on the smoke and development stages before scheduling the confirmatory run."
+  },
+  "metrics_and_denominators": {
+    "primary": [
+      "bias",
+      "RMSE",
+      "percentile coverage for the frozen v7.7 interval",
+      "exact binomial interval for coverage",
+      "mean percentile interval width",
+      "zero-boundary frequency by arm",
+      "operational fit failure rate",
+      "valid bootstrap draw rate"
+    ],
+    "secondary": [
+      "accepted-only coverage under frozen diagnostic rules",
+      "paired coverage discordance",
+      "paired absolute-error differences",
+      "bootstrap skewness and boundary mass",
+      "basic interval only as a separately labelled post-processing sensitivity if raw draws are retained; not the v7.7 default"
+    ],
+    "denominator": "All outer DGP datasets. Failed or unavailable intervals remain visible and are not silently dropped from the primary operational denominator.",
+    "interval_reporting": "Percentile and basic intervals are separate prespecified outcomes; do not select one after observing coverage.",
+    "estimand_separation": "Anchored and unanchored results, different horizons and optional NPH module results are separate panels."
+  },
+  "regression_tests": [
+    {
+      "id": "zero_gap_offset_positive_frailty",
+      "purpose": "Ensure a mathematically zero quiet-window gap offset does not reset a correctly identified positive frailty parameter to zero."
+    },
+    {
+      "id": "theta_zero_limit",
+      "purpose": "Check continuity of expm1(theta*H)/theta at theta=0."
+    },
+    {
+      "id": "anchor_index_after_skip",
+      "purpose": "Check that four accumulated weeks after two skipped weeks maps to zero-based index 5."
+    },
+    {
+      "id": "opening_calibration_vs_reporting_anchor",
+      "purpose": "Ensure k_anchor_weeks and KCOR_NORMALIZATION_WEEKS remain separate controls."
+    }
+  ],
+  "execution": {
+    "host": "GitHub Actions",
+    "local_laptop_storage": "prohibited",
+    "source_pins": "Both method commits and all imported bootstrap/runner files must be hashed.",
+    "artifacts": "Immutable DGP, seed, source, dependency and per-replicate output manifests.",
+    "no_simulation_executed": true
+  },
+  "freeze_gate": [
+    "Independent statistical review of the code-defined per-stratum estimand, DGP equations and interval method.",
+    "Exact source hashes verified for root v7.7 and comparator v7.6.",
+    "Reconcile root manuscript with executable stratum-fitting, fitter, anchor and bootstrap behavior.",
+    "Analytic targets independently recomputed.",
+    "Decision registry and five-pipeline universe frozen.",
+    "Confirmatory seed manifest committed before execution.",
+    "Smoke and development runs pass deterministic regression tests.",
+    "No result-dependent changes to acceptance rules or interval choice."
+  ],
+  "nonclaims": [
+    "This plan has not been executed.",
+    "The 0/4 600-replicate historical summary has not been reproduced.",
+    "The 240-dataset replay is not a fully reproducible v7.7 validation.",
+    "No causal or real-world vaccine effect is established.",
+    "The primary target for this plan is code-defined per-stratum unanchored KCOR, not the manuscript's cohort-level target until reconciled.",
+    "The anchored output is secondary and uses the executable single-point anchor.",
+    "The five-pipeline universe is frozen for design only; no pipeline was run in task 4."
+  ],
+  "pipeline_universe_version": "1.0",
+  "pipeline_ids": [
+    "V77-P0-DEFAULT-UNION",
+    "V77-P1-QW-2023-POSTCOVID",
+    "V77-P2-QW-2022-POSTBOOSTER",
+    "V77-P3-QW-2021-POSTPRIMARY",
+    "V77-P4-QW-2024-POST"
+  ]
+}

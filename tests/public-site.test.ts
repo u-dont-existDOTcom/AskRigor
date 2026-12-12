@@ -58,7 +58,16 @@ describe("AskRigor public site", () => {
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
     // How to research links directly to the ChatGPT permissions on Add AskRigor.
     // The homepage links to the Atlas in its primary navigation.
-    expect(result.internalLinks).toBe(150);
+    // Study-analysis guidance links to the two new editorial Atlas collections.
+    expect(result.internalLinks).toBe(152);
+  });
+
+  it("explains statistical identification, uncertainty, validation and endpoint limits", async () => {
+    const page = await pageHtml("site/how-to-research/index.html");
+    for (const phrase of ['id="causal-claims"', "A larger sample cannot decide between them on its own",
+      "A narrow confidence interval does not remove confounding", "not equivalent to generating many independent datasets",
+      "absence of rare or delayed harm", "not estimates of actual vaccine harms or benefits",
+      'href="/atlas/topics/statistical-evaluation-of-data"']) expect(page).toContain(phrase);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(

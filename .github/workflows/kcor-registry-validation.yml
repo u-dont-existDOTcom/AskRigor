@@ -1,0 +1,57 @@
+name: KCOR registry and source provenance
+
+on:
+  push:
+    branches:
+      - chat/kcor-statistical-epistemology-20261204
+    paths:
+      - "docs/research/kcor/**"
+      - "scripts/kcor/**"
+      - "tests/kcor/**"
+      - ".github/workflows/kcor-registry-validation.yml"
+  pull_request:
+    paths:
+      - "docs/research/kcor/**"
+      - "scripts/kcor/**"
+      - "tests/kcor/**"
+      - ".github/workflows/kcor-registry-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out AskRigor research branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch pinned author source commits
+        env:
+          AUTHOR_COMMIT: cd780a1c5df388700f472a22848b3baf7b93bde1
+          V76_COMMIT: 13fea2f962ef7da41b299e45a5c0c58c472f0c31
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/KCOR"
+          git -C "$RUNNER_TEMP/KCOR" init
+          git -C "$RUNNER_TEMP/KCOR" remote add origin https://github.com/skirsch/KCOR.git
+          git -C "$RUNNER_TEMP/KCOR" fetch --depth=1 origin "$AUTHOR_COMMIT"
+          git -C "$RUNNER_TEMP/KCOR" fetch --depth=1 origin "$V76_COMMIT"
+          git -C "$RUNNER_TEMP/KCOR" checkout --detach "$AUTHOR_COMMIT"
+
+      - name: Validate registry, manifests, source hashes and paired evidence
+        run: |
+          python scripts/kcor/validate_registry.py \
+            --author-repo "$RUNNER_TEMP/KCOR" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Run deterministic validator unit tests
+        run: |
+          python -m unittest discover -s tests/kcor -v
