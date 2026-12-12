@@ -136,12 +136,14 @@ esac
 `,
   // Stands in for age: a reversible scramble, so a test can tell the locked stream from the plain one.
   age: `#!/bin/sh
-printf 'age %s\\n' "$*" >> "$ARGV_LOG"
+# The backup runs age under a soft file-size limit; this log is the stand-in's own, so it lifts that limit for it.
+(ulimit -S -f unlimited; printf 'age %s\\n' "$*" >> "$ARGV_LOG")
 if [ "$1" = --version ]; then echo "\${AGE_VERSION:-1.1.1}"; exit 0; fi
 if [ "$1" = --encrypt ]; then
   [ "$2" = --recipients-file ] && [ "$4" = --output ] && grep -q '^age1' "$3" || exit 94
   if [ "\${FAIL:-}" = age ]; then cat > /dev/null; exit 1; fi
-  { printf 'age-encryption.org/v1 synthetic stub\\n'; tr 'A-Za-z' 'N-ZA-Mn-za-m'; } > "$5"
+  # A write stopped at the file-size limit ends the stand-in with tr's status, as it ends age.
+  { printf 'age-encryption.org/v1 synthetic stub\\n'; tr 'A-Za-z' 'N-ZA-Mn-za-m'; } > "$5" || exit $?
   # At the end of its input, no file in the state directory may hold the plain dump.
   if grep -rlF --devices=skip ${SENTINEL} "$STATE_DIRECTORY" > /dev/null 2>&1; then echo leaked > "$WORK/plain-on-disk"; fi
   exit 0
@@ -437,6 +439,37 @@ describe("the daily locked copy", () => {
       expect(next.status).toBe(0);
       expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131462\n2026-12-13T031102Z\n");
       expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-13T031102Z"]);
+    });
+
+  it("stops a staging file at its limit while it is written: the locked dump, and the table of contents",
+    { timeout: 60_000 }, async () => {
+      // 100 KiB above the 1 GiB reserve: enough for the 4,096-byte estimate, too little for this ~240 kB stand-in copy.
+      const capped = await backup({ FAKE_EPOCH: "1797131402", DF_AVAILABLE_KB: String(1048576 + 100) });
+      expect(capped.status).toBe(1);
+      // The shell may first report the stand-in's tr stopped by SIGXFSZ ("File size limit exceeded").
+      expect(capped.stderr.split("\n").at(-2) + "\n").toBe("The locked dump of askrigor_living_evidence reached the 102400-byte limit for its staging "
+        + "file (the smaller of the single-upload limit and the free space less the 1 GiB reserve) and was stopped. "
+        + "Nothing was uploaded.\n");
+      expect(s3.requests).toEqual([]);
+      expectNothingStaged();
+      // A table-of-contents listing past 16 MiB stops its reader, and with it the run.
+      writeFileSync(join(work, "huge-toc.txt"), TOC + "; ".padEnd(16 * 1024 * 1024, "x") + "\n");
+      const toc = await backup({ FAKE_EPOCH: "1797131403", TOC: join(work, "huge-toc.txt") });
+      expect(toc.status).toBe(1);
+      expect(toc.stderr).toMatch(/^The locked dump of askrigor_living_evidence failed \(.*readback 153\)\. Nothing was uploaded\.$/mu);
+      expect(s3.requests).toEqual([]);
+      expectNothingStaged();
+    });
+
+  it("removes what a killed run left in staging before any other check can stop the next run", { timeout: 60_000 },
+    async () => {
+      mkdirSync(join(state(), "staging"), { recursive: true, mode: 0o700 });
+      writeFileSync(join(state(), "staging", "askrigor_living_evidence.pgdump.age"), "left by a killed run");
+      chmodSync(join(work, "cfg", "offsite-backup-s3"), 0o644);
+      const result = await backup({ FAKE_EPOCH: "1797131402" });
+      expect(result).toMatchObject({ status: 1,
+        stderr: "The storage credential file must be a root-owned regular file with mode 0600.\n" });
+      expect(existsSync(join(state(), "staging"))).toBe(false);
     });
 
   it("never reuses a run name: waits for the clock to pass the last one, and otherwise refuses before the dump",

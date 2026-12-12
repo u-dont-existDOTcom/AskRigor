@@ -96,6 +96,20 @@ private_file() {
 if [[ $directory != /* || -L $directory ]]; then fail "Expected a real, absolute state directory."; fi
 mkdir -p -m 0700 -- "$directory"
 if [[ $(stat -c '%u:%a' -- "$directory") != "$owner_uid:700" ]]; then fail "The state directory must be root-owned, mode 0700."; fi
+exec {lock_fd}<"$directory"
+flock -n "$lock_fd" || fail "Another off-server backup is already running."
+# Staging holds only the encrypted file, the fifo the table-of-contents reader reads from, that reader's listing,
+# which names the dump's objects and holds no rows, and the manifest, written just before its upload (no rows either).
+# What a killed run left behind is removed first, before any other check can stop this run, and after every run.
+stage=$directory/staging
+rm -rf -- "$stage"
+mkdir -m 0700 -- "$stage"
+verifier=
+cleanup() {
+  if [[ -n $verifier ]]; then kill "$verifier" 2> /dev/null || true; fi
+  rm -rf -- "$stage"
+}
+trap cleanup EXIT
 private_file "$recipients" || fail "The age recipient file must be a root-owned regular file with mode 0600."
 private_file "$credential_source" || fail "The storage credential file must be a root-owned regular file with mode 0600."
 private_file "$credential" || fail "systemd must load the storage credential as offsite-s3 (LoadCredential=)."
@@ -132,21 +146,6 @@ done < "$credential"
 [[ $bucket =~ ^[A-Za-z0-9][A-Za-z0-9.-]{1,61}[A-Za-z0-9]$ ]] || fail "The storage bucket name is missing or malformed."
 [[ $access_key_id =~ ^[A-Za-z0-9]{8,128}$ ]] || fail "The storage key id is missing or malformed."
 [[ $secret_access_key =~ ^[A-Za-z0-9+/=._~-]{16,256}$ ]] || fail "The storage secret is missing or malformed."
-
-exec {lock_fd}<"$directory"
-flock -n "$lock_fd" || fail "Another off-server backup is already running."
-# Staging holds only the encrypted file, the fifo the table-of-contents reader reads from, that reader's listing,
-# which names the dump's objects and holds no rows, and the manifest, written just before its upload (no rows either).
-# A crashed run's leftovers are removed before and after every run.
-stage=$directory/staging
-rm -rf -- "$stage"
-mkdir -m 0700 -- "$stage"
-verifier=
-cleanup() {
-  if [[ -n $verifier ]]; then kill "$verifier" 2> /dev/null || true; fi
-  rm -rf -- "$stage"
-}
-trap cleanup EXIT
 
 database=(docker compose --project-name "${COMPOSE_PROJECT_NAME:-askrigor}" --file /opt/askrigor/compose.yaml
   --file /opt/askrigor/compose.living-evidence.yaml exec -T living-evidence-postgres)
@@ -206,8 +205,16 @@ mv -fT -- "$directory/.last-run.new" "$directory/last-run"
 files=()
 facts=()
 total_bytes=0
+staged=0
 for name in "${databases[@]}"; do
   file=$name.pgdump.age
+  # Each staging file may grow only to the smaller of the single-upload limit and the free space measured above less the
+  # 1 GiB reserve and what is already staged. The kernel stops a write past it (the soft ulimit -f, in KiB), so a dump
+  # larger than its estimate cannot fill the disk. The table-of-contents listing may grow to 16 MiB.
+  limit=$((available * 1024 - 1073741824 - staged))
+  ((limit <= max_object_bytes)) || limit=$max_object_bytes
+  limit_kib=$((limit / 1024))
+  ((limit_kib > 0)) || fail "The off-server backup has no space left for staging $name. Nothing was uploaded."
   # The facts the restore compares, taken just before this database's dump. pg_dump's snapshot starts a moment later,
   # so a row count can differ by rows written in between: the manifest labels them rows-before-dump.
   answer=$("${database[@]}" sh -eu -c "$connect;"' exec psql -XqAt --no-password -v ON_ERROR_STOP=1 --dbname="$1"' \
@@ -217,18 +224,25 @@ for name in "${databases[@]}"; do
   for index in "${!core_tables[@]}"; do facts+=("rows-before-dump $name ${core_tables[index]} ${fact_rows[index]}"); done
   # A second reader lists the stream's table of contents as it passes, so the leave-outs are checked in the copy itself.
   mkfifo -m 0600 -- "$stage/toc.fifo"
-  "${database[@]}" sh -c 'pg_restore --list && exec cat > /dev/null' < "$stage/toc.fifo" > "$stage/toc" &
+  (ulimit -S -f 16384; exec "${database[@]}" sh -c 'pg_restore --list && exec cat > /dev/null') < "$stage/toc.fifo" \
+    > "$stage/toc" &
   verifier=$!
   # pg_dump takes one consistent snapshot of the database for the whole dump.
   set +e
   "${database[@]}" sh -eu -c "$connect;"' name=$1; shift; exec pg_dump --no-password --format=custom \
     --dbname="$name" --lock-wait-timeout=30s --no-unlogged-table-data "$@"' pg_dump "$name" "${dump_options[@]}" |
-    tee -- "$stage/toc.fifo" | age --encrypt --recipients-file "$recipients" --output "$stage/$file"
+    tee -- "$stage/toc.fifo" | (ulimit -S -f "$limit_kib"; exec age --encrypt --recipients-file "$recipients" \
+      --output "$stage/$file")
   statuses=("${PIPESTATUS[@]}")
   wait "$verifier"
   statuses+=("$?")
   set -e
   verifier=
+  # A program stopped at the limit dies of SIGXFSZ (status 153), or, as Go programs such as age do, gets an error from
+  # the write and exits; either way the file has reached the limit.
+  if [[ ${statuses[2]} != 0 && -f $stage/$file ]] && (($(stat -c %s -- "$stage/$file") >= limit_kib * 1024)); then
+    fail "The locked dump of $name reached the $((limit_kib * 1024))-byte limit for its staging file (the smaller of the single-upload limit and the free space less the 1 GiB reserve) and was stopped. Nothing was uploaded."
+  fi
   if [[ ${statuses[*]} != '0 0 0 0' ]]; then
     fail "The locked dump of $name failed (dump ${statuses[0]}, copy ${statuses[1]}, age ${statuses[2]}, readback ${statuses[3]}). Nothing was uploaded."
   fi
@@ -246,6 +260,7 @@ for name in "${databases[@]}"; do
   fi
   rm -f -- "$stage/toc"
   files+=("$name:$file")
+  staged=$((staged + $(stat -c %s -- "$stage/$file")))
 done
 
 {
