@@ -1,4 +1,7 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -57,6 +60,18 @@ describe("where a source's reading sits", () => {
 });
 
 describe("a saved draft's sources", () => {
+  it("prints the placement summary when given only a folder", () => {
+    const folder = mkdtempSync(join(tmpdir(), "askrigor-placement-"));
+    try {
+      writeFileSync(join(folder, "draft.json"), JSON.stringify({ answer_draft: `See ${BLOG}.` }));
+      const output = execFileSync(process.execPath, ["--import", "tsx", "scripts/measure-source-placement.mts", folder],
+        { encoding: "utf8" });
+      expect(output.split("\n")[0]).toBe("Drafts read: 1; drafts that use a source as evidence: 1.");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
   const DOI = "10.1000/invented-trial";
   it("measures key sources, links with no record and markers, leaving AskRigor's own addresses out", () => {
     const measured = draftPlacement({

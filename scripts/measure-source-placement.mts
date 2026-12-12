@@ -22,7 +22,7 @@ import {
 const args = process.argv.slice(2);
 const jsonAt = args.indexOf("--json");
 const jsonOut = jsonAt >= 0 ? args[jsonAt + 1] : undefined;
-const folder = args.find((arg, index) => !arg.startsWith("--") && index !== jsonAt + 1);
+const folder = args.find((arg, index) => !arg.startsWith("--") && (jsonAt < 0 || index !== jsonAt + 1));
 if (folder === undefined || (jsonAt >= 0 && jsonOut === undefined)) {
   console.error("Usage: npx tsx scripts/measure-source-placement.mts <folder> [--json <file>]");
   process.exit(2);
