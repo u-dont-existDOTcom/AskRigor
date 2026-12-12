@@ -6,7 +6,7 @@ import { MARK, MARK_NOTE } from "../apps/research-mcp/src/atlas/guidelines/deriv
 import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
-import { LIST_ABOUT, SCALE_INTRO, SCALE_TITLE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { LIST_ABOUT, LIST_TWELVE, SCALE_INTRO, SCALE_TITLE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { GUIDELINE_CSS, guidelineSources, readerSections, recordSections, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 
 import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";
@@ -38,7 +38,7 @@ export function renderMarkdown(e: GuidelineEntry) {
 
 export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
-  const index = ["# " + PAGE_LIST, LIST_ABOUT, "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
+  const index = ["# " + PAGE_LIST, LIST_ABOUT, LIST_TWELVE, "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
     ...entries.flatMap(e => {
       const v = guidelineView(e, e.checked);
       return ["## " + link(e.title, e.slug + ".md"), md(v.advice), v.summary, "**" + stepTitle(v.step) + "**",

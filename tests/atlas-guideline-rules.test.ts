@@ -286,7 +286,7 @@ describe("guideline pages, report status and pilot switch", () => {
   it("puts the no-mark wording, unmet checks and tie explanation above entry details", () => {
     const e = atStep(2);
     e.checks.search.status = "Falls short";
-    const opening = "Of the 12 things AskRigor looks for, the published record shows 10. It does not show 2.";
+    const opening = "Of the 12 things AskRigor looks for, the published record shows that 10 are true and 2 are not true. The more that are true, the better.";
     for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const lead = output.indexOf(opening);
       expect(lead).toBeGreaterThan(-1);

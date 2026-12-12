@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
-import { ABOUT, LINK_NOTE, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { ABOUT, LINK_NOTE, OUTCOME, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
@@ -245,6 +245,13 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("gives each of the twelve lines one of three results whose words never overlap", () => {
+    const words = Object.values(OUTCOME).map(w => w.toLowerCase());
+    expect(new Set(words).size).toBe(3);
+    // "Shown" and "Shown, and it falls short" let the count call a failed line shown: no result may begin another.
+    for (const a of words) for (const b of words) if (a !== b) expect(b.startsWith(a), a + " / " + b).toBe(false);
+  });
+
   it("puts the reader’s six questions in order and matches every count to its twelve lines", () => {
     const headings = ["What the guideline says", "What this page is", "The 12 things AskRigor looks for",
       SCALE_TITLE, "Who the step rests on", "The full record"];
@@ -257,12 +264,16 @@ describe("the words and payment lists readers see", () => {
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
         const area = page.slice(offsets[2], offsets[3]);
         const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> <em>([^<]+)<\/em>\. ([^<]+)/gu)];
-        const shown = rows.filter(row => row[2] === "Shown").length;
         expect(rows).toHaveLength(12);
         expect(new Set(rows.map(row => row[1])).size).toBe(12);
-        for (const row of rows) expect(["Shown", "Shown, and it falls short", escapeHtml(UNKNOWN)]).toContain(row[2]);
-        expect(area).toContain(`the published record shows ${shown}. It does not show ${12 - shown}.`);
-        expect(12 - shown).toBe(derive(e, day).unmet.length);
+        const labels = Object.values(OUTCOME).map(escapeHtml);
+        for (const row of rows) expect(labels).toContain(row[2]);
+        const [met, unmet, unknown] = labels.map(label => rows.filter(row => row[2] === label).length);
+        // The count is read back from the sentence a reader sees and compared with the labels on the 12 lines.
+        const sentence = area.match(/the published record shows that (none|\d+) (?:is|are) true(?: and (\d+) (?:is|are) not true)?\.(?: For (\d+), AskRigor can(?:'|&#39;)t tell from what was published\.)? The more that are true, the better\./u);
+        expect(sentence, "count sentence").not.toBeNull();
+        expect([sentence![1] === "none" ? 0 : Number(sentence![1]), Number(sentence![2] ?? 0), Number(sentence![3] ?? 0)]).toEqual([met, unmet, unknown]);
+        expect(unmet! + unknown!).toBe(derive(e, day).unmet.length);
         expect(area).not.toContain("This guideline’s step");
       }
     }

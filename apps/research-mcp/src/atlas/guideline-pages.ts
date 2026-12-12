@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { ABOUT, LINK_NOTE, LIST_ABOUT, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
+import { ABOUT, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
@@ -71,7 +71,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${LIST_TWELVE}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}

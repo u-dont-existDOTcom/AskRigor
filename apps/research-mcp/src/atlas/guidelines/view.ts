@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 import { countedInDecision, derive, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { adviceSummary, formCoverage, missingMoney, MONEY, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY, UNKNOWN, unknownStep } from "./reader-copy.js";
+import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY, unknownStep } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -158,17 +158,17 @@ export function memberView(e: GuidelineEntry, p: Member) {
 }
 
 type Result = ReturnType<typeof derive>;
-export type Check = Line & { statement: string; outcome: string };
+export type Check = Line & { statement: string; outcome: Outcome };
 function checks(e: GuidelineEntry, result: Result): Check[] {
   const panelCheck = (statement: string, answer: Result["industry"], reason: string, refs: string[]): Check => ({
-    statement, outcome: answer === "No" ? "Shown" : answer === "Yes" ? "Shown, and it falls short" : UNKNOWN,
+    statement, outcome: answer === "No" ? OUTCOME.met : answer === "Yes" ? OUTCOME.unmet : OUTCOME.unknown,
     ...line(reason, refs),
   });
   const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && t.kind === "personal" && t.inPeriod === "yes" &&
     (t.industryPayer ?? "yes") === "yes"));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const moneyReason = result.industry === "Yes" ? `The records identify at least one personal company payment in those years, from ${personal[0]!.payer}.`
+  const moneyReason = result.industry === "Yes" ? `The records identify at least one personal company payment in those years, from ${end(personal[0]!.payer)}`
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;
@@ -182,7 +182,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
       const shown = c.status === "Documented" || (c.status === "Does not apply" && c.reason.trim());
-      return { statement, outcome: shown ? "Shown" : c.status === "Falls short" ? "Shown, and it falls short" : UNKNOWN,
+      return { statement, outcome: shown ? OUTCOME.met : c.status === "Falls short" ? OUTCOME.unmet : OUTCOME.unknown,
         ...line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + c.reason, c.refs) };
     })];
 }
@@ -271,7 +271,6 @@ const coverageNames = { roster: "Who was on the panel", money: "Company payments
 export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean | "unavailable" = false) {
   const result = derive(e, day);
   const rows = checks(e, result);
-  const n = rows.filter(r => r.outcome === "Shown").length;
   const c = e.coverage;
   const coverageText = formCoverage[e.slug] ?? c.money.reason;
   const studyCoverage = rows[1]!;
@@ -290,7 +289,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   return { ...result, mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
-    summary: `Of the 12 things AskRigor looks for, the published record shows ${n}. It does not show ${12 - n}.`,
+    summary: countSentence(rows.map(r => r.outcome)),
     ...stepEvidence(e, result.step), sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + c.money.reason : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
@@ -313,7 +312,7 @@ function sensitivity(entries: readonly GuidelineEntry[], scenario: Scenario, tit
 }
 
 export const COMPARISON_TITLE = "What would change under different rules?";
-export const COMPARISON_NOTE = "AskRigor normally checks personal company payments during the years members had to report. The mark says the published record meets all 12 checks on how the advice was made. The current rules record other personal interests and the publisher’s earlier advice without automatically withholding the mark for them. Each row changes one rule at a time. The last column counts guidelines with an unanswered question about panel links or the step under either set of rules.";
+export const COMPARISON_NOTE = "AskRigor normally checks personal company payments during the years members had to report. AskRigor gives a guideline its mark only when the published record shows all 12 things are true. The current rules record other personal interests and the publisher’s earlier advice without automatically withholding the mark for them. Each row changes one rule at a time. The last column counts guidelines where, under either set of rules, the record leaves a question about members’ links or the step unanswered, even when it was enough to place the guideline on a step.";
 export const COMPARISON_COLUMNS = ["Change tried", "Guidelines whose mark changes", "Guidelines whose step changes", "Guidelines with either change", "Guidelines with missing information under either rule"];
 export function comparisons(entries: readonly GuidelineEntry[]) {
   return [

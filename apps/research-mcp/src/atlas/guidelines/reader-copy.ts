@@ -3,8 +3,23 @@ import type { CHECKS, GuidelineEntry } from "./entry.js";
 
 export const ABOUT = "AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.";
 export const LIST_ABOUT = "AskRigor checks how medical guidelines are made. These pages show what the makers published about their work and their links to companies or studies, without judging the advice or telling you whether to follow it.";
+export const LIST_TWELVE = "For each guideline AskRigor looks for 12 things in what was published: that no panel member was paid personally by a health company, that no panel member ran or funded a study the panel used, and that the guideline says who the advice is for, how the panel looked for studies, how it weighed benefits and harms, how sure it is of the evidence, how patients’ priorities shaped the advice, the money links each member reported, who could vote, the funder’s role, how outsiders reviewed the advice and how it will be kept up to date. Each guideline’s own page shows all 12 with what the record says.";
 export const LINK_NOTE = "A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.";
 export const UNKNOWN = "Can't tell from what was published";
+// One set of words for each of the 12 lines and for the count above them, so the count can never
+// call a line "shown" that the line itself says falls short. The count sentence reuses these words.
+export const OUTCOME = { met: "True", unmet: "Not true", unknown: UNKNOWN } as const;
+export type Outcome = (typeof OUTCOME)[keyof typeof OUTCOME];
+export function countSentence(outcomes: readonly string[]) {
+  const count = (o: Outcome) => outcomes.filter(x => x === o).length;
+  const met = count(OUTCOME.met), unmet = count(OUTCOME.unmet), unknown = count(OUTCOME.unknown);
+  if (met + unmet + unknown !== outcomes.length) throw new Error("A line carries a result outside the three results.");
+  const be = (n: number) => n === 1 ? "is" : "are";
+  const shown = [`${met || "none"} ${be(met)} ${OUTCOME.met.toLowerCase()}`, ...(unmet ? [`${unmet} ${be(unmet)} ${OUTCOME.unmet.toLowerCase()}`] : [])];
+  return `Of the ${outcomes.length} things AskRigor looks for, the published record shows that ${shown.join(" and ")}.` +
+    (unknown ? ` For ${unknown}, AskRigor ${OUTCOME.unknown.charAt(0).toLowerCase() + OUTCOME.unknown.slice(1)}.` : "") +
+    ` The more that are ${OUTCOME.met.toLowerCase()}, the better.`;
+}
 export const SCALE_TITLE = "Money and research links: the five steps";
 export const SCALE = [
   "Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
@@ -13,7 +28,7 @@ export const SCALE = [
   "Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.",
   "No link found under these rules — the records checked cover the panel and its funders.",
 ] as const;
-export const SCALE_INTRO = "The steps run from most concern to least concern about links that could influence how the advice was made. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.";
+export const SCALE_INTRO = "The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.";
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   scope: "The guideline says who the advice is for and which choices the panel compared.",
   search: "It explains how and when the panel looked for studies.",

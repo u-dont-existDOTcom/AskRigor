@@ -15,26 +15,26 @@ The National Institute for Health and Care Excellence advises against using a pr
 
 ## The 12 things AskRigor looks for
 
-<p>Of the 12 things AskRigor looks for, the published record shows 4. It does not show 8.</p><ol class="guideline-checks">
+<p>Of the 12 things AskRigor looks for, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
 <li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
-<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Shown, and it falls short</em>. One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Not true</em>. One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>Shown</em>. The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
-<li><strong>It explains how and when the panel looked for studies.</strong> <em>Shown</em>. Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>It explains how and when the panel looked for studies.</strong> <em>True</em>. Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
 <li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>Can&#39;t tell from what was published</em>. The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
 <li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
-<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>Shown</em>. The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>True</em>. The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
 <li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
 <li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
@@ -42,7 +42,7 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
 <li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
-<li><strong>It publishes the money links each panel member reported.</strong> <em>Shown</em>. The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>It publishes the money links each panel member reported.</strong> <em>True</em>. The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></li>
@@ -59,7 +59,7 @@ The National Institute for Health and Care Excellence advises against using a pr
 
 ## Money and research links: the five steps
 
-<p>The steps run from most concern to least concern about links that could influence how the advice was made. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion. <strong class="step-2">This guideline’s step</strong></li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion. <strong class="step-2">This guideline’s step</strong></li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
