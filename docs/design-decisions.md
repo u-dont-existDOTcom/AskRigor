@@ -476,6 +476,15 @@ signed-in development account's test window. AskRigor checks submitted plans, gi
 them, and falls back to the ordinary screen when needed. The ChatGPT arm makes no paid planning call.
 The comparison uses the owner's private saved questions and a blind answer check, with planning time and cost
 measured separately. Release, enabling the switch and running the comparison each need the owner's yes.
+On 10 December 2026 the owner added a third way (answer 497b): ChatGPT plans, then the paid planner adds what
+the plan is missing, marked as its additions. On 12 December 2026 he decided how it is compared (his answer "504
+1b 2b 3a"). The additions run on top of ChatGPT's own tasks, and the comparison reports the extra time beside
+quality; not chosen: fitting them into the time ChatGPT's tasks leave, or letting them compete for it. A quality
+gain counts even if the research takes longer, up to a maximum extra time he sets before any run (his question
+506; until then no pass or fail is declared), and the comparison also measures the minutes spent on research the
+question did not need, which he named as the main thing to avoid. The comparison's settings stay available
+through drafts #664 and #650, with the trial switched off, regression-tested, and with the rollback setting
+still working.
 Protocol: `docs/superpowers/plans/2026-11-30-own-ai-planner-trial.md`.
 
 
