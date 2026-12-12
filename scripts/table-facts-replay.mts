@@ -26,7 +26,7 @@ import { fetchEuropePmcFullText } from "../packages/sources/src/europe-pmc-full-
 import { searchEuropePmc } from "../packages/sources/src/europe-pmc.js";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 import { buildJatsTableFacts, TABLE_FACT_REASONS, TABLE_STATUSES } from "../packages/sources/src/publisher-table-facts.js";
-import { isWholeDecimal, numberTokens, readToken } from "../packages/sources/src/publisher-table-numbers.js";
+import { decideDecimalMark, isWholeDecimal, numberTokens, readToken } from "../packages/sources/src/publisher-table-numbers.js";
 import { type Cell, jatsArticle, tableWrap } from "../tests/helpers/table-facts-fixtures.js";
 
 export const PAPER_LIST = new URL("./table-facts-replay-papers.json", import.meta.url);
@@ -45,6 +45,7 @@ export interface PaperMeasure {
   tables_with_a_role: number;
   tables_with_a_fact: number;
   tables_with_whole_number_counts: number;
+  count_tables_with_a_fact: number;
   facts: number;
   refusals_by_reason: Record<string, number>;
   header_symbols: Record<string, number>;
@@ -118,6 +119,7 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
   let withRole = 0;
   let withFact = 0;
   let withCounts = 0;
+  let countTablesWithFact = 0;
   for (const table of facts.tables) {
     for (const refusal of table.refusals) refusalsByReason[refusal.reason] = (refusalsByReason[refusal.reason] ?? 0) + 1;
     if (table.facts.length > 0) withFact += 1;
@@ -126,11 +128,14 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
       if (cell.header !== true) continue;
       for (const [name, test] of HEADER_SYMBOLS) if (test(cell.text)) headerSymbols[name]! += 1;
     }
-    const decision = { kind: "undecided" } as const;
+    const decision = decideDecimalMark(table.cells.map((cell) => cell.text));
     if (table.cells.some((cell) => cell.header !== true && numberTokens(cell.text).some((token) => {
       const reading = readToken(token, decision);
       return "value" in reading && isWholeDecimal(reading.value);
-    }))) withCounts += 1;
+    }))) {
+      withCounts += 1;
+      if (table.facts.length > 0) countTablesWithFact += 1;
+    }
   }
   const bytes = (outputs: unknown[]) => outputs.reduce<number>((sum, output) =>
     sum + Buffer.byteLength(JSON.stringify(output), "utf8"), 0);
@@ -141,6 +146,7 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
     tables_with_a_role: withRole,
     tables_with_a_fact: withFact,
     tables_with_whole_number_counts: withCounts,
+    count_tables_with_a_fact: countTablesWithFact,
     facts: facts.facts_total,
     refusals_by_reason: Object.fromEntries(TABLE_FACT_REASONS.filter((reason) => refusalsByReason[reason] !== undefined)
       .map((reason) => [reason, refusalsByReason[reason]!])),
@@ -171,14 +177,14 @@ export function summarize(measures: PaperMeasure[]) {
     for (const [symbol, count] of Object.entries(measure.header_symbols)) symbols[symbol] = (symbols[symbol] ?? 0) + count;
   }
   const withCounts = sum((measure) => measure.tables_with_whole_number_counts);
-  const withFact = measures.reduce((total, measure) => total + Math.min(measure.tables_with_a_fact,
-    measure.tables_with_whole_number_counts), 0);
+  const withFact = sum((measure) => measure.count_tables_with_a_fact);
   return {
     papers: measures.length,
     tables_found: sum((measure) => measure.tables_found),
     tables_with_a_role: sum((measure) => measure.tables_with_a_role),
     tables_with_a_fact: sum((measure) => measure.tables_with_a_fact),
     tables_with_whole_number_counts: withCounts,
+    count_tables_with_a_fact: withFact,
     refusals_by_reason: Object.fromEntries(Object.entries(reasons).sort((a, b) => b[1] - a[1])),
     header_symbols: symbols,
     bytes_added: sum((measure) => measure.bytes_on - measure.bytes_off),
