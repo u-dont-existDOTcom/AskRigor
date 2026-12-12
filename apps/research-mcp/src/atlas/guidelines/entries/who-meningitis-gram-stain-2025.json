@@ -1,0 +1,1031 @@
+{
+  "slug": "who-meningitis-gram-stain-2025",
+  "title": "A Gram stain test on spinal fluid when acute meningitis is suspected",
+  "issuer": "World Health Organization",
+  "topic": "Meningitis diagnosis",
+  "country": "International",
+  "edition": "2025, A.2: first recommendation",
+  "publicationDate": "2025-04-10",
+  "language": "English",
+  "url": "https://www.who.int/publications/i/item/9789240108042",
+  "lastSearch": "AskRigor could not tell when the search for studies of this diagnostic test ended.",
+  "wording": "In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.",
+  "translation": null,
+  "population": "People with suspected acute community-acquired meningitis.",
+  "strength": "Strong recommendation for",
+  "certainty": "Moderate certainty of evidence",
+  "recommendationRefs": [
+    "wording"
+  ],
+  "sources": {
+    "edition": {
+      "url": "https://www.who.int/publications/i/item/9789240108042",
+      "page": "Issuer catalogue, publication date",
+      "quote": "10 April 2025",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "declaration-window": {
+      "url": "https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2",
+      "page": "PDF p. 2",
+      "quote": "Within the past 4 years",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "wording": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45",
+      "page": "PDF p. 45",
+      "quote": "Gram stain should be performed on cerebrospinal fluid samples.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "evidence": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45",
+      "page": "PDF p. 45",
+      "quote": "27 studies addressing the diagnostic accuracy",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "harm": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46",
+      "page": "PDF p. 46",
+      "quote": "none of these tests can be used alone",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "grade": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45",
+      "page": "PDF p. 45",
+      "quote": "Strong recommendation. Moderate certainty of evidence.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "values": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=39",
+      "page": "PDF p. 39",
+      "quote": "end users’ values and experiences",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "vote": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40",
+      "page": "PDF p. 40",
+      "quote": "more than two thirds of the participants",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "outside": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=41",
+      "page": "PDF p. 41",
+      "quote": "All comments from the GDG, WHO Steering Group",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "payer": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=8",
+      "page": "PDF p. 8",
+      "quote": "Ministry for Europe and Foreign Affairs",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "update": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=94",
+      "page": "PDF p. 94",
+      "quote": "will continue to monitor research developments",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "chair": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114",
+      "page": "PDF p. 114",
+      "quote": "Satinder Aneja (co-chair) Lady Hardinge Medical College New Delhi, India South-East Asia Paediatric neurology",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "register": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Satinjar Aneja (co-chair)",
+      "quote": "Satinjar Aneja (co-chair) None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "roles": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=115",
+      "page": "PDF p. 115",
+      "quote": "Person with lived experience",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "solomon": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Tom Solomon",
+      "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "institution": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Tom Solomon",
+      "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "nonprofit": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Andy Marso",
+      "quote": "Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "earlier": {
+      "url": "https://cdn.who.int/media/docs/default-source/antimicrobial-resistance/surveillance--prevention---control-%28spc%29/control---response-strategies-%28csr%29/meningitis.pdf#page=2",
+      "page": "p. 2, CSF investigations comparison",
+      "quote": "Microscopy (Gram stain)",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-alsaadi": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Taoufik Alsaadi",
+      "quote": "Taoufik Alsaadi None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-amos": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Action Amos",
+      "quote": "Action Amos None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "lived-1": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114",
+      "page": "PDF p. 114",
+      "quote": "Action Amos International Bureau of Epilepsy Blantyre, Malawi Africa Person with lived experience Epilepsy and disability",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "member-aneja": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Satinjar Aneja (co-chair)",
+      "quote": "Satinjar Aneja (co-chair) None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-brouwer": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Matthijs Brouwer",
+      "quote": "Matthijs Brouwer None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-triki": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Chahnez Charfi Triki",
+      "quote": "Chahnez Charfi Triki None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-cohen": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Adam Cohen",
+      "quote": "Adam Cohen None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-coldiron": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Matthew Coldiron",
+      "quote": "Matthew Coldiron (co-chair) None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-elicer": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Isabel Elicer",
+      "quote": "Isabel Elicer None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-groce": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Nora Groce",
+      "quote": "Nora Groce None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-hassan": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Mariam Hassan",
+      "quote": "Mariam Hassan None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-heyderman": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Robert Heyderman",
+      "quote": "Robert Heyderman None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-mwesige": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Angelina Kakooza Mwesige",
+      "quote": "Angelina Kakooza Mwesige None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-khalil": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Hanan Khalil",
+      "quote": "Hanan Khalil None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-marso": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Andy Marso",
+      "quote": "Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "lived-13": {
+      "url": "https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=115",
+      "page": "PDF p. 115",
+      "quote": "Andy Marso American Academy of Family Physicians Kansas, USA Americas Person with lived experience",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240108042"
+    },
+    "member-milner": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Kate MacKinnon Milner",
+      "quote": "Kate MacKinnon Milner None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-newton": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Charles Newton",
+      "quote": "Charles Newton None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-okubadejo": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Njideka Okubadejo",
+      "quote": "Njideka Okubadejo None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-zogo": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Pierre Ongolo Zogo",
+      "quote": "Pierre Ongolo Zogo None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-poda": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Armel Poda",
+      "quote": "Armel Poda None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-prasad": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Kameshwar Prasad",
+      "quote": "Kameshwar Prasad None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-reges": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Paula Reges",
+      "quote": "Paula Reges None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-sejvar": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row James Sejvar",
+      "quote": "James Sejvar None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-singhi": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Pratibha Singhi",
+      "quote": "Pratibha Singhi None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-solomon": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Tom Solomon",
+      "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-tan": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Kevin Tan",
+      "quote": "Kevin Tan None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "member-teferi": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Mekonnen Teferi",
+      "quote": "Mekonnen Teferi None No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "vaccine-advice": {
+      "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/",
+      "page": "Annex 2, development group, row Tom Solomon",
+      "quote": "Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    }
+  },
+  "checks": {
+    "scope": {
+      "status": "Documented",
+      "reason": "The recommendation says which sample to test, which test to use and who it is for.",
+      "refs": [
+        "wording"
+      ]
+    },
+    "search": {
+      "status": "Unclear",
+      "reason": "The supporting recommendation names the studies. AskRigor did not verify when the search ended.",
+      "refs": [
+        "evidence"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.",
+      "refs": [
+        "evidence"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.",
+      "refs": [
+        "grade"
+      ]
+    },
+    "values": {
+      "status": "Documented",
+      "reason": "The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.",
+      "refs": [
+        "values"
+      ]
+    },
+    "interests": {
+      "status": "Unclear",
+      "reason": "WHO published a summary. It does not show when every payment was made or how each relates to this test.",
+      "refs": [
+        "solomon"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.",
+      "refs": [
+        "vote"
+      ]
+    },
+    "funding": {
+      "status": "Unclear",
+      "reason": "The guideline names one funder. AskRigor could not tell what the funder had the right to decide.",
+      "refs": [
+        "payer"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.",
+      "refs": [
+        "outside"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.",
+      "refs": [
+        "update"
+      ]
+    }
+  },
+  "period": "WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.",
+  "coverage": {
+    "roster": {
+      "complete": true,
+      "reason": "Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately.",
+      "refs": [
+        "register",
+        "chair"
+      ]
+    },
+    "money": {
+      "complete": false,
+      "reason": "The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The institute received the payments, not the individual.",
+      "refs": [
+        "solomon",
+        "institution",
+        "declaration-window"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.",
+      "refs": [
+        "evidence"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of payments to the institute or check all payments for each person.",
+      "refs": [
+        "solomon",
+        "institution"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings.",
+      "refs": [
+        "earlier"
+      ]
+    },
+    "funders": {
+      "complete": false,
+      "reason": "The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.",
+      "refs": [
+        "payer"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Taoufik Alsaadi",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-alsaadi",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Action Amos",
+      "role": "Development group member with lived experience",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-amos",
+        "vote",
+        "lived-1"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Satinder Aneja",
+      "role": "Development group co-chair",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The roster says Satinder; the disclosure annex says Satinjar. Both name the co-chair. The record does not give a decision-specific ballot.",
+      "refs": [
+        "member-aneja",
+        "vote",
+        "chair",
+        "register"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Matthijs Brouwer",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-brouwer",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Chahnez Charfi Triki",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-triki",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Adam Cohen",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-cohen",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Matthew Coldiron",
+      "role": "Development group co-chair",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-coldiron",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Isabel Elicer",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-elicer",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Nora Groce",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-groce",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Mariam Hassan",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-hassan",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Robert Heyderman",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-heyderman",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Angelina Kakooza Mwesige",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-mwesige",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Hanan Khalil",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-khalil",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Andy Marso",
+      "role": "Development group member with lived experience",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-marso",
+        "vote",
+        "lived-13"
+      ],
+      "ties": [
+        {
+          "kind": "other",
+          "payer": "Community Care Network of Kansas",
+          "purpose": "Training talk on immunization for a nonprofit.",
+          "dates": "June 2022",
+          "inField": "no",
+          "inPeriod": "yes",
+          "inThreeYears": "yes",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "nonprofit"
+          ],
+          "payments": [
+            {
+              "amount": "500",
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Kate MacKinnon Milner",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-milner",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Charles Newton",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-newton",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Njideka Okubadejo",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-okubadejo",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Pierre Ongolo Zogo",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-zogo",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Armel Poda",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-poda",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Kameshwar Prasad",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-prasad",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Paula Reges",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-reges",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "James Sejvar",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-sejvar",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Pratibha Singhi",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-singhi",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Tom Solomon",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-solomon",
+        "vote"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Siemens",
+          "purpose": "Diagnostics advisory work; whether products intersected specifically with Gram stain was not established.",
+          "dates": "2018 and 2019; months absent",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "no",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "solomon"
+          ]
+        },
+        {
+          "kind": "employer",
+          "payer": "Innova, CSL Seqirus, Aviva and DAM Health",
+          "purpose": "Funding to The Pandemic Institute, of which he was unpaid director.",
+          "dates": "Director since September 2021; dates of payments absent",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "institution"
+          ]
+        },
+        {
+          "kind": "personal",
+          "payer": "GSK",
+          "purpose": "Ebola vaccine programme advice.",
+          "dates": "2015",
+          "inField": "no",
+          "inPeriod": "no",
+          "inThreeYears": "no",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "vaccine-advice"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Kevin Tan",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-tan",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Mekonnen Teferi",
+      "role": "Development group member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-teferi",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "French Ministry for Europe and Foreign Affairs",
+      "control": "Financed guideline development. Its role in choosing or approving the recommendation was not specified.",
+      "direct": "unknown",
+      "refs": [
+        "payer"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "yes",
+    "reason": "WHO’s own comparison lists the spinal fluid Gram stain test in both its earlier AWaRe book and this guideline.",
+    "refs": [
+      "earlier"
+    ]
+  },
+  "widerNotes": [
+    {
+      "text": "WHO had already listed examining spinal fluid under a microscope in its antibiotic book. AskRigor could not tell how much each person earned from this work or what each had said publicly about this test.",
+      "refs": [
+        "earlier"
+      ]
+    }
+  ],
+  "studies": [],
+  "gaps": [
+    "AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.",
+    "CMS Open Payments, the US government register of payments from health companies, covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 3,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "For the pilot, AskRigor first checked the public advice and selected supporting records."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    }
+  ]
+}

@@ -1,0 +1,714 @@
+{
+  "slug": "uspstf-osteoporosis-age-65-2025",
+  "title": "Osteoporosis screening in women aged 65 or older",
+  "issuer": "US Preventive Services Task Force",
+  "topic": "Osteoporosis screening",
+  "country": "United States",
+  "edition": "2025 final recommendation statement",
+  "publicationDate": "2025-01-14",
+  "language": "English",
+  "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ",
+  "lastSearch": "31 July 2024, when the reviewers last looked for new studies.",
+  "wording": "The USPSTF recommends screening for osteoporosis to prevent osteoporotic fractures in women 65 years or older.",
+  "translation": null,
+  "population": "Women 65 years or older without known osteoporosis or a history of fragility fractures.",
+  "strength": "B recommendation",
+  "certainty": "Moderate certainty of moderate net benefit.",
+  "recommendationRefs": [
+    "rec"
+  ],
+  "sources": {
+    "rec": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=1",
+      "page": "Final statement, Recommendation, p. E1",
+      "quote": "The USPSTF recommends screening for osteoporosis to prevent osteoporotic fractures in women 65 years or older.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "certainty": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=2",
+      "page": "Final statement, Assessment of magnitude of net benefit, p. E2",
+      "quote": "moderate certainty",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "period": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=7",
+      "page": "Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)",
+      "quote": "The period of disclosure is 36 months prior to the date of form completion.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "vote": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=53",
+      "page": "Procedure manual 2023, §7.4, PDF p. 53",
+      "quote": "recorded as recused and do not vote",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "chair": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/announcements/2025-appointment-new-chair-and-vice-chair-us-preventive-services-task-force",
+      "page": "Announcement dated 12 March 2025",
+      "quote": "Dr. Silverstein will assume the role of chair from Wanda Nicholson, M.D., M.P.H., M.B.A., who will now serve as immediate past chair.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "fund": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Role of the funder/sponsor, p. E9",
+      "quote": "commission of the systematic evidence review",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "approval": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Role of the funder/sponsor, p. E9",
+      "quote": "no role in the approval of the final recommendation",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "disclosures": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Conflict of interest disclosures, p. E9",
+      "quote": "No other disclosures were reported.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "lee": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Conflict of interest disclosures, p. E9",
+      "quote": "Dr Lee reported receiving grants from National Institute on Aging (K24AG066998) and National Institute on Aging (R01AG079982) outside the submitted work.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "public-disclosures": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/about-uspstf/conflict-interest-disclosures",
+      "page": "Public disclosures page, November 2026 meeting, inspected for 2025 topics",
+      "quote": "Disclosures from the November 2026 U.S. Preventive Services Task Force Meeting",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "updates": {
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/sites/default/files/2023-11/procedure-manual-2023.pdf#page=12",
+      "page": "Procedure manual 2023, PDF p. 12",
+      "quote": "aims to update topics every 5 years",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "search": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/R_cAa3AjFGQ2np_aQnzQGA#page=2",
+      "page": "Evidence report, Methods, p. E2",
+      "quote": "The last surveillance was on July 31, 2024.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "outcomes": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=7",
+      "page": "Benefits and harms, pp. E7–E8",
+      "quote": "5 fewer hip fractures",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "prior": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=4",
+      "page": "Clinician summary, p. E4",
+      "quote": "otherwise consistent with the 2018 USPSTF recommendation",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "comments": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=8",
+      "page": "Response to public comment, p. E8",
+      "quote": "Some comments requested that the USPSTF specify a screening interval.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "chelmow": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Conflict of interest disclosures, p. E9",
+      "quote": "Dr Chelmow reported serving as chair for the Women’s Preventive Services Initiative Multidisciplinary Steering Committee and serving as chair on the American College of Obstetricians and Gynecologist Practice Advisory Committee. In these roles, he was involved in the development of practice guidelines related to osteoporosis.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "roster-nicholson": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Task Force members, p. E9",
+      "quote": "The US Preventive Services Task Force (USPSTF) Members: Wanda K. Nicholson, MD, MPH, MBA; Michael Silverstein, MD, MPH; John B. Wong, MD; David Chelmow, MD; Tumaini Rucker Coker, MD, MBA; Esa M. Davis, MD, MPH; Carlos Roberto Jaén, MD, PhD, MS; Marie Krousel-Wood, MD, MSPH; Sei Lee, MD, MAS; Li Li, MD, PhD, MPH; Carol M. Mangione, MD, MSPH; Gbenga Ogedegbe, MD, MPH; Goutham Rao, MD; John M. Ruiz, PhD; James Stevermer, MD, MSPH; Joel Tsevat, MD, MPH; Sandra Millon Underwood, PhD, RN; Sarah Wiehe, MD, MPH.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "cms-1078127607": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=1078127607&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
+      "page": "General payments, reporting year 2024, record 1078127607",
+      "quote": "{\"record_id\":\"1078127607\",\"covered_recipient_first_name\":\"GOUTHAM\",\"covered_recipient_last_name\":\"RAO\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Family Medicine\",\"recipient_city\":\"CLEVELAND\",\"recipient_state\":\"OH\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Janssen Pharmaceuticals, Inc\",\"date_of_payment\":\"01\\/16\\/2024\",\"total_amount_of_payment_usdollars\":\"18.10\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Cardiovascular \\u0026 Metabolism\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"XARELTO\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "cms-1188340607": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/fb0b1734-1410-429d-92f6-3f4b35218e5e/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=1188340607&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
+      "page": "General payments, reporting year 2025, record 1188340607",
+      "quote": "{\"record_id\":\"1188340607\",\"covered_recipient_first_name\":\"LI\",\"covered_recipient_last_name\":\"LI\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Family Medicine\",\"recipient_city\":\"CHARLOTTESVILLE\",\"recipient_state\":\"VA\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Novo Nordisk Inc\",\"date_of_payment\":\"01\\/10\\/2025\",\"total_amount_of_payment_usdollars\":\"14.82\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Diabetes\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Ozempic\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "cms-965334923": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/df01c2f8-dc1f-4e79-96cb-8208beaf143c/0?conditions%5B0%5D%5Bproperty%5D=record_id&conditions%5B0%5D%5Bvalue%5D=965334923&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
+      "page": "General payments, reporting year 2022, record 965334923",
+      "quote": "{\"record_id\":\"965334923\",\"covered_recipient_first_name\":\"SARAH\",\"covered_recipient_last_name\":\"WIEHE\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Pediatrics\",\"recipient_city\":\"INDIANAPOLIS\",\"recipient_state\":\"IN\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Lilly USA, LLC\",\"date_of_payment\":\"06\\/03\\/2022\",\"total_amount_of_payment_usdollars\":\"43.00\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "cms-research": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/ec9521bf-9d97-4603-814c-f4132d34bc4f/0?keys=true&conditions%5B0%5D%5Bproperty%5D=principal_investigator_1_npi&conditions%5B0%5D%5Boperator%5D=in&conditions%5B0%5D%5Bvalue%5D%5B%5D=1922192590&conditions%5B0%5D%5Bvalue%5D%5B%5D=1477513349&conditions%5B0%5D%5Bvalue%5D%5B%5D=1376650168&conditions%5B0%5D%5Bvalue%5D%5B%5D=1023086550&conditions%5B0%5D%5Bvalue%5D%5B%5D=1609824846&conditions%5B0%5D%5Bvalue%5D%5B%5D=1285625772&conditions%5B0%5D%5Bvalue%5D%5B%5D=1790704757&conditions%5B0%5D%5Bvalue%5D%5B%5D=1396734216&conditions%5B0%5D%5Bvalue%5D%5B%5D=1598927980&conditions%5B0%5D%5Bvalue%5D%5B%5D=1295892149&conditions%5B0%5D%5Bvalue%5D%5B%5D=1235174939&conditions%5B0%5D%5Bvalue%5D%5B%5D=1124061528&conditions%5B0%5D%5Bvalue%5D%5B%5D=1891887725",
+      "page": "Example of 2020–2025 CMS Open Payments API queries: 2023 research data, first principal investigator field",
+      "quote": "\"count\":0",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "wiehe-affiliation": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "USPSTF member affiliations, p. E9, Wiehe",
+      "quote": "Indiana University, Bloomington (Wiehe).",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    }
+  },
+  "checks": {
+    "scope": {
+      "status": "Documented",
+      "reason": "The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above.",
+      "refs": [
+        "rec",
+        "search"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "The review explains which studies qualified, how the reviewers searched and when they last checked for new studies.",
+      "refs": [
+        "search"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "The review and the panel’s explanation describe benefits, harms and gaps in the evidence, including the difference in the risk of a fracture.",
+      "refs": [
+        "outcomes",
+        "search"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The panel gives a grade and says how sure it is about the balance of benefits and harms.",
+      "refs": [
+        "rec",
+        "certainty"
+      ]
+    },
+    "values": {
+      "status": "Unclear",
+      "reason": "The panel considered public comments. AskRigor could not tell who spoke for the people affected by this question or which priorities they were asked about.",
+      "refs": [
+        "comments"
+      ]
+    },
+    "interests": {
+      "status": "Unclear",
+      "reason": "The statement names the panel. It does not give every form date, every person’s interests or how every interest was handled.",
+      "refs": [
+        "disclosures",
+        "period"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.",
+      "refs": [
+        "vote",
+        "disclosures"
+      ]
+    },
+    "funding": {
+      "status": "Falls short",
+      "reason": "AHRQ helped develop and write the guideline. This falls short of the check that the funder had no part in developing it. AHRQ had no final say over approval.",
+      "refs": [
+        "fund",
+        "approval"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.",
+      "refs": [
+        "comments",
+        "vote"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
+      "refs": [
+        "search",
+        "updates"
+      ]
+    }
+  },
+  "period": "The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.",
+  "coverage": {
+    "roster": {
+      "complete": true,
+      "reason": "All Task Force members named for the statement appear here. AskRigor could not tell who could take part or who attended for each decision.",
+      "refs": [
+        "roster-nicholson",
+        "vote"
+      ]
+    },
+    "money": {
+      "complete": false,
+      "reason": "The article summarises what members reported. AskRigor searched part of CMS Open Payments, the US government register of payments from health companies. Taken together, these records do not show whether every member was covered up to the date of their form.",
+      "refs": [
+        "disclosures",
+        "period",
+        "cms-1078127607",
+        "cms-1188340607",
+        "cms-965334923",
+        "cms-research"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "AskRigor could not match every panel member against the people who ran or paid for the studies.",
+      "refs": [
+        "search",
+        "disclosures"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "The Task Force published its position in 2018. AskRigor could not establish everyone’s prior views or all their sources of income.",
+      "refs": [
+        "prior",
+        "disclosures"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "AskRigor could not find every date on which members filled in the forms for this topic. The three years before publication cover a different period.",
+      "refs": [
+        "period"
+      ]
+    },
+    "funders": {
+      "complete": true,
+      "reason": "The statement names the federal agency, describes its work on the guideline and explains the limits of its say over the final decision.",
+      "refs": [
+        "fund",
+        "approval"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Wanda K. Nicholson",
+      "role": "Task Force chair at publication",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson",
+        "chair"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Michael Silverstein",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "John B. Wong",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "David Chelmow",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [
+        {
+          "kind": "other",
+          "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
+          "purpose": "Chaired committees involved in other osteoporosis guidance. The statement does not establish a prior personal position on this exact age-specific screening question.",
+          "dates": "Disclosed January 2025; work dates not specified.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The published statement of interests",
+          "refs": [
+            "chelmow"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Tumaini Rucker Coker",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Esa M. Davis",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Carlos Roberto Jaén",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Marie Krousel-Wood",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Sei Lee",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [
+        {
+          "kind": "other",
+          "payer": "US National Institute on Aging",
+          "purpose": "Public research grants reported outside the submitted work.",
+          "dates": "At publication; the declaration does not give a payment date.",
+          "inField": "no",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The published statement of interests",
+          "refs": [
+            "lee"
+          ],
+          "payments": [
+            {
+              "amount": null,
+              "currency": null
+            }
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Li Li",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Novo Nordisk Inc",
+          "purpose": "CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question.",
+          "dates": "01/10/2025",
+          "inField": "no",
+          "inPeriod": "unknown",
+          "inThreeYears": "yes",
+          "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
+          "refs": [
+            "cms-1188340607",
+            "disclosures"
+          ],
+          "payments": [
+            {
+              "amount": "14.82",
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Carol M. Mangione",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Gbenga Ogedegbe",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Goutham Rao",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Janssen Pharmaceuticals, Inc",
+          "purpose": "CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.",
+          "dates": "01/16/2024",
+          "inField": "no",
+          "inPeriod": "unknown",
+          "inThreeYears": "yes",
+          "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
+          "refs": [
+            "cms-1078127607",
+            "disclosures"
+          ],
+          "payments": [
+            {
+              "amount": "18.10",
+              "currency": "USD"
+            }
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "John M. Ruiz",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "James Stevermer",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Joel Tsevat",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Sandra Millon Underwood",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Sarah Wiehe",
+      "role": "Named Task Force member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "roster-nicholson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "Agency for Healthcare Research and Quality (AHRQ)",
+      "control": "Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.",
+      "direct": "no",
+      "refs": [
+        "fund",
+        "approval"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "yes",
+    "reason": "The 2018 statement included this recommendation for the selected population.",
+    "refs": [
+      "prior"
+    ]
+  },
+  "widerNotes": [
+    {
+      "text": "The published statement does not identify a patient partner, say what share of each member’s income came from clinical work, or give every member’s position before the review.",
+      "refs": [
+        "disclosures"
+      ]
+    },
+    {
+      "text": "AskRigor cannot tell whether the two records name the same person. The Task Force lists Indiana University, Bloomington for Sarah Wiehe. A CMS payment row with the same name lists Indianapolis and pediatrics. The locations differ. The payment was not attributed to the panel member.",
+      "refs": [
+        "wiehe-affiliation",
+        "cms-965334923"
+      ]
+    }
+  ],
+  "studies": [],
+  "gaps": [
+    "AskRigor checked US records of general payments, research payments and ownership for 13 clinicians named across these two Task Force statements, for 2020–2025. It found no matches among research recipients, the five investigator fields or ownership records. The individual entries show selected general payments. The years checked span publication. Some form dates and identities remain uncertain. The check cannot rule out earlier payments or payments missing from the records.",
+    "AskRigor could not open the JAMA article to look for each person’s journal form. The Task Force-hosted statement and review PDFs were reached. The current disclosure webpage reports a later meeting. An earlier topic-specific ballot or recusal list was not recovered."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 12.8,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "For its first review, AskRigor checked the primary record and the register."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    }
+  ]
+}

@@ -1,0 +1,480 @@
+{
+  "slug": "bmj-2025-colonoscopy-polyp-detection",
+  "topic": "Colorectal polyp detection",
+  "issuer": "BMJ Rapid Recommendations",
+  "title": "Using a computer to help find polyps during routine colonoscopy",
+  "country": "International",
+  "edition": "BMJ 388:e082656, MAGIC v1.0",
+  "publicationDate": "2025-03-27",
+  "language": "English",
+  "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf",
+  "translation": null,
+  "sources": {
+    "rec": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, abstract, recommendation",
+      "quote": "For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "panel": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=7",
+      "page": "MAGIC v1.0, p. 7, How This Guideline Was Created",
+      "quote": "An international panel, including three patient partners, eleven healthcare providers, and seven methodologists (five of whom are healthcare providers), all without conflicts of interest, reviewed evidence on prioritized outcomes including colorectal cancer incidence and mortality.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "vote": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18",
+      "page": "MAGIC v1.0, p. 18, Voting",
+      "quote": "Thirteen panel members (60%) voted against, while nine (40%) voted for.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "forms": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, competing interests",
+      "quote": "Competing interests: All authors have completed the BMJ Rapid Recommendations conflict of interest disclosure forms. MAGIC and The BMJ judged that no panel member or co-chair had any financial conflict of interest. Professional and academic interests are minimised as much as possible, while maintaining necessary expertise on the panel to make fully informed decisions. MAGIC and The BMJ assessed declared interests from other co-authors of this publication and found no relevant conflicts of interests.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "patient": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=21",
+      "page": "MAGIC v1.0, p. 21, values and preferences",
+      "quote": "input from our three patient partners",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "outcomes": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=21",
+      "page": "MAGIC v1.0, p. 21, values and preferences",
+      "quote": "more frequent surveillance colonoscopies, increased health-related anxiety, and overdiagnosis",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "funder": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=2",
+      "page": "MAGIC v1.0, p. 2, Sponsors/Funding",
+      "quote": "European Union’s Horizon Europe research and innovation program",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "updating": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9",
+      "page": "MAGIC v1.0, p. 9, implementation",
+      "quote": "continuously monitor",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "cochair": {
+      "url": "https://scholarworks.indianapolis.iu.edu/server/api/core/bitstreams/a49ffc0c-c416-45f8-ae8e-2e07d9b59577/content#page=4",
+      "page": "AGA published manuscript p. 4, guideline development process",
+      "quote": "In addition, as part of a collaborative effort, the co-chair of the BMJ guideline (F.F.) served as a panel member.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1053/j.gastro.2025.01.002"
+    },
+    "byline": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, author and affiliations, Foroutan",
+      "quote": "Foroutan Farid F MAGIC Evidence Ecosystem Foundation, Oslo, Norway farid@magicevidence.org ssultan@umn.edu. Ted Rogers Centre for Heart Research, University Health Network, Toronto, Canada.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "auth": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, author and affiliations, Anderson",
+      "quote": "Anderson Joseph C JC White River Junction VAMC, Hartford USA. University of Connecticut, Connecticut, USA.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "trigger": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=8",
+      "page": "MAGIC v1.0, p. 8, rationale for guideline",
+      "quote": "3,213 patients undergoing colonoscopy for positive fecal immunochemical",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "review": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed 39531400, abstract, data sources",
+      "quote": "Cochrane Library, Google Scholar, Ovid EMBASE, Ovid MEDLINE, PubMed, Scopus, and Web of Science Core Collection databases were searched through February 2024.",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "trial": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=37639723&retmode=xml",
+      "page": "PubMed 37639723, abstract, Primary Funding Source",
+      "quote": "Medtronic.",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "trial-role": {
+      "url": "https://dspace.umh.es/bitstream/11000/30890/1/Role%20of%20Artificial%20Intelligence%20in%20Colonoscopy%20Detection%20of.pdf#page=3",
+      "page": "CADILLAC full paper, reported funding-role section; repository requires sign-in",
+      "quote": null,
+      "depth": "not read",
+      "date": "2026-12-12",
+      "access": "not reached"
+    },
+    "model": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11955961/",
+      "page": "Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)",
+      "quote": "European Commission by Horizon Europe.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "model-method": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11955961/",
+      "page": "p. 1, abstract, Design",
+      "quote": "Microsimulation modelling study.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "cms2023": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/fb3a65aa-c901-4a38-a813-b04b00dfa2a9/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=982796&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
+      "page": "General payments, recipient profile 982796; records 1023316605, 1023316607",
+      "quote": "{\"record_id\":\"1023316605\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Windsor\",\"recipient_state\":\"VT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Eisai Inc.\",\"date_of_payment\":\"01\\/26\\/2023\",\"total_amount_of_payment_usdollars\":\"20.88\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Oncology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Lenvima\"},{\"record_id\":\"1023316607\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Windsor\",\"recipient_state\":\"VT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Eisai Inc.\",\"date_of_payment\":\"04\\/20\\/2023\",\"total_amount_of_payment_usdollars\":\"23.41\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Oncology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Lenvima\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "cms2024": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=982796&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
+      "page": "General payments, recipient profile 982796; record 1125110937",
+      "quote": "{\"record_id\":\"1125110937\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Farmington\",\"recipient_state\":\"CT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"ERBE USA Inc\",\"date_of_payment\":\"08\\/14\\/2024\",\"total_amount_of_payment_usdollars\":\"20.58\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Internal Medicine - Gastroenterology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"VIO3 APC3\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "corr": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40228302&retmode=xml",
+      "page": "PubMed 40228302, correction notice title",
+      "quote": "Correction: Artificial Intelligence-Assisted Colonoscopy for Polyp Detection.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "wang": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6839720/",
+      "page": "Gut 2019, pp. 1813–1819, Contributors and Disclaimer",
+      "quote": "Disclaimer: The CADe system was developed by Shanghai Wision AI Co, Ltd., and was provided free-of-charge for the purposes of this study.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "wang-role": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6839720/",
+      "page": "Contributors, PW and XL",
+      "quote": "Contributors: PW and XL contributed to study concept and design. PW, XL, LL, PL, XX, YS, DZ, GX, MT and YL contributed to acquisition of data. PW, TMB, JRGB, SB and AB contributed to analysis, interpretation of data, drafting of the manuscript and statistical analysis.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "wang-byline": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, author and affiliations, Wang",
+      "quote": "Wang Pu P Department of Gastroenterology, Sichuan Provincial People's Hospital & School of Medicine, University of Electronic Science and Technology of China, Chengdu, China.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "registry-byline": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, author and affiliations, Anderson",
+      "quote": "Anderson Joseph C JC White River Junction VAMC, Hartford USA. University of Connecticut, Connecticut, USA.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "review-funding": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed 39531400, abstract, primary funding source",
+      "quote": "None. (PROSPERO: CRD42023422835).",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "review-count": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed 39531400, indexed abstract, Data synthesis",
+      "quote": "Forty-four RCTs with 36 201 cases were included.",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "question": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml",
+      "page": "PubMed 40147837, abstract, clinical question",
+      "quote": "In adult patients undergoing colonoscopy for any indication (screening, surveillance, follow-up of positive faecal immunochemical testing, or gastrointestinal symptoms such as blood in the stools) what are the benefits and harms of computer-aided detection (CADe)?",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "trial-result": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=37639723&retmode=xml",
+      "page": "PubMed 37639723, abstract, conclusion",
+      "quote": "Computer-aided detection did not improve colonoscopic identification of advanced colorectal neoplasias.",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    }
+  },
+  "checks": {
+    "scope": {
+      "status": "Documented",
+      "reason": "The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help.",
+      "refs": [
+        "rec",
+        "question"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.",
+      "refs": [
+        "review",
+        "trigger",
+        "model-method"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.",
+      "refs": [
+        "outcomes",
+        "review",
+        "model-method"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.",
+      "refs": [
+        "rec",
+        "outcomes"
+      ]
+    },
+    "values": {
+      "status": "Documented",
+      "reason": "The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.",
+      "refs": [
+        "patient",
+        "outcomes"
+      ]
+    },
+    "interests": {
+      "status": "Unclear",
+      "reason": "The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.",
+      "refs": [
+        "forms",
+        "panel"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.",
+      "refs": [
+        "vote",
+        "panel"
+      ]
+    },
+    "funding": {
+      "status": "Unclear",
+      "reason": "The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.",
+      "refs": [
+        "funder"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "The vote is public. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
+      "refs": [
+        "vote"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
+      "refs": [
+        "updating",
+        "corr"
+      ]
+    }
+  },
+  "coverage": {
+    "roster": {
+      "complete": false,
+      "reason": "The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.",
+      "refs": [
+        "panel",
+        "vote"
+      ]
+    },
+    "money": {
+      "complete": false,
+      "reason": "The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.",
+      "refs": [
+        "forms"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.",
+      "refs": [
+        "byline",
+        "model"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "AskRigor could not tell how much members earned from this procedure or what they had said about it before.",
+      "refs": [
+        "forms"
+      ]
+    },
+    "funders": {
+      "complete": false,
+      "reason": "The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.",
+      "refs": [
+        "funder"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "The payment files cover only some US doctors.",
+      "refs": [
+        "cms2023",
+        "cms2024"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Farid Foroutan",
+      "role": "BMJ co-chair; named by the collaborating guideline and listed first in the journal article",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "cochair",
+        "byline"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "European Union, Horizon Europe",
+      "control": "Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation.",
+      "direct": "unknown",
+      "refs": [
+        "funder"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "unknown",
+    "reason": "AskRigor could not tell whether the publisher had given the same advice before.",
+    "refs": []
+  },
+  "widerNotes": [
+    {
+      "text": "The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation.",
+      "refs": [
+        "forms"
+      ]
+    },
+    {
+      "text": "The affiliation listed for guideline coauthor Joseph C Anderson and records in CMS Open Payments (the US government register of payments from health companies) identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel.",
+      "refs": [
+        "auth",
+        "cms2023",
+        "cms2024",
+        "registry-byline"
+      ]
+    }
+  ],
+  "studies": [
+    {
+      "text": "The PubMed summary reports 44 trials, 36,201 cases and no primary funding. PubMed also lists a later correction. Its notice does not say what changed, and AskRigor could not read the full corrected review.",
+      "refs": [
+        "review",
+        "review-count",
+        "review-funding",
+        "corr"
+      ]
+    },
+    {
+      "text": "The guideline identifies the CADILLAC trial as one reason for this review. Its indexed abstract reports 3,213 participants, similar advanced-neoplasia detection and Medtronic funding. Whether the sponsor supplied equipment or took part in the trial cannot be established from this abstract.",
+      "refs": [
+        "trigger",
+        "trial",
+        "trial-role",
+        "trial-result"
+      ]
+    },
+    {
+      "text": "Halvorsen and colleagues used a computer model to estimate longer-term cancer outcomes the trials did not measure. Horizon Europe grant 101057099 funded the model. The authors say the funder had no role in designing, analysing, writing or submitting the study. Helping write a study does not establish that someone took part in the panel’s decision.",
+      "refs": [
+        "model",
+        "model-method"
+      ]
+    },
+    {
+      "text": "Wang and colleagues’ trial reports that Shanghai Wision AI provided the device free of charge. The contributor statement identifies PW’s study-design, data and analysis roles. Pu Wang is a guideline coauthor. Inclusion of this individual trial in the corrected review and membership of the decision panel could not be confirmed.",
+      "refs": [
+        "wang",
+        "wang-role",
+        "wang-byline",
+        "panel"
+      ]
+    }
+  ],
+  "gaps": [
+    "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.",
+    "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
+    "In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 8,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    }
+  ],
+  "wording": "For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).",
+  "lastSearch": "The review summary gives February 2024. The correction notice does not give a new search date.",
+  "population": "Adults agreeing to colonoscopy, including screening, surveillance, positive stool test follow-up or gastrointestinal symptoms. The visual summary excludes inflammatory bowel disease, abnormal imaging and therapeutic procedures.",
+  "strength": "Weak against routine use",
+  "certainty": "Low for many outcomes. The panel says it is very uncertain whether this reduces the number of people who develop colorectal cancer.",
+  "recommendationRefs": [
+    "rec"
+  ],
+  "period": "AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about."
+}

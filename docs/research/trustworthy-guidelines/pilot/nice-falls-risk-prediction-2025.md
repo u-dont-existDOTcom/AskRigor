@@ -1,0 +1,255 @@
+# Tools for predicting who is likely to fall
+
+## What the guideline says
+
+The National Institute for Health and Care Excellence advises against using a prediction tool \[a checklist or calculation\] to estimate how likely a person is to fall.
+
+> Do not use falls risk prediction tools to predict a person's risk of falling.
+
+<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li></ul></details>
+
+## What this page is
+
+<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+
+## The 12 things AskRigor looks for
+
+<p>Of the 12 things AskRigor looks for, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
+<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
+<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Not true</em>. One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li><strong>It explains how and when the panel looked for studies.</strong> <em>True</em>. Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>Can&#39;t tell from what was published</em>. The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
+<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
+<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>True</em>. The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
+<li><a href="#src-performance">Final evidence review D, committee interpretation, p. 40</a></li>
+<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li></ul></details></li>
+<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>Can&#39;t tell from what was published</em>. The list includes patients and carers. AskRigor could not tell how their views changed this advice.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
+<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
+<li><strong>It publishes the money links each panel member reported.</strong> <em>True</em>. The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></li>
+<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. The record names one person who stepped aside. It does not say who else could take part or who actually did.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
+<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Can&#39;t tell from what was published</em>. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
+<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Can&#39;t tell from what was published</em>. The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-minutes">Meeting 14, 21 June 2024, item 5, p. 2</a></li></ul></details></li>
+<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Can&#39;t tell from what was published</em>. The edition and search dates are public. AskRigor could not find a date for the next review of the research.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
+<li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></li></ol>
+
+## Money and research links: the five steps
+
+<p>The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion. <strong class="step-2">This guideline’s step</strong></li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details>
+
+## Who the step rests on
+
+<p>1 panel member.</p><ul>
+<li><strong>Andrew Clegg</strong> — Doctor who treats acute illness [illness needing prompt care], invited to join the panel. The member led work on eFalls, a tool for predicting falls that the panel assessed. The member declared this link. The member stepped aside from the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li></ul><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+
+## The full record
+
+### About this recommendation
+
+<p>National Institute for Health and Care Excellence · NG249, recommendation 1.1.1 · Published 29 April 2025 · England · English. Last search for studies: Evidence review D appendix B lists clinical searches through May 2024 and economic searches to 8 May 2024.</p><p>This covers people aged 65 or over and people aged 50 to 64 with factors that could make a fall more likely. The panel uses the firm wording “Do not use”. Its confidence in the studies varied with the prediction tool and the result being measured. It gave no single confidence rating for the advice as a whole.</p><p>Checked by AskRigor on 12 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573">Original guideline</a></p>
+
+### Every panel member and their reported links
+
+<p>AskRigor read the public summary of members’ interests and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><details><summary>Margaret Lally — Chair · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-lally">Committee member list, p. 1</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-lally">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Daniel Mac Intyre — Public health consultant · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-intyre">Committee member list, p. 1</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-intyre">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Julie Whitney — Physiotherapist · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-whitney">Committee member list, p. 1</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-whitney">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Tun Aung — Physician · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-aung">Committee member list, p. 1</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-aung">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Jennifer Farren — Nurse · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-farren">Committee member list, p. 1</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-farren">Committee member list, p. 1</a></li></ul></details></li></ul></details><details><summary>Charlotte Deasy — Old age psychiatrist · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-deasy">Committee member list, p. 1</a></li>
+<li><a href="#src-deasy-continued">Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-deasy">Committee member list, p. 1</a></li>
+<li><a href="#src-deasy-continued">Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1</a></li></ul></details></li></ul></details><details><summary>Cathy Baldwin — Care home representative · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-baldwin">Committee member list, p. 2</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-baldwin">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Christina Heaton — Consultant nurse · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-heaton">Committee member list, p. 2</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-heaton">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Michelle Manzie — Patient representative · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li></ul></details><details><summary>Catherine Ruane — Carer representative · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
+<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
+<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li></ul></details><details><summary>Jenny Simper — General practitioner · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-simper">Committee member list, p. 2</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-simper">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Andrew Clegg — Co-opted acute care consultant (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Voted: No.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></li>
+<li>The register required withdrawal from making the recommendation when eFalls entered the electronic-records review. It does not separately record removal from discussion.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li></ul></details></li>
+<li>Andrew Clegg — linked to a study this advice rests on. Company, organisation or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li>
+<li>The interests register says: “Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests I am leading National Institute for Health Research Health Technology Assessment (NIHR HTA)-funded work to develop a falls prediction model using routinely available primary care electronic health record data. 01/10/2019 On application Ongoing Declare and participate Rationale: review if study publishes and is included in guideline.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></li>
+<li>Led development of the electronic falls prediction model evaluated by this recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: NICE’s public register of committee interests and its final review of the studies.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li></ul></details><details><summary>David Tomlinson — Co-opted exercise professional (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-tomlinson">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Heather Smith — Co-opted pharmacist (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-smith">Committee member list, p. 2</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-smith">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Julie Blake — Co-opted occupational therapist (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li></ul></details>
+
+### Who paid for the guideline, and what say they had
+
+<ul>
+<li>National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li></ul>
+
+### What AskRigor was able to check
+
+<ul>
+<li>Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</li>
+<li>Who was on the panel — Complete. The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
+<li>Members’ roles in studies — Incomplete. One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
+<li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>Members’ other links to the subject — Incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-register">Public interests register, cover, January 2025</a></li></ul></details></li>
+<li>Who funded or controlled the work — Incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-fund">Final evidence review D, protocol item 25, p. 49</a></li></ul></details></li>
+<li>Payments in the three years before publication — Incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li></ul></details></li></ul>
+
+### Earlier advice and other links
+
+<ul>
+<li>National Institute for Health and Care Excellence had already given the same advice: Yes. NICE had already advised against risk prediction tools in hospitals. The update extends the advice across settings.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-prior">Final evidence review C, hospital setting, p. 45</a></li>
+<li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
+<li>The register lists the patient representative’s employment with the Royal Voluntary Service and records no action for the carer representative.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li>
+<li><a href="#src-carer">Catherine Ruane, application, p. 4</a></li></ul></details></li>
+<li>A UK Disclosure search for the committee pharmacist returned a clinician with a different clinical role and NHS employer. Payments to that clinician were excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
+<li><a href="#src-member-smith">Committee member list, p. 2</a></li></ul></details></li></ul>
+
+### Gaps in the record
+
+<ul>
+<li>NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.</li>
+<li>AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments.</li></ul>
+
+### When AskRigor checked this page
+
+<ul>
+<li>12 December 2026 — AskRigor first checked this advice and its public sources.</li>
+<li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
+
+### Every source
+
+<ul>
+<li id="src-rec"><a href="https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=5">Recommendation 1.1.1, p. 5</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Do not use falls risk prediction tools to predict a person&#39;s risk of falling.</q></details></li>
+<li id="src-roster"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee membership, pp. 1–2; reviewed 18 March 2025</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Non-Specialist Chair</q></details></li>
+<li id="src-register"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=1">Public interests register, cover, January 2025</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Register last updated: January 2025</q></details></li>
+<li id="src-fund"><a href="https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=49">Final evidence review D, protocol item 25, p. 49</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Development of this systematic review is being funded by NICE.</q></details></li>
+<li id="src-study"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=1">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests I am leading National Institute for Health Research Health Technology Assessment (NIHR HTA)-funded work to develop a falls prediction model using routinely available primary care electronic health record data. 01/10/2019 On application Ongoing Declare and participate Rationale: review if study publishes and is included in guideline.</q></details></li>
+<li id="src-withdraw"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=3">Interests register, Andrew Clegg, pp. 3–4, 2024</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests Report of the development &amp; external validation of the eFalls tool Archer,L; Clegg,A et al Age &amp; Ageing,2024;53. 2024 GC12 Ongoing Declare and withdraw for recommend ation making.</q></details></li>
+<li id="src-model"><a href="https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=40">Final evidence review D, committee discussion, p. 40</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Evidence on the eFalls prediction model, is a recent UK based study by Archer 2024.</q></details></li>
+<li id="src-search"><a href="https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=52">Final evidence review D, appendix B, pp. 52–59</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>searched 07/05/2024</q></details></li>
+<li id="src-prior"><a href="https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=45">Final evidence review C, hospital setting, p. 45</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>the current recommendation in the Falls guideline not to use a fall risk prediction tool remains valid</q></details></li>
+<li id="src-performance"><a href="https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=40">Final evidence review D, committee interpretation, p. 40</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>further research in different cohorts is needed</q></details></li>
+<li id="src-minutes"><a href="https://www.nice.org.uk/guidance/ng249/documents/minutes-20#page=2">Meeting 14, 21 June 2024, item 5, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>The committee reviewed all recommendations for consultation.</q></details></li>
+<li id="src-carer"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=4">Catherine Ruane, application, p. 4</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Catherine Ruane Guideline committee - Lay member Nil Nil n/a On application n/a No action required</q></details></li>
+<li id="src-patient"><a href="https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15">Michelle Manzie, application, p. 15; role from 2022</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Michelle Manzie Guideline committee - Lay member Direct financial interest Employee of Royal Voluntary Service. RVS provide services to older people based on the Move It or Lose It programme across the UK 2022 On application Ongoing Declare and participate Rationale: salaried employment with a not- for-profit organisation providing NHS services.</q></details></li>
+<li id="src-period"><a href="https://www.nice.org.uk/Media/Default/About/Who-we-are/Policies-and-procedures/declaration-of-interests-policy.pdf#page=8">September 2022 policy, Declaring interests, p. 8</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>The initial declaration covers the preceding 12-month period.</q></details></li>
+<li id="src-member-lally"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Chair Margaret Lally Non-Specialist Chair</q></details></li>
+<li id="src-member-intyre"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Public Health Consultant Daniel Mac Intyre Consultant in Public Health, West Sussex County Council</q></details></li>
+<li id="src-member-whitney"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Physiotherapist Julie Whitney Consultant practitioner, Department of Gerontology, Kings College Hospital Lecturer, School of Life Course &amp; Population Sciences, King’s College London.</q></details></li>
+<li id="src-member-aung"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Physician in General and Geriatric Medicine Tun Aung Consultant Physician and Senior Lecturer Hull Royal Infirmary Hull University Teaching Hospitals NHS Trust, Humber Health Partnership</q></details></li>
+<li id="src-member-farren"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Nurse Jennifer Farren Senior Project Manager, Nurse Specialist for Older Adults, NHS England</q></details></li>
+<li id="src-member-deasy"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1">Committee member list, p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Old Age Psychiatrist Charlotte Deasy Consultant Old Age Psychiatrist, Cumbria. Northumberland, Tyne</q></details></li>
+<li id="src-member-baldwin"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Care home representative Cathy Baldwin Care Quality Advisor, Anchor</q></details></li>
+<li id="src-member-heaton"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Consultant Nurse Christina Heaton Consultant Nurse, Wigan and Leigh Teaching NHS Trusts Honorary Clinical Lecturer Edge Hill University.</q></details></li>
+<li id="src-member-manzie"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Lay member Michelle Manzie Patient Representative</q></details></li>
+<li id="src-member-ruane"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Lay member Catherine Ruane Carer Representative</q></details></li>
+<li id="src-member-simper"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>General Practitioner Jenny Simper General Practitioner Locum and General Practitioner for Kingston GP Chambers, Urgent Treatment Centre London Kingston Hospital</q></details></li>
+<li id="src-member-clegg"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Acute Care Consultant Andrew Clegg Professor of Geriatric Medicine, University of Leeds</q></details></li>
+<li id="src-member-tomlinson"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Exercise Professional David Tomlinson Private Exercise Professional</q></details></li>
+<li id="src-member-smith"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Pharmacist Heather Smith Consultant Pharmacist: Older People, NHS West Yorkshire Integrated Care Board</q></details></li>
+<li id="src-member-blake"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Occupational Therapist Julie Blake Self Employed</q></details></li>
+<li id="src-uk"><a href="https://search.disclosureuk.org.uk/">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Healthcare Professional</q></details></li>
+<li id="src-deasy-continued"><a href="https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2">Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>and Wear NHS Foundation Trust</q></details></li></ul>

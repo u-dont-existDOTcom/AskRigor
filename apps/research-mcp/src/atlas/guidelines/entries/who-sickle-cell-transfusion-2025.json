@@ -1,0 +1,766 @@
+{
+  "slug": "who-sickle-cell-transfusion-2025",
+  "title": "Preventive blood transfusions during pregnancy for people with sickle-cell disease",
+  "issuer": "World Health Organization",
+  "topic": "Sickle-cell disease in pregnancy",
+  "country": "International",
+  "edition": "2025, recommendation 1e",
+  "publicationDate": "2025-06-19",
+  "language": "English",
+  "url": "https://www.who.int/publications/i/item/9789240109124",
+  "lastSearch": "24 November 2023 for the commissioned review. WHO considered TAPS2 later.",
+  "wording": "For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.",
+  "translation": null,
+  "population": "Pregnant women with sickle-cell disease meeting either stated criterion.",
+  "strength": "The group did not grade the strength of these recommendations.",
+  "certainty": "Low for maternal sickle-cell crisis, very low for other reported outcomes.",
+  "recommendationRefs": [
+    "wording"
+  ],
+  "sources": {
+    "edition": {
+      "url": "https://www.who.int/publications/i/item/9789240109124",
+      "page": "Issuer catalogue, publication date",
+      "quote": "19 June 2025",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "declaration-window": {
+      "url": "https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2",
+      "page": "PDF p. 2",
+      "quote": "Within the past 4 years",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "wording": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=33",
+      "page": "PDF p. 33",
+      "quote": "consider prophylactic blood transfusion.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "benefits": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34",
+      "page": "PDF p. 34",
+      "quote": "RR 0.28, 95% CI 0.12 to 0.67",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "burden": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35",
+      "page": "PDF p. 35",
+      "quote": "multiple red cell alloantibodies",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "strength": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27",
+      "page": "PDF p. 27",
+      "quote": "The GDG did not comment on the strength of the recommendations",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "values": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=24",
+      "page": "PDF p. 24",
+      "quote": "views and experiences of women with SCD",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "voting": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28",
+      "page": "PDF p. 28",
+      "quote": "Consensus was defined as the agreement by three quarters or more of the GDG, provided that those who disagreed did not feel strongly about their position.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "dissent": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28",
+      "page": "PDF p. 28",
+      "quote": "No GDG member expressed opposition to the recommendations.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "review": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28",
+      "page": "PDF p. 28",
+      "quote": "four external independent experts",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "update": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58",
+      "page": "PDF p. 58",
+      "quote": "these recommendations may be updated",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "payer": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7",
+      "page": "PDF p. 7",
+      "quote": "The views of the funding bodies have not influenced the content of this guideline.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "older": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34",
+      "page": "PDF p. 34",
+      "quote": "a preventive transfusion programme be instituted",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "trial": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35",
+      "page": "PDF p. 35",
+      "quote": "published after the commissioned systematic review search date",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "trialrole": {
+      "url": "https://clinicaltrials.gov/api/v2/studies/NCT03975894",
+      "page": "ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row",
+      "quote": "{\"name\":\"Eugene Oteng-Ntim\",\"affiliation\":\"Guy's and St Thomas' NHS Foundation Trust\",\"role\":\"PRINCIPAL_INVESTIGATOR\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "trialfund": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11375263.1/PMC11375263.1.pdf#page=9",
+      "page": "PDF p. 9",
+      "quote": "Research for Patient Benefit Programme",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "review-search": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1",
+      "page": "PDF p. 1",
+      "quote": "from their inception to November 24, 2023",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "review-fund": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1",
+      "page": "PDF p. 1",
+      "quote": "Queenan Global Health Award",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "rev-bias": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=14",
+      "page": "PDF p. 14",
+      "quote": "Most included studies were observational, with high risk of bias.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "koshy": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3054555&retmode=xml",
+      "page": "PubMed 3054555, abstract",
+      "quote": "Seventy-two pregnant patients with sickle cell anemia were randomly assigned to one of two treatment groups: 36 received prophylactic transfusions of frozen red cells, and 36 received red-cell transfusions only for medical or obstetric emergencies.",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "koshy-grant": {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A3054555&resultType=core&format=json",
+      "page": "Grant entry for PMID 3054555",
+      "quote": "HL-16005-09",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "chair": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=59",
+      "page": "PDF p. 59",
+      "quote": "Bosede AFOLABI (Chair) Professor of Obstetrics and Gynecology College of Medicine University of Lagos Lagos, Nigeria",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-afolabi": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65",
+      "page": "PDF p. 65",
+      "quote": "Bosede AFOLABI Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial; received an honorarium to speak at a conference (under 2000 USD) The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-aldughaishi": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65",
+      "page": "PDF p. 65",
+      "quote": "Tamima ALDUGHAISHI Content expert and end user (obstetrics) None declared Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-asare": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65",
+      "page": "PDF p. 65",
+      "quote": "Eugenia Vicky ASARE Content expert and end user (haematology) None declared Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-asnani": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65",
+      "page": "PDF p. 65",
+      "quote": "Monika ASNANI Content expert and end user (public health) Participated in a Working Group on measures for phenotypes and exposures Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-babah": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "Ochuwa BABAH Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-bey": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "Lea Kilenga BEY Community and stakeholder perspective Founded and acts as CEO of Africa Sickle Cell Organization This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-birungi": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "Harriet BIRUNGI Content expert and end user (gender and rights) None declared Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-cançado": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "Rodolfo CANÇADO Content expert and end user (obstetrics) None declared Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-ehiri": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "John EHIRI Content expert and end user (public health) None declared Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-joseph": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "Laure JOSEPH Content expert and end user (haematology) Received honorarium fees for consulting activities and travel to conferences (The honorarium received were under 2000 USD) This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-odame": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
+      "page": "PDF p. 66",
+      "quote": "Isaac ODAME Content expert and end user (haematology) Received funding for a research project on point of care testing for sickle cell disease Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-oteng-ntim": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67",
+      "page": "PDF p. 67",
+      "quote": "Eugene OTENG- NTIM Content expert and end user (obstetrics) Received funding for a feasibility trial on prophylactic exchange blood transfusion versus standard care (in sickle cell) The expert was recused from developing recommendations related to the intervention (transfusions). This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "member-pollock": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67",
+      "page": "PDF p. 67",
+      "quote": "Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    }
+  },
+  "checks": {
+    "scope": {
+      "status": "Documented",
+      "reason": "The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.",
+      "refs": [
+        "wording"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.",
+      "refs": [
+        "review-search"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.",
+      "refs": [
+        "benefits"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.",
+      "refs": [
+        "strength"
+      ]
+    },
+    "values": {
+      "status": "Documented",
+      "reason": "WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.",
+      "refs": [
+        "values"
+      ]
+    },
+    "interests": {
+      "status": "Unclear",
+      "reason": "One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.",
+      "refs": [
+        "member-joseph"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.",
+      "refs": [
+        "member-oteng-ntim"
+      ]
+    },
+    "funding": {
+      "status": "Documented",
+      "reason": "WHO names three funders and states they did not influence content.",
+      "refs": [
+        "payer"
+      ]
+    },
+    "review": {
+      "status": "Documented",
+      "reason": "Four outside reviewers read the final document; the group recorded no opposition.",
+      "refs": [
+        "review"
+      ]
+    },
+    "currency": {
+      "status": "Documented",
+      "reason": "The technical advisory group decides which updates to do first when important new research appears.",
+      "refs": [
+        "update"
+      ]
+    }
+  },
+  "period": "WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.",
+  "coverage": {
+    "roster": {
+      "complete": true,
+      "reason": "Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.",
+      "refs": [
+        "chair",
+        "member-bey"
+      ]
+    },
+    "money": {
+      "complete": false,
+      "reason": "The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.",
+      "refs": [
+        "member-afolabi",
+        "member-joseph",
+        "declaration-window"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list.",
+      "refs": [
+        "trialrole"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.",
+      "refs": [
+        "member-bey",
+        "older"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "AskRigor could not find dates for the fees.",
+      "refs": [
+        "member-joseph"
+      ]
+    },
+    "funders": {
+      "complete": true,
+      "reason": "WHO names three funders and says the advice was independent of them.",
+      "refs": [
+        "payer"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Bosede Afolabi",
+      "role": "Content expert and end user (obstetrics)",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.",
+      "refs": [
+        "member-afolabi",
+        "chair"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Payer not named in this summary",
+          "purpose": "Conference speaking honorarium",
+          "dates": "Declaration summarized in the 2025 edition; transaction date absent",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "member-afolabi"
+          ],
+          "industryPayer": "unknown"
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Tamima Aldughaishi",
+      "role": "Obstetrics panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-aldughaishi"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Eugenia Vicky Asare",
+      "role": "Haematology panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-asare"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Monika Asnani",
+      "role": "Public health panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-asnani"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Ochuwa Babah",
+      "role": "Obstetrics panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.",
+      "refs": [
+        "member-babah"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Lea Kilenga Bey",
+      "role": "Community and stakeholder perspective",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-bey"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Harriet Birungi",
+      "role": "Gender and rights panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-birungi"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Rodolfo Cançado",
+      "role": "Obstetrics panel member as listed in the register",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-cançado"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "John Ehiri",
+      "role": "Public health panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-ehiri"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Laure Joseph",
+      "role": "Haematology panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-joseph"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Payer not named in this summary",
+          "purpose": "Consulting honoraria and conference travel",
+          "dates": "Declaration summarized in the 2025 edition; transaction date absent",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "member-joseph"
+          ],
+          "industryPayer": "unknown"
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Isaac Odame",
+      "role": "Haematology panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-odame"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Eugene Oteng-Ntim",
+      "role": "Obstetrics panel member",
+      "chair": false,
+      "decided": "no",
+      "leftDiscussion": "unknown",
+      "leftDecision": "yes",
+      "recusal": "WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.",
+      "refs": [
+        "member-oteng-ntim"
+      ],
+      "ties": [
+        {
+          "kind": "study",
+          "payer": "National Institute for Health and Care Research",
+          "purpose": "Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.",
+          "dates": "Trial published in 2024",
+          "inField": "yes",
+          "inPeriod": "yes",
+          "inThreeYears": "yes",
+          "checkedAgainst": "The publisher’s record of interests",
+          "refs": [
+            "member-oteng-ntim",
+            "trial",
+            "trialrole",
+            "trialfund"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Wendy Pollock",
+      "role": "Obstetrics panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "refs": [
+        "member-pollock"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme",
+      "control": "WHO states that the funding bodies did not influence the content.",
+      "direct": "no",
+      "refs": [
+        "payer"
+      ]
+    },
+    {
+      "name": "WHO Global Noncommunicable Diseases Platform",
+      "control": "WHO states that the funding bodies did not influence the content.",
+      "direct": "no",
+      "refs": [
+        "payer"
+      ]
+    },
+    {
+      "name": "United States Agency for International Development",
+      "control": "WHO states that the funding bodies did not influence the content.",
+      "direct": "no",
+      "refs": [
+        "payer"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "unknown",
+    "reason": "WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group.",
+    "refs": [
+      "older"
+    ]
+  },
+  "widerNotes": [
+    {
+      "text": "AskRigor could not verify the share of each person’s income from clinical work or find a dated public position on this exact question for everyone. The community role listed in the register does not itself show a financial tie.",
+      "refs": [
+        "member-bey",
+        "older"
+      ]
+    }
+  ],
+  "studies": [
+    {
+      "text": "Fonge et al. searched five databases through 24 November 2023. The randomized comparison supported fewer maternal crises; estimates for other critical outcomes were uncertain. Funding came from the UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme and the Queenan award. Read the review methods, results, limitations and funding.",
+      "refs": [
+        "review-search",
+        "review-fund",
+        "rev-bias",
+        "benefits"
+      ]
+    },
+    {
+      "text": "Koshy et al., 1988, randomized 72 women to scheduled or indicated transfusion. The abstract reported no significant perinatal difference. The indexed grant was from the US National Heart, Lung, and Blood Institute (National Institutes of Health). Read the complete abstract and grant record; publisher full text was not reached.",
+      "refs": [
+        "koshy",
+        "koshy-grant"
+      ]
+    },
+    {
+      "text": "Oteng-Ntim et al., TAPS2, 2024. This 34-participant UK trial tested feasibility and was too small to establish clinical benefit. The National Institute for Health and Care Research funded it through Research for Patient Benefit. Read recruitment, results, limitations, funding and contributor statements. WHO considered it after the review search.",
+      "refs": [
+        "trial",
+        "trialrole",
+        "trialfund"
+      ]
+    }
+  ],
+  "gaps": [
+    "AskRigor could not find individual signed forms, some dates or some payers. It could not open WHO’s separate explanation of how the panel used the evidence in its IRIS library.",
+    "AskRigor could not match the named trial leader outside the US to a payment record. A US register cannot cover everyone on this international panel."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 4,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "For the pilot, AskRigor first checked the public advice and selected supporting records."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    }
+  ]
+}

@@ -44,6 +44,24 @@ const optionText = (sentence: PersonViewSentence) => {
   return text.length <= 180 ? text : `${text.slice(0, 179).trimEnd()}…`;
 };
 
+export function disputeForm(path: string, token: string, sentences: { key: string; label: string }[]) {
+  return html`<form method="post" action="${path}" class="person-dispute-form">
+<input type="hidden" name="token" value="${token}">
+<p><label for="person-sentence">The sentence</label><br>
+<select id="person-sentence" name="sentence" required>
+${sentences.map((sentence) => html`<option value="${sentence.key}">${sentence.label}</option>
+`)}</select></p>
+<p><label for="person-what">What is wrong</label><br>
+<textarea id="person-what" name="what" rows="5" maxlength="${MAX_WHAT}" required></textarea></p>
+<p><label for="person-link">A link to a source, if you have one (optional)</label><br>
+<input id="person-link" name="link" type="url" maxlength="500"></p>
+<p><label for="person-email">Your email address, if you want a reply (optional)</label><br>
+<input id="person-email" name="email" type="email" maxlength="200"></p>
+<p><input id="person-legal" name="legal" type="checkbox" value="yes"> <label for="person-legal">This is a legal notice, or a request about my personal data (to see, correct or erase it)</label></p>
+<p><button type="submit">Send to AskRigor</button></p>
+</form>`;
+}
+
 export function renderAtlasPersonDispute(finding: ShownFinding, token: string, reader?: AtlasPageReader): string {
   const sentences = disputableSentences(finding);
   const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${findingPath(finding.publicationNumber)}">${finding.publicationNumber}</a></p>
@@ -54,21 +72,7 @@ export function renderAtlasPersonDispute(finding: ShownFinding, token: string, r
 <li>A claim a source supports stays, marked as disputed, while AskRigor rechecks it against what you send.</li>
 <li>AskRigor deletes your message, link and email address after 90 days. It keeps a short record: the date, the sentence and what was done.</li>
 </ul>
-<form method="post" action="${personDisputePath(finding.publicationNumber)}" class="person-dispute-form">
-<input type="hidden" name="token" value="${token}">
-<p><label for="person-sentence">The sentence</label><br>
-<select id="person-sentence" name="sentence" required>
-${sentences.map((sentence) => html`<option value="${sentence.key}">${optionText(sentence)}</option>
-`)}</select></p>
-<p><label for="person-what">What is wrong</label><br>
-<textarea id="person-what" name="what" rows="5" maxlength="${MAX_WHAT}" required></textarea></p>
-<p><label for="person-link">A link to a source, if you have one (optional)</label><br>
-<input id="person-link" name="link" type="url" maxlength="500"></p>
-<p><label for="person-email">Your email address, if you want a reply (optional)</label><br>
-<input id="person-email" name="email" type="email" maxlength="200"></p>
-<p><input id="person-legal" name="legal" type="checkbox" value="yes"> <label for="person-legal">This is a legal notice, or a request about my personal data (to see, correct or erase it)</label></p>
-<p><button type="submit">Send to AskRigor</button></p>
-</form>
+${disputeForm(personDisputePath(finding.publicationNumber), token, sentences.map(s => ({ key: s.key, label: optionText(s) })))}
 <p class="aside">You can also write to <a href="mailto:joel@askrigor.com">joel@askrigor.com</a>.</p>`;
   return page({ path: null, noindex: true, noReferrer: true, reader, body,
     title: `${PERSON_DISPUTE_LINK} | AskRigor Atlas`,
@@ -86,13 +90,15 @@ export const PERSON_DISPUTE_PROBLEMS: Readonly<Record<PersonDisputeProblem, stri
 
 const clean = (text: string) => text.replace(/[\p{Cc}\p{Cf}]+/gu, " ").replace(/\s+/gu, " ").trim();
 
-/** The dispute a form asks for, checked against the sentences the page shows now. */
-export function personDisputeOf(form: URLSearchParams, finding: ShownFinding, addressKey: string, now: Date):
-  { ok: true; input: AtlasPersonDisputeInput } | { ok: false; problem: PersonDisputeProblem } {
+type DisputeFields = Pick<AtlasPersonDisputeInput, "idempotencyKey" | "sentenceKey" | "legal" | "addressKey" |
+  "whatIsWrong" | "sourceLink" | "email" | "at">;
+
+export function parseDisputeFields(form: URLSearchParams, sentenceKeys: string[], addressKey: string, now: Date):
+  { ok: true; fields: DisputeFields } | { ok: false; problem: PersonDisputeProblem } {
   const token = form.get("token") ?? "";
   if (!/^[A-Za-z0-9_-]{16,64}$/u.test(token)) return { ok: false, problem: "token" };
-  const sentence = disputableSentences(finding).find(({ key }) => key === form.get("sentence"));
-  if (sentence === undefined) return { ok: false, problem: "sentence" };
+  const sentenceKey = form.get("sentence") ?? "";
+  if (!sentenceKeys.includes(sentenceKey)) return { ok: false, problem: "sentence" };
   const what = clean(form.get("what") ?? "");
   if (what === "" || what.length > MAX_WHAT) return { ok: false, problem: "what" };
   const rawLink = clean(form.get("link") ?? "");
@@ -110,20 +116,29 @@ export function personDisputeOf(form: URLSearchParams, finding: ShownFinding, ad
   if (rawEmail !== "" && (rawEmail.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(rawEmail))) {
     return { ok: false, problem: "email" };
   }
+  const day = now.toISOString().slice(0, 10);
+  return { ok: true, fields: {
+    idempotencyKey: token, sentenceKey, legal: form.get("legal") === "yes" || PERSON_LEGAL_WORDS.test(what),
+    addressKey: createHash("sha256").update(`atlas-person-dispute\n${day}\n${addressKey}`).digest("hex"),
+    whatIsWrong: what, sourceLink: link, email: rawEmail || null, at: now.toISOString(),
+  } };
+}
+
+/** The dispute a form asks for, checked against the sentences the page shows now. */
+export function personDisputeOf(form: URLSearchParams, finding: ShownFinding, addressKey: string, now: Date):
+  { ok: true; input: AtlasPersonDisputeInput } | { ok: false; problem: PersonDisputeProblem } {
+  const sentences = disputableSentences(finding);
+  const parsed = parseDisputeFields(form, sentences.map(s => s.key), addressKey, now);
+  if (!parsed.ok) return parsed;
+  const sentence = sentences.find(s => s.key === parsed.fields.sentenceKey)!;
   const isCallerTopic = finding.personClaims?.callerTopicSentences?.some(({ key }) => key === sentence.key) === true &&
     !finding.personClaims.sentences.some(({ key }) => key === sentence.key);
   const { kind, wanted } = isCallerTopic ? { kind: "wrong", wanted: "queued" } as const : personDisputeWanted(sentence);
-  const day = now.toISOString().slice(0, 10);
   return { ok: true, input: {
-    idempotencyKey: token, publicationNumber: finding.publicationNumber, sentenceKey: sentence.key, kind, wanted,
-    legal: form.get("legal") === "yes" || PERSON_LEGAL_WORDS.test(what),
-    // A key for the day's limits only: the address itself is never stored, and days can't be linked.
-    addressKey: createHash("sha256").update(`atlas-person-dispute\n${day}\n${addressKey}`).digest("hex"),
+    ...parsed.fields, publicationNumber: finding.publicationNumber, kind, wanted,
     // The context of the finding's own texts: a hidden topic still counts (Codex's check of the last fix round).
     foldedNames: sentence.foldedNames, contextKeys: finding.personClaims?.contextKeys ?? personContextKeys(finding),
-    contentDigest: finding.personClaims?.contentDigest ?? null, sentence: sentence.text, whatIsWrong: what,
-    sourceLink: link,
-    email: rawEmail === "" ? null : rawEmail, at: now.toISOString(),
+    contentDigest: finding.personClaims?.contentDigest ?? null, sentence: sentence.text,
     readingDigest: finding.personClaims?.readingDigest ?? null,
   } };
 }

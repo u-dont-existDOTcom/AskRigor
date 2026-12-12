@@ -462,8 +462,8 @@
       "note": "Not yet in a release record.",
       "code": [
         "apps/research-mcp/src/research-full-call-log.ts:11",
-        "apps/research-mcp/src/atlas/pages-http.ts:1248",
-        "apps/research-mcp/src/atlas/pages-http.ts:1656",
+        "apps/research-mcp/src/atlas/pages-http.ts:1266",
+        "apps/research-mcp/src/atlas/pages-http.ts:1728",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1726"
       ]
     },
@@ -580,7 +580,7 @@
       "next_step": "A page only after a clean shadow period, and its own release (docs/design-decisions.md:346).",
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/config.ts:551",
+        "apps/research-mcp/src/config.ts:555",
         "apps/research-mcp/src/news/runtime.ts:34",
         "apps/research-mcp/src/research-contribution-review-tool.ts:436",
         "apps/research-mcp/src/register-tools.ts:3321",
@@ -676,7 +676,7 @@
         "apps/research-mcp/src/server.ts:254",
         "apps/research-mcp/src/research-trial.ts:37",
         "apps/research-mcp/src/research-trial.ts:142",
-        "apps/research-mcp/src/atlas/pages-http.ts:1248"
+        "apps/research-mcp/src/atlas/pages-http.ts:1266"
       ]
     },
     {
@@ -696,7 +696,7 @@
       "note": "docs/design-decisions.md has no entry for the switch; the code cites decision 171, section 4C (apps/research-mcp/src/config.ts:531).",
       "code": [
         "apps/research-mcp/src/config.ts:537",
-        "apps/research-mcp/src/atlas/pages-http.ts:2137"
+        "apps/research-mcp/src/atlas/pages-http.ts:2219"
       ]
     },
     {
@@ -714,8 +714,26 @@
       "next_step": null,
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2016",
+        "apps/research-mcp/src/atlas/pages-http.ts:2098",
         "apps/research-mcp/src/atlas/report-door.ts:58"
+      ]
+    },
+    {
+      "id": "atlas-guidelines",
+      "setting": "ASKRIGOR_ATLAS_GUIDELINES",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "The recommendation index, entry pages and private correction forms exist when the Atlas and guideline switches are both enabled.",
+      "owner_answer": "477 (1c and 2b), 8 December 2026. Preview only until the owner decides on publication.",
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Owner review of the previews and a publication decision.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts:2254"
       ]
     },
     {
@@ -734,7 +752,7 @@
       "next_step_due": null,
       "note": "It was switched on when its pull request was deployed outside a release, and the 2 Dec record found it so; the owner then said \"yes publish research requests page\" in chat, and the release kept it on (docs/audits/2026-12-02-owner-answer-460a-production-release.md:97). What is missing is an approval of the page's exact wording, which docs/design-decisions.md asks for before the setting goes on (docs/design-decisions.md:15) and does not record. The newest release record says it \"is off unless exactly enabled\" (docs/audits/2026-12-03-owner-answer-468b-production-release.md:54), which describes the code, not production.",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2172"
+        "apps/research-mcp/src/atlas/pages-http.ts:2255"
       ]
     },
     {
@@ -753,7 +771,7 @@
       "next_step_due": null,
       "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:108). Not yet asked of the owner: whether a card whose answer sends no safety list waits, as built, or shows at once (docs/design-decisions.md:321).",
       "code": [
-        "apps/research-mcp/src/config.ts:569",
+        "apps/research-mcp/src/config.ts:573",
         "apps/research-mcp/src/findings/runtime.ts:156",
         "apps/research-mcp/src/atlas/publication.ts:646"
       ]
@@ -774,7 +792,7 @@
       "next_step_due": null,
       "note": "docs/design-decisions.md has no entry for it; the code cites the Atlas Release B design.",
       "code": [
-        "apps/research-mcp/src/atlas/person-claims-admin.ts:51",
+        "apps/research-mcp/src/atlas/person-claims-admin.ts:82",
         "apps/research-mcp/src/atlas/person-reading.ts:499"
       ]
     },
@@ -856,7 +874,7 @@
       "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:108). docs/design-decisions.md has no entry; the code cites owner answers 331a, 332a and 333a, 16 Nov 2026 (apps/research-mcp/src/config.ts:396).",
       "code": [
         "apps/research-mcp/src/config.ts:403",
-        "apps/research-mcp/src/atlas/pages-http.ts:2157",
+        "apps/research-mcp/src/atlas/pages-http.ts:2239",
         "apps/research-mcp/src/findings/atlas-review.ts:1443",
         "apps/research-mcp/src/findings/runtime.ts:284"
       ]
@@ -975,7 +993,7 @@
       "next_step_due": null,
       "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:23).",
       "code": [
-        "apps/research-mcp/src/config.ts:590",
+        "apps/research-mcp/src/config.ts:594",
         "apps/research-mcp/src/failed-search-preference.ts:18"
       ]
     },
@@ -1244,7 +1262,7 @@
       "what": "the Atlas's Auth0 client",
       "code": [
         "apps/research-mcp/src/gemini-sign-in/config.ts:78",
-        "apps/research-mcp/src/atlas/pages-http.ts:2022"
+        "apps/research-mcp/src/atlas/pages-http.ts:2104"
       ]
     },
     {
@@ -1252,14 +1270,14 @@
       "what": "the Atlas's Auth0 client secret",
       "code": [
         "apps/research-mcp/src/gemini-sign-in/config.ts:80",
-        "apps/research-mcp/src/atlas/pages-http.ts:2023"
+        "apps/research-mcp/src/atlas/pages-http.ts:2105"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_OWNER_SUBJECT",
       "what": "the owner's other login, read only to leave the owner out of counts and to find the owner's account",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2113",
+        "apps/research-mcp/src/atlas/pages-http.ts:2195",
         "apps/research-mcp/src/atlas/user-counts.ts:153"
       ]
     },
@@ -1267,7 +1285,7 @@
       "setting": "ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL",
       "what": "key: the Atlas participants' secret",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2019",
+        "apps/research-mcp/src/atlas/pages-http.ts:2101",
         "apps/research-mcp/src/atlas/report-door.ts:60"
       ]
     },
@@ -1317,8 +1335,8 @@
       "setting": "ASKRIGOR_ATLAS_PROXY_SECRET",
       "what": "key: the apex site proxy's secret",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2168",
-        "apps/research-mcp/src/atlas/pages-http.ts:2169"
+        "apps/research-mcp/src/atlas/pages-http.ts:2250",
+        "apps/research-mcp/src/atlas/pages-http.ts:2251"
       ]
     },
     {
@@ -1326,14 +1344,14 @@
       "what": "address where readers reach the Atlas",
       "code": [
         "apps/research-mcp/src/atlas/lookup-tool.ts:95",
-        "apps/research-mcp/src/atlas/pages-http.ts:2020"
+        "apps/research-mcp/src/atlas/pages-http.ts:2102"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL",
       "what": "key: the Atlas session key",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2018",
+        "apps/research-mcp/src/atlas/pages-http.ts:2100",
         "apps/research-mcp/src/atlas/report-door.ts:61"
       ]
     },
@@ -1356,8 +1374,8 @@
       "setting": "ASKRIGOR_DEV_ACCOUNT_KEYS",
       "what": "which accounts are the owner's dev accounts; every dev switch reads it; never write its value",
       "code": [
-        "apps/research-mcp/src/config.ts:582",
-        "apps/research-mcp/src/atlas/pages-http.ts:2093"
+        "apps/research-mcp/src/config.ts:586",
+        "apps/research-mcp/src/atlas/pages-http.ts:2175"
       ]
     },
     {
@@ -1640,7 +1658,7 @@
       "setting": "ASKRIGOR_OAUTH_ALLOWED_SUBJECT",
       "what": "OAuth: the owner's login, for the owner's review and to find the owner's account",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2113",
+        "apps/research-mcp/src/atlas/pages-http.ts:2195",
         "apps/research-mcp/src/atlas/user-counts.ts:153"
       ]
     },
@@ -1681,7 +1699,7 @@
       "what": "OAuth: key set address",
       "code": [
         "apps/research-mcp/src/gemini-sign-in/config.ts:87",
-        "apps/research-mcp/src/atlas/pages-http.ts:2025"
+        "apps/research-mcp/src/atlas/pages-http.ts:2107"
       ]
     },
     {
@@ -1696,7 +1714,7 @@
       "setting": "ASKRIGOR_PRIVATE_COMMENT_MAPS_FILE",
       "what": "file path of the owner's private comment maps",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2122"
+        "apps/research-mcp/src/atlas/pages-http.ts:2204"
       ]
     },
     {
@@ -1985,7 +2003,7 @@
       "setting": "ASKRIGOR_TRUSTED_CLIENT_IP_HEADER",
       "what": "which header gives a client's address",
       "code": [
-        "apps/research-mcp/src/config.ts:612"
+        "apps/research-mcp/src/config.ts:616"
       ]
     },
     {
@@ -2007,28 +2025,28 @@
       "setting": "CROSSREF_MAILTO",
       "what": "contact email sent to Crossref",
       "code": [
-        "apps/research-mcp/src/config.ts:608"
+        "apps/research-mcp/src/config.ts:612"
       ]
     },
     {
       "setting": "NCBI_API_KEY",
       "what": "optional key for NCBI requests",
       "code": [
-        "apps/research-mcp/src/config.ts:602"
+        "apps/research-mcp/src/config.ts:606"
       ]
     },
     {
       "setting": "NCBI_EMAIL",
       "what": "contact email sent to NCBI",
       "code": [
-        "apps/research-mcp/src/config.ts:601"
+        "apps/research-mcp/src/config.ts:605"
       ]
     },
     {
       "setting": "NCBI_TOOL",
       "what": "tool name sent to NCBI",
       "code": [
-        "apps/research-mcp/src/config.ts:600"
+        "apps/research-mcp/src/config.ts:604"
       ]
     },
     {

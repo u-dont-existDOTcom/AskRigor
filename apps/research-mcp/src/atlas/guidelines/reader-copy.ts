@@ -1,0 +1,158 @@
+// Editorial copy for the pilot. The original recommendation and evidence remain in the entry.
+import type { CHECKS, GuidelineEntry } from "./entry.js";
+
+export const ABOUT = "AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.";
+export const LIST_ABOUT = "AskRigor checks how medical guidelines are made. These pages show what the makers published about their work and their links to companies or studies, without judging the advice or telling you whether to follow it.";
+export const LIST_TWELVE = "For each guideline AskRigor looks for 12 things in what was published: that no panel member was paid personally by a health company in the years members had to report, that no panel member ran or funded a study the panel used, and that the guideline says who the advice is for, how the panel looked for studies, how it weighed benefits and harms, how sure it is of the evidence, how patients’ priorities shaped the advice, the money links each member reported, who could vote, the funder’s role, how outsiders reviewed the advice and how it will be kept up to date. Each guideline’s own page shows all 12 with what the record says.";
+export const LINK_NOTE = "A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.";
+export const UNKNOWN = "Can't tell from what was published";
+// One set of words for each of the 12 lines and for the count above them, so the count can never
+// call a line "shown" that the line itself says falls short. The count sentence reuses these words.
+export const OUTCOME = { met: "True", unmet: "Not true", unknown: UNKNOWN } as const;
+export type Outcome = (typeof OUTCOME)[keyof typeof OUTCOME];
+export function countSentence(outcomes: readonly string[]) {
+  const count = (o: Outcome) => outcomes.filter(x => x === o).length;
+  const met = count(OUTCOME.met), unmet = count(OUTCOME.unmet), unknown = count(OUTCOME.unknown);
+  if (met + unmet + unknown !== outcomes.length) throw new Error("A line carries a result outside the three results.");
+  const be = (n: number) => n === 1 ? "is" : "are";
+  const shown = [`${met || "none"} ${be(met)} ${OUTCOME.met.toLowerCase()}`, ...(unmet ? [`${unmet} ${be(unmet)} ${OUTCOME.unmet.toLowerCase()}`] : [])];
+  return `Of the ${outcomes.length} things AskRigor looks for, the published record shows that ${shown.join(" and ")}.` +
+    (unknown ? ` For ${unknown}, AskRigor ${OUTCOME.unknown.charAt(0).toLowerCase() + OUTCOME.unknown.slice(1)}.` : "") +
+    ` The more that are ${OUTCOME.met.toLowerCase()}, the better.`;
+}
+export const SCALE_TITLE = "Money and research links: the five steps";
+export const SCALE = [
+  "Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
+  "Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.",
+  "Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.",
+  "Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.",
+  "No link found under these rules — the records checked cover the panel and its funders.",
+] as const;
+export const SCALE_INTRO = "The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.";
+export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
+  scope: "The guideline says who the advice is for and which choices the panel compared.",
+  search: "It explains how and when the panel looked for studies.",
+  outcomes: "It weighs benefits, harms and what the choices demand of patients.",
+  certainty: "It says how sure the panel is of the evidence and how strongly it advises.",
+  values: "It explains how patients’ priorities shaped the advice.",
+  interests: "It publishes the money links each panel member reported.",
+  voting: "It says who could vote and who stepped aside from this decision.",
+  funding: "It names the funder and shows that the funder did not shape the advice.",
+  review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
+  currency: "It gives a plan for keeping the advice up to date.",
+};
+export const MONEY = "No panel member was paid personally by a health company in the years members had to report.";
+export const STUDY = "No panel member had a role in running or funding a study the panel used to make this recommendation.";
+
+// Each sentence is also the complete recommendation summary used on the list.
+const advice: Record<string, string> = {
+  "ash-aml-treatment-duration-2026": "The American Society of Hematology suggests that older adults whose acute myeloid leukemia [a blood cancer] responded to treatment based on a hypomethylating drug or low-dose cytarabine [types of cancer medicine], both initially and after remission [when signs of cancer have decreased], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.",
+  "ash-covid-critical-anticoagulation-2025": "The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.",
+  "bmj-2025-colonoscopy-polyp-detection": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
+  "bmj-2025-radicular-epidural-injection": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
+  "esge-2025-colonoscopy-polyp-detection": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
+  "nice-falls-risk-prediction-2025": "The National Institute for Health and Care Excellence advises against using a prediction tool [a checklist or calculation] to estimate how likely a person is to fall.",
+  "nice-pneumonia-early-discharge-2025": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
+  "uspstf-intimate-partner-violence-screening-2025": "The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.",
+  "uspstf-osteoporosis-age-65-2025": "The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.",
+  "who-meningitis-gram-stain-2025": "The World Health Organization advises a Gram stain [a dye test for bacteria] on fluid from around the brain and spinal cord when acute meningitis [sudden inflammation of their protective lining] is suspected.",
+  "who-sickle-cell-transfusion-2025": "The World Health Organization says to consider preventive blood transfusions [giving donated blood] for pregnant women with sickle-cell disease [an inherited condition affecting red blood cells] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.",
+};
+export function adviceSummary(e: GuidelineEntry) {
+  if (!e.wording) return `AskRigor could not read the recommendation issued by ${e.issuer}.`;
+  return advice[e.slug] ?? `${e.issuer} gives this advice: “${e.wording}”`;
+}
+export const quoteGloss: Record<string, string> = {
+  "ash-aml-treatment-duration-2026": "[AML is the blood cancer named above. HMA and LDAC are the two types of treatment. The panel calls its advice conditional and says it has very little confidence in the evidence.]",
+  "ash-covid-critical-anticoagulation-2025": "[Anticoagulation means blood thinning. VTE means a blood clot in a vein. The panel calls its advice conditional and says it has very little confidence in the evidence.]",
+  "bmj-2025-colonoscopy-polyp-detection": "[CADe means computer-aided detection. A weak recommendation means the panel leans against routine use.]",
+  "esge-2025-colonoscopy-polyp-detection": "[CADe means computer-aided detection.]",
+  "uspstf-intimate-partner-violence-screening-2025": "[IPV means intimate partner violence. Postpartum means after giving birth.]",
+  "who-sickle-cell-transfusion-2025": "[SCD means sickle-cell disease. Prophylactic means preventive.]",
+};
+export const plainContext: Record<string, string> = {
+  "ash-aml-treatment-duration-2026": "This covers older adults whose blood cancer responded to the initial treatment and the treatment after remission described above. The panel makes a conditional suggestion and has very little confidence in the evidence.",
+  "ash-covid-critical-anticoagulation-2025": "This covers people critically ill with COVID-19 without a suspected or confirmed blood clot in a vein or another medical reason to take blood thinners. The suggestion is conditional and the panel has very little confidence in the evidence.",
+  "bmj-2025-radicular-epidural-injection": "This covers adults with pain from spinal nerves lasting at least three months. It excludes cancer, infection and inflammatory joint disease [conditions that cause swollen or painful joints]. The panel advises strongly against the injections. Compared with a simulated injection, its confidence in the evidence for pain relief was moderate for a numbing medicine and a steroid together, and low for either alone.",
+  "esge-2025-colonoscopy-polyp-detection": "This covers adults who have chosen a bowel check for cancer, a bowel camera examination after a stool test detected blood, or follow-up checks for bowel growths. The panel leans in favour of computer help. It had little confidence in the calculated estimates for results that matter to patients. Its tables 1–3 rate each result separately.",
+  "nice-pneumonia-early-discharge-2025": "This covers adults recovering in hospital from pneumonia [a lung infection] caught outside hospital who still need checks or treatment. The panel says to consider home care and describes important limits in the studies of it.",
+  "uspstf-intimate-partner-violence-screening-2025": "This covers women of reproductive age, including during pregnancy and after giving birth, with no recognised signs or symptoms of violence by a partner. The panel gives this a B grade: it is moderately confident that, on balance, the benefit is moderate.",
+  "uspstf-osteoporosis-age-65-2025": "This covers women aged 65 or older without known osteoporosis or a previous fragility fracture [a broken bone from a minor injury]. The panel gives this a B grade: it is moderately confident that, on balance, the benefit is moderate.",
+  "who-meningitis-gram-stain-2025": "This covers people with suspected acute meningitis acquired outside hospital. The panel advises strongly in favour of the test and has moderate confidence in the evidence.",
+  "who-sickle-cell-transfusion-2025": "This covers pregnant women with sickle-cell disease who meet either condition in the recommendation. The panel did not grade the strength of its advice. Its confidence was low for the effect on painful attacks in the mother and very low for the other results reported.",
+  "bmj-2025-colonoscopy-polyp-detection": "This covers adults who agree to a bowel camera examination for screening, a repeat check, follow-up after an abnormal stool test or bowel symptoms. The guideline’s summary chart leaves out people with inflammatory bowel disease [ongoing bowel inflammation], abnormal scan results or a procedure to treat a problem. The panel leans against routine computer help. It has low confidence in the evidence for many results and is very uncertain whether the computer reduces the number of people who develop bowel cancer.",
+  "nice-falls-risk-prediction-2025": "This covers people aged 65 or over and people aged 50 to 64 with factors that could make a fall more likely. The panel uses the firm wording “Do not use”. Its confidence in the studies varied with the prediction tool and the result being measured. It gave no single confidence rating for the advice as a whole.",
+};
+// Link and disclosure are separate facts. A register payment is not a personal declaration.
+// These short readings are bound to a cited tie, never just to a person's name or job.
+type Reading = { link: string; declaration: string };
+export const readings: Record<string, Record<string, Reading>> = {
+  "ash-aml-treatment-duration-2026": {
+    "form-1-105-1": { link: "BMS/Celgene paid the panel co-leader for advisory board work, and Celgene makes a drug for continued treatment of this blood cancer.", declaration: "The member declared this link." },
+    "form-1-132-1": { link: "The member reported paid work advising a company about which people with this blood cancer could have a transplant.", declaration: "The member declared this link." },
+    "form-1-172-1": { link: "AbbVie paid the member for speaking.", declaration: "The member declared this link." },
+    "form-1-206-1": { link: "Servier paid the member for advisory board work.", declaration: "The member declared this link." },
+    "form-1-236-1": { link: "Stemline paid the member for an online advisory board about two blood cancers, including the one covered by this advice.", declaration: "The member declared this link." },
+    "form-1-241-6": { link: "The member reported payment from AbbVie for an advisory board meeting about research on this blood cancer.", declaration: "The member declared this link." },
+    "form-1-275-1": { link: "AbbVie paid the member for a talk.", declaration: "The member declared this link." },
+    "form-1-291-1": { link: "AbbVie paid the member for consulting work.", declaration: "The member declared this link." },
+    "form-1-373-1": { link: "The member listed advisory board work and fees from BMS.", declaration: "The member declared this link." },
+    "form-1-390-2": { link: "Jazz Pharmaceuticals Canada covered speaking fees, travel and meals for two speaking tours at academic institutions.", declaration: "The member declared this link and said the talks did not mention company products." },
+    "form-1-407-3": { link: "The member reported paid consulting or speaking work for Jazz Pharmaceutical.", declaration: "The member declared this link." },
+  },
+  "ash-covid-critical-anticoagulation-2025": {
+    "register-6-2019": { link: "The payment register lists meals or drinks from Janssen Pharmaceuticals linked to Xarelto [a blood thinner].", declaration: "The record does not say whether the member declared these payments." },
+    "form-21-126-1": { link: "Sanofi paid the member for consulting work related to the subject of this advice.", declaration: "The member declared this link." },
+    "form-21-231-9": { link: "Pfizer paid the member for consulting on blood clots in people with cancer.", declaration: "The member declared this link." },
+    "form-21-264-1": { link: "BMS-Pfizer paid the member for consulting meetings and a presentation.", declaration: "The member declared this link." },
+  },
+  "bmj-2025-radicular-epidural-injection": {
+    "self-trial": { link: "The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that he ran it.", declaration: "The member declared this link." },
+  },
+  "esge-2025-colonoscopy-polyp-detection": {
+    inputs: { link: "The member led the NordICC bowel screening study, which supplied numbers for the panel’s calculations but did not test computer assistance.", declaration: "The record does not say whether the member declared this study link." },
+  },
+  "nice-falls-risk-prediction-2025": {
+    study: { link: "The member led work on eFalls, a tool for predicting falls that the panel assessed.", declaration: "The member declared this link." },
+  },
+  "nice-pneumonia-early-discharge-2025": {
+    partial: { link: "The member helped design a study of leaving hospital early and collected data for it.", declaration: "He declared the link and was excluded from drafting this advice." },
+  },
+  "who-sickle-cell-transfusion-2025": {
+    "member-oteng-ntim": { link: "The member led a study of preventive blood transfusions that the panel used.", declaration: "The member declared this link." },
+  },
+};
+
+export const plainRole: Record<string, string> = {
+  "Clinical co-chair": "One of the panel leaders, responsible for the medical side of its work",
+  "Clinical expert": "Panel member with experience treating patients",
+  "Co-opted acute care consultant (brought in as an additional panel member)": "Doctor who treats acute illness [illness needing prompt care], invited to join the panel",
+  "Consultant respiratory physician": "Panel member and specialist in lung care",
+  "Obstetrics panel member": "Panel member specialising in care during pregnancy and birth",
+  "Panel member at the April 2021 decision; clinical co-chair from March 2022": "Panel member in April 2021, later a co-leader from March 2022",
+};
+
+// Short reasons for the whole-panel payment check. The full account of which
+// records were public and which were read belongs above the member list.
+const usForms = "The panel’s article summarises what members reported, but the dates do not show whether the records cover every member’s reporting period.";
+export const missingMoney: Record<string, string> = {
+  "bmj-2025-colonoscopy-polyp-detection": "The publisher says it checked members’ interests, but the records do not identify the whole panel or show each member’s payments.",
+  "bmj-2025-radicular-epidural-injection": "The published summaries do not give payment dates and reporting periods for everyone on the panel.",
+  "esge-2025-colonoscopy-polyp-detection": "The report names members who received fees, but does not date the fees or give the years members had to report.",
+  "nice-falls-risk-prediction-2025": "Some dates when members joined are missing, so the records do not cover everyone’s reporting period.",
+  "uspstf-intimate-partner-violence-screening-2025": usForms, "uspstf-osteoporosis-age-65-2025": usForms,
+  "who-meningitis-gram-stain-2025": "The records do not show whether advisory work in 2019 fell within the period members had to report.",
+  "who-sickle-cell-transfusion-2025": "Some fees have no published payer or date.",
+};
+const niceCoverage = "AskRigor read the public summary of members’ interests and searched Disclosure UK, a public list of payments reported by drug companies. It did not read all the individual forms in full. Some application dates were missing.";
+export const formCoverage: Record<string, string> = {
+  "nice-falls-risk-prediction-2025": niceCoverage, "nice-pneumonia-early-discharge-2025": niceCoverage,
+  "who-meningitis-gram-stain-2025": "AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates.",
+};
+
+export const unknownStep: Record<string, string> = {
+  "bmj-2025-colonoscopy-polyp-detection": "The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.",
+  "uspstf-intimate-partner-violence-screening-2025": "Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.",
+  "uspstf-osteoporosis-age-65-2025": "Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.",
+  "who-meningitis-gram-stain-2025": "The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.",
+};

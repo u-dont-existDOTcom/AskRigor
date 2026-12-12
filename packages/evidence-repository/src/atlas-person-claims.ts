@@ -19,7 +19,7 @@ import { assertSafeAtlasSchema, atlasPool, type PostgresAtlasStoreOptions } from
  * publications only.
  */
 /** A publication, one of the owner's curated scorecard rows (read like a finding), or a news item (later). */
-export type AtlasPersonSubjectKind = "publication" | "news" | "glance";
+export type AtlasPersonSubjectKind = "publication" | "news" | "glance" | "guideline";
 export const ATLAS_PERSON_PUBLICATION: AtlasPersonSubjectKind = "publication";
 
 export const ATLAS_PERSON_LABELS = ["none", "person", "organization", "unsure"] as const;
@@ -136,6 +136,7 @@ export type AtlasPersonDisputeWanted = "taken_off" | "marked_disputed" | "queued
 export type AtlasPersonDisputeOutcome = AtlasPersonDisputeWanted | "over_ceiling" | "limited";
 
 export interface AtlasPersonDisputeInput {
+  subjectKind?: "publication" | "guideline";
   /** The form's own one-time key: the same submission twice is one dispute. */
   idempotencyKey: string;
   publicationNumber: string;
@@ -191,6 +192,12 @@ export interface AtlasPersonQueueItem {
   sentence: string | null;
 }
 
+export interface GuidelineReport {
+  disputeNumber: number; slug: string; status: "open" | "closed"; receivedAt: string; sentence: string | null;
+  whatIsWrong: string | null; sourceLink: string | null; email: string | null; legal: boolean;
+}
+export interface GuidelineReviewChange { status: "closed" | "reopened"; reason: string; at: string }
+
 export interface AtlasPersonHint { disputeNumber: number; subjectKind: AtlasPersonSubjectKind; publicationNumber: string;
   sentenceKey: string }
 
@@ -212,6 +219,10 @@ export interface AtlasPersonClaimStore {
     Promise<boolean>;
   settleSpend(input: { day: string; reservedUsd: number; spentUsd: number }): Promise<void>;
   submitDispute(input: AtlasPersonDisputeInput): Promise<AtlasPersonDisputeResult>;
+  openGuidelineReviews(): Promise<string[]>;
+  listGuidelineReports(after: number): Promise<GuidelineReport[]>;
+  changeGuidelineReport(slug: string, number: number, close: boolean, reason: string): Promise<boolean>;
+  guidelineReviewHistory(slug: string): Promise<GuidelineReviewChange[]>;
   /** The main session's decisions: take a sentence off, put it back, or clear a dispute mark; resolves a dispute. */
   decide(input: { publicationNumber: string; sentenceKey: string;
     action: "take_off" | "restore" | "clear_dispute" | "requeue" | "confirm"; sentence: string | null; foldedNames: string[];
@@ -392,16 +403,39 @@ export class PostgresAtlasPersonClaimStore implements AtlasPersonClaimStore {
       [input.day, input.reservedUsd.toFixed(6), input.spentUsd.toFixed(6)]);
   }
 
+  async openGuidelineReviews(): Promise<string[]> {
+    return (await this.call<{ slug: string }>("SELECT slug FROM open_atlas_guideline_reviews()", [])).map(row => row.slug);
+  }
+
+  async listGuidelineReports(after: number): Promise<GuidelineReport[]> {
+    return (await this.call<Omit<GuidelineReport, "receivedAt"> & { received: Date }>(`SELECT dispute_number AS "disputeNumber", slug, status,
+      received_at AS received, sentence, what_is_wrong AS "whatIsWrong", source_link AS "sourceLink", email, legal
+      FROM list_atlas_guideline_disputes($1)`, [after])).map(({ received, ...row }) =>
+      ({ ...row, receivedAt: iso(received), disputeNumber: Number(row.disputeNumber) }));
+  }
+
+  async changeGuidelineReport(slug: string, number: number, close: boolean, reason: string) {
+    const [row] = await this.call<{ done: boolean }>("SELECT change_atlas_guideline_dispute($1,$2,$3,$4) AS done",
+      [slug, number, close, reason]);
+    return row?.done === true;
+  }
+
+  async guidelineReviewHistory(slug: string): Promise<GuidelineReviewChange[]> {
+    return (await this.call<{ status: GuidelineReviewChange["status"]; reason: string; changed_at: Date }>(
+      "SELECT * FROM atlas_guideline_review_history_for($1)", [slug])).map(row =>
+      ({ status: row.status, reason: row.reason, at: iso(row.changed_at) }));
+  }
+
   async submitDispute(input: AtlasPersonDisputeInput): Promise<AtlasPersonDisputeResult> {
     const limits = ATLAS_PERSON_DISPUTE_LIMITS;
     const [row] = await this.call<{ outcome: AtlasPersonDisputeOutcome; dispute_number: string | null;
       duplicate: boolean }>(
-      `SELECT outcome, dispute_number, duplicate FROM submit_atlas_person_dispute($1, 'publication', $2, $3, $4, $5, $6, $7, $8::text[],
+      `SELECT outcome, dispute_number, duplicate FROM submit_atlas_person_dispute($1, $21, $2, $3, $4, $5, $6, $7, $8::text[],
         $19::text[], $9, $10, $11, $12, $13::timestamptz, $14, $15, $16, $17, $18, $20)`,
       [input.idempotencyKey, input.publicationNumber, input.sentenceKey, input.kind, input.wanted, input.legal,
         input.addressKey, input.foldedNames, input.sentence, input.whatIsWrong, input.sourceLink, input.email, input.at,
         limits.ceiling, limits.perAddress, limits.perSentence, limits.perName, input.readingDigest, input.contextKeys,
-        input.contentDigest]);
+        input.contentDigest, input.subjectKind ?? "publication"]);
     if (row === undefined) throw new Error("ATLAS_PERSON_DISPUTE_NOT_STORED");
     return { outcome: row.outcome, disputeNumber: row.dispute_number === null ? null : Number(row.dispute_number),
       duplicate: row.duplicate };
@@ -503,6 +537,7 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
   private readonly removals: AtlasPersonRemoval[] = [];
   private readonly removedSentences = new Map<number, string>();
   private readonly disputes: MemoryDispute[] = [];
+  private readonly guidelineHistory = new Map<string, GuidelineReviewChange[]>();
   private readonly spend = new Map<string, { reserved: number; spent: number; calls: number; hints: number }>();
   private readonly changes: AtlasPersonChange[] = [];
   private readonly contexts = new Map<number, string[]>();
@@ -596,8 +631,8 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
   }
 
   private notify(kind: AtlasPersonNotice["kind"], publicationNumber: string, disputeNumber: number | null,
-    detail: string | null, at: string): void {
-    this.notices.push({ noticeNumber: this.notices.length + 1, kind, subjectKind: atlasPersonSubjectKindOf(publicationNumber),
+    detail: string | null, at: string, subjectKind = atlasPersonSubjectKindOf(publicationNumber)): void {
+    this.notices.push({ noticeNumber: this.notices.length + 1, kind, subjectKind,
       publicationNumber, disputeNumber, detail, createdAt: at, attempts: 0, deliveredAt: null, nextAttemptAt: null,
       acknowledgedAt: null, acknowledgedBy: null });
   }
@@ -673,6 +708,33 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
     return row;
   }
 
+  async openGuidelineReviews(): Promise<string[]> {
+    return [...new Set(this.disputes.filter(d => d.subjectKind === "guideline" && d.resolvedAt === null)
+      .map(d => d.publicationNumber))];
+  }
+
+  async listGuidelineReports(after: number): Promise<GuidelineReport[]> {
+    return this.disputes.filter(d => d.subjectKind === "guideline" && d.disputeNumber > after).slice(0, 200)
+      .map(d => ({ disputeNumber: d.disputeNumber, slug: d.publicationNumber, receivedAt: d.receivedAt,
+        status: d.resolvedAt === null ? "open" : "closed", sentence: d.sentence, whatIsWrong: d.whatIsWrong,
+        sourceLink: d.sourceLink, email: d.email, legal: d.legal }));
+  }
+
+  async changeGuidelineReport(slug: string, number: number, close: boolean, reason: string) {
+    const d = this.disputes.find(d => d.subjectKind === "guideline" && d.publicationNumber === slug && d.disputeNumber === number);
+    if (!d || (d.resolvedAt === null) !== close || !reason.trim() || reason.trim().length > 500) return false;
+    const at = new Date().toISOString();
+    d.resolvedAt = close ? at : null;
+    const history = this.guidelineHistory.get(slug) ?? [];
+    history.push({ at, reason: reason.trim(), status: close ? "closed" : "reopened" });
+    this.guidelineHistory.set(slug, history);
+    return true;
+  }
+
+  async guidelineReviewHistory(slug: string): Promise<GuidelineReviewChange[]> {
+    return structuredClone(this.guidelineHistory.get(slug) ?? []);
+  }
+
   async submitDispute(input: AtlasPersonDisputeInput): Promise<AtlasPersonDisputeResult> {
     const limits = ATLAS_PERSON_DISPUTE_LIMITS;
     const prior = this.disputes.find(({ idempotencyKey }) => idempotencyKey === input.idempotencyKey);
@@ -703,13 +765,13 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
       }
     }
     const disputeNumber = this.disputes.length + 1;
-    this.disputes.push({ disputeNumber, subjectKind: ATLAS_PERSON_PUBLICATION, idempotencyKey: input.idempotencyKey,
+    this.disputes.push({ disputeNumber, subjectKind: input.subjectKind ?? ATLAS_PERSON_PUBLICATION, idempotencyKey: input.idempotencyKey,
       publicationNumber: input.publicationNumber,
       sentenceKey: input.sentenceKey, kind: input.kind, outcome, legal: input.legal, receivedAt: input.at,
       whatIsWrong: input.whatIsWrong, sourceLink: input.sourceLink, email: input.email, sentence: input.sentence,
       addressKey: input.addressKey, foldedNames: input.foldedNames, resolvedAt: null, hintTakenAt: null,
       hintLeasedUntil: null });
-    this.notify(input.legal ? "legal" : "dispute", input.publicationNumber, disputeNumber, null, input.at);
+    this.notify(input.legal ? "legal" : "dispute", input.publicationNumber, disputeNumber, null, input.at, input.subjectKind);
     if (outcome === "taken_off") {
       this.unchecked.set(disputeNumber, input.contentDigest);
       this.judgedAt.set(disputeNumber, input.at);
@@ -762,8 +824,8 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
   async listQueue(limit: number): Promise<AtlasPersonQueueItem[]> {
     return this.disputes.filter((dispute) => dispute.resolvedAt === null)
       .sort((left, right) => Number(right.legal) - Number(left.legal) || left.disputeNumber - right.disputeNumber)
-      .slice(0, limit).map(({ disputeNumber, publicationNumber, sentenceKey, kind, outcome, legal, receivedAt, whatIsWrong,
-        sourceLink, email, sentence }) => ({ disputeNumber, subjectKind: ATLAS_PERSON_PUBLICATION, publicationNumber,
+      .slice(0, limit).map(({ disputeNumber, subjectKind, publicationNumber, sentenceKey, kind, outcome, legal, receivedAt, whatIsWrong,
+        sourceLink, email, sentence }) => ({ disputeNumber, subjectKind, publicationNumber,
         sentenceKey, kind, outcome, legal, receivedAt, whatIsWrong, sourceLink, email, sentence }));
   }
 
@@ -792,9 +854,10 @@ export class InMemoryAtlasPersonClaims implements AtlasPersonClaimStore {
   async purgeDisputes(before: string): Promise<number> {
     let purged = 0;
     for (const dispute of this.disputes) {
-      if (dispute.receivedAt < before && (dispute.whatIsWrong !== null || dispute.email !== null ||
+      const keepText = dispute.subjectKind === "guideline" && dispute.resolvedAt === null;
+      if (dispute.receivedAt < before && ((!keepText && dispute.whatIsWrong !== null) || dispute.email !== null ||
         dispute.sourceLink !== null)) {
-        dispute.whatIsWrong = null;
+        if (!keepText) dispute.whatIsWrong = null;
         dispute.email = null;
         dispute.sourceLink = null;
         purged += 1;

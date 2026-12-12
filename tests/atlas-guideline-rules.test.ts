@@ -1,0 +1,332 @@
+import { ABOUT, SCALE_TITLE, STATEMENTS } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { describe, expect, it, vi } from "vitest";
+import { InMemoryAtlasPersonClaims } from "@askrigor/evidence-repository";
+import * as catalog from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
+import { derive, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
+import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { createAtlasPagesHandler, createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
+import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
+import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
+import { atStep, day, fixture, payment, guidelineRequest } from "./fixtures/atlas-guideline.js";
+
+describe("the guideline panel answers and five interests steps", () => {
+  it("places an in-field other interest at the indirect step", () => {
+    const e = fixture();
+    e.people[0]!.ties.push({ ...payment, kind: "other", purpose: "Invented indirect stake." });
+    expect(derive(e, day).step).toBe(3);
+    expect(renderGuideline(e, day, false)).toContain("Invented indirect stake.");
+  });
+
+  it.each(["practice", "position"] as const)("places an in-field %s stake at the indirect step", kind => {
+    const e = fixture();
+    e.people[0]!.ties.push({ ...payment, kind });
+    expect(derive(e, day)).toMatchObject({ step: 3, mark: true });
+    expect(derive(e, day, "wider").mark).toBe(false);
+  });
+
+  it("leaves the money answer unknown for a personal payment of unknown date", () => {
+    const e = fixture();
+    e.people[0]!.ties.push({ ...payment, inPeriod: "unknown" });
+    expect(derive(e, day).industry).toBe("Can't tell");
+  });
+
+  it.each(["wider", "funders"] as const)("keeps the step grey when only %s coverage is incomplete", key => {
+    const e = fixture();
+    e.coverage[key].complete = false;
+    expect(derive(e, day)).toMatchObject({ industry: "No", ranStudy: "No", step: 0, mark: false });
+  });
+
+  it("keeps the step grey when a payer's direct stake is unknown", () => {
+    const e = fixture();
+    e.payers[0]!.direct = "unknown";
+    expect(derive(e, day)).toMatchObject({ step: 0, mark: false });
+  });
+
+  it("keeps the step grey when a member's only stake has unknown relevance", () => {
+    const e = atStep(4);
+    Object.assign(e.people[0]!.ties[0]!, { kind: "position", inField: "unknown" });
+    expect(derive(e, day)).toMatchObject({ industry: "No", ranStudy: "No", step: 0, mark: false });
+  });
+
+  it("cannot award ties kept out to a chair with an employer tie and full recusal", () => {
+    const e = atStep(4);
+    e.people[0]!.chair = true;
+    e.people[0]!.ties[0]!.kind = "employer";
+    expect(derive(e, day)).toMatchObject({ industry: "No", step: 0, mark: false });
+  });
+
+  it("leaves the money answer unknown when the roster is incomplete", () => {
+    const e = fixture();
+    e.coverage.roster.complete = false;
+    e.coverage.money.complete = false;
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+    expect(derive(e, day).industry).toBe("Can't tell");
+    expect(derive(e, day, "threeYears").industry).toBe("Can't tell");
+  });
+
+  it("counts a listed member with no individual ballot unless the record names a withdrawal", () => {
+    const e = atStep(2);
+    e.people[0]!.decided = "unknown";
+    expect(derive(e, day).step).toBe(2);
+    const page = renderGuideline(e, day, false);
+    expect(page).toContain(escapeHtml("Took part in deciding: Can't tell"));
+    expect(page).toContain(escapeHtml("Voted: Can't tell"));
+    Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
+    expect(derive(e, day).step).toBe(4);
+  });
+
+  it("keeps a later wider interest off the earlier decision's scale", () => {
+    const e = fixture();
+    e.people[0]!.ties.push({ ...payment, kind: "other", inPeriod: "no", afterDecision: true });
+    expect(derive(e, day)).toMatchObject({ step: 5, mark: true });
+    expect(renderGuideline(e, day, false)).toContain("This link began after the panel decided on the advice");
+  });
+
+  it("withholds the mark if the recommendation wording was not reached", () => {
+    const e = fixture();
+    e.wording = null;
+    expect(derive(e, day)).toMatchObject({ industry: "No", ranStudy: "No", mark: false });
+    expect(renderGuideline(e, day, false)).not.toContain(MARK);
+  });
+
+  it("keeps the step grey when every member explicitly sat out the decision", () => {
+    const e = fixture();
+    for (const p of e.people) Object.assign(p, { decided: "no", leftDiscussion: "yes", leftDecision: "yes" });
+    expect(derive(e, day)).toMatchObject({ step: 0, mark: false });
+  });
+
+  it("counts out-of-field personal transfers to a patient partner for money and as indirect for the scale", () => {
+    const e = fixture();
+    e.people[0]!.ties.push({ ...payment, inField: "no", purpose: "Meal paid by the device maker." });
+    expect(derive(e, day)).toMatchObject({ industry: "Yes", step: 3, mark: false });
+    e.people[0]!.ties[0]!.industryPayer = "unknown";
+    expect(derive(e, day).industry).toBe("Can't tell");
+    e.people[0]!.ties[0]!.industryPayer = "no";
+    expect(derive(e, day).industry).toBe("No");
+  });
+
+  it.each([
+    ["personal", "no", 2], ["personal", "unknown", 2], ["study", "no", 2], ["employer", "no", 3],
+  ] as const)("places a %s tie at its documented step when only the decision was left (discussion: %s)", (kind, discussion, step) => {
+    const e = atStep(4);
+    e.people[0]!.ties[0]!.kind = kind;
+    e.people[0]!.leftDiscussion = discussion;
+    expect(derive(e, day).step).toBe(step);
+  });
+
+  it.each([["personal", 2], ["employer", 3]] as const)("shows a documented %s tie despite incomplete records", (kind, step) => {
+    const e = atStep(2);
+    e.people[0]!.ties[0]!.kind = kind;
+    e.coverage.money.complete = false;
+    expect(derive(e, day).step).toBe(step);
+  });
+
+  it("keeps the mark off red even when both panel answers are No and all ten checks pass", () => {
+    const e = fixture();
+    e.payers[0]!.direct = "yes";
+    expect(derive(e, day)).toMatchObject({ industry: "No", ranStudy: "No", step: 1, mark: false });
+  });
+
+  it("reports the issuer's earlier recommendation without changing the mark or step", () => {
+    const e = fixture();
+    e.issuerPrior = { status: "yes", reason: "Invented Society previously issued this advice.", refs: ["record"] };
+    expect(derive(e, day)).toMatchObject({ mark: true, step: 5 });
+    expect(renderGuideline(e, day, false)).toContain(e.issuerPrior.reason);
+  });
+
+  it("explains an indirect payer's stake at the indirect step", () => {
+    const e = fixture();
+    Object.assign(e.payers[0]!, { indirect: "yes", control: "Invented indirect payer stake." });
+    expect(derive(e, day).step).toBe(3);
+    const page = renderGuideline(e, day, false);
+    const position = page.indexOf(SCALE_TITLE);
+    expect(position).toBeGreaterThan(-1);
+    expect(page).toContain("paid for this guideline and could benefit indirectly if the advice is followed");
+    expect(page).toContain("Could benefit indirectly if the advice is followed: Yes");
+    const stake = page.indexOf("Invented indirect payer stake.", position);
+    expect(stake).toBeGreaterThan(position);
+    expect(stake).toBeLessThan(page.indexOf("The full record"));
+  });
+});
+
+describe("guideline record validation", () => {
+  it("rejects a member recorded as both deciding and leaving the decision", () => {
+    const e = fixture();
+    e.people[0]!.leftDecision = "yes";
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+  });
+
+  it("rejects a recheck date before the check date", () => {
+    const e = fixture();
+    e.recheckBy = "2026-12-11";
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+  });
+
+  it("rejects a complete roster with no members", () => {
+    const e = fixture();
+    e.people = [];
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+  });
+
+  it.each(["no", "none published"] as const)("rejects complete money coverage with declaration read = %s", value => {
+    const e = fixture();
+    e.people[0]!.declarationRead = value;
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+    e.coverage.money.complete = false;
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+  });
+
+  it.each(["indexed extract", "not reached"] as const)("rejects %s as sole support for a documented check, a person or a tie", access => {
+    const e = atStep(2);
+    e.sources.weak = { ...e.sources.record!, access,
+      ...(access === "not reached" ? { quote: null, depth: "not read" as const } : {}) };
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+    e.checks.scope.refs = ["weak"];
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+    e.checks.scope.refs = ["record"];
+    e.people[0]!.refs = ["weak"];
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+    e.people[0]!.refs = ["record"];
+    e.people[0]!.ties[0]!.refs = ["weak"];
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+    e.people[0]!.ties[0]!.refs = ["record", "weak"];
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+    e.payers[0]!.refs = ["weak"];
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+  });
+
+  it("requires the source access route and identifies the maker when using a free copy", () => {
+    const e = fixture();
+    const record = e.sources.record!;
+    const { access, ...missingAccess } = record;
+    expect(guidelineSchema.safeParse({ ...e, sources: { record: missingAccess } }).success).toBe(false);
+    record.access = "labelled copy";
+    expect(guidelineSchema.safeParse(e).success).toBe(false);
+    record.makerUrl = "https://example.org/maker";
+    expect(guidelineSchema.safeParse(e).success).toBe(true);
+  });
+});
+
+describe("guideline pages, report status and pilot switch", () => {
+  const path = "/atlas/guidelines";
+
+  it.each([undefined, "", "disabled", "true", "1", "ENABLED", "enabled"])(
+    "reads ASKRIGOR_ATLAS_GUIDELINES=%s when building the HTTP handler", async value => {
+      const catalogRead = vi.spyOn(catalog, "readGuidelines").mockReturnValue([fixture()]);
+      try {
+        const env: NodeJS.ProcessEnv = { ASKRIGOR_ATLAS_PAGES: "enabled" };
+        if (value !== undefined) env.ASKRIGOR_ATLAS_GUIDELINES = value;
+        const request = guidelineRequest(createAtlasPagesHandlerFromEnv(env));
+        const response = await request(path);
+        expect(response.status).toBe(value === "enabled" ? 200 : 404);
+        expect((await response.text()).includes("An invented recommendation")).toBe(value === "enabled");
+      } finally {
+        catalogRead.mockRestore();
+      }
+    });
+
+  it("marks the listing, detail and correction pages noindex", async () => {
+    const e = fixture();
+    const request = guidelineRequest(createAtlasPagesHandler({
+      enabled: true, guidelines: { entries: [e], store: new InMemoryAtlasPersonClaims() },
+    }));
+    for (const tail of ["", "/" + e.slug, "/" + e.slug + "/person"]) {
+      const response = await request(path + tail);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('<meta name="robots" content="noindex">');
+    }
+  });
+
+  it("keeps the Atlas available when a guideline file is malformed", async () => {
+    const brokenCatalog = vi.spyOn(catalog, "readGuidelines").mockImplementation(() => { throw new Error("Malformed record"); });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const handler = createAtlasPagesHandlerFromEnv({ ASKRIGOR_ATLAS_PAGES: "enabled", ASKRIGOR_ATLAS_GUIDELINES: "enabled" });
+      const request = guidelineRequest(handler);
+      for (const suffix of ["", "/invented-panel", "/invented-panel/person"]) {
+        expect((await request(path + suffix)).status).toBe(404);
+      }
+      expect((await request("/atlas/search")).status).toBe(200);
+      expect(log).toHaveBeenCalled();
+    } finally {
+      brokenCatalog.mockRestore();
+      log.mockRestore();
+    }
+  });
+
+  it("explains the period on green when a listed payment predates it", () => {
+    const e = atStep(2);
+    e.people[0]!.ties[0]!.inPeriod = "no";
+    expect(derive(e, day)).toMatchObject({ industry: "No", step: 5, mark: true });
+    expect(renderGuideline(e, day, false)).toContain("no qualifying link for any panel member or funder during the period covered");
+  });
+
+  it("shows unavailable correction status and no mark when the report store is absent", async () => {
+    const e = fixture();
+    const request = guidelineRequest(createAtlasPagesHandler({ enabled: true, guidelines: { entries: [e] } }));
+    const response = await request(path + "/" + e.slug);
+    expect(response.status).toBe(200);
+    const page = await response.text();
+    expect(page).toContain("AskRigor could not check right now whether an error has been reported");
+    expect(page).not.toContain(MARK);
+  });
+
+  it("shows only the reopened entry without its mark on the listing", () => {
+    const first = fixture();
+    const second = { ...first, slug: "another-invented-panel", title: "Another invented recommendation" };
+    const page = renderGuidelineList([first, second], new URLSearchParams(), day, new Set([second.slug]));
+    const [beforeSecond, afterSecond] = page.split(second.title);
+    expect(beforeSecond).toContain(MARK);
+    expect(beforeSecond).not.toContain("Someone reported an error on this page");
+    expect(afterSecond).toContain("Someone reported an error on this page");
+    expect(afterSecond).not.toContain(MARK);
+  });
+
+  it("puts the no-mark wording, unmet checks and tie explanation above entry details", () => {
+    const e = atStep(2);
+    e.checks.search.status = "Falls short";
+    const opening = "Of the 12 things AskRigor looks for, the published record shows that 10 are true and 2 are not true. The more that are true, the better.";
+    for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      const lead = output.indexOf(opening);
+      expect(lead).toBeGreaterThan(-1);
+      expect(lead).toBeLessThan(output.indexOf(SCALE_TITLE));
+      const check = output.indexOf(STATEMENTS.search, lead);
+      expect(check).toBeGreaterThan(lead);
+      const tie = output.indexOf(payment.purpose);
+      expect(tie).toBeGreaterThan(output.indexOf(SCALE_TITLE));
+      expect(tie).toBeLessThan(output.indexOf("The full record"));
+      expect(output).not.toContain("Mark withheld");
+    }
+  });
+
+  it("shows the full no-advice text for each scale step even when no mark appears", () => {
+    for (const n of [0, 1, 2, 3, 4, 5]) {
+      const e = atStep(n);
+      e.checks.search.status = "Unclear";
+      expect(renderGuideline(e, day, false)).toContain(escapeHtml(ABOUT));
+      expect(renderMarkdown(e)).toContain(ABOUT);
+    }
+  });
+
+  it("shows the translation and translator beside the original wording on both surfaces", () => {
+    const e = fixture();
+    e.translation = { text: "Comparaison inventée.", by: "Invented translator" };
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      expect(page).toContain(e.wording!);
+      expect(page).toContain(e.translation.text);
+      expect(page).toContain(e.translation.by);
+    }
+  });
+});
+
+describe("positive participation labels", () => {
+  it.each([
+    ["no", "no", "Yes", "Yes"], ["yes", "yes", "No", "No"], ["no", "yes", "Yes", "No"],
+    ["unknown", "no", "Can't tell", "Yes"],
+  ] as const)("shows discussion and vote when the withdrawal fields are %s and %s", (discussion, decision, spoke, voted) => {
+    const e = fixture();
+    Object.assign(e.people[0]!, { leftDiscussion: discussion, leftDecision: decision, decided: decision === "yes" ? "no" : "yes" });
+    expect(renderGuideline(e, day, false)).toContain(escapeHtml(`Took part in the discussion: ${spoke}. Voted: ${voted}.`));
+  });
+});

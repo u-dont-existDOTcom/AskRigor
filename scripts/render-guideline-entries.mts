@@ -1,0 +1,73 @@
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
+import { MARK, MARK_NOTE } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+
+import { LIST_ABOUT, LIST_TWELVE, SCALE_INTRO, SCALE_TITLE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { GUIDELINE_CSS, guidelineSources, readerSections, recordSections, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+
+import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";
+
+export const previewDir = new URL("../docs/research/trustworthy-guidelines/pilot/", import.meta.url);
+// Only the renderer creates markup. Record text remains literal even in GFM.
+const literal = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+  .replace(/[\\`*_[\]|]/gu, "\\$&").replaceAll("\r\n", "\n");
+const md = (s: string) => literal(s).replace(/\s+/gu, " ").trim();
+const link = (s: string, url: string) => `[${md(s)}](<${url.replaceAll(">", "%3E")}>)`;
+// Keep native Markdown headings and prose. Embedded HTML supplies the same accessible
+// lists, disclosures and exact source quotations as the served page.
+export function renderMarkdown(e: GuidelineEntry) {
+  const v = guidelineView(e, e.checked);
+  const blocks = ["# " + md(e.title)];
+  for (const s of readerSections(e, v)) {
+    blocks.push("## " + s.title);
+    if (s.title === "What the guideline says" && e.wording) {
+      blocks.push(md(v.advice), "> " + literal(e.wording).replaceAll("\n", "\n> "));
+      if (v.gloss) blocks.push(md(v.gloss));
+      blocks.push(guidelineSources(e, e.recommendationRefs).value);
+      if (e.translation) blocks.push(md("Translation by " + e.translation.by + ": " + e.translation.text));
+    } else blocks.push(s.body.value);
+  }
+  blocks.push("## The full record");
+  for (const s of recordSections(e, v)) blocks.push("### " + s.title, s.body.value);
+  return blocks.join("\n\n").trimEnd() + "\n";
+}
+
+export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
+  const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
+  const index = ["# " + PAGE_LIST, LIST_ABOUT, LIST_TWELVE, "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
+    ...entries.flatMap(e => {
+      const v = guidelineView(e, e.checked);
+      return ["## " + link(e.title, e.slug + ".md"), md(v.advice), v.summary, "**" + stepTitle(v.step) + "**",
+        ...(v.mark ? [MARK, MARK_NOTE] : [])];
+    }),
+    "## " + COMPARISON_TITLE, COMPARISON_NOTE,
+    [COMPARISON_COLUMNS, ["---", "---:", "---:", "---:", "---:"], ...comparisons(entries)]
+      .map(row => "| " + row.join(" | ") + " |").join("\n")];
+  files.set("README.md", index.join("\n\n") + "\n");
+  return files;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const entries = readGuidelines();
+  const files = renderPreviews(entries);
+  mkdirSync(previewDir, { recursive: true });
+  for (const name of readdirSync(previewDir)) if (!files.has(name)) throw new Error("Unexpected preview: " + name);
+  for (const [name, contents] of files) writeFileSync(new URL(name, previewDir), contents);
+  const output = process.argv[2];
+  if (output) {
+    mkdirSync(output, { recursive: true });
+    for (const [name, contents] of files) writeFileSync(join(output, name), contents);
+    const standalone = (page: string) => page.replace('<link rel="stylesheet" href="/atlas/atlas.css">', () => "<style>" + ATLAS_CSS + GUIDELINE_CSS + "</style>");
+    const index = renderGuidelineList(entries, new URLSearchParams(), entries[0]!.checked, new Set());
+    let localIndex = index;
+    for (const e of entries) {
+      localIndex = localIndex.replaceAll('href="' + pathOf(e) + '"', 'href="' + e.slug + '.html"');
+      const detail = renderGuideline(e, e.checked, false).replaceAll('href="/atlas/guidelines"', 'href="index.html"');
+      writeFileSync(join(output, e.slug + ".html"), standalone(detail));
+    }
+    writeFileSync(join(output, "index.html"), standalone(localIndex));
+  }
+}
