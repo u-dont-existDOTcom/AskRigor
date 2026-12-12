@@ -399,6 +399,32 @@ describe("the final check signs the findings tied to a declared safety claim (ow
     expect(tiedPlaces(result)).toEqual(["1"]);
   });
 
+  it("searches a paragraph for a long safety quote a bounded number of times, however many findings share it", () => {
+    // The review of 12 Dec 2026 (finding 1): a card of five findings, 20 safety quotes of about 1,000 letters and one
+    // paragraph holding the findings' sentences, a run of 30,000 of one letter and the 20 quotes as whole words kept the
+    // final check busy for 6 to 7 seconds. Each pair of quotes searched the paragraph again, and each search compared
+    // the whole quote at every place in the run. Counted, not timed: each search for one of the long quotes, through
+    // String.prototype.indexOf, which the occurrence search uses.
+    const words = Array.from({ length: 20 }, (_, index) => "a".repeat(1_000 - index));
+    const sentences = [SAFE_IN_PREGNANCY, CLEARS_RASH, STINGS, UNSAFE_FOR_CHILDREN, NO_CHILD_DOSE].join(" ");
+    const draft = `${sentences} ${"a".repeat(30_000)} ${words.join(" ")}.\n\n${DRAFT}`;
+    const indexOf = String.prototype.indexOf;
+    let searches = 0;
+    let result: FinalizeResearchOutput;
+    try {
+      String.prototype.indexOf = function (this: string, ...args: Parameters<typeof indexOf>) {
+        if (typeof args[0] === "string" && args[0].length >= 900) searches += 1;
+        return Reflect.apply(indexOf, this, args);
+      };
+      result = check(cardOf(SAFE, BENEFIT, HARM, UNSAFE, NO_DOSE), words.map((quote) => ({ ...SAFE_CLAIM, quote })), draft);
+    } finally {
+      String.prototype.indexOf = indexOf;
+    }
+    expect(tiedPlaces(result)).toEqual([]);
+    // 6,800 searches over the two checks as fixed; 80,286,400 before (both counted on 12 Dec 2026).
+    expect(searches).toBeLessThan(20_000);
+  }, 120_000);
+
   it("signs the tie only with a checked card, which a rejected card's receipt doesn't sign", () => {
     const rejected = check(cardOf({ ...BENEFIT, answer_quote: "A sentence the answer never gives." }), [SAFE_CLAIM]);
     expect(rejected.findings_card).toMatchObject({ status: "rejected" });

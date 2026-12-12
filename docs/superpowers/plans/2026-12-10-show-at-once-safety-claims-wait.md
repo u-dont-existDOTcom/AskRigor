@@ -104,3 +104,12 @@ GPT reviewed the draft, and its fix round changed five things. The design above 
 
 Two of the when-in-doubt cases are the build's choices and wait for the owner (`docs/design-decisions.md`): a call
 without `safety_claims`, and quotes found only in different link forms.
+
+## After Claude's review (12 Dec 2026)
+
+- **Each quote's places found once.** In each paragraph and rendering, a quote's places are found once, as far as a
+  comparison needs them, and kept as plain start positions, a list no longer than the paragraph; this replaces "read
+  one at a time" above. A whole-word search tests a place's start before comparing the quote's letters there. One
+  contrived call inside the input limits (five findings, 20 safety quotes of about 1,000 letters and a run of 30,000 of
+  one letter in one paragraph) took about 6 seconds and now takes tens of milliseconds. No result changed; a test
+  counts the searches.

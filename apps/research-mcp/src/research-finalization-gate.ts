@@ -6446,24 +6446,74 @@ function safetyQuoteBlock(block: string) {
 
 function* quoteOccurrences(text: string, quote: string, wholeWords: boolean): Generator<number> {
   if (quote === "") return;
-  const boundary = wholeWords ? wholeQuoteBoundary(quote) : undefined;
-  for (let at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) {
-    if (boundary === undefined || boundary(text, at)) yield at;
+  if (!wholeWords) {
+    for (let at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) yield at;
+    return;
+  }
+  const boundary = wholeQuoteBoundary(quote);
+  for (let at = text.indexOf(quote); at >= 0;) {
+    if (boundary.start(text, at) && boundary.end(text, at)) yield at;
+    // The review of 12 Dec 2026 (finding 1): the start's word boundary is tested before the quote's letters are compared
+    // again. A place whose first character runs on from the one before it holds no whole-word occurrence, so the search
+    // resumes at the next place that can; in a run of one letter a long quote's letters were compared at every place.
+    let next = at + 1;
+    while (next < text.length && !boundary.start(text, next)) next++;
+    at = text.indexOf(quote, next);
   }
 }
 
-function safetyQuoteMatches(views: readonly SafetyQuoteView[], forms: [string, string], wholeWords: boolean) {
+/**
+ * A quote's places in one rendering of a block, found once, as far as a comparison needs them, and kept as plain start
+ * positions: a list no longer than the block (the review of 12 Dec 2026, finding 1: each pair of quotes searched the
+ * block again from its start, so five findings and 20 long safety quotes in one paragraph kept the check busy for
+ * seconds).
+ */
+class QuotePlaces {
+  private readonly starts: number[] = [];
+  private readonly search: Iterator<number>;
+  private exhausted = false;
+
+  constructor(text: string, quote: string, wholeWords: boolean) {
+    this.search = quoteOccurrences(text, quote, wholeWords);
+  }
+
+  /** The start of the quote's place at this index, in order, or undefined past its last place. */
+  at(index: number): number | undefined {
+    while (!this.exhausted && this.starts.length <= index) {
+      const next = this.search.next();
+      if (next.done) this.exhausted = true;
+      else this.starts.push(next.value);
+    }
+    return this.starts[index];
+  }
+}
+
+/** The places of every quote looked up in one block, each rendering and quote searched once. */
+function blockQuotePlaces(): (text: string, quote: string, wholeWords: boolean) => QuotePlaces {
+  const byText = new Map<string, Map<string, QuotePlaces>>();
+  return (text, quote, wholeWords) => {
+    let quotes = byText.get(text);
+    if (quotes === undefined) byText.set(text, quotes = new Map());
+    const key = `${wholeWords ? "w" : "a"}${quote}`;
+    let places = quotes.get(key);
+    if (places === undefined) quotes.set(key, places = new QuotePlaces(text, quote, wholeWords));
+    return places;
+  };
+}
+
+function safetyQuoteMatches(views: readonly SafetyQuoteView[], forms: [string, string], wholeWords: boolean,
+  placesOf: ReturnType<typeof blockQuotePlaces>) {
   if (!/[\p{L}\p{N}]/u.test(forms[0])) return [];
   return views.flatMap((view) => {
     const quote = forms[view.byTarget ? 0 : 1];
-    const occurrences = () => quoteOccurrences(view.text, quote, wholeWords);
-    return occurrences().next().done ? [] : [{ view, length: quote.length, occurrences }];
+    const places = placesOf(view.text, quote, wholeWords);
+    return places.at(0) === undefined ? [] : [{ view, length: quote.length, places }];
   });
 }
 
 type SafetyQuoteMatch = ReturnType<typeof safetyQuoteMatches>[number];
 
-/** Compare ordered occurrences with two cursors. No occurrence list survives the comparison. */
+/** Compare ordered occurrences with two cursors over each quote's places, found once per block and rendering. */
 function safetyQuotesOverlap(left: SafetyQuoteMatch, right: SafetyQuoteMatch, links: ReadonlyMap<number, number>): boolean {
   const sameView = left.view === right.view;
   if (!sameView && (!left.view.comparable || !right.view.comparable)) return true;
@@ -6473,15 +6523,15 @@ function safetyQuotesOverlap(left: SafetyQuoteMatch, right: SafetyQuoteMatch, li
     const at = view.source[offset]!;
     return crossLink ? links.get(at) ?? at : at;
   };
-  const leftStarts = left.occurrences();
-  const rightStarts = right.occurrences();
-  let leftAt = leftStarts.next();
-  let rightAt = rightStarts.next();
-  while (!leftAt.done && !rightAt.done) {
-    if (position(left.view, leftAt.value + left.length - 1) < position(right.view, rightAt.value)) {
-      leftAt = leftStarts.next();
-    } else if (position(right.view, rightAt.value + right.length - 1) < position(left.view, leftAt.value)) {
-      rightAt = rightStarts.next();
+  let leftIndex = 0;
+  let rightIndex = 0;
+  let leftAt = left.places.at(leftIndex);
+  let rightAt = right.places.at(rightIndex);
+  while (leftAt !== undefined && rightAt !== undefined) {
+    if (position(left.view, leftAt + left.length - 1) < position(right.view, rightAt)) {
+      leftAt = left.places.at(++leftIndex);
+    } else if (position(right.view, rightAt + right.length - 1) < position(left.view, leftAt)) {
+      rightAt = right.places.at(++rightIndex);
     } else {
       return true;
     }
@@ -6522,14 +6572,15 @@ function safetyClaimTies(
   const tied = new Set<number>();
   for (const block of displayedProse(draft)) {
     const { findingViews, claimViews, links } = safetyQuoteBlock(block);
+    const placesOf = blockQuotePlaces();
     const declared = claims.map((forms, index) => {
-      const matches = safetyQuoteMatches(claimViews, forms, true);
+      const matches = safetyQuoteMatches(claimViews, forms, true, placesOf);
       if (matches.length) foundClaims.add(index);
       return matches;
     });
     for (const [index, forms] of own.entries()) {
       if (tied.has(index)) continue;
-      const matches = safetyQuoteMatches(findingViews, forms, false);
+      const matches = safetyQuoteMatches(findingViews, forms, false, placesOf);
       if (!matches.length) continue;
       foundFindings.add(index);
       if (declared.some((claim) => claim.length > 0 && (
@@ -6554,7 +6605,12 @@ function wholeOccurrence(text: string, quote: string): boolean {
   return !quoteOccurrences(text, quote, true).next().done;
 }
 
-function wholeQuoteBoundary(quote: string): (text: string, index: number) => boolean {
+function wholeQuoteBoundary(quote: string): {
+  /** Whether a place's start is a word boundary for the quote: the character before it doesn't run on into it. */
+  start: (text: string, index: number) => boolean;
+  /** Whether the end of the quote placed here is one. */
+  end: (text: string, index: number) => boolean;
+} {
   const characters = Array.from(quote);
   const digit = /\p{Nd}/u;
   const mark = /\p{M}/u;
@@ -6564,10 +6620,21 @@ function wholeQuoteBoundary(quote: string): (text: string, index: number) => boo
       : digit.test(inside) ? !digit.test(outside) : true);
   const first = characters[0]!;
   const last = characters.at(-1)!;
-  return (text, index) => {
-    const before = Array.from(text.slice(Math.max(0, index - 2), index)).at(-1);
-    const after = Array.from(text.slice(index + quote.length, index + quote.length + 2))[0];
-    return edge(first, before) && edge(last, after);
+  // The start depends only on the character before it, so each character is judged once.
+  const startAfter = new Map<string, boolean>();
+  return {
+    start: (text, index) => {
+      if (index === 0) return true;
+      // The code point that ends just before the index, as Array.from reads it.
+      const low = text.charCodeAt(index - 1);
+      const high = index >= 2 ? text.charCodeAt(index - 2) : 0;
+      const before = low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff
+        ? text.slice(index - 2, index) : text[index - 1]!;
+      let judged = startAfter.get(before);
+      if (judged === undefined) startAfter.set(before, judged = edge(first, before));
+      return judged;
+    },
+    end: (text, index) => edge(last, Array.from(text.slice(index + quote.length, index + quote.length + 2))[0]),
   };
 }
 
