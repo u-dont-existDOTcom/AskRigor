@@ -4429,8 +4429,8 @@ describe("funding declarations at the final check", () => {
   });
 
   const noIndependent = "No study cited for the invented option was shown to be independent.";
-  const tieKinds = "At least one study has a tie through a free product, fees for other work or authors with no stated " +
-    "role in the study's design, analysis or writing.";
+  const tieKinds = "At least one study has a tie through a free product, fees for other work, payments from a company in the same field " +
+    "or authors with no stated role in the study's design, analysis or writing.";
   const second = "10.1000/invented-repeat";
   const fundingPanel = (statuses: string[], declaration: Record<string, unknown> = {}, quote?: string) => {
     const ids = [source, second].slice(0, statuses.length);

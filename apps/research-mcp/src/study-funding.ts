@@ -173,8 +173,8 @@ export function checkStudyFunding({
           : "A party that gains from the result was behind at least one cited study.");
       }
       if (statuses.includes("lesser_tie")) {
-        report.push("At least one study has a tie through a free product, fees for other work or authors with no stated " +
-          "role in the study's design, analysis or writing.");
+        report.push("At least one study has a tie through a free product, fees for other work, payments from a company in the same field " +
+          "or authors with no stated role in the study's design, analysis or writing.");
       }
       report.push(SEARCH_OUTCOME[independent_search]);
       limits.push(report.join(" "));

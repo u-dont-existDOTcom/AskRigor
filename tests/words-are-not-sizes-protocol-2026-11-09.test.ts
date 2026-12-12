@@ -88,7 +88,7 @@ describe("owner answer 282a: HRP 20.6.41", () => {
     expect(XMLValidator.validate(text)).toBe(true);
     expect(hrp.to.version).toBe("20.6.41");
     expect(await getProtocolManifest("hrp")).toEqual({
-      name: "HRP", version: "20.6.55", revisionDate: "2026-12-05", sha256: "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088",
+      name: "HRP", version: "20.6.55", revisionDate: "2026-12-05", sha256: "4219fe10aab2b76435706e1fab5a0cdc797d753a2d7922b6bd961444b6e2d348",
     });
     expect([...text.matchAll(/<Revision version="([^"]+)"/gu)].slice(0, 2).map((match) => match[1]))
       .toEqual(["20.6.41", "20.6.40"]);

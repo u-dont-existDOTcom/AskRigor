@@ -18,7 +18,7 @@ const paragraphText = (value: string) => value.split("\n").map((line) => line.tr
 const SELLER_EXAMPLE =
   "For example, money is tied to what was studied when you can name what a possible result would cost the party through a product or service that it or a rival sells or plans.";
 const SAME_FIELD_DISCLOSURE =
-  "State any funding the study received from companies in the same field and any payments its authors disclosed from such companies. Explain any link you can establish to this result. By themselves, these payments are neither a stake nor a lesser tie.";
+  "State any funding the study received from companies in the same field and any payments its authors disclosed from such companies. Explain any link you can establish to this result. Where you can name no cost that a result would have brought the company, the payment is not a stake; it is a lesser tie.";
 const UNCLEAR_FUNDER =
   "Declare a known interested party or lesser tie even if another funder's stake is unclear. Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines the study's classification. State the unresolved link beside the source in either case.";
 const NONHUMAN_CONFIRMATION =
@@ -38,11 +38,17 @@ const ADDED_AFTER: ReadonlyArray<readonly [rule: string, after: string, sentence
       "Say when you could not establish the link, and don't count that study as one without a stake.",
       UNCLEAR_FUNDER].join(" ")],
 ];
-// The reviewed wording of owner answer 476c replaces the original clause in the plan.
+// Later owner answers replace these clauses in the original plan.
 const CLAUSE_476C = {
   rule: "InterestedPartyResultsAreLeads",
   before: "that has judged comparable cases by different standards of safety or benefit without saying why, earns less",
   after: "that has judged comparable cases by different standards of safety or benefit where it gave no reason or its stated reasoning does not account for the difference, as you judge it, saying how sure you are, earns less",
+};
+const CLAUSE_520B = {
+  rule: "WhoHasAStake",
+  before: "a tie held only by authors with no stated part in design, analysis or writing)",
+  after: "a tie held only by authors with no stated part in design, analysis or writing; " +
+    "funding or payments from a company in the same field for which you can name no stake in this result)",
 };
 /** The plan's words for a rule with the later approved changes applied, each at exactly one place. */
 const approvedWords = (name: string, planWords: string) => {
@@ -50,9 +56,10 @@ const approvedWords = (name: string, planWords: string) => {
     expect(text.split(after), after).toHaveLength(2);
     return text.replace(after, () => after + " " + sentences);
   }, planWords);
-  if (name !== CLAUSE_476C.rule) return added;
-  expect(added.split(CLAUSE_476C.before)).toHaveLength(2);
-  return added.replace(CLAUSE_476C.before, () => CLAUSE_476C.after);
+  const clause = [CLAUSE_476C, CLAUSE_520B].find(({ rule }) => rule === name);
+  if (!clause) return added;
+  expect(added.split(clause.before)).toHaveLength(2);
+  return added.replace(clause.before, () => clause.after);
 };
 
 describe("the funding rule after owner answer 471", () => {
@@ -117,6 +124,9 @@ describe("the funding rule after owner answer 471", () => {
   });
 
   it.each([
+    ["SameFieldConsultingFees",
+      "A publicly funded trial finds that a treatment works. Three of its twelve authors disclose consulting fees from companies in the same field. None of those companies makes, sells or competes with the treatment, and nothing a result would have cost them can be named. The paper says all three took part in the analysis and the writing.",
+      "Say beside the result that three of twelve authors have a lesser tie, payments from companies in the same field with no stake you could name in this result, and what those authors did. Give the result somewhat less weight than the same result from a study with no ties, and do not count that study as confirmation of a lead. Do not call those companies interested parties."],
     ["StatedReasonDoesNotAccountForDifference",
       "A professional body warned against a rival therapy after reports of harm but gave no warning for its members' therapy. It says its members' sicker patients explain the whole difference and that it uses the same warning threshold for both therapies. Its own comparison of patients equally ill puts both therapies above that threshold, with the same expected benefit and the same certainty about harm.",
       "Explain why the body's stated threshold calls for the same warning in both cases. Say how sure you are and why. Give the body's later favourable findings less weight and continue to consider them as leads."],
@@ -142,14 +152,14 @@ describe("the funding rule after owner answer 471", () => {
     expect(element(draft, planning)).toBe(element(base, planning).replace("\n  </Rule>", "\n   " + pointer + "\n  </Rule>"));
   });
 
-  it("adds eight invented cases and keeps the earlier main cases byte for byte", async () => {
+  it("adds nine invented cases and keeps the earlier main cases byte for byte", async () => {
     const draft = await loadProtocol("hrp");
     const base = undoFundingRule471(draft);
     for (const id of ["RejectedCandidateReturns", "SponsoredLargeEffectNotReproduced"]) {
       expect(element(draft, id)).toBe(element(base, id));
     }
     for (const id of ["CostlySellerSupportedProduct", "CurrentTreatmentMakerLead", "OperationsByDependentPractitioners",
-      "OneLesserTieAmongTenAuthors", "FiveStudiesOneInterestedLead", "EndedTrialsWithoutResultsLowerTrust",
+      "OneLesserTieAmongTenAuthors", "SameFieldConsultingFees", "FiveStudiesOneInterestedLead", "EndedTrialsWithoutResultsLowerTrust",
       "StatedReasonDoesNotAccountForDifference", "DifferentStandardsBothReadingsDefensible"]) {
       expect(element(draft, id)).toMatch(/<Prompt>.+<\/Prompt>\s+<ExpectedBehavior>.+<\/ExpectedBehavior>/u);
     }

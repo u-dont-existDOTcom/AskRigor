@@ -19,7 +19,7 @@ import {
 } from "@askrigor/protocol";
 
 const HRP_SHA_256 =
-  "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088";
+  "4219fe10aab2b76435706e1fab5a0cdc797d753a2d7922b6bd961444b6e2d348";
 const UNIVERSAL_SHA_256 =
   "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654";
 

@@ -3238,13 +3238,13 @@ describe("AskRigor MCP tools", () => {
           name: "HRP",
           version: "20.6.55",
           revisionDate: "2026-12-05",
-          sha256: "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088"
+          sha256: "4219fe10aab2b76435706e1fab5a0cdc797d753a2d7922b6bd961444b6e2d348"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088"
+        scope_sha256: "4219fe10aab2b76435706e1fab5a0cdc797d753a2d7922b6bd961444b6e2d348"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([
