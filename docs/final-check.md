@@ -1,6 +1,6 @@
 # What the final check can stop
 
-Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to five blocking checks, and owner answer 217b (2 November 2026) adds a sixth:
+Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to five blocking checks, and owner answer 217b (2 November 2026) added a sixth. Owner answer 467b (3 December 2026) adds a seventh.
 
 1. Each declared key source has a verified receipt from this research tying its identity to a search result,
    record, full-text acquisition, audit, lead or route failure. Its answer link must lead to that source.
@@ -46,6 +46,14 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    registered for other words or after the research began, or one from another account), unless the person turned the
    note off.
 
+7. Every key source declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
+   `no_stake_found`, `funder_stake_unclear`, `paper_doesnt_say` or `not_checked`. The last three show a limit naming
+   the source. Both `paper_doesnt_say` and `no_stake_found` require `read_depth` of `full_text_read` or
+   `full_text_audited`. Declare a known interested party or lesser tie even if another funder's stake is unclear.
+   Use `funder_stake_unclear` only when a named funder's link to the question is unresolved and no other tie determines
+   the study's classification. State the unresolved link beside the source in either case. A study with an unresolved
+   link cannot count as one without a stake or confirm a lead.
+
 `FINAL_CHECK_BLOCKING_RULES` in `research-finalization-gate.ts` names this set. A single admission point checks
 every proposed step against it. All other diagnostics return once in `notes`, worded for the AI to act on:
 missing declarations, wording and quote guidance, key terms, unfinished research or leads, discovery and
@@ -62,7 +70,7 @@ on one community (each thread once by its comparable link, counting those the re
 as well as those declared); no study search issued after the first YouTube community receipt (the loop); and the emergency
 exemption declared while key sources show the research went on. These notes never become next steps or consume check
 rounds. The round limit, stuck-step logic and
-stopped-check report apply only to the six blocking checks. A usable draft and research target are still needed
+stopped-check report apply only to the seven blocking checks. A usable draft and research target are still needed
 to run a check; an unusable call is reported as such.
 
 A field the check cannot use is dropped, with a note naming it and why. An object goes as a whole when a field it
@@ -77,7 +85,7 @@ with a stale list. `acquire_open_full_text` accepts a DOI, PMCID or PMID. Withou
 or resolves a PMID to one there, and does not try Unpaywall or the owner library. No identifier returns an ordinary
 refusal rather than a hidden tool error.
 
-For a usable call, `not_ready` means at least one of the six fails. With none failing, a nonempty `limits`
+For a usable call, `not_ready` means at least one of the seven fails. With none failing, a nonempty `limits`
 list gives `ready_with_limits`; otherwise the result is `ready`. Material boundaries remain in `limits`,
 including abstract-only reading, a search stopped by quota and a case-report basis. A limit about a key source names
 it by the answer's label, then its identifier (`"Cervicogenic dizziness review" (29340206)`), so a reader can tell
@@ -150,10 +158,35 @@ The [strict runner](askrigor-strict-runner.md) still compares the delivered answ
 that integrity check is separate from wording a limit. A passing check does not certify that the AI acted
 on every note or completed the research method: the AI remains responsible for that work and its limits.
 
+For each entry in `later_inputs.key_sources`, give its normal source details, its `funding`, and any
+verbatim `funding_quote`. The server compares copied wording with stored text for that paper in any language.
+The AI declares the funding relationship. A quote mismatch is a note.
+
+In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
+list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`
+(left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and
+an entry without it is dropped with a note. Give `registry_count` as `not_counted` (the default when left out) or
+an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
+`ended_without_results` (ended over two years ago) and `set_aside`. Include the successful registry search receipt
+in `receipts`. When none of the cited studies is declared free of a stake and none is declared against interest, the
+panel names the recommendation and reports the declared search outcome. A study that received the product free can
+still confirm a lead under the conditions in `WhoHasAStake`. When a favourable lead bears on the recommendation,
+the panel gives the trial count or its limit. If the direction or count supplied cannot be read, the panel says
+which assessment it left out. It reports when the count lacks a matching receipt or its numbers do not add up. The model judges the stake and declares the counts.
+These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
+interest does not receive the `interested_party_only` flag.
+
+Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
+recommendation they belong to. A source declared against interest in any recommendation loses the
+`interested_party_only` flag on every card finding that cites it, including a finding about another recommendation for
+which the same source's result favours its backer. If the direction supplied for a recommendation is unreadable,
+the flag stays on findings that cite its sources: only a readable declaration removes it. The panel's notes are worked out per
+recommendation and are not affected.
+
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
 timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, invited by "to change anything
 in it, call finalize_research again" on every pass and by notes about later inputs; HRP asks for another call only on
-`not_ready`. A passing result now says what a pass covers, the six checks, not whether the search was complete (lesson
+`not_ready`. A passing result now says what a pass covers, the seven checks, not whether the search was complete (lesson
 56: a research lane read a pass as the end of discovery), and to give the checked draft now, word for word, followed
 only by the lines it gives for the answer's end; adding the sentences the result gives word for word is not a change
 to the draft, but closing questions, which the AI writes and which can bring claims no check read, are (after a first
@@ -281,7 +314,7 @@ full-text admission's section-name list knows ("Conclusions:") starts one. A cit
 before the sentence's end, linked or not ("( Smith et al., 2020 )", "[ 12 ]"). The result's runtime `source_lines` and the panel say which quotes were
 found and in which section. Only a line with both found in a paper AskRigor fetched may carry "✓ AskRigor found both
 in the paper"; a copy the AI supplied is named as one and gets no tick. A quote not found is a note and a line in the
-panel, not a step, since the six blocking checks don't name it. Finding a quote shows the words exist, not that they
+panel, not a step, since the seven blocking checks don't name it. Finding a quote shows the words exist, not that they
 are fair, which is why the conclusion and the strongest thing against the claim sit beside it; whether they back the
 claim is meaning, and the meaning judge reads it where it is on (its job 5). Limits: AskRigor holds a full text for an
 hour after its last read, so a later check leaves those quotes unchecked and says so; a source with no full text held

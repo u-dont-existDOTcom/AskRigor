@@ -26,7 +26,7 @@ import {
 } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
   FINALIZE_REMINDER, FINALIZE_RESEARCH_SHAPES_DESCRIPTION, TOOL_LIST_REFRESH_HINT, finalizeResearch, meaningJudgeSourceOf,
-  finalizeResearchInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
+  finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, forumThreadDigest, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt
@@ -73,7 +73,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic fixture isolates the plain answer.",
   commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the plain answer." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [],
   mechanism_claims: [], recommendations: [],
   answer_draft: `${LINK}\n\n${CORRECTED} ${QUALIFIED}`,
@@ -576,9 +576,9 @@ describe("manage_research_access and finalize_research through the connector (ow
         if (registered === name) handler = execute;
       }
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
-    // The published finalize_research input, later_inputs included (owner answer 189a), as a strict client checks it.
+    // Allow the later input envelope and exercise the current runtime key-source shape.
     return async (input: Record<string, unknown>, subject: string) => handler!(
-      (name === "finalize_research" ? finalizeResearchInputSchema : manageResearchAccessInputSchema).extend({
+      (name === "finalize_research" ? finalizeResearchRuntimeInputSchema() : manageResearchAccessInputSchema).extend({
         later_inputs: z.record(z.string(), z.unknown()).optional()
       }).parse(input), {
         authInfo: {

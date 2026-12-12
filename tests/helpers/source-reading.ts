@@ -20,6 +20,18 @@ export function fixtureReadingWords(source: KeySource): string {
     ? "read for this answer" : ANSWER_READING_LABELS[fixtureReading(source)];
 }
 
+export function withFixtureFunding<T>(input: T): T {
+  if (input === null || typeof input !== "object") return input;
+  const raw = input as Record<string, unknown>;
+  const later = raw.later_inputs as Record<string, unknown> | undefined;
+  const funded = (keys: unknown[]) => keys.map((entry) =>
+    entry !== null && typeof entry === "object" ? { funding: "lesser_tie", ...entry } : entry);
+  if (Array.isArray(later?.key_sources)) {
+    return { ...raw, later_inputs: { ...later, key_sources: funded(later.key_sources) } } as T;
+  }
+  return Array.isArray(raw.key_sources) ? { ...raw, key_sources: funded(raw.key_sources) } as T : input;
+}
+
 /**
  * The owner, 5 Nov 2026: an answer citing a key source says beside it how it was read, and source_reading gives that
  * reading and copies those words, or the read_depth check holds the answer back. Fixtures that isolate other checks
@@ -34,11 +46,13 @@ export function withSourceReading<T>(
   { topLevel = false, check }: { topLevel?: boolean; check?: FinalizeResearchOptions } = {}
 ): T {
   if (input === null || typeof input !== "object") return input;
+  input = withFixtureFunding(input);
   const raw = input as Record<string, unknown>;
-  const keySources = Array.isArray(raw.key_sources) ? raw.key_sources as KeySource[] : [];
-  if (typeof raw.answer_draft !== "string" || raw.answer_draft.trim() === "" || keySources.length === 0) return input;
   const later = raw.later_inputs !== null && typeof raw.later_inputs === "object" && !Array.isArray(raw.later_inputs)
     ? raw.later_inputs as Record<string, unknown> : {};
+  const keys = later.key_sources ?? raw.key_sources;
+  const keySources = Array.isArray(keys) ? keys as KeySource[] : [];
+  if (typeof raw.answer_draft !== "string" || raw.answer_draft.trim() === "" || keySources.length === 0) return input;
   const atTop = Array.isArray(raw.source_reading) || (topLevel && !Array.isArray(later.source_reading));
   const given = (Array.isArray(raw.source_reading) ? raw.source_reading
     : Array.isArray(later.source_reading) ? later.source_reading : []) as Entry[];

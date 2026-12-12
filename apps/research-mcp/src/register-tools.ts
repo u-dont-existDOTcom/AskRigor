@@ -1,3 +1,4 @@
+import { isFundingLimit, trialRegistryQueryDigest } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -3207,6 +3208,7 @@ function defineResearchOperations(
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
+        fundingText: (options.sourceLineTexts ?? AskRigorSourceLineTexts).fullText,
         secret,
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
@@ -3691,10 +3693,13 @@ function defineResearchOperations(
         checkedInput?.reported_execution,
         parsed.reportedProvenance,
       ) : undefined;
-      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
+      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
+      const fundingLimits = result.limits.filter(isFundingLimit);
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (fundingLimits.length === 0 ? "" :
+            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
@@ -3716,7 +3721,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
@@ -4286,6 +4291,7 @@ function literatureSearchReceipt(
   return researchReceipt("literature_search", {
     src: source,
     q: discoveryQueryDigest([query]),
+    ...(source === "ctgov" ? { qe: trialRegistryQueryDigest(query) } : {}),
     ret: result.pagination.returned,
     ids,
     // The owner, 6 Nov 2026: each Europe PMC record's identifiers, by their places in ids, so the final check counts the

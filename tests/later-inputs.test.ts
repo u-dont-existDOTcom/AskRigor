@@ -63,7 +63,7 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates the later inputs.", commercial_review_applicability: NA,
     intervention_identity: NA, full_text_search: { status: "not_needed", reason: NA.reason }, lab_preparation: NA,
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) (${AUDITED}) gave rats the leaves' extract.`,
@@ -71,6 +71,17 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   });
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
+
+  it("keeps a known stake visible when another funder's link is unclear", async () => {
+    const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+      client.callTool({ name: "finalize_research", arguments: call({}, { receipts: [], key_sources: [] }) }));
+    const field = laterInputs.laterInputShape("finalize_research").key_sources.element.shape.funding;
+    for (const instructions of [text(result), field.description]) {
+      expect(instructions).toContain("Declare a known interested party or lesser tie even if another funder's stake is unclear.");
+      expect(instructions).toContain("no other tie determines the study's classification");
+      expect(instructions).toContain("State the unresolved link beside the source in either case.");
+    }
+  });
 
   it("describes how to account for every marked area inside the later input only", () => {
     const description = laterInputs.laterInputShape("finalize_research").audit_limits.description;
@@ -271,7 +282,7 @@ describe("later_inputs (owner answer 189a)", () => {
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
-        : operation.name === "finalize_research" ? ["full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+        : operation.name === "finalize_research" ? ["key_sources", "funding_recommendations", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
@@ -490,7 +501,7 @@ describe("later_inputs (owner answer 189a)", () => {
     // Today's source_reading stays in it, since a cited key source needs its reading (the owner, 5 Nov 2026).
     const futureShape = {
       future_probe: z.string().max(8),
-      key_sources: z.array(finalizeResearchInputSchema.shape.key_sources.element.extend({ future_nested: z.string().optional() })),
+      key_sources: z.array(laterInputs.laterInputShape("finalize_research").key_sources.element.extend({ future_nested: z.string().optional() })),
       source_reading: laterInputs.laterInputShape("finalize_research").source_reading,
     };
     vi.spyOn(laterInputs, "laterInputShape").mockImplementation(() => futureShape);
@@ -511,7 +522,7 @@ describe("later_inputs (owner answer 189a)", () => {
       answer_draft: "[Study](https://doi.org/10.1000/later) (full text read, methods audited by AskRigor) describes a " +
         "synthetic mechanism.",
       later_inputs: { safety_question: false, future_probe: "checked", key_sources: [{ id: "10.1000/later",
-        status: "validated", read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
+        status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
         source_reading: [{ source: "10.1000/later", reading: "full_text_audited",
           quote: "full text read, methods audited by AskRigor" }] },
     }), { secret });

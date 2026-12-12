@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -977,7 +978,7 @@ describe("AskRigor MCP tools", () => {
           research_target: "Adults with hip osteoarthritis comparing treatment programs",
           answer_draft: "Synthetic answer awaiting receipt verification.",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated" }]
+          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "lesser_tie" as const }]
         }
       });
       expect(unsupported.isError).not.toBe(true);
@@ -2673,7 +2674,7 @@ describe("AskRigor MCP tools", () => {
         "\"abstract only\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
         "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
         "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        "holds back an answer that cites this study as a key source without saying how it was read.");
+        "holds back an answer that cites this study as a key source without saying how it was read. " + FUNDING_INPUT_GUIDANCE);
       // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so its sentence stops at the answer's words.
       const gemini = createAskRigorServer("gemini");
       const geminiClient = new Client({ name: "askrigor-gemini-record-test", version: "0.1.0" });
@@ -3064,6 +3065,8 @@ describe("AskRigor MCP tools", () => {
   });
 
   it("returns a deterministic normalized ClinicalTrials.gov search result without provider URLs or bodies", async () => {
+    const secret = "synthetic-registry-search-signing-test-secret";
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const { client, server } = await createInMemoryClient();
     const [searchBody, versionBody] = await Promise.all([
       clinicalFixture("search-page-1.json"),
@@ -3083,10 +3086,10 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(result.isError).not.toBe(true);
-      expect(builtContent(result)).toEqual([{
+      expect(builtContent(result)).toEqual(expect.arrayContaining([{
         type: "text",
         text: "ClinicalTrials.gov search returned 1 study record(s); access status complete."
-      }]);
+      }]));
       expect(result.structuredContent).toMatchObject({
         provider: "clinicaltrials_gov",
         record_type: "clinical_trial_search_result",
@@ -3095,6 +3098,11 @@ describe("AskRigor MCP tools", () => {
         data: [{ nct_id: "NCT01234567" }]
       });
       expect(JSON.stringify(result)).not.toContain("https://clinicaltrials.gov");
+      expect(verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret })).toMatchObject({
+        ok: true, kind: "literature_search", claims: {
+          src: "ctgov", qe: createHash("sha256").update("example intervention").digest("hex"),
+        },
+      });
     } finally {
       await server.close();
     }
@@ -3226,15 +3234,15 @@ describe("AskRigor MCP tools", () => {
         protocol: "hrp",
         manifest: {
           name: "HRP",
-          version: "20.6.54",
-          revisionDate: "2026-12-03",
-          sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+          version: "20.6.55",
+          revisionDate: "2026-12-05",
+          sha256: "5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+        scope_sha256: "5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([

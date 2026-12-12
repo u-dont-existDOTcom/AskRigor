@@ -19,7 +19,7 @@ import {
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { manageResearchAccessInputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import {
-  comparisonSentenceRequestsOf, finalizeResearch, finalizeResearchInputSchema, type FinalizeResearchOptions
+  comparisonSentenceRequestsOf, finalizeResearch, finalizeResearchRuntimeInputSchema, type FinalizeResearchOptions
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import type { SourceLineDocument, SourceLineTexts } from "../apps/research-mcp/src/source-lines.js";
@@ -421,7 +421,7 @@ describe("owner answer 416a through the connector: manage_research_access and fi
       handlers.get("manage_research_access")!(manageResearchAccessInputSchema.parse(input), extra(subject));
     // The published finalize_research input, later_inputs included, as a strict client checks it.
     const finalize = (input: Record<string, unknown>, subject: string) => handlers.get("finalize_research")!(
-      finalizeResearchInputSchema.extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input),
+      finalizeResearchRuntimeInputSchema().extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input),
       extra(subject));
     return { manage, finalize, fullText, abstract };
   }

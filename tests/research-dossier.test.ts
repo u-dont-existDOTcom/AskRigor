@@ -41,7 +41,7 @@ import {
 } from "../apps/research-mcp/src/research-contribution-review-tool.js";
 import {
   FINAL_CHECK_BLOCKING_RULES,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest,
@@ -72,7 +72,7 @@ const finalization = (claims: Record<string, string | number | string[]> = {}) =
 
 const RECEIPTS = [
   receipt("pubmed_record", { pmid: "11111111", doi: "10.1000/myo.trial", abs: "1" }),
-  receipt("study_audit", { id: "PMC2222222", doi: "10.1000/dci.pilot", pmid: "22222222", status: "validated" }),
+  receipt("study_audit", { id: "PMC2222222", doi: "10.1000/dci.pilot", pmid: "22222222", status: "validated", funding: "lesser_tie" as const }),
   receipt("pubmed_record", { pmid: "33333333", abs: "1" }),
   receipt("pubmed_record", { pmid: "44444444", abs: "1" }),
   receipt("pubmed_record", { pmid: "55555555", abs: "1" }),
@@ -509,7 +509,7 @@ describe("a research dossier's record and its checks", () => {
     expect(researchDossierKey(SECRET, ACCOUNT, TARGET_DIGEST, "Is IP6 safe?")).not.toBe(key);
     expect(researchDossierKey(SECRET, "b".repeat(64), TARGET_DIGEST, "What do the forms of inositol do?")).not.toBe(key);
     expect(FINAL_CHECK_BLOCKING_RULES).toEqual(["source_provenance", "read_depth", "numbers", "harm_screen", "retractions",
-      "plain_answer_comparison"]);
+      "plain_answer_comparison", "funding"]);
     expect(sha256("x")).toMatch(/^[a-f0-9]{64}$/u);
   });
 });
@@ -644,7 +644,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
   }
 
   const call = (laterInputs: Record<string, unknown> = {}) => {
-    const parsed = finalizeResearchInputSchema.parse({
+    const parsed = finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the dossier save." },
       receipts: [issueResearchReceipt("study_audit", {
@@ -658,7 +658,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }],
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
       safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
       findings_card: { ...CARD, findings: [{ ...CARD.findings[0], answer_quote: QUOTE, sources: ["PMC10518852"], tags: ["full_text_read"] }] },

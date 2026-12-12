@@ -10,6 +10,7 @@ import {
   undoBookReviewsUniversal, undoOwnerQuestion109Hrp, undoOwnerQuestion109Universal, undoOwnerQuestion125Hrp,
   undoOwnerQuestions103And104Hrp, undoMobileNoticeUniversal, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { withoutIndentation } from "./helpers/core-layout.js";
 
 // Independent of the recorded edit fixtures: owner question 109's approved wording, word for word.
 const APPROVED = {
@@ -179,7 +180,7 @@ const load = async (protocol: "hrp" | "universal") =>
 const undo109 = async (protocol: "hrp" | "universal") =>
   (protocol === "hrp" ? undoOwnerQuestion109Hrp : undoOwnerQuestion109Universal)(await loadCurrent(protocol));
 const CURRENT = {
-  hrp: { version: "20.6.54", revisionDate: "2026-12-03", sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad" },
+  hrp: { version: "20.6.55", revisionDate: "2026-12-05", sha256: "5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5" },
   universal: { version: "20.5.48", revisionDate: "2026-12-02", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" },
 } as const;
 interface Edits {
@@ -338,7 +339,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
     const { text, sections } = await loadProtocolSectionSnapshot("hrp");
     const body = element(section(text, containingSection), "Rule", "name", name);
     expect(plain(body)).toBe(approved);
-    expect(`  <Rule name="${name}" priority="Critical">${body}</Rule>`).toBe(ruleXml(name, approved));
+    expect(`<Rule name="${name}" priority="Critical">${body}</Rule>`).toBe(withoutIndentation(ruleXml(name, approved)));
     const matches = protocolNamedElements(text, name);
     expect(matches).toHaveLength(1);
     expect(matches[0]).toMatchObject({ tag: "Rule", section: containingSection });
@@ -491,7 +492,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
       const core = protocolSections("hrp", text).filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core, scope_bytes: Buffer.byteLength(core, "utf8") });
-      for (const [name, , body] of RULES) expect(core).toContain(ruleXml(name, body).trimStart());
+      for (const [name, , body] of RULES) expect(core).toContain(withoutIndentation(ruleXml(name, body)));
       for (const [name] of Q123_MOVES) expect(core).toContain(ruleLines(text, name).trimStart());
     } finally {
       await client.close();

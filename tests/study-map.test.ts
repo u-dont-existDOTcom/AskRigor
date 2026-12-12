@@ -100,7 +100,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the study map." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     key_sources: [["Trial A", A], ["Trial B", B], ["Trial C", C]].map(([marker, { doi }]) =>
-      ({ id: doi as string, status: "validated", read_depth: "full_text_audited", answer_marker: marker as string })),
+      ({ id: doi as string, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: marker as string })),
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: draft(),
@@ -680,7 +680,7 @@ describe("registry numbers", () => {
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const map: StudyMap = { ...THREE, studies: [TRIAL_A, TRIAL_B, { ...TRIAL_C, registry: ["ISRCTN00000001"] }] };
     const { result, notes } = await check(fixture({ study_map: map, receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }] }),
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }] }),
     texts({ abstract }));
     expect(abstract).toHaveBeenCalledWith(C.pmid);
     expect(notes).toEqual([]);
@@ -777,7 +777,7 @@ describe("one deadline, and what was read in time kept", () => {
   it("leaves a study whose abstract doesn't come in time unchecked, with one note, and keeps the rest", async () => {
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const input = fixture({ study_map: THREE, receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }] });
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }] });
     const { result, notes } = await check(input, texts({ abstract: () => new Promise(() => undefined) }), 50);
     expect(notes).toEqual(["study_map: AskRigor couldn't read the abstract of study C in time, so what the map gives " +
       "from it wasn't looked up."]);
@@ -793,7 +793,7 @@ describe("one deadline, and what was read in time kept", () => {
     const lines = new Promise<void>((resolve) => { finish = resolve; });
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const asked = studyMapRequestsOf(finalizeResearch(fixture({ study_map: THREE, receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }] }), OPTIONS))!;
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }] }), OPTIONS))!;
     const pending = lookUpStudyMap(asked.map, asked.requests, texts({ abstract }), { cache, after: lines });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(abstract).not.toHaveBeenCalled();
@@ -933,7 +933,7 @@ describe("the finalize_research tool", () => {
     const fullText: SourceLineTexts["fullText"] = (handle) => DOCUMENTS[handle];
     const receipts = [audit(A), audit(B), issueResearchReceipt("pubmed_record", { pmid: C.pmid, doi: C.doi }, { secret: SECRET })];
     const input = { ...fixture({ receipts,
-      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial C" }],
+      key_sources: [...fixture().key_sources.slice(0, 2), { id: C.doi, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial C" }],
       answer_draft: draft(`"${C_RESULT}" "${A2_RESULT}"`) }),
     later_inputs: { study_map: THREE, source_lines: [{ source: C.doi, claim: "Brisk walking helped older adults.",
       sentence: C_RESULT, conclusion: A2_RESULT, against: "Nothing against it was found." }] } };

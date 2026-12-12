@@ -507,8 +507,16 @@ function badge(finding: ShownFinding): SafeHtml {
     ? html`<p class="ai-label">${AI_LABEL}</p>` : ""}`;
 }
 
+const FUNDING_LABELS: Record<NonNullable<ShownFinding["fundingFlag"]>, string> = {
+  interested_party_only: "Only studies from interested parties",
+  funding_not_checked: "Who paid wasn't checked",
+  funding_not_reported: "Some papers didn't say who paid",
+  independence_unconfirmed: "No study shown to be independent",
+};
+
 function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml {
   const facts: SafeHtml[] = [];
+  if (finding.fundingFlag !== undefined) facts.push(html`${FUNDING_LABELS[finding.fundingFlag]}`);
   if (finding.certainty !== null) facts.push(html`How sure: ${CERTAINTY_WORDS[finding.certainty]}`);
   if (finding.appliesTo !== null) facts.push(html`For: ${finding.appliesTo}`);
   if (finding.topic !== null) facts.push(html`<a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`);
@@ -1421,6 +1429,7 @@ export function renderAtlasFinding(model: AtlasFindingModel, participationView?:
   if (finding.certainty !== null) {
     facts.push(html`<dt>How sure</dt><dd>${CERTAINTY_WORDS[finding.certainty]} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
   }
+  if (finding.fundingFlag !== undefined) facts.push(html`<dt>Study funding</dt><dd>${FUNDING_LABELS[finding.fundingFlag]}</dd>`);
   if (finding.appliesTo !== null) facts.push(html`<dt>Whom it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
   if (finding.kind !== null) facts.push(html`<dt>Kind</dt><dd>${KIND_WORDS[finding.kind]}</dd>`);
   if (finding.subject !== null) {

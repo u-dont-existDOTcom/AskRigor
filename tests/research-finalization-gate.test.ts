@@ -36,6 +36,7 @@ import {
 
 import { communitySkipCaveat, COMMUNITY_SKIP_LIMIT } from "./helpers/community-skip.js";
 import { COMPLETE_CHECKS_TIP } from "../apps/research-mcp/src/final-check-messages.js";
+import { trialRegistryQueryDigest } from "../apps/research-mcp/src/study-funding.js";
 
 // Pinned word for word: a lead receipt is signed only with the exact searches recorded.
 const LEAD_RECEIPT_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass those searches as public_copy_search and any public copy found as candidate_urls.";
@@ -485,7 +486,7 @@ describe("finalize_research gate", () => {
     });
 
     it("notes an emergency exemption with key sources and omits it otherwise", () => {
-      const key_sources = [{ id: "10.1002/art.41142", status: "validated", read_depth: "partial_text" }];
+      const key_sources = [{ id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text" }];
       const result = check({ key_sources, receipts: [study] });
       expect(result.notes).toContain(emergencyNote);
       passing(result);
@@ -496,7 +497,7 @@ describe("finalize_research gate", () => {
     });
 
     it("passes with all three notes and never advances a check round on repeated calls", () => {
-      const input = { ...base, key_sources: [{ id: "10.1002/art.41142", status: "validated", read_depth: "partial_text" }],
+      const input = { ...base, key_sources: [{ id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text" }],
         receipts: [study, timed("youtube_survey", 100)], community_searches: [search("first", 1)] };
       let round_token: string | undefined;
       for (let i = 0; i < 12; i++) {
@@ -511,7 +512,7 @@ describe("finalize_research gate", () => {
   it("asks every answer with key studies for the whole-intervention declaration, compared or not (owner question 47)", () => {
     const base = {
       community_evidence: "researched" as const, research_target: TARGET, research_depth: "deep" as const,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }],
       receipts: [survey, emptySearch, repeatScout, videoA, study], intervention_identity: undefined
     };
     for (const treatment_choice of ["not_compared", "compared"] as const) {
@@ -527,7 +528,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched" as const,
       research_target: target,
       research_depth: "deep" as const,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const ready = [survey, emptySearch, repeatScout, videoA, study];
     const coverage = (boundary: string, at: string, forTarget = target, broad = true) => issueResearchReceipt(
@@ -672,7 +673,7 @@ describe("finalize_research gate", () => {
       // AskRigor#527: isolates the ranking caveats, so it declares no open request for a discovery search.
       open_discovery: { open: false },
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }],
       community_findings: findingsFor(["aaaaaaaaaaa"])
     };
     const draftWith = (input: Record<string, unknown>, sentence: string) =>
@@ -715,7 +716,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }],
       community_searches: [{ ...REDDIT_SEARCH, thread_selection }]
     }, options);
     const missing = run(undefined);
@@ -738,7 +739,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([]);
@@ -774,7 +775,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }]
     };
     const communities = [
       { name: "r/trt", platform: "reddit" },
@@ -1097,7 +1098,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }]
     };
     const findings = {
       benefit_reports: "Most reported better recovery.",
@@ -1272,7 +1273,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }],
       principal_communities: [{ name: "r/trt", platform: "reddit" }, { name: "r/Testosterone", platform: "reddit" }]
     };
     const findings = {
@@ -1404,7 +1405,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient study product is involved." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }],
       principal_communities: forums,
       community_searches: [
         read("r/trt", "reddit", "https://www.reddit.com/r/trt/comments/abc/x/"),
@@ -1473,7 +1474,7 @@ describe("finalize_research gate", () => {
       commercial_review_applicability: { status: "required", products: ["Humic Drops 2 oz"] },
       treatment_choice: "not_compared",
       research_target: TARGET, answer_draft: CLEAN_DRAFT,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }],
       principal_communities: [
         { name: "Amazon", platform: "review_site" },
         { name: "ADHD Parents Forum", platform: "forum" }
@@ -1550,7 +1551,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }],
       community_findings: findingsFor(["aaaaaaaaaaa"]),
       answer_draft: `${CLEAN_DRAFT} Under COINotAutomaticDisqualification the funded trial still counts, and ` +
         "NNTAndNNH puts the benefit at about 1 in 8."
@@ -1569,7 +1570,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched" as const,
       treatment_choice: "not_compared" as const,
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }],
       community_findings: findingsFor(["aaaaaaaaaaa"])
     };
     // Everything else passes, so the gate asks for the answer itself.
@@ -1695,8 +1696,8 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only", funding: "lesser_tie" as const }
       ],
       another_pass_estimate: PASS_ESTIMATE,
       community_findings: {
@@ -1811,7 +1812,7 @@ describe("finalize_research gate", () => {
     const base = {
       research_depth: "deep", community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome",
       not_relevant_reason: "Isolates the absence checks.", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     };
     const notFound = "I did not locate a study of inhaled humic acid for neuroinflammation.";
     const answer = `Purified geosmin changed EEG readings in one small study. ${notFound}`;
@@ -1889,7 +1890,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       material_video_ids: ["bbbbbbbbbbb"],
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     const steps = advisoryNotes(result).filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ");
     expect(steps).not.toMatch(/Find community videos/u);
@@ -1902,7 +1903,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     expect(noSurvey.status).toBe("ready_with_limits");
     expect(advisoryNotes(noSurvey).filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/scout_gemini_youtube_candidates .*survey_youtube_community only if the scout is unavailable.*rediscovery_leads/u);
@@ -1914,7 +1915,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       material_video_ids: ["aaaaaaaaaaa", "ccccccccccc"],
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     expect(missingVideo.status).toBe("ready_with_limits");
     expect(advisoryNotes(missingVideo).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
@@ -1933,7 +1934,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared" as const,
       research_target: TARGET,
       material_video_ids: ["aaaaaaaaaaa"],
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const communityOnly = finalizeResearch({
       ...request,
@@ -1968,7 +1969,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared" as const,
       research_target: TARGET,
       no_material_video_reason: "The comments were read in the one-call audit and add no approach worth a full audit.",
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const silent = finalizeResearchGate(request, options);
     expect(silent.status).toBe("ready_with_limits");
@@ -2014,7 +2015,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared" as const,
       research_target: TARGET,
       material_video_ids: ["aaaaaaaaaaa", "bbbbbbbbbbb"],
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const receipts = [survey, emptySearch, repeatScout, videoA, disabled, study];
     const onlyRead = finalizeResearchGate({
@@ -2103,8 +2104,8 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/unattempted", status: "lead_only", reason: "paywalled" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/unattempted", status: "lead_only", funding: "lesser_tie" as const, reason: "paywalled" }
       ]
     }, options);
     expect(result.status).toBe("not_ready");
@@ -2134,7 +2135,7 @@ describe("finalize_research gate", () => {
     const receipt = sign("full_text_lead", { doi: id, state }, options);
     const result = finalizeResearch({ receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, receipt],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id, status: "lead_only" }] }, options);
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id, status: "lead_only", funding: "lesser_tie" as const }] }, options);
     expect(result.status).toBe("ready_with_limits");
     expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: ${limit}, so its methods were not audited.`);
     expect(result.limits).toContain(caveat);
@@ -2148,7 +2149,7 @@ describe("finalize_research gate", () => {
     const check = (other_route: "read" | "unavailable" | "cost" | "none") => finalizeResearch({
       receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, receipt],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id, status: "lead_only", other_route }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id, status: "lead_only", funding: "lesser_tie" as const, other_route }]
     }, options);
     const read = check("read");
     expect(read.status).toBe("ready_with_limits");
@@ -2168,7 +2169,7 @@ describe("finalize_research gate", () => {
     const request = {
       receipts: [survey, emptySearch, repeatScout, videoA, study, noDoiRecord],
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "abstract_only" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only" as const }]
+      key_sources: [{ read_depth: "abstract_only" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only" as const, funding: "lesser_tie" as const }]
     };
     const untried = finalizeResearch(request, options);
     expect(untried.status).toBe("ready_with_limits");
@@ -2202,7 +2203,7 @@ describe("finalize_research gate", () => {
     const run = (receipts: string[], overrides: Record<string, unknown> = {}) => finalizeResearch({
       receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, ...receipts],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ id, read_depth: "partial_text", answer_marker: "Study", status: "lead_only" }], ...overrides
+      key_sources: [{ id, read_depth: "partial_text", answer_marker: "Study", status: "lead_only", funding: "lesser_tie" as const }], ...overrides
     }, options);
 
     it("accepts two signed issue times exactly 60 seconds apart, in either order", () => {
@@ -2248,7 +2249,7 @@ describe("finalize_research gate", () => {
 
     it("validated still needs an audit", () => {
       const result = run([failure(0), failure(60)], {
-        key_sources: [{ id, read_depth: "partial_text", answer_marker: "Study", status: "validated" }]
+        key_sources: [{ id, read_depth: "partial_text", answer_marker: "Study", status: "validated", funding: "lesser_tie" as const }]
       });
       expect(result.status).toBe("ready_with_limits");
       expect(result.sources.lead_only).toEqual([]);
@@ -2280,8 +2281,8 @@ describe("finalize_research gate", () => {
       const other = "10.1000/other-study";
       const result = run([failure(0), failure(60), failure(0, { doi: other, pmcid: "PMC9990002" }),
         failure(60, { doi: other, pmcid: "PMC9990002" })], { key_sources: [
-        { id, read_depth: "partial_text", answer_marker: "Study", status: "lead_only" },
-        { id: other, read_depth: "partial_text", answer_marker: "Study", status: "lead_only" }
+        { id, read_depth: "partial_text", answer_marker: "Study", status: "lead_only", funding: "lesser_tie" as const },
+        { id: other, read_depth: "partial_text", answer_marker: "Study", status: "lead_only", funding: "lesser_tie" as const }
       ] });
       expect(result.status).toBe("ready_with_limits");
       expect(result.sources.lead_only).toEqual([id, other]);
@@ -2302,10 +2303,10 @@ describe("finalize_research gate", () => {
       ]);
       expect(run([failure(0), failure(60), record]).status).toBe("ready_with_limits");
       expect(run([failure(0), failure(60), record], { key_sources: [
-        { id: "PMID: 99900001", read_depth: "abstract_only", answer_marker: "Study", status: "lead_only" }
+        { id: "PMID: 99900001", read_depth: "abstract_only", answer_marker: "Study", status: "lead_only", funding: "lesser_tie" as const }
       ] }).status).toBe("ready_with_limits");
       expect(run([failure(0), failure(60)], { key_sources: [
-        { id: pmcid, read_depth: "partial_text", answer_marker: "Study", status: "lead_only" }
+        { id: pmcid, read_depth: "partial_text", answer_marker: "Study", status: "lead_only", funding: "lesser_tie" as const }
       ] }).status).toBe("ready_with_limits");
     });
 
@@ -2337,7 +2338,7 @@ describe("finalize_research gate", () => {
     const limitsFor = (answer_marker: string) => finalizeResearch({
       receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, noDoiRecord],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker, id: "PMID: 31234567", status: "lead_only" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker, id: "PMID: 31234567", status: "lead_only", funding: "lesser_tie" as const }]
     }, options).limits.filter((limit) => limit.startsWith("Only part of the text of"));
     expect(limitsFor("Cervicogenic dizziness review")).toEqual([
       "Only part of the text of \"Cervicogenic dizziness review\" (PMID: 31234567) was read for this answer; its methods were not audited."
@@ -2357,9 +2358,9 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "validated" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only", reason: "abstract only; no DOI" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "validated", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only", funding: "lesser_tie" as const, reason: "abstract only; no DOI" }
       ]
     }, options);
     expect(result.status).toBe("ready_with_limits");
@@ -2394,9 +2395,9 @@ describe("finalize_research gate", () => {
       research_target: TARGET,
       community_findings: findingsFor(["aaaaaaaaaaa", "bbbbbbbbbbb"]),
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "validated" as const },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only" as const, reason: "abstract only; no DOI" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "validated" as const, funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only" as const, funding: "lesser_tie" as const, reason: "abstract only; no DOI" }
       ]
     };
     const answerWith = (...sentences: string[]) =>
@@ -2420,7 +2421,7 @@ describe("finalize_research gate", () => {
     const parenthesizedRequest = {
       ...request,
       receipts: [...request.receipts, sign("full_text_lead", { doi: parenthesized }, options)],
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: parenthesized, status: "lead_only" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: parenthesized, status: "lead_only" as const, funding: "lesser_tie" as const }]
     };
     const parenthesizedCaveat = "The full text of [this study](https://doi.org/10.1016/s0140-6736%2820%2930183-5) was " +
       "not openly available, so its methods were not checked.";
@@ -2441,7 +2442,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched" as const,
       treatment_choice: "not_compared" as const,
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" as const, reason: "paywalled" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" as const, funding: "lesser_tie" as const, reason: "paywalled" }]
     };
     // The lead receipt came from a DOI-only attempt; the open copy was never tried.
     const untried = finalizeResearch(base, options);
@@ -2453,7 +2454,7 @@ describe("finalize_research gate", () => {
         "then audit it, or pass the new research_receipt if it still finds no full text. " +
         LEAD_RECEIPT_SEARCH_TEXT
     ]);
-    const byPmid = finalizeResearch({ ...base, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only" as const }] }, options);
+    const byPmid = finalizeResearch({ ...base, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only" as const, funding: "lesser_tie" as const }] }, options);
     expect(advisoryNotes(byPmid).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
       expect.stringMatching(/^PubMed lists an open copy of PMID: 31234567 in PubMed Central \(PMC7654321\)/u)
     ]);
@@ -2472,8 +2473,8 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only", reason: "no DOI" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID: 31234567", status: "lead_only", funding: "lesser_tie" as const, reason: "no DOI" }
       ]
     }, options);
     expect(result.status).toBe("ready_with_limits");
@@ -2491,7 +2492,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     expect(unbound.status).toBe("ready_with_limits");
     expect(advisoryNotes(unbound).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
@@ -2507,7 +2508,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options).status).toBe("ready_with_limits");
   });
 
@@ -2521,7 +2522,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     expect(result.status).toBe("ready_with_limits");
     expect(result.limits).toEqual([
@@ -2539,10 +2540,10 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC123", status: "lead_only", reason: "not retrieved" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID 999", status: "lead_only", reason: "abstract only" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "4242", status: "lead_only" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "WHO guideline 2024", status: "lead_only", reason: "no identifier" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC123", status: "lead_only", funding: "lesser_tie" as const, reason: "not retrieved" },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMID 999", status: "lead_only", funding: "lesser_tie" as const, reason: "abstract only" },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "4242", status: "lead_only", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "WHO guideline 2024", status: "lead_only", funding: "lesser_tie" as const, reason: "no identifier" }
       ]
     }, options);
     expect(result.status).toBe("not_ready");
@@ -2564,7 +2565,7 @@ describe("finalize_research gate", () => {
       community_evidence: "researched",
       treatment_choice: "not_compared",
       research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "4242", status: "lead_only" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "4242", status: "lead_only", funding: "lesser_tie" as const }]
     }, options);
     expect(byDoi.sources.lead_only).toEqual(["4242"]);
   });
@@ -2573,7 +2574,7 @@ describe("finalize_research gate", () => {
     const result = finalizeResearch({
       receipts: [survey, emptySearch, repeatScout, videoA, study, sign("pubmed_record", { pmid: "4567", pmcid: "PMC5640576" }, options)],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ id: "PMC5640576", status: "lead_only", read_depth: "partial_text", answer_marker: "Study" }]
+      key_sources: [{ id: "PMC5640576", status: "lead_only", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }]
     }, options);
     expect(result.status).toBe("ready_with_limits");
     expect(result.sources.lead_only).toEqual([]);
@@ -2591,7 +2592,7 @@ describe("finalize_research gate", () => {
       receipts: [survey, emptySearch, repeatScout, videoA, bounded, study],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
       research_depth: "deep", material_video_ids: ["aaaaaaaaaaa", "bbbbbbbbbbb"],
-      key_sources: [{ id: "10.1002/art.41142", status: "validated", read_depth: "partial_text", answer_marker: "Study" }],
+      key_sources: [{ id: "10.1002/art.41142", status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }],
       community_findings: findingsFor(["aaaaaaaaaaa"])
     };
     const result = finalizeResearch(request, options);
@@ -2613,7 +2614,7 @@ describe("finalize_research gate", () => {
     // Deep research runs to saturation; a first pass would stop at its cap.
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }], research_depth: "deep" as const
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }], research_depth: "deep" as const
     };
 
     const oneRound = finalizeResearch({ ...base, receipts: [survey, videoA, study] }, options);
@@ -2643,7 +2644,7 @@ describe("finalize_research gate", () => {
   it("does not count repeated searches or unverified scout candidates as saturation", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }], research_depth: "deep" as const
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }], research_depth: "deep" as const
     };
     // A later call repeating the same query (a byte-identical receipt would count once).
     const sameAngle = sign("youtube_search", { videos: ["zzzzzzzzzzz"], q: "b2b2b2b2b2b2" }, options);
@@ -2667,7 +2668,7 @@ describe("finalize_research gate", () => {
   it("lets a later page settle the page it continued", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }], research_depth: "deep" as const
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }], research_depth: "deep" as const
     };
     const next = pageKey("hip pain what worked", "CAoQAA");
     const pageOne = sign("youtube_search", { videos: [], open: 1, nx: next, q: "j0j0j0j0j0j0" }, options);
@@ -2684,7 +2685,7 @@ describe("finalize_research gate", () => {
     const base = {
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
       research_depth: "deep", material_video_ids: ["aaaaaaaaaaa"],
-      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "no_stake_found" as const }]
     };
     const first = sign("youtube_scout", { videos: [], open: 1, unres: ["ddddddddddd"], q: "scout-angle-one" }, options);
     const second = sign("youtube_scout", { videos: [], open: 1, unres: ["eeeeeeeeeee"], q: "scout-angle-two" }, options);
@@ -2737,7 +2738,7 @@ describe("finalize_research gate", () => {
   it("q132: quota-blocked deep discovery passes with a later-turn caveat; first passes keep their caveat", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     // One search finished with no next page and the daily quota stopped the
     // other: nothing is unread, but the round is not settled.
@@ -2945,7 +2946,7 @@ describe("finalize_research gate", () => {
   it("requires caveats and check lines outside details, while allowing other text inside", () => {
     const request = {
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }],
+      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "no_stake_found" as const }],
       receipts: [survey, emptySearch, repeatScout, videoA, study], community_findings: findingsFor(["aaaaaaaaaaa"])
     };
     const draft = caveatedDraft(request, options);
@@ -3005,7 +3006,7 @@ describe("finalize_research gate", () => {
   it("keeps first-pass planning optional, carries it forward, and requires only the short first-pass limit", () => {
     const request = {
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }],
+      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "no_stake_found" as const }],
       receipts: [survey, emptySearch, repeatScout, videoA, study],
       open_leads: undefined, another_pass_estimate: undefined
     };
@@ -3042,7 +3043,7 @@ describe("finalize_research gate", () => {
   it("preserves planning punctuation without making it answer text", () => {
     const result = finalizeResearch({
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }],
+      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "no_stake_found" as const }],
       receipts: [survey, emptySearch, repeatScout, videoA, study],
       open_leads: [
         { direction: "studies", topic: "Longer-term results.", why: "Could change confidence." },
@@ -3067,7 +3068,7 @@ describe("finalize_research gate", () => {
     const lateVideo = sign("youtube_video_audit", { video: "eeeeeeeeeee", state: "api_visible_complete", lock: "pass", records: 50 }, options);
     const request = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }],
       receipts: [partialSurvey, round("q2q2q2q2q2q2", []), round("q3q3q3q3q3q3", []), round("q4q4q4q4q4q4", ["eeeeeeeeeee"]),
         videoA, lateVideo, study],
       community_findings: findingsFor(["aaaaaaaaaaa", "eeeeeeeeeee"]),
@@ -3113,7 +3114,7 @@ describe("finalize_research gate", () => {
   });
 
   it("lets a first pass stop at its cap and hand back open leads instead of searching on", () => {
-    const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }] };
+    const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }] };
     // Two rounds, the last still finding a video worth auditing: not saturated, but the first pass is done.
     const round = (q: string, videos: string[]) => sign("youtube_search", { videos, q }, options);
     const lateVideo = sign("youtube_video_audit", { video: "eeeeeeeeeee", state: "api_visible_complete", lock: "pass", records: 50 }, options);
@@ -3146,7 +3147,7 @@ describe("finalize_research gate", () => {
       receipts: [study], community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome",
       not_relevant_reason: "A question about one lab value.",
       treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     }, options);
     expect(studiesOnly).toMatchObject({
       limits: [
@@ -3180,7 +3181,7 @@ describe("finalize_research gate", () => {
   it("does not count a repeated receipt or a repeated query toward the first-pass cap", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const round = sign("youtube_search", { videos: ["aaaaaaaaaaa"], q: "k1k1k1k1k1k1" }, options);
     const duplicated = finalizeResearch({ ...base, receipts: [round, round, round, round, videoA, study] }, options);
@@ -3200,7 +3201,7 @@ describe("finalize_research gate", () => {
   it("does not count a round whose searches failed toward the first-pass cap", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const failed = (q: string) => sign("youtube_search", { videos: [], access: "error", rl: 0, inc: 1, open: 0, q }, options);
     const round = (q: string, videos: string[]) => sign("youtube_search", { videos, q }, options);
@@ -3227,7 +3228,7 @@ describe("finalize_research gate", () => {
   });
 
   it("does not let a first pass stop before it has audited or searched enough", () => {
-    const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }] };
+    const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }] };
     const lateFind = sign("youtube_scout", { videos: ["ddddddddddd"], open: 0, q: "g7g7g7g7g7g7" }, options);
     const videoD = sign("youtube_video_audit", { video: "ddddddddddd", state: "api_visible_complete", lock: "pass", records: 90 }, options);
     const early = finalizeResearch({ ...base, receipts: [lateFind, videoD, study] }, options);
@@ -3237,7 +3238,7 @@ describe("finalize_research gate", () => {
   });
 
   it("lets a niche topic finish with no video once discovery has saturated", () => {
-    const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }] };
+    const base = { community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET, key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }] };
     const emptySurvey = sign("youtube_survey", { access: "complete", searches: 6, videos: [], q: "j0j0j0j0j0j0" }, options);
     const nothing = finalizeResearch({
       ...base, receipts: [emptySurvey, emptySearch, study], community_searches: [REDDIT_SEARCH]
@@ -3281,7 +3282,7 @@ describe("finalize_research gate", () => {
     const base = {
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
       material_video_ids: [], no_material_video_reason: "The discovered videos do not match the exact routine.",
-      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated" }]
+      key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1002/art.41142", status: "validated", funding: "no_stake_found" as const }]
     };
     const single = sign("youtube_survey", { access: "complete", videos: ["aaaaaaaaaaa"], q: "single" }, options);
     const empty = sign("youtube_survey", { access: "complete", videos: [], q: "none" }, options);
@@ -3313,7 +3314,7 @@ describe("finalize_research gate", () => {
     // judgment (review of 62cefa2: the scout told the model to audit them, and the gate then refused them).
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const judgedScout = sign("youtube_scout", { videos: [], alt: ["fffffffffff", "hhhhhhhhhhh"], open: 0, q: "k1k1k1k1k1k1" }, options);
     const videoF = sign("youtube_video_audit", {
@@ -3344,7 +3345,7 @@ describe("finalize_research gate", () => {
     // saturation; only the videos YouTube confirmed, and those left to judgment, count as found.
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const list = sign("youtube_candidate_check", { videos: ["ggggggggggg"], alt: ["hhhhhhhhhhh"], open: 0,
       target: researchTargetDigest(TARGET) }, options);
@@ -3372,7 +3373,7 @@ describe("finalize_research gate", () => {
     // "Check this video" (AskRigor#248): the person's own video is audited for comments like any material video.
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const reading = sign("youtube_video_claims", { video: "ggggggggggg", mode: "claims", n: 4 }, options);
     const videoG = sign("youtube_video_audit", {
@@ -3393,7 +3394,7 @@ describe("finalize_research gate", () => {
     // AskRigor#359: its comments can still be audited, and the answer says the video itself was not watched.
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     const notRead = sign("youtube_video_unread", { video: "ggggggggggg", code: "gemini_video_not_completed" }, options);
     const videoG = sign("youtube_video_audit", {
@@ -3444,7 +3445,7 @@ describe("finalize_research gate", () => {
     expect(finalizeResearch({
       receipts: [study], community_evidence: "not_relevant", treatment_choice: "not_compared", research_target: TARGET,
       not_relevant_reason: "The user asked about studies of smelling geosmin, not about experiences.",
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }]
     }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toContain(skipStep);
     const reasoned = finalizeResearch({
       receipts: [study],
@@ -3453,7 +3454,7 @@ describe("finalize_research gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       not_relevant_reason: "Dose conversion question with no treatment choice.",
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }]
     }, options);
     // Its limits are the skipped community search, which the answer states with the reason (owner question 125), and
     // the first pass's short limit.
@@ -3462,7 +3463,7 @@ describe("finalize_research gate", () => {
       receipts: [study], community_evidence: "not_relevant", treatment_choice: "not_compared", research_target: TARGET,
       not_relevant_basis: "no_real_world_outcome",
       not_relevant_reason: "Dose conversion question with no treatment choice.", research_depth: "deep",
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }]
     }, options)).toMatchObject({ status: "ready_with_limits", limits: [communitySkipCaveat("Dose conversion question with no treatment choice.")] });
   });
 
@@ -3520,7 +3521,7 @@ describe("finalize_research gate", () => {
   it("counts only the discovery done for this research target", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }]
     };
     // Saturated rounds and an audit from an earlier question in the same chat.
     const migraine = researchTargetDigest("Adults with chronic migraine trying to cut attacks");
@@ -3556,7 +3557,7 @@ describe("finalize_research gate", () => {
   it("orders rounds by their signed issue order, not by the caller", () => {
     const base = {
       community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }], research_depth: "deep" as const
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const, funding: "lesser_tie" as const }], research_depth: "deep" as const
     };
     // Three searches issued within one second; the last one found video F.
     const second = Date.parse("2026-09-26T11:59:59.000Z");
@@ -3601,7 +3602,7 @@ describe("findings card at the final gate", () => {
     community_evidence: "researched",
     treatment_choice: "not_compared",
     research_target: TARGET,
-    key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated" }]
+    key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "https://doi.org/10.1002/ART.41142", status: "validated", funding: "lesser_tie" as const }]
   };
   const CARD = {
     question: "Does exercise therapy help adults with hip osteoarthritis avoid a joint replacement?",
@@ -3655,6 +3656,43 @@ describe("findings card at the final gate", () => {
     expect(basesClaim(plain.finalization_receipt)).toBeUndefined();
   });
 
+
+  // The review of #631 (8 Dec 2026, point 6): funder_stake_unclear never counts as a study without a stake.
+  it("keeps a finding resting on a funder_stake_unclear source flagged as unconfirmed", () => {
+    const paper = "10.1002/art.41142";
+    const result = finalizeResearch({ ...READY, findings_card: withFinding({ sources: [paper], tags: ["full_text_read"] }),
+      key_sources: READY.key_sources.map((key) => ({ ...key, funding: "funder_stake_unclear" })) }, options);
+    expect(result.findings_card?.status).toBe("checked");
+    const signed = verifyResearchReceipt(result.finalization_receipt!, options);
+    expect(signed.ok ? signed.claims.ff : "unverified").toEqual(["1:independence_unconfirmed"]);
+  });
+
+  it("excludes the Atlas flag only when the direction is readably against interest", () => {
+    const paper = "10.1002/art.41142";
+    const call = { ...READY, findings_card: withFinding({ sources: [paper], tags: ["full_text_read"] }),
+      key_sources: READY.key_sources.map((key) => ({ ...key, funding: "interested_party" })),
+    };
+    const finalize = (against_interest: unknown) => finalizeResearch({ ...call, later_inputs: {
+      funding_recommendations: [{ recommendation: "a conclusion", sources: [paper], against_interest,
+        independent_search: "none_found", registry_count: "not_counted" }],
+    } }, options);
+    const favorable = finalize([]);
+    const adverse = finalize([paper]);
+    const flags = (result: typeof favorable) => {
+      expect(result.findings_card?.status).toBe("checked");
+      const signed = verifyResearchReceipt(result.finalization_receipt!, options);
+      expect(signed.ok).toBe(true);
+      return signed.ok ? signed.claims.ff : undefined;
+    };
+    expect(flags(favorable)).toEqual(["1:interested_party_only"]);
+    expect(flags(adverse)).toBeUndefined();
+    // An unreadable direction removes no caution from the card; the panel still notes it.
+    const unreadable = finalize(paper);
+    expect(flags(unreadable)).toEqual(["1:interested_party_only"]);
+    expect(unreadable.notes.join(" ")).toContain("could not be read from the declaration");
+    expect(adverse.limits.join(" ")).not.toContain("No study cited for");
+  });
+
   // Owner answer 139c (2026-10-20): what a quick answer can't do, derived exactly from the call's own receipts.
   it("derives each finding's basis from this call's receipts alone: full-text audits and comments read", () => {
     const silent = sign("youtube_video_audit", {
@@ -3664,7 +3702,7 @@ describe("findings card at the final gate", () => {
       ...READY,
       receipts: [...READY.receipts, silent, lead],
       key_sources: [...READY.key_sources,
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" }]
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only", funding: "lesser_tie" as const }]
     };
     const finding = (sources: string[]) => ({ ...CARD.findings[0], sources, tags: [] });
     const card = { ...CARD, findings: [
@@ -3879,8 +3917,8 @@ describe("findings card at the final gate", () => {
       research_depth: "deep",
       answer_language: "fr",
       key_sources: [
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" },
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" }
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const },
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only", funding: "lesser_tie" as const }
       ]
     };
     // A study read only as a lead is verified for a card, but not read in full text.
@@ -4059,7 +4097,7 @@ describe("findings card at the final gate", () => {
     const withLead = {
       ...READY,
       receipts: [...READY.receipts, lead, pubmed],
-      key_sources: [...READY.key_sources, { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" }]
+      key_sources: [...READY.key_sources, { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only", funding: "lesser_tie" as const }]
     };
     expect(finalizeResearch({
       ...withLead, findings_card: withFinding({ sources: ["10.1016/J.JOCA.2020.01.001", "PMID: 31999999"], tags: ["full_text_read"] })
@@ -4078,7 +4116,7 @@ describe("findings card at the final gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       research_depth: "deep",
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }]
     };
     const quote = "Le foie élimine ce médicament en quelques heures.";
     const card = withFinding({ answer_quote: quote, sources: ["PMC10518852"], tags: ["full_text_read"] });
@@ -4171,7 +4209,7 @@ describe("findings card at the final gate", () => {
       receipts: [...READY.receipts, lead, pubmed, videoB],
       material_video_ids: ["aaaaaaaaaaa", "bbbbbbbbbbb"],
       key_sources: [...READY.key_sources,
-        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only" }]
+        { read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1016/j.joca.2020.01.001", status: "lead_only", funding: "lesser_tie" as const }]
     };
     const plain = finalizeResearch(input, closedOptions);
     // A card resting on a lead alone has no offer line; its receipt still signs it, so the user can still ask.
@@ -4246,7 +4284,7 @@ describe("findings card at the final gate", () => {
       treatment_choice: "not_compared",
       research_target: TARGET,
       research_depth: "deep",
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }]
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }]
     };
     const offerOptions = { secret: SECRET, now, findings: "offer" as const };
     const quote = "Le foie élimine ce médicament en quelques heures.";
@@ -4306,7 +4344,7 @@ describe("27 Oct quota-only check regressions", () => {
       access_boundary: "no_web_search", url: "https://forum.example/" }],
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates a search limit." },
-    key_sources: [{ id: "10.1000/synthetic", status: "validated", read_depth: "partial_text", answer_marker: "Study" }],
+    key_sources: [{ id: "10.1000/synthetic", status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Study](https://doi.org/10.1000/synthetic) describes the synthetic fixture."
@@ -4327,4 +4365,267 @@ describe("27 Oct quota-only check regressions", () => {
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).some((step) => step.startsWith("1 search(es) in the latest discovery rounds did not complete. Rerun them"))).toBe(true);
   });
+});
+
+describe("funding declarations at the final check", () => {
+  const source = "10.1000/invented-funding";
+  const receipt = sign("study_audit", { doi: source, handle: "invented-paper-text" });
+  const request = {
+    research_target: TARGET,
+    answer_draft: "Consider the invented option. Its results are uncertain.",
+    receipts: [receipt],
+    key_sources: [{ id: source, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited" }],
+  };
+
+  const conclusion = { recommendation: "the invented option", sources: [source], against_interest: [],
+    independent_search: "none_found", registry_count: "not_counted" } as const;
+
+  it("requires funding for a key source without another blocking failure", () => {
+    const checked = finalizeResearchRaw({ ...request,
+      key_sources: request.key_sources.map((key) => ({ ...key, funding: undefined })),
+    }, options);
+    expect(checked.status).toBe("not_ready");
+    expect(checked.next_steps).toEqual([
+      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked.`,
+    ]);
+    expect(checked.next_step_kinds).toEqual(["declaration"]);
+  });
+
+  it.each([
+    ["not_checked", "Who paid wasn't checked for"],
+    ["paper_doesnt_say", "The paper didn't say who paid for"],
+  ])("lets %s pass with a source-specific limit", (funding, explanation) => {
+    const checked = finalizeResearchRaw({ ...request,
+      key_sources: request.key_sources.map((key) => ({ ...key, funding })),
+    }, options);
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.limits.some((limit) => limit.startsWith(explanation) && limit.includes(source))).toBe(true);
+  });
+
+  it("adds the declared funding limit without a step or an extra round, and checks a quote in any language", () => {
+    const funding_quote = "本研究由 制造商资助。";
+    const looked: string[] = [];
+    const fundingText = (handle: string) => {
+      looked.push(handle);
+      return handle === "invented-paper-text" ? { kind: "full_text" as const,
+        blocks: [{ text: "本研究由" }, { text: "制造商资助。", runsOn: true }] } : undefined;
+    };
+    const baseline = finalizeResearchRaw(request, options);
+    const { key_sources: _sources, ...base } = request;
+    const checked = finalizeResearchRaw({ ...base, later_inputs: {
+      key_sources: request.key_sources.map((key) => ({ ...key, funding: "interested_party", funding_quote })),
+      funding_recommendations: [conclusion],
+    } }, { ...options, fundingText });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual(baseline.next_steps);
+    expect(checked.round).toEqual(baseline.round);
+    expect(checked.limits).toContain(noIndependent + " All the cited studies were by parties who gain from the result. " +
+      "The search found no study shown to be independent.");
+    expect(checked.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    expect(new Set(looked)).toEqual(new Set(["invented-paper-text"]));
+    expect(checked.notes?.join(" ")).not.toContain("funding quote");
+    expect(JSON.stringify(checked)).not.toContain(funding_quote);
+  });
+
+  const noIndependent = "No study cited for the invented option was shown to be independent.";
+  const tieKinds = "At least one study has a tie through a free product, fees for other work, payments from a company in the same field " +
+    "or authors with no stated role in the study's design, analysis or writing.";
+  const second = "10.1000/invented-repeat";
+  const fundingPanel = (statuses: string[], declaration: Record<string, unknown> = {}, quote?: string) => {
+    const ids = [source, second].slice(0, statuses.length);
+    const { key_sources: _sources, ...base } = request;
+    return finalizeResearchRaw({ ...base, receipts: ids.map((doi) => sign("study_audit", { doi })), later_inputs: {
+      key_sources: ids.map((id, index) => ({ id, status: "validated", read_depth: "full_text_audited",
+        funding: statuses[index], ...(index === 1 && quote ? { funding_quote: quote } : {}) })),
+      funding_recommendations: [{ ...conclusion, sources: ids, ...declaration }],
+    } }, options);
+  };
+
+  it.each([
+    ["free product", "The supplier gave us filters and had no role in design, analysis or publication."],
+    ["other fees", "The supplier paid the authors for other work."],
+    ["author without a stated role", "One author disclosed a tie. No role in design, analysis or writing was stated."],
+  ])("describes %s without inferring which tie each study has or whether it confirms a lead", (_kind, quote) => {
+    const checked = fundingPanel(["interested_party", "lesser_tie"], {}, quote);
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.limits.join(" ")).toContain(tieKinds);
+    expect(checked.limits.join(" ")).toContain("A party that gains from the result was behind at least one cited study.");
+    expect(checked.limits.join(" ")).toContain(noIndependent);
+    expect(checked.limits.join(" ")).toContain("The search found no study shown to be independent.");
+    expect(checked.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    expect(checked.limits.join(" ")).not.toMatch(/authors those parties pay|cannot confirm|did not confirm/u);
+  });
+
+  it.each([
+    [["lesser_tie"], "found", "The search found a study reported as independent.", false],
+    [["funder_stake_unclear"], "not_searched", "No search for an independent study was done.", false],
+    [["interested_party", "funder_stake_unclear"], "none_found", "The search found no study shown to be independent.", true],
+    [["interested_party", "paper_doesnt_say"], "found", "The search found a study reported as independent.", true],
+    [["interested_party", "not_checked"], "not_searched", "No search for an independent study was done.", true],
+    [["paper_doesnt_say", "not_checked"], "none_found", "The search found no study shown to be independent.", false],
+  ] as const)("reports the cited support and declared search for %j with %s", (statuses, search, wording, hasLead) => {
+    const checked = fundingPanel([...statuses], { independent_search: search });
+    expect(checked.next_steps).toEqual([]);
+    const summary = checked.limits.find((limit) => limit.includes(noIndependent));
+    expect(summary).toContain(wording);
+    expect(summary).not.toContain("All the cited studies were by parties who gain");
+    expect(checked.limits.includes("The other trials by parties who gain from the result weren't counted.")).toBe(hasLead);
+  });
+
+  it("limits the unchecked funding statement to cited studies with that status", () => {
+    const mixed = fundingPanel(["interested_party", "not_checked"]);
+    expect(mixed.limits).toContain("Who paid was not checked for at least one study cited for the invented option.");
+    expect(mixed.limits).not.toContain("Who paid for the studies behind the invented option wasn't checked.");
+    const empty = fundingPanel(["interested_party"], { sources: [] });
+    expect(empty.limits.join(" ")).not.toMatch(/was not checked|wasn't checked/u);
+    expect(empty.limits.join(" ")).toContain(noIndependent);
+  });
+
+  it("limits the interested-party finding to the cited studies when the search found another study", () => {
+    const checked = fundingPanel(["interested_party"], { independent_search: "found" });
+    const report = checked.limits.find((limit) => limit.includes(noIndependent));
+    expect(report).toContain("All the cited studies were by parties who gain from the result.");
+    expect(report).toContain("The search found a study reported as independent.");
+    expect(report).not.toContain("Only studies by parties");
+  });
+
+  it("omits the independence assessment when a cited study has no known stake or is declared against interest", () => {
+    for (const checked of [fundingPanel(["interested_party", "no_stake_found"]),
+      fundingPanel(["interested_party", "lesser_tie"], { against_interest: [second] })]) {
+      expect(checked.limits.join(" ")).not.toContain(noIndependent);
+    }
+  });
+
+  it.each([[source], [[null]], [["10.1000/not-cited"]]])("omits direction-dependent statements for unusable against_interest %j", (given) => {
+    const checked = fundingPanel(["interested_party"], { against_interest: given });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.notes).toContain("The direction of the result for the invented option could not be read from the declaration.");
+    expect(checked.limits.join(" ")).not.toMatch(/All the cited studies|No study cited for|weren't counted/u);
+  });
+
+  it("keeps the funding assessment but omits an unreadable trial count", () => {
+    const checked = fundingPanel(["interested_party"], { registry_count: { registry: "ctgov", found: 4 } });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.notes).toContain("The trial count supplied for the invented option could not be verified.");
+    expect(checked.limits.join(" ")).toContain("All the cited studies were by parties who gain from the result.");
+    expect(checked.limits.join(" ")).not.toContain("weren't counted");
+  });
+
+  it.each(["paper_doesnt_say", "no_stake_found"])("refuses %s from an abstract and shows the unchecked limit", (funding) => {
+    const result = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
+      key_sources: [{ id: source, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }], later_inputs: {
+        key_sources: [{ id: source, status: "lead_only", read_depth: "abstract_only", funding }],
+        funding_recommendations: [conclusion],
+      } }, options);
+    expect(result.status).toBe("not_ready");
+    expect(result.limits).toContain("Who paid was not checked for at least one study cited for the invented option.");
+    expect(result.limits.join(" ")).toContain(noIndependent);
+    expect(result.next_steps.join(" ")).toContain(funding + " requires read_depth full_text_read or full_text_audited");
+  });
+
+  // The review of #631 (8 Dec 2026, point 4): against_interest and registry_count take defaults; independent_search does not.
+  it("defaults a missing against_interest to none and registry_count to not_counted, and still requires independent_search", () => {
+    const { key_sources: _sources, ...base } = request;
+    const run = (recommendation: Record<string, unknown>) => finalizeResearchRaw({ ...base, later_inputs: {
+      key_sources: request.key_sources.map((key) => ({ ...key, funding: "interested_party" })),
+      funding_recommendations: [recommendation],
+    } }, options);
+    const full = run(conclusion);
+    const { against_interest: _against, registry_count: _count, ...short } = conclusion;
+    const defaulted = run(short);
+    expect(defaulted.status).toBe("ready_with_limits");
+    expect(defaulted.next_steps).toEqual(full.next_steps);
+    expect(defaulted.notes).toEqual(full.notes);
+    expect(defaulted.limits).toEqual(full.limits);
+    expect(defaulted.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    const { independent_search: _search, ...noSearch } = conclusion;
+    const missing = run(noSearch);
+    expect(missing.notes).toContain("funding_recommendations[0]: dropped as a whole, since its required " +
+      "independent_search could not be used: send it again with that field usable, or leave it out.");
+    expect(missing.limits.join(" ")).not.toContain(noIndependent);
+    expect(defaulted.notes?.join(" ")).not.toContain("funding_recommendations");
+  });
+
+  // The review of #631 (8 Dec 2026, point 6): a funder that is stated but whose link to what was studied could not be
+  // established is declared funder_stake_unclear: a limit names the source, and it never stands for no_stake_found.
+  it("lets funder_stake_unclear pass with a limit naming the source, without a full read and without confirming a lead", () => {
+    const unclear = "10.1000/invented-unclear-funder";
+    const { key_sources: _sources, ...base } = request;
+    const result = finalizeResearchRaw({
+      ...base, receipts: [...request.receipts, sign("study_audit", { doi: unclear })],
+      later_inputs: {
+        key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" },
+          { id: unclear, status: "validated", read_depth: "full_text_audited", funding: "funder_stake_unclear" }],
+        funding_recommendations: [{ ...conclusion, sources: [source, unclear] }],
+      },
+    }, options);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
+    expect(result.limits.filter((limit) => limit.startsWith("The funder of "))).toEqual([
+      `The funder of ${unclear} is stated, but whether that funder had a stake in the result couldn't be established.`]);
+    const abstract = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
+      key_sources: [{ id: source, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }], later_inputs: {
+        key_sources: [{ id: source, status: "lead_only", read_depth: "abstract_only", funding: "funder_stake_unclear" }],
+        funding_recommendations: [conclusion],
+      } }, options);
+    expect(abstract.next_steps.join(" ")).not.toContain("funder_stake_unclear requires");
+    expect(abstract.limits.some((limit) => limit.startsWith("The funder of ") && limit.includes(source))).toBe(true);
+    expect(abstract.limits.join(" ")).not.toContain("All the cited studies were by parties who gain");
+  });
+
+  it("does not match a reworded funding quote or use support declared for a different recommendation", () => {
+    const independent = "10.1000/invented-independent";
+    const funding_quote = "Le fabricant n’a pas financé l’étude.";
+    const result = finalizeResearchRaw({ ...request,
+      receipts: [...request.receipts, sign("study_audit", { doi: independent })],
+      key_sources: [...request.key_sources, { id: independent, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited" }], later_inputs: {
+        key_sources: [{ ...request.key_sources[0]!, funding: "interested_party", funding_quote },
+          { id: independent, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" }],
+        funding_recommendations: [
+          { ...conclusion, recommendation: "option A" },
+          { ...conclusion, recommendation: "option B", sources: [independent], independent_search: "found" },
+        ],
+      }
+    }, { ...options, fundingText: () => ({ kind: "full_text", blocks: [{ text: "Le fabricant a financé l’étude." }] }) });
+    expect(result.notes?.join(" ")).toContain("wasn't found word for word in stored source text");
+    expect(result.limits).toContain("No study cited for option A was shown to be independent. " +
+      "All the cited studies were by parties who gain from the result. The search found no study shown to be independent.");
+    expect(result.limits.join(" ")).not.toContain("option B");
+    expect(JSON.stringify(result)).not.toContain(funding_quote);
+  });
+
+  it("reports declared registry counts only with an exact query from a verified search", () => {
+    const search_query = 'Invented Remedy AND sponsor:"Example Party"';
+    const registry_count = { registry: "ctgov", search_query, party: "Example Party",
+      found: 7, with_results: 3, ended_without_results: 2, set_aside: 2 };
+    const later_inputs = { key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" }],
+      funding_recommendations: [{ ...conclusion, independent_search: "not_searched", registry_count }] };
+    const registryReceipt = (terms: string, src = "ctgov") => sign("literature_search", { src, q: discoveryQueryDigest([terms]),
+      qe: trialRegistryQueryDigest(terms) });
+    const finish = (registry: string, count = registry_count) => finalizeResearchRaw({
+      ...request, receipts: [...request.receipts, registry],
+      later_inputs: { ...later_inputs, funding_recommendations: [{ ...later_inputs.funding_recommendations[0]!, registry_count: count }] },
+    }, options);
+    const counted = finish(registryReceipt(search_query));
+    expect(counted.next_steps).toEqual([]);
+    expect(counted.limits).toContain(noIndependent + " All the cited studies were by parties who gain from the result. " +
+      "No search for an independent study was done.");
+    expect(counted.limits).toContain("The reported trial count for Example Party in ClinicalTrials.gov is " +
+      "7 found, 3 with posted results or a paper, 2 ended over two years ago with neither, and 2 set aside.");
+    expect(counted.limits.join(" ")).not.toContain(search_query);
+    for (const registry of [registryReceipt(search_query.toLowerCase()), registryReceipt(search_query, "pubmed")]) {
+      const unmatched = finish(registry);
+      expect(unmatched.next_steps).toEqual([]);
+      expect(unmatched.limits).toContain("The other trials Example Party ran weren't counted.");
+      expect(unmatched.limits).toContain("No verified registry search receipt matched the exact query for the invented option.");
+      expect(unmatched.limits.join(" ")).not.toContain("The reported trial count");
+    }
+    const mismatch = finish(registryReceipt(search_query), { ...registry_count, set_aside: 1 });
+    expect(mismatch.next_steps).toEqual([]);
+    expect(mismatch.limits).toContain("The four trial counts don't add up for the invented option.");
+  });
+
 });

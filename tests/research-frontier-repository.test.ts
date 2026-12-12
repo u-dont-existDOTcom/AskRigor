@@ -433,9 +433,9 @@ describe("research-frontier persistence contracts", () => {
       },
       {
         name: "HRP",
-        version: "20.6.54",
-        revisionDate: "2026-12-03",
-        sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad",
+        version: "20.6.55",
+        revisionDate: "2026-12-05",
+        sha256: "5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5",
       },
     ];
     const prepared = await prepareResearchFrontierImport(contribution);

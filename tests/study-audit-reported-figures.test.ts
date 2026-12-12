@@ -275,8 +275,8 @@ describe("finalize_research reads each key study's figures check", () => {
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates figure checks." },
     key_sources: [
-      { id: A, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2017" },
-      { id: B, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2018" }
+      { id: A, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Paper 2017" },
+      { id: B, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Paper 2018" }
     ],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [], answer_draft: `${draft}\n\n${SKIP}`
   } satisfies FinalizeResearchInput, { secret: SECRET }));

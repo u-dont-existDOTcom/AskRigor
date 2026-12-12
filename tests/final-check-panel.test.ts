@@ -1,3 +1,4 @@
+import { FUNDING_DECLARATION_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -109,7 +110,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates reading-depth checks." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" +
       communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
@@ -275,7 +276,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       await server.connect(b); await client.connect(a);
       const input = fixture({
         receipts: [issueResearchReceipt("full_text_lead", { doi: "10.1000/depth", state: "ABSTRACT_ONLY" }, { secret: SECRET })],
-        key_sources: [{ id: "10.1000/depth", status: "lead_only", read_depth: "abstract_only", answer_marker: "Study", other_route }],
+        key_sources: [{ id: "10.1000/depth", status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Study", other_route }],
         answer_draft: "[Study](https://doi.org/10.1000/depth) is a lead."
       });
       const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...input }) });
@@ -572,7 +573,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [RECEIPTS.abstract],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", read_depth: "metadata_only", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "metadata_only", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n[DOI citation](https://doi.org/${ABSTRACT_DOI}). ${metadata}`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -657,7 +658,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [abstract, search],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", read_depth: "found_in_search", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "found_in_search", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n${doiLink} The search listed it.`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -1033,7 +1034,11 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.judge.mockClear();
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
-      const result = await baseline.finish(call, "dev");
+      const baseCall = baseFundingGuidance !== undefined ? call : { ...call,
+        key_sources: (call.key_sources as FinalizeResearchInput["key_sources"] | undefined)?.map(
+          ({ funding: _funding, funding_quote: _quote, ...source }) => source),
+      };
+      const result = await baseline.finish(baseCall, "dev");
       const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
@@ -1058,6 +1063,15 @@ describe("evidence explorer switch and text fallback", () => {
           const { comparison: _comparison, ...sharedRound } = round!;
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
+        if (run === off) {
+          wire = baseFundingGuidance !== undefined
+            ? wire.replaceAll(FUNDING_DECLARATION_GUIDANCE, baseFundingGuidance)
+            : wire.replaceAll("Only seven checks can return", "Only six checks can return")
+              .replaceAll("the seven blocking checks", "the six blocking checks")
+              .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
+              .replaceAll(`); and each key source declares who paid. ${FUNDING_DECLARATION_GUIDANCE} All other diagnostics`,
+                "). All other diagnostics");
+        }
         return JSON.parse(sinceBase?.(wire) ?? wire);
       };
       expect(comparableWire(off!)).toEqual(comparableWire(base));
@@ -1075,6 +1089,7 @@ describe("evidence explorer switch and text fallback", () => {
 
   const baseRef = process.env.ASKRIGOR_EXPLORER_BASE || undefined;
   let baseDirectory: string | undefined;
+  let baseFundingGuidance: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     if (baseRef === undefined) return;
@@ -1085,8 +1100,16 @@ describe("evidence explorer switch and text fallback", () => {
     await run("git", ["archive", "--output", archive, stdout.trim(),
       "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
     await run("tar", ["-xf", archive, "-C", baseDirectory]);
-    const path = join(baseDirectory, "apps/research-mcp/src/register-tools.ts");
-    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ path));
+    const source = join(baseDirectory, "apps/research-mcp/src");
+    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ join(source, "register-tools.ts")));
+    const { finalizeResearchRuntimeInputSchema }: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
+      await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
+    const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
+      { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
+    ]);
+    if (declared.success && declared.data[0]?.funding === "no_stake_found") {
+      ({ FUNDING_DECLARATION_GUIDANCE: baseFundingGuidance } = await import(/* @vite-ignore */ join(source, "study-funding.ts")));
+    }
   });
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });

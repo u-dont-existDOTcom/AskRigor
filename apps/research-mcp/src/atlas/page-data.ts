@@ -159,6 +159,7 @@ export interface ShownFinding {
   status: ShownStatus;
   topic: { key: string; label: string } | null;
   claim: string;
+  fundingFlag?: NonNullable<AtlasPublishedFinding["funding_flag"]>;
   certainty: AtlasCertainty | null;
   appliesTo: string | null;
   kind: AtlasFindingKind | null;
@@ -503,6 +504,7 @@ function fromPublished(publication: AtlasPagePublication, published: AtlasPublis
     status: { kind: "unreviewed" },
     topic: published.topic === null ? null : { key: published.topic.key, label: published.topic.label },
     claim: published.claim,
+    ...(published.funding_flag === undefined ? {} : { fundingFlag: published.funding_flag }),
     certainty: published.certainty,
     appliesTo: published.applies_to,
     kind: published.kind,
@@ -675,6 +677,11 @@ function fromCanonical(
     },
     topic: finding.topic,
     claim: content.wording,
+    // The original card's flag applies only while this exact claim and evidence are still shown.
+    ...(publication.published?.funding_flag !== undefined && publication.published.claim === content.wording &&
+      publication.published.sources.length === sources.length &&
+      publication.published.sources.every((source) => canonicalSourceOnly(source, sources) !== null)
+      ? { fundingFlag: publication.published.funding_flag } : {}),
     certainty: content.certainty,
     appliesTo: content.appliesTo,
     kind: content.kind ?? null,

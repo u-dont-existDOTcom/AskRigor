@@ -1,3 +1,4 @@
+import { fundingFlagsFromReceipt } from "../study-funding.js";
 import { atlasBasisFromReceipt,
   normalizedFindingsText
 } from "./card.js";
@@ -357,6 +358,7 @@ export class FindingsSaveService {
         (value) => screenFindingsText(value) ?? (holdsYouTubeReference(value) ? "youtube_reference" : undefined),
         withoutYouTubeLinks);
       const readings = findingReadingFromReceipt(receipt.claims.rd, input.findings_card);
+      const funding = fundingFlagsFromReceipt(receipt.claims.ff, input.findings_card.findings.length);
       const card: StoredFindingsCard = {
         ...stored.card,
         findings: stored.card.findings.map((finding, index) => {
@@ -364,11 +366,13 @@ export class FindingsSaveService {
           const signed = bases?.[original] ?? [];
           const lines = backing.get(original) ?? [];
           const reading = readings.get(original) ?? [];
+          const fundingFlag = funding.get(original);
           return {
             ...finding,
             ...(signed.length === 0 ? {} : { verified_bases: signed }),
             ...(lines.length === 0 ? {} : { backing: lines }),
             ...(reading.length === 0 ? {} : { source_reading: reading }),
+            ...(fundingFlag === undefined ? {} : { funding_flag: fundingFlag }),
           };
         }),
       };

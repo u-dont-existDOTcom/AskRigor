@@ -140,6 +140,7 @@ source receipts and links, declared read depth, binary arithmetic and shown
 figures, a named-harm screen when safety claims are declared, and retractions.
 Owner answer 217b (2 November 2026) adds a sixth: a plain answer registered
 before the research and passed in receipts is compared claim by claim.
+Owner answer 467b (3 December 2026) adds a seventh: each key source declares who paid for it.
 Other diagnostics are notes and consume no rounds. Material limits stay in the
 result for the AI to include in its own words; the panel also lists every
 limit, folded, beneath a passing answer, with the checked answer's figures

@@ -55,9 +55,9 @@ export const RECEIPTS = {
 
 const declaration = { status: "not_applicable" as const, reason: "Synthetic fixture isolates the closing comparison." };
 const KEY_SOURCES = {
-  audited: { id: AUDITED, status: "validated" as const, read_depth: "full_text_audited" as const, answer_marker: "Audited trial" },
-  full: { id: FULL, status: "lead_only" as const, read_depth: "full_text_read" as const, answer_marker: "Full-text cohort" },
-  abstract: { id: ABSTRACT_PMID, status: "lead_only" as const, read_depth: "abstract_only" as const,
+  audited: { id: AUDITED, status: "validated" as const, funding: "no_stake_found" as const, read_depth: "full_text_audited" as const, answer_marker: "Audited trial" },
+  full: { id: FULL, status: "lead_only" as const, funding: "no_stake_found" as const, read_depth: "full_text_read" as const, answer_marker: "Full-text cohort" },
+  abstract: { id: ABSTRACT_PMID, status: "lead_only" as const, funding: "lesser_tie" as const, read_depth: "abstract_only" as const,
     answer_marker: "Abstract study" },
 };
 const LINKS = {

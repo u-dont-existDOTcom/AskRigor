@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EUROPE_PMC_SECTIONS, EUROPE_PMC_FULL_TEXT_COVERAGE, europePmcSections } from "../apps/research-mcp/src/europe-pmc-sections.js";
-import { finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
@@ -30,7 +30,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   commercial_review_applicability: { status: "not_applicable", reason: "Synthetic fixture concerns no commercial product." },
   intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
   lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-  key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated" }], absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
+  key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "lesser_tie" as const }], absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: `[Study](https://doi.org/${DOI}) reports a synthetic mechanism.`, ...overrides
 });
 // The answer carries the sentence its no_real_world_outcome declaration requires (owner question 125).
@@ -140,7 +140,7 @@ describe("full_text_search declaration gate", () => {
     { status: "run", queries: [""] }, { status: "run", queries: ["x".repeat(501)] },
     { status: "searched", queries: [QUERY] }, { status: "run", queries: [QUERY], coverage: "Europe PMC full texts" }
   ])("rejects invalid input %j", (full_text_search) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), full_text_search }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), full_text_search }).success).toBe(false);
   });
   // One object, not two alternatives (ChatGPT's app showed the union as "unknown", 2026-10-16): a status without its
   // field gets the declaration step, and a field the status does not use is left unused.

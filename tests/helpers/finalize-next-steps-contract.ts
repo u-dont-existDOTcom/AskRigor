@@ -60,7 +60,8 @@ export function assertNextStepsContract<T extends FinalizeResearchOutput>(result
 
 // Existing fixtures isolate other gate rules. Their study citations now carry visible links too.
 export function fixtureStudyLinks(input: Record<string, unknown>): string {
-  return ((input.key_sources ?? []) as Array<{ id: string }>).map(({ id }) => {
+  const later = input.later_inputs as { key_sources?: unknown } | undefined;
+  return ((later?.key_sources ?? input.key_sources ?? []) as Array<{ id: string }>).map(({ id }) => {
     const normalized = normalizeIdentifier(id);
     const url = /^\d+$/u.test(normalized) ? `https://pubmed.ncbi.nlm.nih.gov/${normalized}/`
       : /^PMC\d+$/u.test(normalized) ? `https://pmc.ncbi.nlm.nih.gov/articles/${normalized}/`

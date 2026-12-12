@@ -282,7 +282,7 @@ describe("finalize_research with the reading on", () => {
       research_target: "How quickly does the body clear this drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "No coded product." },
-      key_sources: [{ read_depth: "partial_text", answer_marker: "Study", id: "PMC10518852", status: "validated" }],
+      key_sources: [{ read_depth: "partial_text", answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }],
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
       safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
       answer_draft: `${QUOTE}\n\n[Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10518852/)`,
