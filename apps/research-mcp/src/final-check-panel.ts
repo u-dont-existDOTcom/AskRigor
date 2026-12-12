@@ -296,6 +296,20 @@ function renderFinalCheck(doc, structuredContent) {
       for (const limit of strings(result.limits)) appendText("li", limit, list);
       checked.appendChild(list);
     }
+    if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {
+      appendText("p", "Areas the AI set aside. These are the AI's own reasons. AskRigor did not check them.", checked);
+      for (const study of result.audit_limit_reasons) {
+        if (typeof study?.source !== "string" || !Array.isArray(study.areas)) continue;
+        appendText("p", study.source, checked);
+        const list = doc.createElement("ul");
+        for (const entry of study.areas) {
+          if (typeof entry?.area === "string" && typeof entry.reason === "string") {
+            appendText("li", entry.area + " — " + entry.reason, list);
+          }
+        }
+        checked.appendChild(list);
+      }
+    }
     const listed = result.check_findings && typeof result.check_findings === "object" &&
       Array.isArray(result.check_findings.findings) ? result.check_findings.findings.filter((entry) => entry &&
         entry.reader === true && typeof entry.id === "string") : [];

@@ -500,6 +500,42 @@ quote's words are the AI's, as above; where they sit is not checked; a lower dec
 (part of a text, an abstract no record shows) stands as the AI's account, listed apart; and a key source with no
 `read_depth` and no receipt showing a reading has no reading, so the result and the panel leave it out.
 
+What each key study's method audit marked (W49, owner answer 507a, 12 December 2026)
+
+A study audit signs which of its 13 areas it marked as a limit (`lim`) or left unclear (`unc`).
+It also signs which treatment or comparison program the paper did not describe (`pnd`).
+The final check uses the latest signed audit carrying marks for that paper. Receipts tie its DOI, PMID and PMCID
+together. The same lookup selects the audit carrying figures. Each marked key study gets one limit. It states only
+what the audit marked: all its marked areas, including any program the paper did not describe.
+
+Beside the result, the AI explains the areas that most affect the claim, in its own words. It gives more detail
+when the study is central to the answer. For each marked area of a cited key study, `later_inputs.audit_limits`
+takes one of two entries. Both use the source id from `key_sources` and the audit's area name.
+
+- `{source, area, quote}` gives the words that explain the problem beside the result, copied from `answer_draft`.
+- `{source, area, reason}` explains in a few words why the area does not affect that result. Use the answer's
+  language. The reason must be text, with 1 to 160 Unicode code points after trimming spaces from the ends.
+
+Under a passing answer, the panel lists all the marks. For each study it also shows the areas the AI set aside
+and the AI's own reasons. AskRigor does not check their meaning. Giving both fields or neither gets a declaration
+note. So does a quote the draft does not show, an unusable reason, or an entry that names no key source.
+A well-formed entry for an unmarked area adds nothing. A cited study gets a note listing only marked areas with
+neither a shown quote nor a usable reason.
+
+The check keeps the first 60 usable entries across studies. If more than 60 arrive, a note reports the cap.
+If the cited studies have more than 60 marked areas, any areas left without an entry stay in the note.
+The panel still lists every mark and can show only the reasons received within the cap.
+These notes and limits add no next step and consume no round.
+
+The quote check looks for whole words and numbers in visible prose, including link labels: a link in the quote counts
+by its label, a link's edges are word boundaries, and words only in a link's address don't count. The quote can appear in
+any paragraph. The model declares which area those words address. A receipt signed before this build carries no marks and
+changes nothing, and so does a review audit's. The study audit returns the same guidance in its text summary and
+its optional structured field `audit_limits_guidance`. On Gemini the study audit's sentence is unchanged from before:
+the answer says each marked area beside the result, or why it does not bear on it. Gemini's final check cannot take
+reasons and has no panel for them.
+Review audits, Gemini's final check, the findings card and the Atlas are unchanged.
+
 How each source was read, said beside the source (owner answer 493: 1c, 2b and 3b, 10 December 2026; not released, as
 the release changes research rules, what people see and which answers are "checked"). The owner asked that an answer
 say how each source was read, and how far it was analysed, where the source is mentioned; the rule covered only a study

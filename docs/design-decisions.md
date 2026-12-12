@@ -298,6 +298,18 @@ Not done: a model check on other people's answers before payments and a privacy 
 Why: the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from considering something at your max intelligence", after his app asked him for the first time to switch models because of a guardrail; on 19 Nov he asked that conflicts of interest and misconduct stay stateable.\
 Not done: rewording, splitting or disguising a request to get past a model's rules, or pointing readers to what a model declined to give (no links in an entry; no retrieval directions or prompts in the limits note); a blocking check (the six stay six); judging in code whether a safety rule did it, or vouching for a report of it; asking for a declaration of none (the check never says there was none: a model often can't see its own guardrail); the HRP sentence that asks the AI to declare it (the owner's question). · Requested: 21 Nov 2026 (promise P69); corrected after Codex's red team the same day. Decided: 22 Nov 2026 (owner answer 400a): HRP 20.6.44's LimitsNote asks every AI for it, and the release turns `ASKRIGOR_SAFETY_LIMITS` on; not yet released.
 
+**Account for every area a key study's audit marked. Put the important ones beside the result.**
+
+The AI explains the problems that most affect the claim it takes from the study, with more detail for a study
+central to the answer (owner answer 422a, 26 Nov 2026). For every other marked area it gives AskRigor a few words
+on why the area does not affect that result. The panel lists all marks and shows the AI's own reason for each
+area it set aside. AskRigor does not check those reasons. This includes areas the audit left unclear and programs
+the paper did not describe. Bug reports 103, 119 and 134 showed how a study label could take the place of its limits.
+
+The owner chose option a on 12 Dec 2026 (507a). He declined b, which would leave the AI's choice unseen,
+c, which would list the limits alone, and d, the draft as built, which asked for words in the answer on every
+marked area. Missing entries give notes and consume no round. Built in draft W49. Release pending.
+
 ## The Atlas and cards
 
 **16 Nov 2026 owner update: preserve unusually time-saving, connected, well-sourced in-depth research, even when some individual findings are mainstream. This supersedes the novelty-only Atlas publication test for qualifying research dossiers.**
