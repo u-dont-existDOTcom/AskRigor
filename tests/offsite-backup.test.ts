@@ -292,7 +292,7 @@ function expectRefused(result: Run, message: RegExp) {
 }
 
 describe("the daily locked copy", () => {
-  it("streams one dump through age, uploads it and then its manifest with the write key, and records the success",
+  it("streams the dump stand-in through the age stand-in, uploads it and its manifest with real curl and the write key",
     { timeout: 60_000 }, async () => {
       const result = await backup({ FAKE_EPOCH: "1797131402" });
       expect(result.stderr).toBe("");
@@ -367,7 +367,7 @@ describe("the daily locked copy", () => {
       .toMatch(/^file askrigor_living_evidence askrigor_living_evidence\.pgdump\.age 5000000000 [0-9a-f]{64}$/mu);
   });
 
-  it("signs with curl 7.87.0 or newer", { timeout: 60_000 }, async () => {
+  it("accepts a curl that reports 7.87.0 or newer (the signing here is by this computer's own curl)", { timeout: 60_000 }, async () => {
     expect((await backup({ FAKE_EPOCH: "1797131402", CURL_VERSION: "7.87.0" })).status).toBe(0);
     expect((await backup({ FAKE_EPOCH: "1797217802", CURL_VERSION: "8.11.1" })).status).toBe(0);
     expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-14T031002Z"]);
@@ -534,7 +534,7 @@ describe("the daily locked copy", () => {
     expectNothingStaged();
   });
 
-  it("waits up to 15 minutes for a database that is still starting after downtime", { timeout: 60_000 }, async () => {
+  it("waits, 30 tries 30 s apart (sleep stubbed), for a database stand-in that refuses its first connections", { timeout: 60_000 }, async () => {
     const waited = await backup({ FAKE_EPOCH: "1797131402", DB_READY_AFTER: "2" });
     expect(waited.stderr).toBe("");
     expect(waited.status).toBe(0);
@@ -550,7 +550,7 @@ describe("the daily locked copy", () => {
     expectNothingStaged();
   });
 
-  it("checks free space before it dumps anything", { timeout: 60_000 }, async () => {
+  it("checks the free space df reports (a stand-in here) before it dumps anything", { timeout: 60_000 }, async () => {
     expectRefused(await backup({ LOW_DISK: "yes" }), /insufficient free space for staging and its 1 GiB reserve/u);
     expect(existsSync(join(work, "pg_dump.args"))).toBe(false);
     expectRefused(await backup({ DB_SIZE: String(2 ** 60) }), /insufficient free space/u);
@@ -720,7 +720,7 @@ describe("what the copy leaves out", () => {
   const OWN_SECTION = "## Off-server locked daily copy (owner decision 501b)";
   const OWN_MAP_SECTION = "## Off-server locked daily copy (owner decision 501b; built, not installed)";
 
-  it("keeps out exactly the tables whose table data the privacy data map and the runbook promise to keep out of backups", () => {
+  it("keeps out exactly the tables named in the promise sentences it quotes from the privacy data map and the runbook", () => {
     const promised = new Set<string>();
     for (const { doc, heading, sentence, tables } of PROMISES) {
       const text = section(read(doc), heading);
@@ -737,7 +737,7 @@ describe("what the copy leaves out", () => {
       .toEqual(list("excluded_table_data"));
   });
 
-  it("finds no other promise to keep something out of backups in the privacy page, the privacy data map or the runbook", () => {
+  it("finds no other sentence matching its English phrases for keeping data out of backups (a promise worded otherwise passes unseen)", () => {
     const phrase = /exclud\w* (?:\w+ )?from (?:[\w-]+ )*backups?|backups? exclude|exclude-table-data|(?:out|kept out|stays? out) of (?:\w+ )*backups?/iu;
     const known = [...PROMISES.map(({ sentence }) => sentence), ...NOT_DATABASE];
     for (const doc of [PRIVACY_MAP, PRIVACY_PAGE, README]) {
@@ -779,7 +779,7 @@ describe("what the copy leaves out", () => {
     expect([...compose.matchAll(/^\s+POSTGRES_DB: (\S+)$/gmu)].map(([, name]) => name)).toEqual(list("databases"));
   });
 
-  it("quotes, in the activation step, every privacy statement that turning the copy on makes untrue", () => {
+  it("quotes, in the activation step, every privacy statement its English phrases for no off-host backup find", () => {
     const flat = (text: string) => text.replace(/\s+/gu, " ");
     const activation = flat(section(read(README), "### Turning it on: the statements that change"));
     const map = read(PRIVACY_MAP);
@@ -800,7 +800,7 @@ describe("the freshness check and the alert", () => {
   const unit = (name: string) => read(`deploy/systemd/${name}`);
   const alert = "askrigor-offsite-backup-alert.service";
 
-  it("runs daily at 03:10 UTC after the 02:15 export, catches up after downtime and is installed switched off", () => {
+  it("declares, in the unit files, a daily 03:10 UTC timer after the 02:15 export, catch-up after downtime, and no self-enabling", () => {
     const timer = unit("askrigor-offsite-backup.timer").split("\n");
     expect(timer.filter((line) => line.startsWith("OnCalendar="))).toEqual(["OnCalendar=*-*-* 03:10:00 UTC"]);
     expect(timer).toEqual(expect.arrayContaining(["Persistent=true", "Unit=askrigor-offsite-backup.service",
@@ -824,7 +824,7 @@ describe("the freshness check and the alert", () => {
     }
   });
 
-  it("sends both a failed copy and a stale one to the separate issue reporter, which alone holds the issue token", () => {
+  it("names the separate issue reporter as OnFailure of both units, and only it loads the issue token (unit files read, systemd not run)", () => {
     const check = unit("askrigor-offsite-backup-freshness.service");
     expect(check).toContain("OnFailure=" + alert);
     expect(check).toContain("PrivateNetwork=yes");
@@ -865,7 +865,7 @@ describe("the freshness check and the alert", () => {
     }
   });
 
-  it("opens one fixed issue per incident, retries a failed post and sends no stamp, run or credential", () => {
+  it("posts one fixed issue per incident to a curl stand-in, posts again on the start after a failed post, and sends no stamp, run or credential", () => {
     const sent = join(work, "request");
     const code = join(work, "status");
     writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
@@ -967,7 +967,7 @@ describe("restoring on a trusted machine", () => {
   };
   const args = (target = "restore_check") => ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), RUN, target];
 
-  it("lists only complete copies, downloads one with the read key, checks it and streams it unlocked into pg_restore",
+  it("lists only complete copies, downloads one with the read key, checks it and streams the age stand-in's output into the pg_restore stand-in",
     { timeout: 60_000 }, async () => {
       await made();
       s3.objects.set("daily/2026-12-14T031002Z/askrigor_living_evidence.pgdump.age", Buffer.from("no manifest yet"));
@@ -1250,7 +1250,7 @@ describe("restoring on a trusted machine", () => {
       }
     });
 
-  it("restores only into a container without a network, and notes one without a memory limit", { timeout: 60_000 },
+  it("refuses a container Docker (stubbed) reports with a network, and notes one without a memory limit", { timeout: 60_000 },
     async () => {
       await made();
       const networked = await restore(args(), { CONTAINER_ISOLATION: "bridge 8589934592" });
@@ -1264,7 +1264,7 @@ describe("restoring on a trusted machine", () => {
         + "hostile copy could use all of this computer's memory.\n");
     });
 
-  it("restores a copy of a database that lacks some of the left-out logs, and says which", { timeout: 60_000 }, async () => {
+  it("restores a copy of a database the psql stand-in reports without some of the left-out logs, and says which", { timeout: 60_000 }, async () => {
     await made();
     const result = await restore(args(), {
       ABSENT_TABLES: "living_evidence.research_full_call_log living_evidence.research_full_call_log_erasures" });

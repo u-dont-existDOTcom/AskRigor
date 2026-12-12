@@ -6,8 +6,11 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 
 // Owner decision 501b: a local stand-in for an S3-compatible bucket with versioning, as Object Lock requires. It checks
-// each request's AWS signature (version 4) and payload hash as a real bucket does, and it gives the write key PUT only
-// and the read key GET only, as the owner's two application keys do. Nothing here reaches a real storage service.
+// each request's AWS signature (version 4, by the specification's canonical form) and payload hash, and it gives the
+// write key PUT only and the read key GET only, as the owner's two application keys are meant to. What it does not do:
+// it keeps every version unconditionally (no lock is enforced and no lifecycle rule removes anything), its lock report
+// is a fixed default, it pages listings only as a test sets, and it models no provider's quirks or limits. Nothing here
+// reaches a real storage service, so passing tests say nothing about how Backblaze or Amazon behave.
 export const REGION = "eu-central-003";
 export const BUCKET = "askrigor-offsite-synthetic";
 export const WRITE_KEY = { id: "SYNTHWRITE0001", secret: "synthetic-write+/Secret00000001" };
