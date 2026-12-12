@@ -425,12 +425,15 @@ describe("the daily locked copy", () => {
 
   it("counts no upload whose answer broke off, though the bucket stored it, and the next run uploads again",
     { timeout: 60_000 }, async () => {
-      // The bucket stores the manifest and answers 200, but the connection drops before the answer ends: curl exit 18.
+      // The bucket stores the manifest and answers 200, but the connection drops before the answer ends. curl then exits
+      // with a number other than 0, and which one depends on its version (18 with curl 8.5, 56 with curl 8.18), so the
+      // number is not pinned.
       s3.cut("PUT", /manifest\.txt$/u, 0);
       const cut = await backup({ FAKE_EPOCH: "1797131402", CURL_NO_RETRY: "1" });
       expect(cut.status).toBe(1);
-      expect(cut.stderr).toBe("Uploading manifest.txt failed (curl exit 18, HTTP status 200). The run is incomplete without "
-        + "its manifest.\n");
+      expect(cut.stderr).toMatch(
+        /^Uploading manifest\.txt failed \(curl exit [1-9]\d*, HTTP status 200\)\. The run is incomplete without its manifest\.\n$/u,
+      );
       expect(existsSync(join(state(), "last-success"))).toBe(false);
       // The lost answer still left a stored version.
       expect(s3.objects.has("daily/2026-12-13T031002Z/manifest.txt")).toBe(true);
@@ -1114,14 +1117,16 @@ describe("restoring on a trusted machine", () => {
         const result = await restore(["versions", join(work, "cfg", "read")]);
         expect(result.status, String(keep)).toBe(1);
         expect(result.stdout, String(keep)).toBe("");
-        expect(result.stderr, String(keep)).toBe("A download from the bucket did not complete (curl exit 18, HTTP status "
-          + "200). Nothing from it was used; try again.\n");
+        // curl's exit number for a transfer that broke off depends on its version, so only "not 0" is checked.
+        expect(result.stderr, String(keep)).toMatch(
+          /^A download from the bucket did not complete \(curl exit [1-9]\d*, HTTP status 200\)\. Nothing from it was used; try again\.\n$/u,
+        );
       }
       s3.cut("GET", /^daily\/.*\/manifest\.txt$/u, "all");
       rmSync(join(work, "restored.bin"), { force: true });
       const restored = await restore(args());
       expect(restored.status).toBe(1);
-      expect(restored.stderr).toMatch(/^A download from the bucket did not complete \(curl exit 18, HTTP status 200\)\./u);
+      expect(restored.stderr).toMatch(/^A download from the bucket did not complete \(curl exit [1-9]\d*, HTTP status 200\)\./u);
       expect(existsSync(join(work, "restored.bin"))).toBe(false);
     });
 
