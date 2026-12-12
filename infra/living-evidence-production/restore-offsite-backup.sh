@@ -101,6 +101,53 @@ excluded_table_data=(
   living_evidence.research_full_call_log_erasures
 )
 version_pattern='^[A-Za-z0-9._+/=-]{1,1024}$'
+# The core tables whose rows the manifest counts, the same list as restore-offsite-backup.sh's (the tests compare them).
+core_tables=(
+  living_evidence.schema_migrations
+  living_evidence.research_use_accounts
+  living_evidence.research_contribution_proposals
+  living_evidence.evidence_gap_submissions
+  living_evidence.atlas_findings
+  living_evidence.research_dossiers
+  living_evidence.research_record_steps
+  living_evidence.research_record_results
+)
+# One query for a database's facts, the same in both scripts: "tables N" (ordinary and partitioned tables outside the
+# system schemas), "migration ID" or "migration none", then "rows TABLE N" or "rows TABLE absent" for each core table in
+# order. A table is counted only when it exists, inside query_to_xml, because PostgreSQL looks up every table a
+# statement names before running any of it.
+facts_sql() {
+  local list
+  printf -v list "'%s'," "${core_tables[@]}"
+  cat <<SQL
+-- askrigor core facts
+SELECT 'tables ' || count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+  AND n.nspname NOT LIKE 'pg\_toast%' AND n.nspname NOT LIKE 'pg\_temp%';
+SELECT 'migration ' || CASE WHEN to_regclass('living_evidence.schema_migrations') IS NULL THEN 'none'
+  ELSE coalesce((xpath('/row/m/text()', query_to_xml(
+    'SELECT max(migration_id) AS m FROM living_evidence.schema_migrations', false, true, '')))[1]::text, 'none') END;
+SELECT 'rows ' || t || ' ' || CASE WHEN to_regclass(t) IS NULL THEN 'absent'
+  ELSE (xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM %s', t), false, true, '')))[1]::text END
+FROM unnest(ARRAY[${list%,}]) WITH ORDINALITY AS core(t, position) ORDER BY position;
+SQL
+}
+# Reads facts_sql's answer from standard input into fact_tables, fact_migration and fact_rows (one per core table), or
+# returns 1 when the answer is not exactly that.
+read_facts() {
+  local lines=() i
+  mapfile -t lines
+  ((${#lines[@]} == ${#core_tables[@]} + 2)) || return 1
+  [[ ${lines[0]} =~ ^tables\ ([0-9]{1,9})$ ]] || return 1
+  fact_tables=${BASH_REMATCH[1]}
+  [[ ${lines[1]} =~ ^migration\ ([A-Za-z0-9_.-]{1,128})$ ]] || return 1
+  fact_migration=${BASH_REMATCH[1]}
+  fact_rows=()
+  for i in "${!core_tables[@]}"; do
+    [[ ${lines[i + 2]} =~ ^rows\ ([a-z_.]+)\ ([0-9]{1,15}|absent)$ && ${BASH_REMATCH[1]} == "${core_tables[i]}" ]] || return 1
+    fact_rows+=("${BASH_REMATCH[2]}")
+  done
+}
 work=$(mktemp -d -- "${TMPDIR:-/tmp}/askrigor-offsite-restore.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 # RFC 3986 encoding for a query value: every byte except the unreserved A-Z a-z 0-9 - . _ ~ as %XX in capitals, once.
@@ -475,6 +522,7 @@ fi
 # The manifest is untrusted input too: every line must be one the backup writes, each at most as often as it writes it.
 [[ $(head -n 1 -- "$work/manifest.txt") == 'askrigor-offsite-backup 1' ]] || fail "The manifest has an unknown format."
 manifest_run='' created='' dump_major='' recipients=0 excluded=() files=() file='' bytes='' sha=''
+facts_seen=' ' expected_tables='' expected_migration='' expected_rows=()
 line_number=0
 while IFS= read -r line || [[ -n $line ]]; do
   ((++line_number))
@@ -490,6 +538,22 @@ while IFS= read -r line || [[ -n $line ]]; do
   elif [[ $line =~ ^excluded-table-data\ ([a-z_][a-z0-9_]{0,62}\.[a-z_][a-z0-9_]{0,62})$ &&
       " ${excluded[*]} " != *" ${BASH_REMATCH[1]} "* ]]; then
     excluded+=("${BASH_REMATCH[1]}")
+  elif [[ $line =~ ^tables\ ([a-z][a-z0-9_]{0,62})\ ([0-9]{1,9})$ && $facts_seen != *" tables:${BASH_REMATCH[1]} "* ]]; then
+    facts_seen+="tables:${BASH_REMATCH[1]} "
+    [[ ${BASH_REMATCH[1]} != "$source_database" ]] || expected_tables=${BASH_REMATCH[2]}
+  elif [[ $line =~ ^migration\ ([a-z][a-z0-9_]{0,62})\ ([A-Za-z0-9_.-]{1,128})$ &&
+      $facts_seen != *" migration:${BASH_REMATCH[1]} "* ]]; then
+    facts_seen+="migration:${BASH_REMATCH[1]} "
+    [[ ${BASH_REMATCH[1]} != "$source_database" ]] || expected_migration=${BASH_REMATCH[2]}
+  elif [[ $line =~ ^rows-before-dump\ ([a-z][a-z0-9_]{0,62})\ ([a-z_.]+)\ ([0-9]{1,15}|absent)$ &&
+      " ${core_tables[*]} " == *" ${BASH_REMATCH[2]} "* &&
+      $facts_seen != *" rows:${BASH_REMATCH[1]}:${BASH_REMATCH[2]} "* ]]; then
+    facts_seen+="rows:${BASH_REMATCH[1]}:${BASH_REMATCH[2]} "
+    if [[ ${BASH_REMATCH[1]} == "$source_database" ]]; then
+      for index in "${!core_tables[@]}"; do
+        [[ ${core_tables[index]} != "${BASH_REMATCH[2]}" ]] || expected_rows[index]=${BASH_REMATCH[3]}
+      done
+    fi
   elif [[ $line =~ ^file\ ([a-z][a-z0-9_]{0,62})\ ([a-z0-9_]+\.pgdump\.age)\ ([0-9]{1,10})\ ([0-9a-f]{64})$ &&
       " ${files[*]} " != *" ${BASH_REMATCH[1]} "* && ${BASH_REMATCH[2]} == "${BASH_REMATCH[1]}.pgdump.age" ]] &&
       ((10#${BASH_REMATCH[3]} > 0 && 10#${BASH_REMATCH[3]} <= max_object_bytes)); then
@@ -511,6 +575,9 @@ done
 ((${#excluded[@]} == ${#excluded_table_data[@]})) ||
   fail "The manifest lists tables other than the three logs left out of the copy. The restore refuses such a copy."
 [[ -n $file ]] || fail "The manifest has no copy of $source_database."
+if [[ -z $expected_tables || -z $expected_migration ]] || ((${#expected_rows[@]} != ${#core_tables[@]})); then
+  fail "The manifest does not give $source_database's table count, latest migration and core-table rows. The restore refuses such a copy."
+fi
 
 # A copy can hold any SQL its maker chose, and pg_restore runs it as the container's superuser: the container must have
 # no network, and should have a memory limit.
@@ -563,7 +630,7 @@ fi
 if ! age --decrypt --identity "$identity" -- "$work/$file" |
     "${pg[@]}" pg_restore --username=postgres --dbname="$target" --no-owner --no-privileges --exit-on-error \
       --single-transaction; then
-  fail "The restore failed and was rolled back. Check the identity, the container and the recovery database."
+  fail "The restore failed and was rolled back. Check the identity. Remove the container (docker rm -f $container) and start a new one before trying again."
 fi
 rm -f -- "$work/$file"
 
@@ -579,14 +646,36 @@ present=() absent=()
 for table in "${excluded[@]}"; do
   if ! in_target "$table"; then absent+=("$table"); continue; fi
   rows=$(query "$target" <<< "SELECT count(*) FROM $table;")
-  [[ $rows == 0 ]] || fail "The restored copy holds rows of $table, which should stay out of backups. Drop $target."
+  [[ $rows == 0 ]] || fail "The restored copy holds rows of $table, which should stay out of backups. Remove the container (docker rm -f $container) and do not use this copy."
   present+=("$table")
 done
-tables=$(query "$target" <<< "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema');")
-latest=none
-if in_target living_evidence.schema_migrations; then
-  latest=$(query "$target" <<< "SELECT max(migration_id) FROM living_evidence.schema_migrations;")
+# The restored copy's facts, by the query the backup ran just before the dump. The table count, the latest migration
+# and which core tables exist must match the manifest. Row counts are shown side by side: the backup counted them just
+# before pg_dump's snapshot began, so rows written in between can make a small difference.
+answer=$(query "$target" < <(facts_sql)) ||
+  fail "Could not count the restored copy's tables. Remove the container (docker rm -f $container) and do not use this copy."
+read_facts <<< "$answer" ||
+  fail "The count of the restored copy's tables had an unexpected form. Remove the container (docker rm -f $container) and do not use this copy."
+mismatches=()
+[[ $fact_tables == "$expected_tables" ]] || mismatches+=("$fact_tables tables where the manifest says $expected_tables")
+if [[ $fact_migration != "$expected_migration" ]]; then
+  mismatches+=("latest migration $fact_migration where the manifest says $expected_migration")
 fi
+row_lines=() differ=()
+for index in "${!core_tables[@]}"; do
+  before=${expected_rows[index]} after=${fact_rows[index]}
+  if [[ $before == absent || $after == absent ]]; then
+    [[ $before == "$after" ]] || mismatches+=("${core_tables[index]} is $([[ $after == absent ]] && echo missing || echo present) where the manifest says $([[ $before == absent ]] && echo absent || echo present)")
+  elif [[ $before != "$after" ]]; then
+    differ+=("${core_tables[index]} ($before before the dump, $after restored)")
+  fi
+  row_lines+=("  ${core_tables[index]} $before $after")
+done
+if ((${#mismatches[@]} > 0)); then
+  printf -v names '%s; ' "${mismatches[@]}"
+  fail "The restored copy does not match its manifest: ${names%; }. Remove the container (docker rm -f $container) and do not use this copy."
+fi
+tables=$fact_tables latest=$fact_migration
 if ((${#absent[@]} == 0)); then
   logs="the ${#present[@]} logs that stay out of backups are empty"
 else
@@ -595,4 +684,13 @@ else
 fi
 printf 'Restored copy %s of %s into %s: %s tables, latest migration %s, and %s.\n' \
   "$run" "$source_database" "$target" "$tables" "$latest" "$logs"
+printf 'The table count, the latest migration and which core tables exist match the manifest.\n'
+printf 'Rows of the core tables, counted by the backup just before the dump, then restored:\n'
+printf '%s\n' "${row_lines[@]}"
+if ((${#differ[@]} == 0)); then
+  printf 'Every count matches.\n'
+else
+  printf -v names '%s, ' "${differ[@]}"
+  printf 'These differ: %s. Rows written as the dump began can explain a small difference; a large one is a reason to doubt this copy.\n' "${names%, }"
+fi
 printf 'The recovery database holds private research data. Remove the container when the check is done.\n'

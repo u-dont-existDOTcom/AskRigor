@@ -38,6 +38,53 @@ excluded_table_data=(
   living_evidence.research_full_call_log
   living_evidence.research_full_call_log_erasures
 )
+# The core tables whose rows the manifest counts, the same list as restore-offsite-backup.sh's (the tests compare them).
+core_tables=(
+  living_evidence.schema_migrations
+  living_evidence.research_use_accounts
+  living_evidence.research_contribution_proposals
+  living_evidence.evidence_gap_submissions
+  living_evidence.atlas_findings
+  living_evidence.research_dossiers
+  living_evidence.research_record_steps
+  living_evidence.research_record_results
+)
+# One query for a database's facts, the same in both scripts: "tables N" (ordinary and partitioned tables outside the
+# system schemas), "migration ID" or "migration none", then "rows TABLE N" or "rows TABLE absent" for each core table in
+# order. A table is counted only when it exists, inside query_to_xml, because PostgreSQL looks up every table a
+# statement names before running any of it.
+facts_sql() {
+  local list
+  printf -v list "'%s'," "${core_tables[@]}"
+  cat <<SQL
+-- askrigor core facts
+SELECT 'tables ' || count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+  AND n.nspname NOT LIKE 'pg\_toast%' AND n.nspname NOT LIKE 'pg\_temp%';
+SELECT 'migration ' || CASE WHEN to_regclass('living_evidence.schema_migrations') IS NULL THEN 'none'
+  ELSE coalesce((xpath('/row/m/text()', query_to_xml(
+    'SELECT max(migration_id) AS m FROM living_evidence.schema_migrations', false, true, '')))[1]::text, 'none') END;
+SELECT 'rows ' || t || ' ' || CASE WHEN to_regclass(t) IS NULL THEN 'absent'
+  ELSE (xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM %s', t), false, true, '')))[1]::text END
+FROM unnest(ARRAY[${list%,}]) WITH ORDINALITY AS core(t, position) ORDER BY position;
+SQL
+}
+# Reads facts_sql's answer from standard input into fact_tables, fact_migration and fact_rows (one per core table), or
+# returns 1 when the answer is not exactly that.
+read_facts() {
+  local lines=() i
+  mapfile -t lines
+  ((${#lines[@]} == ${#core_tables[@]} + 2)) || return 1
+  [[ ${lines[0]} =~ ^tables\ ([0-9]{1,9})$ ]] || return 1
+  fact_tables=${BASH_REMATCH[1]}
+  [[ ${lines[1]} =~ ^migration\ ([A-Za-z0-9_.-]{1,128})$ ]] || return 1
+  fact_migration=${BASH_REMATCH[1]}
+  fact_rows=()
+  for i in "${!core_tables[@]}"; do
+    [[ ${lines[i + 2]} =~ ^rows\ ([a-z_.]+)\ ([0-9]{1,15}|absent)$ && ${BASH_REMATCH[1]} == "${core_tables[i]}" ]] || return 1
+    fact_rows+=("${BASH_REMATCH[2]}")
+  done
+}
 # One PUT may carry at most 5 GB on B2 (5 GiB on AWS). A larger copy needs a multipart upload, which this script does not
 # attempt, so it stops at the smaller figure.
 max_object_bytes=5000000000
@@ -139,9 +186,17 @@ fi
 run_epoch=$(date -u +%s)
 run=$(date -u -d "@$run_epoch" +%Y-%m-%dT%H%M%SZ)
 files=()
+facts=()
 total_bytes=0
 for name in "${databases[@]}"; do
   file=$name.pgdump.age
+  # The facts the restore compares, taken just before this database's dump. pg_dump's snapshot starts a moment later,
+  # so a row count can differ by rows written in between: the manifest labels them rows-before-dump.
+  answer=$("${database[@]}" sh -eu -c "$connect;"' exec psql -XqAt --no-password -v ON_ERROR_STOP=1 --dbname="$1"' \
+    psql "$name" < <(facts_sql)) || fail "Could not count the core tables of $name before its dump. Nothing was uploaded."
+  read_facts <<< "$answer" || fail "The count of $name's core tables had an unexpected form. Nothing was uploaded."
+  facts+=("tables $name $fact_tables" "migration $name $fact_migration")
+  for index in "${!core_tables[@]}"; do facts+=("rows-before-dump $name ${core_tables[index]} ${fact_rows[index]}"); done
   # A second reader lists the stream's table of contents as it passes, so the leave-outs are checked in the copy itself.
   mkfifo -m 0600 -- "$stage/toc.fifo"
   "${database[@]}" sh -c 'pg_restore --list && exec cat > /dev/null' < "$stage/toc.fifo" > "$stage/toc" &
@@ -180,6 +235,7 @@ done
     "$(date -u -d "@$run_epoch" +%Y-%m-%dT%H:%M:%SZ)" "$pg_dump_version"
   for key in "${recipient_keys[@]}"; do printf 'recipient %s\n' "$key"; done
   for table in "${excluded_table_data[@]}"; do printf 'excluded-table-data %s\n' "$table"; done
+  printf '%s\n' "${facts[@]}"
   for entry in "${files[@]}"; do
     file=${entry#*:}
     bytes=$(stat -c %s -- "$stage/$file")

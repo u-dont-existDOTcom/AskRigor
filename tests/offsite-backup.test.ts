@@ -44,6 +44,17 @@ const TOC = [
   "",
 ].join("\n");
 
+// The core tables whose rows the manifest counts, and the invented facts the database stand-in reports for them.
+const CORE = ["living_evidence.schema_migrations", "living_evidence.research_use_accounts",
+  "living_evidence.research_contribution_proposals", "living_evidence.evidence_gap_submissions",
+  "living_evidence.atlas_findings", "living_evidence.research_dossiers", "living_evidence.research_record_steps",
+  "living_evidence.research_record_results"];
+const CORE_ROWS = [57, 3, 2, 5, 11, 4, 120, 30];
+const FACTS = ["tables 148", "migration 0057_research_save_lock_wait",
+  ...CORE.map((table, index) => `rows ${table} ${CORE_ROWS[index]}`)].join("\n");
+const MANIFEST_FACTS = ["tables askrigor_living_evidence 148", "migration askrigor_living_evidence 0057_research_save_lock_wait",
+  ...CORE.map((table, index) => `rows-before-dump askrigor_living_evidence ${table} ${CORE_ROWS[index]}`)];
+
 const STUBS: Record<string, string> = {
   docker: `#!/usr/bin/env bash
 set -eu
@@ -86,6 +97,13 @@ case "$*" in
   *"SELECT 1"*) echo 1; exit 0 ;;
 esac
 sql=$(cat)
+# The facts query: the source database's answer for the backup, the recovery database's for the restore.
+case $sql in
+  *"-- askrigor core facts"*)
+    case "$*" in *--username=postgres*) printf '%s\\n' "\${RESTORED_FACTS:-$FACTS}" ;; *) printf '%s\\n' "\${SOURCE_FACTS:-$FACTS}" ;; esac
+    [ "\${FAIL:-}" != facts ] || exit 1
+    exit 0 ;;
+esac
 # As PostgreSQL does, a statement that names a missing table fails before any of it runs.
 for table in \${ABSENT_TABLES:-}; do
   case $sql in *"FROM $table;"*|*"FROM $table)"*) echo "ERROR:  relation \"$table\" does not exist" >&2; exit 1 ;; esac
@@ -96,8 +114,6 @@ case $sql in
   *"IS NOT NULL;"*)
     for table in \${ABSENT_TABLES:-}; do case $sql in *"'$table'"*) echo f; exit 0 ;; esac; done
     echo t ;;
-  *"max(migration_id) FROM living_evidence.schema_migrations"*) echo 0057_research_save_lock_wait ;;
-  *"information_schema.tables"*) echo 148 ;;
   *"count(*) FROM living_evidence.research_"*) echo "\${EXCLUDED_ROWS:-0}" ;;
   *) exit 95 ;;
 esac
@@ -241,7 +257,7 @@ function environment(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS: join(work, "cfg", "recipient"),
     ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE: join(work, "cfg", "offsite-backup-s3"),
     ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID: String(process.getuid?.() ?? 0),
-    POSTGRES_USER: "askrigor_migrator", POSTGRES_PASSWORD_FILE: join(work, "cfg", "password"),
+    POSTGRES_USER: "askrigor_migrator", POSTGRES_PASSWORD_FILE: join(work, "cfg", "password"), FACTS,
     ...extra,
   });
 }
@@ -295,7 +311,7 @@ describe("the daily locked copy", () => {
       expect(locked.toString("utf8")).not.toContain(SENTINEL);
       expect(manifestOf(run)).toBe([
         "askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-13T03:10:02Z", "pg_dump 17.6", `recipient ${RECIPIENT}`,
-        ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
+        ...EXCLUDED.map((table) => `excluded-table-data ${table}`), ...MANIFEST_FACTS,
         `file askrigor_living_evidence askrigor_living_evidence.pgdump.age ${locked.length} ${sha256(locked)}`, "",
       ].join("\n"));
       expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(`1797131402\n${run}\n`);
@@ -570,6 +586,34 @@ describe("the daily locked copy", () => {
   });
 });
 
+describe("the facts the manifest gives the restore", () => {
+  it("counts the core tables just before the dump, and uploads nothing when that count fails or reads wrong",
+    { timeout: 60_000 }, async () => {
+      expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+      const log = argv();
+      expect(log.indexOf("psql -XqAt --no-password -v ON_ERROR_STOP=1 --dbname=askrigor_living_evidence\n"))
+        .toBeLessThan(log.indexOf("pg_dump --no-password"));
+      expect(manifestOf("2026-12-13T031002Z")).toContain(MANIFEST_FACTS.join("\n") + "\n");
+      s3.objects.clear();
+      rmSync(join(state(), "last-success"));
+      expectRefused(await backup({ FAKE_EPOCH: "1797131403", FAIL: "facts" }),
+        /^Could not count the core tables of askrigor_living_evidence before its dump\. Nothing was uploaded\.$/mu);
+      const wrong = FACTS.replace("rows living_evidence.atlas_findings 11\n", "");
+      expectRefused(await backup({ FAKE_EPOCH: "1797131404", SOURCE_FACTS: wrong }),
+        /^The count of askrigor_living_evidence's core tables had an unexpected form\. Nothing was uploaded\.$/mu);
+      expectNothingStaged();
+    });
+
+  it("keeps the core-table list, the facts query and their reader the same in the backup and the restore", () => {
+    const block = (text: string) => text.slice(text.indexOf("# The core tables whose rows the manifest counts"),
+      text.indexOf("\n}\n", text.indexOf("read_facts() {")) + 3);
+    const backupBlock = block(readFileSync(BACKUP, "utf8"));
+    expect(backupBlock).toContain("facts_sql() {");
+    expect(backupBlock).toBe(block(readFileSync(RESTORE, "utf8")));
+    for (const table of CORE) expect(backupBlock).toContain(`\n  ${table}\n`);
+  });
+});
+
 describe("what the copy leaves out", () => {
   const script = read("infra/living-evidence-production/offsite-backup.sh");
   const list = (name: string, text = script) => {
@@ -824,6 +868,10 @@ describe("restoring on a trusted machine", () => {
       expect(result.status).toBe(0);
       expect(result.stdout).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: 148 tables, `
         + "latest migration 0057_research_save_lock_wait, and the 3 logs that stay out of backups are empty.\n"
+        + "The table count, the latest migration and which core tables exist match the manifest.\n"
+        + "Rows of the core tables, counted by the backup just before the dump, then restored:\n"
+        + CORE.map((table, index) => `  ${table} ${CORE_ROWS[index]} ${CORE_ROWS[index]}\n`).join("")
+        + "Every count matches.\n"
         + "The recovery database holds private research data. Remove the container when the check is done.\n");
       expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
       expect(readFileSync(join(work, "pg_restore.args"), "utf8").trim().split("\n")).toEqual([
@@ -1022,6 +1070,44 @@ describe("restoring on a trusted machine", () => {
         + "The restore refuses such a copy.\n");
     });
 
+  it("compares the restored copy with the manifest's facts: table count, migration and core tables must match",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const restoredFacts = (edit: (lines: string[]) => void) => {
+        const lines = FACTS.split("\n");
+        edit(lines);
+        return { RESTORED_FACTS: lines.join("\n") };
+      };
+      const discard = "Remove the container (docker rm -f askrigor-restore) and do not use this copy.\n";
+      const cases: Array<[string, (lines: string[]) => void, string]> = [
+        ["a table count", (lines) => { lines[0] = "tables 147"; }, "147 tables where the manifest says 148"],
+        ["a migration", (lines) => { lines[1] = "migration 0056_research_call_record_insertion_order"; },
+          "latest migration 0056_research_call_record_insertion_order where the manifest says 0057_research_save_lock_wait"],
+        ["a missing core table", (lines) => { lines[6] = "rows living_evidence.atlas_findings absent"; },
+          "living_evidence.atlas_findings is missing where the manifest says present"],
+      ];
+      for (const [name, edit, mismatch] of cases) {
+        const result = await restore(args(), restoredFacts(edit));
+        expect(result.status, name).toBe(1);
+        expect(result.stderr, name).toBe(`The restored copy does not match its manifest: ${mismatch}. ${discard}`);
+        expect(result.stdout, name).toBe("");
+      }
+      // Row counts are compared side by side, and a difference is named, not refused: they were taken before the dump.
+      const counts = await restore(args(), restoredFacts((lines) => { lines[8] = "rows living_evidence.research_record_steps 123"; }));
+      expect(counts.stderr).toBe("");
+      expect(counts.status).toBe(0);
+      expect(counts.stdout).toContain("\n  living_evidence.research_record_steps 120 123\n");
+      expect(counts.stdout).toContain("\nThese differ: living_evidence.research_record_steps (120 before the dump, 123 restored). "
+        + "Rows written as the dump began can explain a small difference; a large one is a reason to doubt this copy.\n");
+      // A manifest without the facts is refused before anything is downloaded.
+      const key = `daily/${RUN}/manifest.txt`;
+      s3.objects.set(key, Buffer.from(s3.objects.get(key)!.toString("utf8").replace(/^tables .*\n/mu, "")));
+      s3.requests.length = 0;
+      expect((await restore(args())).stderr).toBe("The manifest does not give askrigor_living_evidence's table count, latest "
+        + "migration and core-table rows. The restore refuses such a copy.\n");
+      expect(s3.requests.some(({ path }) => path.includes(".pgdump.age"))).toBe(false);
+    });
+
   it("restores only into a container without a network, and notes one without a memory limit", { timeout: 60_000 },
     async () => {
       await made();
@@ -1073,7 +1159,7 @@ describe("recovering after a break-in on the server", () => {
   const forged = Buffer.from("age-encryption.org/v1 synthetic stub\n" + rot13(forgedPlain));
   // Whoever holds the server also holds the public key, so a forged manifest can name it.
   const forgedManifest = (run: string) => ["askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-15T03:10:02Z",
-    "pg_dump 17.6", `recipient ${RECIPIENT}`, ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
+    "pg_dump 17.6", `recipient ${RECIPIENT}`, ...EXCLUDED.map((table) => `excluded-table-data ${table}`), ...MANIFEST_FACTS,
     `file askrigor_living_evidence ${DATA} ${forged.length} ${sha256(forged)}`, ""].join("\n");
   const version = (key: string, nth = 0) =>
     s3.objects.history.filter((entry) => entry.key === key && entry.body !== null)[nth]!.versionId;
