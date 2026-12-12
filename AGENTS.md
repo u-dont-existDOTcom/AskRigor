@@ -172,6 +172,9 @@ could undo, add or edit its entry. Every production release record in
 (`site/roadmap/index.html`), or its date in the comment for releases people
 wouldn't notice; `npm run test:run` checks it.
 Each release record also pastes `npx tsx scripts/switches-report.mts`'s output.
+First give the record a `## Deployed settings` section: one `` - `NAME=value` ``
+line for each setting whose production value was verified, one after another;
+the report reads only those, and without them it says every setting is unknown.
 
 ### Release completion and plugin synchronization
 
