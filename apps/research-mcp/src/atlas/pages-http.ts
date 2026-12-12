@@ -23,6 +23,7 @@ import {
 
 import {
   atlasPagesEnabledFromEnv,
+  atlasGuidelinesEnabledFromEnv,
   devAccountKeysFromEnv,
   livingEvidenceReuseConfigFromEnv,
   publicDossiersEnabledFromEnv,
@@ -35,10 +36,14 @@ import {
   PERSON_DISPUTE_ROUTE,
   newPersonDisputeToken,
   personDisputeOf,
+  parseDisputeFields,
   personDisputePath,
   personDisputeReply,
   renderAtlasPersonDispute,
 } from "./person-dispute-pages.js";
+import { GUIDELINE_CSS, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "./guideline-pages.js";
+import { readGuidelines } from "./guidelines/catalog.js";
+import type { GuidelineEntry } from "./guidelines/entry.js";
 import { personMarkSinceFromEnv, startAtlasPersonClaimsFromEnv, startAtlasPersonRetentionFromEnv } from "./person-reading.js";
 import {
   dossierTopicSection,
@@ -279,6 +284,8 @@ export type AtlasRoute =
   | { kind: "map" }
   | { kind: "comment-maps" }
   | { kind: "research-requests" }
+  | { kind: "guidelines" }
+  | { kind: "guideline" | "guideline-person"; slug: string }
   | { kind: "search" }
   | { kind: "sitemap" }
   // The public user count (user-counts.ts): its text page, and the image the home page shows.
@@ -334,7 +341,7 @@ export function isAtlasTarget(target: string | undefined): boolean {
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
  * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false, guidelines = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -345,6 +352,11 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
   if (researchRequests && pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
+  if (guidelines) {
+    if (pathname === "/atlas/guidelines") return { kind: "guidelines" };
+    const match = /^\/atlas\/guidelines\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/person)?$/u.exec(pathname);
+    if (match && match[1]!.length <= 100) return { kind: match[2] ? "guideline-person" : "guideline", slug: match[1]! };
+  }
   if (pathname === "/atlas/search") return { kind: "search" };
   if (pathname === "/atlas/sitemap.xml") return { kind: "sitemap" };
   if (pathname === USER_COUNTS_PATH) return { kind: "users" };
@@ -569,6 +581,7 @@ export interface CreateAtlasPagesHandlerOptions {
   enabled: boolean;
   /** ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled. */
   researchRequests?: boolean;
+  guidelines?: { entries?: readonly GuidelineEntry[]; store?: Pick<AtlasPersonClaimStore, "submitDispute" | "openGuidelineReviews" | "guidelineReviewHistory"> };
   /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
@@ -731,6 +744,11 @@ function hostOf(origin: string | null | undefined): string | null {
 
 export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions): AtlasPagesHandler {
   const researchRequests = options.researchRequests === true;
+  let guidelines: readonly GuidelineEntry[] | undefined;
+  if (options.guidelines) {
+    try { guidelines = options.guidelines.entries ?? readGuidelines(); }
+    catch { console.error("Atlas guideline catalog unavailable. Guideline routes disabled."); }
+  }
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
@@ -1356,6 +1374,60 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     await requestMessage(request, response, reply.status, reply.title, reply.text, back, [], "Back to the finding");
   };
 
+  const guidelineRoute = async (route: Extract<AtlasRoute, { kind: "guidelines" | "guideline" | "guideline-person" }>,
+    request: IncomingMessage, response: ServerResponse, addressKey: string) => {
+    const store = options.guidelines?.store;
+    const now = clock();
+    const day = now.toISOString().slice(0, 10);
+    const send = (body: string) => {
+      const rendered = checked({ status: 200, html: body });
+      write(response, 200, HTML, request.method === "HEAD" ? "" : rendered.html,
+        { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
+    };
+    if (route.kind === "guidelines") {
+      const opened = store ? new Set(await store.openGuidelineReviews()) : undefined;
+      send(renderGuidelineList(guidelines!, queryOf(request), day, opened));
+      return;
+    }
+    const entry = guidelines!.find(e => e.slug === route.slug);
+    if (!entry) { await failurePage(request, response, 404, renderAtlasNotFound); return; }
+    if (route.kind === "guideline") {
+      const history = store ? await store.guidelineReviewHistory(entry.slug) : [];
+      const current = { ...entry, history: [...entry.history, ...history.map(change => ({
+        date: change.at.slice(0, 10), text: `Correction report ${change.status}. ${change.reason}`,
+      }))] };
+      send(renderGuideline(current, day, store ? (await store.openGuidelineReviews()).includes(entry.slug) : "unavailable"));
+      return;
+    }
+    if (request.method !== "POST") { send(renderGuidelineDispute(entry, newPersonDisputeToken())); return; }
+    const back = "/atlas/guidelines/" + entry.slug;
+    if (!sameSitePost(request, options.publicOrigin ?? "https://askrigor.com")) {
+      await requestMessage(request, response, 403, "Form refused", "The form did not come from the Atlas pages.", back);
+      return;
+    }
+    if (!store) {
+      await requestMessage(request, response, 503, "Report not sent", "AskRigor cannot take reports here right now. You can write to joel@askrigor.com.", back);
+      return;
+    }
+    const subjects = guidelineSubjects(entry);
+    const fields = parseDisputeFields(await readForm(request), subjects.map(s => s.key), addressKey, now);
+    if (!fields.ok) {
+      const message = fields.problem === "sentence" ? "Choose a current statement on this recommendation."
+        : PERSON_DISPUTE_PROBLEMS[fields.problem];
+      await requestMessage(request, response, 400, "Report not sent", message, back + "/person");
+      return;
+    }
+    const subject = subjects.find(s => s.key === fields.fields.sentenceKey)!;
+    const result = await store.submitDispute({ ...fields.fields, subjectKind: "guideline", publicationNumber: entry.slug,
+      kind: "wrong", wanted: "queued", sentence: subject.text, foldedNames: subject.names, contextKeys: [],
+      contentDigest: null, readingDigest: null });
+    const reply = personDisputeReply(result.outcome, fields.fields.legal, false);
+    await requestMessage(request, response, reply.status, result.duplicate ? "Already received" : reply.title,
+      result.duplicate ? "AskRigor already has this report." : result.outcome === "queued"
+        ? "This recommendation has been reopened for review. " + (fields.fields.legal ? "The notice goes to AskRigor’s owner. " : "") +
+          "Nobody else sees your message." : reply.text, back);
+  };
+
   /** The forms: each from these pages only, with its token, within its limits. */
   const formRoute = async (route: FormRoute, request: IncomingMessage, response: ServerResponse,
     runtime: AtlasParticipationRuntime, source: AtlasPageSource, addressKey: string, now: Date) => {
@@ -1584,12 +1656,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, guidelines !== undefined);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
         } else {
-          write(response, 200, "text/css; charset=utf-8", ATLAS_CSS, { "cache-control": "public, max-age=3600" });
+          write(response, 200, "text/css; charset=utf-8", ATLAS_CSS + (guidelines ? GUIDELINE_CSS : ""), { "cache-control": "public, max-age=3600" });
         }
         return true;
       }
@@ -1604,13 +1676,23 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return true;
       }
       const allowed = FORM_KINDS.has(route.kind) ? ["POST"] : SIGN_IN_KINDS.has(route.kind) ? ["GET"]
-        : route.kind === "share" || route.kind === "person-claim" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
+        : route.kind === "share" || route.kind === "person-claim" || route.kind === "guideline-person" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
       if (!allowed.includes(method)) {
         write(response, 405, TEXT, "Method not allowed\n", { allow: allowed.join(", "), connection: "close" });
         return true;
       }
       if (method !== "POST" && declaresBody(request)) {
         write(response, 400, TEXT, "Bad request\n", { connection: "close" });
+        return true;
+      }
+      if (route.kind === "guidelines" || route.kind === "guideline" || route.kind === "guideline-person") {
+        try {
+          await guidelineRoute(route, request, response, addressKey);
+        } catch (error) {
+          if (error instanceof AtlasFormError) write(response, error.status, TEXT, "Form refused\n",
+            { connection: "close", "cache-control": PRIVATE });
+          else plainFailure(response, 503, renderAtlasUnavailable(), { "cache-control": PRIVATE });
+        }
         return true;
       }
       const source = options.source;
@@ -1953,6 +2035,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
   return createAtlasPagesHandler({
     enabled: true,
+    guidelines: atlasGuidelinesEnabledFromEnv(env.ASKRIGOR_ATLAS_GUIDELINES ?? "") ? { store: retention.store } : undefined,
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret,

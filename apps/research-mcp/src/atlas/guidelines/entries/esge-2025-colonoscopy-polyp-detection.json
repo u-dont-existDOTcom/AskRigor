@@ -1,0 +1,893 @@
+{
+  "slug": "esge-2025-colonoscopy-polyp-detection",
+  "topic": "Colorectal polyp detection",
+  "issuer": "European Society of Gastrointestinal Endoscopy",
+  "title": "Computer-assisted polyp detection for screening and surveillance",
+  "country": "Europe (multinational)",
+  "edition": "Endoscopy 2025, ESGE Position Statement",
+  "publicationDate": "2025-03-27",
+  "language": "English",
+  "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf",
+  "translation": null,
+  "sources": {
+    "rec": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "p. 6, final Recommendation",
+      "quote": "would favor CADe assistance during colonoscopy.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "scope": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, Methods, PICO",
+      "quote": "Intervention: Colonoscopy with CADe;",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "evidence": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=5",
+      "page": "p. 5, Table 3, people needing follow-up post index colonoscopy",
+      "quote": "635 more per 10 000",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "search": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, Methods",
+      "quote": "The BMJ guideline provided clinical questions",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "review": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml",
+      "page": "PubMed 39531400, abstract, data sources",
+      "quote": "Cochrane Library, Google Scholar, Ovid EMBASE, Ovid MEDLINE, PubMed, Scopus, and Web of Science Core Collection databases were searched through February 2024.",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "values": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, Methods",
+      "quote": "the ESGE panel followed the same approach.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "roster": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, Methods, recruitment and byline link",
+      "quote": "All panel members are authors of this Position Statement.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "names": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1",
+      "page": "p. 1, authors and affiliations",
+      "quote": "Authors Michael Bretthauer1, Jabed Ahmed2, Giulio Antonelli3, Hanneke Beaumont 4, Sabina Beg 5, Ariel Benson6, Raf Bisschops 7 , Elena De Cristofaro 8, Eimear Gibbons 9, Michael Häfner10, David Karsenti11 , Arthur Laquière 12, JeanPhilippe Loly 13, Susanne M. O’Reilly14, Maria Pellisé 15 , Katja Grubelic Ravic 16, Konstantinos Triantafyllou17, Georgios Tziatzios 18 , Roberto Valente 19, Benjamin M. Walter 20, Malina Wiesand21, Vicente Lorenzo-Zúñiga22 , Ian Mark Gralnek23, 24",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "rules": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, Methods, voting eligibility",
+      "quote": "Only members without financial interests in entities associated with CADe products were eligible as voting members",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "discuss": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
+      "page": "p. 4, Recommendation, 17 December 2024",
+      "quote": "All ESGE panel members reviewed the evidence provided by the BMJ panel and discussed it during an online meeting on December 17, 2024.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "vote": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "p. 6, Voting results and final recommendation",
+      "quote": "three did not have voting rights, and one panel member did not vote.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "disclosures": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "p. 7, Conflict of Interest",
+      "quote": "The remaining authors declare no relevant conflicts of interest.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "antonelli": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "p. 7, Conflict of Interest, G. Antonelli",
+      "quote": "G. Antonelli has received consultancy fees from Medtronic, Olympus, Cosmo IMD, and Odin Vision.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "bisschops": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "p. 7, Conflict of Interest, R. Bisschops",
+      "quote": "R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "gralnek": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "p. 7, Conflict of Interest, I. Gralnek",
+      "quote": "I. Gralnek declares collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "pellise": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
+      "page": "p. 7, Conflict of Interest, M. Pellise",
+      "quote": "M. Pellise has received speaker fees from Olympus and Mayoli, consulted Olympus through her hospital and received material from Fujifilm.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "inputs": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, modelling inputs and refs. 11, 12",
+      "quote": "data from a multinational RCT provided evidence of the effects of screening",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "nordicc": {
+      "url": "https://www.med.uio.no/helsam/english/research/projects/nordicc/index.html",
+      "page": "NordICC investigator site, Principal Investigator (PI)",
+      "quote": "Principal Investigator (PI) Michael Bretthauer, Prof.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "nordicc-study": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36214590&retmode=xml",
+      "page": "PubMed 36214590, trial abstract, Conclusions",
+      "quote": "In this randomized trial, the risk of colorectal cancer at 10 years was lower among participants who were invited to undergo screening colonoscopy than among those who were assigned to no screening. (Funded by the Research Council of Norway and others; NordICC ClinicalTrials.gov number, NCT00883792.).",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "currency": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
+      "page": "p. 6, Discussion, future indications",
+      "quote": "when more evidence becomes available.",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "prior": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
+      "page": "p. 3, replacement of 2022 statement",
+      "quote": "It replaces previous ESGE recommendations for CADe in colonoscopy",
+      "depth": "full text",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "prior-detail": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2022_a-1950-5694.pdf#page=15",
+      "page": "2022 ESGE Position Statement, PDF p. 15, expected value",
+      "quote": "AI-assisted detection of colorectal polyps is comparable to reference standard",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "aga": {
+      "url": "https://gastro.org/clinical-guidance/use-of-computer-aided-detection-systems-cade-in-colonoscopy/",
+      "page": "AGA guideline landing page, publication date",
+      "quote": "Published March 20, 2025",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "es-date": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40148135&retmode=xml",
+      "page": "PubMed 40148135, electronic ArticleDate (year, month, day)",
+      "quote": "2025 03 27",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "compare": {
+      "url": "https://www.bmj.com/content/bmj/388/bmj-2024-082656.full.pdf#page=6",
+      "page": "BMJ publisher PDF, reported comparison section; not reached",
+      "quote": null,
+      "depth": "not read",
+      "date": "2026-12-12",
+      "access": "not reached"
+    },
+    "policy": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=1",
+      "page": "ESGE Publications Policy, Update 2020, p. 123, working group selection",
+      "quote": "The Committee Chair is responsible for conflict of interest evaluation and selection of members.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "aga-collaboration": {
+      "url": "https://scholarworks.indianapolis.iu.edu/server/api/core/bitstreams/a49ffc0c-c416-45f8-ae8e-2e07d9b59577/content#page=4",
+      "page": "AGA published manuscript p. 4, guideline development process",
+      "quote": "The collaboration between the BMJ recommendation panel and the AGA guideline panel allowed for collective efforts in conducting22 and updating23 systematic reviews (SRs), as well as shared evidence profiles.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://doi.org/10.1053/j.gastro.2025.01.002"
+    }
+  },
+  "checks": {
+    "scope": {
+      "status": "Documented",
+      "reason": "The recommendation limits its scope to screening and surveillance. It compares detection assistance with usual colonoscopy.",
+      "refs": [
+        "rec",
+        "scope"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "The group reused the BMJ evidence package and its linked systematic review. It explicitly describes the reviewed studies, search framework and modelling inputs.",
+      "refs": [
+        "search",
+        "review",
+        "inputs"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "Tables 1–3 present estimated cancer effects, additional surveillance and procedure harms with periods and uncertainty.",
+      "refs": [
+        "evidence",
+        "inputs"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The statement explains the weak direction given uncertain modelled effects and burdens.",
+      "refs": [
+        "rec",
+        "evidence"
+      ]
+    },
+    "values": {
+      "status": "Documented",
+      "reason": "ESGE says it adopted the BMJ panel’s inferences about preferences where direct studies were absent. These were not newly measured ESGE patient preferences.",
+      "refs": [
+        "values"
+      ]
+    },
+    "interests": {
+      "status": "Unclear",
+      "reason": "All 23 authors are identified as members and disclosures name several fee recipients. Individual dated returns, disclosure period and project chair identity are missing.",
+      "refs": [
+        "roster",
+        "disclosures",
+        "rules"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.",
+      "refs": [
+        "discuss",
+        "vote",
+        "rules"
+      ]
+    },
+    "funding": {
+      "status": "Unclear",
+      "reason": "The statement identifies shared evidence and who requested the panel. Funding and control for the ESGE statement itself are not specified.",
+      "refs": [
+        "search",
+        "roster"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "Minority and majority reasoning are reported. The external review and response to any external objections were not documented in the paper.",
+      "refs": [
+        "vote",
+        "rec"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The position statement supersedes the 2022 position. It promises future guidance for other indications but no dated recheck or clear trigger for this screening recommendation.",
+      "refs": [
+        "prior",
+        "currency"
+      ]
+    }
+  },
+  "coverage": {
+    "roster": {
+      "complete": true,
+      "reason": "The statement names all 23 members as authors. The chair and the 19 actual voters are not identified by role.",
+      "refs": [
+        "names",
+        "roster",
+        "vote"
+      ]
+    },
+    "money": {
+      "complete": false,
+      "reason": "Named consultancy fees are clear, but the dates and the actual disclosure lookback are not.",
+      "refs": [
+        "antonelli",
+        "bisschops",
+        "disclosures",
+        "policy"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "The screening trial supplied baseline rates to the model. Its principal investigator is on the panel, but that trial did not test computer assistance. Investigator roles on the studies weighed directly were not all verified.",
+      "refs": [
+        "nordicc",
+        "inputs"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "Income shares and previous personal positions were not systematically identifiable.",
+      "refs": [
+        "disclosures",
+        "prior"
+      ]
+    },
+    "funders": {
+      "complete": false,
+      "reason": "Who paid for the ESGE statement itself was not identified.",
+      "refs": [
+        "roster",
+        "search"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "The disclosure section gives no dates for named fees.",
+      "refs": [
+        "disclosures",
+        "antonelli"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Michael Bretthauer",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [
+        {
+          "kind": "other",
+          "payer": "Research Council of Norway and other funders identified by NordICC",
+          "purpose": "Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.",
+          "dates": "Trial report 2022; evidence considered December 2024.",
+          "inField": "yes",
+          "inPeriod": "unknown",
+          "inThreeYears": "yes",
+          "checkedAgainst": "Panel paper, trial report and trial investigator site",
+          "refs": [
+            "inputs",
+            "nordicc",
+            "nordicc-study"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jabed Ahmed",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Giulio Antonelli",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Medtronic, Olympus, Cosmo IMD and Odin Vision",
+          "purpose": "Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products.",
+          "dates": "Disclosed in 2025 report; payment dates not supplied.",
+          "inField": "yes",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "antonelli",
+            "rules"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Hanneke Beaumont",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Sabina Beg",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Ariel Benson",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Raf Bisschops",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Fujifilm, Pentax, Medtronic and Norgine, among others",
+          "purpose": "Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.",
+          "dates": "Reported 2025; payment dates absent.",
+          "inField": "yes",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "bisschops",
+            "rules"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Elena De Cristofaro",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Eimear Gibbons",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Michael Häfner",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "David Karsenti",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Arthur Laquière",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jean-Philippe Loly",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Susanne M. O’Reilly",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Maria Pellisé",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Olympus and Mayoli",
+          "purpose": "Speaking fees; the same statement identifies consulting through her hospital as a separate relationship.",
+          "dates": "Reported 2025; dates absent.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "pellise"
+          ]
+        },
+        {
+          "kind": "other",
+          "payer": "Olympus and Fujifilm",
+          "purpose": "Consulting through her hospital and material supplied by Fujifilm. Who received any consulting payment was not specified.",
+          "dates": "Reported 2025; dates absent.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "pellise"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Katja Grubelic Ravic",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Konstantinos Triantafyllou",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Georgios Tziatzios",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Roberto Valente",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Benjamin M. Walter",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Malina Wiesand",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Vicente Lorenzo-Zúñiga",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Ian Mark Gralnek",
+      "role": "ESGE expert panel member",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "no",
+      "leftDecision": "unknown",
+      "recusal": "All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote.",
+      "refs": [
+        "roster",
+        "names",
+        "discuss"
+      ],
+      "ties": [
+        {
+          "kind": "other",
+          "payer": "Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE",
+          "purpose": "Collaboration disclosed without a description of personal payment.",
+          "dates": "Reported 2025; dates absent.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "gralnek"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [],
+  "issuerPrior": {
+    "status": "unknown",
+    "reason": "ESGE identifies the 2022 statement it replaces. That earlier paper sets a performance benchmark; the same recommendation to favour CADe for screening and surveillance was not established.",
+    "refs": [
+      "prior",
+      "prior-detail"
+    ]
+  },
+  "widerNotes": [
+    {
+      "text": "The meetings and published interests do not quantify practice income, identify every exact-question prior public position, or identify the recommendation chair. The older ESGE position sets a performance benchmark.",
+      "refs": [
+        "discuss",
+        "disclosures",
+        "prior-detail"
+      ]
+    }
+  ],
+  "studies": [
+    {
+      "text": "The ESGE statement identifies the BMJ evidence package and describes which data it reused. ESGE’s statement appeared on 27 March, after the AGA guidance on 20 March. The BMJ comparison section listing the panels was not reached.",
+      "refs": [
+        "search",
+        "aga",
+        "es-date",
+        "compare",
+        "aga-collaboration"
+      ]
+    },
+    {
+      "text": "The NordICC trial of screening supplied baseline effects for the shared modelling study. It did not test the effectiveness of computer assistance. NordICC names Michael Bretthauer as principal investigator.",
+      "refs": [
+        "inputs",
+        "nordicc",
+        "nordicc-study"
+      ]
+    }
+  ],
+  "gaps": [
+    "Payment dates, individual forms, the identity of the chair and the names of people barred from voting were not found. All 23 members discussed the evidence, so a voting restriction here cannot establish complete recusal.",
+    "The published affiliations are in Europe and Israel. No US physician identity for CMS matching was established.",
+    "The amount of members’ practice income and the funder of the ESGE recommendation itself were not established."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 4,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "First review of this edition for the Atlas pilot. Time is an estimate of active reading and entry preparation, rounded to the nearest minute. The next check is scheduled by the pilot."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+    }
+  ],
+  "wording": "The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.",
+  "lastSearch": "February 2024 for the shared trial review. No later independent ESGE search was reported.",
+  "population": "Adults who have already decided on primary colorectal cancer screening, colonoscopy following a positive faecal immunochemical test, or polyp surveillance.",
+  "strength": "Weak in favour",
+  "certainty": "Limited and uncertain, including low certainty for modelled patient-important outcomes; individual outcomes are graded separately in tables 1–3.",
+  "recommendationRefs": [
+    "rec",
+    "evidence",
+    "scope"
+  ],
+  "period": "Interest forms were requested during recruitment in November 2024. Individual forms, payment dates and the lookback question were not found in the position statement. The 2020 ESGE Publications Policy identifies responsibility for evaluating interests. No dated copy of the form used for this specific November 2024 recruitment was located."
+}

@@ -1,0 +1,686 @@
+{
+  "slug": "nice-falls-risk-prediction-2025",
+  "title": "Falls risk prediction tools",
+  "issuer": "National Institute for Health and Care Excellence",
+  "topic": "Falls prevention",
+  "country": "England",
+  "edition": "NG249, recommendation 1.1.1",
+  "publicationDate": "2025-04-29",
+  "language": "English",
+  "url": "https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573",
+  "lastSearch": "Evidence review D appendix B lists clinical searches through May 2024 and economic searches to 8 May 2024.",
+  "wording": "Do not use falls risk prediction tools to predict a person's risk of falling.",
+  "translation": null,
+  "population": "People aged 65 or over, and people aged 50 to 64 with factors that could increase their risk of falling.",
+  "strength": "“Do not use”.",
+  "certainty": "Varies by prediction model and outcome. No single certainty grade was assigned to the whole recommendation.",
+  "recommendationRefs": [
+    "rec"
+  ],
+  "sources": {
+    "rec": {
+      "url": "https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=5",
+      "page": "Recommendation 1.1.1, p. 5",
+      "quote": "Do not use falls risk prediction tools to predict a person's risk of falling.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "roster": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee membership, pp. 1–2; reviewed 18 March 2025",
+      "quote": "Non-Specialist Chair",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "register": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=1",
+      "page": "Public interests register, cover, January 2025",
+      "quote": "Register last updated: January 2025",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "fund": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=49",
+      "page": "Final evidence review D, protocol item 25, p. 49",
+      "quote": "Development of this systematic review is being funded by NICE.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "study": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=1",
+      "page": "Interests register, Andrew Clegg, p. 1, began 1 October 2019",
+      "quote": "Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests I am leading National Institute for Health Research Health Technology Assessment (NIHR HTA)-funded work to develop a falls prediction model using routinely available primary care electronic health record data. 01/10/2019 On application Ongoing Declare and participate Rationale: review if study publishes and is included in guideline.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "withdraw": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=3",
+      "page": "Interests register, Andrew Clegg, pp. 3–4, 2024",
+      "quote": "Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests Report of the development & external validation of the eFalls tool Archer,L; Clegg,A et al Age & Ageing,2024;53. 2024 GC12 Ongoing Declare and withdraw for recommend ation making.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "model": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=40",
+      "page": "Final evidence review D, committee discussion, p. 40",
+      "quote": "Evidence on the eFalls prediction model, is a recent UK based study by Archer 2024.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "search": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=52",
+      "page": "Final evidence review D, appendix B, pp. 52–59",
+      "quote": "searched 07/05/2024",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "prior": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=45",
+      "page": "Final evidence review C, hospital setting, p. 45",
+      "quote": "the current recommendation in the Falls guideline not to use a fall risk prediction tool remains valid",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "performance": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=40",
+      "page": "Final evidence review D, committee interpretation, p. 40",
+      "quote": "further research in different cohorts is needed",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "minutes": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/minutes-20#page=2",
+      "page": "Meeting 14, 21 June 2024, item 5, p. 2",
+      "quote": "The committee reviewed all recommendations for consultation.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "carer": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=4",
+      "page": "Catherine Ruane, application, p. 4",
+      "quote": "Catherine Ruane Guideline committee - Lay member Nil Nil n/a On application n/a No action required",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "patient": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15",
+      "page": "Michelle Manzie, application, p. 15; role from 2022",
+      "quote": "Michelle Manzie Guideline committee - Lay member Direct financial interest Employee of Royal Voluntary Service. RVS provide services to older people based on the Move It or Lose It programme across the UK 2022 On application Ongoing Declare and participate Rationale: salaried employment with a not- for-profit organisation providing NHS services.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "period": {
+      "url": "https://www.nice.org.uk/Media/Default/About/Who-we-are/Policies-and-procedures/declaration-of-interests-policy.pdf#page=8",
+      "page": "September 2022 policy, Declaring interests, p. 8",
+      "quote": "The initial declaration covers the preceding 12-month period.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-lally": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list, p. 1",
+      "quote": "Chair Margaret Lally Non-Specialist Chair",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-intyre": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list, p. 1",
+      "quote": "Public Health Consultant Daniel Mac Intyre Consultant in Public Health, West Sussex County Council",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-whitney": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list, p. 1",
+      "quote": "Physiotherapist Julie Whitney Consultant practitioner, Department of Gerontology, Kings College Hospital Lecturer, School of Life Course & Population Sciences, King’s College London.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-aung": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list, p. 1",
+      "quote": "Physician in General and Geriatric Medicine Tun Aung Consultant Physician and Senior Lecturer Hull Royal Infirmary Hull University Teaching Hospitals NHS Trust, Humber Health Partnership",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-farren": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list, p. 1",
+      "quote": "Nurse Jennifer Farren Senior Project Manager, Nurse Specialist for Older Adults, NHS England",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-deasy": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=1",
+      "page": "Committee member list, p. 1",
+      "quote": "Old Age Psychiatrist Charlotte Deasy Consultant Old Age Psychiatrist, Cumbria. Northumberland, Tyne",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-baldwin": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Care home representative Cathy Baldwin Care Quality Advisor, Anchor",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-heaton": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Consultant Nurse Christina Heaton Consultant Nurse, Wigan and Leigh Teaching NHS Trusts Honorary Clinical Lecturer Edge Hill University.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-manzie": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Lay member Michelle Manzie Patient Representative",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-ruane": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Lay member Catherine Ruane Carer Representative",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-simper": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "General Practitioner Jenny Simper General Practitioner Locum and General Practitioner for Kingston GP Chambers, Urgent Treatment Centre London Kingston Hospital",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-clegg": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Acute Care Consultant Andrew Clegg Professor of Geriatric Medicine, University of Leeds",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-tomlinson": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Exercise Professional David Tomlinson Private Exercise Professional",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-smith": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Pharmacist Heather Smith Consultant Pharmacist: Older People, NHS West Yorkshire Integrated Care Board",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "member-blake": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2",
+      "quote": "Occupational Therapist Julie Blake Self Employed",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "uk": {
+      "url": "https://search.disclosureuk.org.uk/",
+      "page": "UK Disclosure, health professional search; 2023–2025 download years",
+      "quote": "Healthcare Professional",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "deasy-continued": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/committee-member-list-2#page=2",
+      "page": "Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1",
+      "quote": "and Wear NHS Foundation Trust",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    }
+  },
+  "checks": {
+    "funding": {
+      "status": "Unclear",
+      "reason": "NICE funded the review. A complete statement allocating guideline development and final approval to the payer or committee was not identified.",
+      "refs": [
+        "fund"
+      ]
+    },
+    "scope": {
+      "status": "Documented",
+      "reason": "The population and prediction-tool option are specified. Subsequent recommendations describe assessment of individual risk factors.",
+      "refs": [
+        "rec",
+        "model"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "Published search strategies, eligibility and included models are traceable through the final reviews C and D.",
+      "refs": [
+        "search",
+        "model"
+      ]
+    },
+    "outcomes": {
+      "status": "Unclear",
+      "reason": "Discrimination, resource use and clinical utility are discussed. Downstream absolute effects on injuries and burdens of misclassification were not established.",
+      "refs": [
+        "performance",
+        "prior"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "The committee explains its firm wording despite limited evidence, including low accuracy and limited applicability across settings.",
+      "refs": [
+        "rec",
+        "performance",
+        "prior"
+      ]
+    },
+    "values": {
+      "status": "Unclear",
+      "reason": "The roster includes patient and carer roles. How their input changed this recommendation was not identified.",
+      "refs": [
+        "roster",
+        "patient",
+        "carer"
+      ]
+    },
+    "interests": {
+      "status": "Documented",
+      "reason": "A complete roster and public interests register include declarations and management decisions, including the co-opted researcher.",
+      "refs": [
+        "roster",
+        "register",
+        "withdraw"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "One named withdrawal is documented. Eligibility and participation for all other members on this decision were not reported.",
+      "refs": [
+        "withdraw",
+        "minutes"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "Consultation is documented. Named final consent and record of dissent on 1.1.1 were not located.",
+      "refs": [
+        "minutes"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The edition and review search dates are available. No next guideline evidence-review date was located.",
+      "refs": [
+        "rec",
+        "search"
+      ]
+    }
+  },
+  "period": "Twelve months preceding initial declaration at application, with updates before and at meetings. Individual application dates are not all printed.",
+  "coverage": {
+    "money": {
+      "complete": false,
+      "reason": "The public interests register and Disclosure UK searches were checked. Individual declarations were not all read in full and individual application dates were not all available.",
+      "refs": [
+        "register",
+        "period",
+        "uk"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "The entries do not establish each person’s practice-income share or previous public position.",
+      "refs": [
+        "register"
+      ]
+    },
+    "funders": {
+      "complete": false,
+      "reason": "The review identifies its funding. Control of the complete guideline was not established.",
+      "refs": [
+        "fund"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "Application-based disclosures do not cover a uniform three years before publication.",
+      "refs": [
+        "period"
+      ]
+    },
+    "roster": {
+      "complete": true,
+      "reason": "All members including the chair, two lay representatives and the co-opted members are listed. Their deciding roles on 1.1.1 are not all reported.",
+      "refs": [
+        "roster"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "One participating panel member led included research. Other members’ complete study roles have not all been traced.",
+      "refs": [
+        "study",
+        "withdraw",
+        "model"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Margaret Lally",
+      "role": "Chair",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-lally"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Daniel Mac Intyre",
+      "role": "Public health consultant",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-intyre"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Julie Whitney",
+      "role": "Physiotherapist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-whitney"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Tun Aung",
+      "role": "Physician",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-aung"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jennifer Farren",
+      "role": "Nurse",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-farren"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Charlotte Deasy",
+      "role": "Old age psychiatrist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-deasy",
+        "deasy-continued"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Cathy Baldwin",
+      "role": "Care home representative",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-baldwin"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Christina Heaton",
+      "role": "Consultant nurse",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-heaton"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Michelle Manzie",
+      "role": "Patient representative",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-manzie",
+        "patient"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Catherine Ruane",
+      "role": "Carer representative",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-ruane",
+        "carer"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jenny Simper",
+      "role": "General practitioner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-simper"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Andrew Clegg",
+      "role": "Co-opted acute care consultant",
+      "chair": false,
+      "decided": "no",
+      "leftDiscussion": "unknown",
+      "leftDecision": "yes",
+      "recusal": "The register required withdrawal from making the recommendation when eFalls entered the electronic-records review. It does not separately record removal from discussion.",
+      "refs": [
+        "member-clegg",
+        "withdraw"
+      ],
+      "ties": [
+        {
+          "kind": "study",
+          "payer": "National Institute for Health Research Health Technology Assessment programme",
+          "purpose": "Led development of the electronic falls prediction model evaluated by this recommendation.",
+          "dates": "Work began 1 October 2019; paper in 2024.",
+          "inField": "yes",
+          "inPeriod": "yes",
+          "inThreeYears": "yes",
+          "checkedAgainst": "NICE committee interests register and final evidence review",
+          "refs": [
+            "study",
+            "withdraw",
+            "model"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "David Tomlinson",
+      "role": "Co-opted exercise professional",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-tomlinson"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Heather Smith",
+      "role": "Co-opted pharmacist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-smith"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Julie Blake",
+      "role": "Co-opted occupational therapist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "member-blake"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "National Institute for Health and Care Excellence",
+      "control": "Funds the evidence review. The complete division of control over development was not established.",
+      "direct": "unknown",
+      "refs": [
+        "fund"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "yes",
+    "reason": "NICE had already advised against risk prediction tools in hospitals. The update extends the advice across settings.",
+    "refs": [
+      "prior",
+      "model"
+    ]
+  },
+  "widerNotes": [
+    {
+      "text": "The register lists the patient representative’s employment with the Royal Voluntary Service and records no action for the carer representative.",
+      "refs": [
+        "patient",
+        "carer"
+      ]
+    },
+    {
+      "text": "A UK Disclosure search for the committee pharmacist returned a clinician with a different clinical role and NHS employer. Payments to that clinician were excluded.",
+      "refs": [
+        "uk",
+        "member-smith"
+      ]
+    }
+  ],
+  "studies": [],
+  "gaps": [
+    "The public NICE interests register summarizes what was declared. Individual declarations were not read in full. Individual application dates were not all available.",
+    "The UK Disclosure register returned 2023–2025 records. All published panel names were searched. An absent result, a similarly named clinician at another institution or a record outside the requested period cannot establish absence of industry money."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 7.4,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "First public-record review for the disabled preview. Elapsed minutes run from opening the first primary record for this entry through compilation. Source retrieval and reading overlapped with other entries."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+    }
+  ]
+}

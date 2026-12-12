@@ -14,7 +14,7 @@
  */
 import { pathToFileURL } from "node:url";
 
-import { PostgresAtlasPageSource, PostgresAtlasPersonClaimStore, type AtlasPageSource } from "@askrigor/evidence-repository";
+import { PostgresAtlasPageSource, PostgresAtlasPersonClaimStore, type AtlasPageSource, type AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 
 import { livingEvidenceReuseConfigFromEnv, researchContributionReviewConfigFromEnv } from "../config.js";
 import { allShown, glanceSubjectOf, loadAtlasFinding, markedFindings, type ShownFinding } from "./page-data.js";
@@ -41,11 +41,42 @@ async function findings(source: AtlasPageSource, raw: boolean): Promise<ShownFin
   });
 }
 
+type ReportStore = Pick<AtlasPersonClaimStore, "listGuidelineReports" | "changeGuidelineReport">;
+
+export async function runGuidelineReportsAdmin(argv: readonly string[], store: ReportStore, out: (line: string) => void) {
+  const [command, slug, id, ...words] = argv;
+  if (command === "guideline-list" && argv.length === 1) {
+    let after = 0;
+    for (;;) {
+      const rows = await store.listGuidelineReports(after);
+      for (const row of rows) out(JSON.stringify(row));
+      if (rows.length < 200) return 0;
+      after = rows[rows.length - 1]!.disputeNumber;
+    }
+  }
+  const number = Number(id);
+  const reason = words.join(" ").trim();
+  if ((command !== "guideline-close" && command !== "guideline-reopen") || !slug || !id ||
+      !/^[1-9][0-9]*$/u.test(id) || !Number.isSafeInteger(number) || !reason || reason.length > 500) {
+    out("usage: guideline-list | guideline-close <slug> <report number> <public reason> | guideline-reopen <slug> <report number> <public reason>");
+    return 2;
+  }
+  const done = await store.changeGuidelineReport(slug, number, command === "guideline-close", reason);
+  out(done ? command + ": done" : command + ": no matching change");
+  return done ? 0 : 1;
+}
+
 export async function runPersonClaimsAdmin(argv: readonly string[], env: NodeJS.ProcessEnv = process.env,
   out: (line: string) => void = (line) => console.log(line)): Promise<number> {
   const [command, publicationNumber, sentenceKey, dispute, ...why] = argv;
   const since = personMarkSinceFromEnv(env);
   const review = researchContributionReviewConfigFromEnv(env);
+  if (command?.startsWith("guideline-")) {
+    if (!review) { out("not configured: the research review role is required"); return 2; }
+    const store = new PostgresAtlasPersonClaimStore({ connectionString: review.connectionString, schema: review.schema, ssl: review.ssl });
+    try { return await runGuidelineReportsAdmin(argv, store, out); }
+    finally { await store.close(); }
+  }
   const reader = livingEvidenceReuseConfigFromEnv(env);
   if (since === undefined || review === undefined || reader === undefined) {
     out("not configured: ASKRIGOR_ATLAS_PERSON_MARK, the review role and the pages' reader are all needed");
@@ -119,7 +150,7 @@ export async function runPersonClaimsAdmin(argv: readonly string[], env: NodeJS.
       out(done ? `${command}: done` : `${command}: nothing to change`);
       return done ? 0 : 1;
     }
-    out("commands: queue | notices | ack <notice> [who] | take-off P-1234 <sentence key> [dispute] [why] | restore P-1234 <sentence key> [dispute] [why] | rollback-list");
+    out("commands: guideline-list | guideline-close <slug> <number> <public reason> | guideline-reopen <slug> <number> <public reason> | queue | notices | ack <notice> [who] | take-off P-1234 <sentence key> [dispute] [why] | restore P-1234 <sentence key> [dispute] [why] | rollback-list");
     return 2;
   } finally {
     await store.close();

@@ -3053,3 +3053,7 @@ tool signed in with the person's subscription and no API key. It asks the AI to 
 command-line tool only where the person has authorized that provider to see these words. That transfer happens
 between the person's AI and the other company: AskRigor neither sees nor controls it, and that company's own terms
 apply to it. The second reader is not given the first reader's diagnosis or proposed fix.
+
+## Guideline pilot corrections
+
+The disabled guideline pages use the existing private person-dispute queue. A guideline dispute uses the recommendation slug and the selected statement’s key. A submitted report reopens that recommendation for review. Public pages show whether the slug has an open report and the operator’s dated public reasons for closing or reopening it. The operator can list the private reports and act on one slug and report number through the existing person-claims admin commands. The report’s message remains available to the operator while open. The link and email expire after 90 days. An already expired message is deleted on the first purge after closure. A reopened report retains its change history even if the original message has expired. The owner notice, daily address key, per-person and per-statement limits and duplicate protection follow the existing queue. Guideline reports make no model call and are excluded from the publication-reading worker.

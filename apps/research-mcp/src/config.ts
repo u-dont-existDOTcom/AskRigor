@@ -532,6 +532,10 @@ export function atlasPagesEnabledFromEnv(
   return value?.trim() === "enabled";
 }
 
+export function atlasGuidelinesEnabledFromEnv(value = process.env.ASKRIGOR_ATLAS_GUIDELINES): boolean {
+  return value?.trim() === "enabled";
+}
+
 /**
  * Atlas news (plan 2026-11-21-atlas-news-stage1.md): ASKRIGOR_ATLAS_NEWS. "shadow" lets the owner's news run stage its
  * checked cards in finalize_research and commit each day with the owner's news actions, storing everything privately:

@@ -216,6 +216,11 @@ GRANT EXECUTE ON FUNCTION living_evidence.record_atlas_person_notice(bigint, tex
 GRANT EXECUTE ON FUNCTION living_evidence.list_atlas_person_notices(integer) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.list_atlas_person_unchecked_removals(integer) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.purge_atlas_person_disputes(timestamptz) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.open_atlas_guideline_reviews() TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.resolve_atlas_guideline_dispute(text,bigint,text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.change_atlas_guideline_dispute(text,bigint,boolean,text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.atlas_guideline_review_history_for(text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.list_atlas_guideline_disputes(bigint) TO askrigor_research_review;
 ALTER ROLE askrigor_research_review SET statement_timeout = '5s';
 ALTER ROLE askrigor_research_review SET idle_in_transaction_session_timeout = '5s';
 ALTER ROLE askrigor_research_review SET search_path = living_evidence, pg_catalog;

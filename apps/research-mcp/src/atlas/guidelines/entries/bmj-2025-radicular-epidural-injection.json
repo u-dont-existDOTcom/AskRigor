@@ -1,0 +1,871 @@
+{
+  "slug": "bmj-2025-radicular-epidural-injection",
+  "topic": "Chronic spine pain",
+  "issuer": "BMJ Rapid Recommendations",
+  "title": "Epidural injections for chronic radicular spine pain",
+  "country": "International",
+  "edition": "BMJ 388:e079970, MAGIC v1.0",
+  "publicationDate": "2025-02-19",
+  "language": "English",
+  "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf",
+  "translation": null,
+  "sources": {
+    "rec": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=17",
+      "page": "MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet",
+      "quote": "epidural injection of local anaesthetic, steroids, or their combination.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "population": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=3",
+      "page": "p. 3, scope and population",
+      "quote": "not associated with cancer, infection, or inflammatory spondylarthritis",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "review": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=2",
+      "page": "BMJ e079971 p. 1 (archive PDF p. 2), abstract",
+      "quote": "from inception to 24 January 2023",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "value": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "p. 4, Patient and public involvement",
+      "quote": "Four people living with chronic spine pain, who were full members",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "balance": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "p. 6, Understanding the recommendations",
+      "quote": "important burden",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "expert": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "p. 4, How the recommendations were created",
+      "quote": "Six of our clinical experts had experience administering interventional procedures",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "vote": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "p. 4, How the recommendations were created",
+      "quote": "We required 80% consensus among panel members for strong recommendations and a majority consensus for conditional recommendations. Two experienced guideline methodologists (JWB and TA) oversaw the consensus process.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "roster": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "p. 8, acknowledgements and named panel roster",
+      "quote": "Our 22 member guideline panel included four patient partners (Jasmeer Singh Virdee, Janet Gunderson, Gary Foster, and Conrad Heegsma), eight methodologists, five of whom have also general medicine expertise (Jason W Busse, Arnav Agarwal, Thomas Agoritsas, Gordon H Guyatt, Xiaoqin Wang, Behnam Sadeghirad, Per O Vandvik, and Reed A C Siemieniuk), and 10 clinical experts (Stéphane Genevay [rheumatologist], Christopher J Standaert [physiatrist], Kevin Carneiro [physiatrist], Jason Friedrich [physiatrist], Manuela Ferreira [physiotherapist], Hilde Verbeke [anaesthesiologist], Jens Ivar Brox [physiatrist], Hong Xiao [anaesthesiologist], Matteo Coen [general internist], and Caroline Samer [clinical pharmacologist]).",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "chairs": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=26",
+      "page": "MAGIC v1.0, p. 26, guideline team",
+      "quote": "Guideline team: Jason W Busse, professor, methods co-chair 1,2,3 ; Stéphane Genevay, rheumatologist, clinical co-chair 4 ; Arnav Agarwal, general internist 2 ; Christopher J Standaert, physiatrist 5 ; Kevin Carneiro, physiatrist 6 ; Jason Friedrich, physiatrist 7 ; Manuela Ferreira, physiotherapist 8 ; Hilde Verbeke, anaesthesiologist 9 ; Jens Ivar Brox, physiatrist 10,11 ; Hong Xiao, pain physician 12 ; Jasmeer Singh Virdee, patient partner 13 ; Janet Gunderson, patient partner 14 ; Gary Foster, patient partner 15 ; Conrad Heegsma, patient partner 15 ; Caroline F Samer, pharmacologist 16,17 ; Matteo Coen, general internist 18,19 ; Gordon H Guyatt, distinguished professor 2 ; Xiaoqin Wang, postdoctoral fellow 2 ; Behnam Sadeghirad, assistant professor 2,3 ; Faheem Malam, medical student 20 ; Dena Zeraatkar, assistant professor 2,3 ; Per O Vandvik, general internist 21 ; Ting Zhou, health economist 22 ; Feng Xie, health economist 2 ; Reed A C Siemieniuk, general internist 2 ; Thomas Agoritsas, associate professor",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "methods-chair": {
+      "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=26",
+      "page": "MAGIC v1.0, p. 26, guideline team",
+      "quote": "Guideline team: Jason W Busse, professor, methods co-chair 1,2,3 ; Stéphane Genevay, rheumatologist, clinical co-chair 4 ; Arnav Agarwal, general internist 2 ; Christopher J Standaert, physiatrist 5 ; Kevin Carneiro, physiatrist 6 ; Jason Friedrich, physiatrist 7 ; Manuela Ferreira, physiotherapist 8 ; Hilde Verbeke, anaesthesiologist 9 ; Jens Ivar Brox, physiatrist 10,11 ; Hong Xiao, pain physician 12 ; Jasmeer Singh Virdee, patient partner 13 ; Janet Gunderson, patient partner 14 ; Gary Foster, patient partner 15 ; Conrad Heegsma, patient partner 15 ; Caroline F Samer, pharmacologist 16,17 ; Matteo Coen, general internist 18,19 ; Gordon H Guyatt, distinguished professor 2 ; Xiaoqin Wang, postdoctoral fellow 2 ; Behnam Sadeghirad, assistant professor 2,3 ; Faheem Malam, medical student 20 ; Dena Zeraatkar, assistant professor 2,3 ; Per O Vandvik, general internist 21 ; Ting Zhou, health economist 22 ; Feng Xie, health economist 2 ; Reed A C Siemieniuk, general internist 2 ; Thomas Agoritsas, associate professor",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "funder": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "p. 8, Funding",
+      "quote": "The funder had no role in the design and conduct of the study",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "summary": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=2",
+      "page": "Archive PDF p. 2, heading (p. 1 is the repository cover)",
+      "quote": "Authors’ declarations of interests",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "employer": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=3",
+      "page": "Archive PDF p. 3, Genevay, Grants",
+      "quote": "Grants: Pfizer Global Medical Grants (Unrestricted funding for scientific research. The organization has no role in study design, data collection, access, analysis or interpretation, writing of the report or decision to publish; relation to article - There is no link. In addition The grant is for a basic science research, not related to any drug; no agreement to disseminate; no author payments; YES to institutional payments)",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "position": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
+      "page": "Archive PDF p. 4, Friedrich, Intellectual interests",
+      "quote": "Lumbar Epidural Steroid Injections: Indications, Contraindications, Risks, and Benefits. Current Sports Medicine Reports. 2010; 9(1):43-9. PMID: 20071921",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "travel": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
+      "page": "Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses",
+      "quote": "Travel/accommodations/meeting expenses: Sponsored travel (EFIC) / hotel costs (EFIC) / payment for registration (ESRA) - Grünenthal (produce patch to relief pain; no relation to article; no agreement to disseminate; no author or institutional payments)",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "self-trial": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
+      "page": "Archive PDF p. 7, Standaert, previously published opinions",
+      "quote": "i was a co-author on a randomized controlled trial on the use of epidural steroid injections for spinal stenosis and have several publications related to the study.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "patient": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
+      "page": "Archive PDF p. 8, Gunderson",
+      "quote": "I was on an external advisory committee with the WHO guidelines for chronic low back pain",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "research": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=10",
+      "page": "Archive PDF p. 10, Sadeghirad, Contractual research",
+      "quote": "Contractual research: PIPRA AG and CADTH (PIPRA AG produce prediction model/app for post-operative delirium; PIPRA AG role: study design; data collection, access. CADTH: Canadian Agency For Drugs And Technologies In Health. no role.; no relation; yes to agreement to disseminate; no to author payments, yes to institutional payments).",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "protocol": {
+      "url": "https://www.nejm.org/doi/suppl/10.1056/NEJMoa1313265/suppl_file/nejmoa1313265_protocol.pdf#page=99",
+      "page": "LESS supplementary protocol, reported site listing; publisher refused plain fetch",
+      "quote": null,
+      "depth": "not read",
+      "date": "2026-12-12",
+      "access": "not reached"
+    },
+    "less": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24988555&retmode=xml",
+      "page": "PubMed 24988555, abstract, Conclusions",
+      "quote": "(Funded by the Agency for Healthcare Research and Quality; ClinicalTrials.gov number, NCT01238536.).",
+      "depth": "abstract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "less-used": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=12",
+      "page": "BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12",
+      "quote": "hospitalisation, surgery, or both",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "nma-fund": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=14",
+      "page": "BMJ e079971, p. 13, Funding",
+      "quote": "Chronic Pain Centre of Excellence for Canadian Veterans",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+    },
+    "preferences": {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9854323/fullTextXML",
+      "page": "Europe PMC full text, Acknowledgments",
+      "quote": "This work was funded by internal funds from the HTA unit of the CIUSSS de l'Estrie—CHUS.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    },
+    "pref-used": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5",
+      "page": "p. 5, Patient values and preferences, ref. 47",
+      "quote": "424 individuals with chronic low back pain",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "responses": {
+      "url": "https://www.bmj.com/content/388/bmj-2024-079970/rapid-responses",
+      "page": "Publisher rapid responses; plain fetch refused",
+      "quote": null,
+      "depth": "not read",
+      "date": "2026-12-12",
+      "access": "not reached"
+    },
+    "cms": {
+      "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/df01c2f8-dc1f-4e79-96cb-8208beaf143c/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=663095&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
+      "page": "CMS 2022 general payments, records 963868371 and 963868373 for profile 663095",
+      "quote": "{\"record_id\":\"963868373\",\"covered_recipient_first_name\":\"JASON\",\"covered_recipient_last_name\":\"FRIEDRICH\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Physical Medicine \\u0026 Rehabilitation|Sports Medicine\",\"recipient_city\":\"AURORA\",\"recipient_state\":\"CO\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"MML US, Inc.\",\"date_of_payment\":\"10\\/13\\/2022\",\"total_amount_of_payment_usdollars\":\"177.46\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Pain Management\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"ReActiv8\"},{\"record_id\":\"963868371\",\"covered_recipient_first_name\":\"JASON\",\"covered_recipient_last_name\":\"FRIEDRICH\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Physical Medicine \\u0026 Rehabilitation|Sports Medicine\",\"recipient_city\":\"AURORA\",\"recipient_state\":\"CO\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"MML US, Inc.\",\"date_of_payment\":\"04\\/19\\/2022\",\"total_amount_of_payment_usdollars\":\"113.77\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Pain Management\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"ReActiv8\"}",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "opened"
+    },
+    "trainee": {
+      "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
+      "page": "Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)",
+      "quote": "Arnav Agarwal Methods trainee co-chair Internist, methodologist McMaster University, Hamilton, ON, Canada Arnav Agarwal is a resident physician in general internal medicine at McMaster University, and is involved with research focused on systematic reviews and clinical guideline development.",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+    },
+    "less-author": {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24988555&retmode=xml",
+      "page": "PubMed 24988555, authors, Standaert",
+      "quote": "Standaert Christopher C",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
+    }
+  },
+  "checks": {
+    "scope": {
+      "status": "Documented",
+      "reason": "The edition identifies chronic radicular pain and the specific epidural procedure. The bracketed ellipsis omits the separate dorsal root intervention.",
+      "refs": [
+        "rec",
+        "population"
+      ]
+    },
+    "search": {
+      "status": "Documented",
+      "reason": "Five databases, explicit trial eligibility and duplicate review. The analysis distinguishes axial from radicular pain.",
+      "refs": [
+        "review"
+      ]
+    },
+    "outcomes": {
+      "status": "Documented",
+      "reason": "The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.",
+      "refs": [
+        "balance",
+        "review"
+      ]
+    },
+    "certainty": {
+      "status": "Documented",
+      "reason": "Strength and certainty are reported separately. The panel describes how recurring burdens affected its strong recommendation despite limited evidence.",
+      "refs": [
+        "rec",
+        "balance",
+        "review"
+      ]
+    },
+    "values": {
+      "status": "Documented",
+      "reason": "Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.",
+      "refs": [
+        "value",
+        "pref-used",
+        "preferences"
+      ]
+    },
+    "interests": {
+      "status": "Unclear",
+      "reason": "Named disclosures distinguish personal and institutional payments, but dates and period coverage for all 22 people are unclear.",
+      "refs": [
+        "roster",
+        "summary",
+        "employer",
+        "patient"
+      ]
+    },
+    "voting": {
+      "status": "Unclear",
+      "reason": "The consensus threshold is explicit. A decision-specific attendance and recusal list for this intervention was not found.",
+      "refs": [
+        "vote",
+        "roster"
+      ]
+    },
+    "funding": {
+      "status": "Documented",
+      "reason": "The project identifies its financial sponsor and excludes its role in study conduct, analysis, manuscript review and publication decisions.",
+      "refs": [
+        "funder",
+        "nma-fund"
+      ]
+    },
+    "review": {
+      "status": "Unclear",
+      "reason": "The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.",
+      "refs": [
+        "responses",
+        "vote"
+      ]
+    },
+    "currency": {
+      "status": "Unclear",
+      "reason": "The review end date is known. A new evidence search or issuer timetable beyond the first edition was not verified.",
+      "refs": [
+        "review",
+        "rec"
+      ]
+    }
+  },
+  "coverage": {
+    "roster": {
+      "complete": true,
+      "reason": "The acknowledgements name the 22 panel members and their groups.",
+      "refs": [
+        "roster"
+      ]
+    },
+    "money": {
+      "complete": false,
+      "reason": "Disclosure summaries do not supply dated transfers or a whole-panel filing interval.",
+      "refs": [
+        "summary",
+        "employer",
+        "travel"
+      ]
+    },
+    "study": {
+      "complete": false,
+      "reason": "The disclosure and indexed paper establish coauthorship. No verified account of a panel member directing or conducting this trial was reached. Other studies were not exhaustively matched.",
+      "refs": [
+        "self-trial",
+        "less",
+        "protocol"
+      ]
+    },
+    "wider": {
+      "complete": false,
+      "reason": "The magnitude of practice income and a complete history of exact-question positions are unavailable.",
+      "refs": [
+        "expert",
+        "position"
+      ]
+    },
+    "funders": {
+      "complete": false,
+      "reason": "The source names the project funder and its role; topic-specific financial stake was not independently established.",
+      "refs": [
+        "funder"
+      ]
+    },
+    "threeYears": {
+      "complete": false,
+      "reason": "One CMS match is dated. The remaining payments cannot be reconstructed for every member.",
+      "refs": [
+        "cms",
+        "summary"
+      ]
+    }
+  },
+  "people": [
+    {
+      "name": "Jasmeer Singh Virdee",
+      "role": "Patient partner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Janet Gunderson",
+      "role": "Patient partner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Gary Foster",
+      "role": "Patient partner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Conrad Heegsma",
+      "role": "Patient partner",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jason W Busse",
+      "role": "Methodologist, methods co-chair, oversaw consensus",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster",
+        "methods-chair",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Arnav Agarwal",
+      "role": "Methodologist; methods trainee co-chair",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated.",
+      "refs": [
+        "roster",
+        "trainee"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Thomas Agoritsas",
+      "role": "Methodologist, oversaw consensus",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster",
+        "vote"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Gordon H Guyatt",
+      "role": "Methodologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Xiaoqin Wang",
+      "role": "Methodologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Behnam Sadeghirad",
+      "role": "Methodologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [
+        {
+          "kind": "employer",
+          "payer": "PIPRA AG and CADTH",
+          "purpose": "The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.",
+          "dates": "Reported in 2025 edition; dates absent.",
+          "inField": "no",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "research"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Per O Vandvik",
+      "role": "Methodologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Reed A C Siemieniuk",
+      "role": "Methodologist",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Stéphane Genevay",
+      "role": "Clinical expert, clinical co-chair",
+      "chair": true,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster",
+        "chairs"
+      ],
+      "ties": [
+        {
+          "kind": "employer",
+          "payer": "Pfizer Global Medical Grants",
+          "purpose": "Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.",
+          "dates": "Reported in 2025 edition; payment dates not supplied.",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "employer"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Christopher J Standaert",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [
+        {
+          "kind": "other",
+          "payer": "AHRQ funded the trial",
+          "purpose": "Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.",
+          "dates": "Trial report 3 July 2014.",
+          "inField": "yes",
+          "inPeriod": "no",
+          "inThreeYears": "no",
+          "checkedAgainst": "Published disclosure and indexed trial abstract",
+          "refs": [
+            "self-trial",
+            "less-author",
+            "less",
+            "less-used"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Kevin Carneiro",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jason Friedrich",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [
+        {
+          "kind": "position",
+          "payer": "No payer identified for the cited article",
+          "purpose": "The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.",
+          "dates": "2010",
+          "inField": "unknown",
+          "inPeriod": "no",
+          "inThreeYears": "no",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "position"
+          ]
+        },
+        {
+          "kind": "personal",
+          "payer": "MML US, Inc.",
+          "purpose": "Two CMS food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.",
+          "dates": "19 April and 13 October 2022",
+          "inField": "unknown",
+          "inPeriod": "unknown",
+          "inThreeYears": "yes",
+          "checkedAgainst": "CMS Open Payments and public author declaration",
+          "refs": [
+            "cms",
+            "roster"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Manuela Ferreira",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Hilde Verbeke",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [
+        {
+          "kind": "personal",
+          "payer": "Grünenthal",
+          "purpose": "Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.",
+          "dates": "Reported in 2025 edition; dates absent.",
+          "inField": "no",
+          "inPeriod": "unknown",
+          "inThreeYears": "unknown",
+          "checkedAgainst": "Published declaration",
+          "refs": [
+            "travel"
+          ]
+        }
+      ],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Jens Ivar Brox",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Hong Xiao",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Matteo Coen",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    },
+    {
+      "name": "Caroline Samer",
+      "role": "Clinical expert",
+      "chair": false,
+      "decided": "yes",
+      "leftDiscussion": "unknown",
+      "leftDecision": "unknown",
+      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "refs": [
+        "roster"
+      ],
+      "ties": [],
+      "declarationRead": "no"
+    }
+  ],
+  "payers": [
+    {
+      "name": "Chronic Pain Centre of Excellence for Canadian Veterans",
+      "control": "The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established.",
+      "direct": "unknown",
+      "refs": [
+        "funder"
+      ]
+    }
+  ],
+  "issuerPrior": {
+    "status": "unknown",
+    "reason": "An earlier issuer recommendation taking the same position was not established.",
+    "refs": []
+  },
+  "widerNotes": [
+    {
+      "text": "Six clinical experts had given procedures for chronic spine pain. The share of their income attributable to the particular procedure was not established. A patient partner reported external advisory work on a WHO guideline. Neither establishes a prior position on this exact question.",
+      "refs": [
+        "expert",
+        "patient"
+      ]
+    }
+  ],
+  "studies": [
+    {
+      "text": "Wang et al. searched through 24 January 2023 and compared interventions with sham. The Chronic Pain Centre of Excellence for Canadian Veterans funded the review. Its trial-level payment records were not audited.",
+      "refs": [
+        "review",
+        "nma-fund"
+      ]
+    },
+    {
+      "text": "The LESS abstract reports a randomized comparison of glucocorticoid plus lidocaine with lidocaine alone in 400 adults with lumbar spinal stenosis and AHRQ funding. The review used hospitalisation and surgery data. The site-investigator protocol was not reached.",
+      "refs": [
+        "less",
+        "less-used",
+        "protocol"
+      ]
+    },
+    {
+      "text": "Morillon et al. studied preferences of 424 people in Quebec, including preferences about corticosteroid injections. The study reports support from CIUSSS de l’Estrie–CHUS. The guideline considered these preferences after its panel meeting.",
+      "refs": [
+        "preferences",
+        "pref-used"
+      ]
+    }
+  ],
+  "gaps": [
+    "No individual decision record for the epidural intervention or precise financial form dates.",
+    "The US general-payment files for 2022–2025 yielded two in-kind records for the Aurora rehabilitation physician and no records for the matched Chapel Hill rehabilitation physician. The exact-name profile query did not identify the Pittsburgh member. This check does not cover every person, non-US payments, research/ownership files or undisclosed interests.",
+    "No claim about an income share or clinical benefit follows from a job title or a payment."
+  ],
+  "checked": "2026-12-12",
+  "recheckBy": "2027-03-12",
+  "minutes": 6,
+  "history": [
+    {
+      "date": "2026-12-12",
+      "text": "First review of this edition for the Atlas pilot. Time is an estimate of active reading and entry preparation, rounded to the nearest minute. The next check is scheduled by the pilot."
+    },
+    {
+      "date": "2026-12-12",
+      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+    }
+  ],
+  "lastSearch": "24 January 2023 (systematic review of trials)",
+  "wording": "We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.",
+  "population": "Adults with chronic radicular spine pain lasting at least three months, excluding cancer, infection and inflammatory arthropathy.",
+  "strength": "Strong against",
+  "certainty": "Pain relief versus sham: moderate for local anaesthetic plus steroid, low for either component alone.",
+  "recommendationRefs": [
+    "rec",
+    "population",
+    "review"
+  ],
+  "period": "The archived author summaries do not state the interval or completion dates for these forms. The series rule from another edition cannot establish those dates."
+}
