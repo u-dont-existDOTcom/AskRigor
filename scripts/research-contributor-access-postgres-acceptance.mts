@@ -4358,6 +4358,44 @@ export async function verifyAtlasPublications(context: {
       "UPDATE atlas_publications SET state = 'unreviewed'",
     )));
     checks.push("atlas_publications_reach_the_review_role_only_through_its_functions_and_the_reader_reads_them");
+
+    // Use an actual accepted synthetic decision from verifyAtlasStorage, not a fabricated checked label.
+    const reviewed = (await admin.query<{ card_number: number; item_number: number; public_number: string }>(
+      `SELECT decision.card_number, decision.item_number, decision.public_number
+       FROM ${schema}.atlas_card_decisions decision
+       WHERE decision.item_kind = 'finding' AND decision.decision = 'accepted'
+         AND decision.public_number IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM ${schema}.atlas_publications publication
+           WHERE publication.card_number = decision.card_number AND publication.finding_number = decision.item_number)
+       ORDER BY decision.card_number, decision.item_number LIMIT 1`,
+    )).rows[0];
+    assert(reviewed !== undefined, "ATLAS_DEVELOPER_REVIEW_FIXTURE_MISSING");
+    const ordinaryCard = 79501;
+    const duplicateDigest = atlasHex("synthetic-developer-review-duplicate");
+    const position = reviewed.item_number;
+    const [ordinary] = await store.publish({ cardNumber: ordinaryCard, cardSha256: duplicateDigest,
+      findings: [draft(position, { shownBy: "automatic_showing" })], publishedAt: tick(), revive: false });
+    const reviewedInput = {
+      cardNumber: reviewed.card_number, cardSha256: duplicateDigest, revive: false,
+      findings: [draft(position, { state: "accepted", atlasNumber: reviewed.public_number,
+        shownBy: "owner_action", reviewedDuplicate: true })], publishedAt: tick(),
+    };
+    const [unrecorded] = await store.publish({ ...reviewedInput, cardNumber: 79502 });
+    assert(unrecorded?.outcome === "existing" && unrecorded.state === "unreviewed" &&
+      unrecorded.cardNumber === ordinaryCard, "ATLAS_UNRECORDED_REVIEW_CHANGED_DUPLICATE");
+    const [adopted] = await store.publish(reviewedInput);
+    assert(adopted?.outcome === "reviewed_duplicate" && adopted.state === "accepted" &&
+      adopted.publicationNumber === ordinary?.publicationNumber && adopted.cardNumber === reviewed.card_number &&
+      adopted.atlasNumber === reviewed.public_number && adopted.publishedAt === ordinary.publishedAt,
+    "ATLAS_REVIEWED_DUPLICATE_DID_NOT_PRESERVE_PUBLICATION");
+    const [adoptedReplay] = await store.publish(reviewedInput);
+    assert(adoptedReplay?.outcome === "existing" && adoptedReplay.cardNumber === reviewed.card_number,
+      "ATLAS_REVIEWED_DUPLICATE_NOT_IDEMPOTENT");
+    assert((await store.decide({ cardNumber: ordinaryCard, findingNumber: position, state: "rejected",
+      atlasNumber: null, decidedAt: tick() })).length === 0, "ATLAS_ORDINARY_CARD_CHANGED_REVIEWED_DUPLICATE");
+    // Remove only this isolated acceptance fixture before the existing page/participation checks.
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [duplicateDigest]);
+    checks.push("atlas_identical_publication_is_adopted_only_by_a_recorded_supervisor_decision");
   } finally {
     await Promise.allSettled([store.close(), admin.end()]);
   }

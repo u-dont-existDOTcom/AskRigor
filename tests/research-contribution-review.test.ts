@@ -140,8 +140,21 @@ describe("research contribution owner review", () => {
 
     const forbidden = await handler({ action: "inspect" }, auth("auth0|other"));
     expect(forbidden.structuredContent).toMatchObject({
-      error: { code: "insufficient_scope" },
+      error: { code: "owner_reviewer_required" },
     });
+    expect(forbidden._meta?.["mcp/www_authenticate"]).toBeUndefined();
+    const wrongBoth = auth("auth0|other");
+    wrongBoth.authInfo.scopes = ["research:use"];
+    const both = await handler({ action: "inspect" }, wrongBoth);
+    expect(both.structuredContent).toMatchObject({
+      error: { code: "owner_reviewer_required", message: expect.stringContaining("cases:review") },
+    });
+    expect(both._meta?.["mcp/www_authenticate"]).toBeUndefined();
+    const missingScope = auth(OWNER);
+    missingScope.authInfo.scopes = ["research:use"];
+    const scope = await handler({ action: "inspect" }, missingScope);
+    expect(scope.structuredContent).toMatchObject({ error: { code: "insufficient_scope" } });
+    expect(scope._meta?.["mcp/www_authenticate"]).toEqual([expect.stringContaining('scope="cases:review"')]);
 
     const accepted = await handler({
       action: "accept",

@@ -990,7 +990,7 @@ describe("the owner's comment actions and picks", () => {
 
   it("answers only the owner, and takes each action's fields only", async () => {
     const o = await owner();
-    expect((await o.call({ action: "list_comments" }, "auth0|someone-else")).structured.error.code).toBe("insufficient_scope");
+    expect((await o.call({ action: "list_comments" }, "auth0|someone-else")).structured.error.code).toBe("owner_reviewer_required");
     const parses = (input: Record<string, unknown>) => researchContributionReviewInputSchema.safeParse(input).success;
     expect(parses({ action: "hide_comment" })).toBe(false);
     expect(parses({ action: "hide_comment", comment: "C-1001" })).toBe(true);

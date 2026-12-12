@@ -12,6 +12,15 @@ import {
 
 export const CASE_REVIEW_SCOPE = "cases:review";
 export const RESEARCH_USE_SCOPE = "research:use";
+
+/** Independent owner-review gates for a verified access token. Developer enrollment grants neither. */
+export function ownerReviewGates(auth: AuthInfo | undefined, allowed: ReadonlySet<string> | undefined) {
+  const subject = auth?.extra?.subject;
+  return {
+    hasScope: auth?.scopes.includes(CASE_REVIEW_SCOPE) === true,
+    subjectAllowed: typeof subject === "string" && allowed?.has(subject) === true,
+  };
+}
 // offline_access is deliberately not listed in metadata or challenges: it is between the client and Auth0, and a
 // resource never requires it (MCP SEP-2207). ChatGPT and Claude add it themselves (Auth0 log, 2026-10-09).
 

@@ -45,6 +45,7 @@ import {
 } from "./connector-input-schema.js";
 import {
   RESEARCH_USE_SCOPE,
+  ownerReviewGates,
   SIGN_IN_REFUSALS,
   type SignInRefusal,
   type SignInState,
@@ -332,6 +333,9 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  developerAccount: z.literal(true).optional(),
+  ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
+    authorized: z.boolean() }).strict().optional(),
   error: researchAccessErrorSchema.extend({
     // Owner answer 303a: learn mode asked of an account that is not a dev account, or while the planning call is off.
     code: z.union([researchAccessErrorSchema.shape.code, z.literal("call_record_unavailable"),
@@ -726,6 +730,7 @@ export interface ResearchContributorToolOptions {
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
+  allowedReviewerSubjects?: ReadonlySet<string>;
   /** What happened to this request's sign-in on /mcp; undefined without OAuth. */
   signIn?: SignInState;
   /**
@@ -1766,6 +1771,17 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
+      const gates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+      const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
+        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed } : undefined;
+      const roleMessage = reviewAccess === undefined ? "" :
+        (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
+        (reviewAccess.authorized ? "Owner-review authorization is ready." :
+          "Owner review is unavailable: " +
+          (!gates.subjectAllowed ? "the connected login is not on the exact owner-reviewer allowlist. " : "") +
+          (!gates.hasScope ? "The token lacks cases:review. " : "") +
+          (!gates.subjectAllowed ? "Reconnecting the same login cannot fix the allowlist; do not retry authorization." :
+            "Do not retry authorization if it was declined."));
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
           noticeAcceptanceSentence(access.acceptance) + (notShared === undefined ? "" : ` ${notShared}`)
@@ -1789,6 +1805,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
+            roleMessage +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
@@ -1805,6 +1822,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ...(settings === undefined ? {} : { detailedLessonReports: settings.detailedLessonReports }),
           // switch: findings-save-off
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
+          ...(reviewAccess === undefined ? {} : { ownerReview: reviewAccess,
+            ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
