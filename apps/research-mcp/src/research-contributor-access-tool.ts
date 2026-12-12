@@ -152,7 +152,7 @@ import {
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
-import { TRIAL_OFF_NOTHING_CHANGED, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
+import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
 import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
@@ -880,6 +880,7 @@ function registrationMenuOutline(target: string, receipt: string, devAccount: bo
   // Supply only the registered target and opaque receipt, never the quick answer, claims or person's words.
   const outline = correctedMenu({ research_target: target.length <= 300 ? target : undefined,
     plain_answer_receipt: receipt });
+  // switch: named-question
   if (!devAccount) {
     // Reuse the ordinary menu's exact instruction, not a new steering rule or a default judgment.
     outline.researchMenu.steering_could_help = `<${ORDINARY_STEERING_WORDING}>`;
@@ -899,11 +900,13 @@ function registrationMenuOutline(target: string, receipt: string, devAccount: bo
  */
 function activePlanner(options: ResearchContributorToolOptions, accountKey: string, devAccount: boolean):
   ResearchPlanner | undefined {
+  // switch: research-planner, own-ai-planner
   if (!devAccount || plannerTrialArm(options, accountKey, devAccount) === "own_ai") return undefined;
   const planner = options.researchPlanner?.();
   return planner?.enabled === true && planner.pausedUntil?.(accountKey) === undefined ? planner : undefined;
 }
 function plannerTrialArm(options: ResearchContributorToolOptions, accountKey: string, devAccount: boolean) {
+  // switch: own-ai-planner
   if (!devAccount) return undefined;
   const trial = options.researchTrial?.();
   return trial === undefined ? undefined : ownAiPlannerTrial(trial.modes, trial.windows.window(accountKey));
@@ -1152,6 +1155,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     const parsed = reading.menu === undefined ? undefined
       : (accounting ? claimsResearchMenuSchema : researchMenuSchema).safeParse(reading.menu);
     if (parsed === undefined || !parsed.success) {
+      // switch: named-question
       const named = await (options.devAccount?.(extra) ?? Promise.resolve(false)).catch(() => false);
       return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named), input, options.toolListVersion);
     }
@@ -1457,7 +1461,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         const devAccount = isDevAccount(options.service.accountKeyForSubject(auth.subject),
           options.devAccountKeys?.() ?? new Set());
         return await setResearchSteering(options.service, auth.subject, parsed.researchSteering!, devAccount,
-          devAccount && options.researchPlanner?.()?.enabled === true);
+          // switch: learn-mode
+          devFeatureEnabled(devAccount, () => options.researchPlanner?.()?.enabled === true));
       }
       if (parsed.action === "plan_research") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
@@ -1471,9 +1476,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           : undefined;
         // Owner answer 395b: while a test round has paused this dev account's call, a light lane, which AskRigor's own
         // plan alone sets, is not honoured: a menu handed over before the pause goes as research (Codex's recheck).
-        const paused = devAccount && plannerTrialArm(options, accountKey, devAccount) !== "own_ai" &&
+        // switch: planner-pause
+        const paused = devFeatureEnabled(devAccount, () => plannerTrialArm(options, accountKey, devAccount) !== "own_ai" &&
           learning === undefined && options.researchPlanner?.()?.enabled === true &&
-          options.researchPlanner?.()?.pausedUntil?.(accountKey) !== undefined;
+          options.researchPlanner?.()?.pausedUntil?.(accountKey) !== undefined);
         return await planResearchAction(options.service, auth.subject,
           paused ? withoutLane(parsed.researchMenu!) : parsed.researchMenu!, options.plainAnswer,
           options.menuDigestSecret?.(), devAccount, learning, options.researchDossiers === true, findingsSaveOff(parsed),
@@ -1604,6 +1610,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? noticeNextStep(outdatedNoticeVersion) : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
+      // switch: learn-mode
       const learnMode = settings === undefined || !devAccount ? undefined : { on: learnOn,
         kept: learnOn ? (await options.service.menuChoices(accountKey).catch(() => undefined))?.length : 0 };
       // Owner answer 386b: inspect says how many Gemini links the account has, and how to end them.
@@ -1654,6 +1661,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
+            // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
@@ -1669,6 +1677,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           access,
           ...(plain === undefined ? {} : { plainAnswer: { requested: true, note: plain.note } }),
           ...(settings === undefined ? {} : { detailedLessonReports: settings.detailedLessonReports }),
+          // switch: findings-save-off
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
@@ -2383,6 +2392,7 @@ function learnModeUnavailable(): CallToolResult {
 function shownSteering(steering: ResearchSteering, devAccount: boolean):
   Omit<ResearchSteering, "learnMenuChoices"> & { learnMenuChoices?: boolean } {
   const { learnMenuChoices, ...style } = steering;
+  // switch: learn-mode
   return devAccount ? { ...style, learnMenuChoices } : style;
 }
 
@@ -2583,7 +2593,8 @@ async function planResearchAction(
   // judgment plans nothing until it names the question the AI would ask this person, or none; the yes or no alone
   // no longer answers there. So the AI decides a short menu, not the default, and decides it by trying to name a
   // choice of the person's first.
-  if (devAccount && steeringChoiceLeftOut(plan, account.steering, menu, claims)) {
+  // switch: named-question
+  if (devFeatureEnabled(devAccount, () => steeringChoiceLeftOut(plan, account.steering, menu, claims))) {
     const refused = steeringChoiceRefusal(plan);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);

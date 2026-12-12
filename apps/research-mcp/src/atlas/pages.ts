@@ -1625,7 +1625,7 @@ AskRigor reads these each time you open this page and keeps no copy.</p>
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>
-<p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>
+${row.on === null ? "" : html`<p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>`}
 <dl class="facts">
 <dt>For you</dt><dd>${row.forYou}${row.items === undefined ? "" : html`
 <ul>

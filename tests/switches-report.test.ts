@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -14,7 +16,60 @@ const registry = JSON.parse(readFileSync(new URL("../docs/switches.json", import
 const report = (...args: string[]) => execFileSync(process.execPath, ["--import", "tsx", "scripts/switches-report.mts",
   ...args], { cwd: ROOT, encoding: "utf8" });
 
+function withRecord(contents: string, check: (path: string) => void) {
+  const dir = mkdtempSync(join(tmpdir(), "switches-report-"));
+  try {
+    const path = join(dir, "release.md");
+    writeFileSync(path, contents);
+    check(path);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 describe("the switches report", () => {
+  it("uses deployed assignments and ignores a rollback and a pasted report", () => {
+    withRecord([
+      "## Deployed settings", "- `ASKRIGOR_SAFETY_LIMITS=on`", "- `ASKRIGOR_PUBLIC_DOSSIERS=off`",
+      "   ## Rollback", "- `ASKRIGOR_SAFETY_LIMITS=off`", "## Off for everyone",
+      "- **safety-limits** (`ASKRIGOR_SAFETY_LIMITS`, line 8)",
+    ].join("\n"), (path) => {
+      const off = report(relative(ROOT, path)).split("## Off for everyone")[1];
+      expect(off).not.toContain("**safety-limits**");
+      expect(off).toContain("**public-dossiers** (`ASKRIGOR_PUBLIC_DOSSIERS`, line 3)");
+    });
+  });
+
+  it("reports unknown when the record contains only rollback instructions", () => {
+    withRecord("## Rollback\n- `ASKRIGOR_SAFETY_LIMITS=off`", (path) => {
+      expect(report(relative(ROOT, path)).split("## Off for everyone")[1]).toMatch(/unknown/iu);
+    });
+  });
+
+  it("leaves conflicting verified assignments unknown and ignores a fenced example", () => {
+    withRecord([
+      "~~~md", "## Deployed settings", "- `ASKRIGOR_PUBLIC_DOSSIERS=off`", "~~~",
+      "## Deployed settings", "- `ASKRIGOR_SAFETY_LIMITS=on`", "- `ASKRIGOR_SAFETY_LIMITS=off`",
+    ].join("\n"), (path) => {
+      const off = report(relative(ROOT, path)).split("## Off for everyone")[1];
+      expect(off).toContain("No setting is verified off.");
+      expect(off).toMatch(/unknown for (\d+) of \1 settings/u);
+    });
+  });
+
+  it("prints the same report for an absolute and a relative path", () => {
+    withRecord("## Deployed settings\n- `ASKRIGOR_SAFETY_LIMITS=off`", (path) => {
+      expect(report(path)).toBe(report(relative(ROOT, path)));
+    });
+  });
+
+  it("labels finished features with pending dates as awaiting owner date", () => {
+    const text = report();
+    const pending = registry.switches.filter(({ who, next_step_due }) =>
+      (who === "dev" || who === "dev_default") && next_step_due === "awaiting owner date");
+    expect(text.match(/Next step, awaiting owner date:/gu) ?? []).toHaveLength(pending.length);
+  });
+
   it("lists every switch still only for the dev accounts, with its next step's date", () => {
     const text = report();
     const devOnly = registry.switches.filter(({ who }) => who === "dev" || who === "dev_default");
@@ -22,29 +77,25 @@ describe("the switches report", () => {
     expect([...text.matchAll(/^- \*\*([a-z0-9-]+)\*\*/gmu)].map(([, id]) => id)
       .slice(0, devOnly.length)).toEqual(devOnly.map(({ id }) => id));
     expect(text).toContain("- **research-planner** (`ASKRIGOR_RESEARCH_PLANNER`): Right after the quick answer");
-    // Each finished one's next step with its date, as the registry gives it (2026-12-17 reads "17 Dec 2026").
-    for (const { next_step_due: due } of devOnly.filter(({ next_step_due }) => next_step_due !== null)) {
-      const [year, month, day] = due!.split("-").map(Number);
-      const words = `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month! - 1]} ${year}`;
-      expect(text).toContain(`  Next step, by ${words}: `);
+    for (const { id, next_step_due: due } of devOnly) {
+      const section = text.split(`- **${id}**`)[1]!.split("\n- **")[0]!;
+      if (due === "awaiting owner date") expect(section).toContain("Next step, awaiting owner date:");
+      else if (due !== null) {
+        const date = new Date(`${due}T00:00:00Z`).toLocaleDateString("en-GB", {
+          day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+        });
+        expect(section).toContain(`Next step, by ${date.replace("Sept", "Sep")}:`);
+      }
     }
     expect(text).toContain("- **learn-mode** (written into the code): ");
     expect(text).not.toContain("**atlas-pages**");
   });
 
-  it("names as off for everyone only what the release record says exactly is off", () => {
-    const older = report("docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md");
-    const off = older.slice(older.indexOf("## Off for everyone"));
-    expect([...off.matchAll(/^- \*\*([a-z0-9-]+)\*\* \(`(ASKRIGOR_[A-Z_]+)`, line (\d+)\)/gmu)]
-      .map(([, id, setting, line]) => [id, setting, Number(line)])).toEqual([
-      ["atlas-show-saved-findings", "ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS", 108],
-      ["public-dossiers", "ASKRIGOR_PUBLIC_DOSSIERS", 19],
-    ]);
-    // The 3 Dec 2026 record states its settings in prose ("off unless exactly enabled"), which the report does not read.
-    expect(report("docs/audits/2026-12-03-owner-answer-468b-production-release.md")).toMatch(new RegExp("The release " +
-      "record, docs/audits/2026-12-03-owner-answer-468b-production-release\\.md, names none of the \\d+ settings for " +
-      "everyone as off in a form this script reads exactly"));
-    // Without an argument it reads the newest record in docs/audits.
-    expect(report()).toMatch(/^(?:The newest release record|Settings for everyone that the newest release record), docs\/audits\/\d{4}-\d{2}-\d{2}-[^,]+-production-release\.md, names/mu);
+  it("reports unknown for older prose records and identifies the newest record by default", () => {
+    const old = report("docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md");
+    const off = old.split("## Off for everyone")[1]!;
+    expect(off).toContain("Deployment state is unknown");
+    expect(off).not.toContain("**public-dossiers**");
+    expect(report()).toMatch(/^The newest release record: docs\/audits\/\d{4}-\d{2}-\d{2}-.+-production-release\.md\.$/mu);
   });
 });

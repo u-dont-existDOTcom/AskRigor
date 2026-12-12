@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import MarkdownIt from "markdown-it";
 
 // The list each production release record pastes (AGENTS.md, Workflow): from docs/switches.json, every switch still only
 // for the owner's development accounts, and every switch for everyone that the newest release record names as off.
@@ -45,31 +47,30 @@ function newestRecord(): string {
   return join("docs/audits", records.sort((a, b) => a.key.localeCompare(b.key)).at(-1)!.name);
 }
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-
-/**
- * The settings a record names as off, read exactly, never from prose: `NAME=off`; a list of names in backticks followed
- * by "unset" or "not set" (as in "`A` and `B` not set"); "no `NAME` line"; or a line of the "Off for everyone" list this
- * script prints, pasted into the record. Each with the line it is on.
- */
-function namedOff(text: string, settings: readonly string[]): Map<string, number> {
-  const off = new Map<string, number>();
-  const name = "`(ASKRIGOR_[A-Z0-9_]+)`";
-  const list = new RegExp(`${name}(?:(?:,| and|, and) ${name})*,? (?:(?:is|are|stays|stay) )?(?:unset|not set)\\b`, "gu");
-  let pasted = false;
-  text.split("\n").forEach((line, index) => {
-    const mark = (setting: string) => { if (!off.has(setting)) off.set(setting, index + 1); };
-    if (/^#+ /u.test(line)) pasted = /^#+ Off for everyone\s*$/u.test(line);
-    for (const setting of settings) {
-      const quoted = escaped(setting);
-      if (new RegExp(`\`${quoted}=off\``, "u").test(line) || new RegExp(`\\bno \`${quoted}\` line\\b`, "u").test(line) ||
-        (pasted && new RegExp(`^- .*\`${quoted}\``, "u").test(line))) mark(setting);
+/** Read only standalone assignments in the record's "## Deployed settings" section.
+ * A missing or contradictory assignment leaves that setting unknown. */
+function deployedSettings(text: string, settings: ReadonlySet<string>) {
+  const deployed = new Map<string, { value: string; line: number } | null>();
+  const lines = text.split(/\r?\n/u);
+  const tokens = new MarkdownIt("commonmark").parse(text, {});
+  for (const [index, token] of tokens.entries()) {
+    if (token.type !== "heading_open" || token.tag !== "h2" || token.level !== 0 ||
+      tokens[index + 1]?.content !== "Deployed settings" || !token.map) continue;
+    // Only the consecutive, standalone assignments beneath this heading are evidence.
+    for (let line = token.map[1]; line < lines.length; line++) {
+      const row = lines[line]!;
+      if (!row.trim()) continue;
+      const match = /^- `([A-Z][A-Z0-9_]*)=([a-zA-Z0-9_.-]+)`\s*$/u.exec(row);
+      if (!match) break;
+      const name = match[1]!;
+      const value = match[2]!;
+      if (!settings.has(name)) continue;
+      const prior = deployed.get(name);
+      if (prior === undefined) deployed.set(name, { value, line: line + 1 });
+      else if (prior?.value !== value) deployed.set(name, null);
     }
-    for (const [match] of line.matchAll(list)) {
-      for (const [, setting] of match.matchAll(/`(ASKRIGOR_[A-Z0-9_]+)`/gu)) if (settings.includes(setting!)) mark(setting!);
-    }
-  });
-  return off;
+  }
+  return deployed;
 }
 
 const date = (day: string) => {
@@ -79,12 +80,12 @@ const date = (day: string) => {
 const finished = { yes: "yes", no: "no", untested: "not tested yet" } as const;
 const sentence = (text: string) => /[.!?]$/u.test(text) ? text : `${text}.`;
 
-const record = process.argv[2] === undefined ? newestRecord() : relative(ROOT, join(process.cwd(), process.argv[2]));
+const record = process.argv[2] === undefined ? newestRecord() : relative(ROOT, resolve(process.cwd(), process.argv[2]));
 const which = process.argv[2] === undefined ? "The newest release record" : "The release record";
 const recordText = readFileSync(join(ROOT, record), "utf8");
 const devOnly = registry.switches.filter(({ who }) => who === "dev" || who === "dev_default");
 const everyone = registry.switches.filter(({ who, setting }) => who === "everyone_by_setting" && setting !== null);
-const off = namedOff(recordText, everyone.map(({ setting }) => setting!));
+const deployed = deployedSettings(recordText, new Set(everyone.map(({ setting }) => setting!)));
 
 const lines: string[] = [
   "## Still only for the owner's development accounts",
@@ -99,19 +100,21 @@ for (const entry of devOnly) {
   lines.push(`- **${entry.id}** (${setting}${start}): ${sentence(entry.gates)}`);
   lines.push(`  Since: ${entry.since ?? "no release record on main switched it on"}. Finished: ${finished[entry.finished]}. ` +
     `Paid: ${sentence(entry.paid)}`);
-  lines.push(`  Next step${entry.next_step_due === null ? "" : `, by ${date(entry.next_step_due)}`}: ` +
+  const due = entry.next_step_due === "awaiting owner date" ? ", awaiting owner date"
+    : entry.next_step_due === null ? "" : `, by ${date(entry.next_step_due)}`;
+  lines.push(`  Next step${due}: ` +
     `${entry.next_step === null ? "none recorded." : sentence(entry.next_step)}`);
 }
 lines.push("", "## Off for everyone", "");
-const named = everyone.filter(({ setting }) => off.has(setting!));
-if (named.length === 0) {
-  lines.push(`${which}, ${record}, names none of the ${everyone.length} settings for everyone as off ` +
-    "in a form this script reads exactly: `NAME=off`, `NAME` unset or not set, no `NAME` line, or this list pasted " +
-    "under the heading \"Off for everyone\".");
-} else {
-  lines.push(`Settings for everyone that ${which.toLowerCase()}, ${record}, names as off:`, "");
-  for (const entry of named) {
-    lines.push(`- **${entry.id}** (\`${entry.setting}\`, line ${off.get(entry.setting!)}): ${sentence(entry.gates)}`);
+lines.push(`${which}: ${record}.`);
+const unknown = everyone.filter(({ setting }) => !deployed.get(setting!)).length;
+for (const entry of everyone) {
+  const evidence = deployed.get(entry.setting!);
+  if (evidence?.value === "off") {
+    lines.push(`- **${entry.id}** (\`${entry.setting}\`, line ${evidence.line}): ${sentence(entry.gates)}`);
   }
 }
+if (![...deployed.values()].some((entry) => entry?.value === "off")) lines.push("No setting is verified off.");
+if (unknown) lines.push(`Deployment state is unknown for ${unknown} of ${everyone.length} settings. ` +
+  'Record verified assignments as "- `NAME=value`" under "## Deployed settings".');
 console.log(lines.join("\n"));

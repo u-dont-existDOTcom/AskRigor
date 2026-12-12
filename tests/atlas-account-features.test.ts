@@ -24,6 +24,7 @@ import {
   type AtlasResearchAccount,
   type AtlasServerFeatures,
 } from "../apps/research-mcp/src/atlas/account-features.js";
+import { createMeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
 import { atlasParticipationFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { PRIVATE_PAGES_PATH, atlasPageProblems } from "../apps/research-mcp/src/atlas/pages.js";
 import {
@@ -106,7 +107,7 @@ function featureOf(body: string, id: string): { on: string; forYou: string; whoP
   // To the end of its three lines: a line may hold a list of its own (the features only for the dev accounts).
   const item = body.slice(at, body.indexOf("</dl>", at));
   const dd = [...item.matchAll(/<dd>([\s\S]*?)<\/dd>/gu)].map((match) => textOf(match[1]!));
-  return { on: textOf(/<p class="badge[^"]*">([^<]*)<\/p>/u.exec(item)![1]!), forYou: dd[0]!, whoPays: dd[1]!, limit: dd[2]! };
+  return { on: textOf(/<p class="badge[^"]*">([^<]*)<\/p>/u.exec(item)?.[1] ?? ""), forYou: dd[0]!, whoPays: dd[1]!, limit: dd[2]! };
 }
 
 /** The Atlas with the features runtime over an in-memory research access service, which records every account read. */
@@ -255,15 +256,14 @@ describe("Your AskRigor features on the account page", () => {
     };
     const pays = "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API " +
       "credits; the others cost nothing.";
-    const limit = "The ones that call Claude stay within the daily caps the owner sets, together at most $7 a day.";
+    const limit = "The owner's intended daily ceiling is $7 for the paid Claude features together. The reviewer checks their configured caps before it starts.";
 
     const ordinary = (await f.get("/atlas/account", await f.signIn(SUBJECT))).body;
     expect(atlasPageProblems(ordinary)).toEqual([]);
     expect(itemsOf(ordinary)).toEqual(REGISTRY_DEV_ONLY);
     expect(featureOf(ordinary, "dev-accounts-only")).toEqual({
-      on: "Off",
-      forYou: ["AskRigor has these features only for the owner's dev accounts, each while the server's settings switch " +
-        "it on, so not for your account:", ...REGISTRY_DEV_ONLY].join("\n"),
+      on: "",
+      forYou: ["These features are available only to the owner's dev accounts. Each has its own settings.", ...REGISTRY_DEV_ONLY].join("\n"),
       whoPays: pays,
       limit,
     });
@@ -272,9 +272,8 @@ describe("Your AskRigor features on the account page", () => {
     expect(atlasPageProblems(dev)).toEqual([]);
     expect(itemsOf(dev)).toEqual(REGISTRY_DEV_ONLY);
     expect(featureOf(dev, "dev-accounts-only")).toEqual({
-      on: "On",
-      forYou: ["Your account is one of the owner's dev accounts. AskRigor has these features only for the owner's dev " +
-        "accounts, each while the server's settings switch it on:", ...REGISTRY_DEV_ONLY].join("\n"),
+      on: "",
+      forYou: ["These features are available only to the owner's dev accounts. Each has its own settings.", ...REGISTRY_DEV_ONLY].join("\n"),
       whoPays: pays,
       limit,
     });
@@ -436,18 +435,45 @@ describe("the features' words", () => {
       .toMatchObject({ on: false, forYou: "It needs research access, above." });
   });
 
+  it("shows individual On and Off states on an eligible account without a group badge", async () => {
+    const { f, service } = await atlas({ dev: [SUBJECT] });
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    const body = (await f.get("/atlas/account", await f.signIn(SUBJECT))).body;
+    expect(featureOf(body, "meaning-judge").on).toBe("On");
+    expect(featureOf(body, "research-planner").on).toBe("Off");
+    expect(featureOf(body, "dev-accounts-only").on).toBe("");
+  });
+
+  it("distinguishes the owner's intended $7 daily ceiling from the judge's configured $10 cap", () => {
+    const judge = createMeaningJudge({
+      env: { ASKRIGOR_MEANING_JUDGE: "on", ASKRIGOR_MEANING_JUDGE_KEY_FILE: "/fixture",
+        ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD: "10" },
+      readFile: () => "synthetic-credential-for-atlas",
+      client: () => ({ messages: { create: () => { throw new Error("unexpected model call"); } } }),
+    });
+    expect(judge.enabled).toBe(true);
+    const dev = rows({ devAccount: true }, { meaningJudge: { on: judge.enabled, dailyCapUsd: judge.dailyCapUsd ?? null } });
+    expect(row(dev, "meaning-judge").limit).toBe("At most $10 a day.");
+    expect(row(dev, "dev-accounts-only").limit).toContain("intended daily ceiling is $7");
+  });
+
+  it("shows No dev-only features when the last dev-only feature has been promoted", () => {
+    const promoted = devOnlyFeaturesFromRegistry(() => JSON.stringify({
+      switches: [{ who: "everyone_by_setting", gates: "Available to everyone." }],
+    }));
+    expect(promoted).toEqual([]);
+    expect(row(rows({}, { devOnlyFeatures: promoted }), "dev-accounts-only").forYou).toBe("No dev-only features.");
+  });
+
   it("words the features only for the dev accounts for whom they serve, and says when their list can't be read", () => {
     const list = ["The first sentence.", "The second sentence."];
-    expect(row(rows({}, { devOnlyFeatures: list }), "dev-accounts-only")).toMatchObject({ on: false, items: list,
-      forYou: "AskRigor has these features only for the owner's dev accounts, each while the server's settings switch it " +
-        "on, so not for your account:" });
-    expect(row(rows({ devAccount: true }, { devOnlyFeatures: list }), "dev-accounts-only")).toMatchObject({ on: true,
-      items: list, forYou: expect.stringMatching(/^Your account is one of the owner's dev accounts\. /u) });
-    expect(row(rows({ devAccount: true, status: "REVOKED", mode: null, settings: null }, { devOnlyFeatures: list }),
-      "dev-accounts-only")).toMatchObject({ on: false, items: list, forYou: "It needs research access, above. AskRigor " +
-      "has these features only for the owner's dev accounts, each while the server's settings switch it on:" });
+    for (const account of [{}, { devAccount: true }, { devAccount: true, status: "REVOKED" as const }]) {
+      expect(row(rows(account, { devOnlyFeatures: list }), "dev-accounts-only")).toMatchObject({
+        on: null, items: list, forYou: "These features are available only to the owner's dev accounts. Each has its own settings.",
+      });
+    }
     const unread = row(rows({ devAccount: true }, { devOnlyFeatures: null }), "dev-accounts-only");
-    expect(unread).toMatchObject({ on: false, forYou: "AskRigor couldn't read which of its features are only for the " +
+    expect(unread).toMatchObject({ on: null, forYou: "AskRigor couldn't read which of its features are only for the " +
       "owner's dev accounts just now." });
     expect(unread.items).toBeUndefined();
     // Only this row has a list.
@@ -459,7 +485,8 @@ describe("the features' words", () => {
     const registry = (switches: unknown) => () => JSON.stringify({ switches });
     expect(devOnlyFeaturesFromRegistry(registry([{ who: "dev", gates: "A." }, { who: "owner_tool", gates: "B." },
       { who: "dev_default", gates: "C." }, { who: "dev", gates: "D." }]))).toEqual(["A.", "D."]);
-    for (const unreadable of [() => "{", registry("none"), registry([]), registry([{ who: "dev", gates: "" }]),
+    expect(devOnlyFeaturesFromRegistry(registry([]))).toEqual([]);
+    for (const unreadable of [() => "{", registry("none"), registry([null]), registry([{ who: "typo", gates: "A." }]), registry([{ who: "dev", gates: "" }]),
       registry([{ who: "dev" }]), () => { throw new Error("ENOENT"); }]) {
       expect(devOnlyFeaturesFromRegistry(unreadable)).toBeNull();
     }

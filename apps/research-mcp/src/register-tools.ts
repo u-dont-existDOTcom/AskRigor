@@ -37,7 +37,7 @@ import { geminiResultEvidence } from "./gemini-result-evidence.js";
 import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
   isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
-import { ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
+import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
@@ -2543,7 +2543,8 @@ function defineResearchOperations(
       // A dev account can set a test window for the research switches.
       researchTrial: () => ({ modes: researchSwitchModes(), windows: options.researchTrialWindows ?? researchTrialWindows }),
       // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
-      firstLook: (_accountKey, devAccount) => devAccount && firstLookEnabledFromEnv(),
+      // switch: first-look
+      firstLook: (_accountKey, devAccount) => devFeatureEnabled(devAccount, firstLookEnabledFromEnv),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
@@ -3120,7 +3121,9 @@ function defineResearchOperations(
         ? configuredReviewer(options) : undefined;
       // switch: evidence-explorer, hrp-core, closing-comparison
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
-      const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
+      const explorerEnabled = options.mcpSurface !== "/mcp/gemini" &&
+        // switch: evidence-explorer
+        devFeatureEnabled(devResearcher, () => evidenceExplorerModeFromEnv() === "dev");
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
@@ -3128,6 +3131,7 @@ function defineResearchOperations(
       const coreChecked = researcher !== undefined && secret !== undefined &&
         // switch: hrp-core
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
+      // switch: hrp-core
       const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
       // The person's words, read from the raw call as register_plain_answer reads its own; absent or unusable, the
       // review reads the research target alone.
@@ -3898,6 +3902,7 @@ export function dossierConflictReaderOf(options: Pick<RegisterToolsOptions, "res
  */
 function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => boolean): boolean {
   return (options.findingsLedger ?? findingsLedgerEnabledFromEnv()) &&
+    // switch: findings-ledger, findings-ledger-for-everyone
     ((options.findingsLedgerAccounts ?? findingsLedgerAccountsFromEnv()) === "all" || devAccount());
 }
 

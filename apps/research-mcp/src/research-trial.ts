@@ -26,8 +26,14 @@ export function researchSwitchMode(value: string | undefined): ResearchSwitchMod
   return (RESEARCH_SWITCH_MODES as readonly string[]).includes(mode) ? mode as ResearchSwitchMode : "off";
 }
 
+/** A dev-only feature reads its own switch only for an eligible account. */
+export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): boolean {
+  return eligible && enabled();
+}
+
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 

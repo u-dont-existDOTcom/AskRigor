@@ -60,9 +60,9 @@ export interface AtlasServerFeatures {
   findingsLibrary: boolean;
   /**
    * What AskRigor has only for the owner's dev accounts: the gates sentence of each entry of the switch registry
-   * (docs/switches.json) whose who is dev, in its order; null when the registry can't be read.
+   * (docs/switches.json) whose who is dev, in its order. Null or absent when the list is unavailable.
    */
-  devOnlyFeatures: readonly string[] | null;
+  devOnlyFeatures?: readonly string[] | null;
 }
 
 /** The signed-in person's research account, as inspect reports it, with its own switches. */
@@ -92,8 +92,8 @@ export interface AtlasFeatureRow {
   /** The feature's anchor on the page, after feature-. */
   id: string;
   name: string;
-  /** Whether it is on for this account. */
-  on: boolean;
+  /** Whether it is on for this account, or null for the eligibility list. */
+  on: boolean | null;
   forYou: string;
   /** A list the For you line ends with, one item each; most rows have none. */
   items?: readonly string[];
@@ -163,6 +163,7 @@ async function researchAccountOf(runtime: AtlasFeaturesRuntime, accountKey: stri
   // A pause that cannot be read is none: the page never fails for it.
   let plannerPausedUntil: number | undefined;
   try {
+    // switch: planner-pause
     plannerPausedUntil = devAccount ? (runtime.plannerPausedUntil ?? plannerPausedUntilFromEnv)(accountKey) : undefined;
   } catch { plannerPausedUntil = undefined; }
   return {
@@ -186,8 +187,7 @@ const NOT_SET_UP = "Not set up on this server.";
 const GEMINI_OFF = "Not set up on this server: AskRigor runs Gemini only on a key with no billing.";
 const GEMINI_PAYS = "No one: AskRigor runs Gemini only on a key with no billing.";
 const PAID_PAYS = "Your paid private entitlement covers it. AskRigor doesn't sell one online yet.";
-const DEV_ONLY = "AskRigor has these features only for the owner's dev accounts, each while the server's settings " +
-  "switch it on";
+const DEV_ONLY = "These features are available only to the owner's dev accounts. Each has its own settings.";
 
 /** A whole number with its thousands separated, as 1,500. */
 const count = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/gu, ",");
@@ -285,10 +285,12 @@ function findingsCards(account: AtlasResearchAccount, server: AtlasServerFeature
   return settings.findingsSave
     ? { on: true, forYou: "The final check saves the findings card of each finished answer whose findings would help " +
       "other people, and the Atlas publishes it as soon as it is saved, marked “Not checked by supervisors yet” until " +
+      // switch: findings-save-off
       "AskRigor's owner reviews it. " + (account.devAccount
         ? "As one of the owner's dev accounts, yours can have your AI turn this off, for regression runs."
         : "Only the owner's dev accounts can turn this off.") }
     : { on: false, forYou: "Turned off for your account, for regression runs: the final check still checks each " +
+      // switch: findings-save-off
       "findings card, but saves none. " + (account.devAccount ? "Your AI can turn it back on."
         : "Ask AskRigor's owner to turn it back on.") };
 }
@@ -416,9 +418,11 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     {
       id: "meaning-judge",
       name: "The meaning judge",
+      // switch: meaning-judge
       on: server.meaningJudge.on && account.devAccount && usable,
       forYou: !server.meaningJudge.on
         ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
+        // switch: meaning-judge
         : !account.devAccount ? "It runs only for the owner's dev accounts."
           : !usable ? NEEDS_ACCESS
             : "Your account is one of the owner's dev accounts: once a final check passes, Claude, Anthropic's AI, " +
@@ -430,9 +434,11 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     {
       id: "research-planner",
       name: "AskRigor's own research plan",
+      // switch: research-planner
       on: server.researchPlanner.on && account.devAccount && usable && account.plannerPausedUntil === undefined,
       forYou: !server.researchPlanner.on
         ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
+        // switch: research-planner
         : !account.devAccount ? "It runs only for the owner's dev accounts."
           : !usable ? NEEDS_ACCESS
             : account.plannerPausedUntil !== undefined
@@ -456,19 +462,17 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     // the switch registry has only for the dev accounts, worded as the registry's gates say, for every account.
     {
       id: "dev-accounts-only",
-      name: "Only for the owner's dev accounts",
-      on: server.devOnlyFeatures !== null && account.devAccount && usable,
-      forYou: server.devOnlyFeatures === null
+      name: "Features reserved for dev accounts",
+      on: null,
+      forYou: server.devOnlyFeatures == null
         ? "AskRigor couldn't read which of its features are only for the owner's dev accounts just now."
-        : !account.devAccount ? `${DEV_ONLY}, so not for your account:`
-          : !usable ? `${NEEDS_ACCESS} ${DEV_ONLY}:`
-            : `Your account is one of the owner's dev accounts. ${DEV_ONLY}:`,
-      ...(server.devOnlyFeatures === null ? {} : { items: server.devOnlyFeatures }),
+        : server.devOnlyFeatures.length === 0 ? "No dev-only features."
+        : DEV_ONLY,
+      ...(server.devOnlyFeatures?.length ? { items: server.devOnlyFeatures } : {}),
       whoPays: "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API credits; " +
         "the others cost nothing.",
-      // The owner's ceiling for the paid Claude features together, which research-reviewer.ts enforces (owner answer 301a).
-      limit: "The ones that call Claude stay within the daily caps the owner sets, together at most " +
-        `${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} a day.`,
+      limit: `The owner's intended daily ceiling is ${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} for the paid Claude ` +
+        "features together. The reviewer checks their configured caps before it starts.",
     },
   ];
 }
@@ -478,16 +482,20 @@ const SWITCH_REGISTRY = new URL("../../../../docs/switches.json", import.meta.ur
 
 /**
  * What AskRigor has only for the owner's dev accounts (W51): the gates sentence of each entry of the switch registry
- * whose who is dev, in the registry's order; null when the registry can't be read or holds no such entry.
+ * whose who is dev, in the registry's order. An empty list means none are dev-only.
  */
 export function devOnlyFeaturesFromRegistry(read: () => string = () => readFileSync(SWITCH_REGISTRY, "utf8")):
   readonly string[] | null {
   try {
     const { switches } = JSON.parse(read()) as { switches?: unknown };
     if (!Array.isArray(switches)) return null;
-    const gates: unknown[] = switches.filter((entry) => entry?.who === "dev").map((entry) => entry?.gates);
-    return gates.length > 0 && gates.every((gate) => typeof gate === "string" && gate.trim() !== "")
-      ? Object.freeze(gates as string[]) : null;
+    const gates: string[] = [];
+    for (const entry of switches) {
+      if (!["dev", "dev_default", "everyone_by_setting", "owner_tool"].includes(entry?.who) ||
+        typeof entry.gates !== "string" || !entry.gates.trim()) return null;
+      if (entry.who === "dev") gates.push(entry.gates);
+    }
+    return Object.freeze(gates);
   } catch {
     return null;
   }

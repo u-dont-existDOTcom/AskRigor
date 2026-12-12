@@ -2,5 +2,5 @@
 import { isDevAccount } from "../../../apps/research-mcp/src/research-contributor-access-tool.js";
 
 export function fakeDevOnlyFeature(accountKey: string, devAccountKeys: ReadonlySet<string>): boolean {
-  return isDevAccount(accountKey, devAccountKeys);
+  return isDevAccount (accountKey, devAccountKeys);
 }
