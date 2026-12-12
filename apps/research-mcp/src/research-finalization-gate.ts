@@ -6489,7 +6489,24 @@ function safetyQuotesOverlap(left: SafetyQuoteMatch, right: SafetyQuoteMatch, li
   return false;
 }
 
-/** Sign overlapping findings. A missing declaration location holds the card; an incomparable occurrence holds its finding. */
+/**
+ * Owner answer 490a with 2b (10 December 2026): while saved findings show on the Atlas at once, "a finding the AI
+ * declares as a safety claim (safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every
+ * finding does today". The places (from 0) of a checked card's findings tied to a declared safety claim: a finding is
+ * tied when an occurrence of its answer_quote and an occurrence of a safety_claims quote cover at least one of the same
+ * characters of one displayed block. A finding's quote is found as the card check finds it (anywhere in the text), a
+ * safety quote as the declaration check finds it (as whole words, a link's edges being boundaries), each with a link by
+ * its target or by its text. Occurrences are compared by their places in the block; between the two forms, a link whose
+ * text and target differ counts as one place. Exact and the same in any language: no word decides it, and a finding's
+ * kind and direction are never read, so benefit and harm are treated alike.
+ *
+ * When in doubt a finding counts as tied. Every finding: with no answer, with no safety_claims (left out, or passed as
+ * undefined because parsing dropped or cut declarations: incompleteSafetyClaims), or when a safety quote is found
+ * nowhere. One finding: when its own quote is found nowhere, when it and a safety quote are found in one block only in
+ * different link forms, or when their places there can't be compared. An empty list declares no safety claim and ties
+ * nothing. Leaving the list out, and the different link forms, are the build's choices, not the owner's answer
+ * (docs/design-decisions.md).
+ */
 function safetyClaimTies(
   draft: string | undefined,
   findings: ReadonlyArray<{ answer_quote: string }>,

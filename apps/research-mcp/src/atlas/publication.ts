@@ -645,8 +645,9 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         const showing = this.options.showOnPages === true;
         // Owner answer 490a with 2b (10 Dec 2026): even while saved findings show at once, a finding tied to a safety
         // claim the answer declares waits for the daily quick-answer test, as every finding does with the setting off:
-        // published unreviewed and kept with the test's reason in the same transaction. So does every finding of a card whose
-        // receipt is from before the tie was signed. Off, every finding waits, as before.
+        // published unreviewed and kept with the test's reason in the same transaction (keepNewUnshownFor), so it is
+        // never on a list in between. So does every finding of a card whose receipt is from before the tie was signed.
+        // Off, every finding waits, as before, kept by a separate call after the publication.
         const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
