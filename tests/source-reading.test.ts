@@ -357,6 +357,15 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(readingSteps(nothing)).toEqual([missing(DOI, "other_tool")]);
   });
 
+  it.each(["full_text_read", "full_text_audited"])("withholds other-tool words for unsupported depth %s", (depth) => {
+    const result = check({ receipts: [LEAD], key_sources: [{ id: DOI, status: "lead_only", read_depth: depth,
+      other_route: "read", answer_marker: "Trial" }], later_inputs: {} });
+    expect(result.next_steps).toContainEqual(expect.stringContaining(`cannot support read_depth ${depth}`));
+    expect(result.source_reading).toEqual([expect.objectContaining({ reading: "other_tool" })]);
+    expect(result.source_reading![0]).not.toHaveProperty("tool_read");
+    expect(sourceReadingGuidance(result.source_reading!)).toContain(ANSWER_READING_LABELS.other_tool);
+  });
+
   // The recheck of 5 Nov 2026: an honest entry beside one claiming more no longer lets it pass.
   it("blocks any entry whose quote the answer shows that claims more, beside an honest one", () => {
     const both = check({ receipts: [PUBMED],

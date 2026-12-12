@@ -96,9 +96,9 @@ describe("a source's bracket, from its verified receipts", () => {
   });
 
   it("says how much another tool read, as the AI's own account, instead of hiding it", () => {
-    expect(sourceBracket([], { otherTool: { depth: "full_text_read" } })).toEqual({ reading: "other_tool",
-      vouched: "ai", analysis: "not_audited",
-      words: "full text read through another tool, not audited, by the AI's own account" });
+    for (const depth of ["full_text_read", "full_text_audited", "search_copy_read", "search_copy_audited"]) {
+      expect(sourceBracket([], { otherTool: { depth } })?.words, depth).toBe(ANSWER_READING_LABELS.other_tool);
+    }
     expect(sourceBracket([], { otherTool: { depth: "abstract_only" } })?.words)
       .toBe("abstract read through another tool, not audited, by the AI's own account");
     expect(sourceBracket([], { otherTool: { depth: "partial_text" } })?.words)

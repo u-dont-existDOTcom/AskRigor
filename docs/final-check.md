@@ -519,7 +519,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   read, from the `read_depth` `key_sources` declares for it ("abstract read through another tool, not audited, by the
   AI's own account"), in the result's line, in the read-depth steps that name the reading, and, without "by the AI's own
   account", in the panel's line of readings the AI gives (the runtime `source_reading` carries it as `tool_read`); with
-  no such `read_depth` it keeps "read through another tool, not checked by AskRigor". How far it was analysed:
+  no such `read_depth` it keeps "read through another tool, not checked by AskRigor". The available depths for
+  `tool_read` are `metadata_only`, `abstract_only`, `conference_abstract` and `partial_text`. A full-text claim
+  needs a matching AskRigor receipt. Whether another tool can support that claim is awaiting the owner's decision.
+  How far it was analysed:
   "methods audited by AskRigor" only from a validated audit's receipt, "examined, not audited" only as the AI's own
   account, otherwise "not audited". The words are fixed English, which the AI gives in the answer's language. On Gemini
   a result stops at the answer's words, as it has no `source_reading`.

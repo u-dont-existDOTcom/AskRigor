@@ -514,11 +514,8 @@ export function commentsReading(all: boolean): VideoReading {
 // declares (owner answer 493 point 2: "read through another tool, not checked by AskRigor" hid how much that tool read).
 // The bracket's words, as rules so a stopped check's report keeps them: AskRigor audited none of it, and only the AI
 // vouches for it. A read_depth that says nothing was read keeps the old words, as does a source that declares none.
-const OTHER_TOOL_FULL_TEXT = rule`full text read through another tool, not audited, by the AI's own account`;
 const OTHER_TOOL_ABSTRACT = rule`abstract read through another tool, not audited, by the AI's own account`;
 const OTHER_TOOL_RULES: Partial<Readonly<Record<AnswerReading, CheckRule>>> = {
-  full_text_audited: OTHER_TOOL_FULL_TEXT, search_copy_audited: OTHER_TOOL_FULL_TEXT,
-  full_text_read: OTHER_TOOL_FULL_TEXT, search_copy_read: OTHER_TOOL_FULL_TEXT,
   partial_text: rule`part of the text read through another tool, not audited, by the AI's own account`,
   abstract_only: OTHER_TOOL_ABSTRACT, conference_abstract: OTHER_TOOL_ABSTRACT,
   metadata_only: rule`title and record read through another tool, not audited, by the AI's own account`
