@@ -216,8 +216,8 @@ function undatedFinished(registry: Registry): string[] {
   return registry.switches
     .filter(({ who, finished, next_step_due }) => (who === "dev" || who === "dev_default") && finished === "yes" &&
       !validDue(next_step_due))
-    .map(({ id }) => `${id} is finished and still only for the dev accounts, but has no next_step_due: give its next ` +
-      "step a calendar date (YYYY-MM-DD) or explicitly record \"awaiting owner date\".");
+    .map(({ id }) => `${id} is finished and still only for the dev accounts, but its next_step_due is missing or not a ` +
+      "real date: give its next step a calendar date (YYYY-MM-DD) or explicitly record \"awaiting owner date\".");
 }
 
 /** (d) Settings the code no longer reads, and switches the code decides that no marker names. */
