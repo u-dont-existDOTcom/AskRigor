@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,15 +20,18 @@ import {
 // the left-out logs are empty. Then, with the copy hidden and its manifest overwritten as a stolen server key could do,
 // the run's own versions restore into a third. Last, with one left-out log dropped from the source, as in a database
 // that predates it, a new copy restores into a fourth and the restore names the missing log. Run only with
-// ASKRIGOR_OFFSITE_BACKUP_PG_URL, a superuser URL for a throwaway server on 127.0.0.1 where the databases
-// askrigor_living_evidence, offsite_restore_check, offsite_restore_version and offsite_restore_absent do not exist yet;
-// the test makes and drops them. The hermetic version is tests/offsite-backup.test.ts.
+// ASKRIGOR_OFFSITE_BACKUP_PG_URL, a superuser URL for a throwaway server on 127.0.0.1 where the database
+// askrigor_living_evidence (the backup script's own name for it) does not exist yet. The three recovery databases get
+// names unique to this run. The test drops only the databases it created, and the role askrigor_reader only if it
+// created it. The hermetic version is tests/offsite-backup.test.ts.
 const URL_TEXT = process.env.ASKRIGOR_OFFSITE_BACKUP_PG_URL;
 const script = (name: string) => fileURLToPath(new URL(`../infra/living-evidence-production/${name}`, import.meta.url));
 const SOURCE = "askrigor_living_evidence";
-const TARGET = "offsite_restore_check";
-const RECOVERED = "offsite_restore_version";
-const WITHOUT_LOG = "offsite_restore_absent";
+const RUN_SUFFIX = `_${process.pid}_${randomBytes(3).toString("hex")}`;
+const TARGET = `offsite_restore_check${RUN_SUFFIX}`;
+const RECOVERED = `offsite_restore_version${RUN_SUFFIX}`;
+const WITHOUT_LOG = `offsite_restore_absent${RUN_SUFFIX}`;
+const ROLE = "askrigor_reader";
 const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures"];
 const FIXTURE = `
 INSERT INTO living_evidence.research_use_accounts (account_key,status,mode,activated_at,created_at,updated_at)
@@ -53,6 +57,8 @@ if [[ $1 == compose ]]; then
   done
   exec "$@"
 fi
+# The restore asks Docker for the container's network mode and memory limit; this stands in for an isolated container.
+if [[ $1 == inspect && $2 == --format && $4 == -- && $5 == askrigor-restore ]]; then echo "none 8589934592"; exit 0; fi
 [[ $1 == exec && $2 == -i && $3 == askrigor-restore ]] || exit 97
 shift 3
 arguments=()
@@ -73,16 +79,20 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
     const work = mkdtempSync(join(tmpdir(), "offsite-test-pg-"));
     const certificate = makeCertificate(work);
     const s3 = await startFakeS3(certificate);
-    let created = false;
+    // Each database and the role are recorded as soon as this test has created them, and only those are dropped.
+    const created: string[] = [];
+    let roleCreated = false;
     try {
-      const existing = await admin.query("SELECT datname FROM pg_database WHERE datname = ANY($1)", [[SOURCE, TARGET, RECOVERED, WITHOUT_LOG]]);
-      expect(existing.rows, "this test needs a throwaway server without these databases").toEqual([]);
-      created = true;
-      await admin.query(`CREATE DATABASE ${SOURCE}`);
-      await admin.query(`CREATE DATABASE ${TARGET}`);
-      await admin.query(`CREATE DATABASE ${RECOVERED}`);
-      await admin.query(`CREATE DATABASE ${WITHOUT_LOG}`);
-      await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN CREATE ROLE askrigor_reader NOLOGIN; END IF; END $$");
+      const existing = await admin.query("SELECT datname FROM pg_database WHERE datname = $1", [SOURCE]);
+      expect(existing.rows, `this test needs a throwaway server without a database named ${SOURCE}`).toEqual([]);
+      for (const database of [SOURCE, TARGET, RECOVERED, WITHOUT_LOG]) {
+        await admin.query(`CREATE DATABASE ${database}`);
+        created.push(database);
+      }
+      if ((await admin.query("SELECT 1 FROM pg_roles WHERE rolname = $1", [ROLE])).rowCount === 0) {
+        await admin.query(`CREATE ROLE ${ROLE} NOLOGIN`);
+        roleCreated = true;
+      }
       const repository = new PostgresEvidenceRepository({ connectionString: at(SOURCE), schema: "living_evidence" });
       await repository.migrate();
       await (repository as unknown as { pool: pg.Pool }).pool.end();
@@ -127,7 +137,11 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
         ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", TARGET], env);
       expect(restored.stderr).toBe("");
       expect(restored.status).toBe(0);
-      expect(restored.stdout).toMatch(/^Restored copy \d{4}-\d{2}-\d{2}T\d{6}Z of askrigor_living_evidence into offsite_restore_check: \d+ tables, latest migration \d{4}_[a-z0-9_]+, and the 3 logs that stay out of backups are empty\.\n/u);
+      expect(restored.stdout).toMatch(new RegExp(`^Restored copy \\d{4}-\\d{2}-\\d{2}T\\d{6}Z of askrigor_living_evidence into ${TARGET}: `
+        + "\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the 3 logs that stay out of backups are empty\\.\\n"
+        + "The table count, the latest migration and which core tables exist match the manifest\\.\\n", "u"));
+      // The kept row is in the copy, and the manifest counted it.
+      expect(restored.stdout).toContain("\n  living_evidence.research_record_steps 1 1\n");
 
       const target = new pg.Client({ connectionString: at(TARGET) });
       await target.connect();
@@ -157,7 +171,8 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       const manifestVersion = s3.objects.history.find(({ key }) => key === `daily/${run}/manifest.txt`)!.versionId;
       s3.objects.set(`daily/${run}/manifest.txt`, Buffer.from("forged\n"));
       for (const key of [...s3.objects.keys()]) s3.objects.delete(key);
-      const recovered = await runScript(script("restore-offsite-backup.sh"), ["restore-version", join(work, "cfg", "read"),
+      const recovered = await runScript(script("restore-offsite-backup.sh"), ["restore-version",
+        `--uploaded-before=${new Date(Date.now() + 1000).toISOString().replace(/\.\d+Z$/u, "Z")}`, join(work, "cfg", "read"),
         join(work, "cfg", "identity"), run, manifestVersion, RECOVERED], env);
       expect(recovered.stderr).toBe("");
       expect(recovered.status).toBe(0);
@@ -179,12 +194,9 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(without.stdout).toMatch(/, and the logs that stay out of backups are empty or not in this copy \(not in it: living_evidence\.research_full_call_log_erasures\)\.\n/u);
     } finally {
       await s3.close();
-      if (created) {
-        await admin.query(`DROP DATABASE IF EXISTS ${SOURCE} WITH (FORCE)`);
-        await admin.query(`DROP DATABASE IF EXISTS ${TARGET} WITH (FORCE)`);
-        await admin.query(`DROP DATABASE IF EXISTS ${RECOVERED} WITH (FORCE)`);
-        await admin.query(`DROP DATABASE IF EXISTS ${WITHOUT_LOG} WITH (FORCE)`);
-      }
+      for (const database of created) await admin.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+      // After its databases, which hold the grants to it.
+      if (roleCreated) await admin.query(`DROP ROLE IF EXISTS ${ROLE}`);
       await admin.end();
       rmSync(work, { recursive: true, force: true });
     }
