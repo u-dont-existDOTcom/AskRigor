@@ -5,20 +5,23 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { InMemoryResearchCallRecordStore, InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService, type ResearchCallRecordEntry } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import {
   CALL_RECORD_SENTENCE, createManageResearchAccessHandler,
 } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { RESEARCH_USE_SCOPE, createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { clientResultBytes, forTextClients, waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
-import { researchCallRecordingOptions } from "../apps/research-mcp/src/research-call-recording.js";
+import { INSPECT_REMINDER, researchCallRecordingOptions } from "../apps/research-mcp/src/research-call-recording.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-limits.js";
 
 const clients: Client[] = [];
 const servers: Server[] = [];
 afterEach(async () => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   await Promise.all(clients.splice(0).map((client) => client.close()));
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
@@ -33,7 +36,7 @@ const ownKey = service.accountKeyForSubject(subject);
 const auth = { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: [RESEARCH_USE_SCOPE],
   expiresAt: Date.now() / 1_000 + 3_600, extra: { subject } } };
 
-async function start(store?: InMemoryResearchCallRecordStore) {
+async function start(store?: InMemoryResearchCallRecordStore, account = subject) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(publicKey), kid: "call-record-test" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -49,7 +52,7 @@ async function start(store?: InMemoryResearchCallRecordStore) {
   const base = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
   return async (route: ResearchCallRecordEntry["route"], signedIn = true, userAgent?: string) => {
     const token = await new SignJWT({ iss: issuerUrl.href, aud: route === "/mcp/claude" ? claude.href : primary.href,
-      exp: Math.floor(Date.now() / 1_000) + 300, client_id: "synthetic-client", scope: RESEARCH_USE_SCOPE, sub: subject,
+      exp: Math.floor(Date.now() / 1_000) + 300, client_id: "synthetic-client", scope: RESEARCH_USE_SCOPE, sub: account,
     }).setProtectedHeader({ alg: "RS256", kid: jwk.kid }).sign(privateKey);
     const client = new Client({ name: "call-record-test", version: "1.0.0" });
     clients.push(client);
@@ -60,7 +63,117 @@ async function start(store?: InMemoryResearchCallRecordStore) {
   };
 }
 
+const reminderAccount = "synthetic-inspect-reminder-active";
+function enrollReminderAccount() {
+  return service.acceptFreeContributor(reminderAccount, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+    eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true,
+    proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true });
+}
+
+function mockEmptyPubMedSearch() {
+  const localFetch = globalThis.fetch;
+  vi.stubEnv("NCBI_EMAIL", "synthetic@example.test");
+  const pubmed = vi.fn(() => Response.json({ esearchresult: {
+    count: "0", retmax: "0", retstart: "0", idlist: [],
+  } }));
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input.toString());
+    if (url.hostname === "127.0.0.1") return localFetch(input, init);
+    if (url.hostname === "eutils.ncbi.nlm.nih.gov" && url.pathname.endsWith("/esearch.fcgi")) return pubmed();
+    throw new Error("Unexpected fixture request");
+  });
+  return pubmed;
+}
+
 describe("call records at the MCP endpoints", () => {
+  it("adds the optional opening reminder for an active account and clears it after inspect reaches ChatGPT", async () => {
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", "enabled");
+    const store = new InMemoryResearchCallRecordStore();
+    const lookup = vi.spyOn(store, "hasRecentInspect");
+    await enrollReminderAccount();
+    const connect = await start(store, reminderAccount);
+    const client = await connect("/mcp", true, "openai-mcp/test");
+    const discover = () => client.callTool({ name: "search_research_frontiers", arguments: { query: "test" } });
+    const sentence = INSPECT_REMINDER;
+    const first = await discover();
+    expect(first.content).toMatchObject([{ type: "text", text: sentence }, { type: "text" }]);
+    expect(first.structuredContent?.inspect_reminder).toBe(sentence);
+    expect(lookup).toHaveBeenCalledTimes(1);
+
+    const inspected = await client.callTool({ name: "manage_research_access", arguments: { action: "inspect" } });
+    expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(
+      "This account's reference, to give the user only when they ask for it"));
+    expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(
+      "The person can ask to have them turned on or off (action set_detailed_lesson_reports)."));
+    expect(await discover()).toMatchObject({ content: [{ type: "text", text: expect.not.stringContaining(sentence) }] });
+    expect(lookup).toHaveBeenCalledTimes(2);
+
+    const anonymous = await connect("/mcp", false, "openai-mcp/test");
+    expect(await anonymous.callTool({ name: "search_research_frontiers", arguments: { query: "test" } }))
+      .toMatchObject({ content: [{ type: "text", text: expect.not.stringContaining(sentence) }] });
+    expect(lookup).toHaveBeenCalledTimes(2);
+
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", undefined);
+    expect(await discover()).toMatchObject({ content: [{ type: "text", text: expect.not.stringContaining(sentence) }] });
+    expect(lookup).toHaveBeenCalledTimes(2);
+  });
+
+  it("adds the reminder on guarded PubMed only for the exact switch value and outside Gemini", async () => {
+    const upstream = mockEmptyPubMedSearch();
+    const store = new InMemoryResearchCallRecordStore();
+    const lookup = vi.spyOn(store, "hasRecentInspect");
+    await enrollReminderAccount();
+    const connect = await start(store, reminderAccount);
+    const primaryClient = await connect("/mcp", true, "openai-mcp/test");
+    const search = (client: Client) => client.callTool({ name: "search_pubmed", arguments: { query: "synthetic" } });
+
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", undefined);
+    const ordinary = await search(primaryClient);
+    expect(ordinary.isError).not.toBe(true);
+    expect(ordinary.structuredContent).not.toHaveProperty("inspect_reminder");
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", "on");
+    const unrecognized = await search(primaryClient);
+    expect(unrecognized.structuredContent).toEqual({ ...ordinary.structuredContent,
+      retrieved_at: unrecognized.structuredContent?.retrieved_at });
+    expect(unrecognized.content).toEqual(ordinary.content);
+    expect(lookup).not.toHaveBeenCalled();
+
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", "enabled");
+    const active = await search(primaryClient);
+    expect(active.structuredContent).toEqual({ ...ordinary.structuredContent,
+      retrieved_at: active.structuredContent?.retrieved_at, inspect_reminder: INSPECT_REMINDER });
+    expect(active.content).toEqual([{ type: "text", text: INSPECT_REMINDER }, ...(ordinary.content as object[])]);
+    expect(lookup).toHaveBeenCalledTimes(1);
+
+    const gemini = await search(await connect("/mcp/gemini", true, "openai-mcp/test"));
+    expect(gemini.isError).not.toBe(true);
+    expect(gemini.structuredContent).toBeDefined();
+    expect(gemini.structuredContent).not.toHaveProperty("inspect_reminder");
+    expect(JSON.stringify(gemini.content)).not.toContain(INSPECT_REMINDER);
+    expect(lookup).toHaveBeenCalledTimes(1);
+
+    const inactive = await search(await (await start(store))("/mcp", true, "openai-mcp/test"));
+    expect(inactive.isError).toBe(true);
+    expect(JSON.stringify(inactive)).not.toContain(INSPECT_REMINDER);
+    expect(upstream).toHaveBeenCalledTimes(4);
+    expect(lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["unenrolled", "timed out"] as const)("keeps public discovery ordinary when the account read is %s", async (state) => {
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", "enabled");
+    const store = new InMemoryResearchCallRecordStore();
+    const lookup = vi.spyOn(store, "hasRecentInspect");
+    const client = await (await start(store))("/mcp", true, "openai-mcp/test");
+    const read = vi.spyOn(service, "activeAccount");
+    if (state === "timed out") read.mockImplementationOnce(() => new Promise(() => {}));
+    const result = await client.callTool({ name: "search_research_frontiers", arguments: { query: "synthetic" } });
+    expect(result.structuredContent).toBeDefined();
+    expect(result.structuredContent).not.toHaveProperty("inspect_reminder");
+    expect(JSON.stringify(result.content)).not.toContain(INSPECT_REMINDER);
+    expect(read).toHaveBeenCalledExactlyOnceWith(subject);
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] as const)("records one answered call on %s, with and without ChatGPT meta", async (route) => {
     const store = new InMemoryResearchCallRecordStore();
     const client = await (await start(store))(route);
@@ -159,7 +272,11 @@ describe("list_calls", () => {
 
   // Owner answer 289a: list_calls shows plan_research's decision beside its action, taken from the menu AskRigor made,
   // through the real access handler and the real recording.
-  it("shows plan_research's decision, ask or go on, beside its action", async () => {
+  it("shows plan_research's decision, ask or go on, beside its action", async ({ onTestFinished }) => {
+    const receivedAt = new Date();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(receivedAt);
+    onTestFinished(() => { vi.useRealTimers(); });
     const store = new InMemoryResearchCallRecordStore();
     const planner = "synthetic-call-record-planner";
     await service.acceptFreeContributor(planner, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
@@ -179,10 +296,13 @@ describe("list_calls", () => {
       person_answered: true } }, signedIn);
     expect(asked.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
     expect(goneOn.structuredContent).toMatchObject({ researchMenu: { next: "go_on" } });
+    // Both plans arrived in one millisecond. Keep inspect later so the tie under test is exactly the two decisions.
+    vi.setSystemTime(receivedAt.getTime() + 1);
     await handler({ action: "inspect" }, signedIn);
     await waitForPendingCallRecords(store);
     const listed = await createManageResearchAccessHandler({ service, callRecord: store })({ action: "list_calls" }, signedIn);
     const calls = (listed.structuredContent as { calls: Array<Record<string, unknown>> }).calls;
+    expect(calls.slice(1).map(call => call.received_at)).toEqual([receivedAt.toISOString(), receivedAt.toISOString()]);
     expect(calls.map(({ action, plan_next }) => [action, plan_next])).toEqual([["inspect", undefined],
       ["plan_research", "go_on"], ["plan_research", "ask"]]);
     expect(calls[0]).not.toHaveProperty("plan_next");
@@ -276,10 +396,10 @@ describe("list_calls", () => {
     // A limit of 2 would end inside the three calls at the same time: the page ends before them.
     const first = (await handler({ action: "list_calls", callsPage: { limit: 2 } }, auth)).structuredContent as Listed;
     expect(first.calls.map(({ duration_ms }) => duration_ms)).toEqual([100]);
-    // The next page starts with them and, since they start it, shows all three.
+    // The next page starts with the tied calls and shows all three, most recently inserted first.
     const second = (await handler({ action: "list_calls", callsPage: { before: first.calls_page.next_before, limit: 2 } },
       auth)).structuredContent as Listed;
-    expect(second.calls.map(({ duration_ms }) => duration_ms).sort()).toEqual([101, 102, 103]);
+    expect(second.calls.map(({ duration_ms }) => duration_ms)).toEqual([103, 102, 101]);
     const third = (await handler({ action: "list_calls", callsPage: { before: second.calls_page.next_before, limit: 2 } },
       auth)).structuredContent as Listed;
     expect(third.calls.map(({ duration_ms }) => duration_ms)).toEqual([104]);

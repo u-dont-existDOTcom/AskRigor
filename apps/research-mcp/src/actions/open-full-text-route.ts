@@ -72,8 +72,11 @@ function serializedSize(value: unknown): number {
   return Buffer.byteLength(JSON.stringify(value), "utf8");
 }
 const handleSchema = z.string().regex(/^aft1_[A-Za-z0-9_-]{32}$/u);
+// The published pattern takes "<" and ">" too since the research record's refresh (owner answer 484b, 10 Dec 2026), as
+// runtimeActionDoiSchema does. An app that has not refreshed keeps the older pattern, so the runtime form, the
+// percent-escaped reading and later_inputs.doi stay.
 const actionDoiSchema = z.string().trim().max(2_048).regex(
-  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:A-Za-z0-9]+$/u
+  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
 );
 export const acquireOpenFullTextActionInputSchema = z.object({
   doi: actionDoiSchema.optional(),
@@ -84,10 +87,10 @@ export const acquireOpenFullTextActionInputSchema = z.object({
   public_copy_search: publicCopySearchSchema.optional()
 }).strict();
 /**
- * The doi a call may give at runtime: the published pattern, which the tool lists keep as they froze it (owner answer
- * 189a), with "<" and ">" too, which older SICI-form DOIs carry (the owner regressions on #412's build, judged 6 Nov 2026:
- * a Wiley DOI was refused at the schema). A percent-escaped DOI ("%3C" for "<") fits the published pattern already and
- * is read as its characters. The MCP tool takes this form at the top level or in later_inputs (later-inputs.ts).
+ * The doi a call may give at runtime: the older published pattern with "<" and ">" too, which older SICI-form DOIs carry
+ * (the owner regressions on #412's build, judged 6 Nov 2026: a Wiley DOI was refused at the schema). The published
+ * pattern is the same since the research record's refresh; an app holding the older list still sends such a DOI
+ * percent-escaped ("%3C" for "<"), which is read as its characters, or in later_inputs (later-inputs.ts).
  */
 export const runtimeActionDoiSchema = z.string().trim().max(2_048).regex(
   /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u

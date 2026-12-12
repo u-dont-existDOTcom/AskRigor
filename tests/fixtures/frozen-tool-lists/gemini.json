@@ -126,6 +126,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -196,6 +199,9 @@
           "type": "string"
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },
@@ -292,6 +298,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       }
     },
@@ -311,6 +320,9 @@
           "type": "string"
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },
@@ -580,6 +592,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -792,6 +807,9 @@
           ]
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },

@@ -1,5 +1,5 @@
 import { registerForumTools } from "./forum-tools.js";
-import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
+import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
@@ -14,6 +14,7 @@ import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, s
   from "./open-discovery.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
+import { withinDeadline } from "./deadline.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -57,6 +58,7 @@ import {
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
+import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
@@ -203,13 +205,16 @@ import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
 import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
+  INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
 } from "./tool-result.js";
-import { researchCallRecordingOptions } from "./research-call-recording.js";
+import {
+  inspectReminderEnabled, INSPECT_REMINDER_OUTPUT_SHAPE, researchCallRecordingOptions, withInspectReminder,
+} from "./research-call-recording.js";
 import {
   automatedScoutInputSchema,
   deleteResumedGeminiScoutInteraction,
@@ -1072,6 +1077,13 @@ const MUTATING_ANNOTATIONS: ToolAnnotations = {
 };
 // The owner's review takes findings down and, with decision 7, forgets cards: destructive (owner choice 6a).
 const OWNER_REVIEW_ANNOTATIONS: ToolAnnotations = { ...MUTATING_ANNOTATIONS, destructiveHint: true };
+// Bug report ARL-0131: the version tool had no title and was not marked as safe to repeat. Its own annotations object,
+// so the tools that share READ_ONLY_ANNOTATIONS keep theirs. The title is also the tool's own title, which the SDK
+// publishes beside its name; Gemini's catalog carries annotations only (gemini-tool-catalog.ts).
+export const PROTOCOL_MANIFEST_TITLE = "AskRigor protocol versions";
+const PROTOCOL_MANIFEST_ANNOTATIONS: ToolAnnotations = {
+  ...READ_ONLY_ANNOTATIONS, idempotentHint: true, title: PROTOCOL_MANIFEST_TITLE,
+};
 const DEFAULT_PUBMED_PAGE_SIZE = 20;
 const MAX_PUBMED_PAGE_SIZE = 100;
 const DEFAULT_EUROPE_PMC_PAGE_SIZE = 20;
@@ -1098,6 +1110,11 @@ const PRIVATE_MCP_OPERATION_NAMES = new Set([
 ]);
 // Protocol identity and public Atlas lookup need no research enrollment or sign-in.
 const PUBLIC_READ_OPERATION_NAMES = new Set(["get_protocol_manifest", "search_research_frontiers"]);
+const DISCOVERY_OPERATION_NAMES = new Set([
+  "search_pubmed", "search_europe_pmc", "search_clinical_trials", "search_youtube",
+  "search_youtube_comments", "survey_youtube_community", "scout_gemini_youtube_candidates",
+  "search_reddit_threads", "search_research_frontiers",
+]);
 const RESEARCH_ACCESS_CONTROL_OPERATION_NAMES = new Set([
   "manage_research_access",
   "submit_research_contribution",
@@ -1333,6 +1350,7 @@ function defineResearchOperations(
   registrar: Pick<McpServer, "registerTool">,
   options: RegisterToolsOptions,
 ): void {
+  const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
   const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
     ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
   const geminiOwnYoutubeSearch = geminiPublishes("search_youtube", "candidate_list", options.geminiFinalCheckEnabled === true)
@@ -1346,6 +1364,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "get_protocol_manifest",
     {
+      title: PROTOCOL_MANIFEST_TITLE,
       // Owner answer 189a supersedes the 2026-10-03 request for versions in the plugin panel's tool description.
       // Versions remain in the handshake and this tool's result; the cached tool definition stays fixed.
       description: "Lists canonical protocol identity, SHA-256 metadata, running versions and the finalize_research input contract version.",
@@ -1366,7 +1385,7 @@ function defineResearchOperations(
         connection: researchConnectionSchema.optional(),
         error: errorSchema.optional()
       },
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: PROTOCOL_MANIFEST_ANNOTATIONS
     },
     async ({ protocol, tool_list_version }, extra) => {
       let running_versions = options.runningVersions;
@@ -1644,7 +1663,7 @@ function defineResearchOperations(
       outputSchema: pubmedSearchEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (args) => {
+    async (args, extra) => {
       const { query, date_range, page_size, cursor } = args;
       // AskRigor#527: the open discovery search's mark and its order (later inputs). PubMed sorts by date only.
       const { discovery, sort } = discoverySearchInputs(args);
@@ -1653,7 +1672,7 @@ function defineResearchOperations(
         const search = pubmedSearch(query, date_range, cursor, applied);
         const result = await readSmallSearchWhole(await search(page_size), cursor === undefined, pubmedTotal, search);
         const total = pubmedTotal(result);
-        return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total) +
+        return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total, doiSurface(extra)) +
             discoverySearchText("PubMed", sort, applied, discovery), result),
           literatureSearchReceipt("pubmed", query, result, total, date_range,
             { discovery, sort: applied, later: cursor !== undefined }));
@@ -1677,7 +1696,7 @@ function defineResearchOperations(
       outputSchema: pubmedRecordEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ pmid }) => {
+    async ({ pmid }, extra) => {
       try {
         const result = await fetchPubmedRecord(pmid, ncbiConfig());
         // The receipt records whether PubMed lists a DOI or a PMC copy, which
@@ -1696,7 +1715,7 @@ function defineResearchOperations(
           abstract ? "abstract_only" : "metadata_only", options.mcpSurface !== "/mcp/gemini")}`;
         return withResearchReceipt(pubmedToolResult(
           `PubMed record ${pmid} retrieval finished with access status ${result.access_status}.${reading}` +
-            angleBracketDoiNote(result.data),
+            angleBracketDoiNote(result.data, doiSurface(extra)),
           result
         ), receipt);
       } catch (error) {
@@ -1744,11 +1763,11 @@ function defineResearchOperations(
         // A search Europe PMC did not answer, in words PubMed reads too, is answered from PubMed by AskRigor itself.
         const instead = literatureOutage("europe_pmc", result.error) && cursor === undefined && !europePmcOnlySyntax(query)
           ? await searchPubmedInstead(query, date_range, page_size) : undefined;
-        if (instead !== undefined) return europePmcFromPubmed(result, query, date_range, instead, isActionCall(extra));
+        if (instead !== undefined) return europePmcFromPubmed(result, query, date_range, instead, doiSurface(extra));
         const total = europePmcTotal(result);
         return withResearchReceipt(europePmcToolResult(
           `Europe PMC search returned ${result.pagination.returned} record(s); access status ${result.access_status}.` +
-            smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data) +
+            smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data, doiSurface(extra)) +
             discoverySearchText("Europe PMC", sort, sort, discovery),
           { ...result, ...scope }
         ), literatureSearchReceipt("europepmc", query, result, total, date_range,
@@ -1846,7 +1865,7 @@ function defineResearchOperations(
       outputSchema: doiResolutionEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ doi_or_citation }) => {
+    async ({ doi_or_citation }, extra) => {
       try {
         let result = await resolveDoi(doi_or_citation, crossrefConfig());
         // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
@@ -1862,7 +1881,7 @@ function defineResearchOperations(
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
         return withResearchReceipt(crossrefToolResult(
-          `Crossref DOI resolution finished with access status ${result.access_status}.${angleBracketDoiNote(result.data)}`,
+          `Crossref DOI resolution finished with access status ${result.access_status}.${angleBracketDoiNote(result.data, doiSurface(extra))}`,
           result
         ), typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
           ? researchReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url })
@@ -2287,14 +2306,9 @@ function defineResearchOperations(
       } catch (error) {
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
         // Never a truncated result: the client would cut it and lose the audit.
-        return {
-          content: [{
-            type: "text",
-            text: "YouTube community audit could not complete: youtube_community_audit_response_too_large. Use " +
-              "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video."
-          }],
-          isError: true
-        };
+        return textOnlyToolFailure("youtube_community_audit_response_too_large",
+          "YouTube community audit could not complete: youtube_community_audit_response_too_large. Use " +
+          "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video.");
       }
       return build(view, geminiBytes === undefined);
     }
@@ -2467,15 +2481,10 @@ function defineResearchOperations(
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
         // Never a truncated result: the client would cut it and lose the
         // continuation token or the receipt.
-        return {
-          content: [{
-            type: "text",
-            text: "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
-              `after ${result.records_retrieved_cumulative} record(s). This video's audit cannot continue; state it as ` +
-              "incomplete and continue with the other videos."
-          }],
-          isError: true
-        };
+        return textOnlyToolFailure("youtube_video_community_audit_response_too_large",
+          "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
+          `after ${result.records_retrieved_cumulative} record(s). This video's audit cannot continue; state it as ` +
+          "incomplete and continue with the other videos.");
       }
       return build(view, geminiBytes === undefined);
     }
@@ -2512,18 +2521,16 @@ function defineResearchOperations(
   registrar.registerTool(
     "manage_research_access",
     {
-      description: `Shows or sets AskRigor's research-use mode. Inspecting it is the first step of research, and it shows why a research tool was refused. Free use requires explicit agreement to the notice version inspect returns: what AskRigor learns from the research (deidentified structured research progress and each finished answer's findings card) is saved for non-authoritative review. Findings cards saved in free contributor mode are published in AskRigor's public Atlas as soon as they are saved, written without the person and marked "Not checked by supervisors yet" until AskRigor's owner has reviewed them, and people who sign in can vote and comment on them. Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only when the user accepts that for that answer, and activates only for an existing verified entitlement; availability of a price or checkout is reported in the result. ` +
-        "For every account with active research access, inspect asks for a plain answer before research: register_plain_answer " +
-        "signs the short answer you would give without AskRigor's tools, which the final check compares with the " +
-        "checked answer in a note, and set_plain_answer_note turns that note off or on. " +
-        // Owner question 154 (2026-10-21): detailed lesson reports, off unless the user turns them on.
-        "When the user asks, set_detailed_lesson_reports turns this account's detailed lesson reports on or off (off " +
-        "by default; inspect shows which): only with them on may a lesson carry a detailed report. " +
-        "For dev accounts only, set_findings_save turns findings-card saving off or on (on by default; inspect shows " +
-        "which), so regression runs can turn saving off before a run and back on after it; the final check, its " +
-        "caveats and the answer stay the same. Each call also returns " +
-        "accountReference, this account's reference, which the user can give AskRigor's owner (for example to be " +
-        "listed as a dev account); give it only when the user asks for it.",
+      description: "Shows or changes this account's AskRigor research settings. Action inspect returns the account's " +
+        "research mode (free contributor, paid private, or not enrolled), the current notice and its version, the account's " +
+        "settings and reference, and how a research run on this account goes; it also shows why a research tool was refused. " +
+        "accept_free_contributor records the user's agreement to the notice version inspect returned. activate_paid_private " +
+        "switches on an existing verified paid entitlement, and the result says whether a price or checkout exists. revoke " +
+        "ends research access. register_plain_answer signs a short answer and its main claims with the time, and returns a " +
+        "receipt; the final check uses the receipt to compare that answer with the checked one in a note, which " +
+        "set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on " +
+        "or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) " +
+        "and is refused for other accounts. AskRigor's results name any other action.",
       inputSchema: manageResearchAccessInputSchemaFor(options.toolListVersion),
       outputSchema: manageResearchAccessOutputSchema,
       annotations: MUTATING_ANNOTATIONS,
@@ -4145,22 +4152,6 @@ function ownAiPlannerFor(options: RegisterToolsOptions, accountKey: string): boo
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)) === "own_ai";
 }
 
-/** The work's result, or `late` once the deadline passes; the work itself carries on. */
-async function withinDeadline<T>(work: Promise<T>, milliseconds: number, late: T): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  try {
-    return await Promise.race([
-      work,
-      new Promise<T>((resolve) => {
-        timer = setTimeout(() => resolve(late), milliseconds);
-        timer.unref();
-      })
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** The document handles a call's verified study and review audit receipts sign. */
 function auditedHandles(raw: unknown, secret: string | undefined): Set<string> {
   const receipts = raw !== null && typeof raw === "object" && Array.isArray((raw as { receipts?: unknown }).receipts)
@@ -4470,9 +4461,9 @@ const pubmedTotal = (page: { raw_metadata?: unknown }): number | undefined =>
   (page.raw_metadata as { total_count?: number } | undefined)?.total_count;
 
 /** What a PubMed search's result says first. */
-function pubmedSearchText(result: PubmedSearchPage, total: number | undefined): string {
+function pubmedSearchText(result: PubmedSearchPage, total: number | undefined, surface: McpSurface | "action"): string {
   return `PubMed search returned ${result.pagination.returned} PMID record(s); access status ${result.access_status}.` +
-    smallLiteratureSearchNote(total) + literatureOutageNote("pubmed", result.error) + angleBracketDoiNote(result.data);
+    smallLiteratureSearchNote(total) + literatureOutageNote("pubmed", result.error) + angleBracketDoiNote(result.data, surface);
 }
 
 /**
@@ -4513,16 +4504,16 @@ function europePmcFromPubmed(
   query: string,
   dateRange: { start: string; end: string } | undefined,
   { result, total }: PubmedInstead,
-  actionCall: boolean
+  surface: McpSurface | "action"
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
   const note = PUBMED_INSTEAD_NOTE + (result.pagination.next_cursor === undefined ? "" : PUBMED_INSTEAD_NEXT_PAGE);
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
-      `${note} ${pubmedSearchText(result, total)}`,
+      `${note} ${pubmedSearchText(result, total, surface)}`,
     // The Custom GPT's Actions return no receipt (actions/research-routes.ts leaves out the result's own).
     { ...failed, pubmed_search_instead: { note: note.trim(), ...result,
-      ...(receipt === undefined || actionCall ? {} : { research_receipt: receipt }) } }
+      ...(receipt === undefined || surface === "action" ? {} : { research_receipt: receipt }) } }
   ), receipt);
 }
 
@@ -4805,14 +4796,9 @@ const SCOUT_TARGET_GUIDANCE =
   "from finalize_research may not meet that form.";
 
 function scoutError(code: string, retryable: boolean, guidance?: string): CallToolResult {
-  return {
-    content: [{
-      type: "text",
-      text: `scout gemini youtube candidates could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-        (guidance === undefined ? "" : ` ${guidance}`)
-    }],
-    isError: true
-  };
+  return textOnlyToolFailure(code,
+    `scout gemini youtube candidates could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
+    (guidance === undefined ? "" : ` ${guidance}`));
 }
 
 /** Searches whose results continue on a page nobody has read yet. */
@@ -5091,6 +5077,7 @@ const studyAuditRouteShape = studyMethodAuditRouteOutputSchema.shape;
 const studyMethodAuditRuntimeOutputSchema = z.object({
   ...studyAuditRouteShape,
   ...RESEARCH_RECEIPT_OUTPUT_SHAPE,
+  audit_limits_guidance: z.string().optional(),
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -5114,10 +5101,12 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
     .describe("With error.code audit_source_mismatch, when resubmitting repairs it: the audit's fields to change, " +
       "with the acquired document's values. Resubmit the same audit with them on the same document_handle.")
 }).strict().superRefine((value, context) => {
-  // Gemini's signed run receipt is added by the connector after the route succeeds.
-  // safeExtend preserves this refinement; validate only the underlying route, not that connector envelope.
+  // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+  if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
+  }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
     const checked = studyMethodAuditRouteOutputSchema.safeParse(route);
@@ -5468,15 +5457,22 @@ async function invokeOpenFullTextMcp(
   const studyMapShape = receipt !== undefined &&
     (operationId === "validate_study_method_audit" || operationId === "validate_review_method_audit")
     ? ` ${gemini ? STUDY_MAP_AT_AUDIT_GEMINI : STUDY_MAP_AT_AUDIT}` : "";
+  // W49 (bug reports 103, 119 and 134): a study audit that marked any area says so from the receipt it just signed,
+  // after the reading's words and the study map's shape, and again as structuredContent.audit_limits_guidance for an
+  // app that hands its model only the structured result (audit-limits.ts).
+  const auditGuidance = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), !gemini);
   return withResearchReceipt({
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
         ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        studyMapShape
+        studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`)
     }],
-    structuredContent: result.body as Record<string, unknown>
+    structuredContent: {
+      ...result.body as Record<string, unknown>,
+      ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance })
+    }
   }, receipt);
 }
 
@@ -5549,7 +5545,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
     requested_pmcid?: string;
     requested_pmid?: string;
     acquisition_state?: string;
-    audit_receipt?: { audit_status?: string; reported_figures_check?: ReportedFiguresCheck };
+    audit_receipt?: { audit_status?: string; reported_figures_check?: ReportedFiguresCheck } & AuditLimitSource;
     coverage_receipt?: { document_handle?: string; exhausted?: boolean; source_content_sha256?: string };
   };
   if (operationId === "acquire_open_full_text" && output.status === "possibly_useful_lead") {
@@ -5613,7 +5609,11 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
       host: new URL(source.canonical_url).hostname
     } : {}),
     ...(kind === "full_text_read" ? {} : { status: output.audit_receipt?.audit_status ?? "validated" }),
-    ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {})
+    ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {}),
+    // W49 (bug reports 103, 119 and 134): the areas the audit marked limitation_identified (lim) or unclear (unc), and a
+    // program the paper does not describe (pnd), for the final check (audit-limits.ts). The fresh audit and the
+    // repository reuse both come here.
+    ...(kind === "study_audit" ? auditLimitClaims(auditLimitMarks(output.audit_receipt)) : {})
   };
   let url: string | undefined;
   if (source.provider !== "client_supplied" && source.canonical_url.length <= 500) {
@@ -5668,24 +5668,24 @@ export function registerTools(
   for (const operation of operations) {
     if (geminiCheck && operation.name === "finalize_research") {
       // This read-only check never enters the full finalizer or the call-record wrapper.
-      server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, forTextClients(operation.name, async (input, extra) => {
+      server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, withObservedToolResult(forTextClients(operation.name, async (input, extra) => {
         const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
         return finalizeGeminiResearch(input, binding);
-      }));
+      })));
       continue;
     }
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
-      ? undefined : researchCallRecordingOptions(options.researchCallRecord,
-        options.researchContributorAccessService, options.mcpSurface ?? "/mcp");
+      ? undefined : researchCallRecordingOptions(options.researchCallRecord, options.researchContributorAccessService,
+        options.mcpSurface ?? "/mcp", inspectReminderEnabled(options.mcpSurface));
     const handler = geminiCheck && isGeminiRunTool(operation.name)
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const execute = forTextClients(operation.name, handler, recording);
-    register(operation.name, operation.mcpConfig, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
+    register(operation.name, operation.mcpConfig, withObservedToolResult(options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
-      : execute);
+      : execute));
   }
 }
 
@@ -5847,11 +5847,14 @@ function collectResearchOperations(
           : name === "acquire_open_full_text" || name === "continue_open_full_text"
             ? publishedOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE)
             : publishedOutputSchema;
+      const discoveryOutputSchema = DISCOVERY_OPERATION_NAMES.has(name)
+        ? sharedRuntimeOutputSchema.safeExtend(INSPECT_REMINDER_OUTPUT_SHAPE)
+        : sharedRuntimeOutputSchema;
       const runtimeOutputSchema = options.mcpSurface === GEMINI_RUN_ROUTE && isGeminiRunTool(name) &&
           options.geminiFinalCheckEnabled === true
-        ? sharedRuntimeOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
+        ? discoveryOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
           ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
-        : sharedRuntimeOutputSchema;
+        : discoveryOutputSchema;
       const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
@@ -5877,6 +5880,12 @@ function collectResearchOperations(
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
         : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
         : evolving.execute;
+      const callRecord = options.researchCallRecord;
+      const remind = callRecord !== undefined && DISCOVERY_OPERATION_NAMES.has(name) &&
+          inspectReminderEnabled(options.mcpSurface)
+        ? (result: Awaited<ReturnType<ResearchOperationHandler>>, accountKey: string) =>
+          withInspectReminder(result, callRecord, accountKey)
+        : undefined;
       const guardedExecute = options.researchAccessRequired === true &&
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !PUBLIC_READ_OPERATION_NAMES.has(name) &&
@@ -5888,8 +5897,15 @@ function collectResearchOperations(
             signIn: options.signIn,
             // Gemini's compact tool list has no manage_research_access (gemini-tool-catalog.ts).
             noticeElsewhere: options.mcpSurface === "/mcp/gemini",
-          })
-        : evolvingExecute;
+          }, remind)
+        : remind === undefined ? evolvingExecute : async (input: Record<string, unknown>, extra?: ResearchOperationExtra) => {
+          const result = await evolvingExecute(input, extra);
+          if (extra?.surface === "action") return result;
+          // Public discovery still answers everyone. Look for the reminder only for signed-in, active accounts.
+          const account = await withinDeadline(researchUseAccount(extra, options.researchContributorAccessService),
+            INSPECT_REMINDER_WAIT_MS, undefined);
+          return account === undefined ? result : remind(result, account.accountKey);
+        };
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
@@ -5980,11 +5996,12 @@ function youtubeCommunityAuditBudgets() {
 /**
  * The note for a literature result that lists a DOI with "<" or ">", as older SICI-form DOIs have (the owner regressions on
  * #412's build, judged 6 Nov 2026: q126-42-group-average found a Wiley DOI in a Europe PMC search, and the app refused it
- * at acquire_open_full_text's published doi pattern before the call reached AskRigor). The same DOI percent-escaped fits
- * that pattern, and AskRigor reads it as the DOI; its newer form in later_inputs takes it as it is. Exact: the
- * characters decide; nothing else is read.
+ * at acquire_open_full_text's published doi pattern before the call reached AskRigor). The published pattern takes them
+ * since the research record's refresh (owner answer 484b). The escaped DOI also fits the older pattern. The main and
+ * Claude lists offer later_inputs.doi, while Gemini has always taken the raw DOI.
  */
-export function angleBracketDoiNote(data: unknown): string {
+export function angleBracketDoiNote(data: unknown, surface: McpSurface | "action" = "/mcp"): string {
+  if (surface === "/mcp/gemini") return ""; // Both Gemini catalogs have always accepted the raw DOI.
   const records = Array.isArray(data) ? data : [data];
   const dois = [...new Set(records.flatMap((record): unknown[] => {
     if (record === null || typeof record !== "object") return [];
@@ -5993,9 +6010,9 @@ export function angleBracketDoiNote(data: unknown): string {
       ? candidates.map((candidate: unknown) => (candidate as { doi?: unknown } | null)?.doi) : [])];
   }).filter((doi): doi is string => typeof doi === "string" && /[<>]/u.test(doi)))];
   if (dois.length === 0) return "";
-  return ` ${dois.length === 1 ? "A DOI listed here has" : "DOIs listed here have"} "<" or ">", which ` +
-    "acquire_open_full_text's published doi pattern refuses: give it there with %3C for \"<\" and %3E for \">\" (" +
-    `${dois.slice(0, 3).map(escapedDoi).join(", ")}), which AskRigor reads as the DOI, or as it is in later_inputs.doi.`;
+  return ' If your app refuses a DOI with angle brackets in acquire_open_full_text, use %3C for "<" and %3E for ">" (' +
+    dois.slice(0, 3).map(escapedDoi).join(", ") + ")." +
+    (surface === "action" ? "" : " If your tool list includes later_inputs, you can also put the original DOI in later_inputs.doi.");
 }
 
 function pubmedToolResult(

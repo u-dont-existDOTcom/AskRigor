@@ -139,6 +139,12 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
 /** This process's windows: a restart clears them. */
 export const researchTrialWindows: ResearchTrialWindows = createResearchTrialWindows();
 
+/** Both the Gemini catalog and the signed-in account page use the account's current trial window. */
+export function geminiFinalCheckForAccount(mode: ResearchSwitchMode, accountKey: string, devAccount: boolean): boolean {
+  // switch: gemini-final-check
+  return switchHolds(mode, devAccount, mode === "trial" && researchTrialWindows.window(accountKey)?.geminiFinalCheck === true);
+}
+
 /** A time as the window's texts give it: hours and minutes, UTC. */
 const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16);
 

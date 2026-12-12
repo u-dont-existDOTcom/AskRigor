@@ -1,3 +1,4 @@
+import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
   type IncomingMessage,
@@ -5,7 +6,8 @@ import {
   type ServerResponse
 } from "node:http";
 import type { SharedAnswers } from "./shared-answers.js";
-import { ResearchErrorLogTransport } from "./research-error-log-transport.js";
+import { ResearchRecordCapture } from "./research-record-capture.js";
+import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-error-log-transport.js";
 import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -23,6 +25,8 @@ import {
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
+  type ResearchFullCallLogStore,
+  type ResearchRecordStore,
   type ResearchDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
@@ -52,6 +56,7 @@ import {
   publicServerIsEnabled,
   researchFinalizationSigningConfigFromEnv,
   researchContributorAccessConfigFromEnv,
+  researchAccessPoolOptions,
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
@@ -116,6 +121,7 @@ import {
 } from "./public-evidence-gap-http.js";
 import {
   attachOptionalOAuthIdentity,
+  verifiedSignInFor,
   attachRequiredOAuthIdentity,
   claudeOAuthResourceServerFromEnv,
   oauthResourceServerFromEnv,
@@ -147,7 +153,7 @@ import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
 import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
 import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
 import { authorizedSubject, isDevAccount } from "./research-contributor-access-tool.js";
-import { researchTrialWindows, switchHolds } from "./research-trial.js";
+import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
@@ -245,8 +251,7 @@ function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchC
   if ("error" in auth) return false;
   const accountKey = service.accountKeyForSubject(auth.subject);
   // switch: gemini-final-check
-  return switchHolds(mode, isDevAccount(accountKey, devAccountKeysFromEnv()),
-    mode === "trial" && researchTrialWindows.window(accountKey)?.geminiFinalCheck === true);
+  return geminiFinalCheckForAccount(mode, accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /** "hrp.20.6.10.universal.20.5.34.build.5640e6d": semver build identifiers only. */
@@ -258,6 +263,10 @@ function semverBuildMetadata(running: RunningVersions): string {
 
 export interface AskRigorHttpServerOptions {
   researchErrorLog?: ResearchErrorLogStore;
+  researchFullCallLog?: ResearchFullCallLogStore;
+  researchRecord?: ResearchRecordStore;
+  /** Isolate failed-save notices when running a listener against a test database. */
+  researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
   researchCallRecord?: ResearchCallRecordStore;
@@ -506,14 +515,15 @@ export function createAskRigorHttpServer(
       : undefined;
   const researchAccessStore = researchContributorAccessConfig === undefined
     ? undefined
-    : new PostgresResearchContributorAccessStore({
-        connectionString: researchContributorAccessConfig.connectionString,
-        schema: researchContributorAccessConfig.schema,
-        ssl: researchContributorAccessConfig.ssl,
-      });
+    : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
+  const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
+  const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
+  const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
+    failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
+  });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??
     (researchDossiersEnabledFromEnv() ? researchAccessStore?.dossierStore() : undefined);
@@ -574,6 +584,8 @@ export function createAskRigorHttpServer(
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
   const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
+    ...(researchRecord === undefined ? {} : { researchRecord }),
+    ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
@@ -866,7 +878,8 @@ export function createAskRigorHttpServer(
     }
 
     try {
-      const httpTiming = researchErrorLog === undefined ? undefined : { receivedAt: new Date(), started: performance.now() };
+      const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined || recordCapture !== undefined;
+      const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
       let parsedBody: unknown;
       if (request.method === "POST" && sdkAcceptsPostBody(request)) {
         try {
@@ -889,33 +902,49 @@ export function createAskRigorHttpServer(
         }
       }
 
-      const logTransport = researchErrorLog === undefined ? undefined : new ResearchErrorLogTransport(
-        researchErrorLog, pathname, researchContributorAccessService, httpTiming,
-      );
-      if (
-        claudeSurface &&
-        !(await attachRequiredOAuthIdentity(request, claudeOAuthResourceServer!))
-      ) {
-        logTransport?.refuse(parsedBody);
-        writeOAuthChallenge(response, claudeOAuthResourceServer!);
-        return;
-      }
-
       let server: McpServer | undefined;
+      let logTransport: ResearchErrorLogTransport | undefined;
       let dispatchStarted = false;
+      const recordRefusal = async (kind?: "internal_error") => {
+        const warning = await logTransport?.refuse(parsedBody, kind);
+        if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning.replaceAll("\n", " "));
+      };
       try {
-        // /mcp/claude refused the request above unless its sign-in was valid.
         const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
         const signIn: SignInState | undefined = claudeSurface
-          ? { state: "accepted" }
+          ? await attachOptionalOAuthIdentity(request, claudeOAuthResourceServer)
           : geminiSurface && geminiSignIn !== undefined
             ? await attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
             : await attachOptionalOAuthIdentity(request, oauthResourceServer);
+        if (logCalls) {
+          const identity: CallLogIdentity = { signIn, chatgpt: isChatGptCall({ requestInfo: { headers: request.headers } }) };
+          const proof = verifiedSignInFor(request);
+          identity.verified = proof?.facts;
+          const auth = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+          const claim = auth?.extra?.subject ?? proof?.trustedSubject;
+          if (typeof claim === "string" && (researchFullCallLog !== undefined || recordCapture !== undefined)) {
+            try {
+              identity.accountKey = researchContributorAccessService?.accountKeyForSubject(claim);
+            } catch { /* Keep the anonymous diagnostic for a subject that cannot identify an account. */ }
+          }
+          if (identity.accountKey !== undefined) {
+            identity.scrub = [claim, auth?.clientId ?? proof?.clientId, auth?.token, request.headers.authorization,
+              request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : undefined]
+              .filter((value): value is string => typeof value === "string");
+          }
+          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
+            httpTiming, researchFullCallLog, identity, recordCapture);
+          logTransport.watchResponse(parsedBody, response);
+        }
+        if (response.destroyed) return;
+        if (claudeSurface && signIn?.state !== "accepted") {
+          await recordRefusal();
+          writeOAuthChallenge(response, claudeOAuthResourceServer!);
+          return;
+        }
         if (geminiSurface && geminiSignIn !== undefined) geminiSignIn.noteResourceCheck(signIn, parsedBody);
-        // A token that was sent and refused gets the transport challenge on /mcp/gemini, so Gemini refreshes it or signs
-        // in again; a request without a token stays open, as before.
         if (geminiSurface && geminiSignIn !== undefined && signIn?.state === "refused") {
-          logTransport?.refuse(parsedBody);
+          await recordRefusal();
           writeGeminiChallenge(response, geminiSignIn.routes.resourceMetadataUrl);
           return;
         }
@@ -938,10 +967,11 @@ export function createAskRigorHttpServer(
           sessionIdGenerator: undefined
         });
         await server.connect(transport);
+        if (response.destroyed) return;
         dispatchStarted = true;
         await transport.handleRequest(request, response, parsedBody);
       } catch {
-        if (!dispatchStarted) logTransport?.refuse(parsedBody, "internal_error");
+        if (!dispatchStarted) await recordRefusal("internal_error");
         if (!response.headersSent) {
           writeJsonRpcError(response, 500, -32603, "Internal server error");
         }
@@ -961,9 +991,17 @@ export function createAskRigorHttpServer(
     const expiry = {
       sweep: (now: Date) => researchErrorLog.sweep(new Date(now.getTime() + RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS)),
     };
-    void Promise.resolve().then(() => expiry.sweep(new Date())).catch(() => undefined);
-    const sweepTimer = startResearchCallRecordSweep(expiry);
+    const sweepTimer = startResearchCallRecordSweep(expiry, { runOnStart: true, name: "error_log" });
     httpServer.once("close", () => clearInterval(sweepTimer));
+  }
+  if (researchFullCallLog !== undefined) {
+    const timer = startResearchCallRecordSweep(researchFullCallLog, { runOnStart: true, name: "full_call_log" });
+    httpServer.once("close", () => clearInterval(timer));
+  }
+  if (recordCapture !== undefined) {
+    const replay = async () => { await recordCapture.flushFailures(); return 0; };
+    const timer = startResearchCallRecordSweep({ sweep: replay }, { runOnStart: true, name: "research_record_notices" });
+    httpServer.once("close", () => clearInterval(timer));
   }
   if (geminiSignIn !== undefined && options.geminiSignIn === undefined) {
     httpServer.once("close", () => geminiSignIn.stop());
