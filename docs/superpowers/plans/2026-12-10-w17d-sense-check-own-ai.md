@@ -23,6 +23,8 @@ takes draft 591's caller route by removal: AskRigor reads no draft itself.
   ordinary reviewer's inputs are as on main; a malformed mode cannot lose the ordinary result.
 - [x] Merge main's plain guidance (W45, `ASKRIGOR_PLAIN_GUIDANCE`): both sides kept; the two switches are
   independent.
+- [x] Merge main's switch registry (#671): the `sense-check` entry in `docs/switches.json`, off and not released,
+  and a `// switch: sense-check` marker before each of its checks.
 - [ ] Owner decisions: whether and when to set the switch, and a route for apps that cannot start a subagent.
 - [ ] Owner decision before the switch is set: which flagged problems the writer is told to fix or dispute. As
   built, only those a reader at another company confirms with the same kind of problem; one confirmed with a

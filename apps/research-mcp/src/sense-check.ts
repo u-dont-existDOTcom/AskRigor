@@ -267,6 +267,7 @@ export function senseCheckModeFromEnv(): SenseCheckMode {
   return value === "dev" || value === "on" ? value : "off";
 }
 export const senseCheckHoldsFor = (devAccount: boolean, mode: SenseCheckMode = senseCheckModeFromEnv()) =>
+  // switch: sense-check
   mode === "on" || (mode === "dev" && devAccount);
 
 /** Keep the optional declaration out of ordinary finalization and preserve the original form of its other inputs. */

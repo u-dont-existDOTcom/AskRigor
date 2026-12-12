@@ -1636,7 +1636,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // The account's reference, which the user can give the owner (for example to mark a dev account).
       const accountKey = options.service.accountKeyForSubject(auth.subject);
       const accountReference = researchAccountReference(accountKey);
-      // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting
+      // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting, sense-check
       const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
       // An active account's settings, read once: every active account is asked for its plain answer
       // before research (owner answer 190a), and any active account's lessons carry a detailed report only when it

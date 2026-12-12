@@ -2558,6 +2558,7 @@ function defineResearchOperations(
       // The sense check (ASKRIGOR_SENSE_CHECK): the caller route only. The compact Gemini final check takes no
       // sense-check declaration, so a connection that has it is not told to prepare one.
       senseCheckFor: (_accountKey, devAccount) =>
+        // switch: sense-check
         !(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true) && senseCheckHoldsFor(devAccount),
       // W45 (plain-guidance.ts): this account's results read as reference, not orders.
       plainGuidance: (extra) => plainGuidanceForCall(options, extra),
@@ -3149,7 +3150,7 @@ function defineResearchOperations(
         // switch: research-reviewer
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
-      // switch: evidence-explorer, hrp-core, closing-comparison
+      // switch: evidence-explorer, hrp-core, closing-comparison, sense-check
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
       // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
@@ -3160,6 +3161,7 @@ function defineResearchOperations(
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration.
+      // switch: sense-check
       const senseDeclaration = researcher !== undefined && senseCheckHoldsFor(devResearcher) &&
         (extra as ResearchOperationExtra | undefined)?.surface !== "action" ? senseEnvelope?.sense_check : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
