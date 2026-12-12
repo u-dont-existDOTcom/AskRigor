@@ -3022,8 +3022,10 @@ When a person accepts the free-use notice, ticking the notice page's box, which 
 
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` turns it on for development accounts (`dev`) or for every
 active account (`on`); no deployment sets it. The sense-check module makes no model call. Each submission reruns
-ordinary finalization. Its enabled draft reviewer can retry after a timeout, and an enabled dossier privacy
-reader can read a resubmitted dossier before duplicate detection. Each can incur another model call.
+ordinary finalization, whose own readers run as on any round. The draft review, the second reader and the meaning
+judge, each where it is enabled, are tried again when their earlier reading did not complete or is more than an
+hour old, and an enabled dossier privacy reader reads a resubmitted dossier before duplicate detection. Each can
+be another model call, to the provider that reader already uses and with what it is sent on any round.
 
 **What reaches the server.** Where the check is on for an account, the person's AI can send
 `later_inputs.sense_check` with the exact draft at finalization. It holds each reader's findings and verdicts, the

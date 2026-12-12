@@ -257,8 +257,9 @@ const NO_SECOND = "No verdict from a reader at a different company was available
 
 /**
  * ASKRIGOR_SENSE_CHECK: "off" (the default, and any other value), "dev" (the owner's development accounts) or "on"
- * (every active account). Every mode is the caller route alone, which costs AskRigor no model call. "on" waits for the
- * owner's release decision; nothing sets it.
+ * (every active account). Every mode is the caller route alone: this module makes no model call, though each
+ * submission reruns the ordinary final check, whose own readers can make one (docs/final-check.md). "on" waits for
+ * the owner's release decision; nothing sets it.
  */
 export type SenseCheckMode = "off" | "dev" | "on";
 export function senseCheckModeFromEnv(): SenseCheckMode {

@@ -862,7 +862,9 @@ The sense check is off by default. `ASKRIGOR_SENSE_CHECK` takes `off` (the defau
 `dev` (active development accounts) or `on` (every active account). No deployment sets it. Where it holds for an
 active account, `manage_research_access` action `inspect` returns the three reader prompts and an instruction
 under `sense_check`. The compact Gemini final check takes no declaration, so a connection with that check gets no
-prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`.
+prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`. Where the switch does not
+hold for the account, a `later_inputs.sense_check` sent anyway is taken out before the ordinary check: the result
+carries no `sense_check` and no note about it.
 
 The sense check has no server reader. The owner said on 8 Dec 2026 that Venice is not needed for now (see
 [design decisions](design-decisions.md)). The person's AI runs the readers. A request for
@@ -914,9 +916,13 @@ The caller may resubmit the draft for the sense check after a pass. On resubmiss
   no new occurrence.
 - **Research dossier.** A `research_dossier` submitted for saving goes through its enabled privacy reader
   before the library checks for a duplicate. An identical dossier can incur another model call.
-- **Ordinary draft review.** An enabled reviewer can retry after a timeout and incur another model call.
-  A completed review for the same question can be reused within the hour (`given_before`). The ordinary second
-  reader and meaning judge may also reuse cached results. Only the sense-check module itself makes no model call.
+- **AskRigor's own readings.** The ordinary check's readers run as on any round, each where it is enabled: the
+  draft review, the second reader and the meaning judge. A reading that completed is not made again within the
+  hour: the review reports `given_before` for the same question, the second reader reuses its reading of the
+  same draft and the meaning judge its judgment of the same check. One that did not complete (a timeout, an error, a
+  refusal or a reply that could not be read) is tried again on the resubmission, and so is one more than an hour
+  old; each can be another model call. A repair round's revised draft is new text to the second reader and the
+  meaning judge. Only the sense-check module itself makes no model call.
 
 ### Checking each CLI's billing
 
