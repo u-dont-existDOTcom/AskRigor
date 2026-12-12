@@ -5,11 +5,13 @@ umask 077
 export LC_ALL=C
 state=${ASKRIGOR_OFFSITE_BACKUP_STATE:-/var/lib/askrigor-offsite-backup}
 stamp=$state/last-success
-# The backup writes this stamp only after every encrypted file and the manifest reached the bucket.
+# The backup writes this stamp only after every encrypted file and the manifest reached the bucket. Its first line must
+# be digits alone, read in base 10 (Bash would read a leading 0 as octal, and fail on 08); anything else counts as no
+# completed copy, 0.
 latest=0
 if [[ -f $stamp && ! -L $stamp ]]; then
-  read -r first < "$stamp" || true
-  if [[ ${first:-} =~ ^[0-9]{1,12}$ ]]; then latest=$first; fi
+  IFS= read -r first < "$stamp" || true
+  if [[ ${first:-} =~ ^[0-9]{1,12}$ ]]; then latest=$((10#$first)); fi
 fi
 
 case ${1:-} in
@@ -28,18 +30,32 @@ case ${1:-} in
     status_dir=${STATE_DIRECTORY:?systemd alert state directory required}
     exec {lock_fd}<"$status_dir"
     flock "$lock_fd"
-    # A copy that uploaded but raised a new size or free-space warning ended with status 3, and the first line of the
-    # warnings file names its run. That warning is reported once, on its own, so a later failure of the next run, which
-    # leaves the same last success, still files its issue.
-    kind=failure
-    if [[ -f $state/warnings && ! -L $state/warnings ]]; then
-      read -r raised < "$state/warnings" || true
-      if [[ ${raised:-} == "$latest" && ! ( -f $status_dir/reported-warning &&
-          $(<"$status_dir/reported-warning") == "$latest" ) ]]; then
-        kind=warning
-      fi
+    # The incident this start reports, as KIND KEY: failure or warning, and the last completed copy's stamp. An incident
+    # an earlier start could not send is kept in the pending file and sent first, under the key it had then, so a retry
+    # after a newer copy cannot mark that newer copy as reported. While one is pending, a later incident folds into it:
+    # the operator reads the journal for the rest.
+    kind='' key=''
+    if [[ -f $status_dir/pending && ! -L $status_dir/pending ]]; then
+      read -r kind key < "$status_dir/pending" || true
+      [[ $kind =~ ^(failure|warning)$ && $key =~ ^[0-9]{1,12}$ ]] || kind=''
     fi
-    if [[ $kind == failure && -f $status_dir/reported && $(<"$status_dir/reported") == "$latest" ]]; then exit 0; fi
+    if [[ -z $kind ]]; then
+      # A copy that uploaded but raised a new size or free-space warning ended with status 3, and the first line of the
+      # warnings file names its run. That warning is reported once, on its own, so a later failure of the next run,
+      # which leaves the same last success, still files its issue.
+      kind=failure key=$latest
+      if [[ -f $state/warnings && ! -L $state/warnings ]]; then
+        read -r raised < "$state/warnings" || true
+        if [[ ${raised:-} =~ ^[0-9]{1,12}$ ]] && ((10#$raised == latest)) &&
+            ! [[ -f $status_dir/reported-warning && $(<"$status_dir/reported-warning") == "$latest" ]]; then
+          kind=warning
+        fi
+      fi
+      if [[ $kind == failure && -f $status_dir/reported && $(<"$status_dir/reported") == "$latest" ]]; then exit 0; fi
+      pending=$(mktemp -- "$status_dir/.pending.XXXXXXXX")
+      printf '%s %s\n' "$kind" "$key" > "$pending"
+      mv -fT -- "$pending" "$status_dir/pending"
+    fi
     credential=${CREDENTIALS_DIRECTORY:?systemd alert credential required}/issue-token
     # Keep credentials out of process arguments, output, the backup and its bucket.
     token=$(<"$credential")
@@ -55,9 +71,10 @@ case ${1:-} in
     if [[ $status != 201 ]]; then echo 'The daily bug checker issue could not be opened.' >&2; exit 1; fi
     temporary=$(mktemp -- "$status_dir/.reported.XXXXXXXX")
     trap 'rm -f -- "$temporary"' EXIT
-    printf '%s\n' "$latest" > "$temporary"
+    printf '%s\n' "$key" > "$temporary"
     if [[ $kind == warning ]]; then mv -fT -- "$temporary" "$status_dir/reported-warning"
     else mv -fT -- "$temporary" "$status_dir/reported"; fi
+    rm -f -- "$status_dir/pending"
     ;;
   *) echo 'Choose check or alert.' >&2; exit 2 ;;
 esac

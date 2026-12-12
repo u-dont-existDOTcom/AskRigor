@@ -788,6 +788,13 @@ describe("the freshness check and the alert", () => {
     expect(age(27 * 3600)).toBe(0);
     expect(age(27 * 3600 + 1)).toBe(1);
     expect(age(-60)).toBe(1);
+    // Digits only, read in base 10: a leading zero is still decimal, and 08 is not a time an hour ago.
+    writeFileSync(join(state(), "last-success"), `0${seconds - 3600}\n2026-12-13T031002Z\n`);
+    expect(check()).toBe(0);
+    for (const stamp of ["08", "09", " 1799996400", "1799996400 ", "+1799996400", "1799996400.5"]) {
+      writeFileSync(join(state(), "last-success"), `${stamp}\n2026-12-13T031002Z\n`);
+      expect(check(), JSON.stringify(stamp)).toBe(1);
+    }
   });
 
   it("opens one fixed issue per incident, retries a failed post and sends no stamp, run or credential", () => {
@@ -814,6 +821,41 @@ describe("the freshness check and the alert", () => {
     writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
     expect(send()).toBe(0);
     expect(readFileSync(sent, "utf8").length).toBeGreaterThan(first.length);
+  });
+
+  it("keeps the incident a failed post was for, so its retry after a newer copy still reports the next failure", () => {
+    const sent = join(work, "request");
+    const code = join(work, "status");
+    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
+      { mode: 0o700 });
+    mkdirSync(join(work, "alert"), { mode: 0o700 });
+    mkdirSync(state(), { mode: 0o700 });
+    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
+    const send = () => {
+      const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
+      const status = spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
+        PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
+        STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
+      return { status, posted: (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length) };
+    };
+    // A run fails after the copy of the 13th; the issue cannot be posted, and is kept.
+    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
+    writeFileSync(code, "503");
+    expect(send().status).toBe(1);
+    expect(readFileSync(join(work, "alert", "pending"), "utf8")).toBe("failure 1797131402\n");
+    // The next day's copy succeeds before systemd retries the post.
+    writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
+    writeFileSync(code, "201");
+    const retry = send();
+    expect(retry.status).toBe(0);
+    expect(retry.posted).toContain("copy or its 27-hour freshness check failed");
+    expect(readFileSync(join(work, "alert", "reported"), "utf8")).toBe("1797131402\n");
+    expect(existsSync(join(work, "alert", "pending"))).toBe(false);
+    // The run after that fails, leaving the copy of the 14th as the last success: it is a new incident.
+    const next = send();
+    expect(next.status).toBe(0);
+    expect(next.posted).toContain("copy or its 27-hour freshness check failed");
+    expect(send().posted).toBe("");
   });
 
   it("reports a copy's new size or free-space warning once, as its own incident, and a later failure after it", () => {
@@ -1486,6 +1528,11 @@ describe("recovering after a break-in on the server", () => {
     expect(allowed.stderr).toBe("");
     expect(allowed.status).toBe(0);
     expect((await further(["--clock-difference=many"])).stderr).toMatch(/whole number of minutes/u);
+    // Read in base 10: 09 minutes is less than the 20 needed, not a number Bash fails to read and the check skips.
+    const octal = await further(["--clock-difference=09"]);
+    expect(octal.status).toBe(1);
+    expect(octal.stderr).toMatch(/, 20 minutes outside the 3 hours .* and 9 minutes are allowed for the server's clock\./u);
+    expect((await further(["--clock-difference=0020"])).status).toBe(0);
   });
 
   it("refuses a manifest version uploaded outside its run's window, a hide marker and an unknown version",

@@ -31,7 +31,9 @@ if [[ $command == restore-version ]]; then
       --clock-difference=*)
         [[ -z $clock_given ]] || fail "Give --clock-difference once."
         clock_given=1 clock_minutes=${2#--clock-difference=}
-        [[ $clock_minutes =~ ^[0-9]{1,4}$ ]] || fail "Give --clock-difference=MINUTES as a whole number of minutes." ;;
+        [[ $clock_minutes =~ ^[0-9]{1,4}$ ]] || fail "Give --clock-difference=MINUTES as a whole number of minutes."
+        # Read in base 10: Bash would read 08 as a broken octal number, and the window check would pass silently.
+        clock_minutes=$((10#$clock_minutes)) ;;
       --uploaded-before=*)
         [[ -z $uploaded_before ]] || fail "Give --uploaded-before once."
         uploaded_before=${2#--uploaded-before=}
