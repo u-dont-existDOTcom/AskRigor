@@ -245,6 +245,16 @@ describe("reading the paid planner's additions (owner answer 497b)", () => {
     }
     expect(planAdditionsOf({ additions: [] }, AI_PLAN, line, true)).toEqual([]);
   });
+
+  // The review of 12 Dec 2026, finding 2: proposals that only repeat the plan found nothing to add, as an empty reply;
+  // a blank proposal among them still makes the reply unreadable.
+  it("reads a reply whose proposals all repeat the plan as none, and one with a blank proposal as unreadable", () => {
+    const repeats = { additions: [{ ...REPLY.additions[0], task: AI_PLAN.tasks[0]!.task },
+      { ...REPLY.additions[1], task: ` ${AI_PLAN.tasks[2]!.task.toLowerCase()}` }] };
+    expect(planAdditionsOf(repeats, AI_PLAN, line, true)).toEqual([]);
+    const withBlank = { additions: [...repeats.additions, { ...REPLY.additions[0], why: " " }] };
+    expect(planAdditionsOf(withBlank, AI_PLAN, line, true)).toBeUndefined();
+  });
 });
 
 describe("the plan the research runs on (owner answer 497b)", () => {
@@ -981,6 +991,25 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted",
       additions: { status: "skipped", reason: "unreadable", tasks: [] } });
   });
+
+  // The review of 12 Dec 2026, finding 2: a reply that only repeats the plan's own tasks is recorded as none, and the
+  // same registration again is answered from the hour's memory, as an empty reply is, with no second paid request.
+  it("records a reply that only repeats the plan as none, and makes one provider request for a repeated registration",
+    async () => {
+      const { planner, bodies } = realPlanner({ reply: () => message({ additions: [{ ...REPLY.additions[0],
+        task: SUBMITTED.reply.tasks[0]!.task }] }) });
+      const call = await fixture("trial", planner);
+      await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+      const first = await call(submit(receiptOf(await call(registration))));
+      const again = await call(submit(receiptOf(await call(registration))));
+      expect(bodies).toHaveLength(1);
+      expect(first.structuredContent?.planner_trial).toMatchObject({ status: "accepted", cached: false,
+        additions: { status: "none", tasks: [] } });
+      expect((first.structuredContent?.planner_trial as { cost_usd: number }).cost_usd).toBeGreaterThan(0);
+      expect(again.structuredContent?.planner_trial).toMatchObject({ status: "accepted", cached: true, cost_usd: 0,
+        additions: { status: "none", tasks: [] } });
+      expect(words(again)).toContain(OWN_AI_NOTHING_ADDED);
+    });
 
   it("lets an addition cover a claim the AI's plan left out, with the claims accounted for", async () => {
     const accounted = { ...SUBMITTED, reply: { ...SUBMITTED.reply,

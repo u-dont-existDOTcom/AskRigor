@@ -187,13 +187,14 @@ export function ownPlanForAdditions(plan: ResearchPlan, accounting = false) {
 const sameLine = (text: string): string => text.replace(/\s+/gu, " ").trim().toLowerCase();
 
 /**
- * The additions in a structured reply, or undefined when it is not one. line is the planner's own cleaning of a model's
- * text into one plain line (plainLine, with the key it never repeats). Only shape is read: as many tasks as there is
- * room for after the AI's own (PLAN_LIMITS.tasks), at most PLAN_ADDITIONS_LIMITS.additions, in the reply's order; a task
- * whose line or why is not a plain line, or whose line is one of the AI's word for word, is left out; corrects_task is
- * kept only when it names one of the AI's tasks; person_asked only when the call had the person's own words. With the
- * claims' accounting (claimCount, the number of claims the AI's plan accounts for), the claims each covers, from 1 to
- * claimCount, each once; without it, none.
+ * The additions in a structured reply, or undefined when it is not one, or when none of its proposals is usable and one
+ * of them is blank or not a plain line. line is the planner's own cleaning of a model's text into one plain line
+ * (plainLine, with the key it never repeats). Only shape is read: as many tasks as there is room for after the AI's own
+ * (PLAN_LIMITS.tasks), at most PLAN_ADDITIONS_LIMITS.additions, in the reply's order; a task whose line or why is not a
+ * plain line, or whose line is one of the AI's word for word, is left out, and a reply whose proposals all repeat the
+ * plan gives none, as an empty reply does; corrects_task is kept only when it names one of the AI's tasks; person_asked
+ * only when the call had the person's own words. With the claims' accounting (claimCount, the number of claims the AI's
+ * plan accounts for), the claims each covers, from 1 to claimCount, each once; without it, none.
  */
 export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
   line: (text: string, limit: number) => string | undefined, personWords: boolean,
@@ -203,13 +204,19 @@ export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
   const room = Math.max(0, Math.min(PLAN_ADDITIONS_LIMITS.additions, PLAN_LIMITS.tasks - plan.tasks.length));
   const seen = new Set(plan.tasks.map(({ task }) => sameLine(task)));
   const additions: PlanAddition[] = [];
+  // A proposal whose line or why is blank or not a plain line. One that only repeats a line of the plan, or an earlier
+  // addition, is not: a reply whose proposals all repeat the plan found nothing to add, as an empty one did (the review
+  // of 12 Dec 2026, finding 2).
+  let unreadable = false;
   for (const entry of parsed.data.additions) {
     if (additions.length >= room) break;
     const full = line(entry.task, entry.task.length);
-    if (full === undefined || seen.has(sameLine(full))) continue;
+    if (full === undefined) { unreadable = true; continue; }
+    if (seen.has(sameLine(full))) continue;
     const task = line(full, PLAN_ADDITIONS_LIMITS.line);
     const why = line(entry.why, PLAN_ADDITIONS_LIMITS.why);
-    if (task === undefined || task.length < 3 || why === undefined || seen.has(sameLine(task))) continue;
+    if (task === undefined || task.length < 3 || why === undefined) { unreadable = true; continue; }
+    if (seen.has(sameLine(task))) continue;
     seen.add(sameLine(full));
     seen.add(sameLine(task));
     const corrects = entry.corrects_task;
@@ -224,7 +231,7 @@ export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
         corrects <= plan.tasks.length ? corrects : null,
       ...(claims.length === 0 ? {} : { claims }) });
   }
-  return additions.length === 0 && parsed.data.additions.length > 0 ? undefined : additions;
+  return additions.length === 0 && unreadable ? undefined : additions;
 }
 
 /** How much of each addition's digest the receipt signs: 96 bits, so no other line can be made to match it. */
