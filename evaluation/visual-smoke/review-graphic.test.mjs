@@ -84,20 +84,59 @@ test("W50: every passing variant passes and every mirror image fails for exactly
     }
   }
 });
-test("W50 (a): the same units under two conditions pass as pairs or with a same-units note, fail as separate groups",()=>{
-  const c=byId("same_units_two_conditions_synthetic");
-  assert.equal(c.graphic.panels[0].linkedDisplay,"pairs");
-  assert.equal(reviewEvidenceGraphic(c).passed,true);
-  const differences=structuredClone(c.graphic);
-  differences.panels[0].linkedDisplay="differences";
-  assert.equal(reviewEvidenceGraphic(c,differences).passed,true);
-  const separate=structuredClone(c.graphic);
-  separate.panels[0].linkedDisplay="separate_groups";
-  assert.deepEqual(reviewEvidenceGraphic(c,separate).problems,
-    ["Measurements of the same units under two conditions are drawn as separate groups with no same-units note: "+
-      c.graphic.panels[0].title]);
-  separate.panels[0].sameUnitsNoteVisible=true;
-  assert.equal(reviewEvidenceGraphic(c,separate).passed,true);
+test("aggregate brake-pad means use a visible same-bikes note", () => {
+  const c = byId("same_units_two_conditions_synthetic");
+  assert.equal(c.graphic.panels[0].linkedDisplay, "separate_groups");
+  assert.equal(c.graphic.panels[0].sameUnitsNoteVisible, true);
+  assert.equal(reviewEvidenceGraphic(c).passed, true);
+});
+
+test("paired brake-pad marks reference each bike's two individual stops", () => {
+  const c = structuredClone(byId("same_units_two_conditions_synthetic"));
+  const sourceFacts = [];
+  const marks = [];
+  const panel = c.graphic.panels[0];
+  // Separate invented measurements for this paired chart. The 24-bike report only supplies means.
+  for (const [bike, standard, replacement] of [["bike-A", 8.2, 7.4], ["bike-B", 7.5, 7.2]]) {
+    for (const [index, distance] of [standard, replacement].entries()) {
+      const template = c.sourceFacts[index];
+      const fact = {...template, id: bike + "_" + template.id, label: bike + ", " + template.condition,
+        value: distance, pairId: bike, unitsId: "two_test_bikes", denominator: "one stop",
+        population: "two fictional bikes", source: "Synthetic individual wet-track stops"};
+      sourceFacts.push(fact);
+      const {id, condition, unitsId, ...shown} = fact;
+      marks.push({...shown, factId: id, ciVisible: false, visibleWithoutHover: true});
+    }
+  }
+  c.sourceFacts = sourceFacts;
+  c.requiredVisibleFacts = sourceFacts.map(fact => fact.id);
+  c.graphic.takeaways = ["Both test bikes stopped in a shorter distance with the new pads."];
+  c.graphic.accessibleSummary = "Each line joins one bike's standard-pad stop to its new-pad stop.";
+  Object.assign(panel, {type: "paired_dot", linkedDisplay: "pairs", sameUnitsNoteVisible: false, marks,
+    accessibleDescription: "Individual wet stopping distances for bikes A and B with both pad types."});
+  delete panel.axisMinimum;
+  assert.deepEqual(reviewEvidenceGraphic(c).problems, []);
+  // A difference display uses these same two source endpoints per bike.
+  const differences = structuredClone(c.graphic);
+  Object.assign(differences.panels[0], {type: "paired_difference", linkedDisplay: "differences"});
+  differences.accessibleSummary = "Within-bike differences in stopping distance, new pads minus standard pads.";
+  assert.deepEqual(reviewEvidenceGraphic(c, differences).problems, []);
+
+  for (const graphic of [c.graphic, differences]) {
+    const wrongBike = structuredClone(graphic);
+    wrongBike.panels[0].marks[1].pairId = "bike-B";
+    assert.equal(reviewEvidenceGraphic(c, wrongBike).passed, false);
+    const crossed = structuredClone(graphic);
+    // Each value and label still match its source, but the displayed line joins different bikes.
+    Object.assign(crossed.panels[0].marks[1], marks[3], {pairId: "bike-A"});
+    assert.equal(reviewEvidenceGraphic(c, crossed).passed, false);
+    const duplicate = structuredClone(graphic);
+    duplicate.panels[0].marks.push(structuredClone(marks[0]));
+    assert.equal(reviewEvidenceGraphic(c, duplicate).passed, false);
+    const incomplete = structuredClone(graphic);
+    incomplete.panels[0].marks.pop();
+    assert.ok(reviewEvidenceGraphic(c, incomplete).problems.some(p => p.includes("two source measurements")));
+  }
 });
 test("W50 (a): the same units split across panels need pairs within a panel or a same-units note on each panel",()=>{
   const c=byId("same_units_two_conditions_synthetic");
@@ -112,8 +151,8 @@ test("W50 (a): the same units split across panels need pairs within a panel or a
   const pairsAlone=structuredClone(mirror);
   for (const p of pairsAlone.panels) p.linkedDisplay="pairs";
   assert.deepEqual(reviewEvidenceGraphic(c,pairsAlone).problems,
-    [standard,newPads].map(t=>"Measurements of the same units under two conditions are drawn as separate groups with no same-units note: "+t));
-  // A paired panel plus a panel that repeats one condition: only the repeating panel needs the note.
+    [standard,newPads].map(t=>"Paired displays need two source measurements from distinct conditions for each unit: "+t));
+  // The panel showing both means already has a note. The repeated condition needs its own note.
   const pairedPlusOne=structuredClone(c.graphic);
   pairedPlusOne.panels.push(structuredClone(mirror.panels[1]));
   assert.deepEqual(reviewEvidenceGraphic(c,pairedPlusOne).problems,
@@ -155,4 +194,72 @@ test("W50 (b): an unlabelled time fails; the checker reads declared fields, not 
   assert.equal(reviewEvidenceGraphic(c).passed,true);
   c.graphic.panels[0].marks[0].role="pretreatment_baseline";
   assert.equal(reviewEvidenceGraphic(c).passed,false);
+});
+
+test("aggregate brake-pad means cannot be relabelled as individual pairs or differences", () => {
+  const c = byId("same_units_two_conditions_synthetic");
+  for (const display of ["pairs", "differences"]) {
+    const g = structuredClone(c.failingMirrors[0].graphic);
+    g.panels[0].linkedDisplay = display;
+    assert.equal(reviewEvidenceGraphic(c, g).passed, false, display);
+    g.panels[0].sameUnitsNoteVisible = true;
+    assert.equal(reviewEvidenceGraphic(c, g).passed, false, display + " with a note");
+  }
+});
+
+for (const [id, role] of [
+  ["soreness_before_spray", "pretreatment_baseline"],
+  ["soreness_before_run_spray", "follow_up"],
+  ["soreness_24h_spray", "pre_event_value"],
+]) {
+  test(`rejects ${role} on ${id}`, () => {
+    const c = structuredClone(byId("value_before_provoking_event_synthetic"));
+    c.graphic.panels[0].marks.find(mark => mark.factId === id).role = role;
+    const result = reviewEvidenceGraphic(c);
+    assert.equal(result.passed, false);
+    assert.equal(result.problems.length, 1);
+    assert.ok(result.problems[0].includes(id));
+  });
+}
+
+test("screening risk ratios compare both randomized arms", () => {
+  const c = byId("colonoscopy");
+  const denominator = "28,217 assigned an invitation versus 56,366 assigned no invitation";
+  const g = structuredClone(c.graphic);
+  const marks = g.panels[0].marks;
+  assert.deepEqual(marks.map(mark => mark.factId), ["crc_incidence", "crc_death", "total_death"]);
+  for (const mark of marks) mark.denominator = denominator;
+  assert.deepEqual(reviewEvidenceGraphic(c, g).problems, []);
+  for (const mark of c.graphic.panels[0].marks) assert.equal(mark.denominator, denominator);
+  for (const mark of marks) mark.denominator = "randomized invitees";
+  assert.deepEqual(reviewEvidenceGraphic(c, g).problems, marks.map(mark => "Wrong denominator: " + mark.factId));
+});
+
+test("an omitted required interval returns a problem for that mark", () => {
+  const c = structuredClone(byId("colonoscopy"));
+  delete c.graphic.panels[0].marks[0].ci;
+  assert.deepEqual(reviewEvidenceGraphic(c), {
+    passed: false,
+    problems: ["Confidence interval differs from source: crc_incidence"],
+  });
+});
+
+test("the measurement just before preventive treatment can be both pre-event and pretreatment", () => {
+  const c = structuredClone(byId("value_before_provoking_event_synthetic"));
+  const before = c.sourceFacts.find(fact => fact.id === "soreness_before_run_spray");
+  const mark = c.graphic.panels[0].marks.find(mark => mark.factId === before.id);
+  c.timeline = [
+    {id: before.timepoint, kind: "measurement"},
+    {id: "spray", kind: "treatment"},
+    {id: "downhill_run", kind: "provoking_event"},
+  ];
+  c.sourceFacts = [before];
+  c.requiredVisibleFacts = [before.id];
+  c.graphic.panels[0].marks = [mark];
+  for (const role of ["pretreatment_baseline", "pre_event_value"]) {
+    mark.role = role;
+    assert.deepEqual(reviewEvidenceGraphic(c).problems, []);
+  }
+  mark.measured = false;
+  assert.equal(reviewEvidenceGraphic(c).passed, false);
 });

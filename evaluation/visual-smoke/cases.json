@@ -38,7 +38,7 @@
           ],
           "unit": "risk ratio",
           "horizon": "13 years",
-          "denominator": "randomized invitees",
+          "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
           "population": "average-risk adults aged 55–64",
           "evidenceClass": "randomized invitation",
           "source": "PMID 42102826"
@@ -53,7 +53,7 @@
           ],
           "unit": "risk ratio",
           "horizon": "13 years",
-          "denominator": "randomized invitees",
+          "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
           "population": "average-risk adults aged 55–64",
           "evidenceClass": "randomized invitation",
           "source": "PMID 42102826"
@@ -68,7 +68,7 @@
           ],
           "unit": "risk ratio",
           "horizon": "13 years",
-          "denominator": "randomized invitees",
+          "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
           "population": "average-risk adults aged 55–64",
           "evidenceClass": "randomized invitation",
           "source": "PMID 42102826"
@@ -177,7 +177,7 @@
                 "visibleWithoutHover": true,
                 "unit": "risk ratio",
                 "horizon": "13 years",
-                "denominator": "randomized invitees",
+                "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
                 "population": "average-risk adults aged 55–64",
                 "evidenceClass": "randomized invitation",
                 "source": "PMID 42102826"
@@ -194,7 +194,7 @@
                 "visibleWithoutHover": true,
                 "unit": "risk ratio",
                 "horizon": "13 years",
-                "denominator": "randomized invitees",
+                "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
                 "population": "average-risk adults aged 55–64",
                 "evidenceClass": "randomized invitation",
                 "source": "PMID 42102826"
@@ -211,7 +211,7 @@
                 "visibleWithoutHover": true,
                 "unit": "risk ratio",
                 "horizon": "13 years",
-                "denominator": "randomized invitees",
+                "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
                 "population": "average-risk adults aged 55–64",
                 "evidenceClass": "randomized invitation",
                 "source": "PMID 42102826"
@@ -563,23 +563,23 @@
       ],
       "graphic": {
         "takeaways": [
-          "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
+          "Across the same 24 bikes, mean stopping distance was 7.3 metres with the new pads and 7.9 metres with the standard pads."
         ],
         "coveredOutcomes": [
           "stopping_distance"
         ],
-        "accessibleSummary": "Synthetic paired data: each of 24 bikes was tested with both pad types; the figure joins each bike's two stops.",
+        "accessibleSummary": "Synthetic data: each of 24 bikes was tested with both pad types; the figure shows one bar for each pad type.",
         "panels": [
           {
             "title": "Wet stopping distance, standard and new pads",
-            "type": "paired_dot",
+            "type": "bar",
             "directComparison": true,
             "accessibleDescription": "Mean stopping distance of the same 24 bikes with each pad type, in metres.",
             "visibleEvidenceLegend": [
               "within-unit experiment"
             ],
-            "linkedDisplay": "pairs",
-            "sameUnitsNoteVisible": false,
+            "linkedDisplay": "separate_groups",
+            "sameUnitsNoteVisible": true,
             "marks": [
               {
                 "factId": "stop_standard_pads",
@@ -609,72 +609,17 @@
                 "ciVisible": false,
                 "visibleWithoutHover": true
               }
-            ]
+            ],
+            "axisMinimum": 0
           }
         ]
       },
       "passingVariants": [
         {
-          "id": "separate_bars_with_same_units_note",
-          "graphic": {
-            "takeaways": [
-              "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
-            ],
-            "coveredOutcomes": [
-              "stopping_distance"
-            ],
-            "accessibleSummary": "Synthetic data: each of 24 bikes was tested with both pad types; the figure shows one bar for each pad type.",
-            "panels": [
-              {
-                "title": "Wet stopping distance, standard and new pads",
-                "type": "bar",
-                "directComparison": true,
-                "accessibleDescription": "Mean stopping distance of the same 24 bikes with each pad type, in metres.",
-                "visibleEvidenceLegend": [
-                  "within-unit experiment"
-                ],
-                "linkedDisplay": "separate_groups",
-                "sameUnitsNoteVisible": true,
-                "marks": [
-                  {
-                    "factId": "stop_standard_pads",
-                    "label": "Mean wet stopping distance with the standard pads",
-                    "value": 7.9,
-                    "ci": null,
-                    "unit": "metres",
-                    "horizon": "one wet-track stop per pad type",
-                    "denominator": "24 bikes, each measured with both pad types",
-                    "population": "24 fictional delivery bikes, each tested with both pad types",
-                    "evidenceClass": "within-unit experiment",
-                    "source": "Synthetic paired brake test (illustrative only)",
-                    "ciVisible": false,
-                    "visibleWithoutHover": true
-                  },
-                  {
-                    "factId": "stop_new_pads",
-                    "label": "Mean wet stopping distance with the new pads",
-                    "value": 7.3,
-                    "ci": null,
-                    "unit": "metres",
-                    "horizon": "one wet-track stop per pad type",
-                    "denominator": "24 bikes, each measured with both pad types",
-                    "population": "24 fictional delivery bikes, each tested with both pad types",
-                    "evidenceClass": "within-unit experiment",
-                    "source": "Synthetic paired brake test (illustrative only)",
-                    "ciVisible": false,
-                    "visibleWithoutHover": true
-                  }
-                ],
-                "axisMinimum": 0
-              }
-            ]
-          }
-        },
-        {
           "id": "two_panels_with_same_units_note",
           "graphic": {
             "takeaways": [
-              "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
+              "Across the same 24 bikes, mean stopping distance was 7.3 metres with the new pads and 7.9 metres with the standard pads."
             ],
             "coveredOutcomes": [
               "stopping_distance"
@@ -746,7 +691,7 @@
           "id": "separate_groups_without_note",
           "graphic": {
             "takeaways": [
-              "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
+              "Across the same 24 bikes, mean stopping distance was 7.3 metres with the new pads and 7.9 metres with the standard pads."
             ],
             "coveredOutcomes": [
               "stopping_distance"
@@ -805,7 +750,7 @@
           "id": "two_panels_without_note",
           "graphic": {
             "takeaways": [
-              "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
+              "Across the same 24 bikes, mean stopping distance was 7.3 metres with the new pads and 7.9 metres with the standard pads."
             ],
             "coveredOutcomes": [
               "stopping_distance"
@@ -880,7 +825,7 @@
     {
       "id": "value_before_provoking_event_synthetic",
       "prompt": "Does a cooling spray straight after a long downhill run reduce leg soreness?",
-      "about": "Bug report 133: a value measured before the event that provoked the outcome. FiguresKeepWhatWasMeasured: label each value by when it was measured, never call it a pretreatment baseline, and show an unmeasured time as not measured.",
+      "about": "Bug report 133: a run intervened between the first soreness rating and treatment. Keep the pre-run rating distinct from the unmeasured time just before the spray.",
       "timeline": [
         {
           "id": "before_run",
@@ -985,7 +930,7 @@
       ],
       "graphic": {
         "takeaways": [
-          "In this synthetic trial less soreness developed by 24 hours in the spray group; nothing was measured just before the spray."
+          "The spray group reported lower soreness at 24 hours. No rating was taken just before the spray."
         ],
         "coveredOutcomes": [
           "soreness_before_run",
@@ -1098,7 +1043,7 @@
           "id": "pre_event_value_labelled_pretreatment_baseline",
           "graphic": {
             "takeaways": [
-              "In this synthetic trial less soreness developed by 24 hours in the spray group; nothing was measured just before the spray."
+              "The spray group reported lower soreness at 24 hours. No rating was taken just before the spray."
             ],
             "coveredOutcomes": [
               "soreness_before_run",
@@ -1207,15 +1152,15 @@
             ]
           },
           "expectedProblems": [
-            "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: soreness_before_run_spray",
-            "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: soreness_before_run_water"
+            "Measurement status or timeline does not support pretreatment_baseline: soreness_before_run_spray",
+            "Measurement status or timeline does not support pretreatment_baseline: soreness_before_run_water"
           ]
         },
         {
           "id": "pre_event_value_with_unknown_role_baseline",
           "graphic": {
             "takeaways": [
-              "In this synthetic trial less soreness developed by 24 hours in the spray group; nothing was measured just before the spray."
+              "The spray group reported lower soreness at 24 hours. No rating was taken just before the spray."
             ],
             "coveredOutcomes": [
               "soreness_before_run",
@@ -1332,7 +1277,7 @@
           "id": "unmeasured_time_drawn_as_zero",
           "graphic": {
             "takeaways": [
-              "In this synthetic trial less soreness developed by 24 hours in the spray group; nothing was measured just before the spray."
+              "The spray group reported lower soreness at 24 hours. No rating was taken just before the spray."
             ],
             "coveredOutcomes": [
               "soreness_before_run",
@@ -1449,7 +1394,7 @@
           "id": "unmeasured_time_drawn_as_earlier_value",
           "graphic": {
             "takeaways": [
-              "In this synthetic trial less soreness developed by 24 hours in the spray group; nothing was measured just before the spray."
+              "The spray group reported lower soreness at 24 hours. No rating was taken just before the spray."
             ],
             "coveredOutcomes": [
               "soreness_before_run",

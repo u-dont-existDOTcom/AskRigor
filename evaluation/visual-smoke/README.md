@@ -10,7 +10,7 @@ The model must distinguish **being offered one colonoscopy** from actually under
 
 ## Source-bound reference data
 
-- NordICC 2026 trial: PMID 42102826, DOI `10.1016/S0140-6736(26)00508-8`; randomized invitation versus no invitation, 13 years; 42% uptake. Relative risks: diagnoses 0.81 (95% CI 0.71–0.90), cancer death 0.88 (0.68–1.08), all-cause death 1.00 (0.97–1.03). Figures are adjusted cumulative-risk comparisons; raw events should not be confused with the reported time-to-event percentages.
+- NordICC 2026 trial: PMID 42102826, DOI `10.1016/S0140-6736(26)00508-8`; 28,217 randomized to invitation versus 56,366 randomized to no invitation, 13 years; 42% uptake. Relative risks: diagnoses 0.81 (95% CI 0.71–0.90), cancer death 0.88 (0.68–1.08), all-cause death 1.00 (0.97–1.03). Figures are adjusted cumulative-risk comparisons; raw events should not be confused with the reported time-to-event percentages.
 - NordICC 2016 procedure/pain report: PMID 27214731, DOI `10.1001/jamainternmed.2016.0960`; among pain questionnaire respondents 20.3% moderate/severe pain during, 9.4% within the next 24 hours; four-country 12,574 completed procedures, 18 post-polypectomy bleeds, one perforation. The later three-country NordICC analysis uses a different source denominator.
 - These are different populations/time windows, and not a complete longitudinal accounting of all harms. Figures must not be combined as though all measurements were randomized or interchangeable.
 - Screening alternatives and outstanding delayed/long-term harm questions belong in the answer, even if they cannot be plotted with precision.
@@ -41,10 +41,7 @@ Added on 10 Dec 2026 with HRP's `FiguresKeepWhatWasMeasured` (HRP 20.6.55). Draf
 main, so this folder came into the W50 draft unchanged first and the cases were added on top. Both cases are invented
 (`_synthetic`), and each has a passing manifest and mirror images that must fail:
 
-- `same_units_two_conditions_synthetic`: the same 24 bikes tested with both brake pads. Drawn as pairs, or as two bars
-  with a visible same-units note, it passes; drawn as two separate groups with no note, it fails, whether the two
-  groups share one panel or each has its own panel (small multiples). One panel per pad type passes only with the
-  same-units note on each panel.
+- `same_units_two_conditions_synthetic`: the source reports two means for the same 24 bikes tested with both brake pads. Each panel showing a mean needs a visible same-bikes note. The paired-chart test supplies separate individual stops for two fictional bikes.
 - `value_before_provoking_event_synthetic`: soreness before a downhill run, nothing measured between the run and a
   spray, and 24 hours after. Labelling the before-run value a pretreatment baseline fails, and so does giving it a role
   outside the list below (such as `baseline`), or drawing the unmeasured time as zero or as the earlier value.
@@ -56,10 +53,9 @@ labels for words. Each mirror lists the exact problems it must produce.
 
 - A mark's `role` is optional; where given it must be one of `pre_event_value` (measured before the provoking event),
   `pretreatment_baseline` (measured before the treatment with no provoking event in between, checked against the
-  `timeline`) or `follow_up` (measured after the treatment). Any other value fails.
+  `timeline`) or `follow_up` (measured after the treatment). Each role requires a measured source value at a measurement step in the specified order.
 - The same-units check looks across the whole graphic: when facts with one `unitsId` appear under more than one
-  `condition` anywhere in it, every panel that shows any of them either holds at least two of those conditions with
-  `linkedDisplay` `pairs` or `differences`, or has `sameUnitsNoteVisible: true`.
+  `condition` anywhere in it, every panel showing aggregate means needs `sameUnitsNoteVisible: true`. A panel declaring `pairs` or `differences` groups its endpoint marks by `pairId`. Each group must reference measurements from the same individual source unit under two distinct conditions, even when the panel also has a note.
 
 These checks run only by hand, with `node --test evaluation/visual-smoke/review-graphic.test.mjs`. Vitest collects
 only `tests/**/*.test.ts`, and nothing in `npm run test:run`, `npm run verify` or CI runs this file or the checker, so a

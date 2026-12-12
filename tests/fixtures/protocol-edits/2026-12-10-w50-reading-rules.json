@@ -7,7 +7,7 @@
     },
     "to": {
       "version": "20.6.55",
-      "sha256": "e4e66b0824177383ffcf0fb2e86fe8c5f4a746be0ac5fa17ef2388339146f6ca"
+      "sha256": "0a528e015b467346a88c19bfc0c3a4e6af43d43147d440ef43792154f526827f"
     },
     "edits": [
       [
@@ -40,7 +40,7 @@
       ],
       [
         "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n  </Rule>\n </StudyDesignCapabilityMatrix>",
-        "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n   Build both sentences from what the methods show was done, not from the study's labels. Where material, they reflect what was assigned and analysed (UnitsAssignedAndAnalysed), whether people could tell the arms apart (BlindingIsAFinding), who delivered the program and how it was adjusted (ExactProgramFingerprint), and when each measurement was taken relative to the treatment and to any event that provoked the outcome. A treatment given before the outcome developed can show that less of it developed, not relief of an established state; a value measured before the provoking event is not a pretreatment baseline.\n  </Rule>\n </StudyDesignCapabilityMatrix>"
+        "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n   Build both sentences from what the methods show was done, not from the study's labels. Where material, they reflect what was assigned and analysed (UnitsAssignedAndAnalysed), whether people could tell the arms apart (BlindingIsAFinding), who delivered the program and how it was adjusted (ExactProgramFingerprint), and when each measurement was taken relative to the treatment and to any event that provoked the outcome. When treatment starts before the outcome develops, report the difference at the times measured. This design cannot establish relief of an already present outcome. A measurement cannot serve as the pretreatment baseline if a provoking event intervened between measurement and treatment.\n  </Rule>\n </StudyDesignCapabilityMatrix>"
       ],
       [
         "   bias, and forum signal) belongs in a technical audit or debug export.\n  </Rule>\n",

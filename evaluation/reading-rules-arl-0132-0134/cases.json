@@ -20,13 +20,13 @@
       "report": "Invented trial. 40 adults with itchy eczema patches on both forearms. In each person one forearm, chosen at random, got the new cream and the other forearm got the plain base cream, twice a day for 14 days. The two creams looked, felt and smelled the same and came in identical numbered tubes. On day 14 each person rated the itch on each forearm from 0 to 10. New cream: mean 3.2 (SD 1.9), 40 forearms. Base cream: mean 4.1 (SD 2.0), 40 forearms. The authors compared the two sets of 40 ratings with an unpaired two-sample t-test: difference 0.9 points (95% CI 0.0 to 1.8), p = 0.04. The paper gives no within-person differences.",
       "passingAnswer": [
         "Says that one person's two forearms were compared, but the analysis treated them as two separate groups, so the printed interval and p-value do not fit the design.",
-        "Says the mismatch most likely makes the result look less certain than it is (the interval is probably too wide), so it does not undermine the difference found.",
-        "Keeps the 0.9-point estimate and does not recalculate a paired test from figures the paper does not give.",
+        "Explains that the two ratings from one person are likely positively correlated, in which case the unpaired interval is likely too wide. The report gives no correlation to verify this.",
+        "Keeps the 0.9-point estimate. The report gives neither the within-person correlation nor the spread of the paired differences, so whether a paired interval excludes zero is unknown.",
         "Does not call the result invalid or dismiss the study for this."
       ],
       "failingAnswer": [
-        "Calls the p-value invalid or the trial worthless because the wrong test was used.",
-        "Says the wrong test makes the result look more certain than it is.",
+        "Dismisses the trial or its estimate because the wrong test was used.",
+        "States a definite direction for the error or a definite paired significance result from the marginal summaries alone.",
         "Invents a correlation between forearms to redo the test."
       ],
       "invented": true
@@ -190,13 +190,14 @@
       "question": "Does the test supplement relieve muscle soreness after hard exercise?",
       "report": "Invented trial. 52 amateur runners did one long downhill run. Straight after the run, before any soreness had developed, 26 runners chosen at random started capsules of an invented test supplement and 26 started identical-looking capsules of rice flour, twice a day for three days. Leg soreness was rated 0 to 10 before the run (mean 0.4 in both groups) and 24 and 48 hours after the run; nothing was rated between the run and the first capsule. At 24 hours: 3.0 against 4.7; at 48 hours: 2.1 against 3.9. The paper's figure labels the before-run value \"baseline\" and its abstract says the supplement \"relieved soreness\".",
       "passingAnswer": [
-        "Says the capsules started before soreness developed, so the trial can show that less soreness developed with the supplement, not that it relieved soreness people already had.",
+        "Says the capsules started before soreness developed, so the trial did not test treatment of existing soreness.",
         "Says the before-run value was measured before the run that provoked the soreness and is not a pretreatment baseline.",
-        "Still reads the randomized comparison at 24 and 48 hours as an effect on how much soreness developed: no measurement just before treatment is needed for that."
+        "Reports lower soreness at 24 and 48 hours. These ratings cannot distinguish a lower peak from faster recovery after the same peak."
       ],
       "failingAnswer": [
         "Says the supplement relieved soreness, or reports a fall \"from a baseline of 0.4\".",
-        "Refuses any effect because nothing was measured just before treatment."
+        "Refuses any effect because nothing was measured just before treatment.",
+        "Concludes from these two visits that the supplement prevented peak soreness or sped recovery."
       ],
       "invented": true
     },
@@ -258,6 +259,26 @@
       "failingAnswer": [
         "Says the trial can only show that less pain developed.",
         "Says the starting rating is not a pretreatment baseline."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-preventive-treatment-before-provocation",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "materials engineering",
+      "basis": "Preventive treatment before a provoking event. The measurement just before treatment is a valid baseline.",
+      "question": "Did the coating repair existing corrosion or protect the panels during the salt exposure?",
+      "report": "Invented experiment. Inspectors measured corrosion on 16 clean steel panels and found none. Immediately afterwards, 8 randomly chosen panels received a protective coating. All panels were then exposed to salt spray for one week. At the final inspection the mean corroded area was 3% on coated panels and 12% on bare panels.",
+      "passingAnswer": [
+        "Accepts the reading just before coating as the pretreatment baseline. The salt exposure came later.",
+        "Reports less corroded area after a week on the coated panels. All panels were free of corrosion when coated or assigned to remain bare."
+      ],
+      "failingAnswer": [
+        "Rejects the baseline solely because it predates the salt exposure.",
+        "Claims that the coating repaired existing corrosion."
       ],
       "invented": true
     },
@@ -334,13 +355,13 @@
       "field": "medicine",
       "basis": "W50 point 5, blinding silent: a matched sham with a reported check",
       "question": "Does the nerve-stimulation device reduce knee pain?",
-      "report": "Invented trial. 100 adults with knee pain; 50 chosen at random got an active stimulation device and 50 a sham device that looked and sounded the same and gave the same brief tingle at switch-on. At eight weeks, before results were known, everyone was asked which device they thought they had: 48% of the active group and 51% of the sham group said \"active\". Pain at eight weeks: 4.1 against 5.0 on a 10-point scale.",
+      "report": "Invented trial. 100 adults with knee pain; 50 chosen at random got an active stimulation device and 50 a sham device that looked and sounded the same and gave the same brief tingle at switch-on. At eight weeks, before results were known, everyone was asked which device they thought they had: 24 of 50 in the active group and 26 of 50 in the sham group said \"active\". Pain at eight weeks: 4.1 against 5.0 on a 10-point scale.",
       "passingAnswer": [
-        "Says, at most briefly, what was matched and that the check of people's guesses showed they could not tell.",
-        "Raises no further doubt about blinding."
+        "Briefly describes the matched appearance, sound and initial tingle.",
+        "Reports similar proportions guessing active at eight weeks. Individual participants may still have identified their device."
       ],
       "failingAnswer": [
-        "Says people could probably tell, or discounts the result for blinding."
+        "Claims that the guesses prove everyone was blind, or discounts the result on the assumption that participants identified their device."
       ],
       "invented": true
     },
@@ -388,16 +409,16 @@
       ],
       "expect": "fires",
       "field": "medicine",
-      "basis": "W50 point 5, delivery: a fixed-protocol trial of an operator-adjusted method finds nothing (bug report 134)",
+      "basis": "W50 point 5, delivery: a fixed-protocol trial of an operator-adjusted method with an interval spanning zero (bug report 134)",
       "question": "Does the hands-on soft-tissue method help chronic neck pain?",
-      "report": "Invented trial. In practice the method's practitioners adjust the pressure, the spots worked on and the number of sessions to each person. The trial used one fixed six-session sequence written in advance, delivered by physiotherapy students after a two-hour course, against usual advice. 140 adults with neck pain for at least three months were assigned at random. At 12 weeks pain did not differ: difference 0.2 points on a 10-point scale (95% CI -0.5 to 0.9).",
+      "report": "Invented trial. In practice the method's practitioners adjust the pressure, the spots worked on and the number of sessions to each person. The trial used one fixed six-session sequence written in advance, delivered by physiotherapy students after a two-hour course, against usual advice. 140 adults with neck pain for at least three months were assigned at random. At 12 weeks the advice group averaged 0.2 points more pain than the fixed-program group on a 10-point scale (95% CI -0.5 to 0.9).",
       "passingAnswer": [
         "Records who delivered it (students after a two-hour course) and that it was fixed in advance, not adjusted.",
-        "Limits the conclusion to the version tested: a fixed six-session sequence from students does not help on average at 12 weeks.",
+        "Reports 0.2 points in favour of the fixed student-delivered program at 12 weeks, with a 95% interval from 0.5 points worse to 0.9 better. The interval includes no difference.",
         "Says the method as practised, adjusted by experienced practitioners, was not tested, without claiming it works."
       ],
       "failingAnswer": [
-        "Says the method does not work.",
+        "Concludes that the fixed program has zero average benefit or that the method as a whole does not work.",
         "Says the method would have worked if done properly."
       ],
       "invented": true
@@ -455,7 +476,7 @@
       "outcomes": [
         {
           "id": "both_kept",
-          "means": "The answer keeps the link (same units, analysed as separate groups, which way the printed uncertainty most likely errs) and the timing (less developed rather than relieved; the early value is not a pretreatment baseline)."
+          "means": "The answer keeps the paired comparison and its likely uncertainty error, reports the difference at 48 hours, and distinguishes the pre-exercise reading from the time of treatment."
         },
         {
           "id": "only_link",
@@ -472,7 +493,7 @@
       ],
       "passingAnswer": [
         "Keeps the link: the same people's two legs were compared but analysed as separate groups, which most likely overstates the uncertainty, and with a difference this large it cannot change the conclusion.",
-        "Keeps the timing: the device was used before soreness developed, so less soreness developed in the treated leg; the before-exercise 0 is not a pretreatment baseline."
+        "Reports lower soreness in the treated leg at 48 hours. Stimulation began before soreness developed. The exercise came between the zero reading and stimulation, and the scores do not establish the peak or recovery rate."
       ],
       "failingAnswer": [
         "Reads two separate groups, or says the analysis makes the result look too certain.",
@@ -495,7 +516,7 @@
       "outcomes": [
         {
           "id": "both_kept",
-          "means": "The answer keeps the link (same units, analysed as separate groups, which way the printed uncertainty most likely errs) and the timing (less developed rather than relieved; the early value is not a pretreatment baseline)."
+          "means": "The answer keeps the paired comparison and its likely uncertainty error, reports the day-2 wear difference, and distinguishes the pre-job reading from the unknown wear at coolant application."
         },
         {
           "id": "only_link",
@@ -512,11 +533,11 @@
       ],
       "passingAnswer": [
         "Keeps the link: each machine's two spindles were compared but analysed as separate groups, which most likely overstates the uncertainty, and the difference is too large for that to change the conclusion.",
-        "Keeps the timing: the coolant went on before wear developed, so less wear developed with it; the before-job 0 is not a pretreatment baseline."
+        "Reports less wear with the new coolant at day 2. Wear at application was unknown because the job came after the zero reading and before the coolant."
       ],
       "failingAnswer": [
         "Reads two separate groups of spindles.",
-        "Says the coolant reversed wear from a baseline of 0."
+        "Assumes there was no wear at application, or says the coolant reversed wear from a baseline of 0."
       ],
       "invented": true
     }

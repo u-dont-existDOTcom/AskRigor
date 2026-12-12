@@ -47,9 +47,10 @@ const TIMING =
   "Build both sentences from what the methods show was done, not from the study's labels. Where material, they " +
   "reflect what was assigned and analysed (UnitsAssignedAndAnalysed), whether people could tell the arms apart " +
   "(BlindingIsAFinding), who delivered the program and how it was adjusted (ExactProgramFingerprint), and when each " +
-  "measurement was taken relative to the treatment and to any event that provoked the outcome. A treatment given " +
-  "before the outcome developed can show that less of it developed, not relief of an established state; a value " +
-  "measured before the provoking event is not a pretreatment baseline.";
+  "measurement was taken relative to the treatment and to any event that provoked the outcome. When treatment starts before " +
+  "the outcome develops, report the difference at the times measured. This design cannot establish relief of an " +
+  "already present outcome. A measurement cannot serve as the pretreatment baseline if a provoking event intervened " +
+  "between measurement and treatment.";
 const CHART =
   "A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative " +
   "to the treatment and to any event between them; show a time that was not measured as not measured, never as zero " +

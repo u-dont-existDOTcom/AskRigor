@@ -88,11 +88,13 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
       if (fact.ci !== null) {
         require(mark.ciVisible === true,
           "95% CI must be visibly drawn/labeled, not hover-only: " + fact.id);
-        require(Array.isArray(mark.ci) && mark.ci.length === 2 &&
-          mark.ci.every((n,i) => Math.abs(n-fact.ci[i]) < 1e-9),
+        const hasEndpoints = Array.isArray(mark.ci) && mark.ci.length === 2;
+        require(hasEndpoints && mark.ci.every((n,i) => Number.isFinite(n) && Math.abs(n-fact.ci[i]) < 1e-9),
           "Confidence interval differs from source: " + fact.id);
-        require(mark.ci[0] <= fact.value && fact.value <= mark.ci[1],
-          "CI must contain the plotted point estimate: " + fact.id);
+        if (hasEndpoints) {
+          require(mark.ci[0] <= fact.value && fact.value <= mark.ci[1],
+            "CI must contain the plotted point estimate: " + fact.id);
+        }
       } else {
         require(mark.ci === null && mark.ciVisible === false,
           "Do not invent a confidence interval for descriptive/unknown source: " + fact.id);
@@ -108,26 +110,19 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
           "A time that was not measured must be shown as not measured, never as zero or as an earlier value: " + fact.id);
       }
       if (mark.role !== undefined) {
-        require(MARK_ROLES.includes(mark.role),
-          "Mark role must be one of " + MARK_ROLES.join(", ") + ": " + fact.id);
-      }
-      if (mark.role === "pretreatment_baseline") {
-        require(isPretreatmentBaseline(testCase.timeline, fact.timepoint),
-          "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: " +
-          fact.id);
+        if (MARK_ROLES.includes(mark.role)) {
+          require(mark.measured !== false && roleFitsMeasurement(mark.role, testCase.timeline, fact),
+            "Measurement status or timeline does not support " + mark.role + ": " + fact.id);
+        } else {
+          require(false, "Mark role must be one of " + MARK_ROLES.join(", ") + ": " + fact.id);
+        }
       }
     }
-    // Units drawn under more than one condition anywhere in the graphic: this panel either links them itself (pairs
-    // or differences of at least two of their conditions within the panel) or says on the figure that they are the
-    // same units.
-    const linkedUnits = new Set(panelFacts
-      .filter(f => f.unitsId !== undefined && conditionsByUnits.get(f.unitsId).size > 1)
-      .map(f => f.unitsId));
-    if (linkedUnits.size > 0) {
-      const linkedInPanel = (panel.linkedDisplay === "pairs" || panel.linkedDisplay === "differences") &&
-        [...linkedUnits].every(unitsId =>
-          new Set(panelFacts.filter(f => f.unitsId === unitsId).map(f => f.condition)).size > 1);
-      require(linkedInPanel || panel.sameUnitsNoteVisible === true,
+    if (panel.linkedDisplay === "pairs" || panel.linkedDisplay === "differences") {
+      require(hasSourcePairs(panel.marks || [], facts),
+        "Paired displays need two source measurements from distinct conditions for each unit: " + panel.title);
+    } else if (panelFacts.some(f => conditionsByUnits.get(f.unitsId)?.size > 1)) {
+      require(panel.sameUnitsNoteVisible === true,
         "Measurements of the same units under two conditions are drawn as separate groups with no same-units note: " +
         panel.title);
     }
@@ -153,11 +148,29 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
   return {passed: problems.length === 0, problems};
 }
 
-/** True when the timepoint comes before the first treatment with no provoking event between them (exact ids). */
-function isPretreatmentBaseline(timeline, timepoint) {
-  if (!Array.isArray(timeline)) return false;
-  const at = timeline.findIndex(step => step.id === timepoint);
+/** A pairId groups two marks and identifies one individual unit in their source facts. */
+function hasSourcePairs(marks, facts) {
+  const pairs = new Map();
+  for (const mark of marks) {
+    const fact = facts.get(mark.factId);
+    if (!fact || !Number.isFinite(fact.value) || fact.measured === false || mark.measured === false ||
+        typeof fact.unitsId !== "string" || !fact.unitsId || typeof fact.condition !== "string" || !fact.condition ||
+        typeof fact.pairId !== "string" || !fact.pairId || mark.pairId !== fact.pairId) return false;
+    if (!pairs.has(mark.pairId)) pairs.set(mark.pairId, {unitsId: fact.unitsId, conditions: new Set()});
+    const pair = pairs.get(mark.pairId);
+    if (pair.unitsId !== fact.unitsId || pair.conditions.has(fact.condition)) return false;
+    pair.conditions.add(fact.condition);
+  }
+  return pairs.size > 0 && [...pairs.values()].every(pair => pair.conditions.size === 2);
+}
+
+function roleFitsMeasurement(role, timeline, fact) {
+  if (fact.measured === false || !Number.isFinite(fact.value) || !Array.isArray(timeline)) return false;
+  const at = timeline.findIndex(step => step.id === fact.timepoint && step.kind === "measurement");
+  if (at < 0) return false;
+  if (role === "pre_event_value") return at < timeline.findIndex(step => step.kind === "provoking_event");
   const treatment = timeline.findIndex(step => step.kind === "treatment");
-  if (at < 0 || treatment < 0 || at > treatment) return false;
-  return !timeline.slice(at + 1, treatment).some(step => step.kind === "provoking_event");
+  if (treatment < 0) return false;
+  if (role === "follow_up") return at > treatment;
+  return at < treatment && !timeline.slice(at + 1, treatment).some(step => step.kind === "provoking_event");
 }
