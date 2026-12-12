@@ -201,5 +201,11 @@ export function decodeResearchRecordAttachment(input: string | Uint8Array): Rese
     throw new Error(invalid);
   }
   verifyResearchRecordDownload(value);
-  return value;
+  const steps = value.steps.map(readableResearchStep);
+  if (steps.every((step, i) => step === value.steps[i])) return value;
+  // Preserve the integrity contract for callers re-exporting a verified historical file with projected steps.
+  const hash = createResearchRecordDigest(value.research, value.stepCount, value.notices, value.registrationDividers !== undefined);
+  for (const step of steps) addResearchRecordStep(hash, step);
+  if (value.registrationDividers) hash.update(JSON.stringify(value.registrationDividers)).update("\n");
+  return { ...value, steps, integrity: { ...value.integrity, sha256: hash.digest("hex") } };
 }

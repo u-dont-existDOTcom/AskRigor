@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { sha256 } from "./hash.js";
-import { isYoutubeResearchTool, storedResearchResult } from "./research-stored-result.js";
+import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
 import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload } from "./research-full-call-log.js";
 import { storedResearchRecordGrouping, type ResearchRecordEntry, type ResearchRecordGrouping } from "./research-record.js";
 
@@ -94,7 +94,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
     }
     const importedLegacyIds: string[] = [];
     for (const row of rows) {
-      const omitted = isYoutubeResearchTool(row.tool) ? readYoutubeFullCallPayload(row.payload) : undefined;
+      const omitted = isYoutubeResearchTool(row.tool) ? readYoutubeFullCallPayload(row.tool, row.payload) : undefined;
       const payload = omitted ?? recoverFullCallPayload(row.payload);
       const grouping = (!payload.cut || omitted && payload.arguments !== null) && options.groupHistoricalResearchCall
         ? options.groupHistoricalResearchCall({ accountKey: row.account_key, receivedAt: row.received_at,
@@ -103,7 +103,8 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
       const { rows: appended } = await client.query<{ saved: boolean }>(
         "SELECT append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) AS saved",
         [row.account_key, row.dev_default, row.call_id ?? "log:" + row.id, row.received_at, row.route, row.app, row.tool,
-          row.outcome, JSON.stringify(payload.arguments), JSON.stringify(storedResearchResult(row.tool, payload.result, row.error_code ?? undefined)),
+          row.outcome, JSON.stringify(storedResearchArguments(row.tool, payload.arguments)),
+          JSON.stringify(storedResearchResult(row.tool, payload.result, row.error_code ?? undefined)),
           storedResearchRecordGrouping({ ...grouping, ...omitted?.grouping }), payload.cut]);
       if (!appended[0]?.saved) {
         // The append locked this account. A pause, erasure or revocation since the page read can disqualify the row.

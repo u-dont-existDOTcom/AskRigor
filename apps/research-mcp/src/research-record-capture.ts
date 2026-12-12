@@ -2,7 +2,7 @@ import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { isYoutubeResearchTool, storedResearchResult, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
+import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
@@ -292,6 +292,10 @@ export class ResearchRecordCapture {
       }
       if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
+      }
+      if (omitResult) {
+        clean.arguments = storedResearchArguments(call.tool, call.arguments, args =>
+          args === call.arguments ? clean.arguments : JSON.parse(scrubResearchJson(args, scrub)));
       }
       clean.result = storedResearchResult(call.tool, clean.result, attempt?.errorCode);
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));

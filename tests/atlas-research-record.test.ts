@@ -123,6 +123,17 @@ describe("the signed-in Atlas research record", () => {
     expect(legacy.body).toContain("What YouTube returned for this step is not kept.");
   });
 
+  it.each([false, true])("explains what the research record saves and when it is deleted (developer %s)", async (dev) => {
+    const f = await researchFixture(dev);
+    const { body } = await f.get("/atlas/account", f.cookie);
+    expect(body.replace(/\s+/gu, " ")).toContain(
+      "Save what your app sends to each AskRigor tool and what the tool returns, including private details. " +
+      "Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, " +
+      "what your AI asked and the time. AskRigor keeps your record until you delete it" +
+      (dev ? ". Revoking research access stops recording and keeps your saved steps."
+        : " or revoke research access. Revoking research access deletes your saved steps."));
+  });
+
   it("shows groups, losses by UTC day, and what AskRigor never sees, on the owning account alone", async () => {
     const f = await researchFixture();
     const account = await f.get("/atlas/account", f.cookie);
@@ -136,7 +147,6 @@ describe("the signed-in Atlas research record", () => {
     expect(account.body).toContain("2026-10-26 (UTC) · 3 steps that could not be saved");
     expect(account.body).toContain("2026-10-25 (UTC) · 1 step with only part of the call saved");
     const disclosure = account.body.replace(/\s+/gu, " ");
-    expect(disclosure).toContain("Your record and the call log leave out the results of YouTube tools, including video details, comments, replies and captions.");
     expect(disclosure).toContain("AskRigor sees what your app sends in a tool call.");
     expect(disclosure).toContain("your record can include a plain answer your AI registers before the research or a draft it sends in a research note.");
     expect(disclosure).toContain("Either can be saved even if your AI never runs the final check.");

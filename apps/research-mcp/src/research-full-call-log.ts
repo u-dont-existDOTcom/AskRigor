@@ -1,5 +1,5 @@
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, youtubeFullCallPayload, type ResearchRecordGrouping,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, youtubeFullCallPayload, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -34,7 +34,8 @@ export function scrubResearchJson(input: unknown, scrub: readonly string[]): str
 export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[],
   call: { tool: string; errorCode?: string; grouping?: ResearchRecordGrouping }): string {
   if (isYoutubeResearchTool(call.tool)) {
-    return youtubeFullCallPayload(call.tool, { result, arguments: JSON.parse(scrubResearchJson(args, scrub)),
+    const stored = storedResearchArguments(call.tool, args, value => JSON.parse(scrubResearchJson(value, scrub)));
+    return youtubeFullCallPayload(call.tool, { result, arguments: stored,
       grouping: call.grouping ?? {}, cut: false }, call.errorCode);
   }
   const response = result as Partial<CallToolResult> | null | undefined;

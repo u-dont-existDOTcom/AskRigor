@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   ResearchRecordGroup, ResearchRecordNotice, ResearchRecordStep, ResearchRecordStore,
 } from "@askrigor/evidence-repository";
-import { readableResearchStep, YOUTUBE_RECORD_RESULT_LINE } from "./research-record-result-view.js";
+import { readableResearchArguments, readableResearchStep, YOUTUBE_RECORD_RESULT_LINE } from "./research-record-result-view.js";
 import { DISCONNECTED_REPLY, REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
 import { atlasPageProblems } from "./page-guard.js";
 import type { GeminiFinalCheckMode } from "../config.js";
@@ -70,9 +70,8 @@ export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], n
   token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>, hasContextOnlyTimeline: boolean): SafeHtml {
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
-<p>Your record can include private details from what your app asks and what tools return.
-Your record and the call log leave out the results of YouTube tools, including video details, comments, replies and captions.
-For a YouTube step they keep the tool, what your AI asked and the time. AskRigor keeps your record
+<p>Save what your app sends to each AskRigor tool and what the tool returns, including private details.
+Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, what your AI asked and the time. AskRigor keeps your record
 until you delete it${isDevAccount ? ". Revoking research access stops recording and keeps your saved steps."
       : " or revoke research access. Revoking research access deletes your saved steps."}
 Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>
@@ -148,7 +147,7 @@ export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[
 <summary><bdi class="record-text">${stepSummary(step)}</bdi></summary>
 <p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · ${step.route}</p>
 ${step.cut ? html`<p>Only part of this call was saved.</p>` : ""}
-<h2>Arguments</h2><pre class="record-text">${JSON.stringify(step.arguments, null, 2)}</pre>
+<h2>Arguments</h2><pre class="record-text">${JSON.stringify(readableResearchArguments(step.tool, step.arguments), null, 2)}</pre>
 <h2>Result</h2>${step.resultOmitted === "youtube" ? html`<p>${YOUTUBE_RECORD_RESULT_LINE}</p>` : html`<pre class="record-text">${JSON.stringify(step.result, null, 2)}</pre>`}
 ${step.errorCode === undefined ? "" : html`<p>Error code · <bdi class="record-text">${step.errorCode}</bdi></p>`}
 </details></li>`)}</ol>
