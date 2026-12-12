@@ -472,8 +472,8 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       ...(server.devOnlyFeatures?.length ? { items: server.devOnlyFeatures } : {}),
       whoPays: "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API credits; " +
         "the others cost nothing.",
-      limit: `The owner's intended daily ceiling is ${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} for the paid Claude ` +
-        "features together. The reviewer checks their configured caps before it starts.",
+      limit: `The owner set a ceiling of ${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} a day for the paid Claude ` +
+        "features together; the draft reviewer starts only if all their configured daily caps fit within it.",
     },
   ];
 }

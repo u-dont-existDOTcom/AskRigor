@@ -256,7 +256,8 @@ describe("Your AskRigor features on the account page", () => {
     };
     const pays = "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API " +
       "credits; the others cost nothing.";
-    const limit = "The owner's intended daily ceiling is $7 for the paid Claude features together. The reviewer checks their configured caps before it starts.";
+    const limit = "The owner set a ceiling of $7 a day for the paid Claude features together; the draft reviewer starts " +
+      "only if all their configured daily caps fit within it.";
 
     const ordinary = (await f.get("/atlas/account", await f.signIn(SUBJECT))).body;
     expect(atlasPageProblems(ordinary)).toEqual([]);
@@ -454,7 +455,7 @@ describe("the features' words", () => {
     expect(judge.enabled).toBe(true);
     const dev = rows({ devAccount: true }, { meaningJudge: { on: judge.enabled, dailyCapUsd: judge.dailyCapUsd ?? null } });
     expect(row(dev, "meaning-judge").limit).toBe("At most $10 a day.");
-    expect(row(dev, "dev-accounts-only").limit).toContain("intended daily ceiling is $7");
+    expect(row(dev, "dev-accounts-only").limit).toContain("a ceiling of $7 a day");
   });
 
   it("shows No dev-only features when the last dev-only feature has been promoted", () => {
