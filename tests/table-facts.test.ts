@@ -459,6 +459,7 @@ describe.each(FORMATS)("read as %s", (current) => {
         const or = only(document, "ratio_of_odds_ratios");
         expectInterval(or, 1.846463, 0.777289, 4.386301);
         near(or.details?.log_difference as number, 0.613272);
+        expect(or.details?.log_interval).toEqual([expect.closeTo(-0.251943, 6), expect.closeTo(1.478486, 6)]);
         near(or.p_value, 0.164760);
         expect(rr.assumptions.disjoint_subgroups).toBe("not_established");
       });
