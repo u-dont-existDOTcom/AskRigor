@@ -57,6 +57,25 @@ own-account readings (`own_search_result`, "search result only"; `own_read_in_pa
 `own_read_to_end`, "read to the end"; each with an `_examined` form that adds "examined, not audited"); `quote` is the
 answer's words saying it. The new reading names are runtime values only; no published schema changes.
 
+## Exact 2b wording awaiting the owner's approval
+
+These are the five edited passages in the candidate protocols.
+
+- HRP `StudyReadDepthDisclosure` opens with “When an answer uses any source as evidence, in any field, say beside the source, where the answer first uses it as evidence, or in the same evidence table, what was actually read:”
+- HRP `CompletionDisclosure` uses “research-process status in the LimitsNote, except how each source was read, which goes beside the source (StudyReadDepthDisclosure).”
+- HRP `LimitsNote` adds “How each source was read goes beside the source (StudyReadDepthDisclosure), not in this note.”
+- HRP `FS190` uses “put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source;”
+- Universal `output_style` uses “counts of what was read, caveats about the whole answer and offers of more research go last, but how each source was read goes beside the source.”
+
+**Owner question on 2b.** Do you approve these words for release? The first build recorded the following two wording notes and options in full.
+
+> (1) 'where the answer first uses it as evidence' comes from the design, not from 2b's own words; (2) the reading list after StudyReadDepthDisclosure's colon is still study-shaped (full text, abstract, conference abstract...), which fits a law text, a video or a forum thread badly. Options: (a) release as written; (b) drop the first-use phrase; (c) add a general reading item for non-study sources in a later rule change. Recommendation: (a) now, with (c) as a follow-up.
+
+The review also identified a possible conflict inside `LimitsNote`. The new sentence sits between “read only as a
+lead” and “name what is missing (with identifiers)”. “Not in this note” could discourage naming a key study whose
+abstract alone was available. That could weaken the limits note and goes beyond the single exception if read that
+way. The alternative for the owner is “how each source was read goes beside the source; the note still names what is missing”.
+
 ## The costs the owner accepted, and the test that shows each
 
 Additional coverage gaps awaiting owner review affect links inside block quotes, Markdown reference-style links,
