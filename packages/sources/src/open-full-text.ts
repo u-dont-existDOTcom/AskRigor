@@ -4,12 +4,14 @@ import { createHash } from "node:crypto";
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
 
 import { type AuditableDocumentIndex, toAuditableDocumentIndex } from "./auditable-document-index.js";
-import { acquireCandidateFullText, acquireSuppliedCandidateFullText, type CandidateFullTextRuntime } from "./candidate-full-text.js";
+import { acquireCandidateFullText, acquireSuppliedCandidateFullText, htmlFragmentIdentifiesArticle, type AdmittedHtmlMarkup, type CandidateFullTextRuntime } from "./candidate-full-text.js";
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { fetchEuropePmcFullText, type EuropePmcFullTextArticle } from "./europe-pmc-full-text.js";
 import { searchEuropePmc, type EuropePmcRecord } from "./europe-pmc.js";
-import { admitFullText, candidateUrlsSchema, candidateTextsSchema, checkPublicCopySearch, publicCopySearchSchema, titleVariants, hasFailedFullTextAcquisition, sourceClassRank, type AcquisitionState, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate, type PublicCopySearch, type PublicCopySearchResult, type PublicBasis, type FullTextAdmission } from "./full-text-admission.js";
+import { admitFullText, classifySource, candidateUrlsSchema, candidateTextsSchema, checkPublicCopySearch, publicCopySearchSchema, titleVariants, hasFailedFullTextAcquisition, sourceClassRank, type AcquisitionState, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate, type PublicCopySearch, type PublicCopySearchResult, type PublicBasis, type FullTextAdmission } from "./full-text-admission.js";
 import { indexJatsStudyDocument } from "./jats-study-index.js";
+import { TableWork } from "./publisher-table-work.js";
+import { buildHtmlTableFacts, buildJatsTableFacts, unavailableTableFacts, type TableFactsDocument } from "./publisher-table-facts.js";
 import { acquireUnpaywallFullText, type AcquireUnpaywallFullTextRuntime, extractAuditablePdf } from "./unpaywall-full-text.js";
 import { upstreamFailureDetails } from "./http.js";
 import type { UnpaywallConfig } from "./unpaywall.js";
@@ -47,6 +49,11 @@ export interface AcquireOpenFullTextRuntime {
   acquireUnpaywallFullText?: typeof acquireUnpaywallFullText;
   unpaywallRuntime?: AcquireUnpaywallFullTextRuntime;
   candidateRuntime?: CandidateFullTextRuntime;
+  /**
+   * W48 table facts (ASKRIGOR_TABLE_FACTS, decided by the app for the caller's account): read the admitted copy's tables
+   * from its markup. Left out or false, no table is parsed and the result is as it was.
+   */
+  tableFacts?: boolean;
 }
 export interface OpenFullTextAcquisitionData {
   requested_doi?: string;
@@ -66,6 +73,8 @@ export interface OpenFullTextAcquisitionData {
   acquisition_state?: AcquisitionState;
   candidates?: FullTextCandidate[];
   public_copy_search?: PublicCopySearchResult;
+  /** Facts from the admitted copy's tables, only when the runtime asked for them (in memory, never stored). */
+  table_facts?: TableFactsDocument;
 }
 
 /** Primary OA acquisition, followed by bounded verification of supplied public copies. */
@@ -147,8 +156,10 @@ export async function acquireOpenFullText(
                 : `Table bodies unavailable in the extracted text: ${listed(visuals.tables, visuals.more_tables)}.`,
             ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
-            return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
-              checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined);
+            const auditable = toAuditableDocumentIndex(rawIndex);
+            return indexed(requested, attempts, auditable, undefined,
+              checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined,
+              runtime.tableFacts === true ? jatsTableFacts(article, auditable, new TableWork()) : undefined);
           }
           // An abstract keeps its label when the publisher marks the other text as article metadata.
           const metadataBlockIds = new Set(rawIndex.article_metadata_block_ids);
@@ -174,7 +185,8 @@ export async function acquireOpenFullText(
       if (result.access_status === "complete" && result.data.document_index !== undefined &&
           admitFullText(result.data.document_index.blocks).state === "FULL_TEXT_READABLE") {
         attempts.push({ route: "unpaywall", result: "indexed", identifier: doi });
-        return indexed(requested, attempts, result.data.document_index, undefined, checkPublicCopySearch(identity, search));
+        return indexed(requested, attempts, result.data.document_index, undefined, checkPublicCopySearch(identity, search),
+          undefined, runtime.tableFacts === true ? noMarkupTableFacts(result.data.document_index) : undefined);
       }
       licenseBasis = result.data.public_basis;
       const state = result.data.acquisition_state;
@@ -193,10 +205,12 @@ export async function acquireOpenFullText(
   const frozenIdentity = Object.freeze({ ...identity, title_variants: Object.freeze(titleVariants(identity.title, ...(identity.title_variants ?? []))) });
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
-  let selected: { index: AuditableDocumentIndex; rank: number } | undefined;
+  let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
   const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
+  // W48: only with table facts asked for does the candidate route keep an admitted page's markup.
+  const candidateRuntime = runtime.tableFacts === true ? { ...runtime.candidateRuntime, keepHtmlMarkup: true } : runtime.candidateRuntime;
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime, workingPaper)),
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper)),
     ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
   ]);
   for (const result of results) {
@@ -207,10 +221,14 @@ export async function acquireOpenFullText(
         : state === "ABSTRACT_ONLY" ? "abstract_only" : state === "IDENTITY_MISMATCH" ? "identity_mismatch"
           : state === "PAYWALL_OR_LOGIN_REQUIRED" ? "inaccessible" : state === "CANDIDATE_FOUND_FETCH_BLOCKED" ? "fetch_blocked" : state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" ? "not_found" : "error" });
     const rank = sourceClassRank(result.candidate.source_class);
-    if (result.index !== undefined && (selected === undefined || rank > selected.rank)) selected = { index: result.index, rank };
+    if (result.index !== undefined && (selected === undefined || rank > selected.rank)) {
+      selected = { index: result.index, rank, candidate: result.candidate,
+        ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
+    }
   }
   // A public copy AskRigor admitted is returned as is; the owner library only fills a gap.
-  if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch);
+  if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
+    runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
   let librarySearchRequired = false;
   let libraryBoundary = "";
   if (doi !== undefined && runtime.ownerLibrary !== undefined) {
@@ -239,11 +257,13 @@ export async function acquireOpenFullText(
         const admission = index === undefined ? inspection : admitFullText(index.blocks);
         if (index !== undefined && (index.pdf_body_review === true || admission?.state === "FULL_TEXT_READABLE")) {
           attempts.push({ route: "owner_library", result: "indexed", identifier: doi });
-          return indexed(requested, attempts, { ...index, source: { ...index.source,
+          const libraryIndex: AuditableDocumentIndex = { ...index, source: { ...index.source,
             provider: "owner_library", retrieval_provider: "owner_library",
             canonical_url: runtime.ownerLibrary.access === "public_only" ? publicBasis!.url : doiUrl(doi),
             ...(runtime.ownerLibrary.access === "public_only" ? { public_basis: publicBasis } : {})
-          } }, candidates.length === 0 ? undefined : candidates, publicCopySearch);
+          } };
+          return indexed(requested, attempts, libraryIndex, candidates.length === 0 ? undefined : candidates, publicCopySearch,
+            undefined, runtime.tableFacts === true ? noMarkupTableFacts(libraryIndex) : undefined);
         }
         attempts.push({ route: "owner_library", identifier: doi,
           result: admission === undefined ? "identity_mismatch" : admission.state === "ABSTRACT_ONLY" ? "abstract_only" : "partial_text" });
@@ -292,7 +312,7 @@ export async function acquireOpenFullText(
       discovery_attempts: attempts, acquisition_state: state, public_copy_search: publicCopySearch, ...(candidates.length === 0 ? {} : { candidates }), access_boundary: boundary }
   }) as ProvenanceEnvelope<OpenFullTextAcquisitionData>;
 }
-function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult, accessBoundary?: string): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
+function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult, accessBoundary?: string, tableFacts?: TableFactsDocument): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
   return okEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: requested.requested_doi ?? requested.requested_pmcid ?? requested.requested_pmid,
     sourceIdentity: { canonical_url: index.source.canonical_url, ...(index.source.title === undefined ? {} : { title: index.source.title }) },
     pagination: { exhausted: true }, returned: 1, accessStatus: "complete",
@@ -302,8 +322,61 @@ function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | 
     rawMetadata: { selected_route: index.source.provider, format: index.source.format, content_sha256: index.source.content_sha256, block_count: index.blocks.length },
     data: { ...requested, outcome: "full_text_indexed",
       discovery_attempts: attempts, document_index: index, public_copy_search: publicCopySearch, acquisition_state: "FULL_TEXT_READABLE",
-      ...(candidates === undefined ? {} : { candidates }), ...(accessBoundary === undefined ? {} : { access_boundary: accessBoundary }) }
+      ...(candidates === undefined ? {} : { candidates }), ...(accessBoundary === undefined ? {} : { access_boundary: accessBoundary }),
+      ...(tableFacts === undefined ? {} : { table_facts: tableFacts }) }
   });
+}
+/**
+ * The facts of an admitted JATS article's tables, from the same identity-checked bytes the text index read. A parsing or
+ * arithmetic failure never costs the paper: it gives a failed document and the text is returned as before (point 6.4).
+ */
+function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocumentIndex, work: TableWork): TableFactsDocument {
+  const source = { content_sha256: index.source.content_sha256, url: index.source.canonical_url,
+    source_class: sourceClassOf(index.source.canonical_url), format: index.source.format };
+  try {
+    return buildJatsTableFacts(article.xml, source, work, index.blocks);
+  } catch {
+    return unavailableTableFacts(source, "failed");
+  }
+}
+/**
+ * The facts of an admitted candidate copy: from its HTML markup when the candidate route kept it (the same decoded page the
+ * index was admitted from), each table bound to the admitted article by markup; otherwise (PDF text, supplied text,
+ * plain text) markup_unavailable. A failure never costs the paper (point 6.4).
+ */
+function candidateTableFacts(
+  selected: { index: AuditableDocumentIndex; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup },
+  identity: FrozenArticleIdentity, work: TableWork
+): TableFactsDocument {
+  if (selected.markup === undefined) return noMarkupTableFacts(selected.index, [selected.candidate]);
+  const { html, embedded } = selected.markup;
+  const source = { content_sha256: selected.index.source.content_sha256, url: selected.index.source.canonical_url,
+    source_class: selected.candidate.source_class, format: selected.index.source.format };
+  try {
+    return buildHtmlTableFacts(html, source, {
+      embedded, identifies: (fragment) => htmlFragmentIdentifiesArticle(identity, fragment)
+    }, work, selected.index.blocks);
+  } catch {
+    return unavailableTableFacts(source, "failed");
+  }
+}
+/**
+ * An admitted copy without table markup: PDF text, supplied text and plain text. Its facts say markup_unavailable, with
+ * the copy's format and source class.
+ */
+function noMarkupTableFacts(index: AuditableDocumentIndex, candidates?: FullTextCandidate[]): TableFactsDocument {
+  const candidate = candidates?.find(({ url }) => url === index.source.canonical_url);
+  return unavailableTableFacts({ content_sha256: index.source.content_sha256, url: index.source.canonical_url,
+    source_class: candidate?.source_class ?? sourceClassOf(index.source.canonical_url), format: index.source.format },
+  "unavailable");
+}
+/** The source class of an admitted copy's URL; "other" when the URL cannot be read, so the facts never cost the paper. */
+function sourceClassOf(url: string): TableFactsDocument["source_class"] {
+  try {
+    return classifySource(url, undefined);
+  } catch {
+    return "other";
+  }
 }
 function identityFromRecord(record: EuropePmcRecord, doi: string | undefined): FrozenArticleIdentity {
   return { ...(doi === undefined ? {} : { doi: normalizeDoi(doi) }), ...(record.pmid === undefined ? {} : { pmid: record.pmid }), ...(record.title === undefined ? {} : { title: record.title, title_variants: [record.title] }),

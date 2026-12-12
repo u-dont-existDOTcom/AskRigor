@@ -50,7 +50,8 @@ export interface EuropePmcFullTextArticle {
  * retrieval is evidence access, not evidence appraisal.
  */
 export async function fetchEuropePmcFullText(
-  pmcid: string
+  pmcid: string,
+  options: { timeoutMs?: number } = {}
 ): Promise<ProvenanceEnvelope<EuropePmcFullTextArticle | Record<string, never>>> {
   const parsedPmcid = pmcidSchema.safeParse(pmcid);
   if (!parsedPmcid.success) {
@@ -63,6 +64,7 @@ export async function fetchEuropePmcFullText(
 
   try {
     const xml = await fetchText(endpoint, {
+      ...options,
       headers: { Accept: "application/xml,text/xml;q=0.9" }
     });
     const article = parseArticle(xml, normalizedPmcid);

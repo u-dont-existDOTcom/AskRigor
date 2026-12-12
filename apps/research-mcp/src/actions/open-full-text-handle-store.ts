@@ -6,6 +6,8 @@ import {
 } from "@askrigor/sources";
 import { z } from "zod";
 
+import { tableFactsHandleStateSchema, type TableFactsHandleState } from "./table-facts-delivery.js";
+
 const HANDLE_PREFIX = "aft1_";
 const HANDLE_PATTERN = /^aft1_[A-Za-z0-9_-]{32}$/u;
 const RANDOM_BYTES = 24;
@@ -23,7 +25,9 @@ export const openFullTextCursorSchema = z.object({
 export const openFullTextHandleStateSchema = z.object({
   index: auditableDocumentIndexSchema,
   cursor: openFullTextCursorSchema,
-  repository_analysis_version_id: z.uuid().optional()
+  repository_analysis_version_id: z.uuid().optional(),
+  // W48: the admitted cell index and its delivery cursor expire with the handle.
+  table_facts: tableFactsHandleStateSchema.optional()
 }).strict();
 
 export type OpenFullTextHandleState = z.output<typeof openFullTextHandleStateSchema>;
@@ -39,7 +43,8 @@ export interface OpenFullTextHandleStore {
   issue(
     index: AuditableDocumentIndex,
     cursor: OpenFullTextHandleState["cursor"],
-    repositoryAnalysisVersionId?: string
+    repositoryAnalysisVersionId?: string,
+    tableFacts?: TableFactsHandleState
   ): string;
   read(handle: string): OpenFullTextHandleState;
   claim(handle: string): OpenFullTextHandleState;
@@ -81,14 +86,16 @@ export function createOpenFullTextHandleStore(
     issue(
       rawIndex: AuditableDocumentIndex,
       rawCursor: OpenFullTextHandleState["cursor"],
-      repositoryAnalysisVersionId?: string
+      repositoryAnalysisVersionId?: string,
+      tableFacts?: TableFactsHandleState
     ) {
       const state = openFullTextHandleStateSchema.parse({
         index: rawIndex,
         cursor: rawCursor,
         ...(repositoryAnalysisVersionId === undefined
           ? {}
-          : { repository_analysis_version_id: repositoryAnalysisVersionId })
+          : { repository_analysis_version_id: repositoryAnalysisVersionId }),
+        ...(tableFacts === undefined ? {} : { table_facts: tableFacts })
       });
       const current = validNow(now);
       prune(current);

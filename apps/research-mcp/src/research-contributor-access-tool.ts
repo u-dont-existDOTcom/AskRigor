@@ -574,6 +574,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     closingComparison: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
+    tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()

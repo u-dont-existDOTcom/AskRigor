@@ -520,6 +520,13 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
+W48 table figures (draft, owner answer 516a). Set `ASKRIGOR_TABLE_FACTS` in `runtime.env` and recreate `research-mcp`.
+The default is `off`. Mode `dev` enables development accounts. Mode `trial` enables a development account during its
+`tableFacts` test window. Other values, including `on`, act as off. An enabled paper read indexes JATS or admitted HTML
+table cells and warns about a printed percentage outside its count’s rounding band. Both paper-reading tools accept
+`later_inputs.table_figures` for arithmetic on named cells. The index expires with the document handle. To roll back,
+set the switch to `off` and recreate the service. See `docs/table-facts.md`.
+
 Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
 `research-mcp` to turn on the reminder on discovery tools for active accounts on `/mcp` and `/mcp/claude` that have
 no inspect in the last hour. Unset, `off`, and every other value leave it off. Each extra lookup may delay the reply by

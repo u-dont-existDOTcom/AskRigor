@@ -1,3 +1,4 @@
+import { tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -281,8 +282,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
-        "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2.")
+        "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2."),
+    table_figures: tableFigureRequestsSchema
   },
+  // W48 (owner answer 516a): a later page of the same paper takes the same request.
+  continue_open_full_text: { table_figures: tableFigureRequestsSchema },
   // Owner answer 283a (9 Nov 2026): the same search over OpenAlex, a free index of nearly all journals, for papers in
   // journals PubMed and Europe PMC don't index (the 1999 Syrian rue oil paper was in one).
   search_europe_pmc: {
@@ -714,6 +718,9 @@ export function withLaterInputs(
     execute: async (supplied, extra) => {
       const raw = withoutResearchRecordInputs(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
+      if ((tool === "acquire_open_full_text" || tool === "continue_open_full_text") && Object.hasOwn(raw, "table_figures")) {
+        return inputError(["Give table_figures only in later_inputs."]);
+      }
       if (tool === "manage_research_access") {
         for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);

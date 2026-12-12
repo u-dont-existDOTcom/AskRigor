@@ -1,0 +1,144 @@
+{
+  "rule": {
+    "written": "W48 point 8.2, committed before any result is seen. For each search, in this order, the first per_search papers in Europe PMC's default order (relevance) that match the filters and whose full text holds at least one table; then, for each language, the first per_language such papers. A paper with no table is skipped for the next; a paper already chosen is not chosen twice. Searches are phrase searches (the phrase in double quotes). If fewer papers exist, the shortfall is written beside the list.",
+    "searches": [
+      "randomized controlled trial",
+      "cohort study",
+      "species richness",
+      "minimum wage",
+      "classroom intervention",
+      "tensile strength"
+    ],
+    "per_search": 4,
+    "languages": [
+      "spa",
+      "por",
+      "ger"
+    ],
+    "per_language": 2,
+    "filters": "OPEN_ACCESS:Y AND IN_EPMC:Y AND PUB_YEAR:[2020 TO 2025]"
+  },
+  "selection_status": "selected by --select at 2026-12-12T03:32:54.951Z",
+  "papers": [
+    {
+      "pmcid": "PMC12837986",
+      "selected_by": "randomized controlled trial"
+    },
+    {
+      "pmcid": "PMC12788596",
+      "selected_by": "randomized controlled trial"
+    },
+    {
+      "pmcid": "PMC12833218",
+      "selected_by": "randomized controlled trial"
+    },
+    {
+      "pmcid": "PMC12682303",
+      "selected_by": "randomized controlled trial"
+    },
+    {
+      "pmcid": "PMC12823505",
+      "selected_by": "cohort study"
+    },
+    {
+      "pmcid": "PMC12856923",
+      "selected_by": "cohort study"
+    },
+    {
+      "pmcid": "PMC12929372",
+      "selected_by": "cohort study"
+    },
+    {
+      "pmcid": "PMC12833698",
+      "selected_by": "cohort study"
+    },
+    {
+      "pmcid": "PMC12842124",
+      "selected_by": "species richness"
+    },
+    {
+      "pmcid": "PMC12693939",
+      "selected_by": "species richness"
+    },
+    {
+      "pmcid": "PMC12715418",
+      "selected_by": "species richness"
+    },
+    {
+      "pmcid": "PMC12712632",
+      "selected_by": "species richness"
+    },
+    {
+      "pmcid": "PMC12623400",
+      "selected_by": "minimum wage"
+    },
+    {
+      "pmcid": "PMC12777352",
+      "selected_by": "minimum wage"
+    },
+    {
+      "pmcid": "PMC12699550",
+      "selected_by": "minimum wage"
+    },
+    {
+      "pmcid": "PMC12721550",
+      "selected_by": "minimum wage"
+    },
+    {
+      "pmcid": "PMC12388806",
+      "selected_by": "classroom intervention"
+    },
+    {
+      "pmcid": "PMC11044639",
+      "selected_by": "classroom intervention"
+    },
+    {
+      "pmcid": "PMC12164616",
+      "selected_by": "classroom intervention"
+    },
+    {
+      "pmcid": "PMC12819828",
+      "selected_by": "classroom intervention"
+    },
+    {
+      "pmcid": "PMC12735094",
+      "selected_by": "tensile strength"
+    },
+    {
+      "pmcid": "PMC12786413",
+      "selected_by": "tensile strength"
+    },
+    {
+      "pmcid": "PMC12694079",
+      "selected_by": "tensile strength"
+    },
+    {
+      "pmcid": "PMC12787862",
+      "selected_by": "tensile strength"
+    },
+    {
+      "pmcid": "PMC12746694",
+      "selected_by": "LANG:spa"
+    },
+    {
+      "pmcid": "PMC12730192",
+      "selected_by": "LANG:spa"
+    },
+    {
+      "pmcid": "PMC12753168",
+      "selected_by": "LANG:por"
+    },
+    {
+      "pmcid": "PMC12753174",
+      "selected_by": "LANG:por"
+    },
+    {
+      "pmcid": "PMC13064893",
+      "selected_by": "LANG:ger"
+    },
+    {
+      "pmcid": "PMC13064889",
+      "selected_by": "LANG:ger"
+    }
+  ]
+}

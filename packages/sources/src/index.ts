@@ -64,6 +64,22 @@ export {
   type OpenFullTextAcquisitionData
 } from "./open-full-text.js";
 export {
+  buildHtmlTableFacts,
+  buildJatsTableFacts,
+  unavailableTableFacts,
+  TABLE_FACTS_VERSION,
+  TABLE_FACT_LIMITS,
+  TABLE_FACT_REASONS,
+  TABLE_STATUSES,
+  type TableFact,
+  type TableFactsCell,
+  type TableFactsDocument,
+  type TableFactsTable,
+  type TableRefusal
+} from "./publisher-table-facts.js";
+export { TableWork } from "./publisher-table-work.js";
+export { TABLE_LIMITS, type HtmlTableBinding } from "./publisher-table-index.js";
+export {
   indexJatsStudyDocument,
   jatsStudyBlockSchema,
   jatsStudyIndexSchema,
@@ -322,3 +338,4 @@ export {
 
 export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema, hasFailedFullTextAcquisition, canSignFullTextLead, failedPrimaryRoutes, admitFullText, sectionKind, FULL_TEXT_BODY_MIN_CHARACTERS, type AcquisitionState, type CandidateText, type FullTextCandidate, type FrozenArticleIdentity } from "./full-text-admission.js";
 export * from "./product-identity.js";
+export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";
