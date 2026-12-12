@@ -237,8 +237,11 @@ describe("3b: examined, not audited, is only ever the AI's own account", () => {
     const apart = shown.find((line) => line.startsWith("As the AI gives them, by its own account"));
     expect(apart).toBe("As the AI gives them, by its own account, which AskRigor has no record of and can't check: " +
       `${BLOG}, opened, read in part, examined, not audited.`);
-    // Nowhere else does the panel give the blog a reading, and nowhere is it said to be AskRigor's.
-    expect(shown.filter((line) => line.includes(BLOG))).toEqual([apart]);
+    // Nowhere else does the panel give the blog a reading, and nowhere is it said to be AskRigor's: that line is shown
+    // once, and no other line names the blog. (Written without String.prototype.includes on the address, which code
+    // scanning reads as a URL check, js/incomplete-url-substring-sanitization; this is a test's comparison of text.)
+    expect(shown.filter((line) => line === apart)).toHaveLength(1);
+    expect(shown.filter((line) => line !== apart).join("\n")).not.toContain(BLOG);
   });
 
   it("holds a link whose entry claims AskRigor audited it, as an own reading is the only kind such a link takes", () => {
