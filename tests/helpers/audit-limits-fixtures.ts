@@ -4,8 +4,8 @@ import { STUDY_METHOD_AUDIT_DOMAINS } from "../../apps/research-mcp/src/index.js
 import type { AuditArea } from "../../apps/research-mcp/src/audit-limits.js";
 import type { AuditableDocumentIndex } from "../../packages/sources/src/index.js";
 
-// W49: invented studies for the audit-limits tests. Synthetic identifiers and text that match no real paper, treatment,
-// condition or product.
+// All study text, programs and findings below are invented test data. A fixture identifier can belong to a
+// real paper (including PMC7000049). The fixture describes no findings from that paper.
 
 export function inventedIndex({ pmcid = "PMC7000049", doi = "10.5555/invented.scent.2026",
   text = "Methods and results of an invented study, read to the end." }:

@@ -3171,8 +3171,6 @@ export function finalizeResearch(
   // Identifier -> the figures check its latest study audit signed (owner questions 87 and 89). Receipts
   // signed before audits checked figures carry none; every newer audit signs one, "not_declared" included.
   const studyFigures = new Map<string, { status: string; values: number[]; impossible: string[]; order: number }>();
-  // W49: each study's audit marks, from its latest-issued audit (audit-limits.ts).
-  const studyAuditLimits = new AuditLimitsByStudy(normalizeIdentifier);
   // One paper's identifiers and pages, as AskRigor's own receipts tie them: a PubMed record names its PMID, DOI and
   // PMC copy; a full-text reading or audit names the copy's identifiers and, when AskRigor fetched it, its URL; and
   // resolve_doi names the page a DOI is registered to. A link to any of them links the paper (#336's publisher and
@@ -3224,22 +3222,6 @@ export function finalizeResearch(
         if (typeof value === "string" && value.length > 0) validatedIds.add(normalizeIdentifier(value));
       }
     }
-    if (kind === "study_audit") studyAuditLimits.add(claims, receiptOrder(receipt));
-    if (kind === "study_audit" && typeof claims.fig === "string") {
-      const figures = {
-        status: claims.fig,
-        values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
-        impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
-        order: receiptOrder(receipt)
-      };
-      for (const key of ["id", "doi", "pmid", "pmcid"]) {
-        const value = claims[key];
-        if (typeof value !== "string" || value.length === 0) continue;
-        const id = normalizeIdentifier(value);
-        const earlier = studyFigures.get(id);
-        if (earlier === undefined || earlier.order <= figures.order) studyFigures.set(id, figures);
-      }
-    }
     if (kind === "full_text_route_failure" && typeof claims.doi === "string" && claims.doi !== "") {
       const doi = normalizeIdentifier(claims.doi);
       const pmcid = typeof claims.pmcid === "string" ? claims.pmcid.toUpperCase() : "";
@@ -3261,6 +3243,31 @@ export function finalizeResearch(
         const tried = leadAttempts.get(doi) ?? new Set<string>();
         tried.add(typeof claims.pmcid === "string" ? claims.pmcid.toUpperCase() : "");
         leadAttempts.set(doi, tried);
+      }
+    }
+  }
+  // Resolve aliases only after every signed identifier tie has been read. A later PubMed record can link
+  // two audits that have no identifier in common. A page shared by two papers does not link their IDs.
+  const auditKey = (id: string) => linkedPapers.identity(id);
+  const studyAuditLimits = new AuditLimitsByStudy(auditKey);
+  for (const receipt of verified) {
+    if (receipt.kind !== "study_audit") continue;
+    const { claims } = receipt;
+    const order = receiptOrder(receipt);
+    studyAuditLimits.add(claims, order);
+    if (typeof claims.fig === "string") {
+      const figures = {
+        status: claims.fig,
+        values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
+        impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
+        order
+      };
+      for (const key of PAPER_ID_FIELDS) {
+        const value = claims[key];
+        if (typeof value !== "string" || value.length === 0) continue;
+        const id = auditKey(value);
+        const earlier = studyFigures.get(id);
+        if (earlier === undefined || earlier.order <= figures.order) studyFigures.set(id, figures);
       }
     }
   }
@@ -3631,17 +3638,17 @@ export function finalizeResearch(
   // areas limitation_identified or unclear and a program the paper does not describe. Each key source with any gets a
   // limit; one the draft cites gets notes until later_inputs.audit_limits gives each owed area words the draft shows,
   // matched exactly, with no tie to the paragraph citing it. Which words say which area is the model's declaration.
-  // Notes and limits only: nothing here holds the answer back, asks the meaning judge, or counts a round. Its marks are
-  // looked up as keyFigures looks up a study's figures: its own id, then a PubMed record's DOI.
+  // The quote must occur in the text the reader sees, including link labels.
   {
-    const showing = quoteLocator(shownBlocks);
-    const review = reviewAuditLimits(input.key_sources.map((source, index) => {
-      const own = normalizeIdentifier(source.id);
-      const doi = isPmid(own) ? pubmedDois.get(own) : undefined;
-      const marks = [own, ...(doi === undefined || doi === "" ? [] : [doi])]
-        .map((id) => studyAuditLimits.get(id)).find((entry) => entry !== undefined);
-      return { id: source.id, key: own, name: keySourceName(source), marks, cited: citedSources.has(index) };
-    }), input.audit_limits ?? [], (quote) => showing(quote).length > 0, normalizeIdentifier);
+    const blocks = shownBlocks.map((block) => caveatText(visibleText(block)));
+    const shown = (quote: string) => {
+      const words = quoteForm(quote);
+      return /[\p{L}\p{N}]/u.test(words) && blocks.some((block) => wholeOccurrence(block, words));
+    };
+    const review = reviewAuditLimits(input.key_sources.map((source, index) => ({
+      id: source.id, key: normalizeIdentifier(source.id), name: keySourceName(source),
+      marks: studyAuditLimits.get(source.id), cited: citedSources.has(index)
+    })), input.audit_limits ?? [], shown, normalizeIdentifier);
     for (const limit of review.limits) requireLimit(limit);
     for (const { kind, note } of review.notes) addStep(kind, note);
   }
@@ -3725,10 +3732,7 @@ export function finalizeResearch(
   // sharing identical results each reach the answer as the server's caveat.
   // Which study is right, and why, stay the model's to say.
   const keyFigures = input.key_sources.flatMap((source) => {
-    const own = normalizeIdentifier(source.id);
-    const doi = isPmid(own) ? pubmedDois.get(own) : undefined;
-    const figures = [own, ...(doi === undefined || doi === "" ? [] : [doi])]
-      .map((id) => studyFigures.get(id)).find((entry) => entry !== undefined);
+    const figures = studyFigures.get(auditKey(source.id));
     return figures === undefined ? [] : [{ source, figures, marker: source.answer_marker ?? source.id }];
   });
   for (const { source, figures, marker } of keyFigures) {
@@ -5242,8 +5246,7 @@ export function finalizeResearch(
     const checked = checkStudyMap(studyMap, options.studyMapLookup, {
       requests: studyMapRequests,
       // The identical-results test of the key studies' audited figures, for any study of the map.
-      figures: studyMapLinks.map(({ linkIds }) =>
-        linkIds.map((id) => studyFigures.get(id)?.values).find((values) => values !== undefined) ?? []),
+      figures: studyMapLinks.map(({ id }) => studyFigures.get(auditKey(id))?.values ?? []),
       shown: (quote) => showing(quote).length > 0,
       absenceClaims: absenceClaims.flatMap(({ quote, studies }, index) => {
         const resting = new Set((studies ?? []).map(normalizeIdentifier)).size;

@@ -170,7 +170,7 @@ describe("the audit result's sentence (W49 point 4)", () => {
     "your own words, or say why it does not bear on that result";
   const FINAL = ", and give finalize_research an entry for each in later_inputs.audit_limits as {source, area, quote}: " +
     "source this study's id as key_sources gives it, area the audit's area name, and quote those words as answer_draft " +
-    "has them.";
+    "has them. If the cited studies have more than 60 marked areas in total, submit any 60 and cover the rest in the answer.";
 
   it("names each part the audit marked, by label and area name, and asks for the answer's words", () => {
     expect(auditLimitsResultNote(sign({ lim: ["cmp", "res"], unc: ["alb"], pnd: ["int", "cmp"] }), SECRET)).toBe(
@@ -313,6 +313,25 @@ describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)
     const repaired = reviewAuditLimits([source(true)], entries, shown(`${NOTICED}, and ${DRINK}.`), normalizeIdentifier);
     expect(repaired.limits).toHaveLength(1);
     expect(repaired.notes).toEqual([]);
+  });
+
+  it("explains which declarations fit when five cited studies have 65 marked areas", () => {
+    const marked = marks([...STUDY_METHOD_AUDIT_DOMAINS], []);
+    const sources = Array.from({ length: 5 }, (_, i) => {
+      const id = `10.5555/invented.capacity.${i}`;
+      return { id, key: id, name: rule`${id}`, cited: true, marks: marked };
+    });
+    const entries = sources.flatMap(({ id }) => marked.limited.map((area) => ({ source: id, area, quote: "Shown." })));
+    expect(auditLimitsInputSchema.safeParse(entries).success).toBe(false);
+    for (const given of [[], entries.slice(0, 60)]) {
+      const review = reviewAuditLimits(sources, given, shown("Shown."), normalizeIdentifier);
+      expect(review.limits).toHaveLength(5);
+      expect(review.notes.length).toBeGreaterThan(0);
+      const guidance = review.notes.map(({ note }) => note.text).join(" ");
+      expect(guidance).toContain("any 60");
+      expect(guidance).toContain("in the answer");
+      expect(guidance).not.toContain("an entry for each:");
+    }
   });
 
   it("gives an uncited study the limit only, and a study whose audit marked nothing neither", () => {

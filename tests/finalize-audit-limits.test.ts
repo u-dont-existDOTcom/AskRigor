@@ -34,6 +34,7 @@ interface Study {
   doi: string;
   pmcid: string;
   marker: string;
+  keyId?: string;
   marked?: Partial<Record<AuditArea, AreaStatus>>;
   intervention?: string[];
   interventionName?: string;
@@ -68,7 +69,7 @@ function auditReceipt(study: Study, { order = 1, withBuild = true, kind = "study
 
 const link = (study: Study) => `[${study.marker}](https://doi.org/${study.doi})`;
 const keySource = (study: Study) =>
-  ({ id: study.doi, status: "validated" as const, read_depth: "full_text_audited" as const, answer_marker: study.marker });
+  ({ id: study.keyId ?? study.doi, status: "validated" as const, read_depth: "full_text_audited" as const, answer_marker: study.marker });
 const name = (study: Study) => rule`"${study.marker}" (${study.doi})`;
 
 /** A final check of the draft with these key sources and receipts, through the shared fixtures' reading words. */
@@ -477,5 +478,47 @@ describe("where nothing must change (W49)", () => {
       return { ...others, carried: kept };
     };
     expect(rest(result)).toEqual(rest(without));
+  });
+});
+
+describe("receipt-linked audit identifiers", () => {
+  const study = { doi: "10.5555/invented.alias", pmcid: "PMC7000049", marker: "Alias study" };
+  const pmid = "39000049";
+  const record = issueResearchReceipt("pubmed_record", { pmid, pmcid: study.pmcid, doi: study.doi }, { secret: SECRET });
+  const older = issueResearchReceipt("study_audit", { id: pmid, lim: ["cmp"], unc: [], fig: "consistent",
+    imp: ["earlier figure"], t: T0 + 1 }, { secret: SECRET });
+  const newer = issueResearchReceipt("study_audit", { id: study.doi, lim: [], unc: ["alb"], fig: "consistent",
+    imp: ["latest figure"], t: T0 + 2 }, { secret: SECRET });
+
+  it.each([pmid, study.doi, study.pmcid])("uses the latest marks and figures for key source %s", (keyId) => {
+    for (const receipts of [[newer, older, record], [record, older, newer]]) {
+      const limits = check({ receipts, keySources: [{ ...study, keyId }], draft: link(study) }).limits.join("\n");
+      expect.soft(limits).toContain("allocation, blinding");
+      expect.soft(limits).not.toContain("what the comparison group got");
+      expect.soft(limits).toContain("latest figure");
+      expect.soft(limits).not.toContain("earlier figure");
+    }
+  });
+
+  it("credits marks from a PMCID-only audit for the PMID on its signed PubMed record", () => {
+    const audit = issueResearchReceipt("study_audit", { pmcid: study.pmcid, lim: ["cmp"], unc: [] }, { secret: SECRET });
+    const limits = check({ receipts: [record, audit], keySources: [{ ...study, keyId: pmid }], draft: link(study) }).limits;
+    expect(limits.join(" ")).toContain("what the comparison group got");
+  });
+});
+
+describe("visible audit-limit quotes", () => {
+  const study: Study = { doi: "10.5555/invented.quote", pmcid: "PMC7000049", marker: "Quote study",
+    marked: { comparator_program_and_competence: "limitation_identified" } };
+  it.each([
+    ["buried", "[methods](https://example.org/buried)", false],
+    ["3 participants withdrew", "13 participants withdrew", false],
+    ["harm", "harmless", false],
+    ["3 participants withdrew", "[3 participants withdrew](https://example.org/methods)", true],
+  ] as const)("matches %s in %s only when visible and whole", (quote, prose, shown) => {
+    const result = check({ receipts: [auditReceipt(study)], keySources: [study], draft: `${link(study)}. ${prose}.`,
+      auditLimits: [{ source: study.doi, area: "comparator_program_and_competence", quote }] });
+    expect(result.notes?.some((note) => note.includes("copy them exactly")) ?? false).toBe(!shown);
+    expect(result.notes?.some((note) => note.startsWith(OWED_NOTE_START(study))) ?? false).toBe(!shown);
   });
 });

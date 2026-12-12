@@ -496,13 +496,13 @@ quote's words are the AI's, as above; where they sit is not checked; a lower dec
 (part of a text, an abstract no record shows) stands as the AI's account, listed apart; and a key source with no
 `read_depth` and no receipt showing a reading has no reading, so the result and the panel leave it out.
 
-What each key study's method audit marked (W49, bug reports 103, 119 and 134; built 10 December 2026, not released)
+What each key study's method audit marked (W49, bug reports 103, 119 and 134; draft built 10 December 2026, reporting rule awaiting the owner)
 adds one later input and no blocking rule (`apps/research-mcp/src/audit-limits.ts`). The `study_audit` receipt now
 signs, for a study audit only, which of the audit's 13 areas it marked `limitation_identified` (`lim`) and `unclear`
 (`unc`), as short codes, an empty list included, and, only when there is one, which program the paper does not describe
 (`pnd`: the audit's own value "program not described" among a program's components, the one literal read). The final
-check takes each study's marks from its latest-issued audit, by the receipt's signed issue order, and looks them up for
-each key source as its figures check does: its own id, then a PubMed record's DOI. An owed area is one marked
+check uses the latest signed issue order among audits carrying marks for the same paper, across the DOI, PMID and
+PMCID that receipts tie together. It uses the same selection for audits carrying figures. An owed area is one marked
 `limitation_identified` or `unclear`, or the intervention or comparison area of a program the paper does not describe.
 Every key source with an owed area gets one limit, "AskRigor's method audit of <name> in this research recorded limits
 in: … It could not establish from the paper: … The paper does not describe …", empty parts left out. A key source the
@@ -511,12 +511,12 @@ shows. Each entry is `{source, area, quote}`: the key source's id as `key_source
 the answer's own words on that area, beside the result that rests on it, in the answer's language, copied from
 `answer_draft`. An owed area's entry whose quote the draft doesn't show gets a note to copy it exactly; an entry naming
 no key source gets a declaration note; an entry for an area that isn't owed is accepted with no note, since the answer
-may say more. None of it blocks: these are limits and notes, with no next step and no round, and the meaning judge is
-asked nothing new (it reads these limits as it reads every limit). Quotes are matched exactly, as the check's other
-declared quotes are, with no tie to the paragraph citing the study (dropped for reading words on 5 November 2026):
-whether the words say the area is the model's declaration. A receipt signed before this build carries no marks and
-changes nothing, and so does a review audit's. The study audit's result says once what the audit marked and how to give
-the entries, from the receipt it signed; on Gemini, whose catalog has no final check, it stops at the answer's words.
+may say more. If the cited studies have over 60 marked areas between them, the caller can submit any 60 and cover
+the rest in the answer. None of it blocks: these are limits and notes, with no next step and no round, and the existing meaning judge can read these limits.
+The quote check looks for whole words and numbers in visible prose, including link labels. The quote can appear in
+any paragraph. The model declares which area those words address. A receipt signed before this build carries no marks and
+changes nothing, and so does a review audit's. The study audit returns the same guidance in its text summary and
+its optional structured field `audit_limits_guidance`. On Gemini the guidance covers the answer prose only.
 Review audits, Gemini's final check, the findings card and the Atlas are unchanged.
 
 To what extent AskRigor read the studies (the owner, 6 November 2026: "make sure we get it working so it tells you to

@@ -4947,6 +4947,7 @@ const studyAuditRouteShape = studyMethodAuditRouteOutputSchema.shape;
 const studyMethodAuditRuntimeOutputSchema = z.object({
   ...studyAuditRouteShape,
   ...RESEARCH_RECEIPT_OUTPUT_SHAPE,
+  audit_limits_guidance: z.string().optional(),
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -4970,10 +4971,12 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
     .describe("With error.code audit_source_mismatch, when resubmitting repairs it: the audit's fields to change, " +
       "with the acquired document's values. Resubmit the same audit with them on the same document_handle.")
 }).strict().superRefine((value, context) => {
-  // Gemini's signed run receipt is added by the connector after the route succeeds.
-  // safeExtend preserves this refinement; validate only the underlying route, not that connector envelope.
+  // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+  if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
+  }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
     const checked = studyMethodAuditRouteOutputSchema.safeParse(route);
@@ -5321,15 +5324,19 @@ async function invokeOpenFullTextMcp(
   const studyMapShape = receipt !== undefined &&
     (operationId === "validate_study_method_audit" || operationId === "validate_review_method_audit")
     ? ` ${gemini ? STUDY_MAP_AT_AUDIT_GEMINI : STUDY_MAP_AT_AUDIT}` : "";
+  const auditGuidance = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), !gemini);
   return withResearchReceipt({
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
         ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        studyMapShape + openFullTextAuditLimitsNote(receipt, !gemini)
+        studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`)
     }],
-    structuredContent: result.body as Record<string, unknown>
+    structuredContent: {
+      ...result.body as Record<string, unknown>,
+      ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance })
+    }
   }, receipt);
 }
 
@@ -5339,15 +5346,6 @@ async function invokeOpenFullTextMcp(
  */
 function openFullTextReadingNote(receipt: string | undefined, finalCheck: boolean): string {
   const note = receiptReadingNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
-  return note === "" ? "" : ` ${note}`;
-}
-
-/**
- * W49 (bug reports 103, 119 and 134): a study audit that marked any area says so once, from the receipt it just signed,
- * after the reading's words and the study map's shape, and asks for the answer's words on each (audit-limits.ts).
- */
-function openFullTextAuditLimitsNote(receipt: string | undefined, finalCheck: boolean): string {
-  const note = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
   return note === "" ? "" : ` ${note}`;
 }
 

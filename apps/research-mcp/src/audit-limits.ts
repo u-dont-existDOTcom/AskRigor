@@ -184,7 +184,8 @@ export function auditLimitsResultNote(receipt: string | undefined, secret: strin
     "your own words, or say why it does not bear on that result";
   return `${parts.join(" ")} ${say}${!finalCheck ? "." : ", and give finalize_research an entry for each in " +
     "later_inputs.audit_limits as {source, area, quote}: source this study's id as key_sources gives it, area the " +
-    "audit's area name, and quote those words as answer_draft has them."}`;
+    "audit's area name, and quote those words as answer_draft has them. " +
+    `If the cited studies have more than ${AUDIT_LIMITS_LIMITS.entries} marked areas in total, submit any ${AUDIT_LIMITS_LIMITS.entries} and cover the rest in the answer.`}`;
 }
 
 /** Labels in a limit, separated so a label's own commas stay readable. Fixed words, kept literal in the rule. */
@@ -212,7 +213,7 @@ export function auditLimitsLimit(name: CheckRule, marks: AuditLimitMarks): Check
 
 /** The note listing a cited key source's owed areas that no shown entry gives, grouped by mark. */
 export function auditLimitsOwedNote(
-  name: CheckRule, id: string, missing: ReadonlyArray<{ area: AuditArea; mark: AuditMark }>
+  name: CheckRule, id: string, missing: ReadonlyArray<{ area: AuditArea; mark: AuditMark }>, overCapacity = false
 ): CheckRule {
   const of = (mark: AuditMark) => missing.filter((entry) => entry.mark === mark).map(({ area }) => area);
   const listed = (areas: readonly AuditArea[]) => areas.map(labelled).join(", ");
@@ -229,7 +230,9 @@ export function auditLimitsOwedNote(
   const area = missing.length === 1 ? missing[0]!.area : "each area's name as given in parentheses above";
   return joinRules(rule`The answer cites ${name}, whose method audit here recorded `, recorded,
     ". Say each beside the result that rests on it, in the answer's language and your own words, or why it does not ",
-    "bear on that result, and give later_inputs.audit_limits an entry for each: ",
+    overCapacity
+      ? `bear on that result. Cover all marked areas in the answer. In later_inputs.audit_limits, include any ${AUDIT_LIMITS_LIMITS.entries} across all cited studies: `
+      : "bear on that result, and give later_inputs.audit_limits an entry for each: ",
     rule`{source: ${id}, area: `, area, ", quote: those words copied from answer_draft}.");
 }
 
@@ -248,15 +251,15 @@ export type AuditLimitEntry = z.output<typeof auditLimitEntrySchema>;
 export const auditLimitsInputSchema = z.array(auditLimitEntrySchema).max(AUDIT_LIMITS_LIMITS.entries);
 
 /**
- * Each study's marks, from its latest-issued audit, by each identifier its receipt signs, normalized as the final check
- * normalizes them (receiptOrder: its signed issue order, whatever order the receipts are passed in). A receipt from
+ * Each study's marks, indexed by the paper its receipt identifiers resolve to. The final check resolves aliases
+ * before indexing and supplies receiptOrder, the signed issue order independent of argument order. A receipt from
  * before this build decodes to nothing and is left out; a later audit that marked nothing still replaces an earlier one
  * that marked something. On equal orders the one passed later counts, as for the figures check.
  */
 export class AuditLimitsByStudy {
   private readonly studies = new Map<string, { marks: AuditLimitMarks; order: number }>();
 
-  constructor(private readonly normalize: (identifier: string) => string) {}
+  constructor(private readonly paperKey: (identifier: string) => string) {}
 
   add(claims: Readonly<Record<string, string | readonly string[]>>, order: number): void {
     const marks = decodeAuditLimits(claims);
@@ -264,14 +267,14 @@ export class AuditLimitsByStudy {
     for (const key of ["id", "doi", "pmid", "pmcid"]) {
       const value = claims[key];
       if (typeof value !== "string" || value.length === 0) continue;
-      const id = this.normalize(value);
+      const id = this.paperKey(value);
       const earlier = this.studies.get(id);
       if (earlier === undefined || earlier.order <= order) this.studies.set(id, { marks, order });
     }
   }
 
   get(id: string): AuditLimitMarks | undefined {
-    return this.studies.get(id)?.marks;
+    return this.studies.get(this.paperKey(id))?.marks;
   }
 }
 
@@ -282,7 +285,7 @@ export interface AuditLimitsKeySource {
   readonly key: string;
   /** How a limit names it. */
   readonly name: CheckRule;
-  /** Its audit's marks, from its own id or a PubMed record's DOI. */
+  /** The latest marks from audits of this paper across receipt-linked identifiers. */
   readonly marks: AuditLimitMarks | undefined;
   /** Whether the draft cites it. */
   readonly cited: boolean;
@@ -314,21 +317,29 @@ export function reviewAuditLimits(
       given.set(key, [...given.get(key) ?? [], entry]);
     }
   }
+  const owedByKey = new Map<string, ReturnType<typeof owedAuditAreas>>();
+  for (const source of keySources) {
+    if (source.cited && hasAuditLimits(source.marks) && !owedByKey.has(source.key)) {
+      owedByKey.set(source.key, owedAuditAreas(source.marks));
+    }
+  }
+  const overCapacity = [...owedByKey.values()].reduce((sum, areas) => sum + areas.length, 0) > AUDIT_LIMITS_LIMITS.entries;
   const done = new Set<string>();
   for (const source of keySources) {
     if (done.has(source.key) || !hasAuditLimits(source.marks)) continue;
     done.add(source.key);
     limits.push(auditLimitsLimit(source.name, source.marks));
-    if (!source.cited) continue;
+    const areas = owedByKey.get(source.key);
+    if (areas === undefined) continue;
     const missing: Array<{ area: AuditArea; mark: AuditMark }> = [];
-    for (const owed of owedAuditAreas(source.marks)) {
+    for (const owed of areas) {
       const forArea = (given.get(source.key) ?? []).filter(({ area }) => area === owed.area);
       if (!forArea.some(({ quote }) => shown(quote))) missing.push(owed);
       for (const entry of forArea.filter(({ quote }) => !shown(quote))) {
         notes.push({ kind: "declaration", note: rule`audit_limits' entry for ${source.id} on ${entry.area} quotes words the answer doesn't show, so it is set aside: copy them exactly from answer_draft, or leave the entry out.` });
       }
     }
-    if (missing.length > 0) notes.push({ kind: "answer_draft", note: auditLimitsOwedNote(source.name, source.id, missing) });
+    if (missing.length > 0) notes.push({ kind: "answer_draft", note: auditLimitsOwedNote(source.name, source.id, missing, overCapacity) });
   }
   return { limits, notes };
 }

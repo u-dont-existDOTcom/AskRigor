@@ -35,7 +35,7 @@ vi.mock("@askrigor/evidence-repository", async (importOriginal) => {
 const { STUDY_METHOD_AUDIT_DOMAINS, REVIEW_METHOD_AUDIT_DOMAINS, createValidatedStudyAuditContribution,
   validateStudyMethodAudit } = await import("../apps/research-mcp/src/index.js");
 const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
-const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
+const { issueResearchReceipt, verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
 const { PROGRAM_NOT_DESCRIBED, auditLimitsResultNote } = await import("../apps/research-mcp/src/audit-limits.js");
 const { receiptReadingNote } = await import("../apps/research-mcp/src/source-reading.js");
 const { STUDY_MAP_AT_AUDIT, STUDY_MAP_AT_AUDIT_GEMINI } = await import("../apps/research-mcp/src/study-map.js");
@@ -194,14 +194,17 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
   });
 
-  it("fits a large but realistic study audit receipt within 2,048 characters", async () => {
-    // A 100-character DOI as id and doi, a PMID and a PMCID, a copy the AI found on its own search (so its host and no
+  it.each([
+    { doiLength: 100, script: "English" }, { doiLength: 300, script: "Japanese" },
+  ])("fits a $doiLength-character DOI and $script figure text within the signed receipt", async ({ doiLength }) => {
+    // The same DOI as id and doi, a PMID and a PMCID, a copy the AI found on its own search (so its host and no
     // address), every area marked with both programs undescribed, 20 printed values and 3 impossible ones of 40
     // characters each.
-    const doi = `10.5555/${"invented-journal.2026.volume-12.issue-4.article-0049.".repeat(2)}`.slice(0, 100);
-    expect(doi).toHaveLength(100);
+    const doi = `10.5555/${"invented-journal.2026.volume-12.issue-4.article-0049.".repeat(6)}`.slice(0, doiLength);
+    expect(doi).toHaveLength(doiLength);
     const values = Array.from({ length: 20 }, (_, n) => `${100 + n * 7}.${String(25 + n * 3).padStart(2, "0")}`);
-    const impossible = ["142.5 mmol/L in the invented treated arm", "171.25 percent of invented group at week",
+    const impossible = doiLength === 300 ? ["141", "172", "125"].map((n) => n + "比較群で記録した架空の測定値".repeat(3).slice(0, 35) + " g") :
+      ["142.5 mmol/L in the invented treated arm", "171.25 percent of invented group at week",
       "1250.75 g/kg in the invented control arm"];
     for (const value of impossible) expect(value).toHaveLength(40);
     const text = `Invented results: ${values.join(", ")}; ${impossible.join("; ")}.`;
@@ -244,9 +247,11 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
       lim: ["src", "pop", "cmp", "den", "res", "fund", "rep"], unc: ["reg", "int", "alb", "out", "harm", "data"],
       pnd: ["int", "cmp"],
     });
-    expect(verified.claims.figv).toHaveLength(20);
+    expect(verified.claims.figv).toEqual(values.map((value) => String(Number(value))));
     expect(verified.claims.imp).toEqual(impossible);
     expect(verified.claims).not.toHaveProperty("url");
+    const { lim: _lim, unc: _unc, pnd: _pnd, ...beforeMarks } = verified.claims;
+    expect(issueResearchReceipt("study_audit", beforeMarks, { secret: SECRET }).length).toBeLessThanOrEqual(2_048);
     expect(token.length).toBeLessThanOrEqual(2_048);
   });
 
@@ -280,6 +285,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     const reading = receiptReadingNote(token, SECRET, finalCheck);
     const limits = auditLimitsResultNote(token, SECRET, finalCheck);
     expect(limits).not.toBe("");
+    expect(validated.structuredContent?.audit_limits_guidance).toBe(limits);
     expect(textOf(validated)).toBe(`validate study method audit completed. ${reading} ` +
       `${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI} ${limits}`);
     expect(textOf(validated).split(limits)).toHaveLength(2);
@@ -295,6 +301,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
       audit: inventedAudit(index) });
     const { token } = receiptOf(validated);
+    expect(validated.structuredContent).not.toHaveProperty("audit_limits_guidance");
     expect(textOf(validated)).toBe(`validate study method audit completed. ${receiptReadingNote(token, SECRET)} ` +
       STUDY_MAP_AT_AUDIT);
   });
