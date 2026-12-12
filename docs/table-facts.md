@@ -52,8 +52,10 @@ delivered as it is today.
 admitted article's element (2.2). Every table the page holds is still found and listed; those that do not belong are
 refused with `article_table_binding_unestablished`:
 
-- the admitted article's element is the one `article` element whose own markup alone passes today's identity check (the
-  same `extractHtmlText` and `verifyArticleIdentity` check, `htmlFragmentIdentifiesArticle`). This holds when the page
+- the admitted article's element is the one outermost `article` whose own markup passes the identity check. Nested
+  articles supply neither identity evidence nor tables to the enclosing paper. Their tables get
+  `outside_admitted_article` when the enclosing paper is identified. The check uses the
+  same `extractHtmlText` and `verifyArticleIdentity` functions via `htmlFragmentIdentifiesArticle`. This holds when the page
   has one `article` element too: a table outside it (an `aside`, a `div` or a `section` beside it) is refused (detail
   `outside_admitted_article`);
 - when markup shows no admitted article, every table is refused: the page has no `article` element (detail

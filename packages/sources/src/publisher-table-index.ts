@@ -373,6 +373,21 @@ interface HtmlWalkContext {
   figureCaption: string | undefined;
 }
 
+/** Exclude related articles from the identity evidence for their enclosing article. */
+function articleMarkup(html: string, article: MarkupElement, nested: MarkupElement[]): string | undefined {
+  if (article.start === undefined || article.end === undefined) return undefined;
+  let from = article.start;
+  const parts: string[] = [];
+  for (const child of nested) {
+    if (child.start === undefined || child.end === undefined || child.start < from ||
+      child.end < child.start || child.end > article.end) return undefined;
+    parts.push(html.slice(from, child.start));
+    from = child.end;
+  }
+  parts.push(html.slice(from, article.end));
+  return parts.join(" ");
+}
+
 /**
  * Every table element of an admitted HTML page, in document order, nested tables each their own. A table belongs to the
  * article only when markup places it inside the admitted article's element: the one article element of the page whose
@@ -383,21 +398,24 @@ interface HtmlWalkContext {
 export function discoverHtmlTables(html: string, contentSha256: string, binding: HtmlTableBinding): TableDiscovery {
   const root = htmlDocumentTree(html);
   const byId = new Map<string, MarkupElement>();
-  const articles: MarkupElement[] = [];
+  const articles = new Map<MarkupElement, MarkupElement[]>();
   let articleCount = 0;
-  const collect = (element: MarkupElement, insideArticle: boolean) => {
+  const collect = (element: MarkupElement, articleAncestor?: MarkupElement) => {
     for (const child of element.children) {
       if (!isElement(child)) continue;
       if (child.attributes.id !== undefined && !byId.has(child.attributes.id)) byId.set(child.attributes.id, child);
       const isArticle = child.name === "article";
       if (isArticle) {
         articleCount += 1;
-        if (!insideArticle && articleCount <= TABLE_LIMITS.htmlArticlesPerPage) articles.push(child);
+        if (articleCount <= TABLE_LIMITS.htmlArticlesPerPage) {
+          if (articleAncestor === undefined) articles.set(child, []);
+          else articles.get(articleAncestor)?.push(child);
+        }
       }
-      collect(child, insideArticle || isArticle);
+      collect(child, isArticle ? child : articleAncestor);
     }
   };
-  collect(root, false);
+  collect(root);
   const hrefTarget = (href: string | undefined): string | undefined => {
     if (href === undefined || !href.startsWith("#") || href.length < 2) return undefined;
     let id = href.slice(1);
@@ -423,10 +441,13 @@ export function discoverHtmlTables(html: string, contentSha256: string, binding:
   } else if (articleCount > TABLE_LIMITS.htmlArticlesPerPage) {
     pageBinding = "article_binding_limit";
   } else {
-    const identified = articles.filter((article) => article.start !== undefined && article.end !== undefined &&
-      binding.identifies(html.slice(article.start, article.end)));
+    const identified: MarkupElement[] = [];
+    for (const [article, nested] of articles) {
+      const fragment = articleMarkup(html, article, nested);
+      if (fragment !== undefined && binding.identifies(fragment)) identified.push(article);
+    }
     if (identified.length === 1) admitted = identified[0];
-    else if (articles.length === 0) pageBinding = "no_article_element";
+    else if (articles.size === 0) pageBinding = "no_article_element";
     else if (identified.length === 0) pageBinding = "article_element_not_identified";
     else pageBinding = "several_articles_in_page";
   }
@@ -442,7 +463,7 @@ export function discoverHtmlTables(html: string, contentSha256: string, binding:
         ...context,
         locator: `${context.locator}/${child.name}[${position}]`,
         hidden: context.hidden || hiddenByMarkup(child),
-        insideAdmitted: context.insideAdmitted || child === admitted,
+        insideAdmitted: child.name === "article" ? child === admitted : context.insideAdmitted,
       };
       if (child.name === "section") {
         const heading = childElements(child).find((candidate) => HTML_HEADINGS.has(candidate.name));

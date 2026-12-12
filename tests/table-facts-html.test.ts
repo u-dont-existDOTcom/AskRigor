@@ -87,6 +87,19 @@ describe("HTML tables bound to the admitted article", () => {
     expect(document.facts_total).toBe(byCaption(document, "Table 1").facts.length);
   });
 
+  it("binds only the enclosing paper's tables and excludes nested article text from its identity", () => {
+    const related = `<aside><article>${twoGroups("Related")}</article></aside>`;
+    const document = read(htmlPage({ tables: [twoGroups("Before"), related, twoGroups("After")] }));
+    expect(document.tables.map((table) => table.status)).toEqual(["facts_computed", "refused", "facts_computed"]);
+    expect(byCaption(document, "Related")).toMatchObject({ detail: "outside_admitted_article", facts: [] });
+
+    const identityOnlyInChild = read(`<article>${twoGroups("Outer")}<article><h1>${TITLE}</h1>` +
+      `<p>DOI ${DOI}</p>${twoGroups("Related")}</article></article>`);
+    expect(identityOnlyInChild.tables.map((table) => table.detail)).toEqual([
+      "article_element_not_identified", "article_element_not_identified",
+    ]);
+  });
+
   it("binds no table when markup shows no admitted article: no article element, or one that does not identify it", () => {
     const bare = `<!DOCTYPE html><html><head><meta name="citation_title" content="${TITLE}">` +
       `<meta name="citation_doi" content="${DOI}"></head><body><h1>${TITLE}</h1><p>DOI ${DOI}</p>` +
