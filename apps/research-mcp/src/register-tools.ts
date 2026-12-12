@@ -33,6 +33,8 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
+import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
+  senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
   from "./gemini-final-check.js";
 import { geminiResultEvidence } from "./gemini-result-evidence.js";
@@ -2554,6 +2556,11 @@ function defineResearchOperations(
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol
       fullProtocolFor: (accountKey, devAccount) => switchHoldsFor(options, "fullProtocol", accountKey, devAccount),
+      // The sense check (ASKRIGOR_SENSE_CHECK): the caller route only. The compact Gemini final check takes no
+      // sense-check declaration, so a connection that has it is not told to prepare one.
+      senseCheckFor: (_accountKey, devAccount) =>
+        // switch: sense-check
+        !(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true) && senseCheckHoldsFor(devAccount),
       // W45 (plain-guidance.ts): this account's results read as reference, not orders.
       plainGuidance: (extra) => plainGuidanceForCall(options, extra),
       hrpCoreReceipt: protocolCoreReceipt,
@@ -2576,11 +2583,13 @@ function defineResearchOperations(
       // list this tool, and Custom GPT Actions do not reach it.
       ...(options.mcpSurface === "/mcp/gemini" ? {} : {
         plainAnswer: {
-          sign: (claims, accountKey) => {
+          reserveIssue: () => ({ at: new Date(), order: receiptSequence() }),
+          sign: (claims, accountKey, issue) => {
             const secret = researchReceiptSecretFromEnv();
             return secret === undefined
               ? undefined
-              : researchReceipt("plain_answer", { ...claims, acct: plainAnswerAccountBinding(secret, accountKey) });
+              : issueResearchReceipt("plain_answer", { ...claims, acct: plainAnswerAccountBinding(secret, accountKey),
+                t: issue?.order ?? receiptSequence() }, { secret, ...(issue === undefined ? {} : { now: () => issue.at }) });
           },
           // Owner answer 279a: plan_research checks the research target against the plain answer's (AskRigor#434).
           read: (receipt, accountKey) => {
@@ -2588,7 +2597,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan } = verified.claims;
+            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2596,6 +2605,8 @@ function defineResearchOperations(
               ? { target, issuedAt: verified.issued_at,
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
+                // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
+                ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
                   : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
               : undefined;
@@ -3097,7 +3108,17 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (input, extra) => {
+    async (rawInput, extra) => {
+      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
+      // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
+      // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
+      // ordinary check answers it as any unknown later input (review finding 7, 12 Dec 2026).
+      const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+        // switch: sense-check
+        senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
+        : { ordinary: rawInput, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3109,7 +3130,6 @@ function defineResearchOperations(
       // the agreement its user accepted; a paid-private answer offers the save,
       // which waits for the user's yes (save_research_findings).
       const library = options.findingsLibrary ?? findingsLibraryEnabledFromEnv();
-      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
       const account = library ? researcher : undefined;
       // Enforcing HRP, stage 1: this process's memory of the last ledger issued of each lineage (chat) of this account
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
@@ -3151,6 +3171,7 @@ function defineResearchOperations(
         // switch: evidence-explorer
         devFeatureEnabled(devResearcher, () => evidenceExplorerModeFromEnv() === "dev");
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
+      const senseDeclaration = senseHolds ? senseEnvelope?.sense_check : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.
@@ -3628,9 +3649,35 @@ function defineResearchOperations(
           "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
           "It is this correction's one report: send no separate lesson about it."];
       }
+      const passing = result.status === "ready" || result.status === "ready_with_limits";
+      let senseText = "";
+      if (senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined && researcher !== undefined) {
+        const originalQuestion = finalCheckAsked({ asked: rawInput.asked, later_inputs: senseEnvelope });
+        const question = originalQuestion ?? checkedInput.research_target;
+        const source = originalQuestion === undefined ? "research_target" : "asked";
+        const mode = senseDeclaration !== null && typeof senseDeclaration === "object"
+          ? (senseDeclaration as Record<string, unknown>).mode : undefined;
+        const scope = mode === "repair" || mode === "prepare_repair" ? "repair_and_changes" : "whole_answer";
+        try {
+          result.sense_check = asksServerReading(senseDeclaration)
+            ? senseCheckUnavailable(draft, question, source, "no_server_reader", NO_SERVER_READER, scope)
+            : researchPending
+            ? senseCheckUnavailable(draft, question, source, "research_pending",
+              "The authorized research pass still has work to finish; no sense-check attempt was consumed.", scope)
+            : !passing
+            ? senseCheckUnavailable(draft, question, source, "ordinary_not_ready",
+              "The ordinary final check has not passed; no sense-check attempt was consumed.", scope)
+            : await checkSense(senseDeclaration, draft, question, { accountKey: researcher.accountKey,
+              researchTarget: checkedInput.research_target, questionSource: source });
+        } catch {
+          // The optional check cannot erase the ordinary result or silently appear clean.
+          result.sense_check = senseCheckUnavailable(draft, question, source, "reader_unavailable",
+            "The sense check did not finish; the ordinary final-check result is still available.", scope);
+        }
+        senseText = "\n" + senseCheckText(result.sense_check);
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
-      const passing = result.status === "ready" || result.status === "ready_with_limits";
       const reportedModel = checkedInput?.reported_model;
       const provenance = passing ? checkedAnswerProvenance(
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
@@ -3643,6 +3690,7 @@ function defineResearchOperations(
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
+          senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
           "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
