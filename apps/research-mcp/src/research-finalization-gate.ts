@@ -32,7 +32,7 @@ import {
 import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
 import { checkOwnAccountReadings, ownReadingOutputSchema, type LinkRecord, type OwnReadingOutput }
   from "./own-account-readings.js";
-import { isOwnReading, otherToolRead, sourceBracket, sourceReadingRule } from "./source-reading.js";
+import { isOwnReading, otherToolRead, receiptsShowSourceContent, sourceReadingRule } from "./source-reading.js";
 import { parseVideoReference } from "./gemini-video-tool.js";
 import {
   comparisonSentenceNote, comparisonSentenceSchema, comparisonVerb, comparisonWorkParts, joinedParts, ownTextSentence,
@@ -3739,11 +3739,9 @@ export function finalizeResearch(
       ((kind === "forum_thread_read" || kind === "forum_page_unread") && (claims.u === digest || claims.ur === digest)) ||
       (kind === "forum_search" && list(claims.u).includes(digest)));
     const recordOf = (link: string): LinkRecord => {
-      const recorded = (receipts: readonly VerifiedReceipt[], atlasChecked = false): LinkRecord => {
-        const bracket = sourceBracket(receipts, { atlasChecked });
-        return { recorded: receipts.length > 0 || atlasChecked,
-          read: bracket !== undefined && (bracket.analysis !== undefined || bracket.reading === "atlas_checked") };
-      };
+      const recorded = (receipts: readonly VerifiedReceipt[], atlasChecked = false, video?: string): LinkRecord => ({
+        recorded: receipts.length > 0 || atlasChecked, read: receiptsShowSourceContent(receipts, video)
+      });
       const key = input.key_sources.findIndex((source, index) =>
         keyStudyLinked(link, keyLinks[index]!.linkIds, keyLinks[index]!.linkPages) ||
         (threadReadHere(source.id) && comparableUrl(link) === comparableUrl(source.id)));
@@ -3761,7 +3759,7 @@ export function finalizeResearch(
       }
       const video = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)\//iu.test(link)
         ? parseVideoReference(link) : undefined;
-      if (video !== undefined) return recorded(videoReceipts(video));
+      if (video !== undefined) return recorded(videoReceipts(video), false, video);
       const trial = /^https?:\/\/(?:www\.)?clinicaltrials\.gov\/(?:study|ct2\/show)\/(NCT[0-9]{8})(?:[/?#]|$)/iu.exec(link)?.[1];
       if (trial !== undefined) {
         return recorded(verified.filter(({ kind, claims }) => kind === "literature_search" &&

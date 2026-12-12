@@ -543,7 +543,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   bracket ends "by the AI's own account", and the panel lists them apart: "As the AI gives them, by its own account,
   which AskRigor has no record of and can't check: …", never as AskRigor's. A key source still can't be given an
   own-account reading, and "methods audited by AskRigor" without an audit receipt is held back as before. The panel
-  also says "AskRigor read N of the M sources this answer links", from the runtime `own_reading`.
+  also says "AskRigor read N of the M sources this answer links", from the runtime `own_reading`. A linked paper
+  contributes to N when receipts show its abstract or deeper reading. A forum thread, a video (including a moment),
+  or comments returned for that video also count. A DOI lookup, a record without an abstract, a video's title and
+  description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
 - **2b, the rules.** HRP 20.6.55's `StudyReadDepthDisclosure` covers any source an answer uses as evidence, in any
   field, said beside the source where the answer first uses it as evidence; `CompletionDisclosure`, `LimitsNote` and
   `FS190`, and Universal 20.5.49's `output_style`, keep research-process status at the end except how each source was

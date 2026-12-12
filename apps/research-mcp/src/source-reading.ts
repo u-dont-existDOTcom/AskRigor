@@ -587,6 +587,20 @@ function videoReading(receipts: readonly ReadingReceipt[]): VideoReading | "foun
   return receipts.some(({ kind }) => VIDEO_DISCOVERY_KINDS.has(kind)) ? "found_in_search" : undefined;
 }
 
+/** The panel counts receipts for source content, including an abstract, a thread, a video or its comments. */
+export function receiptsShowSourceContent(receipts: readonly ReadingReceipt[], video?: string): boolean {
+  if (video === undefined) {
+    return receipts.some(({ kind }) => kind === "forum_thread_read") ||
+      readingShown("abstract_only", receiptReadings(receipts, false));
+  }
+  // A community audit names every selected video, but only its read list had comments in the returned view.
+  const readReceipts = receipts.filter(({ kind, claims }) => kind === "youtube_community_audit"
+    ? claims.read === video || (Array.isArray(claims.read) && claims.read.includes(video)) : claims.video === video);
+  if (readReceipts.some(({ kind }) => kind === "youtube_video_claims")) return true; // includes a single moment
+  const reading = videoReading(readReceipts);
+  return reading !== undefined && reading !== "video_record" && reading !== "found_in_search";
+}
+
 // Whether a forum page's or Reddit thread's read reached its end with nothing before or after it, as the final check
 // reads a thread in full (forum-tools.ts signs e, pv and pa; a Reddit read continuing another signs m).
 const wholeThread = ({ claims }: ReadingReceipt): boolean => claims.e === "1" &&

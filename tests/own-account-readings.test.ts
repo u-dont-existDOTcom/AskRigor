@@ -325,8 +325,24 @@ describe("the rest of the entries", () => {
     const result = check({ receipts, answer_draft: draft(STUDY, `A [thread](${thread}), a [video](${video}) and a ` +
       `[trial](${trial}) say so.`) });
     expect(ownSteps(result)).toEqual([]);
-    // The thread read to its end and the video's record read count as read; the trial only listed by a search doesn't.
-    expect(result.own_reading).toMatchObject({ linked: 4, read: 3 });
+    // Only the audited paper and the thread contributed content.
+    expect(result.own_reading).toMatchObject({ linked: 4, read: 2 });
+  });
+
+  it("counts a paper as read from its abstract or deeper, even when a DOI lookup accompanied it", () => {
+    const doiRecord = sign("doi_resolution", { doi: DOI });
+    const pubmed = (abs: string) => sign("pubmed_record", { pmid: "31415926", doi: DOI, abs });
+    for (const receipts of [[doiRecord], [doiRecord, pubmed("0")]]) {
+      expect(check({ receipts }).own_reading).toMatchObject({ linked: 1, read: 0 });
+    }
+    expect(check({ receipts: [doiRecord, pubmed("1")] }).own_reading).toMatchObject({ linked: 1, read: 1 });
+  });
+
+  it("counts only the linked video whose comments a community audit returned", () => {
+    const videos = ["Ab3dE6gH9jK", "Jk4Lm7Np2Qr"];
+    const receipts = [audit, sign("youtube_community_audit", { videos, read: [videos[1]!] })];
+    const result = check({ receipts, answer_draft: draft(STUDY, ...videos.map((id) => `https://youtu.be/${id}`)) });
+    expect(result.own_reading).toMatchObject({ linked: 3, read: 2 });
   });
 });
 

@@ -30,7 +30,7 @@ import {
 export interface LinkRecord {
   /** Whether any verified receipt in this check ties the link to a source, or the link is a key source's. */
   recorded: boolean;
-  /** Whether AskRigor's records show some of it read (more than found in a search), so the panel counts it read. */
+  /** Whether a receipt shows source content was read, at least an abstract for a paper. */
   read: boolean;
 }
 
