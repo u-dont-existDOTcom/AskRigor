@@ -894,25 +894,36 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     expect(words(plain)).not.toContain(OWN_AI_ADDITIONS_NOT_RECOGNISED);
   });
 
-  it("returns the fitting caller plan when four additions exceed ChatGPT's serialized byte limit", async () => {
-    const extra = Array.from({ length: 4 }, (_, i) => ({ ...ADDITIONS[0]!, task: i + "検".repeat(168),
-      why: "由".repeat(300) }));
-    const memory = memoryPlanner(() => added(extra));
-    const call = await fixture("trial", memory.planner, true);
-    const original = { ...registration, plainAnswer: { ...PLAIN, researchTarget: "標".repeat(5000) } };
-    await call(open({ ownAiPlanner: true }));
-    const caller = await call(submit(receiptOf(await call(original)), SUBMITTED, original));
-    expect(caller.structuredContent?.planner_trial).toMatchObject({ status: "accepted" });
-    expect(Buffer.byteLength(JSON.stringify(caller))).toBeLessThanOrEqual(60_000);
-    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
-    const accepted = await call(submit(receiptOf(await call(original)), SUBMITTED, original));
-    expect(Buffer.byteLength(JSON.stringify(accepted))).toBeLessThanOrEqual(60_000);
-    expect(unsigned(accepted)).toEqual(unsigned(caller));
-    expect(accepted.structuredContent).not.toHaveProperty("plan_additions");
-    expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted", cost_usd: 0.07,
-      additions: { status: "skipped", reason: "response_size", tasks: [] } });
-    expect(memory.adds).toHaveLength(1);
-  });
+  // GPT's case of the fix round: four additions that, with the menu written out in the text, exceed ChatGPT's byte limit.
+  // Since the review of 12 Dec 2026 (finding 5) the compact text, which refers to planned_later_inputs, is tried with
+  // the additions before they are given up, and here it carries them within the limit.
+  it("keeps four additions with the compact text when the menu written out with them exceeds ChatGPT's byte limit",
+    async () => {
+      const extra = Array.from({ length: 4 }, (_, i) => ({ ...ADDITIONS[0]!, task: i + "検".repeat(168),
+        why: "由".repeat(300) }));
+      const memory = memoryPlanner(() => added(extra));
+      const call = await fixture("trial", memory.planner, true);
+      const original = { ...registration, plainAnswer: { ...PLAIN, researchTarget: "標".repeat(5000) } };
+      await call(open({ ownAiPlanner: true }));
+      const caller = await call(submit(receiptOf(await call(original)), SUBMITTED, original));
+      expect(caller.structuredContent?.planner_trial).toMatchObject({ status: "accepted" });
+      expect(Buffer.byteLength(JSON.stringify(caller))).toBeLessThanOrEqual(60_000);
+      await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+      const accepted = await call(submit(receiptOf(await call(original)), SUBMITTED, original));
+      expect(Buffer.byteLength(JSON.stringify(accepted))).toBeLessThanOrEqual(60_000);
+      expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted", cost_usd: 0.07,
+        additions: { status: "added", tasks: [5, 6, 7, 8] } });
+      // The full text was tried first and did not fit: the result's text refers to planned_later_inputs.
+      expect(words(accepted)).not.toContain("these later_inputs, which carry the plan");
+      expect(words(accepted)).toContain("planned_later_inputs as given");
+      const { tasks, ...menu } = unsigned(accepted);
+      const { tasks: callerTasks, ...callerMenu } = unsigned(caller);
+      expect(menu).toEqual(callerMenu);
+      expect(tasks.slice(0, callerTasks.length)).toEqual(callerTasks);
+      expect(tasks.slice(callerTasks.length)).toEqual(extra.map(addedTask));
+      expect((accepted.structuredContent?.plan_additions as { tasks: unknown[] }).tasks).toHaveLength(4);
+      expect(memory.adds).toHaveLength(1);
+    });
 
   it("requests repair before calling the planner if even the caller menu exceeds the client limit", async () => {
     const claims = Array.from({ length: 5 }, (_, i) => i + "問".repeat(240) + ".");
@@ -957,7 +968,9 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     }
   });
 
-  it("keeps a caller menu just below the limit even when the skip record needs more room", async () => {
+  // GPT's case of the fix round: a caller menu just below ChatGPT's limit, which the third arm's record must not push
+  // over. Since the review of 12 Dec 2026 (finding 5) the compact text carries the additions too, before they are given up.
+  it("keeps a caller menu just below the limit, and its additions, with the compact text", async () => {
     const tasks = [...SUBMITTED.reply.tasks, ...Array.from({ length: 4 }, () => SUBMITTED.reply.tasks[3]!)]
       .map((task, i) => ({ ...task, task: i + "検".repeat(178) }));
     const large = { ...SUBMITTED, reply: { ...SUBMITTED.reply, about: "説".repeat(580), tasks } };
@@ -981,8 +994,13 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
     const accepted = await register(length);
     expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted",
-      additions: { status: "skipped", reason: "response_size" } });
-    expect(unsigned(accepted)).toEqual(unsigned(caller));
+      additions: { status: "added", tasks: [9, 10] } });
+    expect(words(accepted)).toContain("planned_later_inputs as given");
+    const { tasks: acceptedTasks, ...menu } = unsigned(accepted);
+    const { tasks: callerTasks, ...callerMenu } = unsigned(caller);
+    expect(menu).toEqual(callerMenu);
+    expect(acceptedTasks.slice(0, callerTasks.length)).toEqual(callerTasks);
+    expect(acceptedTasks.slice(callerTasks.length)).toEqual(ADDITIONS.map(addedTask));
     expect(size(accepted)).toBeLessThanOrEqual(60_000);
   });
 

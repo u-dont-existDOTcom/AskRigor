@@ -2286,8 +2286,13 @@ async function registerPlainAnswer(
   const heldAll = await holding;
   const variants = heldVariants(heldAll);
   // Keep the full caller menu in planned_later_inputs. Refer to it from the compact text so the skip record fits too.
-  const reviews = review === undefined ? [undefined] : [review, { call: review.call,
-    sizeFallback: review.improvement !== undefined, compact: true }];
+  // Additions that do not fit with the menu written out in the text are tried with the compact text, which refers to
+  // planned_later_inputs, before they are given up (the review of 12 Dec 2026, finding 5). The compact text drops the
+  // menu's copy from the text, and in every case the tests build it carries the additions whenever the caller's plan
+  // fits; the last candidate, the caller's plan without them (response_size), stays as the guard.
+  const reviews = review === undefined ? [undefined] : [review,
+    ...(review.improvement === undefined ? [] : [{ ...review, compact: true }]),
+    { call: review.call, sizeFallback: review.improvement !== undefined, compact: true }];
   for (const candidate of reviews) {
     // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
     // exists nowhere else in the conversation (the review of 24 Nov 2026, F4). W45: the original wording decides.
