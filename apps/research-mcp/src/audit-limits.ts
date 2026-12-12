@@ -10,7 +10,7 @@ import { verifyResearchReceipt, type ResearchReceiptClaims } from "./research-re
  * signed study_audit receipt carried none of it, so answers let a study's label stand in for what its methods show. The
  * receipt now signs which areas the audit marked limitation_identified (`lim`) or unclear (`unc`), and which program the
  * paper does not describe (`pnd`); the final check turns them into a limit for each key source and, for a key source the
- * answer cites, notes asking the answer to say each beside the result that rests on it. No rule text: what an audit
+ * answer cites, notes for areas without a shown quote or an explanation. No rule text: what an audit
  * should conclude about any area stays the model's; these sentences only name the audit's own areas. Nothing here holds
  * an answer back.
  */
@@ -163,6 +163,11 @@ export function owedAuditAreas(marks: AuditLimitMarks): Array<{ area: AuditArea;
 const labelled = (area: AuditArea) => `${AUDIT_AREA_LABEL[area]} (${area})`;
 const programs = (which: readonly AuditProgram[]) => which.map((program) => PROGRAM_WORDS[program]).join(" or ");
 
+const AUDIT_LIMITS_IN_ANSWER = "Beside the result, explain in your own words the marked areas that most affect it. " +
+  "Give more detail when the study is central to the answer.";
+export const AUDIT_LIMITS_GUIDANCE = AUDIT_LIMITS_IN_ANSWER + " For every other marked area, give AskRigor a few " +
+  "words in the answer's language explaining why it does not affect that result.";
+
 /**
  * The sentence a study audit's result gives, once in its text and once as structuredContent.audit_limits_guidance (for
  * an app that hands its model only that), from the receipt it just signed: what it marked, and how the answer says it.
@@ -184,11 +189,11 @@ export function auditLimitsResultNote(receipt: string | undefined, secret: strin
       `${marks.unclear.map(labelled).join(", ")}.`);
   }
   if (marks.undescribed.length > 0) parts.push(`The paper does not describe ${programs(marks.undescribed)}.`);
-  const say = "Where the answer uses this study's result, say each beside that result, in the answer's language and " +
-    "your own words, or say why it does not bear on that result";
-  return `${parts.join(" ")} ${say}${!finalCheck ? "." : ", and give finalize_research an entry for each in " +
-    "later_inputs.audit_limits as {source, area, quote}: source this study's id as key_sources gives it, area the " +
-    "audit's area name, and quote those words as answer_draft has them."}`;
+  if (!finalCheck) return parts.join(" ") + " Where the answer uses this study's result, say each beside that result, " +
+    "in the answer's language and your own words, or say why it does not bear on that result.";
+  return parts.join(" ") + " " + AUDIT_LIMITS_GUIDANCE + " Give finalize_research one later_inputs.audit_limits entry " +
+    "per marked area. Use the study's id from key_sources and the audit's area name. Give either {source, area, quote} " +
+    "with words copied from answer_draft or {source, area, reason} with your explanation.";
 }
 
 /** Labels in a limit, separated so a label's own commas stay readable. Fixed words, kept literal in the rule. */
@@ -214,7 +219,7 @@ export function auditLimitsLimit(name: CheckRule, marks: AuditLimitMarks): Check
   return joinRules(...parts.flatMap((part, index) => index === 0 ? [part] : [" ", part]));
 }
 
-/** The note listing a cited key source's owed areas that no shown entry gives, grouped by mark. */
+/** The note listing a cited key source's owed areas without a shown quote or a reason, grouped by mark. */
 export function auditLimitsOwedNote(
   name: CheckRule, id: string, missing: ReadonlyArray<{ area: AuditArea; mark: AuditMark }>, overCapacity = false
 ): CheckRule {
@@ -230,26 +235,37 @@ export function auditLimitsOwedNote(
   }
   const recorded = groups.map((group, index) => index > 0 && index === groups.length - 1 ? `and ${group}` : group)
     .join("; ");
-  const area = missing.length === 1 ? missing[0]!.area : "each area's name as given in parentheses above";
-  return joinRules(rule`The answer cites ${name}, whose method audit here recorded `, recorded,
-    ". Say each beside the result that rests on it, in the answer's language and your own words, or why it does not ",
+  return joinRules(rule`The answer cites ${name}, whose method audit here recorded `, recorded, ". ", AUDIT_LIMITS_GUIDANCE,
+    rule` In later_inputs.audit_limits, use source ${id} and the area name shown above. `,
     overCapacity
-      ? `bear on that result. Cover all marked areas in the answer. In later_inputs.audit_limits, include any ${AUDIT_LIMITS_LIMITS.entries} across all cited studies: `
-      : "bear on that result, and give later_inputs.audit_limits an entry for each: ",
-    rule`{source: ${id}, area: `, area, ", quote: those words copied from answer_draft}.");
+      ? `Give up to ${AUDIT_LIMITS_LIMITS.entries} entries across the cited studies. Use a quote copied from answer_draft or your reason. ` +
+        "Areas without an entry stay in the note. The panel can show only the reasons you send."
+      : "Give each marked area either a quote copied from answer_draft or your reason.");
 }
 
-export const AUDIT_LIMITS_LIMITS = { entries: 60, sourceCharacters: 300, quoteCharacters: 1_000 } as const;
+export const AUDIT_LIMITS_LIMITS = { entries: 60, sourceCharacters: 300, quoteCharacters: 1_000, reasonCharacters: 160 } as const;
 
-export const auditLimitEntrySchema = z.object({
+const auditAreaFields = {
   source: z.string().trim().min(1).max(AUDIT_LIMITS_LIMITS.sourceCharacters)
     .describe("The key source's id, as key_sources gives it."),
   area: z.enum(STUDY_METHOD_AUDIT_DOMAINS)
-    .describe("The audit's area name, as the audit's result names it."),
+    .describe("The audit's area name, as the audit's result names it.")
+};
+// Check the choice before validating either value. The final check salvages usable fields, so a bad quote
+// beside a usable reason (or vice versa) must still count as giving both.
+export const auditLimitEntrySchema = z.strictObject({
+  ...auditAreaFields, quote: z.unknown().optional(), reason: z.unknown().optional()
+}).refine((entry) => Object.hasOwn(entry, "quote") !== Object.hasOwn(entry, "reason") &&
+  (entry.quote !== undefined || entry.reason !== undefined), {
+  error: "give either a quote or a reason"
+}).pipe(z.strictObject({
+  ...auditAreaFields,
   quote: z.string().trim().min(1).max(AUDIT_LIMITS_LIMITS.quoteCharacters)
-    .describe("The answer's own words on that area of that study, beside the result that rests on it, in the " +
-      "answer's language, copied from answer_draft.")
-}).strict();
+    .describe("Copy the answer's words about this area from answer_draft.").optional(),
+  reason: z.string().trim().min(1).refine((reason) => [...reason].length <= AUDIT_LIMITS_LIMITS.reasonCharacters,
+    { error: `use at most ${AUDIT_LIMITS_LIMITS.reasonCharacters} characters for the reason` })
+    .describe("In the answer's language, say in a few words why this area does not affect the result.").optional()
+}));
 export type AuditLimitEntry = z.output<typeof auditLimitEntrySchema>;
 export const auditLimitsInputSchema = z.array(auditLimitEntrySchema).max(AUDIT_LIMITS_LIMITS.entries);
 
@@ -281,6 +297,12 @@ export class AuditLimitsByStudy {
   }
 }
 
+/** Reasons kept in the result for the panel. Each source and area uses its display name. */
+export const auditLimitReasonsSchema = z.array(z.strictObject({
+  source: z.string(),
+  areas: z.array(z.strictObject({ area: z.string(), reason: z.string() }))
+}));
+
 export interface AuditLimitsKeySource {
   /** The id as key_sources gives it. */
   readonly id: string;
@@ -296,7 +318,7 @@ export interface AuditLimitsKeySource {
 
 /**
  * What the final check finds, all notes and limits: a limit for each key source whose audit marked anything; for a
- * cited one, a note listing its owed areas that no entry whose quote the draft shows gives, and one for each owed area's
+ * cited one, a note listing areas with neither a shown quote nor a reason, and one for each owed area's
  * entry whose quote the draft doesn't show; and a declaration note for an entry naming no key source. An entry for an
  * area not owed is accepted with no note. Quotes are matched exactly, as the check's other declared quotes are, with no
  * tie to the paragraph citing the study (the final check dropped that for reading words on 5 Nov 2026); which words say
@@ -307,7 +329,8 @@ export function reviewAuditLimits(
   entries: readonly AuditLimitEntry[],
   shown: (quote: string) => boolean,
   normalize: (identifier: string) => string
-): { limits: CheckRule[]; notes: Array<{ kind: "answer_draft" | "declaration"; note: CheckRule }> } {
+) {
+  const reasons: z.output<typeof auditLimitReasonsSchema> = [];
   const limits: CheckRule[] = [];
   const notes: Array<{ kind: "answer_draft" | "declaration"; note: CheckRule }> = [];
   const keys = new Set(keySources.map(({ key }) => key));
@@ -332,17 +355,26 @@ export function reviewAuditLimits(
     if (done.has(source.key) || !hasAuditLimits(source.marks)) continue;
     done.add(source.key);
     limits.push(auditLimitsLimit(source.name, source.marks));
-    const areas = owedByKey.get(source.key);
-    if (areas === undefined) continue;
+    const citedAreas = owedByKey.get(source.key);
+    const setAside: Array<{ area: string; reason: string }> = [];
     const missing: Array<{ area: AuditArea; mark: AuditMark }> = [];
-    for (const owed of areas) {
-      const forArea = (given.get(source.key) ?? []).filter(({ area }) => area === owed.area);
-      if (!forArea.some(({ quote }) => shown(quote))) missing.push(owed);
-      for (const entry of forArea.filter(({ quote }) => !shown(quote))) {
-        notes.push({ kind: "declaration", note: rule`audit_limits' entry for ${source.id} on ${entry.area} quotes words the answer doesn't show, so it is set aside: copy them exactly from answer_draft, or leave the entry out.` });
+    for (const owed of citedAreas ?? owedAuditAreas(source.marks)) {
+      let hasQuote = false;
+      const explanations = new Set<string>();
+      for (const entry of given.get(source.key) ?? []) {
+        if (entry.area !== owed.area) continue;
+        if (entry.reason !== undefined) explanations.add(entry.reason);
+        else if (entry.quote !== undefined && shown(entry.quote)) hasQuote = true;
+        else if (citedAreas !== undefined) {
+          notes.push({ kind: "declaration", note: rule`audit_limits' entry for ${source.id} on ${entry.area} quotes words the answer doesn't show, so it is set aside: copy them exactly from answer_draft, or leave the entry out.` });
+        }
       }
+      if (hasQuote) continue;
+      for (const reason of explanations) setAside.push({ area: AUDIT_AREA_LABEL[owed.area], reason });
+      if (citedAreas !== undefined && explanations.size === 0) missing.push(owed);
     }
+    if (setAside.length > 0) reasons.push({ source: source.name.text, areas: setAside });
     if (missing.length > 0) notes.push({ kind: "answer_draft", note: auditLimitsOwedNote(source.name, source.id, missing, overCapacity) });
   }
-  return { limits, notes };
+  return { limits, notes, reasons };
 }

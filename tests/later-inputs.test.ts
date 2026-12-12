@@ -59,6 +59,17 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
 
+  it("describes how to account for every marked area inside the later input only", () => {
+    const description = laterInputs.laterInputShape("finalize_research").audit_limits.description;
+    // It starts with what a marked area is and ends by saying nothing is held back.
+    expect(description?.startsWith("For each area a key source's method audit in this research marked (a limit, " +
+      "something it could not establish from the paper, or a program the paper does not describe): Beside the result")).toBe(true);
+    expect(description?.endsWith(" None of it holds the answer back.")).toBe(true);
+    for (const words of ["Beside the result", "most affect it", "every other marked area", "a few words",
+      "{source, area, quote}", "{source, area, reason}", "60"]) expect(description).toContain(words);
+    expect(finalizeResearchPublishedInputSchema({ relaxed: false }).properties).not.toHaveProperty("audit_limits");
+  });
+
   it("names the later inputs and their exact fields in the finalization result text", async () => {
     const result = await connected(frozenSurfaceServer("mcp"), (client) =>
       client.callTool({ name: "finalize_research", arguments: call({

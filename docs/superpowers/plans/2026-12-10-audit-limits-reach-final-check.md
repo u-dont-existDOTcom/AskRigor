@@ -1,7 +1,7 @@
 # W49: the study audit's own limits reach the final check (bug reports 103, 119, 134)
 
-Status: built on a local branch, 10 Dec 2026 (UTC), not merged, not released. The release needs the owner's yes,
-because it changes what people see (the panel's limits and the notes).
+Status on 12 Dec 2026 (UTC). Owner answer 507a is built in the draft. Merge and release are pending.
+Release still needs the owner's approval because the notes and panel change what people see.
 
 ## The cause
 
@@ -35,27 +35,26 @@ check and no tool-list change.
    the repository-reuse route both go through `openFullTextResearchReceipt`, so both sign them. Review audits, full
    readings, leads and route failures are unchanged. A receipt without `lim` is one from before this build; it decodes to
    nothing and changes nothing. Unknown codes are ignored.
-3. **The audit result says it once.** A study audit whose receipt has any `lim`, `unc` or `pnd` adds one sentence, built
-   from the receipt it just signed: the areas with limits, the areas it could not establish from the paper, the program
-   the paper does not describe, and the ask to say each beside the result that rests on it (or why it does not bear on
-   it) and give `later_inputs.audit_limits` an entry `{source, area, quote}` for each. On Gemini, whose catalog has no
-   final check, it stops after "or say why it does not bear on that result."
-4. **The final check.** `later_inputs.audit_limits`: a strict list of at most 60 `{source, area, quote}` (source at most
-   300 characters, area one of the 13 area names, quote at most 1,000 characters copied from `answer_draft`). The check
-   keeps each study's marks from its latest-issued audit (`receiptOrder`), per normalized identifier, and looks each key
-   source up as the figures check does (its own id, then a PubMed record's DOI). Owed areas are the limited and unclear
-   ones, plus `intervention_program_and_fidelity` for `pnd` `int` and `comparator_program_and_competence` for `cmp`.
-   - Every key source with owed areas gets one limit, naming the study as other key-source limits do:
-     "AskRigor's method audit of <name> in this research recorded limits in: <labels>. It could not establish from the
-     paper: <labels>. The paper does not describe <the treatment given / the comparison given>." Empty parts are left
-     out.
-   - A key source the draft cites gets notes: one per study listing its owed areas with no entry whose quote the draft
-     shows; one for each owed area's entry whose quote the draft does not show (copy it exactly or leave it out); and a
-     declaration note for an entry naming a source `key_sources` does not list. An entry for an area that is not owed is
-     accepted with no note. Quotes are matched exactly, as the check's other declared quotes are, with no tie to the
-     paragraph citing the study (the final check dropped that for reading words on 5 Nov 2026).
-   - None of it calls `addBlockingStep`, adds a next step or counts a round. Whether the words say the limit is the
-     model's declaration; the meaning judge is asked nothing new.
+3. **The audit result.** The text and `audit_limits_guidance` name the areas with limits, areas left unclear
+   and programs the paper did not describe. The AI explains the most important problems beside the result,
+   with more detail for a study central to the answer. For every other marked area it gives AskRigor a short
+   reason in the answer's language. On Gemini the study audit's sentence is unchanged from before: the answer says
+   each marked area beside the result, or why it does not bear on it. Gemini's final check cannot take reasons and
+   has no panel for them.
+4. **The final check and panel.** Use one `later_inputs.audit_limits` entry for each marked area of a cited key
+   study. Give the source id from `key_sources` (up to 300 characters) and one of the 13 area names.
+   - A `quote` copies up to 1,000 characters from the draft. The check matches whole words and numbers in visible
+     text, including link labels. The AI decides which area the words address.
+   - A `reason` explains why the area does not affect the result. It must be nonempty text after trimming, up to
+     160 Unicode code points. This allows a short sentence in any script. AskRigor checks only its form.
+   - Each marked key study gets one limit naming all its areas. The limit states only what the audit marked; the
+     guidance stays in the audit's result and the note. Under a passing answer, the existing panel also
+     shows the AI's own reasons, grouped by study and labelled as unchecked. They travel in the result field
+     `audit_limit_reasons`. The meaning judge keeps its existing inputs. AskRigor does not store the reasons.
+   - A cited study's note names the areas with neither a shown quote nor a usable reason. Bad entries get
+     declaration notes. Both fields in one entry, or neither, make the entry unusable. A well-formed entry for an
+     unmarked area adds nothing. The check keeps the first 60 usable entries. Areas left without an entry stay
+     in the note, including when the cited studies have more than 60 marks. These notes add no steps or rounds.
 5. **The figures check's order.** The figures map uses `receiptOrder(receipt)`, so the latest-issued audit's check is
    used whatever order the receipts are passed in.
 6. **Funding.** Draft #631 (the funder rule) gives each key source its own funding declaration and block. This build
@@ -65,7 +64,7 @@ check and no tool-list change.
 ## Not done
 
 - Rule text of any kind: neither `protocols/HRP_Full.xml` nor `protocols/Universal_Instructions.xml` changes. The new
-  sentences name the audit's own areas and ask the answer to say them; they never say what blinding, units, delivery or
+  sentences name the audit's own areas and ask the AI to account for them; they never say what blinding, units, delivery or
   any area requires. What an audit should conclude about those is an open owner question.
 - A blocking check (owner answers 193a, 195a and 217b): every new finding is a note or a limit.
 - Review audits, Gemini's final check (`gemini-final-check.ts`), the findings card and the Atlas.
@@ -75,8 +74,7 @@ check and no tool-list change.
 
 ## Changed in GPT's fix round (12 Dec 2026)
 
-GPT reviewed the draft (owner decision 502b) and made one fix round, commit `70d31b41`. Where the build now differs
-from the design above:
+GPT reviewed the draft (owner decision 502b) and made one fix round, commit `70d31b41`. The following records that earlier round:
 
 - Design point 4, the lookup: a study's marks, and its figures check, come from the latest-issued audit of the paper
   across every identifier that receipts tie together (its DOI, PMID and PMCID, and a page that is one paper's alone),
@@ -88,7 +86,7 @@ from the design above:
   the final check's note says the same when that happens.
 - The receipt: a marked study audit whose claims would not fit 2,048 characters once the page address is left out is
   signed with its claim list compressed (`!` and base64url text in place of the readable claims).
-- The reporting rule itself (every marked area, `unclear` included) waits for the owner: `docs/design-decisions.md`.
+- The reporting rule was still open in that round. Owner answer 507a settled it on 12 Dec 2026.
 
 ## Changed after Claude's review of the fix round (12 Dec 2026)
 

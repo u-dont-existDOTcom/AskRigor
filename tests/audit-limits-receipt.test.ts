@@ -316,8 +316,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
   const marked = { allocation_blinding_and_deviations: "unclear" as const,
     comparator_program_and_competence: "limitation_identified" as const };
 
-  it.each([["/mcp/claude", true], ["/mcp/gemini", false]] as const)("on %s, after the reading's words and the study " +
-    "map's shape, unchanged", async (surface, finalCheck) => {
+  it.each([["/mcp/claude", true], ["/mcp/gemini", false]] as const)("on %s, gives the reporting rule in the audit text and structured result", async (surface, finalCheck) => {
     const index = inventedIndex({ pmcid: "PMC7000449", doi: "10.5555/invented.result.2026",
       text: "An invented study whose result text is checked." });
     acquire.mockResolvedValue(acquisition(index));
@@ -333,7 +332,16 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     expect(textOf(validated)).toBe(`validate study method audit completed. ${reading} ` +
       `${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI} ${limits}`);
     expect(textOf(validated).split(limits)).toHaveLength(2);
-    if (!finalCheck) expect(limits).not.toContain("later_inputs");
+    if (finalCheck) {
+      expect(limits).toContain("the marked areas that most affect it");
+      expect(limits).toContain("{source, area, reason}");
+    } else {
+      // Gemini's final check takes no reasons, so its sentence is the one from before owner answer 507a.
+      expect(limits.endsWith(" Where the answer uses this study's result, say each beside that result, in the " +
+        "answer's language and your own words, or say why it does not bear on that result.")).toBe(true);
+      expect(limits).not.toContain("later_inputs");
+      expect(limits).not.toContain("final check");
+    }
   });
 
   it("adds nothing for an audit that marked nothing", async () => {

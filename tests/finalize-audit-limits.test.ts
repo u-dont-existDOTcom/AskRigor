@@ -7,7 +7,7 @@ import {
 } from "../apps/research-mcp/src/audit-limits.js";
 import { rule } from "../apps/research-mcp/src/check-rules.js";
 import {
-  finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput, type FinalizeResearchOptions,
+  finalizeResearch as finalizeResearchUnwrapped, meaningJudgeSourceOf, type FinalizeResearchInput, type FinalizeResearchOptions,
   type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -18,8 +18,7 @@ import { assertNextStepsContract } from "./helpers/finalize-next-steps-contract.
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // W49 (bug reports 103, 119 and 134): the marks a key study's method audit records reach the final check as a limit for
-// each key source, and as notes for each one the answer cites until later_inputs.audit_limits gives each owed area words
-// the answer shows. Nothing here holds the answer back. Invented studies, compounds and programs only: no real paper,
+// each key source, and notes for the areas with neither a shown quote nor a reason. Nothing here holds the answer back. Invented studies, compounds and programs only: no real paper,
 // treatment, condition or product. Each audit runs through the real validator, its marks through the real reader, and
 // its receipt is signed by the real signer, with the claims the real study-audit route signs.
 
@@ -134,6 +133,12 @@ function stable(output: FinalizeResearchOutput): Record<string, unknown> {
 
 const OWED_NOTE_START = (study: Study) => `The answer cites "${study.marker}" (${study.doi}), whose method audit here recorded `;
 
+const GUIDANCE = "Beside the result, explain in your own words the marked areas that most affect it. Give more " +
+  "detail when the study is central to the answer. For every other marked area, give AskRigor a few words in the " +
+  "answer's language explaining why it does not affect that result.";
+const entryGuidance = (id: string) => ` In later_inputs.audit_limits, use source ${id} and the area name shown above. ` +
+  "Give each marked area either a quote copied from answer_draft or your reason.";
+
 describe("bug report 119, invented: a room scent nobody was asked about, and a comparison group given another drink", () => {
   const SCENT: Study = {
     doi: "10.5555/invented.scent.2026", pmcid: "PMC7000119", marker: "Scent study",
@@ -153,10 +158,7 @@ describe("bug report 119, invented: a room scent nobody was asked about, and a c
     "comparison group got. It could not establish from the paper: allocation, blinding and departures from the plan.";
   const NOTE = `${OWED_NOTE_START(SCENT)}limits in: what the comparison group got (comparator_program_and_competence); ` +
     "and what it could not establish from the paper: allocation, blinding and departures from the plan " +
-    "(allocation_blinding_and_deviations). Say each beside the result that rests on it, in the answer's language and " +
-    "your own words, or why it does not bear on that result, and give later_inputs.audit_limits an entry for each: " +
-    `{source: ${SCENT.doi}, area: each area's name as given in parentheses above, quote: those words copied from ` +
-    "answer_draft}.";
+    "(allocation_blinding_and_deviations). " + GUIDANCE + entryGuidance(SCENT.doi);
 
   it("gives one limit naming both areas and one note naming the study and both, with no new next step (1 limit, 1 note)", () => {
     const before = check({ receipts: [auditReceipt(SCENT, { withBuild: false })], keySources: [SCENT], draft: DRAFT });
@@ -174,6 +176,64 @@ describe("bug report 119, invented: a room scent nobody was asked about, and a c
     expect(result.status).toBe("ready_with_limits");
     expect(added(result, before)).toEqual({ limits: [LIMIT], notes: [] });
     expectSameCheck(result, before);
+  });
+
+  it("credits a shown quote and a Japanese reason, and names only the third, uncovered area", () => {
+    const study: Study = { ...SCENT, marked: { ...SCENT.marked, data_code_and_reproducibility: "unclear" } };
+    const reason = "比較群の結果はこの記述に使っていない。";
+    const before = check({ receipts: [auditReceipt(study, { withBuild: false })], keySources: [study], draft: REPAIRED });
+    const result = check({ receipts: [auditReceipt(study)], keySources: [study], draft: REPAIRED, auditLimits: [
+      ENTRIES[0], { source: study.doi, area: "comparator_program_and_competence", reason },
+      { source: study.doi, area: "harms_capture_and_follow_up", reason: "Unused declaration." },
+    ] });
+    const { notes } = added(result, before);
+    expect(notes).toEqual([auditLimitsOwedNote(name(study), study.doi,
+      [{ area: "data_code_and_reproducibility", mark: "unclear" }]).text]);
+    expect(result).toHaveProperty("audit_limit_reasons", [{ source: name(study).text,
+      areas: [{ area: "what the comparison group got", reason }] }]);
+    expectSameCheck(result, before);
+    expect(meaningJudgeSourceOf(result)).toBeDefined();
+    for (const output of [result.limits, result.carried, result.findings_card, meaningJudgeSourceOf(result),
+      result.finalization_receipt]) expect(JSON.stringify(output)).not.toContain(reason);
+  });
+
+  it.each([
+    ["both", { quote: NOTICED, reason: "Same outcome." }, "give either a quote or a reason"],
+    ["neither", {}, "give either a quote or a reason"],
+    ["both, with an empty quote", { quote: "", reason: "Same outcome." }, "give either a quote or a reason"],
+    ["both, with a non-text reason", { quote: NOTICED, reason: 9 }, "give either a quote or a reason"],
+    ["empty", { reason: "  " }, "reason: dropped: needs at least 1 character"],
+    ["over the limit", { reason: "字".repeat(161) }, "160"],
+    ["non-text", { reason: 9 }, "reason: dropped: expected text"],
+  ] as const)("gives a declaration note for %s and still counts the neighbouring quote", (_case, fields, message) => {
+    const result = check({ receipts: [auditReceipt(SCENT)], keySources: [SCENT], draft: REPAIRED, auditLimits: [
+      { source: SCENT.doi, area: "allocation_blinding_and_deviations", ...fields }, ENTRIES[1],
+    ] });
+    expect(result.notes).toContainEqual(expect.stringContaining(`audit_limits[0]`));
+    expect(result.notes).toContainEqual(expect.stringContaining(message));
+    expect(result.notes?.filter((note) => note.startsWith(OWED_NOTE_START(SCENT)))).toEqual([
+      auditLimitsOwedNote(name(SCENT), SCENT.doi, [{ area: "allocation_blinding_and_deviations", mark: "unclear" }]).text,
+    ]);
+    expect(result).not.toHaveProperty("audit_limit_reasons");
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
+    expect(result.round?.number).toBe(1);
+  });
+
+  it("keeps the first 60 usable entries and notes the marked area left past the cap", () => {
+    const reason = "This result describes the comparison group alone.";
+    const entry = { source: SCENT.doi, area: "comparator_program_and_competence", reason };
+    const result = check({ receipts: [auditReceipt(SCENT)], keySources: [SCENT], draft: REPAIRED, auditLimits: [
+      ...Array.from({ length: 60 }, () => entry), ENTRIES[0],
+    ] });
+    expect(result.notes).toContainEqual(expect.stringContaining("kept at most 60 items"));
+    expect(result.notes?.filter((note) => note.startsWith(OWED_NOTE_START(SCENT)))).toEqual([
+      auditLimitsOwedNote(name(SCENT), SCENT.doi, [{ area: "allocation_blinding_and_deviations", mark: "unclear" }]).text,
+    ]);
+    expect(result).toHaveProperty("audit_limit_reasons", [{ source: name(SCENT).text,
+      areas: [{ area: "what the comparison group got", reason }] }]);
+    expect(result.next_steps).toEqual([]);
+    expect(result.round?.number).toBe(1);
   });
 
   it("records the note in the findings ledger, where it is on", () => {
@@ -238,10 +298,7 @@ describe("bug report 134, invented: a program known only by its generic name, an
       limits: [`AskRigor's method audit of "Program study" (${GENERIC.doi}) in this research recorded that the paper ` +
         "does not describe the treatment given."],
       notes: [`${OWED_NOTE_START(GENERIC)}that the paper does not describe the treatment given ` +
-        "(intervention_program_and_fidelity). Say each beside the result that rests on it, in the answer's language " +
-        "and your own words, or why it does not bear on that result, and give later_inputs.audit_limits an entry for " +
-        `each: {source: ${GENERIC.doi}, area: intervention_program_and_fidelity, quote: those words copied from ` +
-        "answer_draft}."],
+        "(intervention_program_and_fidelity). " + GUIDANCE + entryGuidance(GENERIC.doi)],
     });
     expectSameCheck(result, before);
   });
@@ -320,7 +377,8 @@ describe("where nothing must change (W49)", () => {
 
   it("a receipt from before this build, without lim: nothing, even with entries given (0, 0)", () => {
     const result = check({ receipts: [auditReceipt(STUDY, { withBuild: false })], keySources: [STUDY], draft: DRAFT,
-      auditLimits: [{ source: STUDY.doi, area: "harms_capture_and_follow_up", quote: "words the answer never shows" }] });
+      auditLimits: [{ source: STUDY.doi, area: "harms_capture_and_follow_up", reason: "This result describes who took part." }] });
+    expect(result).not.toHaveProperty("audit_limit_reasons");
     expect(added(result, before())).toEqual({ limits: [], notes: [] });
     expect(result.limits).toEqual(before().limits);
   });

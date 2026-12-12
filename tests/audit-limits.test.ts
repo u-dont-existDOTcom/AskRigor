@@ -166,11 +166,16 @@ describe("the audit result's sentence (W49 point 4)", () => {
   const sign = (claims: Parameters<typeof issueResearchReceipt>[1], kind: "study_audit" | "review_audit" = "study_audit") =>
     issueResearchReceipt(kind, { id: PMCID, doi: DOI, status: "complete_with_unresolved_fields", ...claims },
       { secret: SECRET });
-  const ASK = "Where the answer uses this study's result, say each beside that result, in the answer's language and " +
-    "your own words, or say why it does not bear on that result";
-  const FINAL = ", and give finalize_research an entry for each in later_inputs.audit_limits as {source, area, quote}: " +
-    "source this study's id as key_sources gives it, area the audit's area name, and quote those words as answer_draft " +
-    "has them.";
+  const SAY = "Beside the result, explain in your own words the marked areas that most affect it. Give more detail " +
+    "when the study is central to the answer.";
+  // Gemini's final check takes no reasons and has no panel for them, so its sentence is unchanged by owner answer 507a.
+  const GEMINI = "Where the answer uses this study's result, say each beside that result, in the answer's language and " +
+    "your own words, or say why it does not bear on that result.";
+  const ASK = SAY + " For every other marked area, give AskRigor a few words in the answer's language explaining " +
+    "why it does not affect that result.";
+  const FINAL = " Give finalize_research one later_inputs.audit_limits entry per marked area. Use the study's id " +
+    "from key_sources and the audit's area name. Give either {source, area, quote} with words copied from " +
+    "answer_draft or {source, area, reason} with your explanation.";
 
   it("names each part the audit marked, by label and area name, and asks for the answer's words", () => {
     // What to do past 60 marked areas is the final check's note alone, when it happens (the review of #672).
@@ -206,16 +211,17 @@ describe("the audit result's sentence (W49 point 4)", () => {
     const gemini = auditLimitsResultNote(sign({ lim: ["cmp"], unc: ["alb"] }), SECRET, false);
     expect(gemini).toBe("This audit marked limits in: what the comparison group got " +
       "(comparator_program_and_competence). It could not establish from the paper: allocation, blinding and departures " +
-      `from the plan (allocation_blinding_and_deviations). ${ASK}.`);
+      `from the plan (allocation_blinding_and_deviations). ${GEMINI}`);
     expect(gemini).not.toContain("finalize_research");
     expect(gemini).not.toContain("later_inputs");
+    expect(gemini).not.toContain("final check");
   });
 });
 
 describe("later_inputs.audit_limits and each study's latest audit (W49 point 5a and 5b)", () => {
   const ENTRY = { source: DOI, area: "allocation_blinding_and_deviations", quote: "Its groups may have told the scents apart." };
 
-  it("is a later input of finalize_research: a strict list of up to 60 entries of source, area and quote", () => {
+  it("is a later input of finalize_research: keeps the original quote form and the 60-entry bound", () => {
     expect(laterInputNames("finalize_research")).toContain("audit_limits");
     expect(auditLimitsInputSchema.parse([{ ...ENTRY, source: ` ${DOI} ` }])).toEqual([ENTRY]);
     for (const area of STUDY_METHOD_AUDIT_DOMAINS) expect(auditLimitsInputSchema.safeParse([{ ...ENTRY, area }]).success).toBe(true);
@@ -225,6 +231,16 @@ describe("later_inputs.audit_limits and each study's latest audit (W49 point 5a 
     ]) expect(auditLimitsInputSchema.safeParse([bad]).success, JSON.stringify(bad).slice(0, 80)).toBe(false);
     expect(auditLimitsInputSchema.safeParse(Array.from({ length: 60 }, () => ENTRY)).success).toBe(true);
     expect(auditLimitsInputSchema.safeParse(Array.from({ length: 61 }, () => ENTRY)).success).toBe(false);
+  });
+
+  it("accepts a trimmed reason up to 160 Unicode code points, with exactly one of quote and reason", () => {
+    const entry = { source: DOI, area: ENTRY.area };
+    const reason = "𠮷".repeat(160);
+    expect(auditLimitsInputSchema.parse([{ ...entry, reason: ` ${reason} ` }])).toEqual([{ ...entry, reason }]);
+    for (const fields of [{}, { reason: undefined }, { quote: undefined }, { quote: ENTRY.quote, reason: "理由" }, { reason: "" }, { reason: "　 " },
+      { reason: 42 }, { reason: reason + "字" }]) {
+      expect(auditLimitsInputSchema.safeParse([{ ...entry, ...fields }]).success).toBe(false);
+    }
   });
 
   it("keeps each study's marks from its latest-issued audit, by each identifier, in whatever order they come", () => {
@@ -249,6 +265,9 @@ describe("later_inputs.audit_limits and each study's latest audit (W49 point 5a 
 });
 
 describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)", () => {
+  const guidance = "Beside the result, explain in your own words the marked areas that most affect it. Give more detail when the study is " +
+    "central to the answer. For every other marked area, give AskRigor a few words in the answer's language explaining why " +
+    "it does not affect that result.";
   const NAME = rule`"Scent study" (${PMCID})`;
   const marks = (limited: AuditArea[], unclear: AuditArea[], undescribed: ("intervention" | "comparator")[] = []):
     AuditLimitMarks => ({ limited, unclear, undescribed });
@@ -272,6 +291,9 @@ describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)
       "allocation, blinding and departures from the plan. The paper does not describe the treatment given.");
     // Only the study's name is an inserted value; every other word is the rule's own.
     expect(limit.values).toEqual([NAME]);
+    // The reader sees the limit in the panel: it states what the audit marked, with no guidance for the AI.
+    expect(limit.text).not.toContain("Beside the result");
+    expect(limit.text).not.toContain("give AskRigor");
     expect(auditLimitsLimit(NAME, marks([], ["registration_protocol_and_analysis_plan"])).text).toBe(
       `AskRigor's method audit of "Scent study" (${PMCID}) in this research could not establish from the paper: ` +
       "registration and analysis plan.");
@@ -280,21 +302,19 @@ describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)
       "the treatment given or the comparison given.");
   });
 
-  it("lists the owed areas a cited study's answer has no shown words for, by label and area name, by mark", () => {
+  it("lists uncovered areas by mark and gives both ways to account for them", () => {
     const note = auditLimitsOwedNote(NAME, PMCID, owedAuditAreas(SCENT));
     expect(note.text).toBe(`The answer cites "Scent study" (${PMCID}), whose method audit here recorded limits in: ` +
       "what the comparison group got (comparator_program_and_competence); and what it could not establish from the " +
-      "paper: allocation, blinding and departures from the plan (allocation_blinding_and_deviations). Say each beside " +
-      "the result that rests on it, in the answer's language and your own words, or why it does not bear on that " +
-      "result, and give later_inputs.audit_limits an entry for each: {source: PMC7000049, area: each area's name as " +
-      "given in parentheses above, quote: those words copied from answer_draft}.");
+      "paper: allocation, blinding and departures from the plan (allocation_blinding_and_deviations). " + guidance +
+      " In later_inputs.audit_limits, use source PMC7000049 and the area name shown above. Give each marked area " +
+      "either a quote copied from answer_draft or your reason.");
     expect(note.values).toEqual([NAME, PMCID]);
     expect(auditLimitsOwedNote(NAME, PMCID, owedAuditAreas(marks([], [], ["intervention"]))).text).toBe(
       `The answer cites "Scent study" (${PMCID}), whose method audit here recorded that the paper does not describe ` +
-      "the treatment given (intervention_program_and_fidelity). Say each beside the result that rests on it, in the " +
-      "answer's language and your own words, or why it does not bear on that result, and give " +
-      "later_inputs.audit_limits an entry for each: {source: PMC7000049, area: intervention_program_and_fidelity, " +
-      "quote: those words copied from answer_draft}.");
+      "the treatment given (intervention_program_and_fidelity). " + guidance +
+      " In later_inputs.audit_limits, use source PMC7000049 and the area name shown above. Give each marked area " +
+      "either a quote copied from answer_draft or your reason.");
   });
 
   const source = (cited: boolean, given = SCENT) =>
@@ -330,8 +350,8 @@ describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)
       expect(review.limits).toHaveLength(5);
       expect(review.notes.length).toBeGreaterThan(0);
       const guidance = review.notes.map(({ note }) => note.text).join(" ");
-      expect(guidance).toContain("any 60");
-      expect(guidance).toContain("in the answer");
+      expect(guidance).toContain("up to 60 entries across the cited studies");
+      expect(guidance).toContain("Areas without an entry stay in the note");
       expect(guidance).not.toContain("an entry for each:");
     }
   });
@@ -341,7 +361,7 @@ describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)
     expect(reviewAuditLimits([source(false)], [], shown(""), normalizeIdentifier).limits).toHaveLength(1);
     for (const given of [marks([], []), undefined]) {
       expect(reviewAuditLimits([{ ...source(true), marks: given }], [], shown(""), normalizeIdentifier))
-        .toEqual({ limits: [], notes: [] });
+        .toEqual({ limits: [], notes: [], reasons: [] });
     }
   });
 

@@ -14,7 +14,7 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
-import { auditLimitsInputSchema } from "./audit-limits.js";
+import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
@@ -188,14 +188,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "full text read), beside or in the sentence citing it, in the answer's language, copied from answer_draft. " +
         "A cited key source without an entry, or whose quote the answer doesn't show, holds the answer back under the " +
         "reading-depth check."),
-    // W49 (bug reports 103, 119 and 134): for each area a key study's method audit here marked, the answer's words on it,
-    // beside the result that rests on it (audit-limits.ts). Notes only; nothing holds the answer back.
+    // Owner answer 507a. Both forms use the existing later input.
     audit_limits: auditLimitsInputSchema.optional()
       .describe("For each area a key source's method audit in this research marked (a limit, something it could not " +
-        "establish from the paper, or a program the paper does not describe), one entry: source, the key source's id " +
-        "as key_sources gives it; area, the audit's area name; and quote, the answer's own words on that area of that " +
-        "study, beside the result that rests on it, in the answer's language, copied from answer_draft. AskRigor's " +
-        "notes check these quotes exactly against answer_draft; none of it holds the answer back."),
+        "establish from the paper, or a program the paper does not describe): " + AUDIT_LIMITS_GUIDANCE +
+        " Give one entry per marked area. Use the study's id from key_sources and " +
+        "the audit's area name. Give either {source, area, quote} with words copied from answer_draft or " +
+        `{source, area, reason} with your explanation. A reason can have up to ${AUDIT_LIMITS_LIMITS.reasonCharacters} characters. ` +
+        `The check keeps the first ${AUDIT_LIMITS_LIMITS.entries} usable entries. Any uncovered areas stay in a note. ` +
+        "None of it holds the answer back."),
     // The free Claude test of 5 Nov 2026 (absence-searches.ts): before saying something was not found, the key name's
     // other spellings, older names and synonyms, each searched, and a source beyond PubMed and Europe PMC.
     name_forms: nameFormsSchema.optional()

@@ -149,7 +149,7 @@ import type { NewsCard } from "./news/card.js";
 import { signedNewsClaims } from "./news/claims.js";
 import type { NewsLine, NewsLineLookup, NewsLineRequest, NewsWebPage } from "./news/web-page.js";
 import { newsStagingSchema } from "./news/staging.js";
-import { AuditLimitsByStudy, reviewAuditLimits } from "./audit-limits.js";
+import { AuditLimitsByStudy, auditLimitReasonsSchema, reviewAuditLimits } from "./audit-limits.js";
 
 /**
  * Server-side completion gate for MCP research (finalize_research).
@@ -1805,6 +1805,7 @@ const finalizeResearchRetainedOutputSchema = z.object({
 }).strict();
 
 export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema.extend({
+  audit_limit_reasons: auditLimitReasonsSchema.optional(),
   full_research_next: fullResearchNextSchema.optional(),
   check_delta: checkDeltaSchema.extend({ summary: z.string() }).optional(),
   next_steps: finalizeResearchRetainedOutputSchema.shape.next_steps.describe(
@@ -3643,10 +3644,11 @@ export function finalizeResearch(
       }
     }
   }
+  let auditLimitReasons: FinalizeResearchOutput["audit_limit_reasons"];
   // W49 (bug reports 103, 119 and 134; audit-limits.ts): what each key source's latest study audit here marked, the
   // areas limitation_identified or unclear and a program the paper does not describe. Each key source with any gets a
-  // limit; one the draft cites gets notes until later_inputs.audit_limits gives each owed area words the draft shows,
-  // matched exactly, with no tie to the paragraph citing it. Which words say which area is the model's declaration.
+  // limit. A cited source gets a note for each group of areas with neither a shown quote nor an AI reason.
+  // Only the panel result receives the reasons. The meaning judge still gets the audit's marked areas.
   // The quote must occur in the text the reader sees, including link labels. As quoteLocator compares a quote by its
   // text, a link in the quote counts by its label, so a sentence copied exactly with its link is found, and a link's
   // edges are word boundaries too ("drink[1](…)" ends the word "drink"; the review of #421). Words only in a link's
@@ -3665,6 +3667,7 @@ export function finalizeResearch(
       id: source.id, key: normalizeIdentifier(source.id), name: keySourceName(source),
       marks: studyAuditLimits.get(source.id), cited: citedSources.has(index)
     })), input.audit_limits ?? [], shown, normalizeIdentifier);
+    if (review.reasons.length > 0) auditLimitReasons = review.reasons;
     for (const limit of review.limits) requireLimit(limit);
     for (const { kind, note } of review.notes) addStep(kind, note);
   }
@@ -5402,6 +5405,7 @@ export function finalizeResearch(
       summary: checkDeltaText(comparison.delta, { stopped: status === "stopped", stillChecking: status === "not_ready",
         researchPending: fullResearchPending }) } }),
     ...(shownNotes.length === 0 ? {} : { notes: shownNotes }),
+    ...(auditLimitReasons === undefined ? {} : { audit_limit_reasons: auditLimitReasons }),
     ...(researchPlan(input) === undefined ? {} : { research_plan: researchPlan(input) }),
     next_steps: nextSteps,
     next_step_kinds: stepKinds,
