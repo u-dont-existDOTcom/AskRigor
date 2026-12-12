@@ -1611,6 +1611,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "full_text_read",
   "full_text_route_failure",
   "full_text_with_body",
+  "funder_stake_unclear",
   "funding",
   "funding_conflicts_and_analytic_control",
   "funding_panel_conflicts_and_analytic_control",

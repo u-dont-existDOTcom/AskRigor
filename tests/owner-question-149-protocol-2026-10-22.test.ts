@@ -1,4 +1,5 @@
 import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
+import { withoutIndentation } from "./helpers/core-layout.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -31,7 +32,7 @@ const PINS = {
 const REVISION_DATE = "2026-10-22";
 // The current file also includes owner answer 193a (HRP 20.6.32, 2026-10-29); the undo chain removes later layers.
 const CURRENT = {
-  version: "20.6.55", revisionDate: "2026-12-05", sha256: "0ad75ce70ab52347167844c4a92eedb4b1c577e29d12d7aaee27e4e5e35864a9",
+  version: "20.6.55", revisionDate: "2026-12-05", sha256: "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088",
 } as const;
 // Universal does not change.
 const UNIVERSAL = {
@@ -196,7 +197,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
       const [span, ...others] = protocolNamedElements(text, RULE.name);
       expect(others).toEqual([]);
       const canonical = bytes.subarray(span!.byte_start, span!.byte_end_exclusive).toString("utf8");
-      expect(canonical).toBe(RULE_XML.trimStart());
+      expect(canonical).toBe(withoutIndentation(RULE_XML));
       const served = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: RULE.name } });
       expect(served.isError).not.toBe(true);
       expect(served.structuredContent).toMatchObject({ ok: true, complete: true, text: canonical });
@@ -205,7 +206,7 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
       const response = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "core" } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
-      expect(core.split(RULE_XML)).toHaveLength(2);
+      expect(core.split(withoutIndentation(RULE_XML))).toHaveLength(2);
       expect(normalize(core)).toContain(RULE.text);
     } finally {
       await client.close();

@@ -388,8 +388,18 @@ describe("publishing at the save", () => {
     const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
     for (const [number, expected] of [["P-1001", "Only studies from interested parties"], ["P-1002", "Who paid wasn't checked"]]) {
       const finding = (await loadAtlasFinding(source, number!))!;
-      expect(renderAtlasFinding(finding)).toContain(expected!.replace("'", "&#39;"));
+      expect(renderAtlasFinding(finding)).toContain(expected!.replaceAll("'", "&#39;"));
     }
+  });
+
+  it("shows that independence was not established for a finding signed independence_unconfirmed", async () => {
+    const publications = new InMemoryAtlasPublicationStore();
+    const h = harness(publications);
+    await h.save(VELMOR_CARD, FREE, "1", { ff: ["1:independence_unconfirmed"] });
+    await h.service.publicationsSettled();
+    const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
+    const finding = (await loadAtlasFinding(source, "P-1001"))!;
+    expect(renderAtlasFinding(finding)).toContain("No study shown to be independent");
   });
 
   it("looks the card's sources up for their titles once, and publishes without them when the lookup fails", async () => {

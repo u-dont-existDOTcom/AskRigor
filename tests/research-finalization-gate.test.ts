@@ -3657,12 +3657,22 @@ describe("findings card at the final gate", () => {
   });
 
 
-  it("excludes the Atlas flag when a cited source is declared against its backer's interest", () => {
+  // The review of #631 (8 Dec 2026, point 6): funder_stake_unclear never counts as a study without a stake.
+  it("keeps a finding resting on a funder_stake_unclear source flagged as unconfirmed", () => {
+    const paper = "10.1002/art.41142";
+    const result = finalizeResearch({ ...READY, findings_card: withFinding({ sources: [paper], tags: ["full_text_read"] }),
+      key_sources: READY.key_sources.map((key) => ({ ...key, funding: "funder_stake_unclear" })) }, options);
+    expect(result.findings_card?.status).toBe("checked");
+    const signed = verifyResearchReceipt(result.finalization_receipt!, options);
+    expect(signed.ok ? signed.claims.ff : "unverified").toEqual(["1:independence_unconfirmed"]);
+  });
+
+  it("excludes the Atlas flag only when the direction is readably against interest", () => {
     const paper = "10.1002/art.41142";
     const call = { ...READY, findings_card: withFinding({ sources: [paper], tags: ["full_text_read"] }),
       key_sources: READY.key_sources.map((key) => ({ ...key, funding: "interested_party" })),
     };
-    const finalize = (against_interest: string[]) => finalizeResearch({ ...call, later_inputs: {
+    const finalize = (against_interest: unknown) => finalizeResearch({ ...call, later_inputs: {
       funding_recommendations: [{ recommendation: "a conclusion", sources: [paper], against_interest,
         independent_search: "none_found", registry_count: "not_counted" }],
     } }, options);
@@ -3676,7 +3686,11 @@ describe("findings card at the final gate", () => {
     };
     expect(flags(favorable)).toEqual(["1:interested_party_only"]);
     expect(flags(adverse)).toBeUndefined();
-    expect(adverse.limits.join(" ")).not.toContain("Only studies by parties");
+    // An unreadable direction removes no caution from the card; the panel still notes it.
+    const unreadable = finalize(paper);
+    expect(flags(unreadable)).toEqual(["1:interested_party_only"]);
+    expect(unreadable.notes.join(" ")).toContain("could not be read from the declaration");
+    expect(adverse.limits.join(" ")).not.toContain("No study cited for");
   });
 
   // Owner answer 139c (2026-10-20): what a quick answer can't do, derived exactly from the call's own receipts.
@@ -4372,7 +4386,7 @@ describe("funding declarations at the final check", () => {
     }, options);
     expect(checked.status).toBe("not_ready");
     expect(checked.next_steps).toEqual([
-      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, paper_doesnt_say, not_checked.`,
+      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked.`,
     ]);
     expect(checked.next_step_kinds).toEqual(["declaration"]);
   });
@@ -4406,12 +4420,98 @@ describe("funding declarations at the final check", () => {
     expect(checked.status).toBe("ready_with_limits");
     expect(checked.next_steps).toEqual(baseline.next_steps);
     expect(checked.round).toEqual(baseline.round);
-    expect(checked.limits).toContain("Only studies by parties who gain from the result support the invented option. " +
-      "No study without that stake was found.");
+    expect(checked.limits).toContain(noIndependent + " All the cited studies were by parties who gain from the result. " +
+      "The search found no study shown to be independent.");
     expect(checked.limits).toContain("The other trials by parties who gain from the result weren't counted.");
     expect(new Set(looked)).toEqual(new Set(["invented-paper-text"]));
     expect(checked.notes?.join(" ")).not.toContain("funding quote");
     expect(JSON.stringify(checked)).not.toContain(funding_quote);
+  });
+
+  const noIndependent = "No study cited for the invented option was shown to be independent.";
+  const tieKinds = "At least one study has a tie through a free product, fees for other work or authors with no stated " +
+    "role in the study's design, analysis or writing.";
+  const second = "10.1000/invented-repeat";
+  const fundingPanel = (statuses: string[], declaration: Record<string, unknown> = {}, quote?: string) => {
+    const ids = [source, second].slice(0, statuses.length);
+    const { key_sources: _sources, ...base } = request;
+    return finalizeResearchRaw({ ...base, receipts: ids.map((doi) => sign("study_audit", { doi })), later_inputs: {
+      key_sources: ids.map((id, index) => ({ id, status: "validated", read_depth: "full_text_audited",
+        funding: statuses[index], ...(index === 1 && quote ? { funding_quote: quote } : {}) })),
+      funding_recommendations: [{ ...conclusion, sources: ids, ...declaration }],
+    } }, options);
+  };
+
+  it.each([
+    ["free product", "The supplier gave us filters and had no role in design, analysis or publication."],
+    ["other fees", "The supplier paid the authors for other work."],
+    ["author without a stated role", "One author disclosed a tie. No role in design, analysis or writing was stated."],
+  ])("describes %s without inferring which tie each study has or whether it confirms a lead", (_kind, quote) => {
+    const checked = fundingPanel(["interested_party", "lesser_tie"], {}, quote);
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.limits.join(" ")).toContain(tieKinds);
+    expect(checked.limits.join(" ")).toContain("A party that gains from the result was behind at least one cited study.");
+    expect(checked.limits.join(" ")).toContain(noIndependent);
+    expect(checked.limits.join(" ")).toContain("The search found no study shown to be independent.");
+    expect(checked.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    expect(checked.limits.join(" ")).not.toMatch(/authors those parties pay|cannot confirm|did not confirm/u);
+  });
+
+  it.each([
+    [["lesser_tie"], "found", "The search found a study reported as independent.", false],
+    [["funder_stake_unclear"], "not_searched", "No search for an independent study was done.", false],
+    [["interested_party", "funder_stake_unclear"], "none_found", "The search found no study shown to be independent.", true],
+    [["interested_party", "paper_doesnt_say"], "found", "The search found a study reported as independent.", true],
+    [["interested_party", "not_checked"], "not_searched", "No search for an independent study was done.", true],
+    [["paper_doesnt_say", "not_checked"], "none_found", "The search found no study shown to be independent.", false],
+  ] as const)("reports the cited support and declared search for %j with %s", (statuses, search, wording, hasLead) => {
+    const checked = fundingPanel([...statuses], { independent_search: search });
+    expect(checked.next_steps).toEqual([]);
+    const summary = checked.limits.find((limit) => limit.includes(noIndependent));
+    expect(summary).toContain(wording);
+    expect(summary).not.toContain("All the cited studies were by parties who gain");
+    expect(checked.limits.includes("The other trials by parties who gain from the result weren't counted.")).toBe(hasLead);
+  });
+
+  it("limits the unchecked funding statement to cited studies with that status", () => {
+    const mixed = fundingPanel(["interested_party", "not_checked"]);
+    expect(mixed.limits).toContain("Who paid was not checked for at least one study cited for the invented option.");
+    expect(mixed.limits).not.toContain("Who paid for the studies behind the invented option wasn't checked.");
+    const empty = fundingPanel(["interested_party"], { sources: [] });
+    expect(empty.limits.join(" ")).not.toMatch(/was not checked|wasn't checked/u);
+    expect(empty.limits.join(" ")).toContain(noIndependent);
+  });
+
+  it("limits the interested-party finding to the cited studies when the search found another study", () => {
+    const checked = fundingPanel(["interested_party"], { independent_search: "found" });
+    const report = checked.limits.find((limit) => limit.includes(noIndependent));
+    expect(report).toContain("All the cited studies were by parties who gain from the result.");
+    expect(report).toContain("The search found a study reported as independent.");
+    expect(report).not.toContain("Only studies by parties");
+  });
+
+  it("omits the independence assessment when a cited study has no known stake or is declared against interest", () => {
+    for (const checked of [fundingPanel(["interested_party", "no_stake_found"]),
+      fundingPanel(["interested_party", "lesser_tie"], { against_interest: [second] })]) {
+      expect(checked.limits.join(" ")).not.toContain(noIndependent);
+    }
+  });
+
+  it.each([[source], [[null]], [["10.1000/not-cited"]]])("omits direction-dependent statements for unusable against_interest %j", (given) => {
+    const checked = fundingPanel(["interested_party"], { against_interest: given });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.notes).toContain("The direction of the result for the invented option could not be read from the declaration.");
+    expect(checked.limits.join(" ")).not.toMatch(/All the cited studies|No study cited for|weren't counted/u);
+  });
+
+  it("keeps the funding assessment but omits an unreadable trial count", () => {
+    const checked = fundingPanel(["interested_party"], { registry_count: { registry: "ctgov", found: 4 } });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.notes).toContain("The trial count supplied for the invented option could not be verified.");
+    expect(checked.limits.join(" ")).toContain("All the cited studies were by parties who gain from the result.");
+    expect(checked.limits.join(" ")).not.toContain("weren't counted");
   });
 
   it.each(["paper_doesnt_say", "no_stake_found"])("refuses %s from an abstract and shows the unchecked limit", (funding) => {
@@ -4421,9 +4521,59 @@ describe("funding declarations at the final check", () => {
         funding_recommendations: [conclusion],
       } }, options);
     expect(result.status).toBe("not_ready");
-    expect(result.limits).toContain("Who paid for the studies behind the invented option wasn't checked.");
-    expect(result.limits.join(" ")).not.toContain("No study without that stake");
+    expect(result.limits).toContain("Who paid was not checked for at least one study cited for the invented option.");
+    expect(result.limits.join(" ")).toContain(noIndependent);
     expect(result.next_steps.join(" ")).toContain(funding + " requires read_depth full_text_read or full_text_audited");
+  });
+
+  // The review of #631 (8 Dec 2026, point 4): against_interest and registry_count take defaults; independent_search does not.
+  it("defaults a missing against_interest to none and registry_count to not_counted, and still requires independent_search", () => {
+    const { key_sources: _sources, ...base } = request;
+    const run = (recommendation: Record<string, unknown>) => finalizeResearchRaw({ ...base, later_inputs: {
+      key_sources: request.key_sources.map((key) => ({ ...key, funding: "interested_party" })),
+      funding_recommendations: [recommendation],
+    } }, options);
+    const full = run(conclusion);
+    const { against_interest: _against, registry_count: _count, ...short } = conclusion;
+    const defaulted = run(short);
+    expect(defaulted.status).toBe("ready_with_limits");
+    expect(defaulted.next_steps).toEqual(full.next_steps);
+    expect(defaulted.notes).toEqual(full.notes);
+    expect(defaulted.limits).toEqual(full.limits);
+    expect(defaulted.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    const { independent_search: _search, ...noSearch } = conclusion;
+    const missing = run(noSearch);
+    expect(missing.notes).toContain("funding_recommendations[0]: dropped as a whole, since its required " +
+      "independent_search could not be used: send it again with that field usable, or leave it out.");
+    expect(missing.limits.join(" ")).not.toContain(noIndependent);
+    expect(defaulted.notes?.join(" ")).not.toContain("funding_recommendations");
+  });
+
+  // The review of #631 (8 Dec 2026, point 6): a funder that is stated but whose link to what was studied could not be
+  // established is declared funder_stake_unclear: a limit names the source, and it never stands for no_stake_found.
+  it("lets funder_stake_unclear pass with a limit naming the source, without a full read and without confirming a lead", () => {
+    const unclear = "10.1000/invented-unclear-funder";
+    const { key_sources: _sources, ...base } = request;
+    const result = finalizeResearchRaw({
+      ...base, receipts: [...request.receipts, sign("study_audit", { doi: unclear })],
+      later_inputs: {
+        key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" },
+          { id: unclear, status: "validated", read_depth: "full_text_audited", funding: "funder_stake_unclear" }],
+        funding_recommendations: [{ ...conclusion, sources: [source, unclear] }],
+      },
+    }, options);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
+    expect(result.limits.filter((limit) => limit.startsWith("The funder of "))).toEqual([
+      `The funder of ${unclear} is stated, but whether that funder had a stake in the result couldn't be established.`]);
+    const abstract = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
+      key_sources: [{ id: source, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }], later_inputs: {
+        key_sources: [{ id: source, status: "lead_only", read_depth: "abstract_only", funding: "funder_stake_unclear" }],
+        funding_recommendations: [conclusion],
+      } }, options);
+    expect(abstract.next_steps.join(" ")).not.toContain("funder_stake_unclear requires");
+    expect(abstract.limits.some((limit) => limit.startsWith("The funder of ") && limit.includes(source))).toBe(true);
+    expect(abstract.limits.join(" ")).not.toContain("All the cited studies were by parties who gain");
   });
 
   it("does not match a reworded funding quote or use support declared for a different recommendation", () => {
@@ -4441,8 +4591,8 @@ describe("funding declarations at the final check", () => {
       }
     }, { ...options, fundingText: () => ({ kind: "full_text", blocks: [{ text: "Le fabricant a financé l’étude." }] }) });
     expect(result.notes?.join(" ")).toContain("wasn't found word for word in stored source text");
-    expect(result.limits).toContain("Only studies by parties who gain from the result support option A. " +
-      "No study without that stake was found.");
+    expect(result.limits).toContain("No study cited for option A was shown to be independent. " +
+      "All the cited studies were by parties who gain from the result. The search found no study shown to be independent.");
     expect(result.limits.join(" ")).not.toContain("option B");
     expect(JSON.stringify(result)).not.toContain(funding_quote);
   });
@@ -4461,7 +4611,8 @@ describe("funding declarations at the final check", () => {
     }, options);
     const counted = finish(registryReceipt(search_query));
     expect(counted.next_steps).toEqual([]);
-    expect(counted.limits).toContain("Only studies by parties who gain from the result support the invented option. No search for one was done.");
+    expect(counted.limits).toContain(noIndependent + " All the cited studies were by parties who gain from the result. " +
+      "No search for an independent study was done.");
     expect(counted.limits).toContain("The reported trial count for Example Party in ClinicalTrials.gov is " +
       "7 found, 3 with posted results or a paper, 2 ended over two years ago with neither, and 2 set aside.");
     expect(counted.limits.join(" ")).not.toContain(search_query);

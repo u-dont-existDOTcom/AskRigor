@@ -511,7 +511,7 @@ const FUNDING_LABELS: Record<NonNullable<ShownFinding["fundingFlag"]>, string> =
   interested_party_only: "Only studies from interested parties",
   funding_not_checked: "Who paid wasn't checked",
   funding_not_reported: "Some papers didn't say who paid",
-  independence_unconfirmed: "No independent study cited",
+  independence_unconfirmed: "No study shown to be independent",
 };
 
 function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml {

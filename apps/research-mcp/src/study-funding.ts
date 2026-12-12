@@ -4,7 +4,10 @@ import { z } from "zod";
 
 import type { SourceLineDocument } from "./source-lines.js";
 
-export const FUNDING_STATUSES = ["interested_party", "lesser_tie", "no_stake_found", "paper_doesnt_say", "not_checked"] as const;
+// funder_stake_unclear (the review of #631, 8 Dec 2026, point 6): the funder is stated, but its link to what was studied
+// could not be established (WhoHasAStake). It is not no_stake_found and never confirms a lead.
+export const FUNDING_STATUSES = ["interested_party", "lesser_tie", "no_stake_found", "funder_stake_unclear", "paper_doesnt_say",
+  "not_checked"] as const;
 type FundingStatus = typeof FUNDING_STATUSES[number];
 const sourceId = z.string().trim().min(1).max(600);
 const trialCount = z.number().int().nonnegative();
@@ -31,15 +34,21 @@ export const fundingQuoteSchema = z.string().min(1).max(1500).refine((value) => 
 export const fundingRecommendationsSchema = z.array(z.object({
   recommendation: z.string().trim().min(1).max(400),
   sources: z.array(sourceId).max(30),
-  against_interest: z.array(sourceId).max(30)
+  // Preserve an unreadable field as null through salvage and re-parsing. Only a missing field gets its default.
+  against_interest: z.array(sourceId).max(30).nullable().catch(null).default([])
     .describe("Those of its sources whose result goes against the stake of the party behind the study."),
   independent_search: z.enum(["found", "none_found", "not_searched"]),
-  registry_count: z.union([z.literal("not_counted"), registryCount]),
+  registry_count: z.union([z.literal("not_counted"), registryCount]).nullable().catch(null).default("not_counted"),
 }).strict()).max(20).describe("Each recommendation or main conclusion, its key sources, and search and registry declarations.");
+
+export const UNCLEAR_FUNDER_GUIDANCE = "Declare a known interested party or lesser tie even if another funder's stake is unclear. " +
+  "Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines " +
+  "the study's classification. State the unresolved link beside the source in either case.";
 
 export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call give the key_sources list in " +
   "later_inputs.key_sources, with each source's read_depth and funding: " + FUNDING_STATUSES.join(", ") +
-  ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available.";
+  ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available. " +
+  UNCLEAR_FUNDER_GUIDANCE;
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
@@ -58,7 +67,13 @@ type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
-const ONLY_INTERESTED_SUPPORT = "Only studies by parties who gain from the result support ";
+const FUNDER_STAKE_UNCLEAR = "The funder of ";
+const NO_INDEPENDENT_STUDY = "No study cited for ";
+const SEARCH_OUTCOME = {
+  found: "The search found a study reported as independent.",
+  none_found: "The search found no study shown to be independent.",
+  not_searched: "No search for an independent study was done.",
+};
 const TRIALS_NOT_COUNTED = "The other trials ";
 const TRIALS_COUNTED = "The reported trial count for ";
 const TRIAL_COUNTS_DONT_ADD_UP = "The four trial counts don't add up for ";
@@ -110,6 +125,10 @@ export function checkStudyFunding({
     entries.set(normalizeId(source.id), status);
     if (status === "not_checked") limits.push(`Who paid wasn't checked for ${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
+    if (status === "funder_stake_unclear") {
+      limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +
+        "couldn't be established.");
+    }
     if (quote !== undefined) {
       // Only stored texts named by this paper's verified receipts. No fetching, interpreting or logging the quote.
       const documents = source.handles.flatMap((handle) => {
@@ -129,36 +148,51 @@ export function checkStudyFunding({
   for (const recommendation of recommendations ?? []) {
     const { recommendation: label, sources, against_interest, independent_search, registry_count } = recommendation;
     const sourceIds = new Set(sources.map(normalizeId));
-    const againstIds = new Set(against_interest.map(normalizeId).filter((id) => sourceIds.has(id)));
-    if (against_interest.some((id) => !sourceIds.has(normalizeId(id)))) {
-      notes.push("The against_interest IDs must also appear in sources for " + label + ".");
+    const directionReadable = against_interest !== null && against_interest.every((id) => sourceIds.has(normalizeId(id)));
+    if (!directionReadable) {
+      notes.push(`The direction of the result for ${label} could not be read from the declaration.`);
     }
-    for (const id of againstIds) if (entries.get(id) === "interested_party") againstInterest.add(id);
-    const statuses = sources.length === 0 ? ["not_checked"] : statusesFor(sources);
+    const againstIds = new Set(against_interest?.map(normalizeId));
+    // Only a readable declaration takes the card's caution off: an unreadable one removes nothing.
+    if (directionReadable) for (const id of againstIds) againstInterest.add(id);
+    const statuses = statusesFor(sources);
     const noStakeFound = statuses.includes("no_stake_found");
     if (!noStakeFound && statuses.includes("not_checked")) {
-      limits.push(`Who paid for the studies behind ${label} wasn't checked.`);
+      limits.push(`Who paid was not checked for at least one study cited for ${label}.`);
     }
     if (!noStakeFound && statuses.includes("paper_doesnt_say")) {
       limits.push(`Some of the papers behind ${label} didn't say who paid.`);
     }
-    const onlyInterestedInFavor = againstIds.size === 0 && statuses.every((status) => status === "interested_party");
-    if (onlyInterestedInFavor) {
-      const search = independent_search === "none_found" ? " No study without that stake was found."
-        : independent_search === "not_searched" ? " No search for one was done." : "";
-      limits.push(ONLY_INTERESTED_SUPPORT + label + "." + search);
+    const assessSupport = !noStakeFound && directionReadable && againstIds.size === 0;
+    const hasInterested = statuses.includes("interested_party");
+    if (assessSupport) {
+      const report = [`${NO_INDEPENDENT_STUDY}${label} was shown to be independent.`];
+      if (hasInterested) {
+        report.push(statuses.every((status) => status === "interested_party")
+          ? "All the cited studies were by parties who gain from the result."
+          : "A party that gains from the result was behind at least one cited study.");
+      }
+      if (statuses.includes("lesser_tie")) {
+        report.push("At least one study has a tie through a free product, fees for other work or authors with no stated " +
+          "role in the study's design, analysis or writing.");
+      }
+      report.push(SEARCH_OUTCOME[independent_search]);
+      limits.push(report.join(" "));
     }
-    if (onlyInterestedInFavor || registry_count !== "not_counted") {
+    if (registry_count === null) {
+      notes.push(`The trial count supplied for ${label} could not be verified.`);
+    } else if ((assessSupport && hasInterested) || registry_count !== "not_counted") {
       limits.push(...describeRegistryCount(registry_count, label, registrySearchPassed));
     }
   }
-  return { notes, limits, statusesFor, hasAgainstInterest: (ids: readonly string[]) => ids.some((id) => againstInterest.has(normalizeId(id))) };
+  return { notes, limits, statusesFor, hasAgainstInterest: (ids: readonly string[]) =>
+    ids.some((id) => againstInterest.has(normalizeId(id))) };
 }
 
 export const isFundingLimit = (limit: string): boolean =>
-  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid for the studies behind ",
-    "Some of the papers behind ", ONLY_INTERESTED_SUPPORT, TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP,
-    TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
+  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid was not checked for at least one study cited for ",
+    "Some of the papers behind ", FUNDER_STAKE_UNCLEAR, NO_INDEPENDENT_STUDY,
+    TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
 
 type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
 

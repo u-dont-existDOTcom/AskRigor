@@ -142,7 +142,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const section of index.index.filter(({ runtime }) => !runtime)) expect(core.furtherSections).not.toContain(section.name);
   });
 
-  it("keeps the draft core on one page while the exact 471 sentence exceeds the limit", async () => {
+  it("carries the exact approved 471 sentence in a single 40,000-byte page", async () => {
     const { call } = await server("off");
     const core = (await currentHrpCore())!;
     const result = await call("load_protocol", { protocol: "hrp", section: "core" });
@@ -150,9 +150,17 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     const previous = "A result only its maker's studies show is not independently confirmed: say so beside it and weigh it less.";
     const approved = "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. " +
       "A fair test against its backers counts more than a neutral one.";
-    expect(core.text).toContain(previous);
-    expect(Buffer.byteLength(core.text)).toBe(39_991);
-    expect(Buffer.byteLength(core.text.replace(previous, approved))).toBe(40_054);
+    expect(core.text.split("\n").filter((line) => line.includes(approved))).toEqual([approved]);
+    expect(core.text).not.toContain(previous);
+    expect(Buffer.byteLength(core.text)).toBe(38_965);
+  });
+
+  // The review of draft #631 (8 December 2026): the always-loaded sections carry no indentation, because their bytes
+  // count against the page (docs/design-decisions.md). A formatter must not restore it.
+  it("keeps every line of the always-loaded sections free of leading whitespace", async () => {
+    const core = (await currentHrpCore())!;
+    expect(core.text.split("\n").filter((line) => /^\s/u.test(line) && line.trim() !== "")).toEqual([]);
+    expect(core.text.split("\n").filter((line) => line !== "" && line.trim() === "")).toEqual([]);
   });
 
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {

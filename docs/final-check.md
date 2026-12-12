@@ -46,8 +46,12 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    note off.
 
 7. Every key source declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
-   `no_stake_found`, `paper_doesnt_say` or `not_checked`. The last two show a limit. Both `paper_doesnt_say` and
-   `no_stake_found` require `read_depth` of `full_text_read` or `full_text_audited`.
+   `no_stake_found`, `funder_stake_unclear`, `paper_doesnt_say` or `not_checked`. The last three show a limit naming
+   the source. Both `paper_doesnt_say` and `no_stake_found` require `read_depth` of `full_text_read` or
+   `full_text_audited`. Declare a known interested party or lesser tie even if another funder's stake is unclear.
+   Use `funder_stake_unclear` only when a named funder's link to the question is unresolved and no other tie determines
+   the study's classification. State the unresolved link beside the source in either case. A study with an unresolved
+   link cannot count as one without a stake or confirm a lead.
 
 `FINAL_CHECK_BLOCKING_RULES` in `research-finalization-gate.ts` names this set. A single admission point checks
 every proposed step against it. All other diagnostics return once in `notes`, worded for the AI to act on:
@@ -158,15 +162,25 @@ verbatim `funding_quote`. The server compares copied wording with stored text fo
 The AI declares the funding relationship. A quote mismatch is a note.
 
 In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
-list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`.
-Set `independent_search` to `found`, `none_found` or `not_searched`. Give `registry_count` as `not_counted` or
+list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`
+(left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and
+an entry without it is dropped with a note. Give `registry_count` as `not_counted` (the default when left out) or
 an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
 `ended_without_results` (ended over two years ago) and `set_aside`. Include the successful registry search receipt
-in `receipts`. The panel reports when only interested parties' favourable studies support the conclusion, what was
-declared about the search for work without that stake, and the trial count or its limit. It reports when the count
-lacks a matching receipt or its numbers do not add up. The model judges the stake and declares the counts.
+in `receipts`. When none of the cited studies is declared free of a stake and none is declared against interest, the
+panel names the recommendation and reports the declared search outcome. A study that received the product free can
+still confirm a lead under the conditions in `WhoHasAStake`. When a favourable lead bears on the recommendation,
+the panel gives the trial count or its limit. If the direction or count supplied cannot be read, the panel says
+which assessment it left out. It reports when the count lacks a matching receipt or its numbers do not add up. The model judges the stake and declares the counts.
 These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
 interest does not receive the `interested_party_only` flag.
+
+Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
+recommendation they belong to. A source declared against interest in any recommendation loses the
+`interested_party_only` flag on every card finding that cites it, including a finding about another recommendation for
+which the same source's result favours its backer. If the direction supplied for a recommendation is unreadable,
+the flag stays on findings that cite its sources: only a readable declaration removes it. The panel's notes are worked out per
+recommendation and are not affected.
 
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
 timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, invited by "to change anything
