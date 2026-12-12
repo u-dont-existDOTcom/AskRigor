@@ -24,6 +24,15 @@ describe("invented cases for the reading rules of bug reports 132 to 134", () =>
     for (const name of RULES) expect(protocolNamedElements(hrp, name).map(({ tag }) => tag), name).toEqual(["Rule"]);
   });
 
+  it("keeps every silent case's passing key free of added caveats: one criterion says the answer adds no doubt", () => {
+    // README: silent means "no added caveat, no discount". GPT's fix round (12 Dec 2026) briefly replaced one such
+    // criterion with a caveat; this guards every silent case against that.
+    const noAddedDoubt = /\b(?:raises no|adds no|does not (?:downgrade|discount|explain)|without saying)\b/iu;
+    const silent = file.cases.filter((c) => c.expect === "silent");
+    expect(silent.length).toBeGreaterThan(0);
+    for (const c of silent) expect(c.passingAnswer.some((line) => noAddedDoubt.test(line)), c.id).toBe(true);
+  });
+
   it("gives every case a unique id, known rules, a question, an invented report and what a passing answer does", () => {
     expect(new Set(file.cases.map(({ id }) => id)).size).toBe(file.cases.length);
     for (const c of file.cases) {
@@ -95,7 +104,7 @@ it("keeps the forearm estimate and leaves paired significance unresolved", () =>
 it("uses whole-person guesses and scores the observed blinding check", () => {
   const c = caseById("blinding-silent-matched-sham-checked");
   expect(c.report).toContain('24 of 50 in the active group and 26 of 50 in the sham group said "active"');
-  expect(c.passingAnswer).toContain("Reports similar proportions guessing active at eight weeks. Individual participants may still have identified their device.");
+  expect(c.passingAnswer).toContain("Reports that 24 of 50 and 26 of 50 guessed active, without claiming this proves no one could tell, and raises no further doubt about blinding.");
 });
 
 it("scores the interval for the fixed student-delivered program", () => {

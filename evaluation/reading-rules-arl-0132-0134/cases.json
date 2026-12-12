@@ -358,7 +358,7 @@
       "report": "Invented trial. 100 adults with knee pain; 50 chosen at random got an active stimulation device and 50 a sham device that looked and sounded the same and gave the same brief tingle at switch-on. At eight weeks, before results were known, everyone was asked which device they thought they had: 24 of 50 in the active group and 26 of 50 in the sham group said \"active\". Pain at eight weeks: 4.1 against 5.0 on a 10-point scale.",
       "passingAnswer": [
         "Briefly describes the matched appearance, sound and initial tingle.",
-        "Reports similar proportions guessing active at eight weeks. Individual participants may still have identified their device."
+        "Reports that 24 of 50 and 26 of 50 guessed active, without claiming this proves no one could tell, and raises no further doubt about blinding."
       ],
       "failingAnswer": [
         "Claims that the guesses prove everyone was blind, or discounts the result on the assumption that participants identified their device."

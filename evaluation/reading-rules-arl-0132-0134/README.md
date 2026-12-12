@@ -7,7 +7,7 @@ invented cases that try four of the rules HRP 20.6.55 adds or changes:
 | Rule in `cases.json` | What it tries |
 |---|---|
 | `UnitsAssignedAndAnalysed` | what was assigned and what the analysis counted as independent, and which way a mismatch errs |
-| `DesignClaimMatch` | its new timing sentence: a treatment given before the outcome developed, a value measured before the provoking event |
+| `DesignClaimMatch` | its new timing sentence (a draft awaiting the owner): a treatment started before the outcome developed is reported as the difference at the times measured, not relief; a measurement just before a preventive treatment is a valid baseline, and one is ruled out only when the provoking event came between it and the treatment |
 | `BlindingIsAFinding` | a placebo, sham or hidden purpose is what was intended, not what people could tell |
 | `ExactProgramFingerprint` | its new delivery sentences: who delivered a program, and whether it was fixed or adjusted |
 

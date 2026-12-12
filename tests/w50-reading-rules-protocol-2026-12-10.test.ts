@@ -14,7 +14,8 @@ import {
 import { undoW50ReadingRules } from "./helpers/undo-w50-reading-rules.js";
 
 // W50 (10 Dec 2026), bug reports 132 to 134. The three reading rules are owner answer 489a's words (units, blinding,
-// delivery); DesignClaimMatch's sentence and the chart rule are the task's words. Each is pinned word for word here.
+// delivery). DesignClaimMatch's timing sentence (redrafted after GPT's review on 12 Dec 2026) and the chart rule are
+// drafts awaiting the owner's decision. Each is pinned word for word here.
 const UNITS =
   "For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a plot, " +
   "a batch, a group), what was measured, and what the analysis counted as independent. Where measurements are linked " +
