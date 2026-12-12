@@ -73,6 +73,23 @@ check and no tool-list change.
 - Any tool-list change: the new input is a later input, and `tests/fixtures/frozen-tool-lists/*.json` stay
   byte-identical.
 
+## Changed in GPT's fix round (12 Dec 2026)
+
+GPT reviewed the draft (owner decision 502b) and made one fix round, commit `70d31b41`. Where the build now differs
+from the design above:
+
+- Design point 4, the lookup: a study's marks, and its figures check, come from the latest-issued audit of the paper
+  across every identifier that receipts tie together (its DOI, PMID and PMCID, and a page that is one paper's alone),
+  not from the key source's own id and then a PubMed record's DOI.
+- Design point 4, the quotes: an entry's quote is matched as whole words and numbers in the text the reader sees, link
+  labels included; a link's hidden address no longer counts.
+- Design point 3: the audit result gives its sentence in the structured result too (`audit_limits_guidance`), and says
+  what to do when the cited studies have more than 60 marked areas in total (any 60 entries, the rest in the answer);
+  the final check's note says the same when that happens.
+- The receipt: a marked study audit whose claims would not fit 2,048 characters once the page address is left out is
+  signed with its claim list compressed (`!` and base64url text in place of the readable claims).
+- The reporting rule itself (every marked area, `unclear` included) waits for the owner: `docs/design-decisions.md`.
+
 ## Drafts it overlaps
 
 Draft #631 (the funder rule) changes the same key-source loop, `limits`, the material-limits filter and later inputs.
