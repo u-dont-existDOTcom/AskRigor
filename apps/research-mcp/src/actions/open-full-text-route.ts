@@ -858,7 +858,7 @@ function planTableFacts(
     page_budget: RESPONSE_PAGE_CHARACTERS
   });
   try {
-    return plan(attachTableAnchors(document, index.blocks));
+    return plan(document.tables.some((table) => table.block_text !== undefined) ? attachTableAnchors(document, index.blocks) : document);
   } catch {
     return plan(unavailableTableFacts({
       content_sha256: document.content_sha256,

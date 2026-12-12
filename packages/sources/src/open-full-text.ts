@@ -10,7 +10,8 @@ import { fetchEuropePmcFullText, type EuropePmcFullTextArticle } from "./europe-
 import { searchEuropePmc, type EuropePmcRecord } from "./europe-pmc.js";
 import { admitFullText, classifySource, candidateUrlsSchema, candidateTextsSchema, checkPublicCopySearch, publicCopySearchSchema, titleVariants, hasFailedFullTextAcquisition, sourceClassRank, type AcquisitionState, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate, type PublicCopySearch, type PublicCopySearchResult, type PublicBasis, type FullTextAdmission } from "./full-text-admission.js";
 import { indexJatsStudyDocument } from "./jats-study-index.js";
-import { attachTableAnchors, buildHtmlTableFacts, buildJatsTableFacts, unavailableTableFacts, type TableFactsDocument } from "./publisher-table-facts.js";
+import { TableWork } from "./publisher-table-work.js";
+import { buildHtmlTableFacts, buildJatsTableFacts, unavailableTableFacts, type TableFactsDocument } from "./publisher-table-facts.js";
 import { acquireUnpaywallFullText, type AcquireUnpaywallFullTextRuntime, extractAuditablePdf } from "./unpaywall-full-text.js";
 import { upstreamFailureDetails } from "./http.js";
 import type { UnpaywallConfig } from "./unpaywall.js";
@@ -333,7 +334,7 @@ function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocum
   const source = { content_sha256: index.source.content_sha256, url: index.source.canonical_url,
     source_class: sourceClassOf(index.source.canonical_url), format: index.source.format };
   try {
-    return attachTableAnchors(buildJatsTableFacts(article.xml, source), index.blocks);
+    return buildJatsTableFacts(article.xml, source, new TableWork(), index.blocks);
   } catch {
     return unavailableTableFacts(source, "failed");
   }
@@ -352,9 +353,9 @@ function candidateTableFacts(
   const source = { content_sha256: selected.index.source.content_sha256, url: selected.index.source.canonical_url,
     source_class: selected.candidate.source_class, format: selected.index.source.format };
   try {
-    return attachTableAnchors(buildHtmlTableFacts(html, source, {
+    return buildHtmlTableFacts(html, source, {
       embedded, identifies: (fragment) => htmlFragmentIdentifiesArticle(identity, fragment)
-    }), selected.index.blocks);
+    }, new TableWork(), selected.index.blocks);
   } catch {
     return unavailableTableFacts(source, "failed");
   }

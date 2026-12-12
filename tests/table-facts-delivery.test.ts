@@ -4,83 +4,16 @@
  * later source pages when they do not fit; no page is added after the last source page, so what is still waiting when
  * the text ends is counted and listed as undelivered (output_budget). Every article and table is invented.
  */
-import { okEnvelope } from "@askrigor/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createOpenFullTextHandleStore } from "../apps/research-mcp/src/actions/open-full-text-handle-store.js";
-import { createOpenFullTextExecutor } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 import { planTableFactsDelivery, tableFactsPageSchema } from "../apps/research-mcp/src/actions/table-facts-delivery.js";
-import { fetchEuropePmcFullText } from "../packages/sources/src/europe-pmc-full-text.js";
-import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 import { buildJatsTableFacts } from "../packages/sources/src/publisher-table-facts.js";
+import { readJats, readHtml, type Delivery, type Page } from "./helpers/table-facts-acquire.js";
 import {
   countedPageBytes, htmlPage, jatsArticle, PAGE_BUDGET, SOURCE, tableWrap
 } from "./helpers/table-facts-fixtures.js";
 
-const DOI = "10.1234/table.facts";
-const TITLE = "Synthetic table facts study";
-
-interface Delivery {
-  page: number; pages: number; tables_delivered: number; tables_remaining: number; facts_delivered: number;
-  facts_remaining: number; refusals_delivered: number; refusals_remaining: number; undeliverable_facts: number;
-  undeliverable_refusals: number;
-}
-interface Page {
-  blocks: Array<{ block_id: string; segment_number: number; text: string }>;
-  coverage_receipt: { document_handle: string; exhausted: boolean; source_content_sha256: string };
-  table_facts?: {
-    document: { facts_total: number; refusals_total: number; tables_found: number };
-    delivery: Delivery;
-    index?: Array<{ order: number; page?: number; output_budget?: true }>;
-    tables: Array<{ table_id: string; order: number; cells_omitted?: string }>;
-    facts: Array<{ fact_id: string; table_id: string }>;
-    refusals: Array<{ table_id: string }>;
-    undelivered?: Array<{ table_id: string; reason: string; table_entry: boolean; facts: number; refusals: number }>;
-  };
-}
-
 afterEach(() => { vi.unstubAllGlobals(); });
-
-async function readJats(xml: string, tableFacts: boolean): Promise<Page[]> {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
-  const envelope = await fetchEuropePmcFullText("PMC1234567");
-  vi.unstubAllGlobals();
-  const executor = createOpenFullTextExecutor({ store: createOpenFullTextHandleStore({ maxEntries: 8 }),
-    tableFactsSwitchOn: () => true,
-    acquire: (input, _config, injected) => acquireOpenFullText(input, undefined, { ...injected,
-      fetchEuropePmcFullText: async () => envelope,
-      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
-        pagination: { exhausted: true }, returned: 1, accessStatus: "complete",
-        data: [{ source: "PMC", id: "PMC1234567", pmcid: "PMC1234567" }] }) as never }) });
-  return readAll(executor, { pmcid: "PMC1234567" }, tableFacts);
-}
-
-async function readHtml(html: string, tableFacts: boolean): Promise<Page[]> {
-  const executor = createOpenFullTextExecutor({ store: createOpenFullTextHandleStore({ maxEntries: 8 }),
-    tableFactsSwitchOn: () => true,
-    acquire: (input, config, injected) => acquireOpenFullText(input, config, { ...injected,
-      searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
-        pagination: { exhausted: true }, returned: 1, accessStatus: "complete", data: [{ source: "MED", id: "9990003",
-          pmid: "9990003", doi: DOI, title: TITLE, authors: ["Fixtureauthor A"], year: "2026" }] }) as never,
-      unpaywallRuntime: { resolve: async () => okEnvelope({ provider: "unpaywall",
-        recordType: "open_access_location_resolution", accessStatus: "metadata_only", returned: 1,
-        pagination: { exhausted: true }, data: { doi: DOI, title: TITLE, is_oa: false, oa_status: "closed",
-          full_text_lead_status: "no_open_location_found", oa_locations: [] } }) } as never,
-      candidateRuntime: { fetchDocument: async (url: string) => ({ finalUrl: url, contentType: "text/html",
-        bytes: new TextEncoder().encode(html) }) } }) });
-  return readAll(executor, { doi: DOI, candidate_urls: [{ url: "https://journal.example.org/articles/synthetic" }] },
-    tableFacts);
-}
-
-async function readAll(executor: ReturnType<typeof createOpenFullTextExecutor>, input: Record<string, unknown>,
-  tableFacts: boolean): Promise<Page[]> {
-  const first = await executor.acquire(input as never, tableFacts ? { tableFacts: true } : undefined) as unknown as Page;
-  const pages = [first];
-  while (!pages[pages.length - 1]!.coverage_receipt.exhausted) {
-    pages.push(await executor.continue({ document_handle: first.coverage_receipt.document_handle }) as unknown as Page);
-  }
-  return pages;
-}
 
 /** What every delivery must hold, whatever fits: the counts add up and every page stays inside its budget. */
 function expectAccounted(pages: Page[], off: Page[]): Delivery {
@@ -105,15 +38,16 @@ function expectAccounted(pages: Page[], off: Page[]): Delivery {
   expect(last.delivery.facts_remaining).toBe(last.delivery.undeliverable_facts);
   const refusals = pages.flatMap((page) => page.table_facts!.refusals).length;
   expect(refusals + last.delivery.undeliverable_refusals).toBe(summary.refusals_total);
-  // The undelivered list names each table with entries left, with the same counts; the index flags the same tables.
+  // Listed tables and the remainder add up to the same counts; the index flags the same tables.
   const listed = last.undelivered ?? [];
-  expect(listed.reduce((sum, entry) => sum + entry.facts, 0)).toBe(last.delivery.undeliverable_facts);
-  expect(listed.reduce((sum, entry) => sum + entry.refusals, 0)).toBe(last.delivery.undeliverable_refusals);
-  expect(listed.filter((entry) => entry.table_entry).length).toBe(last.delivery.tables_remaining);
+  const more = last.undelivered_more;
+  expect(listed.reduce((sum, entry) => sum + entry.facts, more?.facts ?? 0)).toBe(last.delivery.undeliverable_facts);
+  expect(listed.reduce((sum, entry) => sum + entry.refusals, more?.refusals ?? 0)).toBe(last.delivery.undeliverable_refusals);
+  expect(listed.filter((entry) => entry.table_entry).length + (more?.table_entries ?? 0)).toBe(last.delivery.tables_remaining);
   for (const entry of listed) expect(entry.reason).toBe("output_budget");
   const flagged = (pages[0]!.table_facts!.index ?? []).filter((entry) => entry.output_budget === true).length;
   const indexed = pages[0]!.table_facts!.index?.length ?? 0;
-  if (indexed === summary.tables_found) expect(flagged).toBe(listed.length);
+  if (indexed === summary.tables_found) expect(flagged).toBe(listed.length + (more?.tables ?? 0));
   return last.delivery;
 }
 
@@ -195,4 +129,60 @@ describe("one table the page schema refuses", () => {
     expect(payload.facts.every((fact) => fact.table_id === document.tables[1]!.table_id)).toBe(true);
     expect(payload.facts.length + payload.delivery.undeliverable_facts).toBe(document.tables[1]!.facts.length);
   });
+});
+
+describe("last-page byte budget", () => {
+  it("keeps only delivery totals when the source leaves no room for an undelivered report", () => {
+    const document = buildJatsTableFacts(jatsArticle({ tables: SIX.slice(0, 1) }), SOURCE);
+    const plan = (lastCost: number) => planTableFactsDelivery({
+      document, block_ids: ["first", "last"],
+      segments: [{ cost: 6_000, block_index: 0, completes_block: true },
+        { cost: lastCost, block_index: 1, completes_block: true }],
+      first_page_budget: PAGE_BUDGET, page_budget: PAGE_BUDGET
+    });
+    // Measure the fixed envelope on a page with all entries still pending, including the widest delivery counters.
+    const sample = plan(33_200).at(-1)!.payload;
+    const delivery = { ...sample.delivery, tables_delivered: 1, tables_remaining: 1,
+      facts_delivered: document.facts_total, facts_remaining: document.facts_total,
+      refusals_delivered: document.refusals_total, refusals_remaining: document.refusals_total,
+      undeliverable_facts: document.facts_total, undeliverable_refusals: document.refusals_total };
+    const envelope = { version: sample.version, document: sample.document, delivery, tables: [], facts: [], refusals: [] };
+    const lastCost = PAGE_BUDGET - Buffer.byteLength(JSON.stringify({ table_facts: envelope })) - 1;
+    const last = plan(lastCost).at(-1)!.payload;
+    expect(last.undelivered).toBeUndefined();
+    expect(last.undelivered_more).toBeUndefined();
+    expect(last.delivery).toMatchObject({ tables_remaining: 1, undeliverable_facts: document.facts_total,
+      undeliverable_refusals: document.refusals_total });
+    expect(lastCost + Buffer.byteLength(JSON.stringify({ table_facts: last })) + 1).toBeLessThanOrEqual(PAGE_BUDGET);
+  });
+
+  it.each([
+    [300, "", 0],
+    [300, "a", 9_509],
+    [30, "表", 9_990],
+    [45, "表", 9_500],
+    [60, "表", 9_990],
+    [100, "表", 9_500],
+    [300, "表", 9_990],
+  ] as const)("bounds every page and accounts for %i uncaptioned tables before %s × %i characters",
+    async (count, character, length) => {
+      const tables = Array.from({ length: count }, (_, i) =>
+        `<table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><td>Result ${i}</td>` +
+        "<td>17/113</td><td>23/127</td></tr></tbody></table>");
+      const tail = length ? `<section><h2>Notes</h2><p>${character.repeat(length)}</p></section>` : "";
+      const html = htmlPage({ tables, bodyRepeat: 2 }).replace("</article>", tail + "</article>");
+      const pages = await readHtml(html, true);
+      const delivery = expectAccounted(pages, await readHtml(html, false));
+      const last = pages.at(-1)!.table_facts!;
+      const { undelivered, undelivered_more } = last;
+      expect(last.document.tables_found).toBe(count);
+      expect(delivery.undeliverable_facts).toBeGreaterThan(0);
+      expect(undelivered_more!.tables).toBeGreaterThan(0);
+      // Count the comma that introduces these final payload fields and all their keys and contents.
+      expect(Buffer.byteLength(JSON.stringify({ undelivered, undelivered_more })) - 1).toBeLessThanOrEqual(2_000);
+      const completed = last.tables.filter((table) => !table.cells_omitted &&
+        last.facts.filter((fact) => fact.table_id === table.table_id).length === table.facts &&
+        last.refusals.filter((refusal) => refusal.table_id === table.table_id).length === table.refusals);
+      expect((undelivered?.length ?? 0) + undelivered_more!.tables + completed.length).toBe(count);
+    });
 });

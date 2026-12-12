@@ -78,7 +78,9 @@ HTML, its caption); when no block or several blocks hold it, it has no anchor.
 `publisher-table-numbers.ts`. Digits of any script are read. The decimal mark is decided per table from its own cells;
 a separator followed by anything other than exactly three digits fixes it as the decimal mark for the whole table.
 With no deciding token, a token such as `1,234` or `1.234` is refused with `ambiguous_numeric_token`, and so is a header
-size written with such a token. The document's language attribute is not used.
+size written with such a token. A digit in a superscript or reference without a note link makes a sized header
+ambiguous. Markup line breaks separate numeric tokens. Invisible Unicode format marks are removed for numeric
+reading, while the cell quotation retains them. The document's language attribute is not used.
 
 **Which headers head a cell** (`publisher-table-index.ts`, `associateHeaders`, for JATS and HTML alike): a `headers`
 attribute's IDs when the cell has one; otherwise the column headers above it and the row headers to its left, scanned as
@@ -175,7 +177,8 @@ lists among verdict words.
 
 **Table statuses:** `facts_computed`, `no_fact_allowed`, `refused`, `unavailable`, `limit_reached`, `failed`. Every
 table found has exactly one, and the counts add up to `tables_found`. The document's own status is `incomplete` when a
-table is `limit_reached` or `failed`, or tables lie past the document limit; otherwise `complete`.
+table is `limit_reached` or `failed`, a calculation reaches its limit, the binding check reaches its article limit,
+or table enumeration stops early.
 
 These names stay out of the final check's report vocabulary (`apps/research-mcp/src/check-report-vocabulary.ts`): the
 runtime-only `table_facts` field and the table facts sources are not reports, and adding their words (such as `text`,
@@ -189,8 +192,8 @@ inside the existing 34,000-byte page budget: every byte the field adds is counte
 facts holds fewer source segments. The source text, its hashes, the coverage receipt and what `exhausted` means do not
 change.
 
-- The first page carries an index of every table (ID, order, label, status, counts, page) of at most 2,000 bytes, then
-  `index_more` ("and k more").
+- The first page carries a table index with order, status and counts, plus label, page and output-budget flag when
+  available. Its serialized array takes at most 2,000 bytes. `index_more` counts the other tables.
 - A table's entries are due on the page that completes its source block; a table with no such block (an HTML table
   with no caption, whose text is not a block) is due after the last source page (5.3). What does not fit moves to later
   pages.
@@ -198,8 +201,10 @@ change.
   segments; a page's room is never cut by a long segment elsewhere in the document.
 - `delivery` counts tables, facts and refusals delivered and remaining, apart from the source text's counts.
 - No page is added after the last source page: the source text's pages and what `exhausted` means stay as they are
-  (5.4). Entries still waiting when the text ends, and entries larger than any page's room, are listed under
-  `undelivered` with reason `output_budget`, and counted. With many tables at the end of a paper (or in a
+  (5.4). The last page reserves up to 2,000 incremental JSON bytes for `undelivered` and `undelivered_more`
+  together. The list names tables with entries left or cells omitted. The remainder counts other affected tables,
+  missing table entries, facts and refusals. If even the remainder cannot fit beside the source segment,
+  only the running delivery totals are shown. With many tables at the end of a paper (or in a
   `floats-group`, or HTML tables with no caption) this can be most of the facts: six 10-row tables of three groups at
   the end of a short text deliver 250 of 900 facts in the tests. How to deliver them is an open question for the owner
   (below).
@@ -213,22 +218,32 @@ A computation limit on even one cell or metric makes the document `incomplete`. 
 
 | Limit | Value | Past it |
 | --- | --- | --- |
+| Work per paper | 2,500,000 steps shared across tables | A known table that runs out of work is `limit_reached` with `computation_limit` and detail `document_work`. Completed facts survive. If enumeration stops first, the document reports `incomplete` and `computation_limit`. |
+| HTML input length / nesting for the table reader | 1,048,576 UTF-16 code units / 128 open elements | The size check and one tokenizer pass precede tree construction. Unmatched or omitted end tags can make the nesting count conservative. The parser also checks its actual open-element stack. A refusal here leaves the source available and the inventory incomplete. |
 | HTML article elements per page, including nested articles | 32 | All tables are refused with `article_table_binding_unestablished` and detail `article_binding_limit`. The document is incomplete. The count is checked before reading any article for identity. Within the limit, only outermost articles are candidates. |
 | Tables per document | 300 | counted in `tables_beyond_limit` and as `limit_reached` |
 | Cells per table / per document | 20,000 / 200,000 | `limit_reached` (`computation_limit`) |
 | Rows / columns per table | 5,000 / 500 | `limit_reached` (`computation_limit`) |
 | Row or column span | 1,000 | `unsupported_table_structure` |
-| Cell text / caption characters | 2,000 / 4,000 | cut |
+| Cell text / caption length in UTF-16 code units | 2,000 / 4,000 | cut |
 | Notes per table | 100 | cut |
-| Facts per table / per document | 2,000 / 20,000 | `limit_reached`, counted (detail `facts_per_table` or `facts_per_document`) |
+| Facts per table / per document | 2,000 / 20,000 | Filling the last slot stops further calculation for that table. Its status is `limit_reached` with detail `facts_per_table` or `facts_per_document`. |
 | A count or group size | 1,000,000,000 | `computation_limit` (detail `magnitude_limit`) |
 | A level's score for the ordered score statistic | 15 significant digits, 15 decimals, at most 1,000,000,000 | `computation_limit` (detail `magnitude_limit`) |
 | Exact conditional score work | 2,000,000 units | `computation_limit`; never falls back to the approximate test |
 | Exact conditional odds-ratio support | 1,000,000 values | `computation_limit` |
 | Exact score p written as a fraction | denominator of at most 64 digits | the fraction is left out, the decimal stays |
-| First-page index | 2,000 bytes | `index_more` |
+| First-page index array | 2,000 serialized UTF-8 bytes | `index_more` |
+| Last-page undelivered report | 2,000 incremental UTF-8 bytes, or the remaining room if smaller | `undelivered_more` summarizes the remainder when it fits. |
 
-Tests in `tests/table-facts.test.ts` ("limits hold on hostile input") show they hold on hostile input in bounded time.
+The counter covers markup traversal, grid slots, header lookups by row and column, numeric tokens, statistics and
+source-block anchoring. One visited item or loop iteration normally costs one step. String scans and exact arithmetic
+also debit work by length or estimated integer width. Library parsing, primitive string and math operations, and
+serialization run synchronously. The step allowance sets a deterministic stopping point for the instrumented work.
+
+`tests/table-facts-limits.test.ts` pins the production settings and exercises structural boundaries with small grids.
+`tests/table-facts-work.test.ts`, `tests/table-facts-anchors.test.ts` and the statistics, HTML, delivery and table fixture
+tests exercise the work, numeric, binding and output limits.
 
 ## Replay and time
 

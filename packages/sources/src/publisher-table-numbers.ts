@@ -1,3 +1,5 @@
+import { TableWork } from "./publisher-table-work.js";
+
 /**
  * Numbers in table cells, in any script (W48 table facts, point 3.1). Digits of any script are read as their ASCII values
  * (withAsciiDigits, copied from apps/research-mcp/src/unicode-numbers.ts; a test holds both copies equal). The minus sign
@@ -75,15 +77,16 @@ export type DecimalMarkDecision =
  * Number tokens in a text. A run of digits may continue through one separator character into another run of digits; a
  * space-like separator continues it only into exactly three digits. Characters of the text are kept as they are.
  */
-export function numberTokens(text: string): NumberToken[] {
+export function numberTokens(text: string, work = new TableWork()): NumberToken[] {
   const characters = Array.from(text);
   const units: number[] = [0];
-  for (const character of characters) units.push(units[units.length - 1]! + character.length);
-  const ascii = characters.map((character) => digitValues.get(character) ?? character);
+  for (const character of work.items(characters)) units.push(units[units.length - 1]! + character.length);
+  const ascii = characters.map(work.visit((character) => digitValues.get(character) ?? character));
   const isDigit = (index: number) => index < ascii.length && /^[0-9]$/u.test(ascii[index]!);
   const tokens: NumberToken[] = [];
   let index = 0;
   while (index < characters.length) {
+    work.step();
     if (!isDigit(index)) { index += 1; continue; }
     const start = index;
     const negative = start > 0 && MINUS_SIGNS.has(characters[start - 1]!) &&
@@ -91,14 +94,23 @@ export function numberTokens(text: string): NumberToken[] {
     const runs: string[] = [];
     const separators: string[] = [];
     let run = "";
-    while (isDigit(index)) { run += ascii[index]; index += 1; }
+    while (isDigit(index)) {
+      work.step();
+      run += ascii[index];
+      index += 1;
+    }
     runs.push(run);
     for (;;) {
+      work.step();
       const separator = characters[index];
       if (separator === undefined || !(MARK_SEPARATORS.has(separator) || SPACE_SEPARATORS.has(separator))) break;
       let next = index + 1;
       let digits = "";
-      while (isDigit(next)) { digits += ascii[next]; next += 1; }
+      while (isDigit(next)) {
+        work.step();
+        digits += ascii[next];
+        next += 1;
+      }
       if (digits === "") break;
       if (SPACE_SEPARATORS.has(separator) && digits.length !== 3) break;
       separators.push(separator);
@@ -113,8 +125,9 @@ export function numberTokens(text: string): NumberToken[] {
 }
 
 /** The separator a token decides as the decimal mark: one followed by a digit run that is not exactly three long. */
-export function decidingMark(token: NumberToken): string | undefined {
+export function decidingMark(token: NumberToken, work = new TableWork()): string | undefined {
   for (let index = token.separators.length - 1; index >= 0; index -= 1) {
+    work.step();
     const separator = token.separators[index]!;
     if (SPACE_SEPARATORS.has(separator)) continue;
     return token.runs[index + 1]!.length !== 3 ? separator : undefined;
@@ -123,11 +136,11 @@ export function decidingMark(token: NumberToken): string | undefined {
 }
 
 /** The decimal mark decided by every token of a table's texts. */
-export function decideDecimalMark(texts: Iterable<string>): DecimalMarkDecision {
+export function decideDecimalMark(texts: Iterable<string>, work = new TableWork()): DecimalMarkDecision {
   const marks = new Set<string>();
-  for (const text of texts) {
-    for (const token of numberTokens(text)) {
-      const mark = decidingMark(token);
+  for (const text of work.items(texts)) {
+    for (const token of work.items(numberTokens(text, work))) {
+      const mark = decidingMark(token, work);
       if (mark !== undefined) marks.add(mark);
     }
   }
@@ -137,12 +150,12 @@ export function decideDecimalMark(texts: Iterable<string>): DecimalMarkDecision 
 }
 
 /** A token's value under the table's decision, or why it has no single reading. */
-export function readToken(token: NumberToken, decision: DecimalMarkDecision):
+export function readToken(token: NumberToken, decision: DecimalMarkDecision, work = new TableWork()):
   { value: ExactDecimal } | { refused: "ambiguous_numeric_token" } {
   const refused = { refused: "ambiguous_numeric_token" as const };
-  const markSeparators = token.separators.filter((separator) => !SPACE_SEPARATORS.has(separator));
+  const markSeparators = token.separators.filter(work.visit((separator) => !SPACE_SEPARATORS.has(separator)));
   if (token.separators.length > 0 && token.runs[0]!.length > 3 &&
-      token.separators.some((separator) => SPACE_SEPARATORS.has(separator))) return refused;
+      token.separators.some(work.visit((separator) => SPACE_SEPARATORS.has(separator)))) return refused;
   if (markSeparators.length === 0) {
     return { value: { negative: token.negative, digits: BigInt(token.runs.join("")), scale: 0 } };
   }
@@ -160,7 +173,7 @@ export function readToken(token: NumberToken, decision: DecimalMarkDecision):
   let fraction = "";
   let sawDecimal = false;
   let grouped = false;
-  for (const [offset, separator] of token.separators.entries()) {
+  for (const [offset, separator] of work.items(token.separators.entries())) {
     const run = token.runs[offset + 1]!;
     if (separator === decimal) {
       if (sawDecimal) return refused;

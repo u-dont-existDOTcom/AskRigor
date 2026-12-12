@@ -156,7 +156,13 @@ export const tableFactsPageSchema = z.object({
   tables: z.array(tableEntrySchema),
   facts: z.array(factSchema),
   refusals: z.array(refusalSchema),
-  undelivered: z.array(undeliveredSchema).optional()
+  undelivered: z.array(undeliveredSchema).optional(),
+  undelivered_more: z.object({
+    tables: z.number().int().positive(),
+    table_entries: z.number().int().nonnegative(),
+    facts: z.number().int().nonnegative(),
+    refusals: z.number().int().nonnegative()
+  }).strict().optional()
 }).strict();
 export type TableFactsPage = z.output<typeof tableFactsPageSchema>;
 
@@ -178,6 +184,8 @@ export type TableFactsHandleState = z.output<typeof tableFactsHandleStateSchema>
 
 /** The index on the first page is at most this many bytes, then "and k more" (index_more). */
 export const TABLE_FACTS_INDEX_MAX_BYTES = 2_000;
+/** Maximum incremental JSON bytes for the last page's undelivered list and its remainder, together. */
+const UNDELIVERED_MAX_BYTES = 2_000;
 
 export interface PlanSegment {
   /** Serialized bytes the segment adds to its page, as the page budget counts them. */
@@ -302,6 +310,9 @@ function planPages(input: TableFactsPlanInput, document: TableFactsDocument): Pl
   const pages: Array<{ segments: number; items: Item[] }> = [];
   const pending: Item[] = [];
   let next = 0;
+  let lastReport: LastPageReport = {};
+  const reportFor = (items: Iterable<Item>, room: number) =>
+    boundedReport(undeliveredList(tables, items, omittedCells), Math.min(UNDELIVERED_MAX_BYTES, room));
   while (next < segments.length) {
     const budget = (pages.length === 0 ? input.first_page_budget - indexReserve : input.page_budget) - envelope;
     const items: Item[] = [];
@@ -314,48 +325,46 @@ function planPages(input: TableFactsPlanInput, document: TableFactsDocument): Pl
         used += item.bytes;
       }
     };
-    place(budget - segments[next]!.cost);
+    if (next < segments.length - 1) place(budget - segments[next]!.cost);
     while (next < segments.length) {
       const segment = segments[next]!;
       const last = next === segments.length - 1;
-      if (count > 0) {
-        const finalItems = last
-          ? [...pending, ...(segment.completes_block ? dueAtBlock.get(segment.block_index) ?? [] : []), ...unanchored]
-          : [];
+      const due = segment.completes_block ? dueAtBlock.get(segment.block_index) ?? [] : [];
+      if (last) {
+        const finalItems = [...pending, ...due, ...unanchored];
         const finalBytes = finalItems.reduce((sum, item) => sum + item.bytes, 0);
-        if (used + segment.cost + finalBytes > budget) break;
+        const room = budget - used - segment.cost;
+        const knownReport = reportFor(undeliverable, UNDELIVERED_MAX_BYTES);
+        const allFit = finalBytes + reportBytes(knownReport) <= room;
+        if (count > 0 && !allFit) break;
+        // The final source segment always fits first. Reserve room for explaining what remains before placing
+        // any more entries. A shorter actual list can use less of the reservation.
+        const reserve = allFit ? reportBytes(knownReport)
+          : reportBytes(reportFor([...undeliverable, ...finalItems], room));
+        pending.push(...due, ...unanchored);
+        used += segment.cost;
+        place(budget - reserve);
+        for (const item of pending) undeliverable.add(item);
+        lastReport = reportFor(undeliverable, budget - used);
+      } else {
+        if (count > 0 && used + segment.cost > budget) break;
+        used += segment.cost;
+        pending.push(...due);
+        place(budget);
       }
-      used += segment.cost;
       count += 1;
       next += 1;
-      if (segment.completes_block) pending.push(...(dueAtBlock.get(segment.block_index) ?? []));
-      if (last) pending.push(...unanchored);
-      place(budget);
       if (pending.length > 0 && !last) break;
     }
     pages.push({ segments: count, items });
   }
-  for (const item of pending) undeliverable.add(item);
-  pending.length = 0;
-
-  // What could not be delivered is named on the last page, in room taken back from its own entries when needed.
-  const lastPage = pages[pages.length - 1]!;
-  const lastBudget = (pages.length === 1 ? input.first_page_budget - indexReserve : input.page_budget) - envelope;
-  const lastSegmentsCost = segments.slice(segments.length - lastPage.segments).reduce((sum, segment) => sum + segment.cost, 0);
-  for (;;) {
-    const list = undeliveredList(tables, undeliverable, omittedCells);
-    const listBytes = list.length === 0 ? 0 : serializedSize({ undelivered: list }) + 1;
-    const itemBytes = lastPage.items.reduce((sum, item) => sum + item.bytes, 0);
-    if (list.length === 0 || lastSegmentsCost + itemBytes + listBytes <= lastBudget || lastPage.items.length === 0) break;
-    undeliverable.add(lastPage.items.pop()!);
-  }
-
   const pageOfTable = new Map<number, number>();
   pages.forEach((page, position) => {
     for (const item of page.items) if (!pageOfTable.has(item.table)) pageOfTable.set(item.table, position + 1);
   });
-  const tableBudget = (position: number) => omittedCells.has(position) ||
-    [...undeliverable].some((item) => item.table === position);
+  const limitedTables = new Set(omittedCells);
+  for (const item of undeliverable) limitedTables.add(item.table);
+  const tableBudget = (position: number) => limitedTables.has(position);
   const index = indexEntries(tables, (position) => pageOfTable.get(position), tableBudget);
   const totals = {
     facts: document.tables.reduce((sum, table) => sum + table.facts.length, 0),
@@ -374,7 +383,6 @@ function planPages(input: TableFactsPlanInput, document: TableFactsDocument): Pl
     factsDelivered += factsOnPage.length;
     refusalsDelivered += refusalsOnPage.length;
     const lastOne = position === pages.length - 1;
-    const undelivered = lastOne ? undeliveredList(tables, undeliverable, omittedCells) : [];
     const payload: TableFactsPage = {
       ...emptyPayload(summary, {
         page: position + 1,
@@ -394,7 +402,7 @@ function planPages(input: TableFactsPlanInput, document: TableFactsDocument): Pl
       tables: tablesOnPage,
       facts: factsOnPage,
       refusals: refusalsOnPage,
-      ...(undelivered.length > 0 ? { undelivered } : {})
+      ...(lastOne ? lastReport : {})
     };
     return { segments: page.segments, payload: tableFactsPageSchema.parse(payload) };
   });
@@ -477,20 +485,53 @@ function indexEntries(
   return { entries, more: tables.length - entries.length };
 }
 
+type Undelivered = z.output<typeof undeliveredSchema>;
+type LastPageReport = Pick<TableFactsPage, "undelivered" | "undelivered_more">;
+
 function undeliveredList(
   tables: readonly TableFactsTable[],
-  undeliverable: ReadonlySet<Item>,
+  items: Iterable<Item>,
   omittedCells: ReadonlySet<number>
-): Array<z.output<typeof undeliveredSchema>> {
-  return tables.flatMap((table, position) => {
-    const items = [...undeliverable].filter((item) => item.table === position);
-    if (items.length === 0 && !omittedCells.has(position)) return [];
-    return [{
-      table_id: table.table_id,
-      reason: "output_budget" as const,
-      table_entry: items.some((item) => item.kind === "table"),
-      facts: items.filter((item) => item.kind === "fact").length,
-      refusals: items.filter((item) => item.kind === "refusal").length
-    }];
-  });
+): Undelivered[] {
+  const counts = tables.map((table): Undelivered => ({
+    table_id: table.table_id, reason: "output_budget", table_entry: false, facts: 0, refusals: 0
+  }));
+  for (const item of items) {
+    const entry = counts[item.table]!;
+    if (item.kind === "table") entry.table_entry = true;
+    else if (item.kind === "fact") entry.facts += 1;
+    else entry.refusals += 1;
+  }
+  return counts.filter((entry, i) => omittedCells.has(i) || entry.table_entry || entry.facts > 0 || entry.refusals > 0);
+}
+
+/** Replacing the wrapper braces by a leading comma gives the exact extra bytes in the payload. */
+function reportBytes(report: LastPageReport): number {
+  return report.undelivered || report.undelivered_more ? serializedSize(report) - 1 : 0;
+}
+
+function boundedReport(list: Undelivered[], room: number): LastPageReport {
+  if (!list.length) return {};
+  if (reportBytes({ undelivered: list }) <= room) return { undelivered: list };
+  const more = {
+    tables: list.length,
+    table_entries: list.reduce((total, row) => total + Number(row.table_entry), 0),
+    facts: list.reduce((total, row) => total + row.facts, 0),
+    refusals: list.reduce((total, row) => total + row.refusals, 0)
+  };
+  if (reportBytes({ undelivered_more: more }) > room) return {};
+  const entries: Undelivered[] = [];
+  for (const row of list) {
+    const remainder = {
+      tables: more.tables - 1, table_entries: more.table_entries - Number(row.table_entry),
+      facts: more.facts - row.facts, refusals: more.refusals - row.refusals
+    };
+    entries.push(row);
+    if (reportBytes({ undelivered: entries, undelivered_more: remainder }) > room) {
+      entries.pop();
+      break;
+    }
+    Object.assign(more, remainder);
+  }
+  return entries.length ? { undelivered: entries, undelivered_more: more } : { undelivered_more: more };
 }

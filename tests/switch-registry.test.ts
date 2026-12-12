@@ -240,6 +240,15 @@ const SOURCES = [...sourceFiles("apps", "packages"), "ops/n8n/askrigor-control-p
 const MARKED = sourceFiles("apps/research-mcp/src");
 
 describe("docs/switches.json, the registry of every switch", () => {
+  it("cites the table-facts mode decisions for acquisition and continuation", () => {
+    const file = "apps/research-mcp/src/register-tools.ts";
+    const source = readFileSync(join(ROOT, file), "utf8").split("\n");
+    const calls = source.flatMap((line, index) =>
+      line.includes("tableFactsModeFromEnv()") && line.includes('"off"') ? [`${file}:${index + 1}`] : []);
+    expect(calls).toHaveLength(2);
+    expect(REGISTRY.switches.find(({ id }) => id === "table-facts")?.code).toEqual(expect.arrayContaining(calls));
+  });
+
   it("(a) has every setting name the code outside the tests reads, in one of its two lists", () => {
     const problems = unlistedNames(SOURCES, REGISTRY);
     expect(problems, problems.join("\n")).toEqual([]);
