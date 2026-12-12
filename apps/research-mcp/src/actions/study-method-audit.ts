@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
 import {
+  analysisDecisionMapSchema,
+  decisionMapEvidenceBlockIds,
   publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding,
   type PublicationIntegrityAssessment,
   externalEvidenceProviderSchema,
@@ -266,7 +268,8 @@ const submissionShape = {
   domain_findings: z.array(domainFindingSchema).length(STUDY_METHOD_AUDIT_DOMAINS.length),
   claim_capabilities: z.array(claimCapabilitySchema).min(2).max(50),
   reported_figures: z.array(reportedFigureSchema).max(30).optional(),
-  reported_figures_none_reason: boundedPlainText(500).optional()
+  reported_figures_none_reason: boundedPlainText(500).optional(),
+  analysis_decision_map: analysisDecisionMapSchema.optional()
 } as const;
 
 export const studyMethodAuditPublishedSubmissionSchema = z.object(submissionShape).strict().superRefine((audit, context) => {
@@ -416,6 +419,11 @@ export function validateStudyMethodAudit(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
+  verifyBlocks(
+    decisionMapEvidenceBlockIds(submission.analysis_decision_map),
+    knownBlockIds,
+    citedBlockIds,
+  );
   const figuresCheck = checkReportedFigures(index, submission, knownBlockIds, citedBlockIds);
 
   const unresolved = submission.domain_findings.some((finding) =>
@@ -510,6 +518,11 @@ export function validateStudyMethodAuditWithExternalEvidence(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
+  verifyBlocks(
+    decisionMapEvidenceBlockIds(submission.analysis_decision_map),
+    knownBlockIds,
+    citedBlockIds,
+  );
   const figuresCheck = checkReportedFigures(index, submission, knownBlockIds, citedBlockIds);
   if (citedExternalItems.size === 0) {
     throw new Error("External-evidence-bound study audit requires a verified external reference");

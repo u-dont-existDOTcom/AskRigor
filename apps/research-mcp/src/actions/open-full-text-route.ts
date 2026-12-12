@@ -683,7 +683,7 @@ export function createOpenFullTextActionRoutes(
   function studyAuditRoute(): ActionRoute {
     return route({
       operationId: "validate_study_method_audit",
-      description: "Validates a source-linked study-method audit only after the exact full text was read to exhaustion. Randomization or publication labels are not reliability verdicts.",
+      description: "Validates a source-linked study-method audit only after the exact full text was read to exhaustion. Optional analysis_decision_map records source-linked choices, timing, defensibility/compatibility, explicit pipelines, analyst/pipeline/dataset dependence and separate estimand results; its evidence blocks are checked against the acquired document and the map enters the existing hash-bound receipt. Omission preserves existing behavior. Randomization and publication labels are not reliability verdicts.",
       inputSchema: studyMethodAuditActionInputSchema,
       outputSchema: studyMethodAuditRouteOutputSchema,
       async handle(input) {
@@ -703,7 +703,7 @@ export function createOpenFullTextActionRoutes(
   function reviewAuditRoute(): ActionRoute {
     return route({
       operationId: "validate_review_method_audit",
-      description: "Validates a source-linked systematic-review, meta-analysis, or guideline-method audit only after the exact full text was read to exhaustion. Review labels and pooled estimates are not authority verdicts.",
+      description: "Validates a source-linked systematic-review, meta-analysis or guideline audit only after the exact full text was read to exhaustion. Optional review_decision_map records source-linked evidence-selection/synthesis choices, timing, defensibility/compatibility, explicit pipelines, analyst/pipeline/dataset dependence and separate estimand results; its evidence blocks are checked against the acquired document and the map enters the existing hash-bound receipt. Omission preserves existing behavior. Review labels and pooled estimates are not authority verdicts.",
       inputSchema: reviewMethodAuditActionInputSchema,
       outputSchema: reviewMethodAuditActionOutputSchema,
       async handle(input) {

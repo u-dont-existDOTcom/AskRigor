@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "taskId": "askrigor-external-evaluation-contribution-v1",
+  "status": "suspended_by_owner_priority",
+  "exclusive": false,
+  "requiredBranch": "task/mast-four-arm-zero-spend-harness-20260901",
+  "baselineCommit": "88eb6d252d7b7547d3a2039872bddc96707fee9e",
+  "previousLock": {
+    "repository": "u-dont-existDOTcom/AskRigor",
+    "ref": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
+    "path": "tasks/ACTIVE-TASK.json",
+    "sha256": "b90af39f238488689100dabfcbaaa337992295dd4b70c436117cbed827a0cd18"
+  },
+  "suspendedAt": "2026-12-08",
+  "suspendedByTaskId": "askrigor-analysis-decision-map-prototype-v1",
+  "suspensionReason": "The owner explicitly prioritized publishing the already-open analysis-decision-map draft PR for Claude review. The MAST parent outcome remains open; this suspension does not cancel it or authorize its completion.",
+  "resumeCondition": "Resume only after the analysis-decision-map task reaches READY_FOR_PROTECTED_MERGE or the owner explicitly reprioritizes the MAST task.",
+  "parentOutcomeStatus": "OPEN"
+}

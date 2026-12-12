@@ -715,6 +715,9 @@ records decisions and their sources; it adds no authority to the list above.
 
 ## Plans
 
+- [Optional analysis decision-map prototype](superpowers/plans/2026-12-07-analysis-decision-map-prototype.md): optional, non-scoring study and review decision maps, exact-source evidence binding, per-estimand result rows, pairwise pipeline/dataset dependence, hash-bound persistence and regression acceptance; draft PR only, no merge or deployment
+- [Analysis decision-map current state](state/2026-12-07-analysis-decision-map-prototype-CURRENT-STATE.md): branch-bound progress, completed implementation, verification still pending, and explicit suspended work
+
 - `WORK-QUEUE.md`: durable owner-facing future product and architecture
   questions; currently includes the cumulative living evidence repository
   brainstorm and its freshness, provenance, privacy, retention, and

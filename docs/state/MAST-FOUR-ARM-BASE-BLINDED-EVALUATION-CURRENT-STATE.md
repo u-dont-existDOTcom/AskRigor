@@ -1,3 +1,5 @@
+> Suspension note — 2026-12-08: the MAST parent outcome remains open and is not canceled, but this is no longer the repository's active task checkpoint. The owner explicitly prioritized publishing the analysis-decision-map prototype as draft PR #651 for Claude review. The previous MAST active-task lock is preserved, marked suspended, at `tasks/suspended/2026-09-01-askrigor-external-evaluation-contribution-v1.json`. Do not resume MAST work from this checkpoint until the owner explicitly reprioritizes it. The historical evidence and restrictions below are unchanged.
+
 > Repository-integration operational precedence — 2026-09-07 23:56 UTC:
 > Project Manager directive `askrigor-pr190-pinned-main-integration-v2` is
 > source-bound at message `f6855ef9-2c7a-42c8-977b-453d35a20909`, 16,933 UTF-8
