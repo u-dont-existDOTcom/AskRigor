@@ -31,8 +31,8 @@
         "apps/research-mcp/src/atlas/account-features.ts:162",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1450",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1636",
-        "apps/research-mcp/src/atlas/account-features.ts:438",
-        "apps/research-mcp/src/atlas/account-features.ts:442",
+        "apps/research-mcp/src/atlas/account-features.ts:439",
+        "apps/research-mcp/src/atlas/account-features.ts:443",
         "apps/research-mcp/src/research-contributor-access-tool.ts:912"
       ]
     },
@@ -74,8 +74,8 @@
         "apps/research-mcp/src/meaning-judge.ts:399",
         "apps/research-mcp/src/atlas/account-features.ts:162",
         "apps/research-mcp/src/register-tools.ts:3379",
-        "apps/research-mcp/src/atlas/account-features.ts:422",
-        "apps/research-mcp/src/atlas/account-features.ts:426"
+        "apps/research-mcp/src/atlas/account-features.ts:423",
+        "apps/research-mcp/src/atlas/account-features.ts:427"
       ]
     },
     {
@@ -477,8 +477,8 @@
         "apps/research-mcp/src/atlas/account-features.ts:162",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1544",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1636",
-        "apps/research-mcp/src/atlas/account-features.ts:289",
-        "apps/research-mcp/src/atlas/account-features.ts:294",
+        "apps/research-mcp/src/atlas/account-features.ts:290",
+        "apps/research-mcp/src/atlas/account-features.ts:295",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1711",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1727"
       ]
@@ -732,7 +732,7 @@
       "note": "docs/design-decisions.md has no entry for the switch; the code cites owner decision Q10, 30 Sep 2026 (apps/research-mcp/src/config.ts:367).",
       "code": [
         "apps/research-mcp/src/config.ts:372",
-        "apps/research-mcp/src/atlas/account-features.ts:524"
+        "apps/research-mcp/src/atlas/account-features.ts:525"
       ]
     },
     {
@@ -1959,7 +1959,7 @@
       "setting": "YOUTUBE_API_KEY",
       "what": "key for YouTube Data API video search",
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:522"
+        "apps/research-mcp/src/atlas/account-features.ts:523"
       ]
     }
   ]

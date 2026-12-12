@@ -187,7 +187,8 @@ const NOT_SET_UP = "Not set up on this server.";
 const GEMINI_OFF = "Not set up on this server: AskRigor runs Gemini only on a key with no billing.";
 const GEMINI_PAYS = "No one: AskRigor runs Gemini only on a key with no billing.";
 const PAID_PAYS = "Your paid private entitlement covers it. AskRigor doesn't sell one online yet.";
-const DEV_ONLY = "These features are available only to the owner's dev accounts. Each has its own settings.";
+const DEV_ONLY = "These features are reserved for the owner's dev accounts; each runs only while its own server " +
+  "setting is on, and several are off.";
 
 /** A whole number with its thousands separated, as 1,500. */
 const count = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/gu, ",");

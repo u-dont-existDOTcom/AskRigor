@@ -263,7 +263,7 @@ describe("Your AskRigor features on the account page", () => {
     expect(itemsOf(ordinary)).toEqual(REGISTRY_DEV_ONLY);
     expect(featureOf(ordinary, "dev-accounts-only")).toEqual({
       on: "",
-      forYou: ["These features are available only to the owner's dev accounts. Each has its own settings.", ...REGISTRY_DEV_ONLY].join("\n"),
+      forYou: ["These features are reserved for the owner's dev accounts; each runs only while its own server setting is on, and several are off.", ...REGISTRY_DEV_ONLY].join("\n"),
       whoPays: pays,
       limit,
     });
@@ -273,7 +273,7 @@ describe("Your AskRigor features on the account page", () => {
     expect(itemsOf(dev)).toEqual(REGISTRY_DEV_ONLY);
     expect(featureOf(dev, "dev-accounts-only")).toEqual({
       on: "",
-      forYou: ["These features are available only to the owner's dev accounts. Each has its own settings.", ...REGISTRY_DEV_ONLY].join("\n"),
+      forYou: ["These features are reserved for the owner's dev accounts; each runs only while its own server setting is on, and several are off.", ...REGISTRY_DEV_ONLY].join("\n"),
       whoPays: pays,
       limit,
     });
@@ -469,7 +469,7 @@ describe("the features' words", () => {
     const list = ["The first sentence.", "The second sentence."];
     for (const account of [{}, { devAccount: true }, { devAccount: true, status: "REVOKED" as const }]) {
       expect(row(rows(account, { devOnlyFeatures: list }), "dev-accounts-only")).toMatchObject({
-        on: null, items: list, forYou: "These features are available only to the owner's dev accounts. Each has its own settings.",
+        on: null, items: list, forYou: "These features are reserved for the owner's dev accounts; each runs only while its own server setting is on, and several are off.",
       });
     }
     const unread = row(rows({ devAccount: true }, { devOnlyFeatures: null }), "dev-accounts-only");
