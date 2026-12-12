@@ -13,6 +13,7 @@ it("packs each quoted cell and warning once, with addressable ids, even across a
   expect(tableHandleIndex(document, "f".repeat(64))).toBeUndefined();
   const state = tableHandleIndex(document, SOURCE.content_sha256)!;
   let count = 0;
+  let splitRow = false;
   const warnings: number[] = [];
   while (state.table < state.tables.length) {
     const page = tableIndexPage(state, 850, count === 0)!;
@@ -20,13 +21,30 @@ it("packs each quoted cell and warning once, with addressable ids, even across a
     const [entry] = page.tables;
     expect(entry!.first_cell).toBe(count);
     const cells = entry!.rows.flat();
+    const originals = document.tables[0]!.cells.slice(count, count + cells.length);
+    expect(entry!.row_first_cells).toEqual(originals.filter((c, i) => c.row !== originals[i - 1]?.row).map(c => c.index));
+    if (count % 3 !== 0) splitRow = true;
     expect(cells.length).toBeGreaterThan(0);
-    expect(cells).toEqual(document.tables[0]!.cells.slice(count, count + cells.length).map((c) => c.text));
+    expect(cells).toEqual(originals.map((c) => c.text));
     count += cells.length;
     warnings.push(...(entry!.warnings ?? []).map((w) => w.cell));
   }
   expect(count).toBe(93);
+  expect(splitRow).toBe(true);
   expect(warnings).toEqual(rows.map((_, i) => 5 + i * 3));
+});
+
+it("numbers only the cells printed beside a row span or column span", () => {
+  const doc = buildJatsTableFacts(jatsArticle({ tables: [tableWrap({
+    head: [["Site", { text: "Counts", colspan: 2 }]],
+    bodies: [[[{ text: "East", rowspan: 2 }, "17", "37"], ["19", "40"], ["West", "20", "50"]]]
+  })] }), SOURCE);
+  const state = tableHandleIndex(doc, SOURCE.content_sha256)!;
+  expect(tableIndexPage(state, 2_000, true)!.tables[0]).toMatchObject({
+    first_cell: 0, row_first_cells: [0, 2, 5, 7],
+    rows: [["Site", "Counts"], ["East", "17", "37"], ["19", "40"], ["West", "20", "50"]],
+    spans: [[1, 1, 2], [2, 2, 1]]
+  });
 });
 
 it("adds no fields to a read with no tables", async () => {

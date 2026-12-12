@@ -4,7 +4,7 @@ Owner answer 516a, 12 December 2026. On an enabled paper read, AskRigor indexes 
 
 ## Reading the table
 
-The two paper-reading tools return tables in `table_facts.tables`. Each entry has a document-bound `table_id`, a `first_cell` and rows of cell text. Starting at `first_cell`, count cells across each row, then continue with the next row. A spanning cell counts once. Optional `spans` entries give cell ID, row span and column span. A table may continue in the next result. `more_table_cells` means another continuation can deliver more of its index. If the next cell cannot fit beside even the shortest available source context, the reader reports that limit and ends the index. The source receipt continues to count source segments independently.
+The two paper-reading tools return tables in `table_facts.tables`. Each entry has a document-bound `table_id`, the block’s `first_cell`, and `row_first_cells` alongside `rows`. Add a cell’s place in the displayed row (starting at 0) to that row’s first ID. A spanning cell counts once. If a row continues on another page, its first ID there belongs to the first cell shown on that page. Optional `spans` entries give cell ID, row span and column span. `more_table_cells` means another continuation can deliver more of the index. If the next cell cannot fit beside even the shortest available source context, the reader reports that limit and ends the index. The source receipt continues to count source segments independently.
 
 The index reads JATS and tables within the identity-verified article in admitted HTML. It preserves rows, columns, linked footnotes and headers. Image-only tables, unsupported markup, ambiguous HTML article binding and work limits can prevent indexing. The affected table or index carries its limit. PDF and supplied plain-text copies have no cell index. IDs incorporate the acquired copy’s content hash and table location.
 
@@ -15,10 +15,12 @@ For the warning, the percentage must be printed with the count, or identified by
 Use an array in `later_inputs.table_figures` on `acquire_open_full_text` or `continue_open_full_text`. Copy the ID from this paper’s index. For example, a two-group difference uses this shape.
 
 ```json
-{"table_figures":[{"kind":"risk_difference","table_id":"tbl_001_ab915d5ff6eb","groups":[{"events":4,"total":5},{"events":7,"total":8}]}]}
+{"table_figures":[{"kind":"risk_difference","table_id":"tbl_001_ab915d5ff6eb","groups":[{"events":{"cell":4,"value":37},"total":{"cell":5,"value":"137.0"}},{"events":{"cell":7,"value":19},"total":{"cell":8,"value":149}}]}]}
 ```
 
-A cell ID alone requires the whole numeric reading of that cell. In a compound cell, give `{"cell":4,"token":0}` to select the first numeric token. Supported compound forms are a fraction, a number followed by a parenthesized number with an optional percent sign, a fraction with a parenthesized percentage and a symbolic size declaration. Linked footnote marks are removed only for numeric reading. The displayed quotation keeps them. The existing number reader uses Unicode decimal digits and the table’s decimal convention. Ambiguous separators and unresolved numeric superscripts yield a note.
+Give the number you read in every reference. AskRigor compares it with the number in the indexed cell as exact decimals. Use a JSON number or a decimal string of up to 2,000 characters. A string preserves digits that a JSON number parser might round. A mismatch gives a note with the cell’s ID, labels, text and the number AskRigor found. A wrong cell holding the same number passes. The quoted labels and text in the result are then the only guard.
+
+By default the whole cell must read as one number. In a compound cell such as `37/137`, give `{"cell":4,"value":37,"token":0}` to select the first number. Supported compound forms are a fraction, a number followed by a parenthesized number with an optional percent sign, a fraction with a parenthesized percentage and a symbolic size declaration. Linked footnote marks are removed only for numeric reading. The displayed quotation keeps them. The existing number reader uses Unicode decimal digits and the table’s decimal convention. Ambiguous separators and unresolved numeric superscripts yield a note.
 
 | Requested kind | Cells to declare | Arithmetic |
 | --- | --- | --- |
@@ -47,7 +49,7 @@ Intervals are two-sided 95%. Statistical routines and their references are in `p
 
 ## Bounds and retention
 
-A call accepts one to four requests. Each names at most twelve cell references in one table. Table IDs are at most 64 characters. Kinds and role names come from the fixed choices above. Indexed cell IDs run from 0 through 19,999. Larger IDs yield a missing-cell note. An explicit token is numbered from 0 through 99. Counts run through one billion. Scores have at most 15 digits and 15 decimal places, with magnitude at most one billion. Oversized quotations can receive a note when the reading page has insufficient space.
+A call accepts one to four requests. Each names at most twelve cell references in one table. Table IDs are at most 64 characters. Kinds and role names come from the fixed choices above. Indexed cell IDs run from 0 through 19,999. Larger IDs yield a missing-cell note. An explicit token is numbered from 0 through 99. Counts run through one billion. Scores have at most 15 digits and 15 decimal places, with magnitude at most one billion. If space runs short, long quotations in mismatch notes end with an ellipsis. Oversized figures can receive a note when the reading page has insufficient space.
 
 The index shares the paper’s 2.5 million work steps across tables. Each requested figure has its own allowance. Exact odds and trend routines retain their own stopping limits. The index permits up to 300 tables, 20,000 cells per table and 200,000 per document. The grid limits are 5,000 rows, 500 columns and spans of 1,000. A cell at the index’s 2,000-character clipping boundary cannot supply an operand. Automatic warnings are bounded to 2,000 per table and 20,000 per paper.
 

@@ -338,4 +338,4 @@ export {
 
 export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema, hasFailedFullTextAcquisition, canSignFullTextLead, failedPrimaryRoutes, admitFullText, sectionKind, FULL_TEXT_BODY_MIN_CHARACTERS, type AcquisitionState, type CandidateText, type FullTextCandidate, type FrozenArticleIdentity } from "./full-text-admission.js";
 export * from "./product-identity.js";
-export { requestTableFigures, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";
+export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";

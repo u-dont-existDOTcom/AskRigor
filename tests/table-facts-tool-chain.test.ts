@@ -439,21 +439,30 @@ it("reads cell ids from the result, then asks both tools for a figure on the sam
   const index = pages.flatMap((p) => p.table_facts?.tables ?? [])[0]!;
   expect(index).toMatchObject({
     first_cell: 0,
+    row_first_cells: [0, 3, 6],
     rows: [
       ["生境", "发芽", "种子"],
       ["林地", "٣٧", "١٣٧"],
       ["草地", "١٩", "١٤٩"]
     ]
   });
+  const [, woods, meadow] = index.row_first_cells;
+  const checkLabels = "Before you use a figure, check each quoted cell's row label, column label and text in the result against what you meant.";
+  expect(pages[0]!.table_facts!.guidance).toContain(checkLabels);
   const later_inputs = {
     table_figures: [
       {
         kind: "risk_difference",
         table_id: index.table_id,
         groups: [
-          { events: 4, total: 5 },
-          { events: 7, total: 8 }
+          { events: { cell: woods! + 1, value: 37 }, total: { cell: woods! + 2, value: 137 } },
+          { events: { cell: meadow! + 1, value: "19.0" }, total: { cell: meadow! + 2, value: 149 } }
         ]
+      },
+      {
+        kind: "one_group_proportion",
+        table_id: index.table_id,
+        groups: [{ events: { cell: meadow! + 1, value: 37 }, total: { cell: meadow! + 2, value: 149 } }]
       }
     ]
   };
@@ -465,7 +474,10 @@ it("reads cell ids from the result, then asks both tools for a figure on the sam
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent?.table_figures).toMatchObject({
       basis: "AskRigor did the arithmetic on cells the AI chose.",
-      results: [{ value: expect.closeTo(0.142556, 5), table_id: index.table_id, cells: expect.any(Array) }]
+      results: [
+        { value: expect.closeTo(0.142556, 5), table_id: index.table_id, cells: expect.any(Array) },
+        { note: 'Cell 7 has row label "草地", column label "发芽" and text "١٩". AskRigor found 19 there.' }
+      ]
     });
   }
 });
@@ -479,7 +491,8 @@ it("returns a note for a requested figure when the paper could not be admitted",
     arguments: {
       pmcid: "PMC1234567",
       later_inputs: {
-        table_figures: [{ kind: "one_group_proportion", table_id: "other", groups: [{ events: 1, total: 2 }] }]
+        table_figures: [{ kind: "one_group_proportion", table_id: "other",
+          groups: [{ events: { cell: 1, value: 17 }, total: { cell: 2, value: 37 } }] }]
       }
     }
   });
@@ -498,7 +511,8 @@ it("directs a top-level table figure request into later_inputs", async () => {
     name: "acquire_open_full_text",
     arguments: {
       pmcid: "PMC1234567",
-      table_figures: [{ kind: "one_group_proportion", table_id: "test", groups: [{ events: 1, total: 2 }] }]
+      table_figures: [{ kind: "one_group_proportion", table_id: "test",
+        groups: [{ events: { cell: 1, value: 17 }, total: { cell: 2, value: 37 } }] }]
     }
   })) as CallToolResult;
   expect(result.isError).toBe(true);

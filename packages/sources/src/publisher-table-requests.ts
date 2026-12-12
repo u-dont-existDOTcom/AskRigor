@@ -2,16 +2,22 @@ import { z } from "zod";
 import { tableNumberShape, TABLE_FACT_LIMITS, type TableFactsTable } from "./publisher-table-facts.js";
 import {
   decimalToNumber,
+  decimalText,
   isWholeDecimal,
   numberTokens,
   readToken,
   type ExactDecimal
 } from "./publisher-table-numbers.js";
 import * as stats from "./publisher-table-statistics.js";
-import { TableWork, TableWorkLimit } from "./publisher-table-work.js";
+import { TABLE_LIMITS, TableWork, TableWorkLimit } from "./publisher-table-work.js";
 
 const cellId = z.number().int().nonnegative();
-const operand = z.union([cellId, z.object({ cell: cellId, token: z.number().int().min(0).max(99) }).strict()]);
+const decimalLiteral = /^([+-]?)(?=\d|\.\d)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/u;
+const operand = z.object({
+  cell: cellId,
+  value: z.union([z.number(), z.string().max(TABLE_LIMITS.cellTextCharacters).regex(decimalLiteral)]),
+  token: z.number().int().min(0).max(99).optional()
+}).strict();
 const tableId = z.string().min(1).max(64);
 const group = z.object({ events: operand, total: operand, score: operand.optional() }).strict();
 const groupKind = z.enum([
@@ -36,16 +42,21 @@ const request = z.union([
     })
     .strict()
 ]);
+export const TABLE_FIGURE_GUIDANCE =
+  "In later_inputs.table_figures, add the cell's place (from 0) to its row's first ID in row_first_cells. " +
+  "Give {cell, value} with the number you read. " +
+  "Before you use a figure, check each quoted cell's row label, column label and text in the result against what you meant.";
+
 export const tableFigureRequestsSchema = z
   .array(request)
   .min(1)
   .max(4)
   .optional()
   .describe(
-    "Ask for 1–4 figures per call, with up to 12 named cells per figure and a table_id of at most 64 characters. " +
-      "Use zero-based cell IDs in row order from first_cell. Use {cell, token} to select a zero-based number in a compound cell. " +
-      "Give groups in comparison order with events and total. Ordered figures also take a score per group. " +
-      "For sums, give parts and total."
+    "Ask for 1–4 figures, up to 12 cells each and 64 characters per table_id. " +
+      "Use a number or decimal string (up to 2,000 characters) for value. Add token to pick a number in a cell (from 0). " +
+      "Give events and total in group order, plus score for ordered figures. For sums, give parts and total. " +
+      TABLE_FIGURE_GUIDANCE
   );
 type IndexedTable = Pick<TableFactsTable, "table_id" | "label" | "decimal_mark" | "cells">;
 type Request = z.output<typeof request>;
@@ -88,7 +99,11 @@ export const tableFiguresOutputSchema = z
   .object({ basis: z.literal(TABLE_FIGURE_BASIS).optional(), results: z.array(resultSchema) })
   .strict();
 
-class Refused extends Error {}
+class Refused extends Error {
+  constructor(note: string, readonly shortNote?: () => string) {
+    super(note);
+  }
+}
 function refuse(note: string): never {
   throw new Refused(note);
 }
@@ -102,6 +117,16 @@ function interval(i: { lower: stats.TypedValue; upper: stats.TypedValue }) {
   return { lower: scalar(i.lower), upper: scalar(i.upper), level: 0.95 as const };
 }
 
+// Use the signed significant digits and their power of ten. Even a very large exponent needs no zero padding.
+function decimalKey(text: string): string {
+  const [, sign, whole, fraction = "", exponent = "0"] = decimalLiteral.exec(text)!;
+  const digits = (whole + fraction).replace(/^0+/u, "");
+  if (!digits) return "0";
+  const significant = digits.replace(/0+$/u, "");
+  const power = BigInt(exponent) + BigInt(digits.length - significant.length - fraction.length);
+  return `${sign === "-" ? "-" : ""}${significant}e${power}`;
+}
+
 function readOperand(
   table: IndexedTable,
   ref: Operand,
@@ -110,12 +135,11 @@ function readOperand(
   evidence: z.infer<typeof cellEvidence>[],
   work: TableWork
 ): ExactDecimal {
-  const id = typeof ref === "number" ? ref : ref.cell;
+  const { cell: id, token: selected } = ref;
   const cell = table.cells[id];
   if (!cell || cell.index !== id) return refuse(`Cell ${id} for ${role} is missing from this table.`);
   const text = cell.number_text ?? cell.text;
   const tokens = numberTokens(text, work);
-  const selected = typeof ref === "number" ? undefined : ref.token;
   const token = tokens[selected ?? 0];
   const bad = () => refuse(`Cell ${id} for ${role} does not give the required number.`);
   if (!token || cell.unreadable_number || !table.decimal_mark) return bad();
@@ -134,13 +158,6 @@ function readOperand(
   const read = readToken(token, table.decimal_mark, work);
   if (!("value" in read)) return bad();
   const exact = read.value;
-  if (
-    (!score && !isWholeDecimal(exact)) ||
-    exact.scale > 15 ||
-    exact.digits.toString().length > 15 ||
-    Math.abs(decimalToNumber(exact)) > TABLE_FACT_LIMITS.magnitude
-  )
-    return bad();
   const labels = (ids: number[]) =>
     ids
       .map((i) => table.cells[i]?.text ?? "")
@@ -148,12 +165,28 @@ function readOperand(
       .join(" / ");
   const rows = new Set(cell.row_headers);
   if (cell.row_label !== undefined) rows.add(cell.row_label);
+  const rowLabel = labels([...rows]);
+  const columnLabel = labels(cell.column_headers ?? []);
+  const found = decimalText(exact);
+  if (decimalKey(String(ref.value)) !== decimalKey(found)) {
+    const note = (quote: (s: string) => string) =>
+      `Cell ${id} has row label ${quote(rowLabel)}, column label ${quote(columnLabel)} and text ${quote(cell.text)}. AskRigor found ${found} there.`;
+    const preview = (s: string) => JSON.stringify(s.replace(/^(.{64}).+$/su, "$1…"));
+    throw new Refused(note(JSON.stringify), () => note(preview));
+  }
+  if (
+    (!score && !isWholeDecimal(exact)) ||
+    exact.scale > 15 ||
+    exact.digits.toString().length > 15 ||
+    Math.abs(decimalToNumber(exact)) > TABLE_FACT_LIMITS.magnitude
+  )
+    return bad();
   evidence.push({
     cell: id,
     row: cell.row,
     column: cell.column,
-    row_label: labels([...rows]),
-    column_label: labels(cell.column_headers ?? []),
+    row_label: rowLabel,
+    column_label: columnLabel,
     text: cell.text,
     role,
     ...(selected === undefined ? {} : { token: selected }),
@@ -292,7 +325,8 @@ export function requestTableFigures(
   requests: readonly Request[],
   byteBudget = 34_000
 ) {
-  const results = requests.map((req) => {
+  const shortNotes = new Map<number, () => string>();
+  const results = requests.map((req, index) => {
     try {
       const table = document?.tables.find((t) => t.table_id === req.table_id);
       if (!table || !table.cells.length || !table.decimal_mark)
@@ -300,6 +334,7 @@ export function requestTableFigures(
       return compute(table, req);
     } catch (error) {
       if (!(error instanceof Refused) && !(error instanceof TableWorkLimit)) throw error;
+      if (error instanceof Refused && error.shortNote) shortNotes.set(index, error.shortNote);
       return {
         kind: req.kind,
         table_id: req.table_id,
@@ -312,7 +347,20 @@ export function requestTableFigures(
   let length = bytes({ table_figures: { basis: TABLE_FIGURE_BASIS, results } }) + 1;
   if (length > byteBudget) {
     const sizes = results.map((r, i) => ({ i, bytes: bytes(r) })).sort((a, b) => b.bytes - a.bytes);
+    // Shorten mismatch quotations before dropping another request's figure.
     for (const entry of sizes) {
+      const result = results[entry.i]!;
+      const preview = shortNotes.get(entry.i);
+      if (!preview) continue;
+      const shortened = { ...result, note: preview() };
+      const saving = entry.bytes - bytes(shortened);
+      if (saving <= 0) continue;
+      results[entry.i] = shortened;
+      length -= saving;
+      if (length <= byteBudget) break;
+    }
+    for (const entry of sizes) {
+      if (length <= byteBudget) break;
       const result = results[entry.i]!;
       if (!("value" in result)) continue;
       const note = {
@@ -322,7 +370,6 @@ export function requestTableFigures(
       };
       results[entry.i] = note;
       length -= entry.bytes - bytes(note);
-      if (length <= byteBudget) break;
     }
   }
   return {

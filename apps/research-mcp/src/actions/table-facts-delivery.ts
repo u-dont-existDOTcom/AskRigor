@@ -1,8 +1,7 @@
-import { tableFiguresOutputSchema, type TableFactsDocument, type TableFactsTable } from "@askrigor/sources";
+import { TABLE_FIGURE_GUIDANCE, tableFiguresOutputSchema, type TableFactsDocument, type TableFactsTable } from "@askrigor/sources";
 import { z } from "zod";
 
-export const TABLE_FIGURE_GUIDANCE =
-  "Request a figure with its quoted cells in later_inputs.table_figures using cell IDs counted across rows from first_cell.";
+export { TABLE_FIGURE_GUIDANCE };
 const warningSchema = z.object({
   cell: z.number(),
   total_cell: z.number(),
@@ -17,6 +16,7 @@ const tableEntrySchema = z.object({
   label: z.string().optional(),
   anchor_block_id: z.string().optional(),
   first_cell: z.number(),
+  row_first_cells: z.array(z.number()),
   rows: z.array(z.array(z.string())),
   spans: z.array(z.tuple([z.number(), z.number(), z.number()])).optional(),
   warnings: z.array(warningSchema).optional(),
@@ -107,6 +107,7 @@ export function tableIndexPage(
     const entry: z.output<typeof tableEntrySchema> = {
       table_id: table.table_id,
       first_cell: state.cell,
+      row_first_cells: [],
       rows: [],
       ...(state.cell === 0 && table.label ? { label: table.label } : {}),
       ...(state.cell === 0 && table.anchor_block_id ? { anchor_block_id: table.anchor_block_id } : {}),
@@ -136,13 +137,14 @@ export function tableIndexPage(
       const cost =
         bytes(cell.text) +
         1 +
-        (cell.row === row ? 0 : 2) +
+        (cell.row === row ? 0 : 2 + bytes(cell.index) + (entry.rows.length ? 1 : 0)) +
         (span ? bytes(span) + (entry.spans ? 1 : 11) : 0) +
         (warning ? bytes(warning) + (entry.warnings ? 1 : 15) : 0);
       if (used + cost > room) break;
       used += cost;
       if (row !== cell.row) {
         row = cell.row;
+        entry.row_first_cells.push(cell.index);
         entry.rows.push([]);
       }
       entry.rows.at(-1)!.push(cell.text);
