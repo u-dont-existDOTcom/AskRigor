@@ -490,8 +490,8 @@ On 10 December 2026 the owner added a third way (answer 497b): ChatGPT plans, th
 the plan is missing, marked as its additions. On 12 December 2026 he decided how it is compared (his answer "504
 1b 2b 3a"). The additions run on top of ChatGPT's own tasks, and the comparison reports the extra time beside
 quality; not chosen: fitting them into the time ChatGPT's tasks leave, or letting them compete for it. A quality
-gain counts even if the research takes longer, up to a maximum extra time he sets before any run (his question
-506; until then no pass or fail is declared), and the comparison also measures the minutes spent on research the
+gain counts even if the research takes longer, up to a maximum extra time he set before any run (his answer
+506c, 12 December 2026: at most twice as long), and the comparison also measures the minutes spent on research the
 question did not need, which he named as the main thing to avoid. The comparison's settings stay available
 through drafts #664 and #650, with the trial switched off, regression-tested, and with the rollback setting
 still working.
