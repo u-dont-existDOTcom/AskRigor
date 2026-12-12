@@ -312,7 +312,7 @@ function sensitivity(entries: readonly GuidelineEntry[], scenario: Scenario, tit
 }
 
 export const COMPARISON_TITLE = "What would change under different rules?";
-export const COMPARISON_NOTE = "AskRigor normally checks personal company payments during the years members had to report. AskRigor gives a guideline its mark only when the published record shows all 12 things are true. The current rules record other personal interests and the publisher’s earlier advice without automatically withholding the mark for them. Each row changes one rule at a time. The last column counts guidelines where, under either set of rules, the record leaves a question about members’ links or the step unanswered, even when it was enough to place the guideline on a step.";
+export const COMPARISON_NOTE = "AskRigor normally checks personal company payments during the years members had to report. AskRigor gives a guideline its mark only when the published record shows all 12 things are true, AskRigor could read the advice itself, and the guideline sits on a step other than step 1. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The last column counts guidelines where, under either set of rules, the record leaves a question about members’ links or the step unanswered, even when it was enough to place the guideline on a step.";
 export const COMPARISON_COLUMNS = ["Change tried", "Guidelines whose mark changes", "Guidelines whose step changes", "Guidelines with either change", "Guidelines with missing information under either rule"];
 export function comparisons(entries: readonly GuidelineEntry[]) {
   return [

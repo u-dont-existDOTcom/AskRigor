@@ -2,7 +2,7 @@
 
 AskRigor checks how medical guidelines are made. These pages show what the makers published about their work and their links to companies or studies, without judging the advice or telling you whether to follow it.
 
-For each guideline AskRigor looks for 12 things in what was published: that no panel member was paid personally by a health company, that no panel member ran or funded a study the panel used, and that the guideline says who the advice is for, how the panel looked for studies, how it weighed benefits and harms, how sure it is of the evidence, how patients’ priorities shaped the advice, the money links each member reported, who could vote, the funder’s role, how outsiders reviewed the advice and how it will be kept up to date. Each guideline’s own page shows all 12 with what the record says.
+For each guideline AskRigor looks for 12 things in what was published: that no panel member was paid personally by a health company in the years members had to report, that no panel member ran or funded a study the panel used, and that the guideline says who the advice is for, how the panel looked for studies, how it weighed benefits and harms, how sure it is of the evidence, how patients’ priorities shaped the advice, the money links each member reported, who could vote, the funder’s role, how outsiders reviewed the advice and how it will be kept up to date. Each guideline’s own page shows all 12 with what the record says.
 
 ## Money and research links: the five steps
 
@@ -100,7 +100,7 @@ Of the 12 things AskRigor looks for, the published record shows that 8 are true 
 
 ## What would change under different rules?
 
-AskRigor normally checks personal company payments during the years members had to report. AskRigor gives a guideline its mark only when the published record shows all 12 things are true. The current rules record other personal interests and the publisher’s earlier advice without automatically withholding the mark for them. Each row changes one rule at a time. The last column counts guidelines where, under either set of rules, the record leaves a question about members’ links or the step unanswered, even when it was enough to place the guideline on a step.
+AskRigor normally checks personal company payments during the years members had to report. AskRigor gives a guideline its mark only when the published record shows all 12 things are true, AskRigor could read the advice itself, and the guideline sits on a step other than step 1. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The last column counts guidelines where, under either set of rules, the record leaves a question about members’ links or the step unanswered, even when it was enough to place the guideline on a step.
 
 | Change tried | Guidelines whose mark changes | Guidelines whose step changes | Guidelines with either change | Guidelines with missing information under either rule |
 | --- | ---: | ---: | ---: | ---: |
