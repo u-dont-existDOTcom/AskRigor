@@ -31,7 +31,7 @@ export type AnswerReading = typeof ANSWER_READINGS[number];
 // The AI's own-account readings' names (OWN_READINGS, below), here so source_reading's schema can take them.
 // Increasing reading depth, with examined breaking a tie at the same depth.
 const OWN_READING_NAMES = [
-  "own_not_opened", "own_search_result", "own_read_in_part", "own_read_in_part_examined",
+  "own_not_opened", "own_search_result", "own_summary", "own_read_in_part", "own_read_in_part_examined",
   "own_read_to_end", "own_read_to_end_examined"
 ] as const;
 // A lead's readings by name, which the result's receipts field may give (LEAD_READINGS, below, words them).
@@ -55,14 +55,14 @@ const ANSWER_READING_RULES: Readonly<Record<AnswerReading, CheckRule>> = {
   search_copy_read: rule`full text read from a copy the AI found`,
   partial_text: rule`part of the text read`,
   abstract_only: rule`abstract only`,
-  conference_abstract: rule`abstract only`,
+  conference_abstract: rule`conference abstract only`,
   secondary_only: rule`only another source's description of it read`,
   metadata_only: rule`only its title and record read`,
-  found_in_search: rule`found in a search, not read`,
+  found_in_search: rule`only a search result`,
   inaccessible: rule`not read, no access to it`,
   route_error: rule`not read, it could not be fetched`,
   atlas_checked: rule`from a checked Atlas finding`,
-  other_tool: rule`read through another tool, not checked by AskRigor`
+  other_tool: rule`read through another tool, unseen by AskRigor`
 };
 export const ANSWER_READING_LABELS: Readonly<Record<AnswerReading, string>> = Object.freeze(Object.fromEntries(
   ANSWER_READINGS.map((reading) => [reading, ANSWER_READING_RULES[reading].text])) as Record<AnswerReading, string>);
@@ -70,7 +70,7 @@ export const ANSWER_READING_LABELS: Readonly<Record<AnswerReading, string>> = Ob
 export const SOURCE_READING_LIMITS = { entries: 200, sourceCharacters: 300, linkCharacters: 2_000, quoteCharacters: 1_000 } as const;
 
 // Owner answer 493 1c (W55 point 5): an entry may also name a link or source marker AskRigor has no record of, with one
-// of the AI's own-account readings. Runtime only: no published schema names these values.
+// of the declared readings. Runtime only: no published schema names these values.
 export const sourceReadingQuoteSchema = z.object({
   source: z.string().trim().min(1).superRefine((source, context) => {
     const maximum = /^https?:\/\//iu.test(source)
@@ -81,10 +81,9 @@ export const sourceReadingQuoteSchema = z.object({
       "exactly as answer_draft has it."),
   reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES])
     .describe("The reading the answer gives that source, as finalize_research's result names it; for a source " +
-      "AskRigor has no record of, one of the AI's own-account readings named in the research plan and the final-check step."),
+      "AskRigor has no record of, one of the readings named in the research plan and the final-check step."),
   quote: z.string().trim().min(1).max(SOURCE_READING_LIMITS.quoteCharacters)
-    .describe("The answer's own words saying how that source was read, beside or in the sentence citing it, in the " +
-      "answer's language, copied from answer_draft.")
+    .describe("The note in the answer's language at the source's first use as evidence, copied from answer_draft.")
 }).strict();
 export type SourceReadingQuote = z.output<typeof sourceReadingQuoteSchema>;
 export const sourceReadingInputSchema = z.array(sourceReadingQuoteSchema).max(SOURCE_READING_LIMITS.entries);
@@ -446,13 +445,13 @@ export const LINKED_READINGS_SHOWN = 30;
  * "i wanted it to say inline when the source is mentioned how the source was read and to what extent analyzed"). One
  * short bracket right after the source's name, where the answer first uses it as evidence, says how much was read and
  * how far it was analysed, in words AskRigor works out from its own records (sourceBracket), so the AI copies them
- * instead of judging itself. A reading only the AI can vouch for is marked as its own account. Words are fixed English;
+ * instead of judging itself. A reading only the AI can vouch for is marked as unseen by AskRigor. Words are fixed English;
  * the AI gives them in the answer's language. Runtime values only: no published schema names them.
  */
 
 /**
  * How far a source was analysed, as its bracket says (owner answer 493 3b): "methods audited by AskRigor" only from a
- * validated method audit's receipt; "examined, not audited" only as the AI's own account, which nobody can check; and
+ * validated method audit's receipt; "examined, not audited" only as unseen by AskRigor, which nobody can check; and
  * otherwise "not audited". A source of which nothing was read gets no analysis words: its reading says "not read".
  */
 export const BRACKET_ANALYSES = ["methods_audited", "examined", "not_audited"] as const;
@@ -461,23 +460,28 @@ export const BRACKET_ANALYSIS_WORDS: Readonly<Record<BracketAnalysis, string>> =
   methods_audited: "methods audited by AskRigor", examined: "examined, not audited", not_audited: "not audited"
 });
 /** How a bracket marks a reading only the AI vouches for. */
-export const OWN_ACCOUNT_WORDS = "by the AI's own account";
+export const OWN_ACCOUNT_WORDS = "unseen by AskRigor";
 
 /**
  * The AI's own account of how it read a source AskRigor has no record for (owner answer 493 1c): a link no verified
  * receipt ties to a source, or one of ChatGPT's own source markers. Only a source read in part or to its end may
- * add "examined, not audited" (3b). These declarations always appear as the AI's own account.
+ * add "examined, not audited" (3b). These declarations always appear as unseen by AskRigor.
  */
 export const OWN_READINGS = OWN_READING_NAMES;
 export type OwnReading = typeof OWN_READINGS[number];
 const OWN_READING_DEPTH: Readonly<Record<OwnReading, { words: string; read: boolean; examined: boolean }>> = {
-  own_search_result: { words: "search result only", read: false, examined: false },
-  own_read_in_part: { words: "opened, read in part", read: true, examined: false },
-  own_read_to_end: { words: "read to the end", read: true, examined: false },
-  own_not_opened: { words: "not opened in this research", read: false, examined: false },
-  own_read_in_part_examined: { words: "opened, read in part", read: true, examined: true },
-  own_read_to_end_examined: { words: "read to the end", read: true, examined: true }
+  own_summary: { words: "only a summary of it", read: false, examined: false },
+  own_search_result: { words: "only a search result", read: false, examined: false },
+  own_read_in_part: { words: "part of it", read: true, examined: false },
+  own_read_to_end: { words: "all of it", read: true, examined: false },
+  own_not_opened: { words: "not read for this answer", read: false, examined: false },
+  own_read_in_part_examined: { words: "part of it", read: true, examined: true },
+  own_read_to_end_examined: { words: "all of it", read: true, examined: true }
 };
+/** A summary and a search result are two ways to report the same depth. */
+export function ownReadingRank(reading: OwnReading): number {
+  return OWN_READINGS.indexOf(reading === "own_summary" ? "own_search_result" : reading);
+}
 /** Each own-account reading's words, as the question gave them, with "examined, not audited" where the AI adds it. */
 export const OWN_READING_LABELS: Readonly<Record<OwnReading, string>> = Object.freeze(Object.fromEntries(OWN_READINGS
   .map((reading) => [reading, OWN_READING_DEPTH[reading].examined
@@ -485,10 +489,10 @@ export const OWN_READING_LABELS: Readonly<Record<OwnReading, string>> = Object.f
   Record<OwnReading, string>);
 export const OWN_READING_LIST = OWN_READINGS.map((name) => `${name} (${OWN_READING_LABELS[name]})`).join(", ");
 export const OWN_READING_PLAN = "Before the first final check, give later_inputs.source_reading an entry " +
-  "{source, reading, quote} for each link AskRigor has no record of. Use the exact link, choose the reading from " +
-  OWN_READING_LIST +
-  ", and copy the answer's words about that reading into quote. Bracket placement is writing guidance. " +
-  "The final check verifies that the quoted words appear in the answer.";
+  "{source, reading, quote} for each link or source marker AskRigor has no record of. Use the exact link or marker, " +
+  "choose the reading from " + OWN_READING_LIST +
+  ", and copy the answer's words about that reading into quote. " + BRACKET_FORM + " " +
+  "Placement is writing guidance. The final check verifies that the quoted words appear in the answer.";
 
 export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
 
@@ -520,14 +524,14 @@ export function commentsReading(all: boolean): VideoReading {
 }
 
 // How much another tool read of a source key_sources declares read through it (other_route read), by the read_depth it
-// declares (owner answer 493 point 2: "read through another tool, not checked by AskRigor" hid how much that tool read).
+// declares (owner answer 493 point 2: "read through another tool, unseen by AskRigor" hid how much that tool read).
 // The bracket's words, as rules so a stopped check's report keeps them: AskRigor audited none of it, and only the AI
 // vouches for it. A read_depth that says nothing was read keeps the old words, as does a source that declares none.
-const OTHER_TOOL_ABSTRACT = rule`abstract read through another tool, not audited, by the AI's own account`;
+const OTHER_TOOL_ABSTRACT = rule`abstract read through another tool, not audited, unseen by AskRigor`;
 const OTHER_TOOL_RULES: Partial<Readonly<Record<AnswerReading, CheckRule>>> = {
-  partial_text: rule`part of the text read through another tool, not audited, by the AI's own account`,
-  abstract_only: OTHER_TOOL_ABSTRACT, conference_abstract: OTHER_TOOL_ABSTRACT,
-  metadata_only: rule`title and record read through another tool, not audited, by the AI's own account`
+  partial_text: rule`part of the text read through another tool, not audited, unseen by AskRigor`,
+  abstract_only: OTHER_TOOL_ABSTRACT, conference_abstract: rule`conference abstract read through another tool, not audited, unseen by AskRigor`,
+  metadata_only: rule`title and record read through another tool, not audited, unseen by AskRigor`
 };
 /** Whether a read_depth says how much another tool read, so a source read through it carries it as tool_read. */
 export function otherToolRead(depth: string | undefined): depth is AnswerReading {
@@ -537,8 +541,11 @@ export function otherToolRead(depth: string | undefined): depth is AnswerReading
  * A reading's words as the check gives them in a step, a rule: for a reading through another tool, with how much that
  * tool read (tool_read) when key_sources declares it; otherwise the reading's own words (answerReadingRule).
  */
-export function sourceReadingRule(reading: AnswerReading, toolRead?: AnswerReading): CheckRule {
-  if (reading !== "other_tool" || toolRead === undefined) return ANSWER_READING_RULES[reading];
+export function sourceReadingRule(reading: AnswerReading, toolRead?: AnswerReading, shown = true): CheckRule {
+  if (reading !== "other_tool") {
+    return shown ? ANSWER_READING_RULES[reading] : rule`${ANSWER_READING_RULES[reading]}, unseen by AskRigor`;
+  }
+  if (toolRead === undefined) return ANSWER_READING_RULES.other_tool;
   return OTHER_TOOL_RULES[toolRead] ?? ANSWER_READING_RULES.other_tool;
 }
 /**
@@ -548,12 +555,9 @@ export function sourceReadingRule(reading: AnswerReading, toolRead?: AnswerReadi
 export function sourceReadingWords(reading: AnswerReading, toolRead?: AnswerReading): string {
   return reading === "other_tool" ? sourceReadingRule(reading, toolRead).text : bracketWords(reading);
 }
-/**
- * The panel's words for how much another tool read, under its line of readings the AI gives, which says whose account
- * they are: the bracket's words without "by the AI's own account".
- */
+/** Other-tool readings for the panel, including the mark on each one. */
 export const OTHER_TOOL_PANEL_WORDS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(
-  Object.entries(OTHER_TOOL_RULES).map(([depth, words]) => [depth, words!.text.replace(`, ${OWN_ACCOUNT_WORDS}`, "")])));
+  Object.entries(OTHER_TOOL_RULES).map(([depth, words]) => [depth, words!.text])));
 
 /** How much of a source a bracket says was read: AskRigor's reading names, a video's, or the AI's own account. */
 export type BracketReading = AnswerReading | VideoReading | OwnReading;
@@ -723,7 +727,7 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
         "sources need no source_reading entry: ") +
       read.map(({ name, reading }) => `${name}, "${bracketWords(reading as AnswerReading)}"`).join("; ") + "."]),
     ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
-      `say beside ${each} how you read it, by your own account, and give ${each} a later_inputs.source_reading entry ` +
+      `say beside ${each} how you read it, marked "${OWN_ACCOUNT_WORDS}", and give ${each} a later_inputs.source_reading entry ` +
       `{source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ` +
       `${OWN_READINGS.join(", ")}.`])
   ].join(" ") + ` ${BRACKET_FORM}`;
@@ -758,10 +762,10 @@ export function sourceReadingGuidance(readings: readonly SourceReadingCheck[]): 
     "later_inputs.source_reading as {source, reading, quote}: source its id as key_sources gives it, reading as named " +
     "here, and quote those words, copied from answer_draft: " +
     readings.map(({ name, reading, shown, receipts, tool_read: toolRead }) =>
-      `${name}, "${sourceReadingWords(reading, toolRead)}" (${reading})` +
+      `${name}, "${sourceReadingWords(reading, toolRead)}${shown || reading === "other_tool" ? "" : `, ${OWN_ACCOUNT_WORDS}`}" (${reading})` +
       (shown || reading === "other_tool" ? ""
-        : receipts === undefined ? ", by your account alone: no receipt here shows it"
-        : `, by your account alone: AskRigor's receipts show "${SHOWN_READING_LABELS[receipts]}"`)).join("; ") +
+        : receipts === undefined ? ", no receipt here shows it"
+        : `, AskRigor's receipts show "${SHOWN_READING_LABELS[receipts]}"`)).join("; ") +
     `. ${BRACKET_FORM}`;
 }
 

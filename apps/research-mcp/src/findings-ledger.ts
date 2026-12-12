@@ -1068,7 +1068,7 @@ export const WHAT_STOPS = Object.freeze([
   // Owner answer 493 1c (W55 point 5): a link no receipt ties to a source, or a ChatGPT source marker, needs its entry
   // too (unrecorded: AskRigor has no record of it), in words short enough to keep this text under 1,600 characters.
   { rule: "read_depth", scope: "a reading in read_depth or source_reading beyond what the receipts show (partial_text " +
-    "or less needs no receipt, and the reader is told the receipts don't show it), or a cited key source, unrecorded " +
+    "or less needs no receipt; mark unrecorded readings 'unseen by AskRigor'), or a cited key source, unrecorded " +
     "link or source marker without a later_inputs.source_reading entry giving its reading and quoting the draft's " +
     "words beside it saying so (the words alone don't count)" },
   { rule: "numbers", scope: "a binary_results entry whose counts or number needed to treat or harm are wrong, or whose " +

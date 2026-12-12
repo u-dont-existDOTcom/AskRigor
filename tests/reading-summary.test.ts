@@ -314,7 +314,7 @@ describe("the studies an answer links that aren't key sources", () => {
     expect(linkedReadingGuidance(readings, true)).toBe("The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: \"a cohort\" " +
       `(${COHORT_PMID}), "abstract only, not audited". AskRigor has no record of https://x.example.org/doi/10.2000/y: ` +
-      "say beside it how you read it, by your own account, and give it a later_inputs.source_reading entry {source, " +
+      "say beside it how you read it, marked \"unseen by AskRigor\", and give it a later_inputs.source_reading entry {source, " +
       `reading, quote}, with source the link exactly as answer_draft has it and reading one of ${OWN_READINGS.join(", ")}. ` +
       BRACKET_FORM);
     expect(linkedReadingGuidance(readings.slice(0, 1), false)).toBe("Say beside each study the answer links how it was " +
@@ -387,7 +387,7 @@ describe("the panel", () => {
   });
 
   it("lists the linked studies apart, under a passing check", () => {
-    // W55 point 5 (owner answer 493 1c): the study AskRigor has no record of has the AI's own account, for the check to pass.
+    // W55 point 5 (owner answer 493 1c): the study AskRigor has no record of has unseen by AskRigor, for the check to pass.
     const own = ownBracketWords("own_search_result");
     const passed = check({ receipts: [AUDIT, COHORT_RECORD],
       answer_draft: draft(STUDY, `[A cohort](https://pubmed.ncbi.nlm.nih.gov/${COHORT_PMID}/) and ` +
@@ -437,7 +437,7 @@ describe("through the tool", () => {
       expect(output.reading_summary).toMatchObject({ audited: 1, listed_not_read: 2 });
       expect(output.linked_reading).toEqual([{ source: COHORT, name: `"A cohort" (${COHORT})`, reading: "found_in_search" }]);
       expect(text).toContain("\nThe answer also links studies that aren't key sources: say beside each how it was read " +
-        `too, in the answer's language, with no source_reading entry: "A cohort" (${COHORT}), "found in a search, not read".`);
+        `too, in the answer's language, with no source_reading entry: "A cohort" (${COHORT}), "only a search result".`);
       expect(text).toContain(`\n${STUDY_READING_DISCLOSURE}`);
       expect(text).toContain("\nGive this sentence in the answer, as written (translated when the answer is not in " +
         "English), so the reader sees how much AskRigor read: AskRigor read 1 study in full and checked its methods; " +

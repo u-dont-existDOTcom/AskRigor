@@ -107,7 +107,7 @@ const CLEAN_DRAFT = "[Study](https://doi.org/10.1002/art.41142) reports exercise
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.";
 // The default subreddit search carries no receipt, so the answer says so.
 const FORUM_LIMIT = "The reports from r/HipOA come from your own web search, which AskRigor could not verify; say so, " +
-  "and link the threads you read.";
+  "link the threads you read and mark each reading without a record “unseen by AskRigor” in the answer's language.";
 const FORUM_CAVEAT = "Reports from this community come from my own web search, which AskRigor could not verify. " +
   "Community: r/HipOA.";
 const FORUM_REPORT_LINE = "r/HipOA, exercise: 1 report(s) read; 1 firsthand report(s) of exactly this, 0 with a measurement after the change; 0 that don't say which form or product, 0 about something else and 0 advice or hearsay, not counted.";
@@ -1313,8 +1313,8 @@ describe("finalize_research gate", () => {
 
     // Both confirmed: the answer says Reddit confirmed the threads, not their content.
     const confirmed = gate(found("trt", "HGH and TRT: five years in"), "hgh and trt - five years in : r/trt");
-    const confirmedCaveat = "Reddit confirms that the threads linked here from these subreddits exist, but what they " +
-      "report is my own reading, which AskRigor could not verify. Subreddits: r/trt; r/Testosterone.";
+    const confirmedCaveat = "Reddit confirms that the threads linked here from these subreddits exist, but " +
+      "AskRigor could not verify what they report. Subreddits: r/trt; r/Testosterone.";
     expect(confirmed.limits).toContain(confirmedCaveat);
     expect(confirmed.limits.join(" ")).not.toContain("come from my own web search");
     const draft = `${CLEAN_DRAFT.replace(/\n\nOn Reddit, [\s\S]*$/u, "")}\n\nOn [r/trt](${trtThread}), most reported better ` +
@@ -1365,8 +1365,8 @@ describe("finalize_research gate", () => {
     expect(advisoryNotes(unavailable).filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).not.toContain("Reddit does not have");
     expect(unavailable.limits).toEqual(expect.arrayContaining([
       "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/trt.",
-      "Reddit confirms that the threads linked here from this subreddit exist, but what they report is my own " +
-        "reading, which AskRigor could not verify. Subreddit: r/Testosterone."
+      "Reddit confirms that the threads linked here from this subreddit exist, but " +
+        "AskRigor could not verify what they report. Subreddit: r/Testosterone."
     ]));
   });
 
@@ -2153,8 +2153,8 @@ describe("finalize_research gate", () => {
     const read = check("read");
     expect(read.status).toBe("ready_with_limits");
     expect(read.sources.lead_only).toEqual([id]);
-    expect(read.notes).toContain(`Cite ${id} as read through another tool, not audited by AskRigor.`);
-    expect(read.limits).toContain(`One key study, ${LEAD_LINK}, was read through another tool, not audited by AskRigor.`);
+    expect(read.notes).toContain(`When citing ${id}, say how much the other tool read and that it was not audited. Add "unseen by AskRigor" in the answer's language.`);
+    expect(read.limits).toContain(`One key study, ${LEAD_LINK}, was read through another tool (not audited, unseen by AskRigor).`);
     expect(read.limits.join(" ")).not.toContain("was not openly available");
     for (const other of ["unavailable", "cost", "none"] as const) {
       const lead = check(other);

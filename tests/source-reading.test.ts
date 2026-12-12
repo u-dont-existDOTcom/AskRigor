@@ -59,8 +59,8 @@ const check = (overrides: Record<string, unknown> = {}) =>
 const readingSteps = (result: FinalizeResearchOutput) => result.next_steps.filter((step) => step.includes("how it was read"));
 
 // A key source read through another tool, its abstract as key_sources' read_depth declares (owner answer 493 point 2:
-// "read through another tool, not checked by AskRigor" hid how much that tool read).
-const TOOL_ABSTRACT = "abstract read through another tool, not audited, by the AI's own account";
+// "read through another tool, unseen by AskRigor" hid how much that tool read).
+const TOOL_ABSTRACT = "abstract read through another tool, not audited, unseen by AskRigor";
 // Each step, word for word.
 const missing = (id: string, reading?: AnswerReading, words = reading === undefined ? "" : ANSWER_READING_LABELS[reading]) =>
   reading === undefined
@@ -121,12 +121,12 @@ describe("source_reading: its shape and words", () => {
       full_text_read: "full text read",
       // The review of 5 Nov 2026: a full reading of the AI's own copy says so too, and a search's listing is no reading.
       search_copy_read: "full text read from a copy the AI found",
-      found_in_search: "found in a search, not read",
+      found_in_search: "only a search result",
       partial_text: "part of the text read",
       abstract_only: "abstract only",
-      conference_abstract: "abstract only",
+      conference_abstract: "conference abstract only",
       atlas_checked: "from a checked Atlas finding",
-      other_tool: "read through another tool, not checked by AskRigor"
+      other_tool: "read through another tool, unseen by AskRigor"
     });
     for (const label of Object.values(ANSWER_READING_LABELS)) expect(label).not.toMatch(/[;；]/u);
     // "Full text and figures analyzed" waits for AskRigor's figure reading, which isn't built: no label claims it.
@@ -211,7 +211,7 @@ describe("each reading, as the check verified it", () => {
   it.each(CASES)("%s: named up front, asked for beside a cited study, and met by the answer's words", (reading, extra, source, receipts, shown) => {
     // A reading through another tool says how much that tool read (owner answer 493 point 2), as its source declares.
     const toolRead = reading === "other_tool" ? { tool_read: "abstract_only" } : {};
-    const label = reading === "other_tool" ? TOOL_ABSTRACT : ANSWER_READING_LABELS[reading];
+    const label = reading === "other_tool" ? TOOL_ABSTRACT : ANSWER_READING_LABELS[reading] + (shown ? "" : ", unseen by AskRigor");
     const keySources = [{ id: DOI, answer_marker: "Trial", ...source }];
     const atlas = reading === "atlas_checked" ? [ATLAS_QUOTE] : [];
     const cited = `[Trial](https://doi.org/${DOI}) compared two routines`;
@@ -304,7 +304,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(advisoryNotes(result)).toContain(claimsLess(DOI, "abstract_only", "full_text_audited"));
   });
 
-  it("takes another tool's reading as the AI's own account, only where key_sources declares it read so", () => {
+  it("takes another tool's reading as unseen by AskRigor, only where key_sources declares it read so", () => {
     const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Trial" };
     const words = ANSWER_READING_LABELS.other_tool;
     const result = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }],
@@ -328,7 +328,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(audited.next_steps).toEqual([claimsMore(DOI, "other_tool", "full_text_audited")]);
   });
 
-  // Owner answer 493 point 2: "read through another tool, not checked by AskRigor" hid how much that tool read. The
+  // Owner answer 493 point 2: "read through another tool, unseen by AskRigor" hid how much that tool read. The
   // review of W55's first build: the new words reached only sourceBracket, while the result's line, the steps and the
   // panel still gave the old ones. Each now says how much that tool read, as key_sources' read_depth declares it.
   it("says how much another tool read wherever the check words a reading through it", () => {
@@ -350,7 +350,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       later_inputs: {}, answer_draft: draft(`${cited}.`) });
     expect(part.source_reading).toEqual([expect.objectContaining({ reading: "other_tool", tool_read: "partial_text" })]);
     expect(readingSteps(part)).toEqual([missing(DOI, "other_tool",
-      "part of the text read through another tool, not audited, by the AI's own account")]);
+      "part of the text read through another tool, not audited, unseen by AskRigor")]);
     const nothing = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead, read_depth: "inaccessible" }],
       later_inputs: {}, answer_draft: draft(`${cited}.`) });
     expect(nothing.source_reading).toEqual([expect.not.objectContaining({ tool_read: expect.anything() })]);
@@ -500,7 +500,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(run("inaccessible").next_steps).toEqual([claimsMore(DOI, "abstract_only", "inaccessible", { offer: true })]);
     const raised = run("abstract_only");
     expect(raised.next_steps).toEqual([]);
-    // Declared so, it stands as the AI's account, which the panel lists apart, with what the receipt shows.
+    // Declared so, it stands as unseen by AskRigor, which the panel lists apart, with what the receipt shows.
     expect(raised.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "abstract_only",
       shown: false, receipts: "lead_paywalled" }]);
   });
@@ -763,12 +763,10 @@ describe("the result names each reading up front, and the panel lists it", () =>
         tool_read: "partial_text" },
       { source: "PMC1234567", name: "PMC1234567", reading: "other_tool", shown: false }
     ])).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "full text read, methods audited by AskRigor" (full_text_audited); ` +
-      `${PMID}, "abstract only, not audited" (abstract_only), by your account alone: AskRigor's receipts show "found in ` +
-      `a search, not read"; ${OTHER_DOI}, "part of the text read, not audited" (partial_text), by your account alone: ` +
+      `${PMID}, "abstract only, not audited, unseen by AskRigor" (abstract_only), AskRigor's receipts show "only a search result"; ${OTHER_DOI}, "part of the text read, not audited, unseen by AskRigor" (partial_text), ` +
       // Owner answer 493 point 2: a reading through another tool says how much that tool read, when key_sources
       // declares it (tool_read); with none declared, the words can't say it.
-      `no receipt here shows it; PMC7654321, "part of the text read through another tool, not audited, by the AI's own ` +
-      `account" (other_tool); PMC1234567, "read through another tool, not checked by AskRigor" (other_tool). ` +
+      `no receipt here shows it; PMC7654321, "part of the text read through another tool, not audited, unseen by AskRigor" (other_tool); PMC1234567, "read through another tool, unseen by AskRigor" (other_tool). ` +
       BRACKET_FORM);
   });
 
@@ -809,11 +807,11 @@ describe("the result names each reading up front, and the panel lists it", () =>
     const checked = fold(render(passed), "What AskRigor checked");
     expect(checked.children.map(({ textContent }) => textContent)).toContain(`What AskRigor read: "Trial" (${DOI}), ` +
       `full text read, methods audited by AskRigor; ${PMID}, abstract only.`);
-    expect(checked.textContent).not.toContain("As the AI gives them");
+    expect(checked.textContent).not.toContain("Reported readings");
     const blocked = check({ later_inputs: {} });
     expect(blocked.source_reading).toHaveLength(1);
     expect(render(blocked).textContent).not.toContain("What AskRigor read");
-    expect(render(blocked).textContent).not.toContain("As the AI gives them");
+    expect(render(blocked).textContent).not.toContain("Reported readings");
     // Only the panel's own words: an entry it does not know is left out.
     expect(fold(render({ ...passed, source_reading: [{ source: DOI, name: "Trial", reading: "figures_read" }] }),
       "What AskRigor checked").textContent).not.toContain("What AskRigor read");
@@ -823,7 +821,7 @@ describe("the result names each reading up front, and the panel lists it", () =>
 // The review of 5 Nov 2026: a search's listing alone showed "abstract only" under "What AskRigor read". The panel lists
 // only the readings AskRigor's receipts show, and the others apart, as the AI gives them, with what the receipts show.
 describe("the panel lists apart the readings AskRigor's receipts don't show", () => {
-  it("names what the receipts do show beside the AI's own account", () => {
+  it("names what the receipts do show beside a declared reading", () => {
     const listed = sign("literature_search", { src: "pubmed", q: discoveryQueryDigest(["reading trial"]), ret: 1,
       ids: [PMID], n: 1 });
     const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Elsewhere" };
@@ -843,9 +841,9 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     ]);
     const lines = fold(render(passed), "What AskRigor checked").children.map(({ textContent }) => textContent);
     expect(lines).toContain(`What AskRigor read: "Trial" (${DOI}), full text read, methods audited by AskRigor.`);
-    expect(lines).toContain(`As the AI gives them, which AskRigor's receipts don't show: ${PMID}, abstract only ` +
-      `(AskRigor's receipts show: found in a search, not read); "Elsewhere" (${OTHER_DOI}), abstract read through ` +
-      "another tool, not audited.");
+    expect(lines).toContain(`Reported readings: ${PMID}, abstract only, unseen by AskRigor ` +
+      `(AskRigor's receipts show: only a search result); "Elsewhere" (${OTHER_DOI}), abstract read through ` +
+      "another tool, not audited, unseen by AskRigor.");
     // A PubMed record without an abstract shows its record, not an abstract.
     const bare = sign("pubmed_record", { pmid: PMID, doi: OTHER_DOI, abs: "0" });
     const record = check({ receipts: [audit, bare],
@@ -862,7 +860,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
   // part of whose text, was readable as one AskRigor read that far, and listed it under "What AskRigor read".
   // Greptile's review of 12 Nov 2026: a lead's result gives the AI where a copy is and what state it is in, and none of
   // its text, so what was readable at a source is no reading AskRigor's receipts show. The answer's "abstract only"
-  // still passes, as the AI's own account, and the panel lists it apart, with the lead's own words beside it.
+  // still passes, as unseen by AskRigor, and the panel lists it apart, with the lead's own words beside it.
   it("words each lead's state as the check's note does, and lists apart an abstract or a part only a lead found readable", () => {
     const lead = (state: string) => sign("full_text_lead", { doi: DOI, state });
     const run = (state: string, depth: string) => check({ receipts: [lead(state)],
@@ -877,20 +875,20 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(abstract.next_steps).toEqual([]);
     expect(abstract.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "abstract_only",
       shown: false, receipts: "lead_abstract_readable" }]);
-    expect(lines(abstract)).toContain(`As the AI gives them, which AskRigor's receipts don't show: "Trial" (${DOI}), ` +
-      "abstract only (AskRigor's receipts show: only its abstract was readable).");
+    expect(lines(abstract)).toContain(`Reported readings: "Trial" (${DOI}), ` +
+      "abstract only, unseen by AskRigor (AskRigor's receipts show: only its abstract was readable).");
     expect(lines(abstract).join("\n")).not.toContain("What AskRigor read");
     // The result's line tells the AI the same, before the answer is written.
     expect(sourceReadingGuidance(abstract.source_reading!)).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "abstract only, ` +
-      "not audited\" (abstract_only), by your account alone: AskRigor's receipts show \"only its abstract was " +
+      "not audited, unseen by AskRigor\" (abstract_only), AskRigor's receipts show \"only its abstract was " +
       `readable\". ${BRACKET_FORM}`);
     const part = run("PARTIAL_TEXT_READABLE", "partial_text");
     expect(part.status).toBe("ready_with_limits");
     expect(part.next_steps).toEqual([]);
     expect(part.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "partial_text",
       shown: false, receipts: "lead_part_readable" }]);
-    expect(lines(part)).toContain(`As the AI gives them, which AskRigor's receipts don't show: "Trial" (${DOI}), ` +
-      "part of the text read (AskRigor's receipts show: only part of its text was readable).");
+    expect(lines(part)).toContain(`Reported readings: "Trial" (${DOI}), ` +
+      "part of the text read, unseen by AskRigor (AskRigor's receipts show: only part of its text was readable).");
     expect(lines(part).join("\n")).not.toContain("What AskRigor read");
     // An abstract said to be read where a lead found part of the text readable is the AI's account too.
     expect(run("PARTIAL_TEXT_READABLE", "abstract_only").source_reading).toEqual([{ source: DOI,
@@ -900,7 +898,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(run("CANDIDATE_FOUND_FETCH_BLOCKED", "route_error").source_reading![0]).toMatchObject({ reading: "route_error", shown: true });
     // A secondary account stands apart, with the lead's own words beside it.
     const words = (state: string) => fold(render(run(state, "secondary_only")), "What AskRigor checked").children
-      .map(({ textContent }) => textContent).find((line) => line.startsWith("As the AI gives them"));
+      .map(({ textContent }) => textContent).find((line) => line.startsWith("Reported readings"));
     expect(words("ABSTRACT_ONLY")).toContain("(AskRigor's receipts show: only its abstract was readable)");
     expect(words("PARTIAL_TEXT_READABLE")).toContain("(AskRigor's receipts show: only part of its text was readable)");
     expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, its full text needs a login or a subscription)");
@@ -983,7 +981,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     const of = (...shown: ShownReading[]) => linkedReading(new Set(shown));
     expect(of("lead_abstract_readable")).toBe("found_in_search");
     expect(of("lead_part_readable")).toBe("found_in_search");
-    expect(LINKED_READING_LABELS[of("lead_abstract_readable")]).toBe("found in a search, not read");
+    expect(LINKED_READING_LABELS[of("lead_abstract_readable")]).toBe("only a search result");
     // Beside the lead, what another receipt shows read is the reading, and no deeper.
     expect(of("lead_part_readable", "abstract_only")).toBe("abstract_only");
     expect(of("lead_abstract_readable", "metadata_only")).toBe("metadata_only");

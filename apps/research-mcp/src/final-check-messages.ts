@@ -43,7 +43,7 @@ export const SOURCE_LINE_SHAPE_NOTE = `source_lines: a line was left out because
 export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer before it is given. " +
   "Only six checks can return not_ready: source receipts and links match the named sources; declared read depth " +
   "matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words " +
-  "given in later_inputs.source_reading, and, as the AI's own account, the same for each link or source marker " +
+  "given in later_inputs.source_reading, and, marked \"unseen by AskRigor\", the same for each link or source marker " +
   "AskRigor has no record of; binary arithmetic and shown figures match their declared counts; safety " +
   "statements have a " +
   "named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered " +

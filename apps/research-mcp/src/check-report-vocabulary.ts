@@ -2157,6 +2157,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "own_read_to_end",
   "own_read_to_end_examined",
   "own_search_result",
+  "own_summary",
   "owner",
   "owner_library",
   "owner_pointer",

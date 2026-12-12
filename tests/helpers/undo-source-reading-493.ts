@@ -22,12 +22,12 @@ function rewind(text: string, delta: Delta, label: string): string {
 
 /** HRP 20.6.55 (owner answer 493 2b) back to 20.6.54, byte for byte. */
 export function undoSourceReading493Hrp(text: string): string {
-  if (!text.includes('<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-10"')) return text;
+  if (!text.includes('<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-12"')) return text;
   return rewind(text, record().hrp, "SOURCE_READING_493_HRP");
 }
 
 /** Universal 20.5.49 (owner answer 493 2b) back to 20.5.48, byte for byte. */
 export function undoSourceReading493Universal(text: string): string {
-  if (!text.includes('version="20.5.49" revisionDate="2026-12-10"')) return text;
+  if (!text.includes('version="20.5.49" revisionDate="2026-12-12"')) return text;
   return rewind(text, record().universal, "SOURCE_READING_493_UNIVERSAL");
 }

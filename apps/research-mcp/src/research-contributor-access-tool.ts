@@ -155,7 +155,7 @@ import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, reco
   type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
-  FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN } from "./full-protocol.js";
+  FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN, READING_MARK_GUIDANCE } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
@@ -2910,7 +2910,7 @@ async function planResearchAction(
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
-        ...(firstMenu ? [{ type: "text" as const, text: OWN_READING_PLAN }] : []),
+        { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []

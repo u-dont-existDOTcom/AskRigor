@@ -285,10 +285,10 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(result.isError).not.toBe(true);
       const output = result.structuredContent as FinalizeResearchOutput;
       const instruction = other_route === "read"
-        ? "Cite 10.1000/depth as read through another tool, not audited by AskRigor."
+        ? "When citing 10.1000/depth, say how much the other tool read and that it was not audited. Add \"unseen by AskRigor\" in the answer's language."
         : 'Cite "Study" (10.1000/depth) as a lead: only its abstract was readable, so its methods were not audited.';
       const limit = other_route === "read"
-        ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool, not audited by AskRigor."
+        ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool (not audited, unseen by AskRigor)."
         : "Only the abstract of [this study](https://doi.org/10.1000/depth) was readable, so its methods were not checked.";
       expect(output.status).toBe("ready_with_limits");
       expect(output.next_steps).toEqual([]);
@@ -674,7 +674,7 @@ describe("evidence explorer replay", () => {
     expect(grouped.status, grouped.next_steps.join("\n")).toBe("ready_with_limits");
     expect(grouped.evidence_explorer?.rows).toEqual([
       { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "found in a search, not read"], quotes: [] },
+        reported: ["abstract only", "only a search result"], quotes: [] },
     ]);
     const linkedSeed = comparisonCall([], undefined);
     const linked = replayExplorer({ ...linkedSeed,
@@ -787,7 +787,7 @@ describe("evidence explorer replay", () => {
     const call = { ...seed,
       answer_draft: `${seed.answer_draft}\n\n${REPORT}\n\n${SENTENCE} ${CONCLUSION}\n\n` +
         `[Linked only](https://doi.org/10.1000/linked-only) (${OWN_SEARCH_RESULT})`,
-      // W55 point 5 (owner answer 493 1c): the study no receipt ties has the AI's own account of it.
+      // W55 point 5 (owner answer 493 1c): the study no receipt ties has unseen by AskRigor of it.
       later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE, unrelated], source_reading: [
         { source: AUDITED, reading: "abstract_only", quote: REPORT },
         { source: "39000001", reading: "abstract_only", quote: "was read as an abstract" },
@@ -960,7 +960,7 @@ describe("evidence explorer switch and text fallback", () => {
   // compareSwitch puts the four aside in main's result and in this run's alike, so any other difference still fails,
   // and requires this run to hold each one: each new wording wherever main's result has the wording it replaces, and
   // own_reading whenever the draft links a source.
-  const W55_OWN_RECORD_CLAUSE = ", and, as the AI's own account, the same for each link or source marker AskRigor has " +
+  const W55_OWN_RECORD_CLAUSE = ", and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has " +
     "no record of";
   const MAIN_STUDY_READING_DISCLOSURE = "HRP StudyReadDepthDisclosure requires, beside each claim a study supports, " +
     "what was read of that study, and, for each key study, who paid for it (or that the paper doesn't say), so these " +

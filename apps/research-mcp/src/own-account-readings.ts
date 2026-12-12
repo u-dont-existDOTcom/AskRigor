@@ -5,7 +5,7 @@ import { joinRules, rule, type CheckRule } from "./check-rules.js";
 import { untraceableCitationMarkers } from "./citation-markers.js";
 import { LINK_CLOSE, LINK_OPEN, LINK_TARGET } from "./displayed-prose.js";
 import {
-  BRACKET_ANALYSIS_WORDS, isOwnReading, OWN_READING_LIST, OWN_READINGS, SOURCE_READING_LIMITS, type OwnReading
+  isOwnReading, ownReadingRank, OWN_READING_LIST, OWN_READINGS, SOURCE_READING_LIMITS, type OwnReading
 } from "./source-reading.js";
 
 /*
@@ -41,7 +41,7 @@ export const ownReadingCheckSchema = z.object({
 }).strict();
 export type OwnReadingCheck = z.output<typeof ownReadingCheckSchema>;
 
-/** The result's runtime field (owner answer 189a: runtime only): the panel's count line and the AI's own readings. */
+/** The result's runtime field (owner answer 189a: runtime only): the panel's count line and the declared readings. */
 export const ownReadingOutputSchema = z.object({
   linked: z.number().int().nonnegative(),
   read: z.number().int().nonnegative(),
@@ -181,7 +181,7 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   for (const { source, kind } of unrecorded) {
     const given = own.filter((entry) => entry.source.trim() === source);
     const shown = given.filter((entry) => input.shown(entry.quote)).sort((a, b) =>
-      OWN_READINGS.indexOf(b.reading as OwnReading) - OWN_READINGS.indexOf(a.reading as OwnReading))[0];
+      ownReadingRank(b.reading as OwnReading) - ownReadingRank(a.reading as OwnReading))[0];
     if (shown !== undefined) {
       readings.push({ source, kind, reading: shown.reading as OwnReading });
       if (given.length > 1) notes.push(
@@ -203,13 +203,13 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     const source = entry.source.trim();
     if (named.has(source)) continue;
     notes.push(links.includes(source)
-      ? joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but AskRigor has a record `,
+      ? joinRules(rule`source_reading gives ${source} the declared reading ${entry.reading}, but AskRigor has a record `,
         "of it: say beside it the reading AskRigor's result names, and leave the entry out.")
       : input.keySource?.(source) === true
-      ? joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but it is a key source, `,
-        "which can't take an own-account reading: give it the reading finalize_research's result names for it, and ",
+      ? joinRules(rule`source_reading gives ${source} the declared reading ${entry.reading}, but it is a key source, `,
+        "which needs a key-source reading: give it the reading finalize_research's result names for it, and ",
         "leave this entry out.")
-      : joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but the answer doesn't `,
+      : joinRules(rule`source_reading gives ${source} the declared reading ${entry.reading}, but the answer doesn't `,
         "link it or hold it as a source marker: give the link or marker exactly as answer_draft has it, or leave the ",
         "entry out."));
   }
@@ -220,10 +220,10 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     missing.length > NAMED ? rule`, and ${missing.length - NAMED} more` : rule``,
     rule`. For each, say beside it how you read it, in the answer's language, and give later_inputs.source_reading `,
     rule`an entry {source, reading, quote}: source the link exactly as answer_draft has it; reading one of `,
-    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft. AskRigor can't check these readings, `,
-    rule`so they are shown as your own account, and "${BRACKET_ANALYSIS_WORDS.examined}" only ever is.`,
+    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft. Add "unseen by AskRigor" to the note `,
+    "in the answer's language.",
     " If a link is another address of a source AskRigor read, use the address AskRigor's result gave.",
-    " If fetch_clinical_trial returned the trial and this step names it, give your own account of what you read in the returned record.",
+    " If fetch_clinical_trial returned the trial and this step names it, say what you read in the returned record.",
     unrecorded.some(({ kind }) => kind === "marker")
       ? " Replace each ChatGPT source marker with its source's link and give the entry for that link." : "");
   const linked = links.length;

@@ -5,7 +5,7 @@ import {
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
 import {
-  ANSWER_READING_LABELS, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_ACCOUNT_WORDS, OWN_READINGS, ownBracketWords,
+  ANSWER_READING_LABELS, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_READINGS, ownBracketWords,
   SHOWN_READING_LABELS
 } from "./source-reading.js";
 import { EVIDENCE_AMBIGUOUS_PAGE, EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
@@ -15,10 +15,9 @@ import { FINAL_CHECK_PANEL_FINDINGS_LEAD } from "./findings-ledger.js";
 // each limit says which step and who reports it, and AskRigor doesn't vouch for the report.
 import { SAFETY_LIMIT_PREFIXES } from "./safety-limits.js";
 
-// Owner answer 493 1c and 3b (W55 point 5): the AI's own-account readings in their bracket words, under a line that
-// says whose account they are, so the words leave out "by the AI's own account".
+// Each displayed declaration carries the same provenance mark as its source note.
 const OWN_READING_PANEL_WORDS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(OWN_READINGS.map(
-  (reading) => [reading, ownBracketWords(reading).replace(`, ${OWN_ACCOUNT_WORDS}`, "")])));
+  (reading) => [reading, ownBracketWords(reading)])));
 
 export const FINAL_CHECK_PANEL_URI = "ui://askrigor/final-check.html";
 /**
@@ -242,7 +241,7 @@ function renderFinalCheck(doc, structuredContent) {
     const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
       typeof entry.source === "string" && Object.hasOwn(OWN_READING_WORDS, entry.reading)) : [];
     if (ownReadings.length > 0) {
-      appendText("p", "As the AI gives them, by its own account, which AskRigor has no record of and can't check: " +
+      appendText("p", "Reported readings: " +
         ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]).join("; ") + ".", checked);
     }
     const explorerRows = result.evidence_explorer?.rows;
@@ -260,9 +259,10 @@ function renderFinalCheck(doc, structuredContent) {
       }
       if (apart.length > 0) {
         /* Owner answer 493 point 2: a reading through another tool says how much that tool read (tool_read). */
-        appendText("p", "As the AI gives them, which AskRigor's receipts don't show: " + apart.map((entry) =>
+        appendText("p", "Reported readings: " + apart.map((entry) =>
           entry.name + ", " + (entry.reading === "other_tool" && Object.hasOwn(OTHER_TOOL_WORDS, entry.tool_read)
             ? OTHER_TOOL_WORDS[entry.tool_read] : ANSWER_READING_LABELS[entry.reading]) +
+          (entry.reading === "other_tool" ? "" : ", unseen by AskRigor") +
           (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
             ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : "")).join("; ") + ".", checked);
       }

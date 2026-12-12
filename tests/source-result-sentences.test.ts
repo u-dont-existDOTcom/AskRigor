@@ -33,7 +33,7 @@ const entry = (reading: string) => ", and give finalize_research, from its first
 describe("each result about a source says how it was read, in its bracket's words", () => {
   it("words a search's sentence, once for all its records, with the entry a key source needs", () => {
     expect(readingResultNote(SOURCE_RESULT_WHEN.search, "found_in_search")).toBe("If the answer cites a study from " +
-      "this search alone, say \"found in a search, not read\" beside it in the answer, in the answer's language" +
+      "this search alone, say \"only a search result\" beside it in the answer, in the answer's language" +
       entry("found_in_search"));
   });
 
@@ -64,11 +64,11 @@ describe("each result about a source says how it was read, in its bracket's word
     expect(sourceResultNote(SOURCE_RESULT_WHEN.thread, bracketWords("partial_text")))
       .toBe(said("If the answer cites this thread", "part of the text read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.threadSearch, bracketWords("found_in_search")))
-      .toBe(said("If the answer cites a thread from this search alone", "found in a search, not read"));
+      .toBe(said("If the answer cites a thread from this search alone", "only a search result"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.trialSearch, bracketWords("found_in_search")))
-      .toBe(said("If the answer cites a trial from this search alone", "found in a search, not read"));
+      .toBe(said("If the answer cites a trial from this search alone", "only a search result"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.videoSearch, bracketWords("found_in_search")))
-      .toBe(said("If the answer cites a video from this search alone", "found in a search, not read"));
+      .toBe(said("If the answer cites a video from this search alone", "only a search result"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_record")))
       .toBe(said("If the answer cites this video", "only its title and description read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_comments")))

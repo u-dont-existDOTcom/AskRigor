@@ -1055,7 +1055,7 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
   const saidChecked = `Without AskRigor, a quick answer would have said: “${claim}” This research says it checked that, ` +
     "but did not show what backs it.";
   const threadNote = `Without AskRigor, a quick answer would have said: “${claim}” This research qualified that, ` +
-    `from my own reading of 1 forum thread ([Vitamin D experiences](${thread.url})): “${finding}”`;
+    `from 1 forum thread ([Vitamin D experiences](${thread.url}) (unseen by AskRigor)): “${finding}”`;
   const unbackedAdvisory = (index: number, outcome: "confirmed" | "qualified") =>
     `plain_answer_comparison[${index}] is ${outcome} with nothing behind it that a quick answer could not have: ` +
     "give in sources a study audited in full text here, a video whose comments were read here or, for a claim " +
@@ -1128,11 +1128,11 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
   it("calls threads read here only when every thread behind the claim has a verified read receipt", () => {
     const receipt = issueResearchReceipt("forum_thread_read", { u: forumThreadDigest(thread.url), n: 20, v: "reddit", t: 2_500 }, { secret: SECRET });
     const result = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), receipt] });
-    expect(result.plain_answer_note).toBe(threadNote.replace("my own reading of 1 forum thread", "1 forum thread read here"));
+    expect(result.plain_answer_note).toBe(threadNote.replace("1 forum thread", "1 forum thread read here").replace(" (unseen by AskRigor)", ""));
     const other = { url: "https://forum.example/threads/2", title: "Other experiences" };
     const mixed = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), receipt], community_searches: [search([thread, other])],
       plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: [thread.url, other.url] }] });
-    expect(mixed.plain_answer_note).toContain("my own reading of 2 forum threads");
+    expect(mixed.plain_answer_note).toContain(`2 forum threads ([Vitamin D experiences](${thread.url}), [Other experiences](${other.url}) (unseen by AskRigor))`);
     const both = forumCheck({ receipts: [plainReceipt(1_000, [claim]), audit(), receipt,
       issueResearchReceipt("forum_thread_read", { u: forumThreadDigest(other.url), n: 1_500, v: "page", t: 3_000 }, { secret: SECRET })],
       community_searches: [search([thread, other])],
@@ -1155,8 +1155,8 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
       sources: [DOI, thread.url] }] });
     expect(result.status).toBe("ready_with_limits");
     expect(result.plain_answer_note).toBe(`Without AskRigor, a quick answer would have said: “${claim}” ` +
-      "This research qualified that, from a full-text audit of 1 study and my own reading of 1 forum thread " +
-      `([Vitamin D experiences](${thread.url})): “${finding}”`);
+      "This research qualified that, from a full-text audit of 1 study and 1 forum thread " +
+      `([Vitamin D experiences](${thread.url}) (unseen by AskRigor)): “${finding}”`);
     expect(comparisonNotes(result)).toEqual([]);
   });
 
@@ -1171,9 +1171,9 @@ describe("owner answer 210b: the plain-answer note keeps checked claims and name
       plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: threads.map(({ url }) => url) }] });
     expect(result.status).toBe("ready_with_limits");
     expect(result.plain_answer_note).toBe(`Without AskRigor, a quick answer would have said: “${claim}” ` +
-      "This research qualified that, from my own reading of 4 forum threads " +
-      `([Vitamin D experiences](${thread.url}), [this thread](https://forum.example/vitamin-d/no-change), ` +
-      `[Fewer colds](https://forum.example/vitamin-d/fewer-colds) and 1 more): “${finding}”`);
+      "This research qualified that, from 4 forum threads " +
+      `([Vitamin D experiences](${thread.url}) (unseen by AskRigor), [this thread](https://forum.example/vitamin-d/no-change) (unseen by AskRigor), ` +
+      `[Fewer colds](https://forum.example/vitamin-d/fewer-colds) (unseen by AskRigor) and 1 more): “${finding}”`);
     expect(comparisonNotes(result)).toEqual([]);
   });
 

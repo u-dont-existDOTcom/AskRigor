@@ -18,7 +18,7 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
 2. A study's declared `read_depth` matches its receipts, and an answer citing a key source says beside it how it was
    read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below). Since owner
    answer 493 1c (10 December 2026, not released), each link no verified receipt ties to a source, and each ChatGPT
-   source marker, needs the AI's own account of how it was read in the same way; one blocking step under this rule
+   source marker, needs a declared reading marked “unseen by AskRigor” in the answer's language; one blocking step under this rule
    names each, so the six checks stay six (below, "How each source was read, said beside the source").
 3. Declared `binary_results` arithmetic is correct, and a figure shown in the answer agrees with its declared counts.
 4. Declared `safety_claims` have a `harm_screen` naming at least one harm actually searched. Duplicates, other
@@ -191,7 +191,7 @@ remain fixed under owner answer 189a.
 Historical plans and dated audits describe the behavior at their recorded dates, rather than the current
 blocking set.
 
-The 31 October regression repairs keep “Cite … as a lead” and “Cite … as read through another tool” instructions
+The 31 October regression repairs keep “Cite … as a lead” and instructions about how much another tool read
 in the advisory notes and result text; the panel's limits retain the corresponding reader-worded source boundary.
 Figure parsing accepts an interdigit middle dot as a decimal point, including study-audit recomputations and answer
 figures, while a spaced list separator stays separate. The unblinded-test limit describes the person's knowledge of
@@ -202,7 +202,7 @@ A plain-answer confirmation or correction needs the same backing as a qualificat
 comments were read here, a sentence the answer declares as not found or as a correction it found, or, since owner answer
 210b (1 November 2026), a forum thread this call declares it read, for a claim about what people report. Which claims
 those are is the AI's declaration. The note names up to three such threads. When every thread behind a claim has a verified `forum_thread_read`
-receipt it says "1 forum thread read here" or "2 forum threads read here"; otherwise it says "my own reading".
+receipt it says "1 forum thread read here" or "2 forum threads read here"; otherwise each named thread whose reading lacks a receipt carries “unseen by AskRigor”.
 A review site does not count. A claim that can't be shown as
 declared (nothing behind it, or a quote the answer doesn't show, repeats or ends in a colon) goes in the note's closing
 line of claims the research says it checked but did not show what backs, apart from the claims it did not check, with an
@@ -450,8 +450,7 @@ listing, nothing of it), and, for a full text, by whose copy, since a copy the A
 fetched. A reading claiming less than the check verifies is a note, saying the answer may say more. A reading claiming
 more that a `read_depth` declares with no receipt behind it (part of the text, an abstract, another source's
 description, a record: an abstract the AI read through its own search behind a paywall AskRigor met, say) is also offered
-that way in its step, so an honest answer isn't pushed to understate. "Read through another tool, not checked by
-AskRigor" stays the AI's own declaration, which AskRigor can't verify, only for a source `key_sources` declares read so
+that way in its step, so an honest answer isn't pushed to understate. "Read through another tool, unseen by AskRigor" is a declaration, which AskRigor can't verify, only for a source `key_sources` declares read so
 (`other_route` `read`): there it never claims more, and the panel lists it apart from what AskRigor read; for any other
 source it claims more than the check verifies. An entry naming no key source is a note. The words in the quote remain the
 model's: whether they say the reading the entry gives is not checked, since no word list can judge that in every
@@ -463,10 +462,10 @@ finding the call uses, "from a checked Atlas finding"; an audit receipt, "full t
 as the Atlas reads a card's sources; a copy from the owner's library is one AskRigor fetched, so it reads as any full
 text); a completed reading, "full text read" ("full text read from a copy the AI found" when every full reading was of
 the AI's search copy, which a `full_text_read` receipt now signs as an audit's does); a lead read through another tool,
-"read through another tool, not checked by AskRigor" (since owner answer 493, with how much that tool read: below);
+"read through another tool, unseen by AskRigor" (since owner answer 493, with how much that tool read: below);
 otherwise the declared lower depth: "part of the text read",
-"abstract only" (for a conference abstract too), "only another source's description of it read", "only its title and
-record read", "not read, no access to it" or "not read, it could not be fetched". "Found in a search, not read" is the
+"abstract only", "conference abstract only", "only another source's description of it read", "only its title and
+record read", "not read, no access to it" or "not read, it could not be fetched". "Only a search result" is the
 reading of a source a search listed and nothing more. A declared audit with only a completed reading behind it reads as
 "full text read"; any other declared full-text reading or Atlas finding its receipts don't support has no reading
 until the declaration matches (rule 2's own step names what to give), and its step asks for a `read_depth` the
@@ -475,9 +474,9 @@ how it was read: …", with each reading's name for `reading`), from the runtime
 its name as a limit gives it, its reading, whether AskRigor's receipts show that reading, and, when they don't, the
 reading they do show), so the answer can say it before a check blocks. Under a passing check the panel lists only the
 readings AskRigor's receipts show, "What AskRigor read: "Trial" (10.1000/…), full text read, methods audited by
-AskRigor; …", so the reader sees them even when the answer is reworded, and apart, the AI's own account of the others:
-"As the AI gives them, which AskRigor's receipts don't show: "Cohort" (…), abstract only (AskRigor's receipts show:
-found in a search, not read); …". A receipt shows a reading when it shows that reading or a deeper one of the same text:
+AskRigor; …", so the reader sees them even when the answer is reworded, and lists the remaining readings separately:
+"Reported readings: "Cohort" (…), abstract only, unseen by AskRigor (AskRigor's receipts show:
+only a search result); …". A receipt shows a reading when it shows that reading or a deeper one of the same text:
 an audit or a full reading (of AskRigor's copy or the AI's), a PubMed record (its abstract, unless the record had none,
 which its receipt now signs), a DOI's record, a search's listing, a full-text lead, by the state it signs, in the words
 the check's lead note gives it (a copy whose abstract alone was readable shows "only its abstract was readable"; part of
@@ -485,7 +484,7 @@ its text, "only part of its text was readable"; a paywall, "not read, its full t
 and so on), or a full-text service failure. A lead shows no reading of the text (Greptile's review of 12 Nov 2026; until
 then a lead's readable abstract counted as an abstract read): its result tells the AI where a copy is and what state it
 is in, and gives none of the copy's text and no handle to read it. So an abstract or a part the answer says it read, on
-a lead alone, is listed apart as the AI's own account, with the lead's words beside it ("… abstract only (AskRigor's
+a lead alone, is listed under “Reported readings”, with the lead's words beside it ("… abstract only, unseen by AskRigor (AskRigor's
 receipts show: only its abstract was readable)"), unless another receipt shows it, as a PubMed record's abstract does;
 what an entry may say without being held back is as it was. Another source's description and another tool's
 reading are never shown by a receipt. Before
@@ -497,7 +496,7 @@ its end ("full text read", or "full text read from a copy the AI found"), and `v
 need not lose a round to learn it. "Full text and figures analyzed", the owner's third example, waits for AskRigor's
 figure reading (the next build's item 2), which isn't built: no receipt yet shows that a figure was read. Limits: the
 quote's words are the AI's, as above; where they sit is not checked; a lower declared depth the receipts can't show
-(part of a text, an abstract no record shows) stands as the AI's account, listed apart; and a key source with no
+(part of a text, an abstract no record shows) is marked “unseen by AskRigor”; and a key source with no
 `read_depth` and no receipt showing a reading has no reading, so the result and the panel leave it out.
 
 What each key study's method audit marked (W49, owner answer 507a, 12 December 2026)
@@ -542,38 +541,24 @@ say how each source was read, and how far it was analysed, where the source is m
 behind a treatment claim or a ranking, the check accepted the reading's words anywhere, and a source AskRigor has no
 record of was asked nothing. Saved answers put the readings in one closing sentence, or gave none.
 
-- **The bracket's words.** One short bracket right after the source's name, where the answer first uses it as evidence,
-  says how much was read and how far it was analysed: "Example Trial 2024 (abstract only, not audited)". AskRigor works
-  the words out from its own records (`sourceBracket` in `source-reading.ts`) and hands them to the AI with every result
-  about a source: a search ("found in a search, not read"), a DOI lookup, a PubMed record, a full text read in part or
-  to its end, an audit, a whole forum thread ("whole thread read, not audited") and the video tools ("only its title and
-  description read", "its comments read",
-  "some of its comments read", "the video read by Gemini"). An empty whole-video result gives its empty reason and omits the video-reading
-  instruction. A video's comments are "its comments read" only when every
-  comment AskRigor retrieved reached the AI, from the first page to the last with replies reconciled: a page of them,
-  the comments a search matched (`search_youtube_comments`, query-bounded) or a sample is "some of its comments read".
-  A comment read's receipt signs only how many came back, so from receipts alone only a video audit's can show all of
-  them. How much was read builds on the readings above; a reading through another tool now says how much that tool
-  read, from the `read_depth` `key_sources` declares for it ("abstract read through another tool, not audited, by the
-  AI's own account"), in the result's line, in the read-depth steps that name the reading, and, without "by the AI's own
-  account", in the panel's line of readings the AI gives (the runtime `source_reading` carries it as `tool_read`); with
-  no such `read_depth` it keeps "read through another tool, not checked by AskRigor". The available depths for
-  `tool_read` are `metadata_only`, `abstract_only`, `conference_abstract` and `partial_text`. A full-text claim
-  needs a matching AskRigor receipt. Whether another tool can support that claim is awaiting the owner's decision.
-  How far it was analysed:
-  "methods audited by AskRigor" only from a validated audit's receipt, "examined, not audited" only as the AI's own
-  account, otherwise "not audited". The words are fixed English, which the AI gives in the answer's language. On Gemini
-  a result stops at the answer's words, as it has no `source_reading`.
+- **The note beside each source.** When an answer uses any source as evidence, in any field, say how it was read in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer (for example recalled from memory). For a study, say which of these it was: the full text with its methods and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a secondary description, or not read for this answer; and whether its method audit was validated, or that it was not audited. A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Do not leave out a relevant source to avoid saying this.
+  In an English answer, add “unseen by AskRigor” when AskRigor has no record of the stated reading. Translate the mark
+  in other languages. A different recorded reading, such as the title of a study whose abstract was read elsewhere,
+  does not vouch for the stated reading. The plan gives this instruction before drafting. Search, record, full-text,
+  audit, forum and video results give the reading their receipts support. For a video, distinguish the record, the
+  video, all retrieved comments and a page or search of comments. For a study read through another tool, the check
+  uses the declared depth if available. A full-text claim requires a matching receipt. “Examined, not audited”
+  describes an analysis reported by the AI. Only a validated audit receipt supports “methods audited by AskRigor”.
 - **1c, a source AskRigor has no record of.** In `answer_draft`, a link no verified receipt in this check ties to a
   source (AskRigor's own addresses and the Atlas's left out), and one of ChatGPT's source markers, in the exact form
   `citation-markers.ts` matches, each need an entry in `later_inputs.source_reading`, the shape the AI already gives key
-  sources: `source`, the link or marker exactly as `answer_draft` has it; `reading`, one of the AI's own-account
+  sources: `source`, the link or marker exactly as `answer_draft` has it; `reading`, one of the declared
   readings below; and `quote`, the answer's words saying it, copied from `answer_draft`. A link or marker with no entry,
   or with an entry whose quote the draft doesn't show, is one blocking step under `read_depth`
   (`own-account-readings.ts`, called from one block in the gate) that names each such source and the three fields, so
   one round fixes it; that is what makes the answer not "checked". A link has a record when a key source's link leads
   to it, a link names a paper with receipts or a checked Atlas finding exactly, a forum thread was read or found here, a
-  receipt names a YouTube video, or a search listed a ClinicalTrials.gov trial. An own-account entry for a link that has
+  receipt names a YouTube video, or a search listed a ClinicalTrials.gov trial. An entry for an unrecorded reading for a link that has
   a record, for a key source's id (a key source takes the reading the result names for it), or for nothing in the
   draft, is a note; an entry left out for its shape (a field name the AI guessed) gets the three right fields in a note
   in the same result. Matching is exact, by form, in any language and field: a law text, a company filing or a shop
@@ -581,22 +566,19 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   The first research plan gives the entry and its reading names. For repeated entries the check keeps the deepest
   reading whose quote is shown and adds a note. At the same reading depth, an examined entry takes precedence.
   Replace a ChatGPT marker with its source's link and declare that link. For another address of a recorded source use
-  the address AskRigor returned. If the step names a trial returned by `fetch_clinical_trial`, give your own account
-  of what you read in that record. The fetch currently supplies no signed receipt.
-- **The AI's own-account readings** (3b). `own_not_opened` means "not opened in this research".
-  `own_search_result` means "search result only", `own_read_in_part` means "opened, read in part", and
-  `own_read_to_end` means "read to the end". The latter two also accept `own_read_in_part_examined` and
-  `own_read_to_end_examined`, adding "examined, not audited". AskRigor can't check any of them, so the
-  bracket ends "by the AI's own account", and the panel lists them apart: "As the AI gives them, by its own account,
-  which AskRigor has no record of and can't check: …", never as AskRigor's. A key source still can't be given an
-  own-account reading, and "methods audited by AskRigor" without an audit receipt is held back as before. The panel
+  the address AskRigor returned. If the step names a trial returned by `fetch_clinical_trial`, say what you read in that record. The fetch currently supplies no signed receipt.
+- **Readings reported without a receipt.** Use `own_not_opened` for “not read for this answer”,
+  `own_summary` for only a summary (say which) or `own_search_result` for only a search result, `own_read_in_part` for part of it (name the
+  part), and `own_read_to_end` for all of it. The last two have an `_examined` form for an analysis reported without
+  a validated audit. The note carries “unseen by AskRigor” in the answer's language. The panel lists these readings
+  separately. A key source takes a key-source reading. The panel
   also says "AskRigor read part or all of N of the M links in this answer", from the runtime `own_reading`. A linked paper
   contributes to N when receipts show its abstract or deeper reading. A forum thread, a video (including a moment),
   or comments returned for that video also count. A DOI lookup, a record without an abstract, a video's title and
   description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
 - **2b, the rules.** HRP 20.6.55's `StudyReadDepthDisclosure` covers any source an answer uses as evidence, in any
-  field, said beside the source where the answer first uses it as evidence; `CompletionDisclosure`, `LimitsNote` and
-  `FS190`, and Universal 20.5.49's `output_style`, keep research-process status at the end except how each source was
+  field, said beside the source where the answer first uses it as evidence; `CompletionDisclosure`, `LimitsNote`,
+  `FS190` and the opening of `OutputFormatting`, and Universal 20.5.49's `output_style`, keep research-process status at the end except how each source was
   read. None of it is in HRP's always-loaded core; an AI that never loads that section still gets the words in every
   result about a source.
 - **Links counted.** Each distinct HTTP or HTTPS address counts once. Different fragments are distinct addresses.
@@ -604,11 +586,11 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   footnotes and block quotes, HTML anchor destinations and bare addresses all count. An image's address, an address
   inside code, an unused definition and an address without a scheme (such as `www.example.org/page`) are excluded.
   Curly quotes and the Arabic comma delimit bare addresses. When adjacent letters could be part of an internationalized
-  address, use an explicit Markdown link or enclose the address in angle brackets. An own-account entry can supply
+  address, use an explicit Markdown link or enclose the address in angle brackets. An entry for an unrecorded reading can supply
   the exact boundary. An undelimited prefix alone never earns credit for an AskRigor reading.
 - **What it doesn't catch.** A source named without a link or marker can pass without a reading. The quoted words are
   the AI's declaration. The check verifies their presence in the answer.
-  Whether the AI's own account is true can't be checked. Where the words sit is not checked: readings in one
+  The check compares declarations and receipts. It does not search the draft for the English mark. Where the words sit is not checked: readings in one
   closing paragraph pass, as before. Whether the check may hold an answer back when the bracket isn't beside the source
   is the owner's open choice: it is measured on saved drafts (`source-placement.ts`, `scripts/measure-source-placement.mts`),
   never held, and the final check never calls the measure.
@@ -659,7 +641,7 @@ identifiers and links are forms, not meanings.
   before, and so is a link rule 1 gives a key source that names no paper exactly; forum threads, videos and
   registrations are not papers. Each paper is listed once, up to 30, in the draft's order, named by its link's words and
   its identifier, with the deepest reading its verified receipts show, in the words an answer gives it ("abstract only"
-  for a PubMed record, "found in a search, not read" for a search's listing, and so on), or "not looked up by AskRigor"
+  for a PubMed record, "only a search result" for a search's listing, and so on), or "not looked up by AskRigor"
   when no receipt names it. The result names them on a line of their own after the key sources' ("The answer also links
   studies that aren't key sources: say beside each how it was read too, in the answer's language, with no
   source_reading entry: …"), and a note lists those not looked up, its first ask to look each up: "The answer links

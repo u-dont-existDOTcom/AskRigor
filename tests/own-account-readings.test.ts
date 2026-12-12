@@ -23,7 +23,7 @@ import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-
 const SECRET = "own-account-readings-test-secret-0123456789ab";
 const TARGET = "Invented sources the answer links";
 const DOI = "10.1000/own-account-trial";
-const REASON = "Invented fixture isolates the own-account readings.";
+const REASON = "Invented fixture isolates readings without receipts.";
 const NOT_APPLICABLE = { status: "not_applicable" as const, reason: REASON };
 const AUDITED = "full text read, methods audited by AskRigor";
 const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
@@ -66,8 +66,8 @@ const GEMINI_INPUT_KEYS = ["answer_draft", "run", "receipts", "key_sources", "se
 
 const SHOP = "https://shop.example.com/products/invented-capsules";
 const BLOG = "https://blog.example.org/2025/what-i-tried";
-const READ_TO_END = "read to the end, not audited, by the AI's own account";
-const SEARCH_ONLY = "search result only, by the AI's own account";
+const READ_TO_END = "all of it, not audited, unseen by AskRigor";
+const SEARCH_ONLY = "search result only, unseen by AskRigor";
 
 describe("1c holds a source AskRigor has no record of until the answer says how it was read", () => {
   it("holds a draft with two links no receipt ties, naming both and the three fields", () => {
@@ -205,12 +205,20 @@ describe("1c's costs, shown", () => {
     expect(result.notes).toContain("source_reading[1].source: dropped: needs at most 300 characters.");
   });
 
-  it("accepts an unopened source on the AI's own account", () => {
-    const words = "not opened in this research, by the AI's own account";
+  it("accepts an unopened source with a declared reading", () => {
+    const words = "not read for this answer, unseen by AskRigor";
     const result = check({ answer_draft: draft(STUDY, "[Page](" + BLOG + ") " + words),
       later_inputs: withEntries({ source: BLOG, reading: "own_not_opened", quote: words }) });
     passes(result);
-    expect(render(result).join("\n")).toContain(BLOG + ", not opened in this research");
+    expect(render(result).join("\n")).toContain(BLOG + ", not read for this answer");
+  });
+
+  it("reports a summary separately from a search result using the declaration and the translated note", () => {
+    const quote = "résumé de l’éditeur uniquement, non vu par AskRigor";
+    const result = check({ answer_draft: draft(STUDY, `[Rapport](${BLOG}) (${quote}).`),
+      later_inputs: withEntries({ source: BLOG, reading: "own_summary", quote }) });
+    passes(result);
+    expect(render(result)).toContain(`Reported readings: ${BLOG}, only a summary of it, unseen by AskRigor.`);
   });
 
   it("refuses examined for a search result alone", () => {
@@ -224,7 +232,7 @@ describe("1c's costs, shown", () => {
     const step = held(check({ answer_draft: draft(STUDY, "[Publisher](" + BLOG + ") and [trial](" + trial + ").") }));
     expect(step).toContain("use the address AskRigor's result gave");
     expect(step).toContain("fetch_clinical_trial");
-    expect(step).toContain("your own account of what you read in the returned record");
+    expect(step).toContain("what you read in the returned record");
   });
 
   it("keeps the deepest shown reading for a repeated link in either order and notes the choice", () => {
@@ -293,10 +301,9 @@ describe("1c's costs, shown", () => {
   });
 
   it("adds these words per source, as the plan records", () => {
-    const words = (text: string) => text.split(/\s+/u).length;
-    expect(OWN_READINGS.map((reading) => words(ownBracketWords(reading)))).toEqual([10, 8, 11, 12, 11, 12]);
-    expect(words(`${ANSWER_READING_LABELS.abstract_only}, not audited`)).toBe(4);
-    expect(words(AUDITED)).toBe(7);
+    for (const reading of OWN_READINGS) {
+      expect(ownBracketWords(reading)).toMatch(/, unseen by AskRigor$/u);
+    }
   });
 });
 
@@ -325,9 +332,9 @@ function render(result: FinalizeResearchOutput): string[] {
   return root.all("p").map(({ textContent }) => textContent);
 }
 
-describe("3b: examined, not audited, is only ever the AI's own account", () => {
-  it("accepts an examined reading without checking it, and shows it apart as the AI's account", () => {
-    const words = "opened, read in part, examined, not audited, by the AI's own account";
+describe("3b: examined, not audited, is a declaration unseen by AskRigor", () => {
+  it("accepts an examined reading without checking it, and shows it apart as unseen by AskRigor", () => {
+    const words = "part of it, examined, not audited, unseen by AskRigor";
     const result = check({
       answer_draft: draft(STUDY, `A [blog](${BLOG}) (${words}) describes a routine.`),
       later_inputs: withEntries({ source: BLOG, reading: "own_read_in_part_examined", quote: words })
@@ -335,9 +342,9 @@ describe("3b: examined, not audited, is only ever the AI's own account", () => {
     passes(result);
     const shown = render(result);
     expect(shown).toContain("AskRigor read part or all of 1 of the 2 links in this answer.");
-    const apart = shown.find((line) => line.startsWith("As the AI gives them, by its own account"));
-    expect(apart).toBe("As the AI gives them, by its own account, which AskRigor has no record of and can't check: " +
-      `${BLOG}, opened, read in part, examined, not audited.`);
+    const apart = shown.find((line) => line.startsWith("Reported readings"));
+    expect(apart).toBe("Reported readings: " +
+      `${BLOG}, part of it, examined, not audited, unseen by AskRigor.`);
     // Nowhere else does the panel give the blog a reading, and nowhere is it said to be AskRigor's: that line is shown
     // once, and no other line names the blog. (Written without String.prototype.includes on the address, which code
     // scanning reads as a URL check, js/incomplete-url-substring-sanitization; this is a test's comparison of text.)
@@ -389,32 +396,32 @@ describe("the rest of the entries", () => {
     expect(check().notes ?? []).not.toContain(SOURCE_READING_SHAPE_NOTE);
   });
 
-  it("notes an own-account entry for a link AskRigor has a record of, and one for nothing in the draft", () => {
+  it("notes an entry for an unrecorded reading for a link AskRigor has a record of, and one for nothing in the draft", () => {
     const result = check({
       answer_draft: draft(STUDY),
       later_inputs: withEntries({ source: `https://doi.org/${DOI}`, reading: "own_read_to_end", quote: AUDITED },
         { source: BLOG, reading: "own_read_to_end", quote: AUDITED })
     });
     passes(result);
-    expect(advisoryNotes(result)).toContain(`source_reading gives https://doi.org/${DOI} the AI's own reading ` +
+    expect(advisoryNotes(result)).toContain(`source_reading gives https://doi.org/${DOI} the declared reading ` +
       "own_read_to_end, but AskRigor has a record of it: say beside it the reading AskRigor's result names, and leave " +
       "the entry out.");
-    expect(advisoryNotes(result)).toContain(`source_reading gives ${BLOG} the AI's own reading own_read_to_end, but the ` +
+    expect(advisoryNotes(result)).toContain(`source_reading gives ${BLOG} the declared reading own_read_to_end, but the ` +
       "answer doesn't link it or hold it as a source marker: give the link or marker exactly as answer_draft has it, " +
       "or leave the entry out.");
   });
 
-  // The review of W55's first build: an own-account entry for a key source's id was told the answer doesn't link it,
+  // The review of W55's first build: an entry for an unrecorded reading for a key source's id was told the answer doesn't link it,
   // while the answer cites it as a key source. The note now says a key source takes the reading the result names.
-  it("notes an own-account entry for a key source's id as one a key source can't take", () => {
+  it("notes an entry for an unrecorded reading for a key source's id as one a key source can't take", () => {
     const result = check({ later_inputs: { source_reading: [{ source: DOI, reading: "own_read_to_end", quote: AUDITED }] } });
     expect(result.status).toBe("not_ready");
     expect(ownSteps(result)).toEqual([]);
     expect(result.next_steps).toEqual([expect.stringContaining(`Key source ${DOI} is cited in the answer without saying ` +
       "how it was read")]);
     const notes = advisoryNotes(result);
-    expect(notes).toContain(`source_reading gives ${DOI} the AI's own reading own_read_to_end, but it is a key source, ` +
-      "which can't take an own-account reading: give it the reading finalize_research's result names for it, and " +
+    expect(notes).toContain(`source_reading gives ${DOI} the declared reading own_read_to_end, but it is a key source, ` +
+      "which needs a key-source reading: give it the reading finalize_research's result names for it, and " +
       "leave this entry out.");
     expect(notes.join(" ")).not.toContain("doesn't link it or hold it as a source marker");
   });
@@ -453,7 +460,7 @@ describe("the rest of the entries", () => {
 describe("any language and field", () => {
   it("keeps a bare Japanese address intact when its reading follows without a space", () => {
     const law = "https://law.example.org/法令/17";
-    const quote = "検索結果のみ、AI自身の説明による";
+    const quote = "検索結果のみ、AskRigorは未確認";
     const answer_draft = draft(STUDY, `法律の本文 ${law}（${quote}）によると必要です。参照先は${law}。以上。`);
     const missing = held(check({ answer_draft }));
     expect(missing).toContain(law);
@@ -464,12 +471,12 @@ describe("any language and field", () => {
   });
 
   it("takes a Japanese draft with its quotes, and a draft written right to left", () => {
-    const ja = "検索結果のみ、AI自身の説明による";
+    const ja = "検索結果のみ、AskRigorは未確認";
     passes(check({
       answer_draft: draft(STUDY, `[ブログ](${BLOG})（${ja}）はある習慣を紹介しています。`),
       later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: ja })
     }));
-    const he = "נקרא עד הסוף, לא נבדק, לפי דיווח ה-AI עצמו";
+    const he = "נקרא עד הסוף, לא נבדק, לא נצפה על ידי AskRigor";
     passes(check({
       answer_draft: draft(STUDY, `[בלוג](${BLOG}) (${he}) מתאר שגרה.`),
       later_inputs: withEntries({ source: BLOG, reading: "own_read_to_end", quote: he })

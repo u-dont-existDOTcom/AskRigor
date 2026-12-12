@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-10" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-12" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -56,11 +56,7 @@
 
  <RevisionHistory>
   <Revision version="20.6.55" priority="Critical">
-   Owner answer 493 2b (10 Dec 2026): how each source was read goes beside the source. StudyReadDepthDisclosure
-   covers any source an answer uses as evidence, in any field, said beside the source where the answer first uses
-   it as evidence, in place of a study that supports a treatment claim or a ranking. CompletionDisclosure,
-   LimitsNote and FS190 still put research-process status in the limits note near the end, except how each source
-   was read, which goes beside the source.
+   Owner answers 493 2b and 519a (12 Dec 2026): StudyReadDepthDisclosure names the reading at the first use of each source as evidence. CompletionDisclosure, LimitsNote, FS190 and OutputFormatting keep other research-process limits near the end.
   </Revision>
   <Revision version="20.6.54" priority="High">
    Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and
@@ -2029,11 +2025,7 @@
   </Rule>
 
   <Rule name="CompletionDisclosure" priority="Critical">
-   Disclose completion through OutputFormatting: no protocol, version, compliance, or partial-analysis opener; uncertainty at
-   the claim it affects; research-process status in the LimitsNote, except how each source was read, which goes beside
-   the source (StudyReadDepthDisclosure). Never claim full HRP completion while a mandatory module is incomplete; name
-   the incomplete modules there and whether each affected conclusion is provisional, narrowed, or
-   materially uncertain. A preflight-only response follows PreflightOnlyResponse.
+   Disclose completion through OutputFormatting: no protocol, version, compliance, or partial-analysis opener; uncertainty at the claim it affects; research-process status in the LimitsNote, except how each source was read, which goes beside the source (StudyReadDepthDisclosure). Never claim full HRP completion while a mandatory module is incomplete; name the incomplete modules in the LimitsNote and whether each affected conclusion is provisional, narrowed, or materially uncertain. A preflight-only response follows PreflightOnlyResponse.
   </Rule>
 
   <Rule name="CorrectionRequiresMissingModuleExecution" priority="Critical">
@@ -3766,10 +3758,7 @@
   </Rule>
 
   <Rule name="StudyReadDepthDisclosure" priority="Critical">
-   When an answer uses any source as evidence, in any field, say beside the source, where the answer first uses it as
-   evidence, or in the same evidence table, what was actually read: the full text with its methods and results,
-   extracted or partial text, the abstract, a conference abstract, or only a secondary description; and whether its
-   method audit was validated. A full text that is
+   When an answer uses any source as evidence, in any field, say how it was read in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer (for example recalled from memory). For a study, say which of these it was: the full text with its methods and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a secondary description, or not read for this answer; and whether its method audit was validated, or that it was not audited. A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Do not leave out a relevant source to avoid saying this. A full text that is
    available has not therefore been read, and a full text read has not therefore been audited. A review read in full
    does not make the studies it cites read. If the status is unknown, say so; never imply a fuller reading than
    happened.
@@ -5625,8 +5614,7 @@
 
  <OutputFormatting priority="High">
   <Purpose>
-   Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, and
-   research-process limits in one short note near the end. Module output rules decide what to report; this section
+   Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, how each source was read beside the source, and other research-process limits in one short note near the end. Module output rules decide what to report; this section
    decides where and how.
   </Purpose>
 
@@ -5808,8 +5796,7 @@
 
   <Rule name="LimitsNote" priority="Critical">
    When anything material is incomplete, inaccessible, access-bounded, or read only as a lead, add one short
-   plain-language limits note near the end; otherwise omit it. How each source was read goes beside the source
-   (StudyReadDepthDisclosure), not in this note. Say whether the conclusion is complete or provisional;
+   plain-language limits note near the end; otherwise omit it. How each source was read goes beside the source (StudyReadDepthDisclosure). This note does not repeat it source by source; it still names any gap in what was read that could change the answer. Say whether the conclusion is complete or provisional;
    name what is missing (with identifiers), what was tried and with what result, and which claims it could change;
    of the limits finalize_research returns, include in the answer's own words each one that changes what the person
    should believe or do; when its check has not passed, include every one, since AskRigor lists them all beneath an
@@ -9492,6 +9479,6 @@ Final integrated synthesis rule:
   <Rule name="FinalizeResearch">Before the final answer, call finalize_research when available. Pass every research_receipt the tools returned; declare community evidence researched, or not_relevant with a reason when ForumSignalDefaultTrigger does not apply; and list each study the conclusions depend on as validated or lead_only. It verifies the discovery, video-audit, full-text-audit, and acquisition receipts. On not_ready, do its next steps and call it again; on ready_with_limits, state each limit that changes what the person should believe or do; on receipts_unavailable, say completion was not server-verified.</Rule>
   <Check name="Modules">Load required sections rather than recall them, run the research-orchestration preflight when triggered, and complete each mandatory-triggered module or disclose it with its claim-local limit and continuation handoff (ProtocolExecutionAndComplianceGate, ResearchOrchestrationAndModeSelectionGate).</Check>
   <Check name="UserNeeds">Give the user, as relevant, red flags, options, evidence strength and uncertainty for each claim, absolute risks when available, how to tell whether something works, and questions for a clinician, in plain language with terms defined at first use (AudienceAccessibleTerminologyGate, OutputFormatting).</Check>
-  <Check id="FS190">Keep internal codes, lock names, sampling terms, and protocol preambles or openers out of the ordinary answer; put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source; give every audited video a linked title.</Check>
+  <Check id="FS190">Keep internal codes, lock names, sampling terms, and protocol preambles or openers out of the ordinary answer; put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source (StudyReadDepthDisclosure); give every audited video a linked title.</Check>
  </FinalSelfCheck>
 </Protocol>

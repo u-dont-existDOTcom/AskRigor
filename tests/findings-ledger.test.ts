@@ -1440,7 +1440,7 @@ describe("Codex's sixth review of 17 Nov 2026", () => {
     // A lower reading, part of the text or less, needs no receipt; the reader's panel lists it as one the receipts
     // don't show.
     expect(scope).toContain("partial_text or less needs no receipt");
-    expect(scope).toContain("the reader is told the receipts don't show it");
+    expect(scope).toContain("mark unrecorded readings 'unseen by AskRigor'");
     // What the reader's panel lists: at most 20, and nothing about the call or a check that didn't run.
     expect(WHAT_STOPS_TEXT).not.toContain("the reader sees open and disputed ones under the answer");
     expect(WHAT_STOPS_TEXT).toContain("Under a passing answer the reader sees up to 20 problems left open or disputed");

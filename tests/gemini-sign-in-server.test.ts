@@ -448,7 +448,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
     // in these bytes changed (it was 3f520e14…464777d).
     expect(createHash("sha256").update(baselineResearch).digest("hex"))
-      .toBe("dc2e1d8e0e85b54c1cdfefdca96f90158b9a96cc2dc10151d5e6cbc7a635f48e");
+      .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
     expect(createHash("sha256").update(baselineWithRun).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
@@ -557,7 +557,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       // answer 493 1c), the runtime description also says the read-depth check asks the AI's own account of each link
       // or source marker AskRigor has no record of (it was e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667).
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("2f6ad90fbca9946454fd114d97f0e5f52704d5de0bb64b2c93edba1dc8777691");
+        .toBe("548334c48b41e2740ff287780f482c1a93eba2e07b40a2509cf271447f5efee4");
     }
   });
 
@@ -582,7 +582,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // 493 1c), with the runtime description's words on links AskRigor has no record of (it was
     // 2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b).
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("666914b7f65bfb4c783c659f9188461d2d4a6b6196a06c55d57f2d8cc28b008c");
+      .toBe("18813e10ca786ac3cdddc4be5f338e7c8432b64f8725d375e847345a12fac7d0");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 

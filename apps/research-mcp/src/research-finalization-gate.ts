@@ -1888,8 +1888,8 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
   // AskRigor read, and the AI's own account of each source AskRigor has no record of.
   own_reading: ownReadingOutputSchema.optional()
     .describe("With a draft that links sources or holds source markers: how many sources it links, how many of those " +
-      "AskRigor's records show read, and each own-account reading the AI gave for a source AskRigor has no record of, " +
-      "which nobody can check. The panel lists them apart, as the AI's own account."),
+      "AskRigor's records show read, and each reading the AI declared for a source AskRigor has no record of, " +
+      "which nobody can check. The panel lists them apart, marked \"unseen by AskRigor\"."),
   // The owner, 6 Nov 2026, runtime only (owner answer 189a): how much of the research AskRigor read, counted exactly.
   reading_summary: readingSummarySchema.optional()
     .describe("With research receipts: the distinct studies AskRigor's verified receipts show read, by how deep, and " +
@@ -3354,7 +3354,7 @@ export function finalizeResearch(
   const unreadStudies = new Map<string, string | undefined>();
   // Owner answer 147a: a lead the model declares it read through another of this app's tools.
   const readThroughOtherTool = (sourceId: string, id: string): void => {
-    addStep("declaration", rule`Cite ${sourceId} as read through another tool, not audited by AskRigor.`);
+    addStep("declaration", rule`When citing ${sourceId}, say how much the other tool read and that it was not audited. Add "unseen by AskRigor" in the answer's language.`);
     unreadStudies.set(id, "OTHER_TOOL");
   };
   // Every identifier and page the receipts tie to a key study links it (a PubMed record's page since the
@@ -3602,16 +3602,16 @@ export function finalizeResearch(
       const shownSet = shownReadings[index] ?? new Set<ShownReading>();
       // Owner answer 493 point 2: a reading through another tool says how much that tool read, as read_depth declares.
       const toolRead = reading === "other_tool" && otherToolRead(source.read_depth) ? source.read_depth : undefined;
+      const shown = reading !== undefined && readingShown(reading, shownSet);
       if (reading !== undefined) {
         // A reading is shown when the source's receipts show it, a thread's read among them, and otherwise the panel
         // lists it apart, with what they do show.
-        const shown = readingShown(reading, shownSet);
         const receipts = shown ? undefined : deepestShown(shownSet);
         sourceReadings.push({ source: source.id, name: keySourceName(source).text, reading, shown,
           ...(receipts === undefined ? {} : { receipts }), ...(toolRead === undefined ? {} : { tool_read: toolRead }) });
       }
       if (!citedSources.has(index)) continue;
-      const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead)})`;
+      const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead, shown)})`;
       const given = entries.get(key) ?? [];
       // What each entry's reading is held to: the reading the check verifies, or with none, what the receipts show.
       const deepest = deepestShown(shownSet);
@@ -3667,7 +3667,7 @@ export function finalizeResearch(
               ? rule`this call's receipts show: they show ${bar} (${answerReadingRule(bar)}). `
               : joinRules(leadBarRead(deepestRead(shownSet)),
                 rule`found no more of it readable than ${bar} (${answerReadingRule(bar)}), the most an entry may say. `)
-            : rule`this call's receipts show: this check verifies ${bar} (${sourceReadingRule(bar, toolRead)}). `,
+            : rule`this call's receipts show: this check verifies ${bar} (${sourceReadingRule(bar, toolRead, readingShown(bar, shownSet))}). `,
           rule`Remove the source_reading entry claiming ${given} for ${source.id}, or change its reading to ${bar}, with `,
           "the answer's words saying so, in its language, copied into its quote",
           declarable
@@ -3682,7 +3682,7 @@ export function finalizeResearch(
         if (less !== undefined) {
           addStep("declaration", joinRules(rule`source_reading gives ${source.id} the reading ${less} `,
             rule`(${answerReadingRule(less)}), less than this check verifies: `,
-            rule`${bar} (${sourceReadingRule(bar, toolRead)}). `,
+            rule`${bar} (${sourceReadingRule(bar, toolRead, readingShown(bar, shownSet))}). `,
             "The answer may say so beside it."));
         }
       }
@@ -5969,6 +5969,7 @@ export interface ResolvedEvidencePaper {
   reading: ShownReading | "not_looked_up" | undefined;
   ambiguous: boolean;
   declarations: readonly AnswerReading[];
+  unseenReadings: readonly AnswerReading[];
   matches: readonly VerifiedQuoteMatch[];
 }
 
@@ -6058,6 +6059,8 @@ function resolveEvidencePapers(
   }
   return [...rows].map(([id, row]) => ({
     id, name: row.name, ambiguous: ambiguous.has(id), declarations: [...row.declarations], matches: row.matches,
+    unseenReadings: [...row.declarations].filter((reading) =>
+      !(reading === "atlas_checked" && row.atlasChecked) && !readingShown(reading, row.shown)),
     reading: deepestRead(row.shown) ?? (row.shown.has("partial_text") ? "partial_text" : undefined) ??
       (row.atlasChecked ? "atlas_checked" : row.linked ? linkedReading(row.shown) : deepestShown(row.shown)),
   }));
@@ -7127,13 +7130,13 @@ function quotation(text: string): string {
  * AskRigor cannot verify what a thread says. Three are named, so a claim with many does not fill the note.
  */
 function readThreadsPhrase(threads: ReadonlyArray<{ url: string; title?: string | undefined; readHere: boolean }>): string {
-  const named = threads.slice(0, 3).map(({ url, title }) => {
+  const named = threads.slice(0, 3).map(({ url, title, readHere }) => {
     const shown = title?.replace(/[[\]]/gu, "").trim();
-    return `[${shown === undefined || shown === "" ? "this thread" : shown}](${url})`;
+    return `[${shown === undefined || shown === "" ? "this thread" : shown}](${url})${readHere ? "" : " (unseen by AskRigor)"}`;
   });
   const more = threads.length - named.length;
   const count = threads.length === 1 ? "1 forum thread" : `${threads.length} forum threads`;
-  return `${threads.every(({ readHere }) => readHere) ? `${count} read here` : `my own reading of ${count}`} ` +
+  return `${threads.every(({ readHere }) => readHere) ? `${count} read here` : count} ` +
     `(${named.join(", ")}${more > 0 ? ` and ${more} more` : ""})`;
 }
 
@@ -7346,8 +7349,8 @@ const UNREAD_STUDY_REASONS: Readonly<Record<string, readonly [string, string]>> 
   ],
   UNAVAILABLE: ["The full text of {links} was not openly available", "The full texts of {links} were not openly available"],
   OTHER_TOOL: [
-    "One key study, {links}, was read through another tool, not audited by AskRigor",
-    "Key studies {links} were read through another tool, not audited by AskRigor"
+    "One key study, {links}, was read through another tool (not audited, unseen by AskRigor)",
+    "Key studies {links} were read through another tool (not audited, unseen by AskRigor)"
   ],
   ABSTRACT_ONLY: ["Only the abstract of {links} was readable", "Only the abstracts of {links} were readable"],
   PARTIAL_TEXT_READABLE: ["AskRigor could read only part of {links}", "AskRigor could read only part of {links}"],
@@ -8689,7 +8692,7 @@ function communityCoverage(
     const names = unconfirmed.map(({ name }) => name);
     const one = names.length === 1;
     out.requireLimit(
-      joinRules(rule`The reports from ${joinNames(names)} come from your own web search, which AskRigor could not verify; say so, `, "and link the threads you read."),
+      joinRules(rule`The reports from ${joinNames(names)} come from your own web search, which AskRigor could not verify; say so, `, "link the threads you read and mark each reading without a record “unseen by AskRigor” in the answer's language."),
       `Reports from ${one ? "this community" : "these communities"} come from my own web search, which AskRigor ` +
         `could not verify. ${completedCaveat(one ? "Community:" : "Communities:", names.join("; "))}`
     );
@@ -8699,9 +8702,9 @@ function communityCoverage(
     const names = confirmedRead.map(({ name }) => name);
     const one = names.length === 1;
     out.requireLimit(
-      joinRules(rule`Reddit confirmed that the ${joinNames(names)} threads you cite exist there as cited, but AskRigor could not `, "check what they report; say so, and link the threads you read."),
+      joinRules(rule`Reddit confirmed that the ${joinNames(names)} threads you cite exist there as cited, but AskRigor could not `, "check what they report. Link the threads you read and mark each reading without a record “unseen by AskRigor” in the answer's language."),
       `Reddit confirms that the threads linked here from ${one ? "this subreddit" : "these subreddits"} exist, but ` +
-        "what they report is my own reading, which AskRigor could not verify. " +
+        "AskRigor could not verify what they report. " +
         completedCaveat(one ? "Subreddit:" : "Subreddits:", names.join("; "))
     );
   }

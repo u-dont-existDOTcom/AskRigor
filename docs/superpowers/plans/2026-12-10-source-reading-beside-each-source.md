@@ -13,7 +13,7 @@ result to equal `main`'s, and W55 changes it on purpose in four places (the chec
 else differs. The comparison has to put those four aside, as it does for #612's lines, and say it expects them.
 Nothing here is released:
 it changes research rules, what people see and which answers are "checked", so the release needs the owner's yes, and
-the rule wording below is a draft the owner sees first.
+the owner approved the rule wording below on 12 Dec 2026 (519a).
 
 ## The cause, with files and lines (on `578cc6fd`)
 
@@ -43,11 +43,11 @@ Saved answers show the result: the reading in one closing sentence, or none (a r
 
 ## The design and the three decisions
 
-- One short bracket right after the source's name, where the answer first uses it as evidence. It says how much was
+- A few words in parentheses right after the source’s name or citation, at its first use as evidence. It says how much was
   read (search result only, abstract, part, full text; for a video, what of it was read: its record, its comments or
   some of them, the video as Gemini read it) and "methods audited by AskRigor" or "not audited". AskRigor works out the
   words from its own records (`sourceBracket` in `source-reading.ts`) and hands them to the AI with every result about
-  a source. A reading through the AI's own search is marked as its own account. A reading through another tool says
+  a source. Any stated reading AskRigor has no record of is marked “unseen by AskRigor” in the answer’s language. A reading through another tool says
   how much that tool read, from the `read_depth` `key_sources` declares, wherever the check words it (the result's
   line, the read-depth steps, the panel). No tool list changes.
 - **1c:** each link and ChatGPT source marker AskRigor has no record for needs a declared reading the answer shows, or
@@ -55,38 +55,38 @@ Saved answers show the result: the reading in one closing sentence, or none (a r
   module (`own-account-readings.ts`) called from one block in the gate; the six checks stay six.
 - **2b:** the rule wording changes in place: `StudyReadDepthDisclosure` covers any source an answer uses as evidence, in
   any field, and the four end-of-answer sentences gain one exception: how each source was read goes beside the source.
-- **3b:** a middle level the AI reports about itself, "examined, not audited", beside AskRigor's own "methods audited by
-  AskRigor" and "not audited". It is accepted without verification and always shown as the AI's own account.
+- **3b:** an analysis the AI reports, "examined, not audited", beside AskRigor's own "methods audited by
+  AskRigor" and "not audited". It is accepted without verification and marked “unseen by AskRigor”.
 - **Not decided: the placement hold.** It is not built, not even behind a switch. Point 7 measures it.
 
 ### Where the declarations go
 
 1c's entries extend `later_inputs.source_reading` rather than adding a field: the AI already uses `{source, reading,
 quote}`, the runtime parser already reads it at the top level and in `later_inputs`, and a guessed field name there
-already gets a named answer. `source` is the link or marker exactly as `answer_draft` has it; `reading` is one of the AI's
-own-account readings (`own_not_opened`, "not opened in this research", `own_search_result`, "search result only",
-`own_read_in_part`, "opened, read in part", and `own_read_to_end`, "read to the end"). The two opened readings also
-have an `_examined` form that adds "examined, not audited". `quote` is the
-answer's words saying it. The new reading names are runtime values only; no published schema changes.
+already gets a named answer. `source` is the link or marker exactly as `answer_draft` has it; `reading` is one of four depths: `own_not_opened` (not read for this answer),
+`own_summary` or `own_search_result` (only a summary or a search result; say which), `own_read_in_part` (part of it; name the part),
+or `own_read_to_end` (all of it). The last two also accept an `_examined` form for a reported analysis.
+`quote` gives the answer's words. The new reading names are runtime values only; no published schema changes.
 
-## Exact 2b wording awaiting the owner's approval
+## The six passages approved on 12 December 2026 (519a)
 
-These are the five edited passages in the candidate protocols.
+- **1. StudyReadDepthDisclosure.** “When an answer uses any source as evidence, in any field, say how it was read in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer (for example recalled from memory). For a study, say which of these it was: the full text with its methods and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a secondary description, or not read for this answer; and whether its method audit was validated, or that it was not audited. A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Do not leave out a relevant source to avoid saying this.”
 
-- HRP `StudyReadDepthDisclosure` opens with “When an answer uses any source as evidence, in any field, say beside the source, where the answer first uses it as evidence, or in the same evidence table, what was actually read:”
-- HRP `CompletionDisclosure` uses “research-process status in the LimitsNote, except how each source was read, which goes beside the source (StudyReadDepthDisclosure).”
-- HRP `LimitsNote` adds “How each source was read goes beside the source (StudyReadDepthDisclosure), not in this note.”
-- HRP `FS190` uses “put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source;”
-- Universal `output_style` uses “counts of what was read, caveats about the whole answer and offers of more research go last, but how each source was read goes beside the source.”
+- **2. CompletionDisclosure (continuation).** “uncertainty at the claim it affects; research-process status in the LimitsNote, except how each source was read, which goes beside the source (StudyReadDepthDisclosure). Never claim full HRP completion while a mandatory module is incomplete; name the incomplete modules in the LimitsNote and whether each affected conclusion is provisional, narrowed, or materially uncertain.”
 
-**Owner question on 2b.** Do you approve these words for release? The first build recorded the following two wording notes and options in full.
+- **3. LimitsNote.** “How each source was read goes beside the source (StudyReadDepthDisclosure). This note does not repeat it source by source; it still names any gap in what was read that could change the answer.”
 
-> (1) 'where the answer first uses it as evidence' comes from the design, not from 2b's own words; (2) the reading list after StudyReadDepthDisclosure's colon is still study-shaped (full text, abstract, conference abstract...), which fits a law text, a video or a forum thread badly. Options: (a) release as written; (b) drop the first-use phrase; (c) add a general reading item for non-study sources in a later rule change. Recommendation: (a) now, with (c) as a follow-up.
+- **4. FS190 (continuation).** “put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source (StudyReadDepthDisclosure); give every audited video a linked title.”
 
-The review also identified a possible conflict inside `LimitsNote`. The new sentence sits between “read only as a
-lead” and “name what is missing (with identifiers)”. “Not in this note” could discourage naming a key study whose
-abstract alone was available. That could weaken the limits note and goes beyond the single exception if read that
-way. The alternative for the owner is “how each source was read goes beside the source; the note still names what is missing”.
+- **5. output_style.** “Then give the details: what the user can do and the evidence, each with its limits; counts of what was read, caveats about the whole answer and offers of more research go last. How each source was read does not go last. For every source the answer uses as evidence, say it in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part (for example named sections, a transcript or captions only, a dataset's description or a query on it); only a summary of it or a search result, saying which (for example an abstract, a snippet, another source's description of it); or not read for this answer (for example recalled from memory). A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Never imply a fuller reading than happened, and do not leave out a relevant source to avoid saying this. When HRP applies, its StudyReadDepthDisclosure adds the words for a study.”
+
+- **6. OutputFormatting.** “Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, how each source was read beside the source, and other research-process limits in one short note near the end.”
+
+The mark “unseen by AskRigor” belongs in AskRigor’s results and the answer’s source note. Translate it in the
+answer’s language. The final check uses declared readings and receipts to decide what it can verify.
+
+Owner answer 515a (12 Dec 2026) approves `markdown-it-footnote` 4.0.0 and `parse5` 8.0.1. TypeScript uses a local
+declaration for the footnote plugin.
 
 ## The costs the owner accepted, and the test that shows each
 
@@ -94,34 +94,23 @@ The final check counts full, collapsed and shortcut Markdown references, links i
 links in block quotes. Images, addresses inside code, addresses without a scheme and unused definitions are excluded.
 Both limits and the handling of adjacent prose are documented in `docs/final-check.md`.
 
-In the table below, two costs were not in the owner's question as written: it estimated 3 to 6 more words per source
-(the brackets for a source AskRigor has no record of are 8 to 12 words, counted under the table), and it did not name
-a link that is not evidence, which follows from 1c's words ("each such link"). Both are put to the owner.
+A link that is not evidence still needs an entry under 1c. The provenance mark adds three words in English.
 
 | Cost | Test |
 | --- | --- |
 | 1c: more rounds | `tests/own-account-readings.test.ts`: "holds a draft with two links no receipt ties, naming both and the three fields" |
 | 1c: sources named without a link still slip through | "passes a source named without a link and with no reading: the gap the owner accepted" |
-| 1c: the AI's own account cannot be checked | "accepts an examined reading without checking it, and shows it apart as the AI's account" |
-| 1c: 3 to 6 more words per source | "adds these words per source, as the plan records" (counts below) |
+| 1c: a reading without a receipt cannot be checked | "accepts an examined reading without checking it, and shows it apart as unseen by AskRigor" |
+| 1c: three English words for the mark | "adds these words per source, as the plan records" (counts below) |
 | 1c: a link that is not evidence needs a reading too | "asks a reading for a shop page, a link that is not evidence" |
 | 2b: a protocol release | `tests/source-reading-493-protocol-2026-12-10.test.ts`: "binds both versions to their bytes" |
 | 2b: an AI that never loads that section never sees it | the same file: "leaves HRP's always-loaded core byte for byte the same"; the results carry the words anyway (`tests/source-result-sentences.test.ts`, one test per result's sentence) |
-| 3b: nobody can check it | `tests/own-account-readings.test.ts`: "accepts an examined reading without checking it, and shows it apart as the AI's account" |
-| 3b: every AI is likely to claim it | the same: nothing stops an "examined" entry; the panel lists it as the AI's account |
+| 3b: nobody can check it | `tests/own-account-readings.test.ts`: "accepts an examined reading without checking it, and shows it apart as unseen by AskRigor" |
+| 3b: every AI is likely to claim it | the same: nothing stops an "examined" entry; the panel lists it as unseen by AskRigor |
 | 3b: brackets get longer | "adds these words per source, as the plan records" |
 
-**Extra words per source** (counted from the fixed English words, before translation, by
-`tests/own-account-readings.test.ts`):
-
-- A source AskRigor read: today's reading words gain "not audited" where some was read and no audit validated, two
-  more words: "abstract only, not audited" is 4 words; "full text read, methods audited by AskRigor" stays 7; "found in a
-  search, not read" stays 6.
-- A source AskRigor has no record of (new under 1c): the whole bracket is new, 8 to 12 words, of which "by the AI's own
-  account" is 5: "search result only, by the AI's own account" (8); "opened, read in part, not audited, by the AI's own
-  account" and "read to the end, not audited, by the AI's own account" (11). Each examined form is 12 words.
-  "Not opened in this research, by the AI's own account" is 10 words. That is more than the 3 to 6 words the
-  question estimated, because the design marks each such reading as the AI's own account. That is put to the owner.
+**Extra words per source.** The note states what was read. For a study it also says whether its method audit was
+validated, or that it was not audited. When the stated reading lacks a record the note adds “unseen by AskRigor”.
 
 ## What is not done
 
@@ -151,7 +140,7 @@ W54 takes HRP's next: whichever merges later takes the next version and re-pins.
 - `tests/finalize-owner-195.test.ts`: a report the answer links but leaves out of `key_sources` is now held under
   `read_depth` until it has an entry; with one, it passes as before.
 - `tests/reading-summary.test.ts`: linked studies with no record are held without entries; the guidance for a study not
-  looked up now asks the AI's own account.
+  looked up now asks for its reading marked “unseen by AskRigor”.
 - `tests/fixtures/closing-comparison-off.json` (`tests/finalize-closing-comparison.test.ts`): the result gains
   `own_reading`.
 - `tests/gemini-sign-in-server.test.ts`: two hashes of the legacy final check's runtime description over Gemini's route
@@ -184,7 +173,7 @@ Inputs only (the expectation stays; the fixture gains the entries 1c asks): `tes
   that tool read), `tests/mcp-tools.test.ts` (a comment search's sentence says "some of its comments read") and
   `tests/source-bracket.test.ts` (a comment read's receipt is some of a video's comments).
 
-**Entry limits.** The runtime accepts 200 entries across key sources and own-account readings. The test
+**Entry limits.** The runtime accepts 200 entries across key sources and readings without receipts. The test
 "accepts 200 entries including the key source and names the first link beyond the cap" exercises the last accepted
 entry and the first one dropped. A link can use 2,000 characters.
 

@@ -485,7 +485,7 @@ describe("the core with plan_research, when the registration has no room for it"
   it("distinguishes bracket placement guidance from what the final check verifies", async () => {
     const { menu, planned } = await plannedBy("off");
     const { later } = await menu(false);
-    expect(texts(await planned(later)).join(" ")).toContain("Bracket placement is writing guidance. The final check verifies that the quoted words appear in the answer.");
+    expect(texts(await planned(later)).join(" ")).toContain("Placement is writing guidance. The final check verifies that the quoted words appear in the answer.");
   });
 
   it.each(["off", "on"])("hands the first menu the exact core and its receipt with plain guidance %s", async (mode) => {

@@ -1071,7 +1071,7 @@ describe("forum results say how a thread was read", () => {
     const caller = await client();
     const found = text(await caller.callTool({ name: "search_reddit_threads", arguments: { query: "invented words" } }));
     expect(found).toContain("; access status searched." + said("If the answer cites a thread from this search alone",
-      "found in a search, not read"));
+      "only a search result"));
     expect(found.split("beside it in the answer")).toHaveLength(2);
     const none = text(await caller.callTool({ name: "search_reddit_threads", arguments: { query: "invented words" } }));
     expect(none).not.toContain("beside it in the answer");

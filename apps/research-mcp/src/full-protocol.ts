@@ -9,10 +9,18 @@
  * module graph, which tests/sense-check.test.ts pins to three files with no network or provider code: importing
  * source-reading.ts here would pull check-rules.ts and research-receipts.ts into that graph.
  */
-export const BRACKET_FORM = "Say how each source was read in a short bracket right after its name, where the answer " +
-  "first uses it as evidence, as in \"Example Trial 2024 (abstract only, not audited)\"; a closing paragraph doesn't " +
-  "count. A source from your own search gets one too, ending \"by the AI's own account\", and \"examined, not " +
-  "audited\" is only ever your own account.";
+export const READING_MARK_GUIDANCE = "When AskRigor has no record of the stated reading, add \"unseen by AskRigor\" to the note in the answer's " +
+  "language.";
+export const BRACKET_FORM = "In the answer's language, say how each source was read in parentheses right after its name or citation, at " +
+  "its first use as evidence (in its row in a table, in a short phrase when speaking): all of it; part of it, " +
+  "saying which part; only a summary of it or a search result, saying which; or not read for this answer. Name " +
+  "transcripts, captions, text missing figures or tables, cut-off pages and dataset queries as such. Sources " +
+  "named together and read the same way can share one note. Repeat it if a later claim relies on a different " +
+  "part or reading. A closing list cannot replace it. For a study, say which: the full text with its methods " +
+  "and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a " +
+  "secondary description, or not read for this answer. Say whether its method audit was validated, or that it " +
+  "was not audited." +
+  " " + READING_MARK_GUIDANCE;
 
 // The owner, Inbox, 27 November 2026: "maybe even "follow every step of AskRigor protocol precisely" would work best ...
 // is there any way AskRigor can inject that in". HRP already says to load the protocol and do every triggered step, but
@@ -84,11 +92,9 @@ const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step
   "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
   "says what is left, and an answer is not given around a failed check. Where people's own reports (forums, comments, " +
   "reviews) and published sources both bear on the question, the protocol has each direct the search of the other, and " +
-  "the answer says what each added. AskRigor's results ask for a short bracket right after each source's name at its first use as " +
-  "evidence, as in \"Example Trial 2024 (abstract only, not audited)\". The final check verifies the quoted words wherever they appear. Sources " +
-  "from the AI's own search carry the same bracket ending \"by the AI's own account\". Only the AI vouches for " +
-  "\"examined, not audited\". This is the default for every question; only the person's own request for a fast " +
-  "answer shortens the research, and the answer then says what was skipped.";
+  "the answer says what each added. " + BRACKET_FORM + " The final check verifies the quoted words wherever they appear. " +
+  "This is the default for every question; only the person's own request for a fast answer shortens the research, " +
+  "and the answer then says what was skipped.";
 const PLAIN_ENDING = ", and each further section the question needs before the step that uses it; it requires every " +
   "step AskRigor's results name, in order, none skipped or shortened. " + PLAIN_RESEARCH_DEPTH + " Precisely is not " +
   "more: the protocol loads only what the question needs (HRP NotFlatMerge), and where a result says the question " +

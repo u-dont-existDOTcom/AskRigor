@@ -7,7 +7,7 @@ import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
 import { undoCollectionRules455Hrp, undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
-import { undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
+import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const element = (text: string, name: string) => protocolNamedElements(text, name)
@@ -33,15 +33,15 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-10",
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-12",
       sha256: hash(runningHrp) });
     expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
-      version: "20.5.49", revisionDate: "2026-12-10", sha256: hash(runningUniversal) });
+      version: "20.5.49", revisionDate: "2026-12-12", sha256: hash(runningUniversal) });
     expect(hash(currentUniversal)).toBe(universal.to.sha256);
   });
 
   it("adds the gauge-first rule once in HRP, after SourceBudget, with the strict core only beside the wider collection", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoSourceReading493Hrp(await loadProtocol("hrp"));
     const rule = element(text, "CollectionStrategyAfterGaugingVolume");
     expect(rule).toHaveLength(1);
     const body = flat(rule[0]!);

@@ -37,7 +37,7 @@ describe("a source's bracket, from its verified receipts", () => {
 
   it("gives no analysis words where nothing was read: found in a search, no access, a failed fetch", () => {
     expect(sourceBracket([receipt("literature_search", { ids: [DOI] })]))
-      .toEqual({ reading: "found_in_search", vouched: "askrigor", words: "found in a search, not read" });
+      .toEqual({ reading: "found_in_search", vouched: "askrigor", words: "only a search result" });
     expect(sourceBracket([receipt("full_text_lead", { doi: DOI, state: "PAYWALL_OR_LOGIN_REQUIRED" })]))
       .toEqual({ reading: "inaccessible", vouched: "askrigor", words: "not read, no access to it" });
     expect(sourceBracket([receipt("full_text_route_failure", { doi: DOI })]))
@@ -87,7 +87,7 @@ describe("a source's bracket, from its verified receipts", () => {
         words: `${VIDEO_READING_LABELS[reading as keyof typeof VIDEO_READING_LABELS]}, not audited` });
     }
     expect(sourceBracket([receipt("youtube_survey", { videos: ["abcdefghijk"] })])?.words)
-      .toBe("found in a search, not read");
+      .toBe("only a search result");
     // A reading of one moment is part of the video only, never the video read (W55 point 3).
     expect(sourceBracket([receipt("youtube_video_claims", { video: "abcdefghijk", mode: "moment" }),
       receipt("youtube_video_metadata", { video: "abcdefghijk" })])?.reading).toBe("video_record");
@@ -95,14 +95,14 @@ describe("a source's bracket, from its verified receipts", () => {
     expect(sourceBracket([receipt("youtube_video_audit", { video: "abcdefghijk", shown: "0" })])).toBeUndefined();
   });
 
-  it("says how much another tool read, as the AI's own account, instead of hiding it", () => {
+  it("says how much another tool read, as unseen by AskRigor, instead of hiding it", () => {
     for (const depth of ["full_text_read", "full_text_audited", "search_copy_read", "search_copy_audited"]) {
       expect(sourceBracket([], { otherTool: { depth } })?.words, depth).toBe(ANSWER_READING_LABELS.other_tool);
     }
     expect(sourceBracket([], { otherTool: { depth: "abstract_only" } })?.words)
-      .toBe("abstract read through another tool, not audited, by the AI's own account");
+      .toBe("abstract read through another tool, not audited, unseen by AskRigor");
     expect(sourceBracket([], { otherTool: { depth: "partial_text" } })?.words)
-      .toBe("part of the text read through another tool, not audited, by the AI's own account");
+      .toBe("part of the text read through another tool, not audited, unseen by AskRigor");
     // With no depth declared, today's words stay.
     expect(sourceBracket([], { otherTool: {} })?.words).toBe(ANSWER_READING_LABELS.other_tool);
     // A validated audit outranks any tool's account.
@@ -110,29 +110,29 @@ describe("a source's bracket, from its verified receipts", () => {
       .toBe("askrigor");
   });
 
-  it("gives the AI's own-account readings only where AskRigor's records show nothing, marked as its own account", () => {
+  it("gives the declared readings only where AskRigor's records show nothing, marked as unseen by AskRigor", () => {
     expect(OWN_READINGS.map((reading) => OWN_READING_LABELS[reading])).toEqual([
-      "not opened in this research", "search result only", "opened, read in part", "opened, read in part, examined, not audited",
-      "read to the end",
-      "read to the end, examined, not audited"]);
+      "not read for this answer", "only a search result", "only a summary of it", "part of it", "part of it, examined, not audited",
+      "all of it",
+      "all of it, examined, not audited"]);
     expect(sourceBracket([], { own: "own_search_result" })).toEqual({ reading: "own_search_result", vouched: "ai",
-      words: "search result only, by the AI's own account" });
+      words: "only a search result, unseen by AskRigor" });
     expect(sourceBracket([], { own: "own_read_in_part" })).toEqual({ reading: "own_read_in_part", vouched: "ai",
-      analysis: "not_audited", words: "opened, read in part, not audited, by the AI's own account" });
+      analysis: "not_audited", words: "part of it, not audited, unseen by AskRigor" });
     expect(sourceBracket([], { own: "own_read_to_end" })?.words)
-      .toBe("read to the end, not audited, by the AI's own account");
+      .toBe("all of it, not audited, unseen by AskRigor");
     // A record AskRigor holds outranks the AI's account.
     expect(sourceBracket([receipt("pubmed_record", { pmid: "1", abs: "1" })], { own: "own_read_to_end" })?.vouched)
       .toBe("askrigor");
     expect(sourceBracket([])).toBeUndefined();
   });
 
-  it("gives examined, not audited only as the AI's own account (3b), never from AskRigor's records", () => {
+  it("gives examined, not audited only as unseen by AskRigor (3b), never from AskRigor's records", () => {
     for (const reading of ["own_read_in_part_examined", "own_read_to_end_examined"] as const) {
       const bracket = sourceBracket([], { own: reading });
       expect(bracket?.vouched).toBe("ai");
       expect(bracket?.analysis).toBe("examined");
-      expect(bracket?.words).toBe(`${OWN_READING_LABELS[reading]}, by the AI's own account`);
+      expect(bracket?.words).toBe(`${OWN_READING_LABELS[reading]}, unseen by AskRigor`);
       expect(bracket?.words).toContain(BRACKET_ANALYSIS_WORDS.examined);
     }
     for (const kind of ["study_audit", "full_text_read", "pubmed_record", "doi_resolution", "literature_search",

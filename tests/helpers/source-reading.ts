@@ -47,8 +47,7 @@ export function withSourceReading<T>(
  * holds the answer back. As for key sources (5 Nov 2026), fixtures that isolate other checks get, with the check's
  * options, an entry for each such source, reading own_search_result and quoting that reading's words, which a
  * paragraph of their own at the draft's end shows, so 1c changes no other check. Which links have a record is the
- * check's to say: every link and marker gets an entry first, and an entry the check notes has a record, or names
- * nothing in the draft, is left out again. Entries a fixture gives itself are kept.
+ * check's to say: give each candidate an entry first, then keep the candidates in its reported readings. Entries a fixture gives itself are kept.
  */
 function withOwnReadings<T>(input: T, options: FinalizeResearchOptions | undefined, topLevel: boolean): T {
   if (options === undefined || input === null || typeof input !== "object") return input;
@@ -77,9 +76,10 @@ function withOwnReadings<T>(input: T, options: FinalizeResearchOptions | undefin
     };
   };
   try {
-    const notes = finalizeResearch(build(candidates), options).notes ?? [];
-    return build(candidates.filter((source) =>
-      !notes.some((note) => note.startsWith(`source_reading gives ${source} the AI's own reading `))));
+    const checked = finalizeResearch(build(candidates), options).own_reading;
+    if (checked === undefined) return build(candidates);
+    const unrecorded = new Set(checked.readings.map(({ source }) => source));
+    return build(candidates.filter((source) => unrecorded.has(source)));
   } catch {
     return input;
   }
