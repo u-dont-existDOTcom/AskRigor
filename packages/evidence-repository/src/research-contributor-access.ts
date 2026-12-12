@@ -3,7 +3,8 @@ import {
   randomUUID,
 } from "node:crypto";
 
-import { Pool, type PoolConfig } from "pg";
+import type { Pool } from "pg";
+import { createAccountPostgresPools, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
 import {
@@ -43,6 +44,8 @@ import {
 } from "./research-contribution-check.js";
 
 import { RESEARCH_USE_NOTICE_CHANGES, type ResearchUseNoticeChange } from "./research-use-notice-changes.js";
+import { PostgresResearchRecordStore } from "./research-record.js";
+import { PostgresResearchFullCallLogStore } from "./research-full-call-log.js";
 import { PostgresResearchCallRecordStore } from "./research-call-record.js";
 import { PostgresResearchErrorLogStore } from "./research-error-log.js";
 import { PostgresResearchUserCounts } from "./research-user-counts.js";
@@ -403,6 +406,11 @@ interface AccountSaveOptions {
   keepFailedSearches?: true;
 }
 
+export interface ResearchRecordRevokeOptions {
+  developer: boolean;
+  confirmRecordDeletion: boolean;
+}
+
 export interface ResearchContributorAccessStore {
   getAccount(accountKey: string, includeFailedSearchPreference?: boolean): Promise<ResearchUseAccountRecord | null>;
   saveAccount(record: ResearchUseAccountRecord, options?: AccountSaveOptions): Promise<void>;
@@ -422,7 +430,7 @@ export interface ResearchContributorAccessStore {
     proposalKind: ResearchContributionProposalKind,
     idempotencyKey: string,
   ): Promise<ResearchContributionProposalRecord | null>;
-  revokeAccount(record: ResearchUseAccountRecord): Promise<number>;
+  revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<number>;
   /** Sets the account's plain-answer note; false when the account has no row. */
   setPlainAnswerNote(accountKey: string, enabled: boolean): Promise<boolean>;
   /** Sets the account's detailed lesson reports; false when the account has no row. */
@@ -432,6 +440,8 @@ export interface ResearchContributorAccessStore {
   /** Undefined preference takes the server's default. Null means there is no research account. */
   failedSearchPreference(accountKey: string): Promise<{ enabled?: boolean } | null>;
   setKeepFailedSearches(accountKey: string, enabled: boolean): Promise<boolean>;
+  fullCallLogPreference?(accountKey: string): Promise<{ enabled?: boolean } | null>;
+  setKeepFullCallLog?(accountKey: string, enabled: boolean): Promise<boolean>;
   /**
    * Changes only the parts of the account's research style the change names, in one write, and returns the style as
    * stored after it; undefined when the account has no row (the review of 12 Nov 2026: two chats each changing one
@@ -493,6 +503,7 @@ export class ResearchAccessError extends Error {
     readonly code:
       | "RESEARCH_ACCESS_REQUIRED"
       | "RESEARCH_ACCESS_REVOKED"
+      | "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED"
       | "PAID_PRIVATE_ENTITLEMENT_REQUIRED"
       | "PAID_PRIVATE_DOES_NOT_CONTRIBUTE"
       | "FREE_CONTRIBUTOR_REQUIRED"
@@ -685,7 +696,7 @@ export class ResearchContributorAccessService {
     return accessView("ACTIVE", "PAID_PRIVATE", at, at);
   }
 
-  async revoke(subject: string): Promise<ResearchAccessView> {
+  async revoke(subject: string, options?: ResearchRecordRevokeOptions): Promise<ResearchAccessView> {
     const accountKey = this.accountKeyForSubject(subject);
     const prior = await this.store.getAccount(accountKey);
     const at = this.now();
@@ -700,7 +711,7 @@ export class ResearchContributorAccessService {
       createdAt: prior?.createdAt ?? at,
       updatedAt: at,
       noticeAcceptedBy: null,
-    });
+    }, options);
     return accessView("REVOKED", null, null, at);
   }
 
@@ -896,6 +907,14 @@ export class ResearchContributorAccessService {
     return this.store.setKeepFailedSearches(accountKey, enabled);
   }
 
+  fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
+    return this.store.fullCallLogPreference?.(accountKey) ?? Promise.resolve(null);
+  }
+
+  setKeepFullCallLog(accountKey: string, enabled: boolean): Promise<boolean> {
+    return this.store.setKeepFullCallLog?.(accountKey, enabled) ?? Promise.resolve(false);
+  }
+
   async setFindingsSave(subject: string, enabled: boolean): Promise<boolean> {
     if (enabled) await this.requireActive(subject);
     else await this.enrolledAccount(subject);
@@ -1089,6 +1108,18 @@ implements ResearchContributorAccessStore {
     return true;
   }
 
+  private readonly fullCallLogPreferences = new Map<string, boolean>();
+
+  async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
+    return this.accounts.get(accountKey)?.status !== "ACTIVE" ? null : { enabled: this.fullCallLogPreferences.get(accountKey) };
+  }
+
+  async setKeepFullCallLog(accountKey: string, enabled: boolean): Promise<boolean> {
+    if (this.accounts.get(accountKey)?.status !== "ACTIVE") return false;
+    this.fullCallLogPreferences.set(accountKey, enabled);
+    return true;
+  }
+
   async failedSearchPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
     const account = this.accounts.get(accountKey);
     return account === undefined ? null : { enabled: account.keepFailedSearches };
@@ -1248,7 +1279,10 @@ implements ResearchContributorAccessStore {
       });
       withdrawn += 1;
     }
-    this.accounts.set(accountRecord.accountKey, this.keepingSettings(accountRecord));
+    const key = accountRecord.accountKey;
+    if (this.accounts.get(key)?.status === "ACTIVE" && accountRecord.status !== "ACTIVE" &&
+      this.fullCallLogPreferences.get(key) === true) this.fullCallLogPreferences.delete(key);
+    this.accounts.set(key, this.keepingSettings(accountRecord));
     return withdrawn;
   }
 
@@ -1265,37 +1299,51 @@ implements ResearchContributorAccessStore {
   }
 }
 
-export interface PostgresResearchContributorAccessStoreOptions {
-  connectionString: string;
+export interface PostgresResearchContributorAccessStoreOptions extends AccountPostgresPoolOptions {
   schema?: string;
-  ssl?: PoolConfig["ssl"];
-  connectionTimeoutMillis?: number;
-  queryTimeoutMillis?: number;
-  statementTimeoutMillis?: number;
 }
 
 export class PostgresResearchContributorAccessStore
 implements ResearchContributorAccessStore {
   readonly schema: string;
   private readonly pool: Pool;
+  private readonly foregroundPool?: Pool;
 
   constructor(options: PostgresResearchContributorAccessStoreOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool({
-      connectionString: options.connectionString,
-      ssl: options.ssl,
-      connectionTimeoutMillis: options.connectionTimeoutMillis,
-      query_timeout: options.queryTimeoutMillis,
-      statement_timeout: options.statementTimeoutMillis,
-    });
+    const pools = createAccountPostgresPools(options, "research_access");
+    this.pool = pools.pool;
+    this.foregroundPool = pools.foregroundPool;
   }
 
-  /**
-   * The call record (owner answer 280a) on this store's pool and schema, so the server opens no second pool; this store
-   * keeps the pool's lifetime.
-   */
+  private get reads(): Pool { return this.foregroundPool ?? this.pool; }
+
+  /** Substores borrow these connections. This store owns and closes the pools. */
   callRecordStore(): PostgresResearchCallRecordStore {
-    return new PostgresResearchCallRecordStore(this.pool, this.schema);
+    return new PostgresResearchCallRecordStore(this.pool, this.schema, this.reads);
+  }
+
+  researchRecordStore(): PostgresResearchRecordStore {
+    return new PostgresResearchRecordStore(this.pool, this.schema, this.reads);
+  }
+
+  fullCallLogStore(): PostgresResearchFullCallLogStore {
+    return new PostgresResearchFullCallLogStore(this.pool, this.schema);
+  }
+
+  async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
+    const result = await this.reads.query<{ keep_full_call_log: boolean | null }>(
+      "SELECT keep_full_call_log FROM " + this.schema + ".research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE'",
+      [accountKey]);
+    const row = result.rows[0];
+    return row === undefined ? null : { enabled: row.keep_full_call_log ?? undefined };
+  }
+
+  async setKeepFullCallLog(accountKey: string, enabled: boolean): Promise<boolean> {
+    const result = await this.pool.query(
+      "UPDATE " + this.schema + ".research_use_accounts SET keep_full_call_log = $2 WHERE account_key = $1 AND status = 'ACTIVE'",
+      [accountKey, enabled]);
+    return result.rowCount === 1;
   }
 
   errorLogStore(): PostgresResearchErrorLogStore {
@@ -1304,17 +1352,17 @@ implements ResearchContributorAccessStore {
 
   /** AskRigor#477 stage 1 (owner answer 329a): the private research dossiers, on this store's pool and schema. */
   dossierStore(): PostgresResearchDossierStore {
-    return new PostgresResearchDossierStore(this.pool, this.schema);
+    return new PostgresResearchDossierStore(this.pool, this.schema, this.reads);
   }
 
   /** The public user count (the owner's request of 20 Nov 2026): two aggregates, on this store's pool and schema. */
   userCounts(): PostgresResearchUserCounts {
-    return new PostgresResearchUserCounts(this.pool, this.schema);
+    return new PostgresResearchUserCounts(this.reads, this.schema);
   }
 
   /** Gemini's sign-in (owner answer 386b): the authorization server's sealed rows, on this store's pool and schema. */
   geminiSignInRows(): PostgresGeminiSignInRowStore {
-    return new PostgresGeminiSignInRowStore(this.pool, this.schema);
+    return new PostgresGeminiSignInRowStore(this.pool, this.schema, this.reads);
   }
 
   /** The terms page at sign-in (owner answer 419a): the answers its tokens were used for, on this pool and schema. */
@@ -1324,11 +1372,11 @@ implements ResearchContributorAccessStore {
 
   /** AskRigor#477 stage 2: the dossiers' public copies, published on this store's pool and schema. */
   dossierPublisher(): PostgresResearchDossierPublisher {
-    return new PostgresResearchDossierPublisher(this.pool, this.schema);
+    return new PostgresResearchDossierPublisher(this.pool, this.schema, this.reads);
   }
 
   async getAccount(accountKey: string, includeFailedSearchPreference = false): Promise<ResearchUseAccountRecord | null> {
-    const result = await this.pool.query<ResearchUseAccountRow>(
+    const result = await this.reads.query<ResearchUseAccountRow>(
       `SELECT account_key, status, mode, notice_version, agreement_json,
               activated_at, revoked_at, created_at, updated_at,
               plain_answer_note, detailed_lesson_reports, findings_save, notice_accepted_by,
@@ -1364,7 +1412,7 @@ implements ResearchContributorAccessStore {
   }
 
   async failedSearchPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
-    const result = await this.pool.query<{ keep_failed_searches: boolean | null }>(
+    const result = await this.reads.query<{ keep_failed_searches: boolean | null }>(
       `SELECT keep_failed_searches FROM ${this.schema}.research_use_accounts WHERE account_key = $1`, [accountKey],
     );
     const row = result.rows[0];
@@ -1473,7 +1521,7 @@ implements ResearchContributorAccessStore {
   }
 
   async menuChoices(accountKey: string): Promise<ResearchMenuChoice[]> {
-    const result = await this.pool.query<{ chosen_at: Date | string; lane: string | null; you_decide: boolean;
+    const result = await this.reads.query<{ chosen_at: Date | string; lane: string | null; you_decide: boolean;
       tasks: unknown; reason: string | null }>(
       `SELECT choice.chosen_at, choice.lane, choice.you_decide, choice.tasks, choice.reason
          FROM ${this.schema}.research_menu_choices AS choice
@@ -1577,7 +1625,7 @@ implements ResearchContributorAccessStore {
     accountKey: string,
     at: string,
   ): Promise<boolean> {
-    const result = await this.pool.query(
+    const result = await this.reads.query(
       `SELECT 1
          FROM ${this.schema}.research_private_entitlements
         WHERE account_key = $1
@@ -1593,7 +1641,7 @@ implements ResearchContributorAccessStore {
   async insertProposal(
     record: ResearchContributionProposalRecord,
   ): Promise<ProposalInsertResult> {
-    const replay = async () => this.pool.query<ResearchContributionProposalRow>(
+    const replay = async () => this.reads.query<ResearchContributionProposalRow>(
       `SELECT ${PROPOSAL_COLUMNS}
          FROM ${this.schema}.research_contribution_proposals
         WHERE account_key = $1 AND proposal_kind = $2 AND payload_sha256 = $3`,
@@ -1650,7 +1698,7 @@ implements ResearchContributorAccessStore {
     proposalKind: ResearchContributionProposalKind,
     idempotencyKey: string,
   ): Promise<ResearchContributionProposalRecord | null> {
-    const result = await this.pool.query<ResearchContributionProposalRow>(
+    const result = await this.reads.query<ResearchContributionProposalRow>(
       `SELECT ${PROPOSAL_COLUMNS}
          FROM ${this.schema}.research_contribution_proposals
         WHERE account_key = $1 AND proposal_kind = $2
@@ -1663,10 +1711,16 @@ implements ResearchContributorAccessStore {
     return result.rowCount === 0 ? null : proposalFromRow(result.rows[0]!);
   }
 
-  async revokeAccount(record: ResearchUseAccountRecord): Promise<number> {
+  async revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<number> {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
+      if (options) {
+        // LOCAL settings last only for this transaction. The trigger checks under the account's row lock.
+        await client.query(`SELECT set_config('askrigor.record_developer_on_revoke', $1, true),
+          set_config('askrigor.confirm_research_record_deletion', $2, true)`,
+          [options.developer ? "on" : "off", options.confirmRecordDeletion ? "on" : "off"]);
+      }
       await client.query(
         `INSERT INTO ${this.schema}.research_use_accounts
           (account_key, status, mode, notice_version, agreement_json,
@@ -1704,6 +1758,9 @@ implements ResearchContributorAccessStore {
       return result.rows[0]?.withdrawn_count ?? 0;
     } catch (error) {
       await client.query("ROLLBACK");
+      if (error instanceof Error && error.message === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
+        throw new ResearchAccessError("RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED", "Confirm deletion of the research record before revoking access.");
+      }
       throw error;
     } finally {
       client.release();
@@ -1711,7 +1768,7 @@ implements ResearchContributorAccessStore {
   }
 
   async close(): Promise<void> {
-    await this.pool.end();
+    await Promise.all([this.pool.end(), this.foregroundPool?.end()]);
   }
 }
 

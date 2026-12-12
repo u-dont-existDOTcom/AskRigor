@@ -1,4 +1,5 @@
-import { Pool } from "pg";
+import type { Pool } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 
 /**
  * AskRigor#477, stage 1 (owner answer 329a, 16 November 2026): a free contributor's research dossier, saved privately
@@ -103,10 +104,11 @@ function assertEraseInput(input: ResearchDossierEraseInput): void {
 
 /** The research-access role's side: append, the newest version and the readback, on the access store's pool. */
 export class PostgresResearchDossierStore implements ResearchDossierStore {
-  constructor(private readonly pool: Pool, private readonly schema: string) {}
+  constructor(private readonly pool: Pool, private readonly schema: string,
+    private readonly reads: Pool = pool) {}
 
   async latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null> {
-    const result = await this.pool.query<{ version_id: string; version_number: number }>(
+    const result = await this.reads.query<{ version_id: string; version_number: number }>(
       `SELECT version_id, version_number FROM ${this.schema}.latest_research_dossier_version($1, $2)`,
       [accountKey, dossierKey],
     );
@@ -151,7 +153,7 @@ export class PostgresResearchDossierStore implements ResearchDossierStore {
 
   async readVersion(accountKey: string, versionId: string): Promise<ResearchDossierVersionRead | null> {
     if (!UUID.test(versionId)) throw new Error("RESEARCH_DOSSIER_INPUT_INVALID");
-    const result = await this.pool.query<{
+    const result = await this.reads.query<{
       dossier_number: string;
       version_number: number;
       payload_json: Record<string, unknown> | null;
@@ -181,11 +183,11 @@ export class PostgresResearchDossierEraser implements ResearchDossierEraser {
     ssl?: boolean | { rejectUnauthorized: boolean };
   }) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(options.schema)) throw new Error("RESEARCH_DOSSIER_SCHEMA_INVALID");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ...(options.ssl === undefined ? {} : { ssl: options.ssl }),
       max: 2,
-    });
+    }, "dossier_erasure");
   }
 
   async eraseThread(input: ResearchDossierEraseInput): Promise<number> {

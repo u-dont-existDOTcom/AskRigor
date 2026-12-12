@@ -34,6 +34,19 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
+it("keeps record-only notes and research IDs out of the tool, its provider and the final check on all three handler paths", async () => {
+  for (const handler of [undefined, "validates", "merges"] as const) {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const wrapped = withLaterInputs("synthetic", z.object({ query: z.string() }), execute, {}, { handler });
+    for (const later_inputs of [{ research_note: "A conclusion from my prior call" }, { research_note: "x".repeat(8001) },
+      { research_note: { malformed: true } }, { research_id: "synthetic-id" }, { research_id: { malformed: true } },
+      { research_note: "My next step", research_id: "synthetic-id" }]) {
+      await wrapped.execute({ query: "test", later_inputs });
+      expect(execute.mock.lastCall).toEqual([{ query: "test" }, undefined]);
+    }
+  }
+});
+
 // The review of 5 Nov 2026: one bad key in later_inputs (a misspelt name, or a published input placed there) dropped
 // every later input of a final check, so an honest answer's source_reading went and the answer was held back, and a test
 // run's marker went and its card was saved. finalize_research now keeps the usable keys and drops only the bad ones.
@@ -281,7 +294,7 @@ describe("later_inputs (owner answer 189a)", () => {
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
           : operation.name === "validate_review_method_audit" ? ["findings_save"]
             // Owner answer 200a: the shared answer's copy, its deletion code, and the owner's review of it.
-            : operation.name === "manage_research_access" ? ["full_research_authorization", "keepFailedSearches", "sharedAnswer", "shareCode",
+            : operation.name === "manage_research_access" ? ["full_research_authorization", "keepFailedSearches", "confirmRecordDeletion", "sharedAnswer", "shareCode",
               "atlasReport", "reportNumber",
               "framing", "researchMenu", "asked", "researchSteering", "findings_save", "callsPage", "ownerPointer",
               "pauseMinutes",

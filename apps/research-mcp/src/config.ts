@@ -54,6 +54,13 @@ export interface ResearchContributorAccessConfig {
   identitySecret: Uint8Array;
 }
 
+/** Keep account checks responsive even while bulk erasure or expiry occupies a writer.
+ * PostgreSQL's writer deadline fires before the driver's so an ordinary cancellation can be reported. */
+export function researchAccessPoolOptions({ connectionString, schema, ssl }: ResearchContributorAccessConfig) {
+  return { connectionString, schema, ssl, connectionTimeoutMillis: 1_500, foregroundReadTimeoutMillis: 1_500,
+    statementTimeoutMillis: 60_000, queryTimeoutMillis: 65_000 };
+}
+
 export interface ResearchContributionReviewConfig {
   connectionString: string;
   schema: string;

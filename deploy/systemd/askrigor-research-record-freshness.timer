@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the AskRigor research record backup every hour
+
+[Timer]
+OnCalendar=*-*-* *:30:00 UTC
+Persistent=true
+Unit=askrigor-research-record-freshness.service
+
+[Install]
+WantedBy=timers.target
