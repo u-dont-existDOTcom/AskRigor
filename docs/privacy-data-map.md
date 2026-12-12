@@ -3017,3 +3017,39 @@ The research MCP server saves one row for a failed tool call or a successful cal
 The research-access role inserts and expires rows in the unlogged PostgreSQL table `research_error_log`. A dedicated maintainer role can read those rows through a read-only operator script. The hourly call-record sweep expires them within 30 days, with a sweep at startup. Logical backups exclude the table's data, and physical backups exclude unlogged row contents. Use operator output only for immediate diagnosis. See the production runbook for deployment and rollback checks.
 
 When a person accepts the free-use notice, ticking the notice page's box, which starts unticked, or an explicit yes in chat sets the account preference to true. Accepting without opting in preserves the stored preference, including a null that uses the server default. The Atlas account page can turn it on or off.
+
+## Sense check, read by the person's own AI
+
+The sense check is off by default. `ASKRIGOR_SENSE_CHECK` turns it on for development accounts (`dev`) or for every
+active account (`on`); no deployment sets it. The sense-check module makes no model call. Each submission reruns
+ordinary finalization, whose own readers run as on any round. The draft review, the second reader and the meaning
+judge, each where it is enabled, are tried again when their earlier reading did not complete or is more than an
+hour old, and an enabled dossier privacy reader reads a resubmitted dossier before duplicate detection. Each can
+be another model call, to the provider that reader already uses and with what it is sent on any round.
+
+**What reaches the server.** Where the check is on for an account, the person's AI can send
+`later_inputs.sense_check` with the exact draft at finalization. It holds each reader's findings and verdicts, the
+company and optional model name the caller declares, a rubric identifier, and the literal input given to each
+reader, which repeats the question and the draft. A repair resends the previous answer, the entire previous
+result, the revised answer and a short writer response to each active finding; `prepare_repair` returns the
+packet a repair reader should read. These packets are transient outputs, not new persistent records.
+
+**What the server checks.** In memory, the code checks that each reader input is exactly the input for this draft,
+question and rubric; that each quotation occurs exactly once in the draft; that the two readings are declared from
+different companies; and, for a repair, the previous answer and result against the history, and the changed span.
+Company and model declarations are not authenticated. The results go back to that app in the same response. The
+feature adds no draft, question, quotation or reader reply to call records, findings ledgers, dossiers or server
+logs; a findings card or research dossier sent in the same call is handled as in any other final-check round.
+
+**What it keeps.** A process-local history holds at most 2,000 records for one hour. Each holds only a digest of
+the account, research target and rubric, a random review ID, digests of the reader input and the complete result,
+an outcome code, its expiry and whether the one repair has been used. It holds no raw account identifier, target,
+question, draft, quotation or reader text. Expiry is swept, a restart loses it, and processes do not share it.
+Hashes can still identify known content by comparison; they are not a promise of anonymization.
+
+**Where the draft goes.** AskRigor's instruction asks the person's AI to give the draft and question to a fresh
+reader of its own and, for confirmation, to a reader at another company, for example that company's command-line
+tool signed in with the person's subscription and no API key. It asks the AI to send them to another company's
+command-line tool only where the person has authorized that provider to see these words. That transfer happens
+between the person's AI and the other company: AskRigor neither sees nor controls it, and that company's own terms
+apply to it. The second reader is not given the first reader's diagnosis or proposed fix.
