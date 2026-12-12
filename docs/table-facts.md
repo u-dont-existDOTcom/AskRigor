@@ -235,7 +235,8 @@ Tests in `tests/table-facts.test.ts` ("limits hold on hostile input") show they 
 `scripts/table-facts-replay.mts` (not part of `npm run verify` or CI):
 
 - `--select` applies the committed rule in `scripts/table-facts-replay-papers.json` through Europe PMC's free search and
-  writes the PMC numbers into that file; commit the list before any replay.
+  writes the PMC numbers into that file. It checks the markup for tables before computing any facts. A failed request
+  or an unfinished search leaves the list unselected. Commit the selected list before the replay.
 - with no flag it replays the committed list: each paper fetched once (free, no key, at most one request a second) and
   read twice from the same bytes through the real acquire and continue chain, facts off and on.
 - `--synthetic [--pairs 30]` runs the same measurement on invented papers with no network. Its times are times on
@@ -243,6 +244,10 @@ Tests in `tests/table-facts.test.ts` ("limits hold on hostile input") show they 
 
 It prints only PMC numbers, counts, reason codes, bytes, pages and times. A table "has a role established" when it has a
 fact, or a refusal that is only given after a symbol established a cell's role.
+The offline full-text fetch allows 90 seconds and up to two further attempts after a transient failure. Requests,
+including HTTP retries, start at least a second apart. Once a paper has been fetched, both timed readings use those
+bytes alone. The one-in-four coverage calculation counts tables with a whole-number token in a data cell and reports
+how many of those same tables produced a fact. The token count cannot establish what a number measures.
 
 ## Open questions for the owner
 

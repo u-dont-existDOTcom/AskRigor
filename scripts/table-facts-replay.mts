@@ -26,6 +26,7 @@ import { fetchEuropePmcFullText } from "../packages/sources/src/europe-pmc-full-
 import { searchEuropePmc } from "../packages/sources/src/europe-pmc.js";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 import { buildJatsTableFacts, TABLE_FACT_REASONS, TABLE_STATUSES } from "../packages/sources/src/publisher-table-facts.js";
+import { discoverJatsTables, jatsArticleTree } from "../packages/sources/src/publisher-table-index.js";
 import { decideDecimalMark, isWholeDecimal, numberTokens, readToken } from "../packages/sources/src/publisher-table-numbers.js";
 import { type Cell, jatsArticle, tableWrap } from "../tests/helpers/table-facts-fixtures.js";
 
@@ -84,7 +85,10 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
     const outputs: unknown[] = [];
     let calls = 0;
     const fetchBefore = globalThis.fetch;
-    globalThis.fetch = (async (...args: Parameters<typeof fetch>) => { calls += 1; return fetchBefore(...args); }) as typeof fetch;
+    globalThis.fetch = async () => {
+      calls += 1;
+      throw new Error("A reading of the fetched bytes requested network access");
+    };
     const started = performance.now();
     try {
       const first = await executor.acquire({ pmcid: article.pmcid }, on ? { tableFacts: true } : undefined) as
@@ -94,6 +98,9 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
       while (last.coverage_receipt !== undefined && !last.coverage_receipt.exhausted) {
         last = await executor.continue({ document_handle: first.coverage_receipt!.document_handle }) as typeof first;
         outputs.push(last);
+      }
+      if (calls !== 0 || !last.coverage_receipt?.exhausted || on !== ("table_facts" in first)) {
+        throw new Error(`${id}: incomplete replay reading (table facts ${on ? "on" : "off"}, extra requests ${calls})`);
       }
     } finally {
       globalThis.fetch = fetchBefore;
@@ -258,9 +265,20 @@ async function paced<T>(call: () => Promise<T>): Promise<T> {
   return call();
 }
 
+async function readReplayPaper(pmcid: string): Promise<FullTextEnvelope> {
+  // The offline replay can wait longer for the first byte than an interactive tool call.
+  const options = { timeoutMs: 90_000 };
+  let envelope = await fetchEuropePmcFullText(pmcid, options);
+  for (let retry = 1; retry <= 2 && envelope.error?.retryable; retry += 1) {
+    console.log(JSON.stringify({ id: pmcid, retry, reason: envelope.error.code }));
+    envelope = await fetchEuropePmcFullText(pmcid, options);
+  }
+  return envelope;
+}
+
 /** Applies the committed rule: for each search, then each language, the first papers in Europe PMC's default order. */
-async function select(): Promise<void> {
-  const list = JSON.parse(await readFile(PAPER_LIST, "utf8")) as PaperList;
+export async function select(listFile = PAPER_LIST): Promise<void> {
+  const list = JSON.parse(await readFile(listFile, "utf8")) as PaperList;
   if (list.papers.length > 0) throw new Error("The list is already selected; a new list needs a new rule.");
   const papers: PaperList["papers"] = [];
   const shortfalls: string[] = [];
@@ -268,29 +286,34 @@ async function select(): Promise<void> {
     let found = 0;
     let cursor: string | undefined;
     for (let page = 0; page < 10 && found < count; page += 1) {
-      const result = await paced(() => searchEuropePmc({ query: `(${query}) AND ${list.rule.filters}`, pageSize: 25,
-        ...(cursor === undefined ? {} : { cursor }) }));
-      if (result.access_status !== "complete") break;
+      const result = await searchEuropePmc({ query: `(${query}) AND ${list.rule.filters}`, pageSize: 25,
+        ...(cursor === undefined ? {} : { cursor }) });
+      if (result.access_status !== "complete") throw new Error(`${label}: ${result.error?.code ?? result.access_status}`);
       for (const record of result.data) {
         if (found >= count) break;
         const pmcid = record.pmcid?.toUpperCase();
         if (pmcid === undefined || papers.some((paper) => paper.pmcid === pmcid)) continue;
-        const envelope = await paced(() => fetchEuropePmcFullText(pmcid));
-        const xml = (envelope.data as { xml?: string }).xml;
-        // A paper with no table is skipped for the next.
-        if (xml === undefined || buildJatsTableFacts(xml, { content_sha256: "0".repeat(64), url: "select",
-          source_class: "repository", format: "jats_xml" }).tables_found === 0) continue;
+        const envelope = await readReplayPaper(pmcid);
+        if (envelope.access_status === "partial" || envelope.access_status === "not_found") continue;
+        if (envelope.access_status !== "complete" || typeof envelope.data.xml !== "string" ||
+          typeof envelope.data.content_sha256 !== "string") {
+          throw new Error(`${pmcid}: ${envelope.error?.code ?? envelope.access_status}`);
+        }
+        if (discoverJatsTables(jatsArticleTree(envelope.data.xml), envelope.data.content_sha256).tables.length === 0) continue;
         papers.push({ pmcid, selected_by: label });
+        console.log(JSON.stringify({ id: pmcid, selected: papers.length }));
         found += 1;
       }
       cursor = (result.pagination as { next_cursor?: string }).next_cursor;
       if (cursor === undefined) break;
     }
+    if (found < count && cursor !== undefined) throw new Error(`${label}: selection page limit reached`);
     if (found < count) shortfalls.push(`${label}: ${found} of ${count}`);
+    console.log(JSON.stringify({ selected_by: label, selected: found }));
   };
   for (const search of list.rule.searches) await take(`"${search}"`, list.rule.per_search, search);
   for (const language of list.rule.languages) await take(`LANG:${language}`, list.rule.per_language, `LANG:${language}`);
-  await writeFile(PAPER_LIST, `${JSON.stringify({ ...list, selection_status: `selected by --select at ${new Date().toISOString()}`,
+  await writeFile(listFile, `${JSON.stringify({ ...list, selection_status: `selected by --select at ${new Date().toISOString()}`,
     papers, ...(shortfalls.length === 0 ? {} : { shortfalls }) }, null, 2)}\n`);
   console.log(JSON.stringify({ selected: papers.length, shortfalls }));
 }
@@ -300,7 +323,7 @@ async function replay(): Promise<void> {
   if (list.papers.length === 0) throw new Error("No paper is selected yet: run --select first, and commit the list.");
   const measures: PaperMeasure[] = [];
   for (const paper of list.papers) {
-    const envelope = await paced(() => fetchEuropePmcFullText(paper.pmcid));
+    const envelope = await readReplayPaper(paper.pmcid);
     if (envelope.access_status !== "complete") {
       console.log(JSON.stringify({ id: paper.pmcid, skipped: envelope.access_status }));
       continue;
@@ -331,7 +354,16 @@ async function synthetic(pairs: number): Promise<void> {
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const pairsAt = process.argv.indexOf("--pairs");
   const pairs = pairsAt > 0 ? Number(process.argv[pairsAt + 1]) : 30;
-  if (process.argv.includes("--select")) await select();
-  else if (process.argv.includes("--synthetic")) await synthetic(Number.isInteger(pairs) && pairs > 0 ? pairs : 30);
-  else await replay();
+  if (process.argv.includes("--synthetic")) await synthetic(Number.isInteger(pairs) && pairs > 0 ? pairs : 30);
+  else {
+    // Pace each actual provider request, including retries inside the free route.
+    const fetch = globalThis.fetch;
+    globalThis.fetch = (...args) => paced(() => fetch(...args));
+    try {
+      if (process.argv.includes("--select")) await select();
+      else await replay();
+    } finally {
+      globalThis.fetch = fetch;
+    }
+  }
 }
