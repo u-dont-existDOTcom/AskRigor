@@ -331,6 +331,18 @@ describe("the rest of the entries", () => {
 });
 
 describe("any language and field", () => {
+  it("keeps a bare Japanese address intact when its reading follows without a space", () => {
+    const law = "https://law.example.org/法令/17";
+    const quote = "検索結果のみ、AI自身の説明による";
+    const answer_draft = draft(STUDY, `法律の本文 ${law}（${quote}）によると必要です。参照先は${law}。以上。`);
+    const missing = held(check({ answer_draft }));
+    expect(missing).toContain(law);
+    expect(missing).not.toContain(law + "（");
+    const result = check({ answer_draft, later_inputs: withEntries({ source: law, reading: "own_search_result", quote }) });
+    passes(result);
+    expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([law]);
+  });
+
   it("takes a Japanese draft with its quotes, and a draft written right to left", () => {
     const ja = "検索結果のみ、AI自身の説明による";
     passes(check({

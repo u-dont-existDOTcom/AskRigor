@@ -107,7 +107,8 @@ function trimSentenceEnd(link: string): string {
 
 /**
  * Every web address the draft's shown lines link, in order: a Markdown link's destination exactly as written (whatever
- * follows it, in any script), and a bare address up to the first space, without the punctuation that ends a sentence.
+ * follows it, in any script), and a bare address up to whitespace or a prose delimiter. Full-width punctuation can
+ * separate the address from the next clause without a space. Unicode letters in the address itself stay intact.
  * A link's own text is not read for addresses, as the check reads links (linkTargets).
  */
 export function draftLinks(lines: readonly string[]): string[] {
@@ -128,7 +129,7 @@ export function draftLinks(lines: readonly string[]): string[] {
         at = end;
       } else if (character !== PLACE) parts.push(character);
     }
-    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|https?://[^\\s<>${PLACE}]+`, "giu");
+    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|https?://[^\\s<>${PLACE}（）［］｛｝〈〉《》「」『』【】〔〕、。，．！？：；]+`, "giu");
     for (const [found, index] of parts.join("").matchAll(pattern)) {
       const link = index === undefined ? trimSentenceEnd(found) : marked[Number(index)]!;
       if (/^https?:\/\/[^\s]/iu.test(link)) links.push(link);
