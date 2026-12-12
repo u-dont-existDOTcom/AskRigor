@@ -1,6 +1,6 @@
 {
   "slug": "who-sickle-cell-transfusion-2025",
-  "title": "Prophylactic blood transfusion during pregnancy with sickle-cell disease",
+  "title": "Preventive blood transfusions during pregnancy for people with sickle-cell disease",
   "issuer": "World Health Organization",
   "topic": "Sickle-cell disease in pregnancy",
   "country": "International",
@@ -8,7 +8,7 @@
   "publicationDate": "2025-06-19",
   "language": "English",
   "url": "https://www.who.int/publications/i/item/9789240109124",
-  "lastSearch": "24 November 2023 for the commissioned review; WHO subsequently considered TAPS2.",
+  "lastSearch": "24 November 2023 for the review WHO commissioned. WHO considered the TAPS2 trial later.",
   "wording": "For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.",
   "translation": null,
   "population": "Pregnant women with sickle-cell disease meeting either stated criterion.",
@@ -328,49 +328,49 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "Specifies a subgroup and an alternative of transfusion for clinical indications.",
+      "reason": "The guideline says which group the advice covers. It compares preventive transfusion with giving a transfusion when there is a medical reason for one.",
       "refs": [
         "wording"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "The protocol-based review gives databases, selection and end date. WHO identifies later evidence separately.",
+      "reason": "The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.",
       "refs": [
         "review-search"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "WHO reports maternal crisis risk reduction, uncertain perinatal outcomes and transfusion burdens.",
+      "reason": "WHO reports fewer sickle-cell crises in pregnant women, uncertainty about outcomes around the time of birth, and the demands of having transfusions.",
       "refs": [
         "benefits"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The group deliberately gave no strength rating and reports outcome-specific certainty.",
+      "reason": "The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.",
       "refs": [
         "strength"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "WHO used a qualitative review of women’s and providers’ experiences and the woman’s previous benefit is a stated criterion.",
+      "reason": "WHO used a review of women’s and care providers’ experiences. Whether a woman benefited from transfusions before is one of the criteria in the advice.",
       "refs": [
         "values"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "An unnamed payer and undated fees prevent classification of all panelists.",
+      "reason": "The public records leave one payer unnamed and give no dates for some fees. AskRigor cannot tell whether all members had relevant payments.",
       "refs": [
         "member-joseph"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "A named recusal is documented but its discussion scope and individual decision attendance are missing.",
+      "reason": "The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.",
       "refs": [
         "member-oteng-ntim"
       ]
@@ -391,17 +391,17 @@
     },
     "currency": {
       "status": "Documented",
-      "reason": "The technical advisory group reviews and prioritizes updates when material new evidence emerges.",
+      "reason": "The technical advisory group decides which updates to do first when important new research appears.",
       "refs": [
         "update"
       ]
     }
   },
-  "period": "WHO’s standard expert form asks about remuneration and research-unit support during the past four years and public statements during the past three. The signed forms and individual signature dates were not published in the record reviewed.",
+  "period": "WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.",
   "coverage": {
     "roster": {
       "complete": true,
-      "reason": "Annexes 1 and 3 name the chair, all development group members and the community representative. A member list does not identify every attendee at an individual decision.",
+      "reason": "Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.",
       "refs": [
         "chair",
         "member-bey"
@@ -409,7 +409,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "Payers and dates of some honoraria were not supplied. The published summary is not a set of signed forms.",
+      "reason": "The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.",
       "refs": [
         "member-afolabi",
         "member-joseph",
@@ -418,14 +418,14 @@
     },
     "study": {
       "complete": false,
-      "reason": "TAPS2 supplies a documented overlap. Other author and investigator roles were not exhaustively matched.",
+      "reason": "A panel member helped run TAPS2. AskRigor could not match every other study author and investigator to the panel.",
       "refs": [
         "trialrole"
       ]
     },
     "wider": {
       "complete": false,
-      "reason": "No panel-wide income proportions or dated position audit was located.",
+      "reason": "AskRigor could not find how much each member earned from this work or a dated account of everyone’s earlier views.",
       "refs": [
         "member-bey",
         "older"
@@ -433,14 +433,14 @@
     },
     "threeYears": {
       "complete": false,
-      "reason": "The honorarium dates are absent.",
+      "reason": "AskRigor could not find dates for the fees.",
       "refs": [
         "member-joseph"
       ]
     },
     "funders": {
       "complete": true,
-      "reason": "Three funders are named; WHO explicitly describes independence of the content.",
+      "reason": "WHO names three funders and says the advice was independent of them.",
       "refs": [
         "payer"
       ]
@@ -468,7 +468,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "member-afolabi"
           ],
@@ -484,7 +484,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-aldughaishi"
       ],
@@ -498,7 +498,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-asare"
       ],
@@ -512,7 +512,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-asnani"
       ],
@@ -540,7 +540,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-bey"
       ],
@@ -554,7 +554,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-birungi"
       ],
@@ -568,7 +568,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-cançado"
       ],
@@ -582,7 +582,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-ehiri"
       ],
@@ -596,7 +596,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-joseph"
       ],
@@ -609,7 +609,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "member-joseph"
           ],
@@ -625,7 +625,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-odame"
       ],
@@ -652,7 +652,7 @@
           "inField": "yes",
           "inPeriod": "yes",
           "inThreeYears": "yes",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "member-oteng-ntim",
             "trial",
@@ -670,7 +670,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-pollock"
       ],
@@ -706,14 +706,14 @@
   ],
   "issuerPrior": {
     "status": "unknown",
-    "reason": "WHO cites earlier WHO African Region support for a preventive programme. An identical restricted population is not shown.",
+    "reason": "WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group.",
     "refs": [
       "older"
     ]
   },
   "widerNotes": [
     {
-      "text": "No evidence of the proportion of clinical income or of a dated public position on this precise question was established for every participant. The community role in the register is not itself a financial interest.",
+      "text": "AskRigor could not verify the share of each person’s income from clinical work or find a dated public position on this exact question for everyone. The community role listed in the register does not itself show a financial tie.",
       "refs": [
         "member-bey",
         "older"
@@ -747,8 +747,8 @@
     }
   ],
   "gaps": [
-    "Individual signed declarations, specific dates and some payers were unavailable. The separate evidence-to-decision annex at WHO IRIS returned HTTP 403.",
-    "No register match was established for the named non-US trial lead. A US register cannot cover the international roster."
+    "AskRigor could not find individual signed forms, some dates or some payers. It could not open WHO’s separate explanation of how the panel used the evidence in its IRIS library.",
+    "AskRigor could not match the named trial leader outside the US to a payment record. A US register cannot cover everyone on this international panel."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -756,11 +756,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "First pilot review of the public recommendation and selected supporting records. Minutes are an estimate of active reading and recording, allocated across records checked together."
+      "text": "AskRigor first checked this advice and its public sources."
     },
     {
       "date": "2026-12-12",
-      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
     }
   ]
 }

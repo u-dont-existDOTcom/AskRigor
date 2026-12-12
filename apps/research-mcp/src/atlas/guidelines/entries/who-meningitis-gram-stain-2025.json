@@ -1,6 +1,6 @@
 {
   "slug": "who-meningitis-gram-stain-2025",
-  "title": "Cerebrospinal fluid Gram stain in suspected acute meningitis",
+  "title": "A Gram stain test on spinal fluid when acute meningitis is suspected",
   "issuer": "World Health Organization",
   "topic": "Meningitis diagnosis",
   "country": "International",
@@ -8,7 +8,7 @@
   "publicationDate": "2025-04-10",
   "language": "English",
   "url": "https://www.who.int/publications/i/item/9789240108042",
-  "lastSearch": "The end date of the specific diagnostic-test search was not established.",
+  "lastSearch": "AskRigor could not tell when the search for studies of this diagnostic test ended.",
   "wording": "In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.",
   "translation": null,
   "population": "People with suspected acute community-acquired meningitis.",
@@ -411,80 +411,80 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The recommendation defines the specimen, test and population.",
+      "reason": "The recommendation says which sample to test, which test to use and who it is for.",
       "refs": [
         "wording"
       ]
     },
     "search": {
       "status": "Unclear",
-      "reason": "The supporting recommendation identifies the studies, but the closing search date was not verified.",
+      "reason": "The guideline identifies the studies. AskRigor could not verify when the search ended.",
       "refs": [
         "evidence"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "WHO reports test sensitivity of 85% (95% CI 55–96%) and specificity of 99% from one study, with cautions about false results.",
+      "reason": "In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.",
       "refs": [
         "evidence"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel pairs direction and strength with a moderate certainty rating.",
+      "reason": "The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.",
       "refs": [
         "grade"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "A qualitative review informed preferences and included people affected by meningitis.",
+      "reason": "The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.",
       "refs": [
         "values"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "WHO published a summary; the dates and relevance of every payment are not identified.",
+      "reason": "WHO published a summary. It does not show when every payment was made or how each relates to this test.",
       "refs": [
         "solomon"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "Only development group members could vote. The decision-specific participants, ballot or consensus outcome were not identified.",
+      "reason": "Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.",
       "refs": [
         "vote"
       ]
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The sole named payer’s decision rights were not established.",
+      "reason": "The guideline names one funder. AskRigor could not tell what the funder had the right to decide.",
       "refs": [
         "payer"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "WHO describes circulation for outside input, but no dissent or disposition specific to Gram stain was verified.",
+      "reason": "WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.",
       "refs": [
         "outside"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "An update trigger is published but the diagnostic search end date was not established.",
+      "reason": "The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.",
       "refs": [
         "update"
       ]
     }
   },
-  "period": "WHO’s standard expert form asks about remuneration and research-unit support during the past four years and public statements during the past three. The signed forms and individual signature dates were not published in the record reviewed.",
+  "period": "WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.",
   "coverage": {
     "roster": {
       "complete": true,
-      "reason": "Annex 2 separates the 26 development group members, including chairs, from external reviewers.",
+      "reason": "Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately.",
       "refs": [
         "register",
         "chair"
@@ -492,7 +492,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "The 2019 Siemens role may overlap the four years before 2023 meetings. Exact dates, signatures and product relevance to Gram stain were not established. The institute’s receipts were not personal payments.",
+      "reason": "The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor could not verify the exact dates or signatures, or whether the products related to Gram stain. The institute received the money paid to it.",
       "refs": [
         "solomon",
         "institution",
@@ -501,14 +501,14 @@
     },
     "study": {
       "complete": false,
-      "reason": "No complete investigator and funding cross-match for the diagnostic studies was established.",
+      "reason": "AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.",
       "refs": [
         "evidence"
       ]
     },
     "threeYears": {
       "complete": false,
-      "reason": "The older Siemens and GSK roles fall outside April 2022–April 2025. The institute payment dates and complete individual coverage remain unknown.",
+      "reason": "The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of payments to the institute or check all payments for each person.",
       "refs": [
         "solomon",
         "institution"
@@ -516,14 +516,14 @@
     },
     "wider": {
       "complete": false,
-      "reason": "Earlier issuer advice is documented; complete information on each member’s prior positions and earnings was not available.",
+      "reason": "The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings.",
       "refs": [
         "earlier"
       ]
     },
     "funders": {
       "complete": false,
-      "reason": "The ministry is named. A statement specifying its decision rights was not located.",
+      "reason": "The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.",
       "refs": [
         "payer"
       ]
@@ -537,7 +537,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-alsaadi",
         "vote"
@@ -552,7 +552,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-amos",
         "vote",
@@ -585,7 +585,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-brouwer",
         "vote"
@@ -600,7 +600,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-triki",
         "vote"
@@ -615,7 +615,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-cohen",
         "vote"
@@ -630,7 +630,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-coldiron",
         "vote"
@@ -645,7 +645,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-elicer",
         "vote"
@@ -660,7 +660,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-groce",
         "vote"
@@ -675,7 +675,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-hassan",
         "vote"
@@ -690,7 +690,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-heyderman",
         "vote"
@@ -705,7 +705,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-mwesige",
         "vote"
@@ -720,7 +720,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-khalil",
         "vote"
@@ -735,7 +735,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-marso",
         "vote",
@@ -750,9 +750,15 @@
           "inField": "no",
           "inPeriod": "yes",
           "inThreeYears": "yes",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "nonprofit"
+          ],
+          "payments": [
+            {
+              "amount": "500",
+              "currency": "USD"
+            }
           ]
         }
       ],
@@ -765,7 +771,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-milner",
         "vote"
@@ -780,7 +786,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-newton",
         "vote"
@@ -795,7 +801,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-okubadejo",
         "vote"
@@ -810,7 +816,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-zogo",
         "vote"
@@ -825,7 +831,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-poda",
         "vote"
@@ -840,7 +846,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-prasad",
         "vote"
@@ -855,7 +861,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-reges",
         "vote"
@@ -870,7 +876,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-sejvar",
         "vote"
@@ -885,7 +891,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-singhi",
         "vote"
@@ -900,7 +906,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-solomon",
         "vote"
@@ -914,7 +920,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "no",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "solomon"
           ]
@@ -927,7 +933,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "institution"
           ]
@@ -940,7 +946,7 @@
           "inField": "no",
           "inPeriod": "no",
           "inThreeYears": "no",
-          "checkedAgainst": "Publisher’s disclosure record",
+          "checkedAgainst": "The publisher’s record of interests",
           "refs": [
             "vaccine-advice"
           ]
@@ -955,7 +961,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-tan",
         "vote"
@@ -970,7 +976,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-teferi",
         "vote"
@@ -991,14 +997,14 @@
   ],
   "issuerPrior": {
     "status": "yes",
-    "reason": "WHO’s own comparison explicitly lists CSF Gram stain in the prior AWaRe book and this guideline.",
+    "reason": "WHO’s own comparison lists the spinal fluid Gram stain test in both its earlier AWaRe book and this guideline.",
     "refs": [
       "earlier"
     ]
   },
   "widerNotes": [
     {
-      "text": "WHO had already listed CSF microscopy in its antibiotic book. The evidence located does not establish individual practice-income shares or public positions on this particular test.",
+      "text": "WHO had already listed examining spinal fluid under a microscope in its antibiotic book. AskRigor could not tell how much each person earned from this work or what each had said publicly about this test.",
       "refs": [
         "earlier"
       ]
@@ -1006,8 +1012,8 @@
   ],
   "studies": [],
   "gaps": [
-    "The WHO IRIS PDF returned 403; a freely accessible copy of WHO’s own PDF and the NCBI Bookshelf declaration annex were read. Individual forms and recommendation-specific ballots were not reached.",
-    "US Open Payments cannot clear an international roster. US general-payment candidate searches for 2020–2023 did not identify a relevant verified transaction."
+    "AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.",
+    "The US Open Payments register covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -1015,11 +1021,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "First pilot review of the public recommendation and selected supporting records. Minutes are an estimate of active reading and recording, allocated across records checked together."
+      "text": "AskRigor first checked this advice and its public sources."
     },
     {
       "date": "2026-12-12",
-      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
     }
   ]
 }

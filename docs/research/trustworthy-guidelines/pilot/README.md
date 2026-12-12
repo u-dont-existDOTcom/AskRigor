@@ -1,307 +1,313 @@
-# Checked guideline recommendations
+# Guideline advice checked by AskRigor
 
-Review previews · status at each entry’s check date. Open an entry for its recommendation, quotations, people, funders and access gaps.
+Each result shows what AskRigor found on the day it checked the advice.
 
-## [Duration of therapy after a response in older adults with acute myeloid leukemia](<ash-aml-treatment-duration-2026.md>)
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
 
-American Society of Hematology · Acute myeloid leukemia · United States · One timed part of this entry’s fix-round review took 8 minutes. Shared work and subsequent checks were untimed.
+## [How long to continue treatment in older adults whose acute myeloid leukemia has responded](<ash-aml-treatment-duration-2026.md>)
 
-No mark. In the public record AskRigor read, 3 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+American Society of Hematology · Acute myeloid leukemia · United States · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-- Personal industry money in the disclosure period — Yes
+AskRigor checks 12 things about how advice like this is made. For this advice, 9 are shown in what the guideline's makers published and 3 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Ran or paid for a study weighed here — Yes
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Yes
 
-- Currency and updating — Unclear
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Yes
 
-- The record shows ties at the top.
+- Is there a plan to keep this advice up to date? — Not stated
 
-**Ties at the top · step 1 of 5**
+- What was published shows that someone leading the panel had money ties.
 
-Mikkael A. Sekeres — personal payment or transfer of value. Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction. Payer or study: BMS/Celgene. Dates: 1/23; Updated end date in Section 4 to 12/24. In the recommendation’s field: Yes. In the disclosure period: Yes. The participation record includes forming recommendations in November 2024. No recusal from question 6 was recorded. Checked against: ASH participant declaration. A tie is a reason to read more carefully, not proof the advice is wrong. [ASH participant declaration, PDF p. 105](<ash-aml-treatment-duration-2026.md#src-form-1-105-1>) [ASH participant declaration, PDF p. 116](<ash-aml-treatment-duration-2026.md#src-form-1-116-1>) [FDA approval package, p. 1](<ash-aml-treatment-duration-2026.md#src-field>) [Panel and methodology roster, PDF p. 99](<ash-aml-treatment-duration-2026.md#src-member-0>) [ASH participant declaration, PDF p. 117](<ash-aml-treatment-duration-2026.md#src-form-1-117-4>) [Participant form, PDF p. 102](<ash-aml-treatment-duration-2026.md#src-signed-form-0>) [Participant form, PDF p. 114](<ash-aml-treatment-duration-2026.md#src-form-date-0>)
+**Most concern (1 of 5): someone leading the panel had money ties**
 
-The step reflects a documented tie. Other interests could not be fully checked.
+Mikkael A. Sekeres — paid to the person (money, travel, meals or gifts). Company or study: BMS/Celgene. Dates: 1/23; Updated end date in Section 4 to 12/24. Amount unknown. Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The member’s ASH form. [ASH participant declaration, PDF p. 105](<ash-aml-treatment-duration-2026.md#src-form-1-105-1>) [ASH participant declaration, PDF p. 116](<ash-aml-treatment-duration-2026.md#src-form-1-116-1>) [FDA approval package, p. 1](<ash-aml-treatment-duration-2026.md#src-field>) [Panel and methodology roster, PDF p. 99](<ash-aml-treatment-duration-2026.md#src-member-0>) [ASH participant declaration, PDF p. 117](<ash-aml-treatment-duration-2026.md#src-form-1-117-4>) [Participant form, PDF p. 102](<ash-aml-treatment-duration-2026.md#src-signed-form-0>) [Participant form, PDF p. 114](<ash-aml-treatment-duration-2026.md#src-form-date-0>)
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This level is based on a money tie written in what was published. AskRigor could not check every other possible tie.
 
-## [Intensity of anticoagulation in critical COVID-19 illness](<ash-covid-critical-anticoagulation-2025.md>)
+A money tie is a reason to read more carefully. It is not proof that the advice is wrong.
 
-American Society of Hematology · Clot prevention in COVID-19 · United States · One timed part of this entry’s fix-round review took 4 minutes. Shared work and subsequent checks were untimed.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-No mark. In the public record AskRigor read, 4 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+## [Blood thinner doses for people critically ill with COVID-19](<ash-covid-critical-anticoagulation-2025.md>)
 
-- Personal industry money in the disclosure period — Yes
+American Society of Hematology · Clot prevention in COVID-19 · United States · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-- Ran or paid for a study weighed here — Can't tell
+AskRigor checks 12 things about how advice like this is made. For this advice, 8 are shown in what the guideline's makers published and 4 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Patient values — Unclear
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Yes
 
-- Funder control — Unclear
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-**Direct ties among those who decided · step 2 of 5**
+- Does it say how patients' own priorities were taken into account? — Not stated
 
-David Diuguid — personal payment or transfer of value. Food and Beverage. Products: XARELTO. The register records no separate third-party recipient. Payer or study: Janssen Pharmaceuticals, Inc. Dates: 2019-01-15 USD 32.22 (record 658519089), 2019-04-30 USD 18.24 (record 658519093). In the recommendation’s field: Yes. In the disclosure period: Yes. The participation log records reviewing the evidence and forming recommendation 1a on 7 April 2021. Checked against: US CMS Open Payments, general payments; register amounts may overlap declared relationships. A tie is a reason to read more carefully, not proof the advice is wrong. [CMS general payments, 2019, David Diuguid; projected rows with record identifiers](<ash-covid-critical-anticoagulation-2025.md#src-register-6-2019>) [FDA label for Xarelto, indications and usage](<ash-covid-critical-anticoagulation-2025.md#src-label-xarelto>) [May 2021 panel roster, PDF p. 1](<ash-covid-critical-anticoagulation-2025.md#src-may-roster-6>) [Participant form, PDF p. 93](<ash-covid-critical-anticoagulation-2025.md#src-may-form-6>) [ASH participant declaration, PDF p. 92](<ash-covid-critical-anticoagulation-2025.md#src-form-16-92-7>) [Participant form, PDF p. 105](<ash-covid-critical-anticoagulation-2025.md#src-may-date-6>)
+- Does it say who paid for the guideline and whether the payer could change it? — Not stated
 
-The step reflects a documented tie. Other interests could not be fully checked.
+**2 of 5: people who voted were paid directly by health companies**
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+David Diuguid — paid to the person (money, travel, meals or gifts). Company or study: Janssen Pharmaceuticals, Inc. Dates: 2019-01-15. USD 32.22. Payment record 658519089. Food and Beverage. Products: XARELTO. The register names no other recipient. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: US Open Payments register. A member’s form may describe the same payment. [CMS general payments, 2019, David Diuguid (includes payment record numbers)](<ash-covid-critical-anticoagulation-2025.md#src-register-6-2019>) [FDA label for Xarelto, indications and usage](<ash-covid-critical-anticoagulation-2025.md#src-label-xarelto>) [May 2021 panel roster, PDF p. 1](<ash-covid-critical-anticoagulation-2025.md#src-may-roster-6>) [Participant form, PDF p. 93](<ash-covid-critical-anticoagulation-2025.md#src-may-form-6>) [ASH participant declaration, PDF p. 92](<ash-covid-critical-anticoagulation-2025.md#src-form-16-92-7>) [Participant form, PDF p. 105](<ash-covid-critical-anticoagulation-2025.md#src-may-date-6>)
 
-## [Routine computer-aided polyp detection during colonoscopy](<bmj-2025-colonoscopy-polyp-detection.md>)
+This level is based on a money tie written in what was published. AskRigor could not check every other possible tie.
 
-BMJ Rapid Recommendations · Colorectal polyp detection · International · Initial review time reported: 8 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+A money tie is a reason to read more carefully. It is not proof that the advice is wrong.
 
-No mark. In the public record AskRigor read, 7 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-- Personal industry money in the disclosure period — Can't tell
+## [Using a computer to help find polyps during routine colonoscopy](<bmj-2025-colonoscopy-polyp-detection.md>)
 
-- Ran or paid for a study weighed here — Can't tell
+BMJ Rapid Recommendations · Colorectal polyp detection · International · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-- Panel interests — Unclear
+AskRigor checks 12 things about how advice like this is made. For this advice, 5 are shown in what the guideline's makers published and 7 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Voting rights and recusals — Unclear
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Funder control — Unclear
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-- Outside review and dissent — Unclear
+- Are each panel member's money ties published? — Not stated
 
-- Currency and updating — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- The interests step could not be confirmed.
+- Does it say who paid for the guideline and whether the payer could change it? — Not stated
+
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
+
+- Is there a plan to keep this advice up to date? — Not stated
+
+- AskRigor could not place this guideline on the scale, because what was published does not show the panel's money ties.
 
 **Can't tell**
 
-The available records do not establish a numbered position on the scale.
+What was published does not show which of the five levels applies.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-## [Epidural injections for chronic radicular spine pain](<bmj-2025-radicular-epidural-injection.md>)
+## [Epidural injections for long-lasting pain from spinal nerves](<bmj-2025-radicular-epidural-injection.md>)
 
-BMJ Rapid Recommendations · Chronic spine pain · International · Initial review time reported: 6 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+BMJ Rapid Recommendations · Chronic spine pain · International · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 6 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 6 are shown in what the guideline's makers published and 6 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Can't tell
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Ran or paid for a study weighed here — Can't tell
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-- Panel interests — Unclear
+- Are each panel member's money ties published? — Not stated
 
-- Voting rights and recusals — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- Outside review and dissent — Unclear
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-- Currency and updating — Unclear
+- Is there a plan to keep this advice up to date? — Not stated
 
-**Indirect ties among those who decided · step 3 of 5**
+**3 of 5: a funder or someone involved in the decision had an indirect link to the advice**
 
-Christopher J Standaert — other interest. Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed. Payer or study: AHRQ funded the trial. Dates: Trial report 3 July 2014. In the recommendation’s field: Yes. In the disclosure period: No. Counted from the panel list. The record read did not identify a withdrawal from this recommendation. Checked against: Published disclosure and indexed trial abstract. A tie is a reason to read more carefully, not proof the advice is wrong. [Archive PDF p. 7, Standaert, previously published opinions](<bmj-2025-radicular-epidural-injection.md#src-self-trial>) [PubMed 24988555, authors, Standaert](<bmj-2025-radicular-epidural-injection.md#src-less-author>) [PubMed 24988555, abstract, Conclusions](<bmj-2025-radicular-epidural-injection.md#src-less>) [BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12](<bmj-2025-radicular-epidural-injection.md#src-less-used>) [p. 8, acknowledgements and named panel roster](<bmj-2025-radicular-epidural-injection.md#src-roster>)
+Christopher J Standaert — other link to the subject. Company or study: AHRQ funded the trial. Dates: Trial report 3 July 2014. Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: No. Source AskRigor checked: The published form and the study summary listed in an index. [Archive PDF p. 7, Standaert, previously published opinions](<bmj-2025-radicular-epidural-injection.md#src-self-trial>) [PubMed 24988555, authors, Standaert](<bmj-2025-radicular-epidural-injection.md#src-less-author>) [PubMed 24988555, abstract, Conclusions](<bmj-2025-radicular-epidural-injection.md#src-less>) [BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12](<bmj-2025-radicular-epidural-injection.md#src-less-used>) [p. 8, acknowledgements and named panel roster](<bmj-2025-radicular-epidural-injection.md#src-roster>)
 
-The step reflects a documented tie. Other interests could not be fully checked.
+This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-## [Computer-assisted polyp detection for screening and surveillance](<esge-2025-colonoscopy-polyp-detection.md>)
+## [Using a computer to help find polyps during screening and follow-up checks](<esge-2025-colonoscopy-polyp-detection.md>)
 
-European Society of Gastrointestinal Endoscopy · Colorectal polyp detection · Europe (multinational) · Initial review time reported: 4 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+European Society of Gastrointestinal Endoscopy · Colorectal polyp detection · Europe (multinational) · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 7 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 5 are shown in what the guideline's makers published and 7 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Can't tell
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Ran or paid for a study weighed here — Can't tell
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-- Panel interests — Unclear
+- Are each panel member's money ties published? — Not stated
 
-- Voting rights and recusals — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- Funder control — Unclear
+- Does it say who paid for the guideline and whether the payer could change it? — Not stated
 
-- Outside review and dissent — Unclear
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-- Currency and updating — Unclear
+- Is there a plan to keep this advice up to date? — Not stated
 
-**Indirect ties among those who decided · step 3 of 5**
+**3 of 5: a funder or someone involved in the decision had an indirect link to the advice**
 
-Michael Bretthauer — other interest. Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe. Payer or study: Research Council of Norway and other funders identified by NordICC. Dates: Trial report 2022; evidence considered December 2024. In the recommendation’s field: Yes. In the disclosure period: Can't tell. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. Checked against: Panel paper, trial report and trial investigator site. A tie is a reason to read more carefully, not proof the advice is wrong. [p. 3, modelling inputs and refs. 11, 12](<esge-2025-colonoscopy-polyp-detection.md#src-inputs>) [NordICC investigator site, Principal Investigator (PI)](<esge-2025-colonoscopy-polyp-detection.md#src-nordicc>) [PubMed 36214590, trial abstract, Conclusions](<esge-2025-colonoscopy-polyp-detection.md#src-nordicc-study>) [p. 3, Methods, recruitment and byline link](<esge-2025-colonoscopy-polyp-detection.md#src-roster>) [p. 1, authors and affiliations](<esge-2025-colonoscopy-polyp-detection.md#src-names>) [p. 4, Recommendation, 17 December 2024](<esge-2025-colonoscopy-polyp-detection.md#src-discuss>)
+Michael Bretthauer — other link to the subject. Company or study: Research Council of Norway and other funders identified by NordICC. Dates: Trial report 2022; evidence considered December 2024. Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The panel’s paper, the trial report and the researchers’ website. [p. 3, modelling inputs and refs. 11, 12](<esge-2025-colonoscopy-polyp-detection.md#src-inputs>) [NordICC investigator site, Principal Investigator (PI)](<esge-2025-colonoscopy-polyp-detection.md#src-nordicc>) [PubMed 36214590, trial abstract, Conclusions](<esge-2025-colonoscopy-polyp-detection.md#src-nordicc-study>) [p. 3, Methods, recruitment and byline link](<esge-2025-colonoscopy-polyp-detection.md#src-roster>) [p. 1, authors and affiliations](<esge-2025-colonoscopy-polyp-detection.md#src-names>) [p. 4, Recommendation, 17 December 2024](<esge-2025-colonoscopy-polyp-detection.md#src-discuss>)
 
-The step reflects a documented tie. Other interests could not be fully checked.
+This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-## [Falls risk prediction tools](<nice-falls-risk-prediction-2025.md>)
+## [Tools for predicting who is likely to fall](<nice-falls-risk-prediction-2025.md>)
 
-National Institute for Health and Care Excellence · Falls prevention · England · Initial review time reported: 7.4 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+National Institute for Health and Care Excellence · Falls prevention · England · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 8 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 4 are shown in what the guideline's makers published and 8 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Can't tell
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Ran or paid for a study weighed here — Yes
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Yes
 
-- Benefits, harms and burdens — Unclear
+- Does it weigh the benefits against the harms and the burden on patients? — Not stated
 
-- Patient values — Unclear
+- Does it say how patients' own priorities were taken into account? — Not stated
 
-- Voting rights and recusals — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- Funder control — Unclear
+- Does it say who paid for the guideline and whether the payer could change it? — Not stated
 
-- Outside review and dissent — Unclear
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-- Currency and updating — Unclear
+- Is there a plan to keep this advice up to date? — Not stated
 
-**Direct ties among those who decided · step 2 of 5**
+**2 of 5: someone involved in the decision had a direct link to a company or study**
 
-Andrew Clegg — role running or paying for research. Led development of the electronic falls prediction model evaluated by this recommendation. Payer or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024. In the recommendation’s field: Yes. In the disclosure period: Yes. The register required withdrawal from making the recommendation when eFalls entered the electronic-records review. It does not separately record removal from discussion. Checked against: NICE committee interests register and final evidence review. A tie is a reason to read more carefully, not proof the advice is wrong. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<nice-falls-risk-prediction-2025.md#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<nice-falls-risk-prediction-2025.md#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<nice-falls-risk-prediction-2025.md#src-model>) [Committee member list, p. 2](<nice-falls-risk-prediction-2025.md#src-member-clegg>)
+Andrew Clegg — ran or paid for a study. Company or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024. Led development of the electronic falls prediction model evaluated by this recommendation. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: NICE’s public register of committee interests and its final review of the studies. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<nice-falls-risk-prediction-2025.md#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<nice-falls-risk-prediction-2025.md#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<nice-falls-risk-prediction-2025.md#src-model>) [Committee member list, p. 2](<nice-falls-risk-prediction-2025.md#src-member-clegg>)
 
-The step reflects a documented tie. Other interests could not be fully checked.
+This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 ## [Early discharge to a virtual ward or hospital at home](<nice-pneumonia-early-discharge-2025.md>)
 
-National Institute for Health and Care Excellence · Community-acquired pneumonia · England · Initial review time reported: 7.3 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+National Institute for Health and Care Excellence · Community-acquired pneumonia · England · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 6 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 6 are shown in what the guideline's makers published and 6 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Yes
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Yes
 
-- Ran or paid for a study weighed here — Yes
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Yes
 
-- Voting rights and recusals — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- Funder control — Unclear
+- Does it say who paid for the guideline and whether the payer could change it? — Not stated
 
-- Outside review and dissent — Unclear
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-- Currency and updating — Unclear
+- Is there a plan to keep this advice up to date? — Not stated
 
-**Direct ties among those who decided · step 2 of 5**
+**2 of 5: someone involved in the decision had a direct link to a company or study**
 
-Dan Wootton — role running or paying for research. Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations. Payer or study: Study sponsors listed in evidence review B. Dates: Study published 2014; declared January 2024. In the recommendation’s field: Yes. In the disclosure period: Yes. Excluded from drafting the home-care recommendations. Leaving the discussion and final decision is not documented. Checked against: Trial contributor statement and NICE interests register. A tie is a reason to read more carefully, not proof the advice is wrong. [Dan Wootton, declared January 2024, pp. 47–48](<nice-pneumonia-early-discharge-2025.md#src-partial>) [Primary trial, Authors’ contributions, DW (Daniel G Wootton)](<nice-pneumonia-early-discharge-2025.md#src-contribution>) [Committee member list, p. 4](<nice-pneumonia-early-discharge-2025.md#src-member-wootton>)
+Dan Wootton — ran or paid for a study. Company or study: Study sponsors listed in evidence review B. Dates: Study published 2014; declared January 2024. Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The trial’s list of contributions and NICE’s public register of interests. [Dan Wootton, declared January 2024, pp. 47–48](<nice-pneumonia-early-discharge-2025.md#src-partial>) [Primary trial, Authors’ contributions, DW (Daniel G Wootton)](<nice-pneumonia-early-discharge-2025.md#src-contribution>) [Committee member list, p. 4](<nice-pneumonia-early-discharge-2025.md#src-member-wootton>)
 
-The step reflects a documented tie. Other interests could not be fully checked.
+This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-## [Intimate partner violence screening in women of reproductive age](<uspstf-intimate-partner-violence-screening-2025.md>)
+## [Screening women of reproductive age for violence by a partner](<uspstf-intimate-partner-violence-screening-2025.md>)
 
-US Preventive Services Task Force · Intimate partner violence screening · United States · Initial review time reported: 12.7 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+US Preventive Services Task Force · Intimate partner violence screening · United States · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 8 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 4 are shown in what the guideline's makers published and 8 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Can't tell
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Ran or paid for a study weighed here — Can't tell
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-- Patient values — Unclear
+- Does it say how patients' own priorities were taken into account? — Not stated
 
-- Panel interests — Unclear
+- Are each panel member's money ties published? — Not stated
 
-- Voting rights and recusals — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- Funder control — Falls short
+- Does it say who paid for the guideline and whether the payer could change it? — Shown, and it falls short
 
-- Outside review and dissent — Unclear
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-- Currency and updating — Unclear
+- Is there a plan to keep this advice up to date? — Not stated
 
-- The interests step could not be confirmed.
+- AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.
 
 **Can't tell**
 
-The available records do not establish a numbered position on the scale.
+What was published does not show which of the five levels applies.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 ## [Osteoporosis screening in women aged 65 or older](<uspstf-osteoporosis-age-65-2025.md>)
 
-US Preventive Services Task Force · Osteoporosis screening · United States · Initial review time reported: 12.8 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+US Preventive Services Task Force · Osteoporosis screening · United States · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 8 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 4 are shown in what the guideline's makers published and 8 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Can't tell
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Ran or paid for a study weighed here — Can't tell
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-- Patient values — Unclear
+- Does it say how patients' own priorities were taken into account? — Not stated
 
-- Panel interests — Unclear
+- Are each panel member's money ties published? — Not stated
 
-- Voting rights and recusals — Unclear
+- Does it say who could vote and who stepped aside? — Not stated
 
-- Funder control — Falls short
+- Does it say who paid for the guideline and whether the payer could change it? — Shown, and it falls short
 
-- Outside review and dissent — Unclear
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-- Currency and updating — Unclear
+- Is there a plan to keep this advice up to date? — Not stated
 
-- The interests step could not be confirmed.
-
-**Can't tell**
-
-The available records do not establish a numbered position on the scale.
-
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
-
-## [Cerebrospinal fluid Gram stain in suspected acute meningitis](<who-meningitis-gram-stain-2025.md>)
-
-World Health Organization · Meningitis diagnosis · International · Initial review time reported: 3 minutes. These original timings include shared work and cannot establish the cost of a separate review.
-
-No mark. In the public record AskRigor read, 8 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
-
-- Personal industry money in the disclosure period — Can't tell
-
-- Ran or paid for a study weighed here — Can't tell
-
-- Evidence search — Unclear
-
-- Panel interests — Unclear
-
-- Voting rights and recusals — Unclear
-
-- Funder control — Unclear
-
-- Outside review and dissent — Unclear
-
-- Currency and updating — Unclear
-
-- The interests step could not be confirmed.
+- AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.
 
 **Can't tell**
 
-The available records do not establish a numbered position on the scale.
+What was published does not show which of the five levels applies.
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-## [Prophylactic blood transfusion during pregnancy with sickle-cell disease](<who-sickle-cell-transfusion-2025.md>)
+## [A Gram stain test on spinal fluid when acute meningitis is suspected](<who-meningitis-gram-stain-2025.md>)
 
-World Health Organization · Sickle-cell disease in pregnancy · International · Initial review time reported: 4 minutes. These original timings include shared work and cannot establish the cost of a separate review.
+World Health Organization · Meningitis diagnosis · International · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-No mark. In the public record AskRigor read, 4 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.
+AskRigor checks 12 things about how advice like this is made. For this advice, 4 are shown in what the guideline's makers published and 8 are not (listed next). This says nothing about whether the advice itself is right.
 
-- Personal industry money in the disclosure period — Can't tell
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
-- Ran or paid for a study weighed here — Yes
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
 
-- Panel interests — Unclear
+- Does it say how and when the studies were searched for? — Not stated
 
-- Voting rights and recusals — Unclear
+- Are each panel member's money ties published? — Not stated
 
-**Direct ties among those who decided · step 2 of 5**
+- Does it say who could vote and who stepped aside? — Not stated
 
-Eugene Oteng-Ntim — role running or paying for research. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. Payer or study: National Institute for Health and Care Research. Dates: Trial published in 2024. In the recommendation’s field: Yes. In the disclosure period: Yes. WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified. Checked against: Publisher’s disclosure record. A tie is a reason to read more carefully, not proof the advice is wrong. [PDF p. 67](<who-sickle-cell-transfusion-2025.md#src-member-oteng-ntim>) [PDF p. 35](<who-sickle-cell-transfusion-2025.md#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<who-sickle-cell-transfusion-2025.md#src-trialrole>) [PDF p. 9](<who-sickle-cell-transfusion-2025.md#src-trialfund>)
+- Does it say who paid for the guideline and whether the payer could change it? — Not stated
 
-The step reflects a documented tie. Other interests could not be fully checked.
+- Was it reviewed by outsiders, and are disagreements shown? — Not stated
 
-This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+- Is there a plan to keep this advice up to date? — Not stated
 
-## Alternative thresholds
+- AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.
 
-Changes in what these public records can show, each alternative applied independently to the same entries. An unchanged mark status or grey step can reflect missing evidence. The last column counts entries with a panel answer or scale position unresolved in either comparison.
+**Can't tell**
 
-| Alternative | Marks changed | Scale positions changed | Either changed | Incomplete comparisons |
+What was published does not show which of the five levels applies.
+
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+
+## [Preventive blood transfusions during pregnancy for people with sickle-cell disease](<who-sickle-cell-transfusion-2025.md>)
+
+World Health Organization · Sickle-cell disease in pregnancy · International · Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
+
+AskRigor checks 12 things about how advice like this is made. For this advice, 8 are shown in what the guideline's makers published and 4 are not (listed next). This says nothing about whether the advice itself is right.
+
+- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
+
+- Did anyone on the panel also run, or pay for, a study this advice rests on? — Yes
+
+- Are each panel member's money ties published? — Not stated
+
+- Does it say who could vote and who stepped aside? — Not stated
+
+**2 of 5: someone involved in the decision had a direct link to a company or study**
+
+Eugene Oteng-Ntim — ran or paid for a study. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<who-sickle-cell-transfusion-2025.md#src-member-oteng-ntim>) [PDF p. 35](<who-sickle-cell-transfusion-2025.md#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<who-sickle-cell-transfusion-2025.md#src-trialrole>) [PDF p. 9](<who-sickle-cell-transfusion-2025.md#src-trialfund>)
+
+This level is based on a published link to the subject. AskRigor could not check every other possible tie.
+
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+
+## How would different rules change the results?
+
+Each row changes one rule and counts how many results change. If records are missing, a result can stay the same. The last column counts recommendations where either set of rules leaves a question about the panel or its place on the scale unanswered.
+
+| Rule tried | Mark changed | Level changed | Mark or level changed | Still missing information in either check |
 | --- | ---: | ---: | ---: | ---: |
-| Fixed three years before publication | 0 | 2 | 2 | 9 |
-| Employer money counted as personal | 0 | 0 | 0 | 9 |
-| Wider interests among decision makers withhold the mark | 0 | 0 | 0 | 11 |
+| Count payments in the three years before publication | 0 | 2 | 2 | 9 |
+| Count payments to an employer as payments to the person | 0 | 0 | 0 | 9 |
+| Withhold the mark for other personal interests or earlier advice from the publisher | 0 | 0 | 0 | 11 |

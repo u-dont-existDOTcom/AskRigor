@@ -1394,7 +1394,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     if (route.kind === "guideline") {
       const history = store ? await store.guidelineReviewHistory(entry.slug) : [];
       const current = { ...entry, history: [...entry.history, ...history.map(change => ({
-        date: change.at.slice(0, 10), text: `Correction report ${change.status}. ${change.reason}`,
+        date: change.at.slice(0, 10), text: `${change.status === "closed" ? "AskRigor closed the error report." : "AskRigor reopened the error report."} ${change.reason}`,
       }))] };
       send(renderGuideline(current, day, store ? (await store.openGuidelineReviews()).includes(entry.slug) : "unavailable"));
       return;
@@ -1412,7 +1412,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const subjects = guidelineSubjects(entry);
     const fields = parseDisputeFields(await readForm(request), subjects.map(s => s.key), addressKey, now);
     if (!fields.ok) {
-      const message = fields.problem === "sentence" ? "Choose a current statement on this recommendation."
+      const message = fields.problem === "sentence" ? "Choose a sentence that is on this page now."
         : PERSON_DISPUTE_PROBLEMS[fields.problem];
       await requestMessage(request, response, 400, "Report not sent", message, back + "/person");
       return;
@@ -1424,7 +1424,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const reply = personDisputeReply(result.outcome, fields.fields.legal, false);
     await requestMessage(request, response, reply.status, result.duplicate ? "Already received" : reply.title,
       result.duplicate ? "AskRigor already has this report." : result.outcome === "queued"
-        ? "This recommendation has been reopened for review. " + (fields.fields.legal ? "The notice goes to AskRigor’s owner. " : "") +
+        ? "AskRigor will check this page again. " + (fields.fields.legal ? "The notice goes to AskRigor’s owner. " : "") +
           "Nobody else sees your message." : reply.text, back);
   };
 

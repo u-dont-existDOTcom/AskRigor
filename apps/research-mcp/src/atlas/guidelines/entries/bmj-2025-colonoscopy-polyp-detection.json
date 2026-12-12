@@ -2,7 +2,7 @@
   "slug": "bmj-2025-colonoscopy-polyp-detection",
   "topic": "Colorectal polyp detection",
   "issuer": "BMJ Rapid Recommendations",
-  "title": "Routine computer-aided polyp detection during colonoscopy",
+  "title": "Using a computer to help find polyps during routine colonoscopy",
   "country": "International",
   "edition": "BMJ 388:e082656, MAGIC v1.0",
   "publicationDate": "2025-03-27",
@@ -239,7 +239,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The living guideline specifies the adult population and compares routine colonoscopy with and without computer assistance.",
+      "reason": "The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help.",
       "refs": [
         "rec",
         "question"
@@ -247,7 +247,7 @@
     },
     "search": {
       "status": "Documented",
-      "reason": "The linked review lists seven databases, the search end month and eligible study design. The guideline links those trials to its commissioned modelling evidence.",
+      "reason": "The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.",
       "refs": [
         "review",
         "trigger",
@@ -256,7 +256,7 @@
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The record separates measured polyp detection from modelled effects on cancer and explicitly discusses surveillance and overdiagnosis.",
+      "reason": "The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.",
       "refs": [
         "outcomes",
         "review",
@@ -265,7 +265,7 @@
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The weak recommendation is linked to uncertain benefits and the burden of surveillance.",
+      "reason": "The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.",
       "refs": [
         "rec",
         "outcomes"
@@ -273,7 +273,7 @@
     },
     "values": {
       "status": "Documented",
-      "reason": "The panel identifies the scarcity of direct preference studies and explains how patient partners influenced its judgements.",
+      "reason": "Few studies asked patients directly what they preferred. The panel explains how patient members helped shape its decisions.",
       "refs": [
         "patient",
         "outcomes"
@@ -281,7 +281,7 @@
     },
     "interests": {
       "status": "Unclear",
-      "reason": "There is an editorial assessment and a statement that forms were filed. Name-by-name forms with the period and coverage were not found.",
+      "reason": "The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.",
       "refs": [
         "forms",
         "panel"
@@ -289,7 +289,7 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The published group counts total 21 while the votes total 22. Neither the full accountable roster nor exclusions by name were established.",
+      "reason": "The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.",
       "refs": [
         "vote",
         "panel"
@@ -297,21 +297,21 @@
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The issuer identifies Horizon Europe funding and MAGIC methods support. The statement does not describe which guideline decisions the payer controlled.",
+      "reason": "The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.",
       "refs": [
         "funder"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "The vote is published. An accessible record confirming outside peer review and its handling was not found.",
+      "reason": "The vote is public. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
       "refs": [
         "vote"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "The guideline describes surveillance. PubMed indexes a later correction to the evidence review. The correction details and any panel reassessment were not reached.",
+      "reason": "The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.",
       "refs": [
         "updating",
         "corr"
@@ -321,7 +321,7 @@
   "coverage": {
     "roster": {
       "complete": false,
-      "reason": "Named authors and panel membership are not interchangeable; 21 listed by role, 22 ballots.",
+      "reason": "The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.",
       "refs": [
         "panel",
         "vote"
@@ -329,14 +329,14 @@
     },
     "money": {
       "complete": false,
-      "reason": "The publisher describes its assessment, but no individual declaration was reached and the whole roster could not be identified.",
+      "reason": "The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.",
       "refs": [
         "forms"
       ]
     },
     "study": {
       "complete": false,
-      "reason": "The model and review have overlap with the article byline. Membership and trial leadership were not fully matched.",
+      "reason": "Some people who wrote the article also worked on the model or review. AskRigor could not match all panel members and trial leaders by name.",
       "refs": [
         "byline",
         "model"
@@ -344,21 +344,21 @@
     },
     "wider": {
       "complete": false,
-      "reason": "Recommendation-specific practice income and prior positions unknown.",
+      "reason": "AskRigor could not tell how much members earned from this procedure or what they had said about it before.",
       "refs": [
         "forms"
       ]
     },
     "funders": {
       "complete": false,
-      "reason": "Grant and methods support identified; control and any topic-specific stake not fully documented.",
+      "reason": "The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.",
       "refs": [
         "funder"
       ]
     },
     "threeYears": {
       "complete": false,
-      "reason": "General-payment files cover selected US physicians only.",
+      "reason": "The payment files cover only some US doctors.",
       "refs": [
         "cms2023",
         "cms2024"
@@ -373,7 +373,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "cochair",
         "byline"
@@ -394,12 +394,12 @@
   ],
   "issuerPrior": {
     "status": "unknown",
-    "reason": "An earlier issuer recommendation taking the same position was not established.",
+    "reason": "AskRigor could not tell whether the publisher had given the same advice before.",
     "refs": []
   },
   "widerNotes": [
     {
-      "text": "The publisher’s statement that interests were assessed does not establish substantial procedure income, an exact earlier public position or an earlier issuer recommendation.",
+      "text": "The publisher says it checked members’ interests. That does not say whether anyone earned substantial income from the procedure, had spoken for or against it, or whether the publisher had given the same advice before.",
       "refs": [
         "forms"
       ]
@@ -416,7 +416,7 @@
   ],
   "studies": [
     {
-      "text": "The PubMed abstract reports 44 trials, 36,201 cases and no primary funding. PubMed also indexes a subsequent correction. Its notice does not specify the changes. The corrected full review was not reached.",
+      "text": "The PubMed summary reports 44 trials, 36,201 cases and no primary funding. PubMed also lists a later correction. Its notice does not say what changed, and AskRigor could not read the full corrected review.",
       "refs": [
         "review",
         "review-count",
@@ -434,7 +434,7 @@
       ]
     },
     {
-      "text": "Halvorsen et al.: a microsimulation estimated longer-term cancer outcomes absent from the trials. Horizon Europe grant 101057099 funded the model. The authors state that the funder had no role in design, analysis, writing or submission. Study authorship overlap does not establish deliberative membership.",
+      "text": "Halvorsen and colleagues used a computer model to estimate longer-term cancer outcomes the trials did not measure. Horizon Europe grant 101057099 funded the model. The authors say the funder had no role in designing, analysing, writing or submitting the study. Helping write a study does not establish that someone took part in the panel’s decision.",
       "refs": [
         "model",
         "model-method"
@@ -451,9 +451,9 @@
     }
   ],
   "gaps": [
-    "No public identification of all 22 voters, including which patient partners cast votes. No completed, dated financial forms were found. The chair named here is the one whose identity the companion guideline confirms.",
-    "The original indexed review abstract and correction notice were read. The corrected review, full CADILLAC report, individual declarations and complete decision roster were not reached.",
-    "CMS general payments 2022–2025: published name, gastroenterology specialty and White River Junction support one match. Searches for other US-affiliated authors gave no unique matching profile or returned a different geography/specialty. Name absence does not prove absence of a payment."
+    "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.",
+    "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
+    "In the US general payments register for 2022–2025, the name, specialty in digestive diseases, and location in White River Junction support one match. Other US-based authors had no unique match, or the location or specialty differed. A missing name does not rule out a payment."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -461,20 +461,20 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "First review of this edition for the Atlas pilot. Time is an estimate of active reading and entry preparation, rounded to the nearest minute. The next check is scheduled by the pilot."
+      "text": "AskRigor first checked this advice and its public sources."
     },
     {
       "date": "2026-12-12",
-      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
     }
   ],
   "wording": "For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).",
-  "lastSearch": "February 2024 in the review’s indexed abstract. The correction notice does not give a revised search date.",
+  "lastSearch": "The review summary gives February 2024. The correction notice does not give a new search date.",
   "population": "Adults agreeing to colonoscopy, including screening, surveillance, positive stool test follow-up or gastrointestinal symptoms. The visual summary excludes inflammatory bowel disease, abnormal imaging and therapeutic procedures.",
   "strength": "Weak against routine use",
-  "certainty": "Low for many outcomes; the guideline describes benefits for colorectal cancer incidence as highly uncertain.",
+  "certainty": "Low for many outcomes. The panel says it is very uncertain whether this reduces the number of people who develop colorectal cancer.",
   "recommendationRefs": [
     "rec"
   ],
-  "period": "Individual BMJ Rapid Recommendations forms and their date fields were not reached for this edition. A generic three-year rule cannot establish each person’s reporting interval."
+  "period": "AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about."
 }

@@ -2,7 +2,7 @@
   "slug": "bmj-2025-radicular-epidural-injection",
   "topic": "Chronic spine pain",
   "issuer": "BMJ Rapid Recommendations",
-  "title": "Epidural injections for chronic radicular spine pain",
+  "title": "Epidural injections for long-lasting pain from spinal nerves",
   "country": "International",
   "edition": "BMJ 388:e079970, MAGIC v1.0",
   "publicationDate": "2025-02-19",
@@ -213,7 +213,7 @@
     },
     "pref-used": {
       "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5",
-      "page": "p. 5, Patient values and preferences, ref. 47",
+      "page": "p. 5, what patients value and prefer, reference 47",
       "quote": "424 individuals with chronic low back pain",
       "depth": "extract",
       "date": "2026-12-12",
@@ -257,7 +257,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The edition identifies chronic radicular pain and the specific epidural procedure. The bracketed ellipsis omits the separate dorsal root intervention.",
+      "reason": "The guideline identifies the type of nerve pain and the epidural procedure. The omission marked in the quoted advice is about a separate procedure on the nerve root.",
       "refs": [
         "rec",
         "population"
@@ -265,7 +265,7 @@
     },
     "search": {
       "status": "Documented",
-      "reason": "Five databases, explicit trial eligibility and duplicate review. The analysis distinguishes axial from radicular pain.",
+      "reason": "The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.",
       "refs": [
         "review"
       ]
@@ -280,7 +280,7 @@
     },
     "certainty": {
       "status": "Documented",
-      "reason": "Strength and certainty are reported separately. The panel describes how recurring burdens affected its strong recommendation despite limited evidence.",
+      "reason": "The panel reports how strong its advice is and how sure it is of the evidence separately. It explains why repeated procedures weighed heavily in its strong advice despite the limited research.",
       "refs": [
         "rec",
         "balance",
@@ -298,7 +298,7 @@
     },
     "interests": {
       "status": "Unclear",
-      "reason": "Named disclosures distinguish personal and institutional payments, but dates and period coverage for all 22 people are unclear.",
+      "reason": "The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22.",
       "refs": [
         "roster",
         "summary",
@@ -308,7 +308,7 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The consensus threshold is explicit. A decision-specific attendance and recusal list for this intervention was not found.",
+      "reason": "The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.",
       "refs": [
         "vote",
         "roster"
@@ -316,7 +316,7 @@
     },
     "funding": {
       "status": "Documented",
-      "reason": "The project identifies its financial sponsor and excludes its role in study conduct, analysis, manuscript review and publication decisions.",
+      "reason": "The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.",
       "refs": [
         "funder",
         "nma-fund"
@@ -332,7 +332,7 @@
     },
     "currency": {
       "status": "Unclear",
-      "reason": "The review end date is known. A new evidence search or issuer timetable beyond the first edition was not verified.",
+      "reason": "AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.",
       "refs": [
         "review",
         "rec"
@@ -349,7 +349,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "Disclosure summaries do not supply dated transfers or a whole-panel filing interval.",
+      "reason": "The public summaries do not give payment dates or a reporting period for everyone on the panel.",
       "refs": [
         "summary",
         "employer",
@@ -358,7 +358,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The disclosure and indexed paper establish coauthorship. No verified account of a panel member directing or conducting this trial was reached. Other studies were not exhaustively matched.",
+      "reason": "The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.",
       "refs": [
         "self-trial",
         "less",
@@ -367,7 +367,7 @@
     },
     "wider": {
       "complete": false,
-      "reason": "The magnitude of practice income and a complete history of exact-question positions are unavailable.",
+      "reason": "AskRigor could not tell how much members earned from doing the procedure or find everything they had said about this question.",
       "refs": [
         "expert",
         "position"
@@ -375,14 +375,14 @@
     },
     "funders": {
       "complete": false,
-      "reason": "The source names the project funder and its role; topic-specific financial stake was not independently established.",
+      "reason": "The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice.",
       "refs": [
         "funder"
       ]
     },
     "threeYears": {
       "complete": false,
-      "reason": "One CMS match is dated. The remaining payments cannot be reconstructed for every member.",
+      "reason": "One matching US payment record gives a date. AskRigor could not trace all other payments for every member.",
       "refs": [
         "cms",
         "summary"
@@ -397,7 +397,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -411,7 +411,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -425,7 +425,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -439,7 +439,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -448,12 +448,12 @@
     },
     {
       "name": "Jason W Busse",
-      "role": "Methodologist, methods co-chair, oversaw consensus",
+      "role": "Research methods expert, methods co-chair, oversaw consensus",
       "chair": true,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
         "methods-chair",
@@ -464,7 +464,7 @@
     },
     {
       "name": "Arnav Agarwal",
-      "role": "Methodologist; methods trainee co-chair",
+      "role": "Research methods expert; methods trainee co-chair",
       "chair": true,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -479,12 +479,12 @@
     },
     {
       "name": "Thomas Agoritsas",
-      "role": "Methodologist, oversaw consensus",
+      "role": "Research methods expert, oversaw consensus",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
         "vote"
@@ -494,12 +494,12 @@
     },
     {
       "name": "Gordon H Guyatt",
-      "role": "Methodologist",
+      "role": "Research methods expert",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -508,12 +508,12 @@
     },
     {
       "name": "Xiaoqin Wang",
-      "role": "Methodologist",
+      "role": "Research methods expert",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -522,12 +522,12 @@
     },
     {
       "name": "Behnam Sadeghirad",
-      "role": "Methodologist",
+      "role": "Research methods expert",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -540,7 +540,7 @@
           "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "research"
           ]
@@ -550,12 +550,12 @@
     },
     {
       "name": "Per O Vandvik",
-      "role": "Methodologist",
+      "role": "Research methods expert",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -564,12 +564,12 @@
     },
     {
       "name": "Reed A C Siemieniuk",
-      "role": "Methodologist",
+      "role": "Research methods expert",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -583,7 +583,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster",
         "chairs"
@@ -597,7 +597,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "employer"
           ]
@@ -612,7 +612,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -625,7 +625,7 @@
           "inField": "yes",
           "inPeriod": "no",
           "inThreeYears": "no",
-          "checkedAgainst": "Published disclosure and indexed trial abstract",
+          "checkedAgainst": "The published form and the study summary listed in an index",
           "refs": [
             "self-trial",
             "less-author",
@@ -643,7 +643,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -657,7 +657,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -670,7 +670,7 @@
           "inField": "unknown",
           "inPeriod": "no",
           "inThreeYears": "no",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "position"
           ]
@@ -683,10 +683,22 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "yes",
-          "checkedAgainst": "CMS Open Payments and public author declaration",
+          "checkedAgainst": "The US Open Payments register and the author’s public form",
           "refs": [
             "cms",
             "roster"
+          ],
+          "payments": [
+            {
+              "amount": "113.77",
+              "currency": "USD",
+              "date": "19 April 2022"
+            },
+            {
+              "amount": "177.46",
+              "currency": "USD",
+              "date": "13 October 2022"
+            }
           ]
         }
       ],
@@ -699,7 +711,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -713,7 +725,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -726,7 +738,7 @@
           "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "travel"
           ]
@@ -741,7 +753,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -755,7 +767,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -769,7 +781,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -783,7 +795,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "roster"
       ],
@@ -803,12 +815,12 @@
   ],
   "issuerPrior": {
     "status": "unknown",
-    "reason": "An earlier issuer recommendation taking the same position was not established.",
+    "reason": "AskRigor could not tell whether the publisher had given the same advice before.",
     "refs": []
   },
   "widerNotes": [
     {
-      "text": "Six clinical experts had given procedures for chronic spine pain. The share of their income attributable to the particular procedure was not established. A patient partner reported external advisory work on a WHO guideline. Neither establishes a prior position on this exact question.",
+      "text": "Six clinical experts had performed procedures for long-lasting spine pain. AskRigor could not tell how much of their income came from this particular procedure. A patient member reported advising on a WHO guideline as an outsider. Neither fact shows what anyone thought about this specific question beforehand.",
       "refs": [
         "expert",
         "patient"
@@ -817,7 +829,7 @@
   ],
   "studies": [
     {
-      "text": "Wang et al. searched through 24 January 2023 and compared interventions with sham. The Chronic Pain Centre of Excellence for Canadian Veterans funded the review. Its trial-level payment records were not audited.",
+      "text": "Wang and colleagues searched through 24 January 2023 and compared procedures with simulated procedures. The Chronic Pain Centre of Excellence for Canadian Veterans funded the review. AskRigor did not check payment records for each trial.",
       "refs": [
         "review",
         "nma-fund"
@@ -840,7 +852,7 @@
     }
   ],
   "gaps": [
-    "No individual decision record for the epidural intervention or precise financial form dates.",
+    "AskRigor could not find a record of who took part in this epidural decision or the exact dates of the payment forms.",
     "The US general-payment files for 2022–2025 yielded two in-kind records for the Aurora rehabilitation physician and no records for the matched Chapel Hill rehabilitation physician. The exact-name profile query did not identify the Pittsburgh member. This check does not cover every person, non-US payments, research/ownership files or undisclosed interests.",
     "No claim about an income share or clinical benefit follows from a job title or a payment."
   ],
@@ -850,22 +862,22 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "First review of this edition for the Atlas pilot. Time is an estimate of active reading and entry preparation, rounded to the nearest minute. The next check is scheduled by the pilot."
+      "text": "AskRigor first checked this advice and its public sources."
     },
     {
       "date": "2026-12-12",
-      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
     }
   ],
   "lastSearch": "24 January 2023 (systematic review of trials)",
   "wording": "We recommend against: […] epidural injection of local anaesthetic, steroids, or their combination.",
-  "population": "Adults with chronic radicular spine pain lasting at least three months, excluding cancer, infection and inflammatory arthropathy.",
+  "population": "Adults with pain from spinal nerves lasting at least three months. The advice excludes cancer, infection and inflammatory joint disease.",
   "strength": "Strong against",
-  "certainty": "Pain relief versus sham: moderate for local anaesthetic plus steroid, low for either component alone.",
+  "certainty": "For pain relief compared with a simulated injection, the panel rated the evidence moderate for a local anaesthetic plus a steroid, and low for either one alone.",
   "recommendationRefs": [
     "rec",
     "population",
     "review"
   ],
-  "period": "The archived author summaries do not state the interval or completion dates for these forms. The series rule from another edition cannot establish those dates."
+  "period": "The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates."
 }

@@ -1,32 +1,98 @@
 import { CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
-import { countedInDecision, derive, DISCLAIMER, MARK, participated, RECUSAL_NOTE, tieLevel, TIE_NOTE } from "./derive.js";
+import { derive, DISCLAIMER, MARK, MISSING_WORDING, participated, RECUSAL_NOTE, STATUS, tieLevel, TIE_NOTE } from "./derive.js";
 
 export const pathOf = (entry: GuidelineEntry) => "/atlas/guidelines/" + entry.slug;
 export type Line = { text: string; refs: string[] };
-export type Section = { title: string; lines: Line[] };
 const line = (text: string, refs: string[] = []): Line => ({ text, refs });
 const words = { yes: "Yes", no: "No", unknown: "Can't tell" };
-const tieKinds = { personal: "personal payment or transfer of value", employer: "payment or support to the employer",
-  study: "role running or paying for research", practice: "practice income", position: "earlier public position",
-  other: "other interest" };
-export const moneyQuestion = "Did anyone on the panel receive a personal payment or transfer of value from a health industry company during the disclosure period?";
+const tookPart = { yes: "No", no: "Yes", unknown: "Can't tell" };
+const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)",
+  employer: "paid to the person's employer (for example for a study the person runs)",
+  study: "ran or paid for a study", practice: "earns income from doing the treatment",
+  position: "had already spoken or written about this in public", other: "other link to the subject" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
-function tieLine(p: Member, t: Tie): Line {
-  const payerStatus = t.industryPayer ? `Health industry payer: ${words[t.industryPayer]}. ` : "";
-  return line(`${p.name} — ${tieKinds[t.kind]}. ${end(t.purpose)} Payer or study: ${end(t.payer)} Dates: ${end(t.dates)} ` +
-    `${payerStatus}In the recommendation’s field: ${words[t.inField]}. In the disclosure period: ${words[t.inPeriod]}. ${t.afterDecision ? "This interest started after the recommendation decision. " : ""}${end(p.recusal)} Checked against: ${end(t.checkedAgainst)} ${TIE_NOTE}`, [...new Set([...t.refs, ...p.refs])]);
+export const EMPTY_SECTION = "AskRigor has no details to list here.";
+export const PEOPLE_NOTE = "AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.";
+export const PAGE_LIST = "Guideline advice checked by AskRigor";
+export const OVERDUE = "AskRigor’s next check is overdue.";
+export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in the publisher’s index",
+  "labelled copy": "AskRigor read a copy", "indexed extract": "Found in an index", "not reached": "AskRigor could not open the source" };
+export const sourceDepth = { extract: "Read part of the text", abstract: "Read the study summary", "full text": "Read the full text", "not read": "Text not read" };
+
+type Payment = NonNullable<Tie["payments"]>[number];
+function payments(t: Tie): Payment[] {
+  if (t.payments) return t.payments;
+  // Older register entries store one or more complete transaction records in the dates field.
+  const records = t.dates.split(", ").map(row => /^(\d{4}-\d{2}-\d{2}) ([A-Z]{3}) (\d{1,3}(?:,\d{3})*|\d+)\.(\d{2}) \(record (\d+)\)$/u.exec(row));
+  if (records.every(m => m !== null)) return records.map(m => ({
+    date: m[1]!, currency: m[2]!, amount: m[3]!.replaceAll(",", "") + "." + m[4], record: m[5]!,
+  }));
+  return t.kind === "personal" || t.kind === "employer" ? [{ amount: null, currency: null }] : [];
 }
-export function memberLines(p: Member): Line[] {
-  return [line(`${p.name} — ${p.role}. Counted as helping decide: ${countedInDecision(p) ? "Yes" : "No"}. Stepped aside ` +
-    `from discussion: ${words[p.leftDiscussion]}. Stepped aside from the decision: ${words[p.leftDecision]}. Declaration read in full: ${p.declarationRead}. ${p.recusal}`,
-    p.refs), ...p.ties.map(t => tieLine(p, t))];
+function paymentText(p: Payment) {
+  if (p.amount === null) return p.currency ? `Amount unknown (${p.currency})` : "Amount unknown";
+  return p.currency ? `${p.currency} ${p.amount}` : `${p.amount} (currency unknown)`;
 }
+const currencyNames = new Intl.DisplayNames("en", { type: "currency" });
+function paymentSummary(rows: Payment[]) {
+  const totals = new Map<string, bigint>();
+  const unknownAmounts = new Map<string | null, number>();
+  let noCurrency = 0;
+  for (const { amount, currency } of rows) {
+    if (amount === null) {
+      unknownAmounts.set(currency, (unknownAmounts.get(currency) ?? 0) + 1);
+      continue;
+    }
+    if (currency === null) { noCurrency++; continue; }
+    const [whole, fraction = ""] = amount.split(".");
+    const cents = BigInt(whole!) * 100n + BigInt(fraction.padEnd(2, "0"));
+    totals.set(currency, (totals.get(currency) ?? 0n) + cents);
+  }
+  const parts = [`${rows.length} payment${rows.length === 1 ? "" : "s"} listed`];
+  for (const [currency, cents] of [...totals].sort(([a], [b]) => a.localeCompare(b))) {
+    parts.push(`${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})`);
+  }
+  for (const [currency, count] of unknownAmounts) {
+    const unit = currency ? ` (${currency}, ${currencyNames.of(currency)})` : "";
+    parts.push(`${count} with amount unknown${unit}`);
+  }
+  if (noCurrency) parts.push(`${noCurrency} with currency unknown`);
+  return parts.join(" · ");
+}
+function tieLines(p: Member, t: Tie): Line[] {
+  const payerStatus = t.industryPayer ? `Paid by a drug, device or other health company: ${words[t.industryPayer]}. ` : "";
+  const rows = payments(t);
+  const kind = t.kind === "employer" && !rows.length ? "support discussed for the person's employer" : tieKinds[t.kind];
+  return (rows.length ? rows : [null]).map(payment => line(`${p.name} — ${kind}. Company or study: ${end(t.payer)} Dates: ${end(payment?.date ?? t.dates)} ` +
+    (payment ? `${paymentText(payment)}. ` : "") + (payment?.record ? `Payment record ${payment.record}. ` : "") +
+    `${end(t.purpose)} ${payerStatus}About the same illness or treatment as this advice: ${words[t.inField]}. In the years the guideline's makers asked members to report: ${words[t.inPeriod]}. ` +
+    (t.afterDecision ? "This link began after the panel decided on the advice. " : "") +
+    `Source AskRigor checked: ${end(t.checkedAgainst)}`, [...new Set([...t.refs, ...p.refs])]));
+}
+export function memberView(p: Member) {
+  const form = p.declarationRead === "none published" ? "AskRigor could not find a published form" : p.declarationRead;
+  const decision = p.decided === "no" || p.leftDecision === "yes" ? "No"
+    : p.leftDecision === "unknown" ? words.unknown : words[p.decided];
+  const vote = p.leftDecision === "no" ? words[p.decided] : tookPart[p.leftDecision];
+  const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
+  const register = (p.registerYears ?? []).map(year => {
+    const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
+    return line(`US Open Payments register, ${year}, all products: ${paymentSummary(rows.map(r => r.payment))}.`,
+      [...new Set(rows.flatMap(r => r.refs))]);
+  });
+  const summary = `${p.name} — ${p.role} · ${paymentSummary(entries.map(r => r.payment))}`;
+  return { summary, lines: [line(`${p.name} — Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. ` +
+    `Voted: ${vote}. AskRigor read the whole form on which this person reported payments: ${form}. ${p.recusal}`, p.refs),
+    ...register, ...p.ties.flatMap(t => tieLines(p, t))] };
+}
+
+type Section = { title: string; lines: Line[] } | { title: string; members: ReturnType<typeof memberView>[] };
 export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean | "unavailable" = false) {
   const result = derive(e, day);
   const reasons = [...result.unmet, ...result.otherReasons];
-  if (reopened) reasons.push(reopened === "unavailable" ? "Current correction status unavailable" : "Reopened for review after a correction");
+  if (reopened) reasons.push(reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
+    : "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold.");
   const mark = result.mark && !reopened;
-  const position = result.step ? `${result.label} · step ${result.step} of 5` : result.label;
   const explanation: Line[] = [];
   const payer = result.step === 1 ? e.payers.find(p => p.direct === "yes") : e.payers.find(p => p.indirect === "yes");
   const ties = e.people.flatMap(person => person.ties.map(tie => ({ person, tie, level: tieLevel(tie) })));
@@ -35,44 +101,49 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     : result.step === 2 ? ties.find(t => participated(t.person) && t.level === "direct")
     : result.step === 3 ? ties.find(t => participated(t.person) && t.level === "indirect")
     : ties.find(t => t.level === "direct") ?? ties.find(t => t.level === "indirect");
-  if (!result.step) explanation.push(line("The available records do not establish a numbered position on the scale."));
-  if (result.step === 5) explanation.push(line("The records checked showed no ties that count for this recommendation in its disclosure period."));
+  if (!result.step) explanation.push(line("What was published does not show which of the five levels applies."));
   if (result.step === 5) {
+    explanation.push(line("In the records AskRigor checked, no panel member had a money tie about this advice in the years the guideline's makers asked members to report."));
     const outside = ties.find(({ tie }) => (tie.kind === "personal" || tie.kind === "employer") && tie.inPeriod === "no");
-    if (outside) explanation.push(line(`${outside.person.name} has a transfer from ${outside.tie.payer} outside that period (${outside.tie.dates}). ${TIE_NOTE}`, outside.tie.refs));
+    if (outside) {
+      const who = outside.tie.kind === "personal" ? outside.person.name : outside.person.name + "’s employer";
+      explanation.push(line(`${who} was paid by ${outside.tie.payer} outside those dates (${outside.tie.dates}).`, outside.tie.refs));
+    }
   }
   if (result.step === 4 && result.industry === "Yes") explanation.push(line(RECUSAL_NOTE));
   if (payer && (result.step === 1 || result.step === 3))
-    explanation.push(line(`${payer.name} paid for this guideline and has ${payer.direct === "yes" ? "a direct" : "an indirect"} interest. ${payer.control} ${TIE_NOTE}`, payer.refs));
-  else if (example) explanation.push(tieLine(example.person, example.tie));
+    explanation.push(line(`${payer.name} paid for this guideline and ${payer.direct === "yes" ? "gains directly" : "gains in another way"} if the advice is followed. ${payer.control}`, payer.refs));
+  else if (example) explanation.push(tieLines(example.person, example.tie)[0]!);
   if ([1, 2, 3].includes(result.step) && Object.entries(e.coverage).some(([key, c]) => key !== "threeYears" && !c.complete))
-    explanation.push(line("The step reflects a documented tie. Other interests could not be fully checked."));
-  const timing = e.timing === "single-entry fix" ? `One timed part of this entry’s fix-round review took ${e.minutes} minutes. Shared work and subsequent checks were untimed.`
-    : `Initial review time reported: ${e.minutes} minutes. These original timings include shared work and cannot establish the cost of a separate review.`;
+    explanation.push(line(example && !["personal", "employer"].includes(example.tie.kind) ? "This level is based on a published link to the subject. AskRigor could not check every other possible tie." : "This level is based on a money tie written in what was published. AskRigor could not check every other possible tie."));
+  if (payer || example?.tie.kind === "personal" || example?.tie.kind === "employer" || (result.step === 4 && result.industry === "Yes")) explanation.push(line(TIE_NOTE));
   const sections: Section[] = [
-    { title: "The ten process checks", lines: Object.entries(CHECKS).map(([k, label]) => {
+    { title: "Ten questions about how the advice was made", lines: Object.entries(CHECKS).map(([k, label]) => {
       const c = e.checks[k as keyof typeof CHECKS];
-      return line(`${label} — ${c.status}. ${c.reason}`, c.refs);
+      return line(`${label} — ${STATUS[c.status]}. ${c.reason}`, c.refs);
     }) },
-    { title: "Panel members and recusals", lines: e.people.flatMap(memberLines) },
-    { title: "Guideline funding and control", lines: e.payers.map(p => line(`${p.name}. ${p.control} ` +
-      `Direct interest: ${words[p.direct]}. Indirect interest: ${words[p.indirect]}.`, p.refs)) },
-    { title: "Evidence coverage", lines: [line(`Disclosure period: ${e.period}`), ...Object.entries(e.coverage)
+    { title: "Who wrote the advice, and who stepped aside", members: e.people.map(memberView) },
+    { title: "Who paid for the guideline, and what say they had", lines: e.payers.map(p => line(`${p.name}. ${p.control} ` +
+      `Gains directly if the advice is followed: ${words[p.direct]}. Gains in another way: ${words[p.indirect]}.`, p.refs)) },
+    { title: "What AskRigor was able to read", lines: [line(`Years the guideline's makers asked members to report: ${e.period}`), ...Object.entries(e.coverage)
       .map(([k, c]) => line(`${coverageNames[k as keyof typeof coverageNames]} — ${c.complete ? "Complete" : "Incomplete"}. ${c.reason}`, c.refs))] },
-    { title: "Wider interests", lines: [line(`${e.issuer} previously recommended the same thing: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes] },
-    { title: "Evidence reviews and studies", lines: e.studies },
+    { title: "Other personal interests", lines: [line(`${e.issuer} had already given the same advice before: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes] },
+    { title: "The research summaries and studies the advice rests on", lines: e.studies },
     { title: "What was not checked", lines: e.gaps.map(gap => line(gap)) },
-    { title: "History", lines: [...e.history.map(h => line(`${h.date} — ${h.text}`)), line(timing)] },
+    { title: "When AskRigor checked this page", lines: e.history.map(h => line(`${h.date} — ${h.text}`)) },
   ];
-  return { ...result, mark, position, explanation, summary: mark ? MARK :
-    `No mark. In the public record AskRigor read, ${result.unmet.length} of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.`,
-    reasons, timing, disclaimer: DISCLAIMER,
-    moneyBasis: e.coverage.money.complete ? "The money answer comes from the panel's own declarations. " + e.coverage.money.reason : e.coverage.money.reason,
+  const missing = result.unmet.length;
+  const count = missing ? `${12 - missing} ${missing === 11 ? "is" : "are"} shown in what the guideline's makers published and ${missing} ${missing === 1 ? "is" : "are"} not (listed next).`
+    : "all 12 are shown in what the guideline's makers published. See below for why the mark is on hold.";
+  return { ...result, mark, position: result.label, explanation, summary: mark ? MARK :
+    `AskRigor checks 12 things about how advice like this is made. For this advice, ${count} This says nothing about whether the advice itself is right.`,
+    reasons, disclaimer: DISCLAIMER,
+    moneyBasis: e.coverage.money.complete ? "This answer about payments comes from what the panel members reported themselves. " + e.coverage.money.reason : e.coverage.money.reason,
     dates: `Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`,
-    details: `${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last evidence search: ${end(e.lastSearch)}`,
-    applicability: `Population: ${end(e.population)} Panel strength: ${end(e.strength)} Panel certainty: ${end(e.certainty)}`,
-    wording: e.wording ?? "Original recommendation wording not reached.", sections };
+    details: `${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`,
+    applicability: `Who the advice is for: ${end(e.population)} How strongly the panel advises it: ${end(e.strength)} How sure the panel says it is of the evidence: ${end(e.certainty)}`,
+    wording: e.wording ?? MISSING_WORDING, sections };
 }
-const coverageNames = { roster: "Roster, including chairs and patient partners", money: "Personal industry money",
-  study: "Roles in the studies weighed", wider: "Wider interests", funders: "Guideline payers",
-  threeYears: "Fixed three-year comparison" };
+const coverageNames = { roster: "The list of panel members, with its leaders and patient members", money: "Payments to panel members from companies",
+  study: "Panel members' roles in the studies the advice rests on", wider: "Other personal interests", funders: "Who paid for the guideline",
+  threeYears: "Payments in the three years before the guideline was published (the same window for every guideline)" };

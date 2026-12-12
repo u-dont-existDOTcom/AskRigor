@@ -2,7 +2,7 @@
   "slug": "esge-2025-colonoscopy-polyp-detection",
   "topic": "Colorectal polyp detection",
   "issuer": "European Society of Gastrointestinal Endoscopy",
-  "title": "Computer-assisted polyp detection for screening and surveillance",
+  "title": "Using a computer to help find polyps during screening and follow-up checks",
   "country": "Europe (multinational)",
   "edition": "Endoscopy 2025, ESGE Position Statement",
   "publicationDate": "2025-03-27",
@@ -231,7 +231,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The recommendation limits its scope to screening and surveillance. It compares detection assistance with usual colonoscopy.",
+      "reason": "The advice covers screening and follow-up checks. It compares colonoscopy with computer help against usual colonoscopy.",
       "refs": [
         "rec",
         "scope"
@@ -239,7 +239,7 @@
     },
     "search": {
       "status": "Documented",
-      "reason": "The group reused the BMJ evidence package and its linked systematic review. It explicitly describes the reviewed studies, search framework and modelling inputs.",
+      "reason": "ESGE used the research gathered for the BMJ guideline, including its review of trials. ESGE describes which studies it used, how they were sought and what information went into the model.",
       "refs": [
         "search",
         "review",
@@ -248,7 +248,7 @@
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "Tables 1–3 present estimated cancer effects, additional surveillance and procedure harms with periods and uncertainty.",
+      "reason": "Tables 1–3 show estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.",
       "refs": [
         "evidence",
         "inputs"
@@ -256,7 +256,7 @@
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The statement explains the weak direction given uncertain modelled effects and burdens.",
+      "reason": "The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.",
       "refs": [
         "rec",
         "evidence"
@@ -264,14 +264,14 @@
     },
     "values": {
       "status": "Documented",
-      "reason": "ESGE says it adopted the BMJ panel’s inferences about preferences where direct studies were absent. These were not newly measured ESGE patient preferences.",
+      "reason": "Where direct studies were missing, ESGE used the BMJ panel’s judgments about what patients preferred. ESGE did not measure these preferences again.",
       "refs": [
         "values"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "All 23 authors are identified as members and disclosures name several fee recipients. Individual dated returns, disclosure period and project chair identity are missing.",
+      "reason": "The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.",
       "refs": [
         "roster",
         "disclosures",
@@ -289,7 +289,7 @@
     },
     "funding": {
       "status": "Unclear",
-      "reason": "The statement identifies shared evidence and who requested the panel. Funding and control for the ESGE statement itself are not specified.",
+      "reason": "The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.",
       "refs": [
         "search",
         "roster"
@@ -297,7 +297,7 @@
     },
     "review": {
       "status": "Unclear",
-      "reason": "Minority and majority reasoning are reported. The external review and response to any external objections were not documented in the paper.",
+      "reason": "The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.",
       "refs": [
         "vote",
         "rec"
@@ -305,7 +305,7 @@
     },
     "currency": {
       "status": "Unclear",
-      "reason": "The position statement supersedes the 2022 position. It promises future guidance for other indications but no dated recheck or clear trigger for this screening recommendation.",
+      "reason": "This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.",
       "refs": [
         "prior",
         "currency"
@@ -315,7 +315,7 @@
   "coverage": {
     "roster": {
       "complete": true,
-      "reason": "The statement names all 23 members as authors. The chair and the 19 actual voters are not identified by role.",
+      "reason": "All 23 authors are named as panel members. The list does not say who led the group or which 19 people voted.",
       "refs": [
         "names",
         "roster",
@@ -324,7 +324,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "Named consultancy fees are clear, but the dates and the actual disclosure lookback are not.",
+      "reason": "The report names people who received consulting fees. It does not say when they were paid or which years the forms asked about.",
       "refs": [
         "antonelli",
         "bisschops",
@@ -334,7 +334,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The screening trial supplied baseline rates to the model. Its principal investigator is on the panel, but that trial did not test computer assistance. Investigator roles on the studies weighed directly were not all verified.",
+      "reason": "The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly.",
       "refs": [
         "nordicc",
         "inputs"
@@ -342,7 +342,7 @@
     },
     "wider": {
       "complete": false,
-      "reason": "Income shares and previous personal positions were not systematically identifiable.",
+      "reason": "AskRigor could not establish what share of each member’s income came from this work or what each had said about it before.",
       "refs": [
         "disclosures",
         "prior"
@@ -388,7 +388,7 @@
           "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "yes",
-          "checkedAgainst": "Panel paper, trial report and trial investigator site",
+          "checkedAgainst": "The panel’s paper, the trial report and the researchers’ website",
           "refs": [
             "inputs",
             "nordicc",
@@ -436,7 +436,7 @@
           "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "antonelli",
             "rules"
@@ -515,7 +515,7 @@
           "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "bisschops",
             "rules"
@@ -658,7 +658,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "pellise"
           ]
@@ -671,9 +671,15 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "pellise"
+          ],
+          "payments": [
+            {
+              "amount": null,
+              "currency": null
+            }
           ]
         }
       ],
@@ -813,7 +819,7 @@
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
-          "checkedAgainst": "Published declaration",
+          "checkedAgainst": "The published form",
           "refs": [
             "gralnek"
           ]
@@ -825,7 +831,7 @@
   "payers": [],
   "issuerPrior": {
     "status": "unknown",
-    "reason": "ESGE identifies the 2022 statement it replaces. That earlier paper sets a performance benchmark; the same recommendation to favour CADe for screening and surveillance was not established.",
+    "reason": "ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks.",
     "refs": [
       "prior",
       "prior-detail"
@@ -833,7 +839,7 @@
   },
   "widerNotes": [
     {
-      "text": "The meetings and published interests do not quantify practice income, identify every exact-question prior public position, or identify the recommendation chair. The older ESGE position sets a performance benchmark.",
+      "text": "The meeting records and published forms do not say how much members earned from the procedure, what each had said about this question, or who led the group. Earlier ESGE advice set a performance target.",
       "refs": [
         "discuss",
         "disclosures",
@@ -862,9 +868,9 @@
     }
   ],
   "gaps": [
-    "Payment dates, individual forms, the identity of the chair and the names of people barred from voting were not found. All 23 members discussed the evidence, so a voting restriction here cannot establish complete recusal.",
-    "The published affiliations are in Europe and Israel. No US physician identity for CMS matching was established.",
-    "The amount of members’ practice income and the funder of the ESGE recommendation itself were not established."
+    "AskRigor could not find payment dates, individual forms, who led the group or who was barred from voting. All 23 members discussed the research, including people who could not vote.",
+    "Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against the US payment register.",
+    "AskRigor could not tell how much members earned from the procedure or who paid for this ESGE advice."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -872,22 +878,22 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "First review of this edition for the Atlas pilot. Time is an estimate of active reading and entry preparation, rounded to the nearest minute. The next check is scheduled by the pilot."
+      "text": "AskRigor first checked this advice and its public sources."
     },
     {
       "date": "2026-12-12",
-      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
     }
   ],
   "wording": "The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.",
-  "lastSearch": "February 2024 for the shared trial review. No later independent ESGE search was reported.",
+  "lastSearch": "The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.",
   "population": "Adults who have already decided on primary colorectal cancer screening, colonoscopy following a positive faecal immunochemical test, or polyp surveillance.",
   "strength": "Weak in favour",
-  "certainty": "Limited and uncertain, including low certainty for modelled patient-important outcomes; individual outcomes are graded separately in tables 1–3.",
+  "certainty": "The evidence is limited and uncertain. The panel had low confidence in estimates from a model for outcomes that matter to patients. Tables 1–3 rate each outcome separately.",
   "recommendationRefs": [
     "rec",
     "evidence",
     "scope"
   ],
-  "period": "Interest forms were requested during recruitment in November 2024. Individual forms, payment dates and the lookback question were not found in the position statement. The 2020 ESGE Publications Policy identifies responsibility for evaluating interests. No dated copy of the form used for this specific November 2024 recruitment was located."
+  "period": "Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024."
 }

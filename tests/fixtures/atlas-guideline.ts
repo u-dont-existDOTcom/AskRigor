@@ -1,6 +1,6 @@
-import type { AddressInfo } from "node:net";
+import { Readable } from "node:stream";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AtlasPagesHandler } from "../../apps/research-mcp/src/atlas/pages-http.js";
-import { createAskRigorHttpServer } from "../../apps/research-mcp/src/server.js";
 import { CHECKS, guidelineSchema, type GuidelineEntry, type Member, type Tie } from "../../apps/research-mcp/src/atlas/guidelines/entry.js";
 
 export const day = "2026-12-12";
@@ -34,12 +34,39 @@ export function atStep(n: number) {
   return e;
 }
 
-export async function withGuidelineServer(handler: AtlasPagesHandler, work: (url: string) => Promise<void>) {
-  const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
-  await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
-  });
-  try { await work("http://127.0.0.1:" + (server.address() as AddressInfo).port); }
-  finally { await new Promise<void>(resolve => server.close(() => resolve())); }
+export type PageRequest = (path: string, init?: RequestInit) => Promise<Response>;
+
+// Exercise the real routing, form parsing and stores with request bytes in memory.
+export function guidelineRequest(handler: AtlasPagesHandler): PageRequest {
+  return async (path, init) => {
+    const input = new Request(new URL(path, "https://askrigor.com"), init);
+    const body = Buffer.from(await input.arrayBuffer());
+    const request = Object.assign(Readable.from(body.length ? [body] : []), {
+      url: path, method: input.method, headers: Object.fromEntries(input.headers),
+    });
+    const headers = new Headers();
+    let status = 0, result = "";
+    const response = {
+      setHeader(name: string, value: string) { headers.set(name, value); },
+      writeHead(code: number, values: Record<string, string>) {
+        status = code;
+        for (const [name, value] of Object.entries(values)) headers.set(name, value);
+      },
+      end(text: string) { result = text; },
+    };
+    await handler.dispatch(request as IncomingMessage, response as unknown as ServerResponse,
+      { pathname: new URL(input.url).pathname, clientIp: "127.0.0.1" });
+    return new Response(result, { status, headers });
+  };
+}
+
+export function paymentsFixture() {
+  const e = fixture();
+  e.people[0]!.ties = [
+    { ...payment, payments: [{ amount: "10.10", currency: "USD" }, { amount: "0.20", currency: "USD" }] },
+    { ...payment, payments: [{ amount: "7.65", currency: "EUR" }] },
+    { ...payment, payer: "Unnamed amount company" },
+    { ...payment, kind: "study" },
+  ];
+  return e;
 }

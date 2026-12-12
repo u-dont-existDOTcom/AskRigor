@@ -1,6 +1,6 @@
 {
   "slug": "nice-falls-risk-prediction-2025",
-  "title": "Falls risk prediction tools",
+  "title": "Tools for predicting who is likely to fall",
   "issuer": "National Institute for Health and Care Excellence",
   "topic": "Falls prevention",
   "country": "England",
@@ -270,14 +270,14 @@
   "checks": {
     "funding": {
       "status": "Unclear",
-      "reason": "NICE funded the review. A complete statement allocating guideline development and final approval to the payer or committee was not identified.",
+      "reason": "NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
       "refs": [
         "fund"
       ]
     },
     "scope": {
       "status": "Documented",
-      "reason": "The population and prediction-tool option are specified. Subsequent recommendations describe assessment of individual risk factors.",
+      "reason": "The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.",
       "refs": [
         "rec",
         "model"
@@ -285,7 +285,7 @@
     },
     "search": {
       "status": "Documented",
-      "reason": "Published search strategies, eligibility and included models are traceable through the final reviews C and D.",
+      "reason": "Final reviews C and D describe how the researchers searched, which studies could qualify and which prediction models they included.",
       "refs": [
         "search",
         "model"
@@ -293,7 +293,7 @@
     },
     "outcomes": {
       "status": "Unclear",
-      "reason": "Discrimination, resource use and clinical utility are discussed. Downstream absolute effects on injuries and burdens of misclassification were not established.",
+      "reason": "The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.",
       "refs": [
         "performance",
         "prior"
@@ -301,7 +301,7 @@
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The committee explains its firm wording despite limited evidence, including low accuracy and limited applicability across settings.",
+      "reason": "The committee explains why it gave firm advice despite limited research. The tools had low accuracy, and results in one setting might not apply elsewhere.",
       "refs": [
         "rec",
         "performance",
@@ -310,7 +310,7 @@
     },
     "values": {
       "status": "Unclear",
-      "reason": "The roster includes patient and carer roles. How their input changed this recommendation was not identified.",
+      "reason": "The list includes patients and carers. AskRigor could not tell how their views changed this advice.",
       "refs": [
         "roster",
         "patient",
@@ -319,7 +319,7 @@
     },
     "interests": {
       "status": "Documented",
-      "reason": "A complete roster and public interests register include declarations and management decisions, including the co-opted researcher.",
+      "reason": "The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.",
       "refs": [
         "roster",
         "register",
@@ -328,7 +328,7 @@
     },
     "voting": {
       "status": "Unclear",
-      "reason": "One named withdrawal is documented. Eligibility and participation for all other members on this decision were not reported.",
+      "reason": "The record names one person who stepped aside. It does not say who else could take part or who actually did.",
       "refs": [
         "withdraw",
         "minutes"
@@ -336,25 +336,25 @@
     },
     "review": {
       "status": "Unclear",
-      "reason": "Consultation is documented. Named final consent and record of dissent on 1.1.1 were not located.",
+      "reason": "The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.",
       "refs": [
         "minutes"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "The edition and review search dates are available. No next guideline evidence-review date was located.",
+      "reason": "The edition and search dates are public. AskRigor could not find a date for the next review of the research.",
       "refs": [
         "rec",
         "search"
       ]
     }
   },
-  "period": "Twelve months preceding initial declaration at application, with updates before and at meetings. Individual application dates are not all printed.",
+  "period": "Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.",
   "coverage": {
     "money": {
       "complete": false,
-      "reason": "The public interests register and Disclosure UK searches were checked. Individual declarations were not all read in full and individual application dates were not all available.",
+      "reason": "AskRigor checked the public list of interests and searched Disclosure UK. It could not read every person’s whole form or find every application date.",
       "refs": [
         "register",
         "period",
@@ -363,35 +363,35 @@
     },
     "wider": {
       "complete": false,
-      "reason": "The entries do not establish each person’s practice-income share or previous public position.",
+      "reason": "The records do not show how much each person earned from the treatment or what each had said about it before.",
       "refs": [
         "register"
       ]
     },
     "funders": {
       "complete": false,
-      "reason": "The review identifies its funding. Control of the complete guideline was not established.",
+      "reason": "The review names its funder. AskRigor could not tell who controlled the guideline as a whole.",
       "refs": [
         "fund"
       ]
     },
     "threeYears": {
       "complete": false,
-      "reason": "Application-based disclosures do not cover a uniform three years before publication.",
+      "reason": "People reported ties from the time they applied. Those dates differ from a common three-year period before publication.",
       "refs": [
         "period"
       ]
     },
     "roster": {
       "complete": true,
-      "reason": "All members including the chair, two lay representatives and the co-opted members are listed. Their deciding roles on 1.1.1 are not all reported.",
+      "reason": "The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1.",
       "refs": [
         "roster"
       ]
     },
     "study": {
       "complete": false,
-      "reason": "One participating panel member led included research. Other members’ complete study roles have not all been traced.",
+      "reason": "One member who took part led research the panel used. AskRigor could not check every other member’s study roles.",
       "refs": [
         "study",
         "withdraw",
@@ -407,7 +407,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-lally"
       ],
@@ -421,7 +421,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-intyre"
       ],
@@ -435,7 +435,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-whitney"
       ],
@@ -449,7 +449,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-aung"
       ],
@@ -463,7 +463,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-farren"
       ],
@@ -477,7 +477,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-deasy",
         "deasy-continued"
@@ -492,7 +492,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-baldwin"
       ],
@@ -506,7 +506,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-heaton"
       ],
@@ -520,7 +520,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-manzie",
         "patient"
@@ -535,7 +535,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-ruane",
         "carer"
@@ -550,7 +550,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-simper"
       ],
@@ -559,7 +559,7 @@
     },
     {
       "name": "Andrew Clegg",
-      "role": "Co-opted acute care consultant",
+      "role": "Invited acute care consultant",
       "chair": false,
       "decided": "no",
       "leftDiscussion": "unknown",
@@ -578,7 +578,7 @@
           "inField": "yes",
           "inPeriod": "yes",
           "inThreeYears": "yes",
-          "checkedAgainst": "NICE committee interests register and final evidence review",
+          "checkedAgainst": "NICE’s public register of committee interests and its final review of the studies",
           "refs": [
             "study",
             "withdraw",
@@ -590,12 +590,12 @@
     },
     {
       "name": "David Tomlinson",
-      "role": "Co-opted exercise professional",
+      "role": "Invited exercise professional",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-tomlinson"
       ],
@@ -604,12 +604,12 @@
     },
     {
       "name": "Heather Smith",
-      "role": "Co-opted pharmacist",
+      "role": "Invited pharmacist",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-smith"
       ],
@@ -618,12 +618,12 @@
     },
     {
       "name": "Julie Blake",
-      "role": "Co-opted occupational therapist",
+      "role": "Invited occupational therapist",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "Counted from the panel list. The record read did not identify a withdrawal from this recommendation.",
+      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "member-blake"
       ],
@@ -667,8 +667,8 @@
   ],
   "studies": [],
   "gaps": [
-    "The public NICE interests register summarizes what was declared. Individual declarations were not read in full. Individual application dates were not all available.",
-    "The UK Disclosure register returned 2023–2025 records. All published panel names were searched. An absent result, a similarly named clinician at another institution or a record outside the requested period cannot establish absence of industry money."
+    "NICE’s public list summarises members’ reports. AskRigor could not read the individual forms in full or find all the dates people applied.",
+    "AskRigor searched the UK register for every published panel name and found records for 2023–2025. A missing name, a similar name at a different workplace, or a payment outside the dates cannot show that someone received no company payments."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -676,11 +676,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "First public-record review for the disabled preview. Elapsed minutes run from opening the first primary record for this entry through compilation. Source retrieval and reading overlapped with other entries."
+      "text": "AskRigor first checked this advice and its public sources."
     },
     {
       "date": "2026-12-12",
-      "text": "Rechecked source access, the basis for panel participation, and individual declaration read depth."
+      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
     }
   ]
 }

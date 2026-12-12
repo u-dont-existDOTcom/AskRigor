@@ -1,14 +1,16 @@
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { escapeHtml } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { pathToFileURL } from "node:url";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { derive, type Scenario } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, INTRO, MARK_NOTE, MONEY_QUESTION, STUDY_QUESTION, type Scenario } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
-import { guidelineView, moneyQuestion, type Line } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+import { EMPTY_SECTION, guidelineView, PAGE_LIST, PEOPLE_NOTE, sourceAccess, sourceDepth, type Line } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
 export const previewDir = new URL("../docs/research/trustworthy-guidelines/pilot/", import.meta.url);
 // Only the renderer creates markup. Record text remains literal even in GFM.
-const md = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-  .replace(/[\\`*_[\]|]/gu, "\\$&").replace(/\s+/gu, " ").trim();
+const literal = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+  .replace(/[\\`*_[\]|]/gu, "\\$&").replaceAll("\r\n", "\n");
+const md = (s: string) => literal(s).replace(/\s+/gu, " ").trim();
 const link = (s: string, url: string) => `[${md(s)}](<${url.replaceAll(">", "%3E")}>)`;
 const row = (e: GuidelineEntry, l: Line, page = "") => md(l.text) + l.refs.map(id => {
   const s = e.sources[id]!;
@@ -17,23 +19,29 @@ const row = (e: GuidelineEntry, l: Line, page = "") => md(l.text) + l.refs.map(i
 
 function resultLines(e: GuidelineEntry, v: ReturnType<typeof guidelineView>, page = "") {
   return [...(v.mark ? [] : [md(v.summary)]), ...v.reasons.map(reason => "- " + md(reason)),
-    "**" + md(v.position) + "**", ...v.explanation.map(l => row(e, l, page)), ...(v.mark ? [md(v.summary)] : []), v.disclaimer];
+    "**" + md(v.position) + "**", ...v.explanation.map(l => row(e, l, page)), ...(v.mark ? [md(v.summary), MARK_NOTE] : []), v.disclaimer];
 }
 
 export function renderMarkdown(e: GuidelineEntry) {
   const v = guidelineView(e, e.checked);
-  const lines = [`# ${md(e.title)}`, ...resultLines(e, v),
-    md(v.details), "> " + md(v.wording), link("Original guideline", e.url) + " " + row(e, { text: "", refs: e.recommendationRefs }),
+  const lines = [`# ${md(e.title)}`, INTRO, ...resultLines(e, v),
+    md(v.details), "> " + literal(v.wording).replaceAll("\n", "\n> "), link("Original guideline", e.url) + " " + row(e, { text: "", refs: e.recommendationRefs }),
     ...(e.translation ? [md("Translation by " + e.translation.by + ": " + e.translation.text)] : []),
-    md(v.applicability), `${moneyQuestion} **${v.industry}**`, md(v.moneyBasis),
-    `Did a panel member run or pay for a study weighed here? **${v.ranStudy}**`, v.dates];
-  for (const s of v.sections) lines.push("## " + s.title, s.lines.length ? s.lines.map(l => "- " + row(e, l)).join("\n")
-    : "No record entered.");
-  lines.push("## Source quotations", ...Object.entries(e.sources).map(([id, s]) =>
-    `<a id="src-${encodeURIComponent(id)}"></a>
-
-${s.quote === null ? "" : "“" + md(s.quote) + "” "}${s.access === "labelled copy" ? "Copy read at " : ""}${link(s.page, s.url)}` +
-    `${s.makerUrl ? " · " + link("Maker’s record", s.makerUrl) : ""} · ${s.access} · ${s.depth} · checked ${s.date}.`));
+    md(v.applicability), `${MONEY_QUESTION} **${v.industry}**`, md(v.moneyBasis),
+    `${STUDY_QUESTION} **${v.ranStudy}**`, v.dates];
+  for (const section of v.sections) {
+    lines.push("## " + section.title);
+    if ("members" in section) {
+      lines.push(section.members.length ? PEOPLE_NOTE : EMPTY_SECTION);
+      for (const member of section.members) {
+        lines.push(`<details><summary>${escapeHtml(member.summary)}</summary>`,
+          member.lines.map(l => "- " + row(e, l)).join("\n"), "</details>");
+      }
+    } else lines.push(section.lines.length ? section.lines.map(l => "- " + row(e, l)).join("\n") : EMPTY_SECTION);
+  }
+  lines.push("## Source quotations", "<details><summary>Read the source quotations</summary>", ...Object.entries(e.sources).map(([id, s]) =>
+    `<a id="src-${encodeURIComponent(id)}"></a>\n\n${s.quote === null ? "" : "“" + literal(s.quote) + "” "}${link(s.page, s.url)}` +
+    `${s.makerUrl ? " · " + link("Publisher’s source", s.makerUrl) : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${s.date}.`), "</details>");
   return lines.join("\n\n").trimEnd() + "\n";
 }
 
@@ -53,18 +61,18 @@ function sensitivity(entries: GuidelineEntry[], scenario: Scenario, title: strin
 
 export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
-  const index = ["# Checked guideline recommendations", "Review previews · status at each entry’s check date. Open an entry for its recommendation, quotations, people, funders and access gaps.",
+  const index = ["# " + PAGE_LIST, "Each result shows what AskRigor found on the day it checked the advice.", INTRO,
     ...entries.flatMap(e => {
       const v = guidelineView(e, e.checked);
       return ["## " + link(e.title, e.slug + ".md"),
-        `${md(e.issuer)} · ${md(e.topic)} · ${md(e.country)} · ${v.timing}`,
+        `${md(e.issuer)} · ${md(e.topic)} · ${md(e.country)} · ${v.dates}`,
         ...resultLines(e, v, e.slug + ".md")];
     }),
-    "## Alternative thresholds", "Changes in what these public records can show, each alternative applied independently to the same entries. An unchanged mark status or grey step can reflect missing evidence. The last column counts entries with a panel answer or scale position unresolved in either comparison.",
-    ["| Alternative | Marks changed | Scale positions changed | Either changed | Incomplete comparisons |", "| --- | ---: | ---: | ---: | ---: |",
-      sensitivity(entries, "threeYears", "Fixed three years before publication"),
-      sensitivity(entries, "employer", "Employer money counted as personal"),
-      sensitivity(entries, "wider", "Wider interests among decision makers withhold the mark")].join("\n")];
+    "## How would different rules change the results?", "Each row changes one rule and counts how many results change. If records are missing, a result can stay the same. The last column counts recommendations where either set of rules leaves a question about the panel or its place on the scale unanswered.",
+    ["| Rule tried | Mark changed | Level changed | Mark or level changed | Still missing information in either check |", "| --- | ---: | ---: | ---: | ---: |",
+      sensitivity(entries, "threeYears", "Count payments in the three years before publication"),
+      sensitivity(entries, "employer", "Count payments to an employer as payments to the person"),
+      sensitivity(entries, "wider", "Withhold the mark for other personal interests or earlier advice from the publisher")].join("\n")];
   files.set("README.md", index.join("\n\n") + "\n");
   return files;
 }

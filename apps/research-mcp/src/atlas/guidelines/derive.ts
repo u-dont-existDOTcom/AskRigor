@@ -1,11 +1,17 @@
 import { CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 
 export const MARK = "Process and disclosure checks met for this recommendation";
-export const DISCLAIMER = "This is not advice to follow this guideline. AskRigor read this guideline's public record (its methods, its panel list and its panel's declared interests) and checked it against the ten checks below. The mark means each check was met in that record. It cannot show payments nobody declared, what was said in private meetings, or whether this advice fits you. Decide what to follow yourself, with a doctor you choose.";
-export const TIE_NOTE = "A tie is a reason to read more carefully, not proof the advice is wrong.";
-export const RECUSAL_NOTE = "These people stepped aside from this recommendation, but the bar for the mark keeps anyone with industry money off the panel.";
-export const STEPS = ["Can't tell", "Ties at the top", "Direct ties among those who decided",
-  "Indirect ties among those who decided", "Ties kept out", "No ties found"] as const;
+export const INTRO = "The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.";
+export const DISCLAIMER = "This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.";
+export const MARK_NOTE = "All 12 things AskRigor checks about how this advice was made are shown in what the guideline's makers published. This does not mean the advice is right or safe for you.";
+export const MONEY_QUESTION = "Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report?";
+export const STUDY_QUESTION = "Did anyone on the panel also run, or pay for, a study this advice rests on?";
+export const MISSING_WORDING = "AskRigor could not read the guideline's own text.";
+export const STATUS = { Documented: "Shown in the record", Unclear: "Not stated", "Falls short": "Shown, and it falls short", "Does not apply": "Does not apply" } as const;
+export const TIE_NOTE = "A money tie is a reason to read more carefully. It is not proof that the advice is wrong.";
+export const RECUSAL_NOTE = "These people did not take part in deciding this advice. AskRigor's mark requires more: nobody on the panel with company money at all.";
+export const STEPS = ["Can't tell", "Most concern (1 of 5): someone leading the panel had money ties", "2 of 5: people who voted were paid directly by health companies",
+  "3 of 5: people who voted had company money going to their workplace or their research", "4 of 5: people with money ties were kept out of the decision", "Least concern (5 of 5): no money ties found"] as const;
 export type Scenario = "record" | "threeYears" | "employer" | "wider";
 type Fact = Tie["inField"];
 
@@ -47,25 +53,39 @@ export const countedInDecision = (p: Member) => p.decided !== "no" && p.leftDeci
 // A documented withdrawal from the vote alone does not remove a stake from the discussion.
 export const participated = (p: Member) => countedInDecision(p) || (p.leftDecision === "yes" && !recused(p));
 
-function interests(e: GuidelineEntry, scenario: Scenario): number {
+function interests(e: GuidelineEntry, scenario: Scenario) {
   const members = e.people.map(person => ({ person, levels: person.ties.map(t => tieLevel(t, scenario)) }));
   const direct = members.filter(m => m.levels.includes("direct"));
-  if (e.payers.some(p => p.direct === "yes") || direct.some(m => m.person.chair)) return 1;
+  const at = (step: number, label: string = STEPS[step]!) => ({ step, label });
+  if (direct.some(m => m.person.chair && m.person.ties.some(t => t.kind === "personal" && tieLevel(t, scenario) === "direct"))) return at(1);
+  if (e.payers.some(p => p.direct === "yes")) return at(1, "Most concern (1 of 5): a funder gains directly if the advice is followed");
+  if (direct.some(m => m.person.chair)) return at(1, "Most concern (1 of 5): a panel leader had a direct link to the research");
   const c = e.coverage;
   const decided = members.filter(m => countedInDecision(m.person));
   const knownDeciders = c.roster.complete;
-  if (knownDeciders && direct.filter(m => countedInDecision(m.person)).length > decided.length / 2) return 1;
-  if (direct.some(m => participated(m.person))) return 2;
+  if (knownDeciders && direct.filter(m => countedInDecision(m.person)).length > decided.length / 2) return at(1, "Most concern (1 of 5): more than half of those counted in the decision had a direct link to a company or study");
+  if (direct.some(m => participated(m.person))) {
+    const voterWasPaid = direct.some(({ person }) => person.decided === "yes" && person.leftDecision === "no" &&
+      person.ties.some(t => t.kind === "personal" && tieLevel(t, scenario) === "direct"));
+    return voterWasPaid ? at(2) : at(2, "2 of 5: someone involved in the decision had a direct link to a company or study");
+  }
   if (members.some(m => participated(m.person) && m.levels.includes("indirect")) ||
-      e.payers.some(p => p.indirect === "yes")) return 3;
+      e.payers.some(p => p.indirect === "yes")) {
+    const employerPaid = members.some(({ person }) => person.decided === "yes" && person.leftDecision === "no" &&
+      person.ties.some(t => t.kind === "employer" && tieLevel(t, scenario) === "indirect"));
+    return employerPaid ? at(3) : at(3, "3 of 5: a funder or someone involved in the decision had an indirect link to the advice");
+  }
   const moneyCovered = scenario === "threeYears" ? c.threeYears.complete : c.money.complete;
   if (!knownDeciders || !decided.length || !moneyCovered || !c.study.complete || !c.wider.complete ||
       !c.funders.complete ||
       e.payers.some(p => p.direct === "unknown" || p.indirect === "unknown") ||
-      members.some(m => m.levels.includes("unknown"))) return 0;
+      members.some(m => m.levels.includes("unknown"))) return at(0);
   const tied = members.filter(m => m.levels.some(l => l !== "none"));
-  if (!tied.length) return 5;
-  return tied.every(m => !m.person.chair && recused(m.person)) ? 4 : 0;
+  if (!tied.length) return at(5);
+  if (!tied.every(m => !m.person.chair && recused(m.person))) return at(0);
+  const moneyTie = tied.some(({ person, levels }) => person.ties.some((t, i) =>
+    (t.kind === "personal" || t.kind === "employer") && levels[i] !== "none"));
+  return moneyTie ? at(4) : at(4, "4 of 5: people with links to the subject stepped aside from the decision");
 }
 
 export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "record") {
@@ -75,21 +95,23 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
     (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) && (scenario !== "employer" || c.wider.complete));
   const ranStudy = panelAnswer(ties.map(study), c.roster.complete && c.study.complete);
   const unmet: string[] = [];
-  if (industry !== "No") unmet.push("Personal industry money in the disclosure period — " + industry);
-  if (ranStudy !== "No") unmet.push("Ran or paid for a study weighed here — " + ranStudy);
+  if (industry !== "No") unmet.push(MONEY_QUESTION + " — " + industry);
+  if (ranStudy !== "No") unmet.push(STUDY_QUESTION + " — " + ranStudy);
   for (const [key, label] of Object.entries(CHECKS)) {
     const check = e.checks[key as keyof typeof CHECKS];
     if (check.status !== "Documented" && !(check.status === "Does not apply" && check.reason.trim()))
-      unmet.push(label + " — " + check.status);
+      unmet.push((key === "currency" ? "Is there a plan to keep this advice up to date?" : label) + " — " + STATUS[check.status]);
   }
   const otherReasons: string[] = [];
-  if (e.wording === null) otherReasons.push("Original recommendation wording unavailable");
+  if (e.wording === null) otherReasons.push(MISSING_WORDING);
   if (scenario === "wider" && (e.issuerPrior.status !== "no" || !c.wider.complete || e.people.some(p =>
     participated(p) && p.ties.some(t => !t.afterDecision && ["practice", "position"].includes(t.kind) && t.inField !== "no"))))
-    otherReasons.push("Wider stakes among decision makers");
-  const step = interests(e, scenario);
-  if (step === 0) otherReasons.push("The interests step could not be confirmed.");
-  if (step === 1) otherReasons.push("The record shows ties at the top.");
-  return { industry, ranStudy, step, label: STEPS[step]!, mark: !unmet.length && !otherReasons.length,
+    otherReasons.push("Other personal interests of the people who decided (for example income from doing the treatment)");
+  const { step, label } = interests(e, scenario);
+  if (step === 0) otherReasons.push(!c.money.complete && !ties.some(t => t.kind === "personal" || t.kind === "employer")
+    ? "AskRigor could not place this guideline on the scale, because what was published does not show the panel's money ties."
+    : "AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.");
+  if (step === 1) otherReasons.push(label === STEPS[1] ? "What was published shows that someone leading the panel had money ties." : "The published records put this advice at the highest level of concern on the scale below.");
+  return { industry, ranStudy, step, label, mark: !unmet.length && !otherReasons.length,
     unmet, otherReasons, overdue: e.recheckBy < asOf };
 }

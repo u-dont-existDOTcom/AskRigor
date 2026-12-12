@@ -2,16 +2,16 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
 import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
-import { derive, DISCLAIMER, MARK, RECUSAL_NOTE, STEPS } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, DISCLAIMER, MARK, MARK_NOTE, RECUSAL_NOTE, STEPS } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { renderGuideline } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
-import { atStep, day, fixture, withGuidelineServer } from "./fixtures/atlas-guideline.js";
+import { atStep, day, fixture, guidelineRequest, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
 
 // The page's text without its tags, for word checks in these tests. Taking tags out once can leave a new tag
 // behind ("<<b>i>" becomes "<i>"), so it repeats until nothing changes.
@@ -28,12 +28,12 @@ describe("an invented panel, including its patient partner", () => {
     const result = derive(e, day);
     expect(result.step).toBe(n);
     const page = renderGuideline(e, day, false);
-    expect(page).toContain(escapeHtml(STEPS[n]! + (n ? ` · step ${n} of 5` : "")));
+    expect(page).toContain(escapeHtml(STEPS[n]!));
     expect(page.includes(MARK)).toBe(n === 3 || n === 5);
     expect(page).toContain(escapeHtml(DISCLAIMER));
-    if (result.mark) expect(page).toContain(MARK + "</strong></p>\n<p>" + escapeHtml(DISCLAIMER));
-    if (n === 4) expect(page).toContain(RECUSAL_NOTE);
-    expect(page).not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
+    if (result.mark) expect(page).toContain(MARK + "</strong></p><p>" + escapeHtml(MARK_NOTE));
+    if (n === 4) expect(page).toContain(escapeHtml(RECUSAL_NOTE));
+    expect(page.replace(escapeHtml(MARK_NOTE), "")).not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
   });
 
   it("distinguishes a fully recused member from an independent panel and rejects incomplete evidence", () => {
@@ -72,7 +72,7 @@ describe("an invented panel, including its patient partner", () => {
     employer.people[0]!.ties[0]!.kind = "practice";
     expect(derive(employer, day, "wider").mark).toBe(false);
     expect(derive(employer, "2027-01-01").overdue).toBe(false);
-    expect(renderGuideline(employer, "2027-01-02", false)).toContain("Overdue for recheck");
+    expect(renderGuideline(employer, "2027-01-02", false)).toContain("AskRigor’s next check is overdue.");
   });
 
   it("rejects uncited people, ties, complete disclosures and out-of-schema sources", () => {
@@ -88,20 +88,20 @@ describe("an invented panel, including its patient partner", () => {
   });
 });
 
-function serve(options: CreateAtlasPagesHandlerOptions, work: (url: string) => Promise<void>) {
-  return withGuidelineServer(createAtlasPagesHandler(options), work);
+function serve(options: CreateAtlasPagesHandlerOptions, work: (request: PageRequest) => Promise<void>) {
+  return work(guidelineRequest(createAtlasPagesHandler(options)));
 }
 describe("guideline pilot HTTP", () => {
   const path = "/atlas/guidelines";
   const e = fixture();
   it("keeps all three paths, navigation, search, sitemap and lookup separate while off", async () => {
     const source = new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore() });
-    await serve({ enabled: true, source }, async base => {
+    await serve({ enabled: true, source }, async request => {
       for (const tail of ["", "/invented-panel", "/invented-panel/person"])
-        expect((await fetch(base + path + tail)).status).toBe(404);
-      expect((await fetch(base + path + "/invented-panel/person", { method: "POST" })).status).toBe(404);
+        expect((await request(path + tail)).status).toBe(404);
+      expect((await request(path + "/invented-panel/person", { method: "POST" })).status).toBe(404);
       for (const route of ["/atlas", "/atlas/search?q=invented", "/atlas/sitemap.xml"]) {
-        const response = await fetch(base + route); expect(response.status).toBe(200);
+        const response = await request(route); expect(response.status).toBe(200);
         expect(await response.text()).not.toMatch(/\/atlas\/guidelines|An invented recommendation/u);
       }
       expect(JSON.stringify(await lookupAtlas({ query: "invented" }, { source }))).not.toContain(e.title);
@@ -110,27 +110,27 @@ describe("guideline pilot HTTP", () => {
   it("filters the listing, serves a detail and reopens only the reported slug after a protected submission", async () => {
     const store = new InMemoryAtlasPersonClaims();
     const other = { ...e, title: "Other recommendation", topic: "Second", issuer: "Other", country: "Elsewhere", slug: "other" };
-    await serve({ enabled: true, guidelines: { store, entries: [e, other] } }, async base => {
+    await serve({ enabled: true, guidelines: { store, entries: [e, other] } }, async request => {
       for (const k of ["topic", "issuer", "country"] as const) {
-        const page = await (await fetch(base + path + "?" + new URLSearchParams({ [k]: e[k] }))).text();
+        const page = await (await request(path + "?" + new URLSearchParams({ [k]: e[k] }))).text();
         expect(page).toContain(e.title); expect(page).not.toContain(other.title);
       }
-      const detail = base + path + "/" + e.slug;
-      expect(await (await fetch(detail)).text()).toContain(MARK);
-      const form = await (await fetch(detail + "/person")).text();
+      const detail = path + "/" + e.slug;
+      expect(await (await request(detail)).text()).toContain(MARK);
+      const form = await (await request(detail + "/person")).text();
       const token = /name="token" value="([^"]+)"/u.exec(form)![1]!;
       const sentence = /<option value="([a-f0-9]{64})"/u.exec(form)![1]!;
-      const post = (origin: string, key: string) => fetch(detail + "/person", { method: "POST", headers: { origin },
+      const post = (origin: string, key: string) => request(detail + "/person", { method: "POST", headers: { origin },
         body: new URLSearchParams({ token, sentence: key, what: "Private correction text.", email: "test@example.org", legal: "yes" }) });
       expect((await post("https://elsewhere.example", sentence)).status).toBe(403);
       expect((await post("https://askrigor.com", "absent")).status).toBe(400);
       expect((await post("https://askrigor.com", sentence)).status).toBe(200);
       expect(await (await post("https://askrigor.com", sentence)).text()).toContain("Already received");
       expect(await store.listQueue(10)).toMatchObject([{ subjectKind: "guideline", publicationNumber: e.slug, legal: true }]);
-      const opened = await (await fetch(detail)).text();
-      expect(opened).toContain("Reopened for review"); expect(opened).not.toContain(MARK);
+      const opened = await (await request(detail)).text();
+      expect(opened).toContain("Someone reported an error on this page"); expect(opened).not.toContain(MARK);
       expect(opened).not.toMatch(/Private correction text|test@example.org/u);
-      expect(await (await fetch(base + path + "/other")).text()).toContain(MARK);
+      expect(await (await request(path + "/other")).text()).toContain(MARK);
       const operatorOutput: string[] = [];
       const output = (line: string) => { operatorOutput.push(line); };
       expect(await runGuidelineReportsAdmin(["guideline-list"], store, output)).toBe(0);
@@ -138,15 +138,15 @@ describe("guideline pilot HTTP", () => {
       expect(reports).toMatchObject([{ slug: e.slug, whatIsWrong: "Private correction text." }]);
       const report = [e.slug, String(reports[0].disputeNumber)];
       expect(await runGuidelineReportsAdmin(["guideline-close", ...report, "Published record checked again."], store, output)).toBe(0);
-      const closed = await (await fetch(detail)).text();
+      const closed = await (await request(detail)).text();
       expect(closed).toContain(MARK);
       expect(closed).toContain("Published record checked again.");
       expect(closed).not.toMatch(/Private correction text|test@example.org/u);
       expect(await runGuidelineReportsAdmin(["guideline-reopen", ...report, "Further review needed."], store, output)).toBe(0);
-      const reopened = await (await fetch(detail)).text();
-      expect(reopened).toContain("Reopened for review");
+      const reopened = await (await request(detail)).text();
+      expect(reopened).toContain("Someone reported an error on this page");
       expect(reopened).not.toContain(MARK);
-      expect((await fetch(base + path + "/absent/person")).status).toBe(404);
+      expect((await request(path + "/absent/person")).status).toBe(404);
     });
   });
 });
@@ -174,10 +174,76 @@ describe("checked-in review previews", () => {
       const ownWords = { ...entry, sources: Object.fromEntries(Object.entries(entry.sources)
         .map(([id, source]) => [id, { ...source, quote: source.quote === null ? null : "." }])) };
       expect(Object.values(entry.sources).filter(s => s.quote !== null).every(s => page.includes(escapeHtml(s.quote!)))).toBe(true);
-      expect(textOf(renderGuideline(ownWords, day, false)))
+      expect(textOf(renderGuideline(ownWords, day, false).replace(escapeHtml(MARK_NOTE), "")))
         .not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
       expect(page).toContain(escapeHtml(entry.title)); expect(markdown).toContain(entry.title);
       expect(page).toContain(escapeHtml(derive(entry, day).label)); expect(markdown).toContain(derive(entry, day).label);
     }
+  });
+});
+
+describe("the words and payment lists readers see", () => {
+  it("removes the retired reader labels from the HTML, report forms and Markdown previews", () => {
+    // The fixed parts also catch variants with a different person, count, date or answer.
+    // The owner's mark, Conditional, source quotations and the explicitly kept labels may remain.
+    const retired = [
+      "No mark. In the public record", "points were not met or could not be confirmed", "This is not a finding that the advice is wrong",
+      "Personal industry money", "Ran or paid for a study weighed here", "Did a panel member run or pay for a study weighed here?",
+      "Did anyone on the panel receive a personal payment or transfer of value", "The money answer comes from the panel's own declarations",
+      "AskRigor read this guideline's public record", "A tie is a reason to read more carefully", "Population:", "Panel strength:", "Panel certainty:",
+      "Original recommendation wording not reached", "Original recommendation wording unavailable", "Current correction status unavailable",
+      "Reopened for review after a correction", "Ties at the top", "Direct ties among those who decided", "Indirect ties among those who decided",
+      "Ties kept out", "No ties found", "The record shows ties at the top", "The step reflects a documented tie",
+      "Other interests could not be fully checked", "The interests step could not be confirmed", "The available records do not establish",
+      "The records checked showed no ties that count", "has a transfer from", "These people stepped aside from this recommendation",
+      "The ten process checks", "Documented", "Unclear", "Falls short", "Scope and options", "Evidence search", "Benefits, harms and burdens",
+      "Certainty and strength", "Patient values", "Panel interests", "Voting rights and recusals", "Funder control", "Outside review and dissent",
+      "Currency and updating", "Panel members and recusals", "Counted as helping decide", "Stepped aside from discussion:",
+      "Stepped aside from the decision:", "Declaration read in full:", "personal payment or transfer of value", "payment or support to the employer",
+      "role running or paying for research", "practice income", "earlier public position", "other interest", "Payer or study:", "Health industry payer:",
+      "In the recommendation's field:", "In the disclosure period:", "Disclosure period:", "Guideline funding and control",
+      "paid for this guideline and has a direct interest", "Direct interest:", "Indirect interest:", "Evidence coverage",
+      "Roster, including chairs and patient partners", "Roles in the studies weighed", "Guideline payers", "Fixed three-year comparison",
+      "Wider interests", "Wider stakes among decision makers", "previously recommended the same thing:", "Evidence reviews and studies",
+      "single-entry fix", "One timed part of this entry's fix-round review took", "Initial review time reported:",
+    ];
+    const entries = [...readGuidelines(), { ...fixture(), wording: null }, ...[0, 1, 2, 3, 4, 5].map(atStep)].map(e => ({
+      ...e, wording: e.wording === null ? null : "Quotation", sources: Object.fromEntries(Object.entries(e.sources)
+        .map(([id, s]) => [id, { ...s, quote: s.quote === null ? null : "Quotation" }])),
+    }));
+    const pages = [
+      ...renderPreviews(entries).values(), renderGuidelineList(entries, new URLSearchParams(), day, undefined),
+      ...entries.flatMap(e => [renderMarkdown(e), renderGuideline(e, day, false), renderGuideline(e, day, true),
+        renderGuidelineDispute(e, "test")]),
+    ];
+    const shown = pages.map(p => textOf(p).replaceAll("&#39;", "'").replaceAll("’", "'")).join("\n");
+    for (const label of retired) expect(shown.includes(label), label).toBe(false);
+    expect(shown).not.toMatch(/\bstep [1-5] of 5\b/iu);
+  });
+
+  it("adds only the listed amounts, by person and currency, and puts each person's records inside their fold", () => {
+    const e = paymentsFixture();
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      const members = [...page.matchAll(/<details><summary>(.*?)<\/summary>([\s\S]*?)<\/details>/gu)];
+      const first = members.find(m => m[1]!.includes(e.people[0]!.name))!;
+      const other = members.find(m => m[1]!.includes(e.people[1]!.name))!;
+      expect(first[1]).toBe("Invented Junia Stell — Patient partner · 4 payments listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) · 1 with amount unknown");
+      expect(first[2]).toContain("Unnamed amount company");
+      expect(first[2]).toContain("Amount unknown");
+      expect(first[2]).toContain("ran or paid for a study");
+      expect(other[1]).toBe("Invented Lea Bov — Patient partner · 0 payments listed");
+      expect(other[2]).not.toContain("Unnamed amount company");
+    }
+  });
+
+  it("counts every dated register payment in a grouped entry and keeps unknown currencies out of currency totals", () => {
+    const e = atStep(2);
+    e.people[0]!.ties[0]!.dates = "2025-07-01 USD 1,200.45 (record 8901), 2025-07-02 USD 12.35 (record 8902)";
+    e.people[0]!.ties.push({ ...e.people[0]!.ties[0]!, payments: [{ amount: "50", currency: null }] });
+    expect(renderGuideline(e, day, false)).toContain("3 payments listed · USD 1,212.80 (US Dollar) · 1 with currency unknown");
+    e.people[0]!.ties[0]!.payments = [{ amount: null, currency: "EUR" }, { amount: "0.00", currency: "USD" }];
+    expect(renderGuideline(e, day, false)).toContain(
+      "3 payments listed · USD 0.00 (US Dollar) · 1 with amount unknown (EUR, Euro) · 1 with currency unknown",
+    );
   });
 });

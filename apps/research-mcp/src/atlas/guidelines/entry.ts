@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 export const CHECKS = {
-  scope: "Scope and options", search: "Evidence search", outcomes: "Benefits, harms and burdens",
-  certainty: "Certainty and strength", values: "Patient values", interests: "Panel interests",
-  voting: "Voting rights and recusals", funding: "Funder control", review: "Outside review and dissent",
-  currency: "Currency and updating",
+  scope: "Does it say who the advice is for and which choices were compared?", search: "Does it say how and when the studies were searched for?", outcomes: "Does it weigh the benefits against the harms and the burden on patients?",
+  certainty: "Does it say how sure the panel is and how strongly it advises?", values: "Does it say how patients' own priorities were taken into account?", interests: "Are each panel member's money ties published?",
+  voting: "Does it say who could vote and who stepped aside?", funding: "Does it say who paid for the guideline and whether the payer could change it?", review: "Was it reviewed by outsiders, and are disagreements shown?",
+  currency: "Is there a plan to keep the advice up to date?",
 } as const;
 const text = z.string().trim().min(1);
 const day = z.iso.date();
@@ -17,10 +17,17 @@ const note = z.object({ text, refs });
 const interest = z.object({
   kind: z.enum(["personal", "employer", "study", "practice", "position", "other"]),
   payer: text, purpose: text, dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
+  // Each item is one listed payment. A record can name several, or give no amount or currency.
+  payments: z.array(z.object({
+    amount: z.string().regex(/^\d+(?:\.\d{1,2})?$/u).nullable(),
+    currency: z.string().regex(/^[A-Z]{3}$/u).nullable(),
+    date: text.optional(), record: text.optional(),
+  })).optional(),
   industryPayer: answer.optional(), afterDecision: z.boolean().optional(), checkedAgainst: text, refs: cited,
 });
 const member = z.object({
   name: text, role: text, chair: z.boolean(), decided: answer, leftDiscussion: answer, leftDecision: answer,
+  registerYears: z.array(z.string().regex(/^\d{4}$/u)).optional(),
   declarationRead: z.enum(["yes", "no", "none published"]), recusal: text, refs: cited, ties: z.array(interest),
 });
 const processCheck = z.object({

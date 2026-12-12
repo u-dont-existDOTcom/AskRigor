@@ -7,7 +7,7 @@ import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/a
 import { createAtlasPagesHandler, createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { renderMarkdown } from "../scripts/render-guideline-entries.mts";
-import { atStep, day, fixture, payment, withGuidelineServer } from "./fixtures/atlas-guideline.js";
+import { atStep, day, fixture, payment, guidelineRequest } from "./fixtures/atlas-guideline.js";
 
 describe("the guideline panel answers and five interests steps", () => {
   it("places an in-field other interest at the indirect step", () => {
@@ -68,7 +68,9 @@ describe("the guideline panel answers and five interests steps", () => {
     const e = atStep(2);
     e.people[0]!.decided = "unknown";
     expect(derive(e, day).step).toBe(2);
-    expect(renderGuideline(e, day, false)).toContain("Counted as helping decide: Yes");
+    const page = renderGuideline(e, day, false);
+    expect(page).toContain(escapeHtml("Took part in deciding: Can't tell"));
+    expect(page).toContain(escapeHtml("Voted: Can't tell"));
     Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
     expect(derive(e, day).step).toBe(4);
   });
@@ -77,7 +79,7 @@ describe("the guideline panel answers and five interests steps", () => {
     const e = fixture();
     e.people[0]!.ties.push({ ...payment, kind: "other", inPeriod: "no", afterDecision: true });
     expect(derive(e, day)).toMatchObject({ step: 5, mark: true });
-    expect(renderGuideline(e, day, false)).toContain("This interest started after the recommendation decision");
+    expect(renderGuideline(e, day, false)).toContain("This link began after the panel decided on the advice");
   });
 
   it("withholds the mark if the recommendation wording was not reached", () => {
@@ -137,10 +139,10 @@ describe("the guideline panel answers and five interests steps", () => {
     Object.assign(e.payers[0]!, { indirect: "yes", control: "Invented indirect payer stake." });
     expect(derive(e, day).step).toBe(3);
     const page = renderGuideline(e, day, false);
-    const position = page.indexOf("step 3 of 5");
+    const position = page.indexOf("3 of 5:");
     const stake = page.indexOf("Invented indirect payer stake.", position);
     expect(stake).toBeGreaterThan(position);
-    expect(stake).toBeLessThan(page.indexOf("The ten process checks"));
+    expect(stake).toBeLessThan(page.indexOf("Ten questions about how the advice was made"));
   });
 });
 
@@ -211,11 +213,10 @@ describe("guideline pages, report status and pilot switch", () => {
       try {
         const env: NodeJS.ProcessEnv = { ASKRIGOR_ATLAS_PAGES: "enabled" };
         if (value !== undefined) env.ASKRIGOR_ATLAS_GUIDELINES = value;
-        await withGuidelineServer(createAtlasPagesHandlerFromEnv(env), async base => {
-          const response = await fetch(base + path);
-          expect(response.status).toBe(value === "enabled" ? 200 : 404);
-          expect((await response.text()).includes("An invented recommendation")).toBe(value === "enabled");
-        });
+        const request = guidelineRequest(createAtlasPagesHandlerFromEnv(env));
+        const response = await request(path);
+        expect(response.status).toBe(value === "enabled" ? 200 : 404);
+        expect((await response.text()).includes("An invented recommendation")).toBe(value === "enabled");
       } finally {
         catalogRead.mockRestore();
       }
@@ -223,15 +224,14 @@ describe("guideline pages, report status and pilot switch", () => {
 
   it("marks the listing, detail and correction pages noindex", async () => {
     const e = fixture();
-    await withGuidelineServer(createAtlasPagesHandler({
+    const request = guidelineRequest(createAtlasPagesHandler({
       enabled: true, guidelines: { entries: [e], store: new InMemoryAtlasPersonClaims() },
-    }), async base => {
-      for (const tail of ["", "/" + e.slug, "/" + e.slug + "/person"]) {
-        const response = await fetch(base + path + tail);
-        expect(response.status).toBe(200);
-        expect(await response.text()).toContain('<meta name="robots" content="noindex">');
-      }
-    });
+    }));
+    for (const tail of ["", "/" + e.slug, "/" + e.slug + "/person"]) {
+      const response = await request(path + tail);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('<meta name="robots" content="noindex">');
+    }
   });
 
   it("keeps the Atlas available when a guideline file is malformed", async () => {
@@ -239,12 +239,11 @@ describe("guideline pages, report status and pilot switch", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const handler = createAtlasPagesHandlerFromEnv({ ASKRIGOR_ATLAS_PAGES: "enabled", ASKRIGOR_ATLAS_GUIDELINES: "enabled" });
-      await withGuidelineServer(handler, async base => {
-        for (const suffix of ["", "/invented-panel", "/invented-panel/person"]) {
-          expect((await fetch(base + path + suffix)).status).toBe(404);
-        }
-        expect((await fetch(base + "/atlas/search")).status).toBe(200);
-      });
+      const request = guidelineRequest(handler);
+      for (const suffix of ["", "/invented-panel", "/invented-panel/person"]) {
+        expect((await request(path + suffix)).status).toBe(404);
+      }
+      expect((await request("/atlas/search")).status).toBe(200);
       expect(log).toHaveBeenCalled();
     } finally {
       brokenCatalog.mockRestore();
@@ -256,18 +255,17 @@ describe("guideline pages, report status and pilot switch", () => {
     const e = atStep(2);
     e.people[0]!.ties[0]!.inPeriod = "no";
     expect(derive(e, day)).toMatchObject({ industry: "No", step: 5, mark: true });
-    expect(renderGuideline(e, day, false)).toContain("no ties that count for this recommendation in its disclosure period");
+    expect(renderGuideline(e, day, false)).toContain("no panel member had a money tie about this advice");
   });
 
   it("shows unavailable correction status and no mark when the report store is absent", async () => {
     const e = fixture();
-    await withGuidelineServer(createAtlasPagesHandler({ enabled: true, guidelines: { entries: [e] } }), async base => {
-      const response = await fetch(base + path + "/" + e.slug);
-      expect(response.status).toBe(200);
-      const page = await response.text();
-      expect(page).toContain("Current correction status unavailable");
-      expect(page).not.toContain(MARK);
-    });
+    const request = guidelineRequest(createAtlasPagesHandler({ enabled: true, guidelines: { entries: [e] } }));
+    const response = await request(path + "/" + e.slug);
+    expect(response.status).toBe(200);
+    const page = await response.text();
+    expect(page).toContain("AskRigor could not check right now whether an error has been reported");
+    expect(page).not.toContain(MARK);
   });
 
   it("shows only the reopened entry without its mark on the listing", () => {
@@ -276,24 +274,24 @@ describe("guideline pages, report status and pilot switch", () => {
     const page = renderGuidelineList([first, second], new URLSearchParams(), day, new Set([second.slug]));
     const [beforeSecond, afterSecond] = page.split(second.title);
     expect(beforeSecond).toContain(MARK);
-    expect(beforeSecond).not.toContain("Reopened for review");
-    expect(afterSecond).toContain("Reopened for review");
+    expect(beforeSecond).not.toContain("Someone reported an error on this page");
+    expect(afterSecond).toContain("Someone reported an error on this page");
     expect(afterSecond).not.toContain(MARK);
   });
 
   it("puts the no-mark wording, unmet checks and tie explanation above entry details", () => {
     const e = atStep(2);
     e.checks.search.status = "Falls short";
-    const opening = "No mark. In the public record AskRigor read, 2 of 12 points were not met or could not be confirmed. This is not a finding that the advice is wrong.";
+    const opening = "AskRigor checks 12 things about how advice like this is made. For this advice, 10 are shown";
     for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const lead = output.indexOf(opening);
       expect(lead).toBeGreaterThan(-1);
-      expect(lead).toBeLessThan(output.indexOf("step 2 of 5"));
-      const check = output.indexOf("Evidence search", lead);
+      expect(lead).toBeLessThan(output.indexOf("2 of 5:"));
+      const check = output.indexOf("Does it say how and when the studies were searched for?", lead);
       expect(check).toBeGreaterThan(lead);
       const tie = output.indexOf(payment.purpose);
-      expect(tie).toBeGreaterThan(output.indexOf("step 2 of 5"));
-      expect(tie).toBeLessThan(output.indexOf("The ten process checks"));
+      expect(tie).toBeGreaterThan(output.indexOf("2 of 5:"));
+      expect(tie).toBeLessThan(output.indexOf("Ten questions about how the advice was made"));
       expect(output).not.toContain("Mark withheld");
     }
   });
@@ -315,5 +313,16 @@ describe("guideline pages, report status and pilot switch", () => {
       expect(page).toContain(e.translation.text);
       expect(page).toContain(e.translation.by);
     }
+  });
+});
+
+describe("positive participation labels", () => {
+  it.each([
+    ["no", "no", "Yes", "Yes"], ["yes", "yes", "No", "No"], ["no", "yes", "Yes", "No"],
+    ["unknown", "unknown", "Can't tell", "Can't tell"],
+  ] as const)("shows discussion and vote when the withdrawal fields are %s and %s", (discussion, decision, spoke, voted) => {
+    const e = fixture();
+    Object.assign(e.people[0]!, { leftDiscussion: discussion, leftDecision: decision, decided: decision === "yes" ? "no" : "yes" });
+    expect(renderGuideline(e, day, false)).toContain(escapeHtml(`Took part in the discussion: ${spoke}. Voted: ${voted}.`));
   });
 });
