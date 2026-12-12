@@ -183,8 +183,26 @@ if [[ ! $available =~ ^[0-9]+$ ]] || (( available * 1024 < need )); then
   fail "The off-server backup has insufficient free space for staging and its 1 GiB reserve."
 fi
 
-run_epoch=$(date -u +%s)
-run=$(date -u -d "@$run_epoch" +%Y-%m-%dT%H%M%SZ)
+# A run name is never used twice. A rerun within the same second, or after the clock stepped back, would put a new copy
+# under an earlier run's prefix, where that run's manifest could then describe different data. The last name taken is
+# recorded before the dump; a new run waits at most 5 seconds for the clock to pass it, and otherwise refuses.
+last_run=''
+if [[ -e $directory/last-run || -L $directory/last-run ]]; then
+  if [[ -f $directory/last-run && ! -L $directory/last-run ]]; then IFS= read -r last_run < "$directory/last-run" || true; fi
+  [[ $last_run =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z$ ]] ||
+    fail "The record of the last run's name is unreadable, so a new name could repeat it. Nothing was uploaded."
+fi
+for ((waited = 0; ; waited++)); do
+  run_epoch=$(date -u +%s)
+  run=$(date -u -d "@$run_epoch" +%Y-%m-%dT%H%M%SZ)
+  [[ -n $last_run && ! $run > $last_run ]] || break
+  if ((waited == 5)); then
+    fail "This run's name, $run, is not later than the last run's, $last_run: the clock is behind. A run name must never repeat. Nothing was uploaded."
+  fi
+  sleep 1
+done
+printf '%s\n' "$run" > "$directory/.last-run.new"
+mv -fT -- "$directory/.last-run.new" "$directory/last-run"
 files=()
 facts=()
 total_bytes=0

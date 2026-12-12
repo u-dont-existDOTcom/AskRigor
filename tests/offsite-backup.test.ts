@@ -358,10 +358,10 @@ describe("the daily locked copy", () => {
     expect(s3.requests).toEqual([]);
     expect(existsSync(join(state(), "last-success"))).toBe(false);
     expectNothingStaged();
-    const at = await backup({ FAKE_EPOCH: "1797131402", STAT_SIZE: "5000000000" });
+    const at = await backup({ FAKE_EPOCH: "1797131403", STAT_SIZE: "5000000000" });
     // Uploaded, with the warning for passing half the limit.
     expect(at.status).toBe(3);
-    expect(manifestOf("2026-12-13T031002Z"))
+    expect(manifestOf("2026-12-13T031003Z"))
       .toMatch(/^file askrigor_living_evidence askrigor_living_evidence\.pgdump\.age 5000000000 [0-9a-f]{64}$/mu);
   });
 
@@ -391,9 +391,9 @@ describe("the daily locked copy", () => {
         [{ TOC: join(work, "leaky-toc.txt") }, /held rows of a log that stays out of backups/u],
         [{ TOC: join(work, "empty-toc.txt") }, /holds no table data/u],
       ];
-      for (const [extra, message] of cases) {
+      for (const [index, [extra, message]] of cases.entries()) {
         s3.requests.length = 0;
-        const result = await backup({ FAKE_EPOCH: "1797217802", ...extra });
+        const result = await backup({ FAKE_EPOCH: String(1797217802 + index), ...extra });
         expect(result.status, JSON.stringify(extra)).toBe(1);
         expect(result.stderr).toMatch(message);
         expect(s3.requests).toEqual([]);
@@ -437,6 +437,41 @@ describe("the daily locked copy", () => {
       expect(next.status).toBe(0);
       expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131462\n2026-12-13T031102Z\n");
       expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-13T031102Z"]);
+    });
+
+  it("never reuses a run name: waits for the clock to pass the last one, and otherwise refuses before the dump",
+    { timeout: 60_000 }, async () => {
+      expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+      expect(readFileSync(join(state(), "last-run"), "utf8")).toBe("2026-12-13T031002Z\n");
+      const before = readFileSync(join(state(), "last-success"), "utf8");
+      const refusedFor = (clock: string) => `This run's name, ${clock}, is not later than the last run's, `
+        + "2026-12-13T031002Z: the clock is behind. A run name must never repeat. Nothing was uploaded.\n";
+      // The same second again, and a clock stepped back: five one-second waits, then a refusal before any dump.
+      for (const [epoch, name] of [["1797131402", "2026-12-13T031002Z"], ["1797131302", "2026-12-13T030822Z"]] as const) {
+        s3.requests.length = 0;
+        writeFileSync(join(work, "argv.log"), "");
+        const again = await backup({ FAKE_EPOCH: epoch });
+        expect(again).toMatchObject({ status: 1, stderr: refusedFor(name) });
+        expect(argv().match(/^sleep 1$/gmu)).toHaveLength(5);
+        expect(argv()).not.toContain("pg_dump --no-password");
+        expect(s3.requests).toEqual([]);
+        expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(before);
+        expect(readFileSync(join(state(), "last-run"), "utf8")).toBe("2026-12-13T031002Z\n");
+        expectNothingStaged();
+      }
+      // A clock that moves on: one wait, then the next second's name.
+      writeFileSync(join(work, "clock"), "1797131402");
+      writeFileSync(join(work, "bin", "date"), '#!/bin/sh\nif [ "$*" = "-u +%s" ]; then n=$(cat "$WORK/clock"); '
+        + 'echo "$n"; echo $((n + 1)) > "$WORK/clock"; exit 0; fi\nexec "$REAL_DATE" "$@"\n', { mode: 0o700 });
+      writeFileSync(join(work, "argv.log"), "");
+      expect(await backup()).toMatchObject({ status: 0, stderr: "" });
+      expect(argv().match(/^sleep 1$/gmu)).toHaveLength(1);
+      expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-13T031003Z"]);
+      expect(readFileSync(join(state(), "last-run"), "utf8")).toBe("2026-12-13T031003Z\n");
+      // A record that cannot be read could let a name repeat: refused.
+      writeFileSync(join(state(), "last-run"), "yesterday\n");
+      expect((await backup({ FAKE_EPOCH: "1797217802" })).stderr).toBe("The record of the last run's name is unreadable, so "
+        + "a new name could repeat it. Nothing was uploaded.\n");
     });
 
   it("warns once, after uploading, when a copy passes half the upload limit or free space falls under twice the need",
