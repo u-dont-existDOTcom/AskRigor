@@ -2,7 +2,9 @@
 
 Decided 10 December 2026 (owner answer 493: "493 1c 2b 3b"). The patches came from `578cc6fd`.
 GPT's finished branch included `main` at `b07cee28` and its plain-guidance first-result path; the review of 12
-December 2026 merged `main` at `525f5024` on top (the switch registry, the sense check, findings shown at once).
+December 2026 merged `main` on top each time it moved, last at `a5d53e88` (`git log --merges` names each merge). On
+that tree one test fails, `tests/sense-check.test.ts`: `full-protocol.ts` now imports `source-reading.ts`, which the
+sense check's pinned list of files does not hold. It is the fix round's first item.
 Nothing here is released:
 it changes research rules, what people see and which answers are "checked", so the release needs the owner's yes, and
 the rule wording below is a draft the owner sees first.
