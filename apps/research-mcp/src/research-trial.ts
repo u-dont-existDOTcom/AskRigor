@@ -70,12 +70,16 @@ export const researchTrialInputSchema = z.object({
   ownAiPlanner: z.boolean().optional(),
   // W48: optional, so a window set as before it still opens; left out, the table facts are off in the window.
   tableFacts: z.boolean().optional(),
+  // Owner answer 497b (10 Dec 2026; plan-additions.ts): the own-AI arm with the paid planner's additions, the trial's third
+  // arm. Optional, so every window set as before opens as before; left out, it is off.
+  ownAiPlanAdditions: z.boolean().optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
 
 /** An account's window while it runs: what it has on, and when it ends (milliseconds since the epoch). */
-export type ResearchTrialWindow = Readonly<Record<ResearchTrialSwitch, boolean> & { until: number; ownAiPlanner?: boolean }>;
+export type ResearchTrialWindow = Readonly<Record<ResearchTrialSwitch, boolean> & { until: number; ownAiPlanner?: boolean;
+  ownAiPlanAdditions?: boolean }>;
 
 export interface ResearchTrialWindows {
   /** Opens or changes an account's window, or ends it with 0 minutes; the window that then runs, if any. */
@@ -95,7 +99,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
   };
   const shown = (window: ResearchTrialWindow): ResearchTrialWindow =>
     ({ ...eachSwitch((name) => window[name]), until: window.until,
-      ...(window.ownAiPlanner === undefined ? {} : { ownAiPlanner: window.ownAiPlanner }) });
+      ...(window.ownAiPlanner === undefined ? {} : { ownAiPlanner: window.ownAiPlanner }),
+      ...(window.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: window.ownAiPlanAdditions }) });
   return {
     set(accountKey, { minutes, ...settings }) {
       if (!Number.isInteger(minutes) || minutes < 0 || minutes > RESEARCH_TRIAL_MAX_MINUTES) {
@@ -113,7 +118,8 @@ export function createResearchTrialWindows(now: () => number = Date.now): Resear
       const started = kept?.started ?? at;
       const until = Math.min(at + minutes * 60_000, started + RESEARCH_TRIAL_MAX_MINUTES * 60_000);
       const window = { ...eachSwitch((name) => settings[name] ?? false), until, started,
-        ...(settings.ownAiPlanner === undefined ? {} : { ownAiPlanner: settings.ownAiPlanner }) };
+        ...(settings.ownAiPlanner === undefined ? {} : { ownAiPlanner: settings.ownAiPlanner }),
+        ...(settings.ownAiPlanAdditions === undefined ? {} : { ownAiPlanAdditions: settings.ownAiPlanAdditions }) };
       windows.set(account, window);
       // It leaves memory when it ends, also when no later call comes to find it over.
       const forget = setTimeout(() => {
@@ -147,6 +153,14 @@ export function ownAiPlannerTrial(
   return window.ownAiPlanner === true ? "own_ai" : "paid";
 }
 
+/**
+ * Owner answer 497b (plan-additions.ts): the trial's third arm, the own-AI arm with the paid planner's additions. It holds
+ * only where the own-AI arm does and the account's own window also sets ownAiPlanAdditions; off by default.
+ */
+export function ownAiPlanAdditionsTrial(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): boolean {
+  return ownAiPlannerTrial(modes, window) === "own_ai" && window?.ownAiPlanAdditions === true;
+}
+
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
   const shown = SWITCH_NAMES.filter((name) => (name !== "geminiFinalCheck" || modes[name] === "trial") &&
@@ -161,6 +175,11 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
   });
   if (modes.ownAiPlanner === "trial") {
     descriptions.push("planning by your own AI is " + (ownAiPlannerTrial(modes, window) === "own_ai" ? "on" : "off"));
+    // Said only when the window sets it, so a window of the first two arms reads as before.
+    if (window?.ownAiPlanAdditions !== undefined) {
+      descriptions.push("AskRigor's planner adding to your own AI's plan is " +
+        (ownAiPlanAdditionsTrial(modes, window) ? "on" : "off"));
+    }
   }
   return descriptions.join("; ");
 }
@@ -187,6 +206,8 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
     // W48: the table facts are named only where the server has them in trial or dev.
     ...((modes.tableFacts ?? "off") !== "off" ? { tableFacts } : {}),
     ...(modes.ownAiPlanner === "trial" ? { ownAiPlanner: ownAiPlannerTrial(modes, window) === "own_ai" } : {}),
+    ...(modes.ownAiPlanner === "trial" && window?.ownAiPlanAdditions !== undefined
+      ? { ownAiPlanAdditions: ownAiPlanAdditionsTrial(modes, window) } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

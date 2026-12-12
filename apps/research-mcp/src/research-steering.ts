@@ -1314,7 +1314,7 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
   : DOUBT_BEFORE_PAID_PLAN;
 
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
-export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch): string {
+export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true): string {
   return [
     URGENT_FIRST,
     planned.ownAi === true
@@ -1330,8 +1330,9 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
         ? " and follow the new registration's planning instructions." : " (the plan is kept)."),
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
     ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
-    "Then call manage_research_access with action plan_research and these later_inputs, which carry the plan, " +
-      `changing nothing but what the next sentence adds: ${JSON.stringify(planned.later_inputs)} ` +
+    "Then call manage_research_access with action plan_research and " +
+      (inlineInputs ? "these later_inputs, which carry the plan, changing nothing but what the next sentence adds: " +
+        JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only what the next sentence adds.") + " " +
       `${PERSON_GO_AHEAD_RULE} Otherwise AskRigor gives each task a time range and says whether to ask the person ` +
       "first; when it says to ask, your reply is the message it gives, and the turn ends there.",
     ...(planned.asked ? [] : ["This plan was made from your research target alone. Next time give later_inputs.asked " +
@@ -1646,10 +1647,11 @@ export function steeringChoiceUnclear(choice: string | undefined): boolean {
  * answered, or one that asks or goes on either way, is planned as it came.
  */
 export function steeringChoiceUnclearDecides(plan: ResearchMenuInput, steering: ResearchSteering,
-  menu?: { digest: string; changed: boolean }, claims?: readonly ClaimAccount[]): boolean {
+  menu?: { digest: string; changed: boolean }, claims?: readonly ClaimAccount[],
+  additions?: ReadonlySet<number>): boolean {
   if (!steeringChoiceUnclear(plan.steering_choice)) return false;
   const next = (steering_choice: string) =>
-    planResearch({ ...plan, steering_choice }, steering, undefined, menu, claims).next;
+    planResearch({ ...plan, steering_choice }, steering, undefined, menu, claims, additions).next;
   return next(NO_CHOICE) !== next(plan.steering_choice!);
 }
 
@@ -1674,6 +1676,9 @@ export function steeringChoiceUnclearText(choice: string, example: CorrectedMenu
  * person before working.
  * An allocation is the person's answer only with person_answered true (PERSON_ANSWER_DECLARED), and a steering_choice
  * the menu gives decides in place of its steering_could_help (STEERING_CHOICE).
+ * Owner answer 497b: in the own-AI planner trial's third arm, the paid planner's additions to the person's AI's plan only
+ * add to it. The AI's own tasks get the recommendation they would get without them, and each addition is recommended on
+ * top of it as the menu's own judgments take any task, whatever its time.
  */
 export function planResearch(
   plan: ResearchMenuInput,
@@ -1684,6 +1689,10 @@ export function planResearch(
   menu?: { digest: string; changed: boolean; goOnAsked?: boolean },
   // Owner answer 413a: where each claim of the plain answer stands on this menu, on an account that has it.
   claims?: readonly ClaimAccount[],
+  // Owner answer 497b: the numbers of this menu's tasks that are the paid planner's additions to the person's AI's plan,
+  // recognised by their own lines on a menu whose plain-answer receipt was signed in the trial's third arm
+  // (recognisedAdditions).
+  additions?: ReadonlySet<number>,
 ): ResearchPlanResult {
   const done = new Set(plan.done ?? []);
   const steered = personSteered(plan);
@@ -1729,10 +1738,14 @@ export function planResearch(
   // is, each at its range's middle, while the total stays within the check-back allowance, or the first such task alone
   // when even it is longer; with the person's go-ahead for everything, every open task, whatever it could change and
   // however long. The person's marks (person_asked) take no part in it.
+  // Owner answer 497b: nor do the paid planner's additions, so none of them can take the place of one of the AI's tasks.
+  const addition = (n: number): boolean => additions?.has(n) === true;
+  const taken = ({ could_change }: PlannedTask, asLight: boolean): boolean =>
+    asLight || goAhead === "all" || could_change !== "detail";
   const selected = (asLight: boolean): { task: number; minutes: number }[] => {
     const chosen: { task: number; minutes: number }[] = [];
     let total = 0;
-    const candidates = open.filter(({ could_change }) => asLight || goAhead === "all" || could_change !== "detail")
+    const candidates = open.filter((task) => !addition(task.n) && taken(task, asLight))
       .sort((left, right) => CHANGE_ORDER[left.could_change] - CHANGE_ORDER[right.could_change] || left.n - right.n);
     for (const task of candidates) {
       const minutes = middle(task);
@@ -1753,20 +1766,25 @@ export function planResearch(
     // the menu's own judgments recommend stays recommended, so a task the person asked for never takes the place of
     // another, a task for a serious risk among them (Codex's review of 21 Nov 2026).
     const base = selected(light);
+    // Owner answer 497b: each of the paid planner's additions the menu's own judgments would take
+    // (one that could change the conclusion or how sure it is, or any with the person's go-ahead for everything) is
+    // recommended on top of the AI's own recommended tasks, whatever its time; it takes no time from them.
+    const onTop = open.filter((task) => addition(task.n) && taken(task, light))
+      .map((task) => ({ task: task.n, minutes: middle(task) }));
     // In a light look-up only what its go-ahead (LIGHT_LOOKUP) lets it do, opening one source and quoting its line:
     // a mark never adds people's reports, a search or an audit to it (a request for those makes the plan research, as
     // the rubric's lanes say).
     // AskRigor#527 (owner answer 424a): so is the open discovery search, the model's mark, outside a light look-up.
     const added = open.filter(({ n, kind, person_asked, discovery }) =>
         (person_asked === true || (discovery === true && !light)) &&
-        !base.some(({ task }) => task === n) && (!light || LIGHT_ADDABLE_KINDS.has(kind)))
+        ![...base, ...onTop].some(({ task }) => task === n) && (!light || LIGHT_ADDABLE_KINDS.has(kind)))
       .map((task) => ({ task: task.n, minutes: middle(task) }));
     // Which tasks are chosen goes by what each could change (above); the order they are done in is the menu's own,
     // the order to do them in (the planner's rubric and RESEARCH_MENU_SHAPE): the go-ahead says to do the recommended
     // tasks in order, and a task that uses an earlier one's result, or that the person's request needs first, comes
     // after it (Codex's rechecks of 21 Nov 2026; until then the list followed what each task could change, which could
     // put an audit before the reading it needs).
-    recommended = [...base, ...added].sort((left, right) => left.task - right.task);
+    recommended = [...base, ...onTop, ...added].sort((left, right) => left.task - right.task);
   }
   // A light menu with nothing to do is not a light look-up: the person gave its task no time, so the menu says what
   // any menu with nothing recommended says, and never to open and quote the source.
@@ -1884,10 +1902,11 @@ export function planResearch(
  * (STEERING_CHOICE). An allocation that is not used answers nothing here either.
  */
 export function steeringChoiceLeftOut(plan: ResearchMenuInput, steering: ResearchSteering,
-  menu?: { digest: string; changed: boolean }, claims?: readonly ClaimAccount[]): boolean {
+  menu?: { digest: string; changed: boolean }, claims?: readonly ClaimAccount[],
+  additions?: ReadonlySet<number>): boolean {
   if (plan.steering_choice !== undefined) return false;
   const next = (steering_could_help: boolean) =>
-    planResearch({ ...plan, steering_could_help }, steering, undefined, menu, claims).next;
+    planResearch({ ...plan, steering_could_help }, steering, undefined, menu, claims, additions).next;
   return next(true) === "ask" && next(false) === "go_on";
 }
 
@@ -2129,16 +2148,16 @@ export function cleanedReason(value: unknown): string | undefined {
  * and compares what the menu declares, never its words.
  */
 export function menuChoiceOf(plan: ResearchMenuInput, steering: ResearchSteering, reason: string | null,
-  claims?: readonly ClaimAccount[]): ResearchMenuChoiceInput | undefined {
+  claims?: readonly ClaimAccount[], additions?: ReadonlySet<number>): ResearchMenuChoiceInput | undefined {
   if (personSteered(plan) || !allocationAnswered(plan) || plan.person_answered !== true) return undefined;
   const byTask = (entries: readonly { task: number; minutes: number }[]) => {
     const minutes = new Map<number, number>();
     for (const { task, minutes: given } of entries) minutes.set(task, minutesSum([minutes.get(task) ?? 0, given]));
     return minutes;
   };
-  const given = byTask(planResearch(plan, steering, undefined, undefined, claims).recommended);
+  const given = byTask(planResearch(plan, steering, undefined, undefined, claims, additions).recommended);
   const offered = byTask(planResearch({ ...plan, allocation: undefined, person_answered: undefined,
-    person_go_ahead: undefined }, steering, undefined, undefined, claims)
+    person_go_ahead: undefined }, steering, undefined, undefined, claims, additions)
     .recommended);
   // Compared without the tasks either side gives no minutes: a recommended task whose estimate rounds to zero is
   // handed over with 0 minutes and then left out of the answered plan, and must not make "you decide" look like a
