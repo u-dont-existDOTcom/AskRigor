@@ -22,7 +22,7 @@ describe("approved source appraisal and author contact guidance", () => {
     expect(current).toContain("Owner-approved bug-triage repairs (463a, 3 Dec 2026)");
     expect(createHash("sha256").update(prior).digest("hex")).toBe("54578c7d29b2c6c7aa766d10233eb7cef2c3a3ae16398a6fa9f91a9941b0625b");
     expect(await getProtocolManifest("hrp")).toMatchObject({
-      version: "20.6.54", revisionDate: "2026-12-03", sha256: createHash("sha256").update(running).digest("hex"),
+      version: "20.6.55", revisionDate: "2026-12-12", sha256: createHash("sha256").update(running).digest("hex"),
     });
     expect(current).toContain("reader any verified article and supplement links");
     expect(current).toContain("the named recipient and message before sending correspondence");

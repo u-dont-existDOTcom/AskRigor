@@ -13,7 +13,7 @@ import {
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  ANSWER_READINGS, ANSWER_READING_LABELS, LINKED_READING_LABELS, READING_RESULT_WHEN, SHOWN_READINGS, compareReadings,
+  ANSWER_READINGS, ANSWER_READING_LABELS, BRACKET_FORM, bracketWords, LINKED_READING_LABELS, READING_RESULT_WHEN, SHOWN_READINGS, compareReadings,
   declarableReading, deepestRead, deepestShown, identifierShown, judgeSourceReading, linkedReading, readingResultNote, readingShown,
   receiptReadingNote, receiptReadings, sourceReadingGuidance, sourceReadingQuoteSchema, verifiedAnswerReading,
   type AnswerReading, type ShownReading
@@ -58,12 +58,16 @@ const check = (overrides: Record<string, unknown> = {}) =>
   assertNextStepsContract(finalizeResearch(input(overrides), { secret: SECRET }));
 const readingSteps = (result: FinalizeResearchOutput) => result.next_steps.filter((step) => step.includes("how it was read"));
 
+// A key source read through another tool, its abstract as key_sources' read_depth declares (owner answer 493 point 2:
+// "read through another tool, unseen by AskRigor" hid how much that tool read).
+const TOOL_ABSTRACT = "abstract read through another tool, not audited, unseen by AskRigor";
 // Each step, word for word.
-const missing = (id: string, reading?: AnswerReading) => reading === undefined
+const missing = (id: string, reading?: AnswerReading, words = reading === undefined ? "" : ANSWER_READING_LABELS[reading]) =>
+  reading === undefined
   ? `Key source ${id} is cited in the answer without saying how it was read: give it a read_depth its receipts ` +
     "support, say beside it how it was read, in the answer's language, and give later_inputs.source_reading an entry " +
     `for it, with source ${id}, that reading, and quote those words copied from answer_draft.`
-  : `Key source ${id} is cited in the answer without saying how it was read (${ANSWER_READING_LABELS[reading]}): say ` +
+  : `Key source ${id} is cited in the answer without saying how it was read (${words}): say ` +
     "so beside it, in the answer's language, and give later_inputs.source_reading an entry for it, with source " +
     `${id}, reading ${reading}, and quote those words copied from answer_draft.`;
 // The step for a reading claiming more: it names the verified reading, or with none what the receipts show, names the
@@ -73,14 +77,16 @@ const missing = (id: string, reading?: AnswerReading) => reading === undefined
 // 2026): the step names it as the most an entry may say, not as a reading the receipts show.
 // With read too, they show that reading read beside the lead, which the step names and never denies (Greptile's review
 // of #441, 13 Nov 2026).
+// With verifiedWords, the verified reading's words are those (another tool's reading, with how much that tool read).
 const claimsMore = (id: string, given: AnswerReading, verified: AnswerReading,
-  { shownOnly = false, offer = false, leadOnly = false, read }:
-  { shownOnly?: boolean; offer?: boolean; leadOnly?: boolean; read?: AnswerReading } = {}) => `source_reading gives ${id} ` +
+  { shownOnly = false, offer = false, leadOnly = false, read, verifiedWords = ANSWER_READING_LABELS[verified] }:
+  { shownOnly?: boolean; offer?: boolean; leadOnly?: boolean; read?: AnswerReading; verifiedWords?: string } = {}) =>
+  `source_reading gives ${id} ` +
   `the reading ${given} (${ANSWER_READING_LABELS[given]}), more than this call's receipts show: ` +
   (leadOnly ? (read === undefined ? "they show no reading of it, only a full-text lead that"
     : `they show ${read} (${ANSWER_READING_LABELS[read]}), and a full-text lead that`) +
     ` found no more of it readable than ${verified} (${ANSWER_READING_LABELS[verified]}), the most an entry may say.`
-    : (shownOnly ? "they show" : "this check verifies") + ` ${verified} (${ANSWER_READING_LABELS[verified]}).`) +
+    : (shownOnly ? "they show" : "this check verifies") + ` ${verified} (${verifiedWords}).`) +
   " Remove the " +
   `source_reading entry claiming ${given} for ${id}, or change its reading to ${verified}, with the answer's words ` +
   "saying so, in its language, copied into its quote" +
@@ -115,12 +121,12 @@ describe("source_reading: its shape and words", () => {
       full_text_read: "full text read",
       // The review of 5 Nov 2026: a full reading of the AI's own copy says so too, and a search's listing is no reading.
       search_copy_read: "full text read from a copy the AI found",
-      found_in_search: "found in a search, not read",
+      found_in_search: "only a search result",
       partial_text: "part of the text read",
       abstract_only: "abstract only",
-      conference_abstract: "abstract only",
+      conference_abstract: "conference abstract only",
       atlas_checked: "from a checked Atlas finding",
-      other_tool: "read through another tool, not checked by AskRigor"
+      other_tool: "read through another tool, unseen by AskRigor"
     });
     for (const label of Object.values(ANSWER_READING_LABELS)) expect(label).not.toMatch(/[;；]/u);
     // "Full text and figures analyzed" waits for AskRigor's figure reading, which isn't built: no label claims it.
@@ -203,18 +209,20 @@ const CASES: ReadonlyArray<Case> = [
 
 describe("each reading, as the check verified it", () => {
   it.each(CASES)("%s: named up front, asked for beside a cited study, and met by the answer's words", (reading, extra, source, receipts, shown) => {
-    const label = ANSWER_READING_LABELS[reading];
+    // A reading through another tool says how much that tool read (owner answer 493 point 2), as its source declares.
+    const toolRead = reading === "other_tool" ? { tool_read: "abstract_only" } : {};
+    const label = reading === "other_tool" ? TOOL_ABSTRACT : ANSWER_READING_LABELS[reading] + (shown ? "" : ", unseen by AskRigor");
     const keySources = [{ id: DOI, answer_marker: "Trial", ...source }];
     const atlas = reading === "atlas_checked" ? [ATLAS_QUOTE] : [];
     const cited = `[Trial](https://doi.org/${DOI}) compared two routines`;
     const blocked = check({ ...extra, key_sources: keySources, later_inputs: {},
       answer_draft: draft(`${cited}.`, ...atlas) });
     expect(blocked.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading, shown,
-      ...(receipts === undefined ? {} : { receipts }) }]);
+      ...(receipts === undefined ? {} : { receipts }), ...toolRead }]);
     expect(blocked.status).toBe("not_ready");
-    expect(readingSteps(blocked)).toEqual([missing(DOI, reading)]);
+    expect(readingSteps(blocked)).toEqual([missing(DOI, reading, label)]);
     const met = check({ ...extra, key_sources: keySources, answer_draft: draft(`${cited} (${label}).`, ...atlas),
-      later_inputs: { source_reading: [entry(DOI, reading)] } });
+      later_inputs: { source_reading: [entry(DOI, reading, label)] } });
     expect(met.next_steps).toEqual([]);
     expect(met.status).toMatch(/^ready/u);
     expect(advisoryNotes(met).join(" ")).not.toContain("source_reading");
@@ -296,7 +304,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(advisoryNotes(result)).toContain(claimsLess(DOI, "abstract_only", "full_text_audited"));
   });
 
-  it("takes another tool's reading as the AI's own account, only where key_sources declares it read so", () => {
+  it("takes another tool's reading as unseen by AskRigor, only where key_sources declares it read so", () => {
     const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Trial" };
     const words = ANSWER_READING_LABELS.other_tool;
     const result = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }],
@@ -308,7 +316,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     const more = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (full text read) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_read")] } });
-    expect(more.next_steps).toEqual([claimsMore(DOI, "full_text_read", "other_tool")]);
+    expect(more.next_steps).toEqual([claimsMore(DOI, "full_text_read", "other_tool", { verifiedWords: TOOL_ABSTRACT })]);
     // The recheck of 5 Nov 2026: for a source key_sources doesn't declare read through another tool (other_route
     // read), it is no reading AskRigor can set aside: it claims more than the check verifies, whatever that is.
     const unrouted = check({ receipts: [PUBMED], key_sources: [{ ...lead, id: DOI, other_route: undefined }],
@@ -318,6 +326,44 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     const audited = check({ answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${words}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, "other_tool")] } });
     expect(audited.next_steps).toEqual([claimsMore(DOI, "other_tool", "full_text_audited")]);
+  });
+
+  // Owner answer 493 point 2: "read through another tool, unseen by AskRigor" hid how much that tool read. The
+  // review of W55's first build: the new words reached only sourceBracket, while the result's line, the steps and the
+  // panel still gave the old ones. Each now says how much that tool read, as key_sources' read_depth declares it.
+  it("says how much another tool read wherever the check words a reading through it", () => {
+    const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Trial" };
+    const cited = `[Trial](https://doi.org/${DOI}) compared two routines`;
+    const blocked = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }], later_inputs: {},
+      answer_draft: draft(`${cited}.`) });
+    expect(readingSteps(blocked)).toEqual([missing(DOI, "other_tool", TOOL_ABSTRACT)]);
+    const line = sourceReadingGuidance(blocked.source_reading!);
+    expect(line).toContain(`"Trial" (${DOI}), "${TOOL_ABSTRACT}" (other_tool)`);
+    expect(line).not.toContain(ANSWER_READING_LABELS.other_tool);
+    const unshownQuote = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }],
+      answer_draft: draft(`${cited}.`), later_inputs: { source_reading: [entry(DOI, "other_tool", TOOL_ABSTRACT)] } });
+    expect(readingSteps(unshownQuote)).toEqual([`source_reading's quote for ${DOI} is not in the answer: say beside ` +
+      `it how it was read (${TOOL_ABSTRACT}), in the answer's language, and copy those words exactly from answer_draft ` +
+      "into the entry's quote."]);
+    // Part of the text, as read_depth declares it; with a depth that says nothing was read, the words can't say how much.
+    const part = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead, read_depth: "partial_text" }],
+      later_inputs: {}, answer_draft: draft(`${cited}.`) });
+    expect(part.source_reading).toEqual([expect.objectContaining({ reading: "other_tool", tool_read: "partial_text" })]);
+    expect(readingSteps(part)).toEqual([missing(DOI, "other_tool",
+      "part of the text read through another tool, not audited, unseen by AskRigor")]);
+    const nothing = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead, read_depth: "inaccessible" }],
+      later_inputs: {}, answer_draft: draft(`${cited}.`) });
+    expect(nothing.source_reading).toEqual([expect.not.objectContaining({ tool_read: expect.anything() })]);
+    expect(readingSteps(nothing)).toEqual([missing(DOI, "other_tool")]);
+  });
+
+  it.each(["full_text_read", "full_text_audited"])("withholds other-tool words for unsupported depth %s", (depth) => {
+    const result = check({ receipts: [LEAD], key_sources: [{ id: DOI, status: "lead_only", read_depth: depth,
+      other_route: "read", answer_marker: "Trial" }], later_inputs: {} });
+    expect(result.next_steps).toContainEqual(expect.stringContaining(`cannot support read_depth ${depth}`));
+    expect(result.source_reading).toEqual([expect.objectContaining({ reading: "other_tool" })]);
+    expect(result.source_reading![0]).not.toHaveProperty("tool_read");
+    expect(sourceReadingGuidance(result.source_reading!)).toContain(ANSWER_READING_LABELS.other_tool);
   });
 
   // The recheck of 5 Nov 2026: an honest entry beside one claiming more no longer lets it pass.
@@ -454,7 +500,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(run("inaccessible").next_steps).toEqual([claimsMore(DOI, "abstract_only", "inaccessible", { offer: true })]);
     const raised = run("abstract_only");
     expect(raised.next_steps).toEqual([]);
-    // Declared so, it stands as the AI's account, which the panel lists apart, with what the receipt shows.
+    // Declared so, it stands as unseen by AskRigor, which the panel lists apart, with what the receipt shows.
     expect(raised.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "abstract_only",
       shown: false, receipts: "lead_paywalled" }]);
   });
@@ -633,12 +679,15 @@ describe("the check: a cited key source says how it was read", () => {
 // tests/analysis-staging.test.ts and tests/mcp-tools.test.ts check them there).
 describe("the tools that read a paper name its words before the first final check", () => {
   // 11 Nov 2026: the entry's exact fields, from the first call, and what happens without it.
-  const say = (when: string, label: string) => `${when}, say "${label}" beside it in the answer, in the answer's ` +
-    "language, and give finalize_research, from its first call, an entry in later_inputs.source_reading as " +
-    "{source, reading, quote}: source this study's id as key_sources gives it, reading " +
-    `${(Object.keys(ANSWER_READING_LABELS) as AnswerReading[]).find((key) => ANSWER_READING_LABELS[key] === label)}, ` +
+  // W55 point 4 (owner answer 493): the reading's bracket words (bracketWords), and then the bracket's form.
+  const readingOf = (label: string) =>
+    (Object.keys(ANSWER_READING_LABELS) as AnswerReading[]).find((key) => ANSWER_READING_LABELS[key] === label)!;
+  const say = (when: string, label: string) => `${when}, say "${bracketWords(readingOf(label))}" beside it in the ` +
+    "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
+    "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
+    `${readingOf(label)}, ` +
     "and quote those words as answer_draft has them. The final check holds back an answer that cites this study as a " +
-    "key source without saying how it was read.";
+    `key source without saying how it was read. ${BRACKET_FORM}`;
 
   it("words each reading tool's sentence", () => {
     expect(readingResultNote(READING_RESULT_WHEN.record, "abstract_only")).toBe(say("If the answer cites this study " +
@@ -675,15 +724,16 @@ describe("the tools that read a paper name its words before the first final chec
   it("leaves the final check out of the sentence on Gemini", () => {
     for (const when of Object.values(READING_RESULT_WHEN)) {
       const words = readingResultNote(when, "abstract_only", false);
-      expect(words).toBe(`${when}, say "abstract only" beside it in the answer, in the answer's language.`);
+      expect(words).toBe(`${when}, say "abstract only, not audited" beside it in the answer, in the answer's language. ` +
+        BRACKET_FORM);
       expect(words).not.toContain("finalize_research");
       expect(words).not.toContain("final check");
     }
     expect(receiptReadingNote(audit, SECRET, false)).toBe("With this study's methods audited, say " +
-      `"${AUDITED}" beside it in the answer, in the answer's language.`);
+      `"${AUDITED}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
     expect(receiptReadingNote(sign("full_text_read", { doi: DOI, content: "b".repeat(16) }), SECRET, false))
-      .toBe("With this study's full text read to its end, say \"full text read\" beside it in the answer, in the " +
-        "answer's language.");
+      .toBe("With this study's full text read to its end, say \"full text read, not audited\" beside it in the " +
+        `answer, in the answer's language. ${BRACKET_FORM}`);
   });
 
   // The timing runs of 10 Nov 2026: all 17 checks that held an answer back were a turn's first, most over a reading the
@@ -709,11 +759,15 @@ describe("the result names each reading up front, and the panel lists it", () =>
       { source: DOI, name: `"Trial" (${DOI})`, reading: "full_text_audited", shown: true },
       { source: PMID, name: PMID, reading: "abstract_only", shown: false, receipts: "found_in_search" },
       { source: OTHER_DOI, name: OTHER_DOI, reading: "partial_text", shown: false },
-      { source: "PMC7654321", name: "PMC7654321", reading: "other_tool", shown: false, receipts: "inaccessible" }
+      { source: "PMC7654321", name: "PMC7654321", reading: "other_tool", shown: false, receipts: "inaccessible",
+        tool_read: "partial_text" },
+      { source: "PMC1234567", name: "PMC1234567", reading: "other_tool", shown: false }
     ])).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "full text read, methods audited by AskRigor" (full_text_audited); ` +
-      `${PMID}, "abstract only" (abstract_only), by your account alone: AskRigor's receipts show "found in a search, ` +
-      `not read"; ${OTHER_DOI}, "part of the text read" (partial_text), by your account alone: no receipt here shows ` +
-      `it; PMC7654321, "read through another tool, not checked by AskRigor" (other_tool).`);
+      `${PMID}, "abstract only, not audited, unseen by AskRigor" (abstract_only), AskRigor's receipts show "only a search result"; ${OTHER_DOI}, "part of the text read, not audited, unseen by AskRigor" (partial_text), ` +
+      // Owner answer 493 point 2: a reading through another tool says how much that tool read, when key_sources
+      // declares it (tool_read); with none declared, the words can't say it.
+      `no receipt here shows it; PMC7654321, "part of the text read through another tool, not audited, unseen by AskRigor" (other_tool); PMC1234567, "read through another tool, unseen by AskRigor" (other_tool). ` +
+      BRACKET_FORM);
   });
 
   it.each(["/mcp", "/mcp/claude"] as const)("gives the line on %s before a check blocks, and none without key sources", async (mcpSurface) => {
@@ -753,11 +807,11 @@ describe("the result names each reading up front, and the panel lists it", () =>
     const checked = fold(render(passed), "What AskRigor checked");
     expect(checked.children.map(({ textContent }) => textContent)).toContain(`What AskRigor read: "Trial" (${DOI}), ` +
       `full text read, methods audited by AskRigor; ${PMID}, abstract only.`);
-    expect(checked.textContent).not.toContain("As the AI gives them");
+    expect(checked.textContent).not.toContain("What the AI says it read");
     const blocked = check({ later_inputs: {} });
     expect(blocked.source_reading).toHaveLength(1);
     expect(render(blocked).textContent).not.toContain("What AskRigor read");
-    expect(render(blocked).textContent).not.toContain("As the AI gives them");
+    expect(render(blocked).textContent).not.toContain("What the AI says it read");
     // Only the panel's own words: an entry it does not know is left out.
     expect(fold(render({ ...passed, source_reading: [{ source: DOI, name: "Trial", reading: "figures_read" }] }),
       "What AskRigor checked").textContent).not.toContain("What AskRigor read");
@@ -767,7 +821,7 @@ describe("the result names each reading up front, and the panel lists it", () =>
 // The review of 5 Nov 2026: a search's listing alone showed "abstract only" under "What AskRigor read". The panel lists
 // only the readings AskRigor's receipts show, and the others apart, as the AI gives them, with what the receipts show.
 describe("the panel lists apart the readings AskRigor's receipts don't show", () => {
-  it("names what the receipts do show beside the AI's own account", () => {
+  it("names what the receipts do show beside a declared reading", () => {
     const listed = sign("literature_search", { src: "pubmed", q: discoveryQueryDigest(["reading trial"]), ret: 1,
       ids: [PMID], n: 1 });
     const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Elsewhere" };
@@ -775,21 +829,21 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
       key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
         { id: PMID, status: "lead_only", read_depth: "abstract_only" }, { id: OTHER_DOI, ...lead }],
       answer_draft: draft(STUDY, `[A cohort](https://pubmed.ncbi.nlm.nih.gov/${PMID}/) (abstract only) agreed.`,
-        `[Elsewhere](https://doi.org/${OTHER_DOI}) (${ANSWER_READING_LABELS.other_tool}) agreed too.`),
+        `[Elsewhere](https://doi.org/${OTHER_DOI}) (${TOOL_ABSTRACT}) agreed too.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_audited"), entry(PMID, "abstract_only"),
-        entry(OTHER_DOI, "other_tool")] } });
+        entry(OTHER_DOI, "other_tool", TOOL_ABSTRACT)] } });
     expect(passed.status).toBe("ready_with_limits");
     expect(passed.source_reading).toEqual([
       { source: DOI, name: `"Trial" (${DOI})`, reading: "full_text_audited", shown: true },
       { source: PMID, name: PMID, reading: "abstract_only", shown: false, receipts: "found_in_search" },
       { source: OTHER_DOI, name: `"Elsewhere" (${OTHER_DOI})`, reading: "other_tool", shown: false,
-        receipts: "lead_abstract_readable" }
+        receipts: "lead_abstract_readable", tool_read: "abstract_only" }
     ]);
     const lines = fold(render(passed), "What AskRigor checked").children.map(({ textContent }) => textContent);
     expect(lines).toContain(`What AskRigor read: "Trial" (${DOI}), full text read, methods audited by AskRigor.`);
-    expect(lines).toContain(`As the AI gives them, which AskRigor's receipts don't show: ${PMID}, abstract only ` +
-      `(AskRigor's receipts show: found in a search, not read); "Elsewhere" (${OTHER_DOI}), read through another tool, ` +
-      "not checked by AskRigor.");
+    expect(lines).toContain(`What the AI says it read: ${PMID}, abstract only, unseen by AskRigor ` +
+      `(AskRigor's receipts show: only a search result); "Elsewhere" (${OTHER_DOI}), abstract read through ` +
+      "another tool, not audited, unseen by AskRigor.");
     // A PubMed record without an abstract shows its record, not an abstract.
     const bare = sign("pubmed_record", { pmid: PMID, doi: OTHER_DOI, abs: "0" });
     const record = check({ receipts: [audit, bare],
@@ -806,7 +860,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
   // part of whose text, was readable as one AskRigor read that far, and listed it under "What AskRigor read".
   // Greptile's review of 12 Nov 2026: a lead's result gives the AI where a copy is and what state it is in, and none of
   // its text, so what was readable at a source is no reading AskRigor's receipts show. The answer's "abstract only"
-  // still passes, as the AI's own account, and the panel lists it apart, with the lead's own words beside it.
+  // still passes, as unseen by AskRigor, and the panel lists it apart, with the lead's own words beside it.
   it("words each lead's state as the check's note does, and lists apart an abstract or a part only a lead found readable", () => {
     const lead = (state: string) => sign("full_text_lead", { doi: DOI, state });
     const run = (state: string, depth: string) => check({ receipts: [lead(state)],
@@ -821,19 +875,20 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(abstract.next_steps).toEqual([]);
     expect(abstract.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "abstract_only",
       shown: false, receipts: "lead_abstract_readable" }]);
-    expect(lines(abstract)).toContain(`As the AI gives them, which AskRigor's receipts don't show: "Trial" (${DOI}), ` +
-      "abstract only (AskRigor's receipts show: only its abstract was readable).");
+    expect(lines(abstract)).toContain(`What the AI says it read: "Trial" (${DOI}), ` +
+      "abstract only, unseen by AskRigor (AskRigor's receipts show: only its abstract was readable).");
     expect(lines(abstract).join("\n")).not.toContain("What AskRigor read");
     // The result's line tells the AI the same, before the answer is written.
-    expect(sourceReadingGuidance(abstract.source_reading!)).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "abstract only" ` +
-      "(abstract_only), by your account alone: AskRigor's receipts show \"only its abstract was readable\".");
+    expect(sourceReadingGuidance(abstract.source_reading!)).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "abstract only, ` +
+      "not audited, unseen by AskRigor\" (abstract_only), AskRigor's receipts show \"only its abstract was " +
+      `readable\". ${BRACKET_FORM}`);
     const part = run("PARTIAL_TEXT_READABLE", "partial_text");
     expect(part.status).toBe("ready_with_limits");
     expect(part.next_steps).toEqual([]);
     expect(part.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "partial_text",
       shown: false, receipts: "lead_part_readable" }]);
-    expect(lines(part)).toContain(`As the AI gives them, which AskRigor's receipts don't show: "Trial" (${DOI}), ` +
-      "part of the text read (AskRigor's receipts show: only part of its text was readable).");
+    expect(lines(part)).toContain(`What the AI says it read: "Trial" (${DOI}), ` +
+      "part of the text read, unseen by AskRigor (AskRigor's receipts show: only part of its text was readable).");
     expect(lines(part).join("\n")).not.toContain("What AskRigor read");
     // An abstract said to be read where a lead found part of the text readable is the AI's account too.
     expect(run("PARTIAL_TEXT_READABLE", "abstract_only").source_reading).toEqual([{ source: DOI,
@@ -843,7 +898,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(run("CANDIDATE_FOUND_FETCH_BLOCKED", "route_error").source_reading![0]).toMatchObject({ reading: "route_error", shown: true });
     // A secondary account stands apart, with the lead's own words beside it.
     const words = (state: string) => fold(render(run(state, "secondary_only")), "What AskRigor checked").children
-      .map(({ textContent }) => textContent).find((line) => line.startsWith("As the AI gives them"));
+      .map(({ textContent }) => textContent).find((line) => line.startsWith("What the AI says it read"));
     expect(words("ABSTRACT_ONLY")).toContain("(AskRigor's receipts show: only its abstract was readable)");
     expect(words("PARTIAL_TEXT_READABLE")).toContain("(AskRigor's receipts show: only part of its text was readable)");
     expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, its full text needs a login or a subscription)");
@@ -926,7 +981,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     const of = (...shown: ShownReading[]) => linkedReading(new Set(shown));
     expect(of("lead_abstract_readable")).toBe("found_in_search");
     expect(of("lead_part_readable")).toBe("found_in_search");
-    expect(LINKED_READING_LABELS[of("lead_abstract_readable")]).toBe("found in a search, not read");
+    expect(LINKED_READING_LABELS[of("lead_abstract_readable")]).toBe("only a search result");
     // Beside the lead, what another receipt shows read is the reading, and no deeper.
     expect(of("lead_part_readable", "abstract_only")).toBe("abstract_only");
     expect(of("lead_abstract_readable", "metadata_only")).toBe("metadata_only");

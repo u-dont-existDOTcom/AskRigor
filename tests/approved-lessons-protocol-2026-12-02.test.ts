@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
+import { undoSourceReading493Hrp } from "./helpers/undo-source-reading-493.js";
 
 describe("owner-approved December lesson guidance", () => {
   let protocol: string;
@@ -17,7 +18,8 @@ describe("owner-approved December lesson guidance", () => {
   afterAll(() => {
     const initial = undoApprovedLessonRules(protocol);
     const selfCheck = (text: string) => text.match(/<FinalSelfCheck[\s\S]*?<\/FinalSelfCheck>/u)?.[0];
-    expect(selfCheck(protocol)).toBe(selfCheck(initial));
+    // HRP 20.6.55 (owner answer 493 2b) changed FS190 since: these rules' own version is read through its undo helper.
+    expect(selfCheck(undoSourceReading493Hrp(protocol))).toBe(selfCheck(initial));
   });
 
   it("Describe the evidence required for population policy reviews", () => {

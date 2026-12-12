@@ -2545,7 +2545,7 @@ out of the panel field. The preview adds no requests to outside providers and st
   (owner answer 147a) records how the model says it used another full-text tool
   the app has connected: `read`, `unavailable`, `cost` or `none`. AskRigor cannot
   see the app's other tools and sends nothing to them; a study declared `read`
-  is reported as read through another tool, not audited by AskRigor. These
+  is reported with its declared reading depth and the mark “unseen by AskRigor”. These
   declarations are request-local and are not logged or persisted.
 - Public Atlas lookup (`search_research_frontiers`, 26 October 2026) receives bounded query words (300
   characters, 20 words), an optional exact topic key and an optional research target. It reads only the public

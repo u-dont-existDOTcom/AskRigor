@@ -1,5 +1,5 @@
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
-// word (main-texts.json holds them, computed on main 578cc6fd by tests/fixtures/plain-guidance/cases.ts); where it holds,
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -412,6 +412,8 @@ describe("where the switch holds", () => {
   it("(e) first inspect describes the active full protocol and the scope of the final check", async () => {
     for (const text of [fullProtocol.FULL_PROTOCOL_INSPECT_PLAIN, fullProtocol.FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN]) {
       expect(text).toContain("Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action first");
+      expect(text).toContain("in parentheses right after its name or citation, at its first use as evidence");
+      expect(text).toContain('add "unseen by AskRigor" to the note');
       for (const order of ORDERS) expect(text, order).not.toContain(order);
     }
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");

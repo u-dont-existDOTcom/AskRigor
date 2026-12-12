@@ -1,7 +1,10 @@
+import { untraceableCitationMarkers } from "../../apps/research-mcp/src/citation-markers.js";
+import { sourceLinkProse } from "../../apps/research-mcp/src/source-link-prose.js";
+import { askRigorAddress, draftLinks } from "../../apps/research-mcp/src/own-account-readings.js";
 import {
   finalizeResearch, normalizeIdentifier, type FinalizeResearchOptions
 } from "../../apps/research-mcp/src/research-finalization-gate.js";
-import { ANSWER_READING_LABELS, type AnswerReading } from "../../apps/research-mcp/src/source-reading.js";
+import { ANSWER_READING_LABELS, ownBracketWords, type AnswerReading } from "../../apps/research-mcp/src/source-reading.js";
 
 type Entry = { source: string; reading?: string; quote: string };
 type KeySource = { id: string; read_depth?: string; other_route?: string };
@@ -30,6 +33,59 @@ export function fixtureReadingWords(source: KeySource): string {
  * A fixture whose test sets later_inputs aside takes the entries at the top level, which the runtime also reads.
  */
 export function withSourceReading<T>(
+  input: T,
+  { topLevel = false, check }: { topLevel?: boolean; check?: FinalizeResearchOptions } = {}
+): T {
+  const secret = process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET;
+  const options = check ?? (secret === undefined ? undefined : { secret });
+  return withOwnReadings(withKeySourceReading(input, { topLevel, check }), options, topLevel);
+}
+
+/**
+ * Owner answer 493 1c (10 Dec 2026): each link no verified receipt ties to a source, and each ChatGPT source marker,
+ * needs the AI's own account of how it was read, beside it and in later_inputs.source_reading, or the read_depth check
+ * holds the answer back. As for key sources (5 Nov 2026), fixtures that isolate other checks get, with the check's
+ * options, an entry for each such source, reading own_search_result and quoting that reading's words, which a
+ * paragraph of their own at the draft's end shows, so 1c changes no other check. Which links have a record is the
+ * check's to say: give each candidate an entry first, then keep the candidates in its reported readings. Entries a fixture gives itself are kept.
+ */
+function withOwnReadings<T>(input: T, options: FinalizeResearchOptions | undefined, topLevel: boolean): T {
+  if (options === undefined || input === null || typeof input !== "object") return input;
+  const raw = input as Record<string, unknown>;
+  if (typeof raw.answer_draft !== "string" || raw.answer_draft.trim() === "") return input;
+  const draft = raw.answer_draft;
+  const later = raw.later_inputs !== null && typeof raw.later_inputs === "object" && !Array.isArray(raw.later_inputs)
+    ? raw.later_inputs as Record<string, unknown> : {};
+  const atTop = Array.isArray(raw.source_reading) || (topLevel && !Array.isArray(later.source_reading));
+  const given = (Array.isArray(raw.source_reading) ? raw.source_reading
+    : Array.isArray(later.source_reading) ? later.source_reading : []) as Entry[];
+  const named = new Set(given.map(({ source }) => String(source).trim()));
+  const lines = sourceLinkProse(draft);
+  const candidates = [...new Set([...draftLinks(lines), ...untraceableCitationMarkers(draft)])]
+    .filter((source) => !named.has(source) && !askRigorAddress(source, process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
+  if (candidates.length === 0) return input;
+  const words = ownBracketWords("own_search_result");
+  const build = (sources: readonly string[]): T => {
+    if (sources.length === 0) return input;
+    const entries = [...given, ...sources.map((source) => ({ source, reading: "own_search_result", quote: words }))];
+    return {
+      ...input,
+      ...(draft.toLowerCase().includes(words.toLowerCase()) ? {}
+        : { answer_draft: `${draft}\n\nHow each other source was read: ${words}.` }),
+      ...(atTop ? { source_reading: entries } : { later_inputs: { ...later, source_reading: entries } })
+    };
+  };
+  try {
+    const checked = finalizeResearch(build(candidates), options).own_reading;
+    if (checked === undefined) return build(candidates);
+    const unrecorded = new Set(checked.readings.map(({ source }) => source));
+    return build(candidates.filter((source) => unrecorded.has(source)));
+  } catch {
+    return input;
+  }
+}
+
+function withKeySourceReading<T>(
   input: T,
   { topLevel = false, check }: { topLevel?: boolean; check?: FinalizeResearchOptions } = {}
 ): T {

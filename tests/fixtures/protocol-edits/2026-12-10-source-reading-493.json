@@ -1,0 +1,66 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.54",
+      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+    },
+    "to": {
+      "version": "20.6.55",
+      "sha256": "664bba72bbe59eb33f8137eafe7998c8e062dfea2da39e21ef83384c48e7c76c"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.54\" revisionDate=\"2026-12-03\"",
+        "<Protocol name=\"HRP\" version=\"20.6.55\" revisionDate=\"2026-12-12\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"Critical\">\n   Owner answers 493 2b and 519a (12 Dec 2026): StudyReadDepthDisclosure names the reading at the first use of each source as evidence. CompletionDisclosure, LimitsNote, FS190 and OutputFormatting keep other research-process limits near the end.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">\n"
+      ],
+      [
+        "   When a study supports a treatment claim or a ranking, say beside the claim, or in the same evidence table, what was\n   actually read: the full text with its methods and results, extracted or partial text, the abstract, a conference\n   abstract, or only a secondary description; and whether its method audit was validated. A full text that is\n",
+        "   When an answer uses any source as evidence, in any field, say how it was read in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer (for example recalled from memory). For a study, say which of these it was: the full text with its methods and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a secondary description, or not read for this answer; and whether its method audit was validated, or that it was not audited. A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Do not leave out a relevant source to avoid saying this. A full text that is\n"
+      ],
+      [
+        "uncertainty at\n   the claim it affects; research-process status in the LimitsNote. Never claim full HRP completion while a mandatory module\n   is incomplete; name the incomplete modules there and whether each affected conclusion is provisional, narrowed, or\n   materially uncertain.",
+        "uncertainty at the claim it affects; research-process status in the LimitsNote, except how each source was read, which goes beside the source (StudyReadDepthDisclosure). Never claim full HRP completion while a mandatory module is incomplete; name the incomplete modules in the LimitsNote and whether each affected conclusion is provisional, narrowed, or materially uncertain."
+      ],
+      [
+        "   plain-language limits note near the end; otherwise omit it. Say whether",
+        "   plain-language limits note near the end; otherwise omit it. How each source was read goes beside the source (StudyReadDepthDisclosure). This note does not repeat it source by source; it still names any gap in what was read that could change the answer. Say whether"
+      ],
+      [
+        "put research-process status in one short plain-language limits note near the end; give every audited video a linked title.",
+        "put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source (StudyReadDepthDisclosure); give every audited video a linked title."
+      ],
+      [
+        "Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, and\n   research-process limits in one short note near the end.",
+        "Shapes the answer the user reads: answer first, organized by claim, uncertainty at the claim it affects, how each source was read beside the source, and other research-process limits in one short note near the end."
+      ]
+    ]
+  },
+  "universal": {
+    "from": {
+      "version": "20.5.48",
+      "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
+    },
+    "to": {
+      "version": "20.5.49",
+      "sha256": "b6dbe904c3cbcf95e4f16dd28b786c5404eda43698786309e31d1211a40e4b82"
+    },
+    "edits": [
+      [
+        "version=\"20.5.48\" revisionDate=\"2026-12-02\"",
+        "version=\"20.5.49\" revisionDate=\"2026-12-12\""
+      ],
+      [
+        "<revision_history>\n<revision version=\"20.5.48\" priority=\"Critical\">\n",
+        "<revision_history>\n<revision version=\"20.5.49\" priority=\"Critical\">\nOwner answers 493 2b and 519a (12 Dec 2026): output_style gives the four reading levels and places the note beside the first use of each source as evidence.\n</revision>\n<revision version=\"20.5.48\" priority=\"Critical\">\n"
+      ],
+      [
+        "Then give the details: what the user can do and the evidence, each with its limits; counts of what was read, caveats about the whole answer and offers of more research go last.",
+        "Then give the details: what the user can do and the evidence, each with its limits; counts of what was read, caveats about the whole answer and offers of more research go last. How each source was read does not go last. For every source the answer uses as evidence, say it in a few words in parentheses right after the source's name or citation, at its first use as evidence (in a table, in the source's row; in a spoken answer, in a short phrase), in the answer's language: all of it; part of it, saying which part (for example named sections, a transcript or captions only, a dataset's description or a query on it); only a summary of it or a search result, saying which (for example an abstract, a snippet, another source's description of it); or not read for this answer (for example recalled from memory). A transcript or captions, text without its figures or tables, a page that was cut off or only partly loaded, or a query on a dataset is not all of it: name it as what it was. Sources named together and read the same way can share one note. Say it again where a later claim rests on a different part or a different reading; a list of sources at the end does not replace it. Never imply a fuller reading than happened, and do not leave out a relevant source to avoid saying this. When HRP applies, its StudyReadDepthDisclosure adds the words for a study."
+      ]
+    ]
+  }
+}

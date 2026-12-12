@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { untraceableCitationMarkers, untraceableCitationNote } from "../apps/research-mcp/src/citation-markers.js";
@@ -75,8 +76,8 @@ describe("the app's own citation markers", () => {
       expect(untraceableCitationMarkers(text)).toEqual([]);
     }
     expect(ruleText(untraceableCitationNote("A claim turn1search0.")!)).toBe("The draft holds the app's own citation " +
-      "markers (turn1search0), which no reader can open: replace each with the link of the source it stands for, or " +
-      "remove it, before the answer is given.");
+      "markers (turn1search0), which no reader can open: replace each with its source's link before the answer is given. " +
+      "Give the source_reading entry for that link when the final check asks for it.");
     expect(untraceableCitationNote("A claim [Study](https://doi.org/10.5555/x).")).toBeUndefined();
   });
 });
@@ -134,4 +135,24 @@ describe("finalize_research (AskRigor#431)", () => {
     expect(marked.next_steps.join("\n")).not.toContain("citation markers");
     expect(marked.status).toBe(clean.status);
   });
+});
+
+it("uses the two approved link-parser additions at their exact versions, with local footnote types", () => {
+  const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const pkg = read("../apps/research-mcp/package.json");
+  const lock = read("../package-lock.json").packages;
+  const approved = { "markdown-it-footnote": "4.0.0", parse5: "8.0.1" };
+  expect(pkg.dependencies).toEqual({
+    "@askrigor/contracts": "0.1.0", "@askrigor/evidence-repository": "0.1.0",
+    "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.0.3", ...approved
+  });
+  expect(pkg.devDependencies).toEqual({ "@types/markdown-it": "14.2.0" });
+  for (const [name, version] of Object.entries(approved)) {
+    expect(pkg.dependencies[name]).toBe(version);
+    expect(lock[`node_modules/${name}`].version).toBe(version);
+  }
+  expect(lock["apps/research-mcp"].dependencies).toEqual(pkg.dependencies);
+  expect(lock["apps/research-mcp"].devDependencies).toEqual(pkg.devDependencies);
+  expect(pkg.devDependencies).not.toHaveProperty("@types/markdown-it-footnote");
+  expect(lock).not.toHaveProperty("node_modules/@types/markdown-it-footnote");
 });

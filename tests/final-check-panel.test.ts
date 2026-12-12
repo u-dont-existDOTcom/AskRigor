@@ -16,7 +16,7 @@ import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rou
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  PASSING_LIMITS_GUIDANCE,
+  FINAL_CHECK_RUNTIME_DESCRIPTION, PASSING_LIMITS_GUIDANCE,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -37,6 +37,9 @@ import {
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
+import {
+  ANSWER_READING_LABELS, ANSWER_READINGS, bracketWords, ownBracketWords, STUDY_READING_DISCLOSURE,
+} from "../apps/research-mcp/src/source-reading.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "../apps/research-mcp/src/result-size-limits.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -282,10 +285,10 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(result.isError).not.toBe(true);
       const output = result.structuredContent as FinalizeResearchOutput;
       const instruction = other_route === "read"
-        ? "Cite 10.1000/depth as read through another tool, not audited by AskRigor."
+        ? "When citing 10.1000/depth, say how much the other tool read and that it was not audited. Add \"unseen by AskRigor\" in the answer's language."
         : 'Cite "Study" (10.1000/depth) as a lead: only its abstract was readable, so its methods were not audited.';
       const limit = other_route === "read"
-        ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool, not audited by AskRigor."
+        ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool (not audited, unseen by AskRigor)."
         : "Only the abstract of [this study](https://doi.org/10.1000/depth) was readable, so its methods were not checked.";
       expect(output.status).toBe("ready_with_limits");
       expect(output.next_steps).toEqual([]);
@@ -513,6 +516,7 @@ function fold(root: Element, opening: string): Element {
 const COUNTS = (audited: number, leads: number, communities: number) => `Key studies whose methods were audited: ` +
   `${audited}. Used only as leads: ${leads}. Communities searched: ${communities}.`;
 
+const OWN_SEARCH_RESULT = ownBracketWords("own_search_result");
 describe("evidence explorer replay", () => {
   const REPORT = "I saw the summary of the trial.";
   const SENTENCE = "The cohort was followed for six months.";
@@ -670,7 +674,7 @@ describe("evidence explorer replay", () => {
     expect(grouped.status, grouped.next_steps.join("\n")).toBe("ready_with_limits");
     expect(grouped.evidence_explorer?.rows).toEqual([
       { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "found in a search, not read"], quotes: [] },
+        reported: ["abstract only", "only a search result"], quotes: [] },
     ]);
     const linkedSeed = comparisonCall([], undefined);
     const linked = replayExplorer({ ...linkedSeed,
@@ -782,10 +786,12 @@ describe("evidence explorer replay", () => {
     const seed = comparisonCall(["audited", "abstract"], undefined);
     const call = { ...seed,
       answer_draft: `${seed.answer_draft}\n\n${REPORT}\n\n${SENTENCE} ${CONCLUSION}\n\n` +
-        "[Linked only](https://doi.org/10.1000/linked-only)",
+        `[Linked only](https://doi.org/10.1000/linked-only) (${OWN_SEARCH_RESULT})`,
+      // W55 point 5 (owner answer 493 1c): the study no receipt ties has unseen by AskRigor of it.
       later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE, unrelated], source_reading: [
         { source: AUDITED, reading: "abstract_only", quote: REPORT },
         { source: "39000001", reading: "abstract_only", quote: "was read as an abstract" },
+        { source: "https://doi.org/10.1000/linked-only", reading: "own_search_result", quote: OWN_SEARCH_RESULT },
       ] },
     };
     const options = { secret: SAVED_OPTIONS.secret, now: SAVED_OPTIONS.now, sourceLineLookups: [
@@ -940,12 +946,42 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
-  function withoutPanel(result: CallToolResult): CallToolResult {
-    const { evidence_explorer: _panel, ...check } = result.structuredContent ?? {};
+  function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
+    const { [field]: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
     return { ...result, structuredContent: check, content: result.content.map((block) =>
       block.type === "text" && block.text === structuredText ? { ...block, text: JSON.stringify(check) } : block) };
   }
+
+  // W55 (owner answer 493) changes the final check's result on purpose in four places that main's code doesn't have
+  // yet: the check's description gains a clause on links and source markers AskRigor has no record of; the sentence on
+  // HRP StudyReadDepthDisclosure is reworded and ends with the bracket's form; the result gains own_reading; and the
+  // reading words named up front gain ", not audited" where AskRigor read some of a source and audited none of it.
+  // compareSwitch puts the four aside in main's result and in this run's alike, so any other difference still fails,
+  // and requires this run to hold each one: each new wording wherever main's result has the wording it replaces, and
+  // own_reading whenever the draft links a source.
+  const W55_OWN_RECORD_CLAUSE = ", and, marked \"unseen by AskRigor\", the same for each link or source marker AskRigor has " +
+    "no record of";
+  const MAIN_STUDY_READING_DISCLOSURE = "HRP StudyReadDepthDisclosure requires, beside each claim a study supports, " +
+    "what was read of that study, and, for each key study, who paid for it (or that the paper doesn't say), so these " +
+    "are not among the limits the answer may choose to leave out.";
+  /** Each wording W55 changed, as [this run's, main's]. */
+  const W55_WORDINGS: readonly (readonly [string, string])[] = [
+    [FINAL_CHECK_RUNTIME_DESCRIPTION, FINAL_CHECK_RUNTIME_DESCRIPTION.replace(W55_OWN_RECORD_CLAUSE, "")],
+    [STUDY_READING_DISCLOSURE, MAIN_STUDY_READING_DISCLOSURE],
+    ...ANSWER_READINGS
+      .filter((reading) => reading !== "other_tool" && bracketWords(reading) !== ANSWER_READING_LABELS[reading])
+      .map((reading) =>
+        [`"${bracketWords(reading)}" (${reading})`, `"${ANSWER_READING_LABELS[reading]}" (${reading})`] as const),
+  ];
+  /** A text as the wire result holds it: escaped once in a text block or structuredContent, twice in the text block
+   * that holds structuredContent as JSON. */
+  const escaped = (text: string, times: number): string => times === 0 ? text
+    : escaped(JSON.stringify(text).slice(1, -1), times - 1);
+  const occurrences = (wire: string, text: string) => [...new Set([escaped(text, 2), escaped(text, 1)])]
+    .reduce((count, form) => count + wire.split(form).length - 1, 0);
+  const withMainWordings = (wire: string) => W55_WORDINGS.reduce((out, [draft, main]) =>
+    [2, 1].reduce((text, times) => text.replaceAll(escaped(draft, times), escaped(main, times)), out), wire);
 
   async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -1044,10 +1080,12 @@ describe("evidence explorer switch and text fallback", () => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
-        const content = run.result.content.map((block, index) => index === 0 && block.type === "text"
+        // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
+        const result = withoutPanel(run.result, "own_reading");
+        const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
-        let wire = JSON.stringify({ ...run, result: { ...run.result, content } });
+        let wire = withMainWordings(JSON.stringify({ ...run, result: { ...result, content } }));
         const token = run.result.structuredContent?.round_token;
         if (typeof token === "string") {
           const round = readCheckRound(token, { secret: SAVED_SECRET, bind: roundBinding(String(call.research_target)),
@@ -1060,7 +1098,19 @@ describe("evidence explorer switch and text fallback", () => {
         }
         return JSON.parse(sinceBase?.(wire) ?? wire);
       };
-      expect(comparableWire(off!)).toEqual(comparableWire(base));
+      expect(comparableWire(off!), baseNote).toEqual(comparableWire(base));
+      // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
+      const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
+      expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
+      for (const [draft, main] of W55_WORDINGS) {
+        expect(occurrences(draftWire!, main), main).toBe(0);
+        expect(occurrences(draftWire!, draft), draft)
+          .toBe(occurrences(mainWire!, main) + occurrences(mainWire!, draft));
+      }
+      // A draft with a Markdown link to a web address links a source, so its result counts it in own_reading.
+      if (/\]\(https?:\/\//u.test(String(call.answer_draft ?? ""))) {
+        expect(off!.result.structuredContent?.own_reading, "own_reading").toMatchObject({ linked: expect.any(Number) });
+      }
     }
     return on!;
   }
@@ -1073,11 +1123,44 @@ describe("evidence explorer switch and text fallback", () => {
         SAVED_OPTIONS) : value) };
   }
 
-  const baseRef = process.env.ASKRIGOR_EXPLORER_BASE || undefined;
+  // On a pull request GitHub sets ASKRIGOR_EXPLORER_BASE to main's commit (.github/workflows/ci.yml), and the tests above
+  // then require main's result. Local runs left it unset, so the comparison never ran there and draft #680's 14
+  // differences showed first on GitHub. So with the variable unset, outside GitHub Actions, the base is the main this
+  // checkout starts from, `git merge-base HEAD origin/main`. With no origin/main or a shallow history that doesn't
+  // resolve, and the comparison is left out as before. It is left out too when this branch merged a commit origin/main
+  // doesn't hold (most often a newer main, fetched only with the branch), since main's own changes would then count as
+  // this branch's. GitHub's runs are unchanged: there the variable alone decides (empty on a push to main, which leaves
+  // the comparison out), and a variable set here, even empty, decides the same way.
+  const configuredBase = process.env.ASKRIGOR_EXPLORER_BASE;
+  const git = async (...args: string[]) => (await promisify(execFile)("git", args)).stdout.trim();
+  async function localMainBase(): Promise<string | undefined> {
+    try {
+      const base = await git("merge-base", "HEAD", "origin/main");
+      const merged = (await git("rev-list", "--merges", "--parents", `${base}..HEAD`)).split("\n")
+        .flatMap((line) => line.split(" ").slice(2));
+      for (const commit of merged) {
+        if (await git("merge-base", "--is-ancestor", commit, "origin/main").then(() => false, () => true)) {
+          console.warn(`The evidence replay is not compared with main: this branch merged ${commit.slice(0, 12)}, ` +
+            "which origin/main doesn't hold. Fetch main to compare.");
+          return undefined;
+        }
+      }
+      return base;
+    } catch {
+      return undefined;
+    }
+  }
+  let baseNote: string | undefined;
   let baseDirectory: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
+    const baseRef = configuredBase !== undefined ? configuredBase || undefined
+      : process.env.GITHUB_ACTIONS === "true" ? undefined : await localMainBase();
     if (baseRef === undefined) return;
+    if (configuredBase === undefined) {
+      baseNote = `Compared with main at ${baseRef.slice(0, 12)}, git merge-base HEAD origin/main. If this branch holds ` +
+        "main commits that origin/main lacks, fetch main and run again.";
+    }
     const run = promisify(execFile);
     const { stdout } = await run("git", ["rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`]);
     baseDirectory = mkdtempSync(resolve(".explorer-replay-"));

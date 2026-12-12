@@ -466,9 +466,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const baselineResearch = await research();
     expect(JSON.parse(baselineResearch).result.structuredContent).toMatchObject({ provider: "openalex", access_status: "complete" });
     const baselineWithRun = await research("cached-run");
-    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument.
+    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument. W55
+    // point 3 (owner answer 493) adds one sentence to the search's text, Gemini's form ending at the answer's words: "If
+    // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
+    // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
+    // in these bytes changed (it was 3f520e14…464777d).
     expect(createHash("sha256").update(baselineResearch).digest("hex"))
-      .toBe("3f520e14b1d9a0f60744db8ed2eaa7c57a8bbfe3f1022287aa515d433464777d");
+      .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
     expect(createHash("sha256").update(baselineWithRun).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
@@ -574,9 +578,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
+      // Exact SSE data at 262defe7, including the later-input and run provenance guidance; since W55 point 5 (owner
+      // answer 493 1c), the runtime description also says the read-depth check asks the AI's own account of each link
+      // or source marker AskRigor has no record of (it was e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667).
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667");
+        .toBe("548334c48b41e2740ff287780f482c1a93eba2e07b40a2509cf271447f5efee4");
     }
   });
 
@@ -597,9 +603,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
+    // Exact SSE data at 262defe7, including the later-input and run provenance guidance; since W55 point 5 (owner answer
+    // 493 1c), with the runtime description's words on links AskRigor has no record of (it was
+    // 2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b).
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b");
+      .toBe("18813e10ca786ac3cdddc4be5f338e7c8432b64f8725d375e847345a12fac7d0");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
     expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },

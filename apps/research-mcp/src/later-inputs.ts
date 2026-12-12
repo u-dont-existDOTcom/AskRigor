@@ -14,7 +14,7 @@ import { laterFindingsCardSchema } from "./findings/card.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
-import { sourceReadingInputSchema } from "./source-reading.js";
+import { sourceReadingInputSchema, sourceReadingQuoteSchema } from "./source-reading.js";
 import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
@@ -614,6 +614,20 @@ export function aiReadingsMarker(raw: unknown): { caller: boolean; note?: string
 /** Whether a call is marked findings_save, as findingsSaveMarker reads it. */
 export function findingsSaveOff(raw: unknown): boolean {
   return findingsSaveMarker(raw).off;
+}
+
+/**
+ * Owner answer 493 1c (W55 point 5e, 10 Dec 2026): a source_reading entry left out for its shape (a field name the AI
+ * guessed, say) gets the three right fields once, after its field notes, as a source line does (owner answer 237a).
+ * Exact: the entry doesn't parse; no name is guessed.
+ */
+export const SOURCE_READING_SHAPE_NOTE = "source_reading: an entry was left out because of its shape. Give each entry " +
+  "with these three fields and no others: source (a key source's id as key_sources gives it, or a link or source " +
+  "marker exactly as answer_draft has it), reading (one of the readings named in the final-check step or the invalid-reading note), and quote (the answer's words " +
+  "saying how it was read, copied from answer_draft).";
+export function sourceReadingShapeNote(given: unknown): string | undefined {
+  return given !== undefined && (!Array.isArray(given) ||
+    given.some((entry) => !sourceReadingQuoteSchema.safeParse(entry).success)) ? SOURCE_READING_SHAPE_NOTE : undefined;
 }
 
 /**

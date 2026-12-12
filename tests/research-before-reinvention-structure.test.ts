@@ -16,7 +16,7 @@ describe("Universal research-before-reinvention integration", () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
     expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.48" revisionDate="2026-12-02"/
+      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.49" revisionDate="2026-12-12"/
     );
 
     for (const singleton of [
