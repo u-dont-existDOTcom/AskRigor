@@ -80,6 +80,12 @@ research longer than the check-back allowance. A menu with the person's own allo
 **Cost.** The third arm adds one addition call per question, 15 in all: about USD 0.60 to 1.35 more Claude credit,
 not yet measured for this use (4 to 9 cents a call, what a plan has cost in past runs).
 
+**Calls a day.** Every paid planning call and every addition call counts against the account's planner calls for
+the day: 10 unless the server sets another number (`ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS`). The paid
+arm's 15 plans and the third arm's 15 addition calls therefore take at least three days at that limit. A call
+over the limit is skipped, which is a recorded comparison gap (step 3 of the runs). Raising the limit is the
+owner's decision.
+
 ## Freeze the private case list
 
 Use the original prompts and any necessary preceding messages from the owner's private AskRigor pages.
