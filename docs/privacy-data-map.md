@@ -995,7 +995,7 @@ does not claim to control provider-side copies or deletion schedules.
 
 ## Lesson logs, retention, and deletion
 
-The application does not log full requests or responses, candidate content, or every call. It keeps the separate, bounded research error log described below. Its routine console output is the startup line; the separately described disabled-by-default MCP connector diagnostic may temporarily emit only its bounded non-content classifications.
+The application does not log full requests or responses, candidate content, or every call, except in the two places an account controls, described below: the full call log and the research record. It keeps the separate, bounded research error log described below. Its routine console output is the startup line; the separately described disabled-by-default MCP connector diagnostic may temporarily emit only its bounded non-content classifications.
 This application-log boundary coexists with the separately disclosed private GitHub issue storage of accepted generalized candidate fields and anonymous occurrence metadata, and with the aggregate budget ledger.
 It also does not log raw chat, user identifiers, network identifiers, or
 credentials. Infrastructure providers may independently process operational
