@@ -7,7 +7,7 @@ as set on 30 November, but for one size check added on 12 December to both arms 
 checks").
 
 **Third arm's time, pass rule and settings decided · 12 December 2026** (the owner's answer "504 1b 2b 3a"). The
-time limit in the pass rule is not set yet: it is the owner's question 506.
+time limit in the pass rule was set the same day, before any run (the owner's answer 506c).
 
 The question is whether the same research questions get answers as good on every important point when the person's
 ChatGPT plans the work. Compare the answers first. Measure how long planning takes and what AskRigor pays for it
@@ -194,9 +194,9 @@ point beside the other two arms' answers.
 Decided by the owner on 12 December 2026 (his answer "504 1b 2b 3a").
 
 **Quality, with a limit on the extra time (2b).** A quality gain counts even if the research takes longer, up to
-a maximum extra time. The time limit is set by the owner in question 506 before any run; until then no pass or
-fail is declared. With no answer to question 506, the three arms are reported side by side with no pass or fail.
-The limit is on the total research time for the same question, compared with researching it from ChatGPT's plan
+a maximum extra time. The owner set that limit on 12 December 2026, before any run (his answer 506c): up to
+twice as long, so a 20-minute research may take 40. Not chosen: half as long again (506a) or a quarter longer
+(506b). The limit is on the total research time for the same question, compared with researching it from ChatGPT's plan
 alone: the third arm's run of a question beside the ChatGPT arm's run of the same question.
 
 For each question, report:
@@ -205,7 +205,8 @@ For each question, report:
   the ChatGPT arm's answer to the same question, and a loss is one graded worse;
 - both total research times: each answer's total time as step 5 records it, with the time spent waiting on a
   person left out; and how much longer the third arm took, as a share of the ChatGPT arm's time;
-- once the owner has set the limit, whether that extra time is within it.
+- whether that extra time is within the owner's limit: the third arm's total research time for the question is
+  at most twice the ChatGPT arm's.
 
 This plan adds no number and no further rule to the owner's. How a gain on one point weighs against a loss on
 another is shown point by point, as for the other arms.
@@ -261,7 +262,7 @@ is a recorded comparison gap for it.
 - **Add the third arm?** Decided 10 December 2026 (owner answer 497b): run it with the other two, graded
   blind with them, with 15 more research chats and about USD 0.60 to 1.35 more Claude credit, not yet
   measured for this use. The switch for it starts off. Its pass rule was decided on 12 December 2026
-  (below); the time limit in that rule is still the owner's to set.
+  (below), and the owner set the time limit in that rule the same day (his answer 506c).
 - **If the paid planner did no web search, should its suggested tasks run, or should the research use only
   ChatGPT's plan?** Awaiting the owner before the runs. The draft keeps the suggestions on the menu and
   records the missing search.
@@ -271,8 +272,8 @@ is a recorded comparison gap for it.
   reports the extra time beside quality. Not chosen: fitting the additions only into the time ChatGPT's tasks
   leave, or letting them compete with ChatGPT's tasks for it.
 - **What must a third-arm answer achieve?** Decided 12 December 2026 (2b): a quality gain counts even if it
-  takes longer, up to a maximum extra time ("What the third arm is judged on"). The time limit is set by the
-  owner in question 506 before any run; until then no pass or fail is declared. With 2b the owner wrote the note
+  takes longer, up to a maximum extra time ("What the third arm is judged on"). The owner set the time limit
+  on 12 December 2026, before any run (his answer 506c): up to twice as long. With 2b the owner wrote the note
   quoted there, and the comparison measures the minutes spent on research the question did not need.
 - **The comparison's settings in drafts #664 and #650.** Decided 12 December 2026 (3a): the comparison settings
   stay available through draft #664 into draft #650, with the trial switched off. Both settings are
