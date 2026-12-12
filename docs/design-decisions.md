@@ -557,12 +557,14 @@ Not done: calling a case fixed after one good run (it needs two passing runs in 
 Why: the owner, 5 Nov: "Why should people with money have better information, especially about health? AskRigor narrows the gap, with the help of people like you."\
 Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
 
-**"Add AskRigor" gives Claude's steps today, says AskRigor is coming to ChatGPT's app directory, and suggests "Always allow" for AskRigor's tools.**\
-Why: free ChatGPT can't add an app by its address while Claude's free plan can add one custom connector, and one piece of research makes dozens of tool calls.\
-Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
+**"Add AskRigor" gives the steps for Claude and ChatGPT, including free accounts that offer custom apps.**\
+Why: the owner said "i added it on my free chatgpt account just fine". The ChatGPT steps use the menus in OpenAI's help article and apply where the account offers custom-app creation. Claude's free plan can add a custom connector. Claude's "Always allow" guidance reflects that one piece of research makes dozens of tool calls. · Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow"); the ChatGPT part corrected 3 Dec 2026 (the owner, Inbox, 01:40 UTC).
 
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
+
+**Show Gemini's research limits and YouTube strength on "Add AskRigor" and above the free-use notice in Gemini's sign-in.**\
+Why: the owner said "gemini is limited in its tool space so we can't guarantee the protocol works as well in gemini" and "i couldn't even complete 1 deep research with askrigor as i ran out of credit for the day" on Gemini Pro. The frozen tool lists have 24 tools for Gemini and 35 each for ChatGPT and Claude. The 2 Dec YouTube comparison above informs the Add page. The guidance points to ChatGPT and Claude for more thorough research and tells free users about ChatGPT. The Add page ships with the static site. The sign-in guidance ships with the server and sits outside the free-use notice. Both releases need the owner's yes. · Decided: 3 Dec 2026.
 
 **The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
 In four checks on 30 Nov 2026, ChatGPT left required fixes undone in every answer when relying on AskRigor's own full-protocol line. The guides originally asked users to type “follow every askrigor step exactly and fix every problem it lists” in each research message, including requests to continue. The owner replaced that sentence with [the 1 Dec wording](#chatgpt-answer-reminder-2026-12-01). The app permission can reduce interruptions when reading papers and can allow actions without a separate ChatGPT approval. The guides name those actions and explain that retaining failed search words for up to 30 days requires a separate yes when accepting AskRigor's notice. Requested 30 Nov 2026.

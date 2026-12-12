@@ -91,6 +91,33 @@ describe("AskRigor public site", () => {
     },
   );
 
+  it("shows Gemini's research limits and YouTube strength before its setup steps", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    expect(addPage).toContain('<h2 id="gemini">In Gemini: works, with limits</h2>\n' +
+      "      <p><strong>Gemini works, with limits.</strong> In Gemini, AskRigor runs with fewer of its tools (24 of 35), " +
+      "so we can't promise its full research steps work as well there as in ChatGPT or Claude. Gemini has a strength " +
+      "of its own: it searches YouTube itself, and in our test it found more than twice as many real videos as " +
+      "AskRigor's own search, many more of them people's own stories. Its daily limits are tight, though: on a Gemini " +
+      "Pro plan, our first full research used up the day's allowance before it finished. For the most thorough " +
+      "answers, use AskRigor in ChatGPT, or, we expect, better still in Claude. For free use, ChatGPT is currently " +
+      'the most generous, and free ChatGPT can add AskRigor today.</p>\n      <ol class="steps">');
+  });
+
+  it("gives the ChatGPT Plugins setup before the Settings fallback and links OpenAI's instructions", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    const chatgpt = addPage.match(/<section aria-labelledby="chatgpt">([\s\S]*?)<\/section>/u)?.[1];
+    expect(chatgpt).toContain("We added AskRigor by its address on a free ChatGPT account.");
+    const [pluginsSteps, fallbackSteps] = chatgpt?.split("If your ChatGPT shows <b>Settings → Apps → Create</b> instead") ?? [];
+    expect(pluginsSteps).toContain("open <b>Plugins</b>, choose the plus button, then choose <b>Add custom MCP server</b> if it is available.");
+    expect(pluginsSteps).toContain("Name it <b>AskRigor</b> and paste <code>https://mcp.askrigor.com/mcp</code> under <b>Connection</b>.");
+    expect(pluginsSteps).toContain("Choose <b>OAuth</b> for authentication and sign in to AskRigor when asked.");
+    expect(pluginsSteps).toContain("tick <b>I understand and want to continue</b>, and choose <b>Create as a plugin</b>.");
+    expect(fallbackSteps).toContain("<b>Settings → Apps</b> and choose <b>Create</b> if it is available.");
+    expect(fallbackSteps).toContain("<code>https://mcp.askrigor.com/mcp</code>");
+    expect(fallbackSteps).toContain("Choose <b>Scan Tools</b> and sign in to AskRigor if prompted. When the scan finishes, choose <b>Create</b>.");
+    expect(chatgpt).toContain('href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"');
+  });
+
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
     const howTo = await pageHtml("site/how-to-research/index.html");
