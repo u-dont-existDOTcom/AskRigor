@@ -58,3 +58,8 @@ it("says the additions only add to what runs, and leaves how they share the time
   expect(prose).toContain("**How do the additions share the research time?**");
   expect(prose).toContain("That is the owner's to confirm before the runs.");
 });
+
+it("describes both reasons a detail addition can run without a go-ahead for everything", () => {
+  expect(prose).toContain("person_asked");
+  expect(prose).toContain("raises a detail task that covers a registered claim to confidence");
+});

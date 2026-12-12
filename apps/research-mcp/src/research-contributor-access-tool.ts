@@ -149,7 +149,7 @@ import {
   OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REPAIR, checkedOwnAiPlan, ownAiAdditionsGiven,
   ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
 } from "./own-ai-planner.js";
-import { PLAN_ADDITIONS_SKIP_REASONS, additionTaskNumbers, additionsWithin, skippedAdditions,
+import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionTaskNumbers, additionsWithin, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
@@ -458,6 +458,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     additions: z.object({
       status: z.enum(["added", "none", "skipped"]),
       reason: z.enum(PLAN_ADDITIONS_SKIP_REASONS).optional(),
+      searches: z.number().int().nonnegative().optional(),
+      comparison_gap: z.literal("no_web_search").optional(),
       tasks: z.array(z.number().int().min(1)),
     }).strict().optional(),
   }).strict().optional(),
@@ -817,18 +819,20 @@ export interface PlainAnswerOptions {
    * Signs a plain-answer research receipt bound to the account (plainAnswerAccountBinding), or undefined when this
    * server cannot sign receipts.
    */
-  sign: (claims: ResearchReceiptClaims, accountKey: string) => string | undefined;
+  sign: (claims: ResearchReceiptClaims, accountKey: string, issue?: { at: Date; order: number }) => string | undefined;
+  /** Reserve the registration time and order before waiting for the additions its receipt may bind. */
+  reserveIssue?: () => { at: Date; order: number };
   /**
    * Reads a plain-answer research receipt this account signed: its research target's digest, its issue time, for a
    * plain answer registered for the menu to account for its claims (owner answer 413a) their digests
    * (plainAnswerClaimDigest) in the order registered, and what it signs of HRP's core (owner answer 412a): that its
    * registration handed it over, that it comes with plan_research, or that the AI held it; and, for a registration that
-   * accepted the AI's plan in the own-AI planner trial's third arm (owner answer 497b), that its menu's marked tasks are
-   * the paid planner's additions (ownAiAdditions); undefined when it is not a valid plain-answer receipt of this account,
+   * accepted the AI's plan in the own-AI planner trial's third arm (owner answer 497b), the accepted task list's digest and
+   * the boundary between caller and added tasks (ownAiAdditions); undefined when it is not a valid plain-answer receipt of this account,
    * or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string; ownAiAdditions?: true;
+    ownAiDigest?: string; ownAiAdditions?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -936,6 +940,11 @@ function plannerTrialArm(options: ResearchContributorToolOptions, accountKey: st
   const trial = options.researchTrial?.();
   return trial === undefined ? undefined : ownAiPlannerTrial(trial.modes, trial.windows.window(accountKey));
 }
+function additionsWindowOpen(options: ResearchContributorToolOptions, accountKey: string, devAccount: boolean): boolean {
+  const trial = devAccount ? options.researchTrial?.() : undefined;
+  return trial !== undefined && ownAiPlanAdditionsTrial(trial.modes, trial.windows.window(accountKey));
+}
+
 /**
  * Owner answer 497b (plan-additions.ts): the trial's third arm on this dev account's own window, or undefined. When it
  * holds, the paid planner that adds to the caller's plan: AskRigor's own planner while it is on, has the addition step and
@@ -943,8 +952,7 @@ function plannerTrialArm(options: ResearchContributorToolOptions, accountKey: st
  */
 function plannerAdditions(options: ResearchContributorToolOptions, accountKey: string, devAccount: boolean):
   { planner: ResearchPlanner | undefined } | undefined {
-  const trial = devAccount ? options.researchTrial?.() : undefined;
-  if (trial === undefined || !ownAiPlanAdditionsTrial(trial.modes, trial.windows.window(accountKey))) return undefined;
+  if (!additionsWindowOpen(options, accountKey, devAccount)) return undefined;
   const planner = options.researchPlanner?.();
   return { planner: planner?.enabled === true && planner.addToPlan !== undefined &&
     planner.pausedUntil?.(accountKey) === undefined ? planner : undefined };
@@ -1480,7 +1488,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core, what the call says of holding it, and the result with a notice it may get.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), held: parsed.hrpCoreHeld,
-            shown: (result) => withToolListNotice(result, input, options.toolListVersion),
           },
           // Owner answer 416a: the closing comparison's later form, said before the research on an account that has it.
           options.closingComparison?.(accountKey, devAccount) === true,
@@ -1490,7 +1497,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             // Owner answer 497b: the third arm, only with the own-AI arm on this account's own window.
             ...(trialArm === "own_ai" ? { additions: plannerAdditions(options, accountKey, devAccount) } : {}),
           },
-          fullResearchAuthorized(parsed.asked, parsed.full_research_authorization));
+          fullResearchAuthorized(parsed.asked, parsed.full_research_authorization),
+          (result) => withToolListNotice(result, input, options.toolListVersion));
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1524,7 +1532,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
             shown: (result) => withToolListNotice(result, input, options.toolListVersion),
-          });
+          }, () => additionsWindowOpen(options, accountKey, devAccount));
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1657,7 +1665,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // inspect is as with the call off, and says nothing of the pause, so the person's AI is not told of a test.
       const ownAi = plain !== undefined && plannerTrialArm(options, accountKey, devAccount) === "own_ai";
       const planned = plain !== undefined && !ownAi && activePlanner(options, accountKey, devAccount) !== undefined;
-      const askedRequest = planned ? ASKED_REQUEST : ownAi
+      const askedRequest = ownAi && additionsWindowOpen(options, accountKey, devAccount)
+        ? "Tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
+          "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
+          "give later_inputs.asked with only their messages about this question from this conversation, word for " +
+          "word and in order. Leave out earlier conversations, memories and your own notes."
+        : planned ? ASKED_REQUEST : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
         : undefined;
       const chatgpt = isChatGptCall(extra);
@@ -1897,13 +1910,14 @@ async function registerPlainAnswer(
   accounting = false,
   // Owner answer 412a, on an account that has it: HRP's core, what the call said of holding it, and the result as the app
   // gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
-  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown; shown: (result: CallToolResult) => CallToolResult },
+  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown },
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
   trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean;
     // Owner answer 497b (plan-additions.ts): present in the trial's third arm, with the paid planner that adds, if any.
     additions?: { planner: ResearchPlanner | undefined } | undefined },
   fullResearch = false,
+  shown = (result: CallToolResult) => result,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -1955,12 +1969,11 @@ async function registerPlainAnswer(
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
-    // Owner answer 497b: the AI's plan was accepted in the trial's third arm, so plan_research reads this menu's marked
-    // tasks as the paid planner's additions, which only add to the AI's own (planResearch). Signed on no other receipt.
-    ...(callerPlan === undefined || trial?.additions === undefined ? {} : { own_add: "1" }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
   };
-  const receipt = plain!.sign(claimsSigned, account.accountKey);
+  const issue = callerPlan !== undefined && trial?.additions !== undefined ? plain!.reserveIssue?.() : undefined;
+  const sign = (extra: ResearchReceiptClaims) => plain!.sign({ ...claimsSigned, ...extra }, account.accountKey, issue);
+  const receipt = sign({});
   if (receipt === undefined) {
     return accessError("receipts_unavailable", "This AskRigor server cannot sign research receipts, so the plain " +
       "answer was not registered; the research goes ahead without it.");
@@ -1971,9 +1984,9 @@ async function registerPlainAnswer(
   // now, and the result, the menu it hands over and AskRigor's mark use the one that is true of it.
   const unheldCore = coreHeld ? undefined : core;
   const handedReceipt = unheldCore === undefined ? undefined
-    : plain!.sign({ ...claimsSigned, hrp: hrpCoreDigest(unheldCore) }, account.accountKey);
+    : sign({ hrp: hrpCoreDigest(unheldCore) });
   const withPlanReceipt = unheldCore === undefined || (planning === undefined && callerPlan === undefined) ? undefined
-    : plain!.sign({ ...claimsSigned, core: HRP_CORE_COMES_WITH_PLAN }, account.accountKey);
+    : sign({ core: HRP_CORE_COMES_WITH_PLAN });
   const count = plainAnswer.claims.length;
   // The server keeps no record of the research, so it cannot tell here whether research began; the final check can, by
   // the receipts' signed order (#394's run: q136-weak-lead-given registered again after research began, and both results
@@ -2018,28 +2031,9 @@ async function registerPlainAnswer(
   if (callerPlan !== undefined && (callerMenu === undefined || !("menuFor" in callerMenu))) {
     return ownAiRepair(["The plan did not fit the research menu. Shorten its task lines and check its discovery queries."]);
   }
-  // Owner answer 497b (plan-additions.ts): in the trial's third arm, once the caller's plan is checked and accepted, the
-  // paid planner reads it with the same rules and inputs and names only what it is missing or gets wrong. Only a plan in
-  // lane research is sent: tasks added to a light look-up would change its lane, which is the caller's. The registration
-  // waits for it as for a plan, and goes on without additions whatever the planner does.
-  const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || trial?.additions === undefined
-    ? undefined
-    : callerPlan.lane !== "research" ? skippedAdditions("light")
-      : await additionsWithin(trial.additions.planner, { researchTarget: plainAnswer.researchTarget,
-        quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
-        latestMessage: trial.latest, accounting, indirect: trial.indirect }, callerPlan, account.accountKey,
-      PLANNER_WAIT_MS);
-  const additions = additionsCall?.adding.status === "added" ? additionsCall.adding.additions : [];
-  // The caller's plan whole, its tasks first and as written, and the additions after them, each marked. When that menu
-  // cannot be read, the caller's plan alone, as if nothing were added: no addition can stand in the way of a checked plan.
-  const improved = callerPlan === undefined || additions.length === 0 ? undefined : planWithAdditions(callerPlan, additions);
-  const withAdditions = improved === undefined ? undefined
-    : plannedMenu(improved, plainAnswer, receipt, accounting, personWords !== undefined);
-  const additionsUsed = withAdditions !== undefined && "menuFor" in withAdditions;
-  const planned = additionsUsed ? withAdditions : callerMenu !== undefined ? callerMenu
-    : planning === undefined ? undefined
-      : await plannedResearch(planning, plainAnswer, framing, receipt, account.accountKey, menuHistory, accounting,
-        trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined);
+  const planned = callerMenu ?? (planning === undefined ? undefined
+    : await plannedResearch(planning, plainAnswer, framing, receipt, account.accountKey, menuHistory, accounting,
+      trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined));
   const plannerTrial = !ownAi ? controlMeasurement === undefined ? undefined : {
     source: "askrigor_planning_call" as const,
     status: controlMeasurement.planning.status === "planned" ? "accepted" as const : "skipped" as const,
@@ -2047,20 +2041,7 @@ async function registerPlainAnswer(
     cached: controlMeasurement.cached,
   } : { source: "caller" as const,
     status: callerPlan !== undefined ? "accepted" as const : callerFallback ? "unavailable" as const : "pending" as const,
-    // Owner answer 497b: the third arm's planning cost is its addition call's; the caller's own plan costs AskRigor nothing.
-    cost_usd: additionsCall?.costUsd ?? 0,
-    ...(additionsCall === undefined ? {} : { planner_milliseconds: additionsCall.milliseconds,
-      cached: additionsCall.cached, additions: additionsReport(additionsCall, additionsUsed, callerPlan!.tasks.length) }) };
-  // Owner answer 497b: the additions on their own, with their numbers on the menu, apart from research_plan, the caller's.
-  const addedTasks = additionsUsed && improved !== undefined ? improved.tasks.slice(callerPlan!.tasks.length) : [];
-  const planAdditions = addedTasks.length === 0 ? undefined : {
-    source: "askrigor_planning_call" as const,
-    tasks: addedTasks.map((task, index) => ({ task: callerPlan!.tasks.length + index + 1, line: task.task, kind: task.kind,
-      could_change: task.could_change, why: additions[index]!.why, corrects_task: additions[index]!.corrects_task })),
-  };
-  const additionsSaid = additionsCall === undefined ? undefined : planAdditions === undefined ? OWN_AI_NOTHING_ADDED
-    : ownAiAdditionsGiven(planAdditions.tasks[0]!.task, planAdditions.tasks[planAdditions.tasks.length - 1]!.task);
-  const heldAll = await holding;
+    cost_usd: 0 };
   const plan = planned !== undefined && "menuFor" in planned ? planned : undefined;
   const notPlanned = planned !== undefined && "reason" in planned ? planned : undefined;
   // Owner answer 466a: a registration without AskRigor's plan uses the usual fallback on every account.
@@ -2079,24 +2060,36 @@ async function registerPlainAnswer(
   const lookUp = (planned !== undefined && ("aside" in planned || "firstLook" in planned)) || plan?.lane === "light";
   const coreElsewhere: HrpCoreStatus | undefined = hrp === undefined ? undefined : lookUp ? "not_for_this"
     : coreHeld ? "already_held" : plan !== undefined && withPlanReceipt !== undefined ? "with_plan_research" : "load_it";
+  type Review = { call: PlanAdditionsCall; improvement?: ReturnType<typeof acceptedAdditions>; sizeFallback?: boolean; compact?: boolean };
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
   // becomes of HRP's core. Its receipt, its menu and its outline are the ones made for it.
   const resultWith = (held: AskRigorHolds | undefined, status: HrpCoreStatus | undefined,
-    omitTrialRequest = false): CallToolResult => {
+    review?: Review, omitTrialRequest = false): CallToolResult => {
   const handed = status === "here" ? unheldCore : undefined;
-  const given = status === "here" ? handedReceipt! : status === "with_plan_research" ? withPlanReceipt! : receipt;
-  const made = plan === undefined ? undefined : { ...plan, later_inputs: { researchMenu: plan.menuFor(given) },
+  const improved = review?.improvement;
+  const added = improved?.details;
+  const additionsSaid = review === undefined ? undefined : added === undefined ? OWN_AI_NOTHING_ADDED
+    : ownAiAdditionsGiven(added.tasks[0]!.task, added.tasks[added.tasks.length - 1]!.task);
+  const originalReceipt = status === "here" ? handedReceipt! : status === "with_plan_research" ? withPlanReceipt! : receipt;
+  const given = improved === undefined ? originalReceipt : sign({ own_add: improved.binding,
+    ...(handed !== undefined ? { hrp: hrpCoreDigest(handed) }
+      : status === "with_plan_research" ? { core: HRP_CORE_COMES_WITH_PLAN } : {}) });
+  if (given === undefined) return accessError("receipts_unavailable", "The server could not sign the accepted menu.");
+  const selected = improved?.menu ?? plan;
+  const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: selected.menuFor(given) },
     ...(ownAi ? { ownAi: true as const } : {}) };
   const request = plannerTrial?.status === "pending" && !omitTrialRequest ? ownAiPlannerRequest(plannerRules, given) : undefined;
   const isFallback = callerFallback || omitTrialRequest;
   const trialFields = plannerTrial === undefined ? {} : {
-    planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : plannerTrial,
+    planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : review === undefined
+      ? plannerTrial : { source: "caller", status: "accepted", ...additionMeasurements(review.call),
+        additions: additionsReport(review.call, added !== undefined, callerPlan!.tasks.length, review.sizeFallback === true) },
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt) : coreElsewhereSaid(status);
   const coreStep = handed === undefined ? coreSaid : HRP_CORE_NEXT_STEP;
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made)
+  const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
     : framingGuidance(account.steering, framing, accounting);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
@@ -2177,7 +2170,7 @@ async function registerPlainAnswer(
           ...(made.later_inputs.researchMenu.go_on_asked === undefined ? {} : { person_said_go_on: true as const }) },
         planned_later_inputs: made.later_inputs,
       }),
-      ...(planAdditions === undefined ? {} : { plan_additions: planAdditions }),
+      ...(added === undefined ? {} : { plan_additions: added }),
       ...(notPlanned === undefined ? {} : { research_plan_not_used: notPlanned.reason }),
       ...(held === undefined ? {} : { askrigor_holds: held }),
       ...coreStatus,
@@ -2187,21 +2180,62 @@ async function registerPlainAnswer(
     }),
   };
   };
-  // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
-  // exists nowhere else in the conversation (the review of 24 Nov 2026, F4).
-  if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
-    const result = resultWith(heldAll, "here");
-    if (planningResultFits(hrp!.shown(result), chatGpt)) return result;
+  // Measure the actual client response, including the stale-tool notice and any copy of the payload in text.
+  const fits = (result: CallToolResult) => planningResultFits(shown(result), chatGpt);
+  const sizeProblem = "The caller's plan alone exceeds the client response limit. Shorten the plan or register a shorter research target.";
+  if (callerPlan !== undefined && !fits(resultWith(undefined, coreElsewhere))) return ownAiRepair([sizeProblem]);
+
+  // Only a caller plan that fits the client can incur an addition call.
+  const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || trial?.additions === undefined
+    ? undefined
+    : callerPlan.lane !== "research" ? skippedAdditions("light")
+      : await additionsWithin(trial.additions.planner, { researchTarget: plainAnswer.researchTarget,
+        quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
+        latestMessage: trial.latest, accounting, indirect: trial.indirect }, callerPlan, account.accountKey,
+      PLANNER_WAIT_MS);
+  const review = additionsCall === undefined ? undefined : { call: additionsCall,
+    improvement: acceptedAdditions(additionsCall, callerPlan!, plainAnswer, receipt, accounting, personWords !== undefined) };
+  const heldAll = await holding;
+  const variants = heldVariants(heldAll);
+  // Keep the full caller menu in planned_later_inputs. Refer to it from the compact text so the skip record fits too.
+  const reviews = review === undefined ? [undefined] : [review, { call: review.call,
+    sizeFallback: review.improvement !== undefined, compact: true }];
+  for (const candidate of reviews) {
+    if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
+      const result = resultWith(heldAll, "here", candidate);
+      if (fits(result)) return result;
+    }
+    for (const held of variants) {
+      const result = resultWith(held, coreElsewhere, candidate);
+      if (callerPlan !== undefined || plannerTrial?.status === "pending" ? fits(result)
+        : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES) return result;
+    }
   }
-  // Codex's review of 14 Nov 2026: a research target of 5,000 characters, three long findings and two pointers came
-  // to more than a client accepts. So the first of these that fits is the result; the last has nothing held, which
-  // is the result of before.
-  const results = heldVariants(heldAll).map((held) => resultWith(held, coreElsewhere));
-  // The full rubric uses the same client limits as a result carrying HRP's full core.
-  const fitting = results.find((result) => plannerTrial?.status === "pending"
-    ? planningResultFits(hrp?.shown(result) ?? result, chatGpt)
-    : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES);
-  return fitting ?? (plannerTrial?.status === "pending" ? resultWith(undefined, coreElsewhere, true) : results[results.length - 1]!);
+  if (callerPlan !== undefined) {
+    return ownAiRepair(["The caller's plan and its review record exceed the client response limit. Shorten the plan."], additionsCall);
+  }
+  return resultWith(undefined, coreElsewhere, undefined, plannerTrial?.status === "pending");
+}
+
+/** Only tasks that fit the accepted menu can be bound into its receipt and listed as additions. */
+function acceptedAdditions(call: PlanAdditionsCall, caller: ResearchPlan, plainAnswer: z.infer<typeof plainAnswerInputSchema>,
+  receipt: string, accounting: boolean, asked: boolean) {
+  if (call.adding.status !== "added" || call.adding.additions.length === 0) return undefined;
+  const improved = planWithAdditions(caller, call.adding.additions);
+  const menu = plannedMenu(improved, plainAnswer, receipt, accounting, asked);
+  if (!("menuFor" in menu)) return undefined;
+  const tasks = menu.menuFor(receipt).tasks;
+  const details = { source: "askrigor_planning_call" as const, tasks: call.adding.additions.map((addition, index) => {
+    const n = caller.tasks.length + index + 1;
+    return { task: n, line: tasks[n - 1]!.task, kind: addition.kind, could_change: addition.could_change,
+      why: addition.why, corrects_task: addition.corrects_task };
+  }) };
+  return { menu, binding: additionMenuBinding(tasks, caller.tasks.length), details };
+}
+
+function additionMeasurements(call: PlanAdditionsCall) {
+  return { ...(call.costUsd === undefined ? {} : { cost_usd: call.costUsd }),
+    planner_milliseconds: call.milliseconds, cached: call.cached };
 }
 
 /**
@@ -2209,21 +2243,25 @@ async function registerPlainAnswer(
  * their task numbers on the menu after the caller's own; none, when it found nothing missing or wrong; or skipped, with
  * why (a menu the additions could not be read into counts as unreadable).
  */
-function additionsReport(call: PlanAdditionsCall, used: boolean, callerTasks: number) {
-  if (call.adding.status === "skipped") return { status: "skipped" as const, reason: call.adding.reason, tasks: [] };
+function additionsReport(call: PlanAdditionsCall, used: boolean, callerTasks: number, sizeFallback: boolean) {
+  const search = { ...(call.usage === undefined ? {} : { searches: call.usage.searches }),
+    ...(call.usage?.searches === 0 ? { comparison_gap: "no_web_search" as const } : {}) };
+  if (call.adding.status === "skipped") return { ...search, status: "skipped" as const, reason: call.adding.reason, tasks: [] };
   const count = call.adding.additions.length;
-  if (count === 0) return { status: "none" as const, tasks: [] };
-  return used ? { status: "added" as const, tasks: Array.from({ length: count }, (_, index) => callerTasks + index + 1) }
-    : { status: "skipped" as const, reason: "unreadable" as const, tasks: [] };
+  if (count === 0) return { ...search, status: "none" as const, tasks: [] };
+  return used ? { ...search, status: "added" as const, tasks: Array.from({ length: count }, (_, index) => callerTasks + index + 1) }
+    : { ...search, status: "skipped" as const, reason: sizeFallback ? "response_size" as const : "unreadable" as const, tasks: [] };
 }
 
-function ownAiRepair(problems: string[]): CallToolResult {
+function ownAiRepair(problems: string[], review?: PlanAdditionsCall): CallToolResult {
   const instruction = [OWN_AI_REPAIR, ...problems].join(" ");
   return {
     content: [{ type: "text", text: instruction }],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: false, next_step: instruction, problems,
-      planner_trial: { source: "caller", status: "not_ready", cost_usd: 0 },
+      planner_trial: { source: "caller", status: "not_ready", ...(review === undefined ? { cost_usd: 0 } : {
+        ...additionMeasurements(review), additions: additionsReport(review, false, 0, true),
+      }) },
     }),
   };
 }
@@ -2621,6 +2659,7 @@ async function planResearchAction(
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
     shown: (result: CallToolResult) => CallToolResult },
+  additionsActive?: () => boolean,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -2671,9 +2710,9 @@ async function planResearchAction(
     : accountForClaims(plan.tasks, plan.left_out, read.claims, plainAnswerClaimDigest);
   const claims = accounted?.accounts;
   if (accounted !== undefined) problems.push(...accounted.problems);
-  // Owner answer 497b: on a menu whose receipt was signed in the own-AI planner trial's third arm, the tasks marked as the
-  // paid planner's additions, which only add to the AI's own recommended tasks; on any other menu, none.
-  const additions = read?.ownAiAdditions === true ? additionTaskNumbers(plan.tasks) : undefined;
+  // The account must still be in the third arm, with the registered target and the exact accepted task list.
+  const additions = read?.ownAiAdditions !== undefined && additionsActive?.() === true &&
+    read.target === researchTargetDigest(plan.research_target) ? additionTaskNumbers(plan.tasks, read.ownAiAdditions) : undefined;
   const result = planResearch(plan, account.steering, read === undefined ? undefined : {
     matches: read.target === researchTargetDigest(plan.research_target),
     minutesSince: Math.max(0, Math.round((Date.now() - Date.parse(read.issuedAt)) / 60_000)),

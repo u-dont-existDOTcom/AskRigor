@@ -2427,6 +2427,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "resolved",
   "resource",
   "response",
+  "response_size",
   "restart_required",
   "restart_under_current_protocols",
   "restore_commenter",

@@ -21,6 +21,7 @@ import {
   PLAN_ADDITIONS_LIMITS,
   PLAN_ADDITIONS_OUTPUT_SCHEMA,
   PLAN_ADDITION_MARK,
+  additionMenuBinding,
   additionTaskNumbers,
   additionsWithin,
   ownPlanForAdditions,
@@ -204,6 +205,14 @@ describe("reading the paid planner's additions (owner answer 497b)", () => {
     ]);
   });
 
+  it("compares a long repeated task before shortening its menu line", () => {
+    const task = "Find studies ".repeat(14).trim();
+    expect(task.length).toBeGreaterThan(PLAN_ADDITIONS_LIMITS.line);
+    const plan = { ...AI_PLAN, tasks: [{ ...AI_PLAN.tasks[0]!, task }, ...AI_PLAN.tasks.slice(1)] };
+    const proposals = [{ ...REPLY.additions[0], task: task.toUpperCase() }, REPLY.additions[1]];
+    expect(planAdditionsOf({ additions: proposals }, plan, line, true)).toEqual([ADDITIONS[1]]);
+  });
+
   it("takes no more than the menu has room for after the AI's tasks, and cuts a line so the mark fits", () => {
     const many = { additions: Array.from({ length: 6 }, (_, index) => ({ ...REPLY.additions[0], task: `Task ${index} ` +
       "x".repeat(300) })) };
@@ -277,7 +286,7 @@ describe("what plan_research recommends on the improved plan (owner answer 497b)
     const alone = planResearch(menu(aiTasks), steering);
     expect(tasksOf(alone)).toEqual([1, 2]);
     const improved = menu(improvedTasks([harms]));
-    const added = additionTaskNumbers(improved.tasks);
+    const added = new Set([aiTasks.length + 1]);
     expect([...added]).toEqual([3]);
     const result = planResearch(improved, steering, undefined, undefined, undefined, added);
     expect(tasksOf(result)).toEqual([1, 2, 3]);
@@ -302,7 +311,7 @@ describe("what plan_research recommends on the improved plan (owner answer 497b)
             const label = JSON.stringify([first, second, addedChange, sources]);
             const own = tasksOf(planResearch(menu(tasks), steering));
             const result = tasksOf(planResearch(improved, steering, undefined, undefined, undefined,
-              additionTaskNumbers(improved.tasks)));
+              new Set(additions.map((_, i) => tasks.length + i + 1))));
             expect(result.filter((task) => task <= tasks.length), label).toEqual(own);
             // Each addition the menu's own judgments would take is recommended on top; one that adds detail only is not.
             expect(result.filter((task) => task > tasks.length), label).toEqual(
@@ -313,24 +322,35 @@ describe("what plan_research recommends on the improved plan (owner answer 497b)
     }
   });
 
-  it("takes an addition that adds detail only when the person's go-ahead is for everything, as any task", () => {
+  it("takes an otherwise unrequested detail addition when the person gives a go-ahead for everything", () => {
     const detail = { ...harms, could_change: "detail" as const };
     const improved = menu(improvedTasks([detail]));
-    const added = additionTaskNumbers(improved.tasks);
+    const added = new Set([aiTasks.length + 1]);
     expect(tasksOf(planResearch(improved, steering, undefined, undefined, undefined, added))).toEqual([1, 2]);
     const all = menu(improved.tasks, { person_go_ahead: "all", person_reason: "Do everything on it." });
     expect(tasksOf(planResearch(all, steering, undefined, undefined, undefined, added))).toEqual([1, 2, 3]);
   });
 
+  it("recommends detail additions requested by the person or covering an accounted claim", () => {
+    const detail = { ...harms, could_change: "detail" as const };
+    const improved = menu(improvedTasks([{ ...detail, person_asked: true }, { ...detail, task: "Check the claim" }]));
+    const planned = planResearch(improved, steering, undefined, undefined, [{ claim: 1, tasks: [4] }], new Set([3, 4]));
+    expect(tasksOf(planned)).toEqual([1, 2, 3, 4]);
+    expect(planned.tasks[3]?.could_change).toBe("confidence");
+  });
+
   it("leaves the person's own allocation as they gave it", () => {
     const improved = menu(improvedTasks([harms]), { allocation: [{ task: 2, minutes: 4 }], person_answered: true });
-    expect(planResearch(improved, steering, undefined, undefined, undefined, additionTaskNumbers(improved.tasks))
+    expect(planResearch(improved, steering, undefined, undefined, undefined, new Set([3]))
       .recommended).toEqual([{ task: 2, minutes: 4 }]);
   });
 
-  it("reads as additions only lines that start with the mark", () => {
-    expect([...additionTaskNumbers([{ task: "Search studies" }, { task: `${PLAN_ADDITION_MARK}Screen harms` },
-      { task: `Note: ${PLAN_ADDITION_MARK}` }, { task: `${PLAN_ADDITION_MARK}Read in full` }])]).toEqual([2, 4]);
+  it("binds the addition numbers to the accepted tasks even when a caller uses the display mark", () => {
+    const tasks = improvedTasks([harms], aiTasks.map(t => ({ ...t, task: PLAN_ADDITION_MARK + t.task })));
+    const binding = additionMenuBinding(tasks, aiTasks.length);
+    expect([...additionTaskNumbers(tasks, binding)!]).toEqual([3]);
+    expect(additionTaskNumbers([...tasks].reverse(), binding)).toBeUndefined();
+    expect(additionTaskNumbers(tasks, "1")).toBeUndefined();
   });
 });
 
@@ -364,6 +384,30 @@ describe("the paid planner's addition request (owner answer 497b)", () => {
     await planner.addToPlan!(SOURCE, { ...AI_PLAN, tasks: AI_PLAN.tasks.slice(0, 3) }, "account-a");
     await planner.addToPlan!(SOURCE, AI_PLAN, "account-b");
     expect(bodies).toHaveLength(3);
+  });
+
+  it("sends the excluded claim numbers and reasons and caches each review separately", async () => {
+    const { planner, bodies } = realPlanner();
+    for (const why of ["Outside the question.", "No outcome data.", "No outcome data."]) {
+      const claims = { of: SOURCE.claims.slice(), leftOut: [{ claim: 1, why }] };
+      await planner.addToPlan!({ ...SOURCE, accounting: true }, { ...AI_PLAN, claims }, "account-a");
+    }
+    expect(bodies.map(body => JSON.parse(body.messages[0]!.content as string).own_ai_plan.left_out))
+      .toEqual([[{ claim: 1, why: "Outside the question." }], [{ claim: 1, why: "No outcome data." }]]);
+  });
+
+  it("cancels the addition-result expiry timer when the account pauses", async () => {
+    vi.useFakeTimers();
+    try {
+      const { planner } = realPlanner();
+      await planner.addToPlan!(SOURCE, AI_PLAN, "account-a");
+      expect(vi.getTimerCount()).toBe(1);
+      planner.pause!("account-a", 1);
+      // Only the pause record's own expiry is still scheduled.
+      expect(vi.getTimerCount()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the planner's spending controls: no call over the day's calls, when paused, and no planner when off", async () => {
@@ -432,14 +476,24 @@ describe("waiting for the addition request (owner answer 497b)", () => {
     expect(await additionsWithin(plannerWith(undefined), SOURCE, AI_PLAN, "account-a", 1_000))
       .toEqual(skippedAdditions("off"));
     const thrown = plannerWith(() => { throw new Error("thrown before any promise"); });
-    expect(await additionsWithin(thrown, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("error"));
+    expect((await additionsWithin(thrown, SOURCE, AI_PLAN, "account-a", 1_000)).adding).toEqual(skippedAdditions("error").adding);
     const rejected = plannerWith(async () => { throw new Error("rejected"); });
-    expect(await additionsWithin(rejected, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("error"));
-    const never = plannerWith(() => new Promise<PlanAdditionsCall>(() => undefined));
-    const started = Date.now();
-    expect(await additionsWithin(never, SOURCE, AI_PLAN, "account-a", 30)).toEqual(skippedAdditions("error"));
-    expect(Date.now() - started).toBeLessThan(5_000);
+    expect((await additionsWithin(rejected, SOURCE, AI_PLAN, "account-a", 1_000)).adding).toEqual(skippedAdditions("error").adding);
     expect(await additionsWithin(plannerWith(async () => added()), SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(added());
+  });
+
+  it("reports the outer timeout with elapsed time and unknown cost", async () => {
+    const never = plannerWith(() => new Promise<PlanAdditionsCall>(() => undefined));
+    vi.useFakeTimers();
+    try {
+      const waiting = additionsWithin(never, SOURCE, AI_PLAN, "account-a", 30);
+      await vi.advanceTimersByTimeAsync(30);
+      const timedOut = await waiting;
+      expect(timedOut).toMatchObject({ adding: { status: "skipped", reason: "timeout" }, milliseconds: 30 });
+      expect(timedOut.costUsd).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -491,7 +545,7 @@ function memoryPlanner(additions: (source: ResearchPlannerSource, plan: Research
   return { planner, plans, adds };
 }
 
-async function fixture(mode: string | undefined, researchPlanner: ResearchPlanner) {
+async function fixture(mode: string | undefined, researchPlanner: ResearchPlanner, chatGpt = false) {
   vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const store = new InMemoryResearchContributorAccessStore();
@@ -510,7 +564,7 @@ async function fixture(mode: string | undefined, researchPlanner: ResearchPlanne
     registerTool: (registered: string, _config: unknown, execute: Handler) => { handlers.set(registered, execute); },
   } as unknown as McpServer, options);
   return async (input: Record<string, unknown>, subject = "auth0|dev"): Promise<Result> =>
-    await handlers.get("manage_research_access")!(input, { authInfo: { token: "synthetic-token",
+    await handlers.get("manage_research_access")!(input, { ...(chatGpt ? { _meta: { "openai/locale": "en" } } : {}), authInfo: { token: "synthetic-token",
       clientId: "synthetic-client", scopes: ["research:use"], expiresAt: Math.floor(Date.now() / 1_000) + 60,
       extra: { subject } } }) as Result;
 }
@@ -700,6 +754,140 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     // the marked line is an ordinary task, which within the allowance would take task 4's place.
     const ordinary = await planOn(baselineCall, baseline, menuOf(accepted).tasks);
     expect(recommendedTasks(ordinary)).toEqual([1, 2, 3, 5]);
+  });
+
+  it("gives no extra time for a caller-written mark when the addition was skipped", async () => {
+    const call = await fixture("trial", memoryPlanner(() => skippedAdditions("off")).planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const caller = { ...SUBMITTED_CONFIDENCE, reply: { ...SUBMITTED_CONFIDENCE.reply,
+      tasks: [...SUBMITTED_CONFIDENCE.reply.tasks, { ...addedTask(LONG_HARMS), discovery: false, person_asked: false }] } };
+    const accepted = await call(submit(receiptOf(await call(registration)), caller));
+    expect(recommendedTasks(await planOn(call, accepted))).toEqual([1, 2, 3, 5]);
+    expect(receiptOf(accepted)).not.toContain("own_add=");
+  });
+
+  it.each(["revised", "closed"])("uses ordinary time for a %s third-arm menu", async (change) => {
+    const call = await fixture("trial", memoryPlanner(() => added([LONG_HARMS])).planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration)), SUBMITTED_CONFIDENCE));
+    expect(recommendedTasks(await planOn(call, accepted))).toEqual([1, 2, 3, 4, 5]);
+    const tasks = structuredClone(menuOf(accepted).tasks);
+    if (change === "revised") tasks[4]!.task += " Revised.";
+    else await call({ action: "set_research_trial", later_inputs: { researchTrial: { ...window, minutes: 0 } } });
+    expect(recommendedTasks(await planOn(call, accepted, tasks))).toEqual([1, 2, 3, 5]);
+  });
+
+  it("returns the fitting caller plan when four additions exceed ChatGPT's serialized byte limit", async () => {
+    const extra = Array.from({ length: 4 }, (_, i) => ({ ...ADDITIONS[0]!, task: i + "検".repeat(168),
+      why: "由".repeat(300) }));
+    const memory = memoryPlanner(() => added(extra));
+    const call = await fixture("trial", memory.planner, true);
+    const original = { ...registration, plainAnswer: { ...PLAIN, researchTarget: "標".repeat(5000) } };
+    await call(open({ ownAiPlanner: true }));
+    const caller = await call(submit(receiptOf(await call(original)), SUBMITTED, original));
+    expect(caller.structuredContent?.planner_trial).toMatchObject({ status: "accepted" });
+    expect(Buffer.byteLength(JSON.stringify(caller))).toBeLessThanOrEqual(60_000);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(original)), SUBMITTED, original));
+    expect(Buffer.byteLength(JSON.stringify(accepted))).toBeLessThanOrEqual(60_000);
+    expect(unsigned(accepted)).toEqual(unsigned(caller));
+    expect(accepted.structuredContent).not.toHaveProperty("plan_additions");
+    expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted", cost_usd: 0.07,
+      additions: { status: "skipped", reason: "response_size", tasks: [] } });
+    expect(memory.adds).toHaveLength(1);
+  });
+
+  it("requests repair before calling the planner if even the caller menu exceeds the client limit", async () => {
+    const claims = Array.from({ length: 5 }, (_, i) => i + "問".repeat(240) + ".");
+    const original = { ...registration, plainAnswer: { text: claims.join(" "), claims, researchTarget: "標".repeat(5000) } };
+    const tasks = [...SUBMITTED.reply.tasks, ...Array.from({ length: 4 }, () => SUBMITTED.reply.tasks[3]!)]
+      .map((task, i) => ({ ...task, task: i + "検".repeat(178) }));
+    const large = { ...SUBMITTED, reply: { ...SUBMITTED.reply, about: "説".repeat(580), tasks } };
+    const memory = memoryPlanner();
+    const call = await fixture("trial", memory.planner, true);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const result = await call(submit(receiptOf(await call(original)), large, original));
+    expect(memory.adds).toHaveLength(0);
+    expect(result.structuredContent?.planner_trial).toMatchObject({ status: "not_ready", cost_usd: 0 });
+    expect(result.structuredContent?.problems).toContainEqual(expect.stringContaining("response limit"));
+    expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(60_000);
+  });
+
+  it("keeps a caller menu just below the limit even when the skip record needs more room", async () => {
+    const tasks = [...SUBMITTED.reply.tasks, ...Array.from({ length: 4 }, () => SUBMITTED.reply.tasks[3]!)]
+      .map((task, i) => ({ ...task, task: i + "検".repeat(178) }));
+    const large = { ...SUBMITTED, reply: { ...SUBMITTED.reply, about: "説".repeat(580), tasks } };
+    const call = await fixture("trial", memoryPlanner().planner, true);
+    const register = async (length: number) => {
+      const original = { ...registration, plainAnswer: { ...PLAIN, researchTarget: "標".repeat(length) } };
+      return await call(submit(receiptOf(await call(original)), large, original));
+    };
+    await call(open({ ownAiPlanner: true }));
+    // Find the largest fitting caller plan, including when the server has dropped all optional material.
+    const size = (r: Result) => Buffer.byteLength(JSON.stringify(r));
+    let length = 1;
+    let tooLong = 5001;
+    while (tooLong - length > 1) {
+      const at = Math.floor((length + tooLong) / 2);
+      if ((await register(at)).structuredContent?.ok === true) length = at;
+      else tooLong = at;
+    }
+    const caller = await register(length);
+    expect(size(caller)).toBeGreaterThan(59_970);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await register(length);
+    expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted",
+      additions: { status: "skipped", reason: "response_size" } });
+    expect(unsigned(accepted)).toEqual(unsigned(caller));
+    expect(size(accepted)).toBeLessThanOrEqual(60_000);
+  });
+
+  it("preserves an unknown timeout cost in the registration", async () => {
+    const call = await fixture("trial", memoryPlanner(() => ({
+      adding: { status: "skipped", reason: "timeout" }, cached: false, milliseconds: 30,
+    })).planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const result = await call(submit(receiptOf(await call(registration))));
+    expect(result.structuredContent?.planner_trial).toMatchObject({ status: "accepted", planner_milliseconds: 30,
+      additions: { status: "skipped", reason: "timeout" } });
+    expect(result.structuredContent?.planner_trial).not.toHaveProperty("cost_usd");
+  });
+
+  it.each([0, 1])("records the observed %i searches and flags an unscreened comparison", async searches => {
+    const { planner } = realPlanner({ reply: () => message(REPLY, {
+      content: [{ type: "text", text: JSON.stringify(REPLY) }],
+      usage: { server_tool_use: { web_search_requests: searches } },
+    }) });
+    const call = await fixture("trial", planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration))));
+    const trial = accepted.structuredContent?.planner_trial as { additions: unknown };
+    expect(trial.additions).toMatchObject({ status: "added", searches });
+    if (searches === 0) expect(trial.additions).toMatchObject({ comparison_gap: "no_web_search" });
+    else expect(trial.additions).not.toHaveProperty("comparison_gap");
+  });
+
+  it("discloses the third-arm transfer before inspect requests the person's words", async () => {
+    const call = await fixture("trial", memoryPlanner().planner);
+    await call(open({ ownAiPlanner: true }));
+    const own = await call({ action: "inspect" });
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const third = await call({ action: "inspect" });
+    expect(String(own.structuredContent?.next_step)).not.toContain("Anthropic");
+    for (const notice of [words(third), String(third.structuredContent?.next_step)]) {
+      expect(notice).toContain("Anthropic");
+      expect(notice.indexOf("Anthropic")).toBeLessThan(notice.indexOf("later_inputs.asked"));
+      for (const part of ["quick answer", "checked plan", "this conversation", "this question"]) expect(notice).toContain(part);
+    }
+  });
+
+  it.each(["task", "why"])("reports a nonempty proposal with blank %s as skipped", async field => {
+    const { planner } = realPlanner({ reply: () => message({ additions: [{ ...REPLY.additions[0], [field]: " " }] }) });
+    const call = await fixture("trial", planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration))));
+    expect(accepted.structuredContent?.planner_trial).toMatchObject({ status: "accepted",
+      additions: { status: "skipped", reason: "unreadable", tasks: [] } });
   });
 
   it("lets an addition cover a claim the AI's plan left out, with the claims accounted for", async () => {

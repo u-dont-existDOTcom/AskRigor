@@ -60,16 +60,18 @@ with ChatGPT's plan added and one fixed instruction: keep that plan as written a
 missing or gets wrong, at most four tasks. AskRigor reads only the reply's shape. An addition never replaces,
 rewords or reorders a task of ChatGPT's plan, and is never marked as the open discovery search. With the claims'
 accounting on, each addition names the claims it covers, as ChatGPT's tasks do, and a claim an addition covers is
-no longer listed as left out. The registration that carries the checked plan reports the addition call's cost and
-time, whether it came from the hour's memory, and whether additions were made, none were needed, or the call was
-skipped and why. A skipped or unusable addition leaves ChatGPT's plan to run alone.
+no longer listed as left out. The registration that carries the checked plan reports the addition call's
+elapsed time, its cost when known, the observed web search count, whether it came from the hour's memory,
+and whether additions were made, none were needed, or the call was skipped and why. A review with zero web
+searches is recorded as a comparison gap, even if it produced additions. A skipped or unusable addition leaves ChatGPT's plan to run alone.
 
 **What runs.** An addition never takes the place of one of ChatGPT's tasks in the research that runs. The
 receipt of the registration that accepted ChatGPT's plan in this arm tells `plan_research` which tasks are the
 additions. `plan_research` recommends ChatGPT's own tasks exactly as it would without the additions, within the
 check-back allowance as in the ChatGPT arm. It then recommends on top of them each addition that could change the
-conclusion or how sure the answer is, whatever its time. An addition that adds detail only is recommended only when
-the person's go-ahead is for everything, as any such task is. The additions can therefore make the recommended
+conclusion or how sure the answer is, whatever its time. A detail addition is also recommended if the person asked for that task
+(`person_asked`) or gave the go-ahead for everything. Claim accounting raises a detail task that covers a
+registered claim to confidence, which also makes it eligible. The additions can therefore make the recommended
 research longer than the check-back allowance. A menu with the person's own allocation runs as they gave it.
 
 **Cost.** The third arm adds one addition call per question, 15 in all: about USD 0.60 to 1.35 more Claude credit,
@@ -171,6 +173,9 @@ set, before the runs.
 - **Add the third arm?** Decided 10 December 2026 (owner answer 497b): run it with the other two, graded
   blind with them, with 15 more research chats and about USD 0.60 to 1.35 more Claude credit, not yet
   measured for this use. The switch for it starts off. Its pass bar is still the owner's to set.
+- **If the paid planner did no web search, should its suggested tasks run, or should the research use only
+  ChatGPT's plan?** Awaiting the owner before the runs. The draft keeps the suggestions on the menu and
+  records the missing search.
 - **How do the additions share the research time?** Built as in "What runs": on top of ChatGPT's own
   recommended tasks, never in their place, so the third arm's research can run longer than the check-back
   allowance. Fitting the additions only into the time ChatGPT's tasks leave, or letting them compete with

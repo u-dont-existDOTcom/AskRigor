@@ -1239,7 +1239,7 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
   : DOUBT_BEFORE_PAID_PLAN;
 
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
-export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch): string {
+export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true): string {
   return [
     URGENT_FIRST,
     planned.ownAi === true
@@ -1255,8 +1255,9 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
         ? " and follow the new registration's planning instructions." : " (the plan is kept)."),
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
     ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
-    "Then call manage_research_access with action plan_research and these later_inputs, which carry the plan, " +
-      `changing nothing but what the next sentence adds: ${JSON.stringify(planned.later_inputs)} ` +
+    "Then call manage_research_access with action plan_research and " +
+      (inlineInputs ? "these later_inputs, which carry the plan, changing nothing but what the next sentence adds: " +
+        JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only what the next sentence adds.") + " " +
       `${PERSON_GO_AHEAD_RULE} Otherwise AskRigor gives each task a time range and says whether to ask the person ` +
       "first; when it says to ask, your reply is the message it gives, and the turn ends there.",
     ...(planned.asked ? [] : ["This plan was made from your research target alone. Next time give later_inputs.asked " +

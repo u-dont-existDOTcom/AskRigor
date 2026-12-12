@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 import { claimNumbers } from "./claim-accounting.js";
@@ -46,7 +47,7 @@ export const PLAN_ADDITIONS_LIMITS = Object.freeze({
 });
 
 /** Changes with the instruction or the reply's shape, so additions made under one are never served for another. */
-export const PLAN_ADDITIONS_VERSION = "2026-12-11.1";
+export const PLAN_ADDITIONS_VERSION = "2026-12-12.1";
 
 /**
  * AskRigor's own instruction, sent after the bundle as the search retry is (research-planner.ts), so the rubric and the
@@ -139,7 +140,7 @@ export interface PlanAddition {
 
 /** Why no addition was made: the paid planner's own reasons, and lane light, for which none is asked. */
 export const PLAN_ADDITIONS_SKIP_REASONS = ["off", "light", "daily_budget", "account_limit", "timeout", "error",
-  "refusal", "unreadable"] as const;
+  "refusal", "unreadable", "response_size"] as const;
 export type PlanAdditionsSkipReason = (typeof PLAN_ADDITIONS_SKIP_REASONS)[number];
 
 /** What one addition request gave, cost and took, for the trial's measurement; never stored. */
@@ -147,7 +148,7 @@ export interface PlanAdditionsCall {
   adding: { status: "added"; additions: PlanAddition[] } | { status: "skipped"; reason: PlanAdditionsSkipReason };
   /** Whether these additions came from the hour's memory, with no new call. */
   cached: boolean;
-  costUsd: number;
+  costUsd?: number;
   milliseconds: number;
   model?: string;
   usage?: { input: number; output: number; cacheWrite: number; cacheRead: number; searches: number };
@@ -159,7 +160,7 @@ export function skippedAdditions(reason: PlanAdditionsSkipReason): PlanAdditions
 }
 
 /** The AI's accepted plan as the paid planner reads it: what it is about, its question, lane, tasks and searches. */
-export function ownPlanForAdditions(plan: ResearchPlan) {
+export function ownPlanForAdditions(plan: ResearchPlan, accounting = false) {
   return {
     about: plan.about,
     steering_choice: plan.steering_choice,
@@ -172,9 +173,10 @@ export function ownPlanForAdditions(plan: ResearchPlan) {
       person_asked: task.person_asked === true,
       sources: task.sources ?? 1,
       discovery: task.discovery === true,
-      ...(Array.isArray(task.claims) ? { claims: task.claims } : {}),
+      ...(accounting && Array.isArray(task.claims) ? { claims: task.claims } : {}),
     })),
     discovery_searches: plan.discoverySearches ?? [],
+    ...(accounting && plan.claims !== undefined ? { left_out: plan.claims.leftOut } : {}),
   };
 }
 
@@ -200,9 +202,12 @@ export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
   const additions: PlanAddition[] = [];
   for (const entry of parsed.data.additions) {
     if (additions.length >= room) break;
-    const task = line(entry.task, PLAN_ADDITIONS_LIMITS.line);
+    const full = line(entry.task, entry.task.length);
+    if (full === undefined || seen.has(sameLine(full))) continue;
+    const task = line(full, PLAN_ADDITIONS_LIMITS.line);
     const why = line(entry.why, PLAN_ADDITIONS_LIMITS.why);
     if (task === undefined || task.length < 3 || why === undefined || seen.has(sameLine(task))) continue;
+    seen.add(sameLine(full));
     seen.add(sameLine(task));
     const corrects = entry.corrects_task;
     const sources = typeof entry.sources === "number" && Number.isInteger(entry.sources)
@@ -216,16 +221,23 @@ export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
         corrects <= plan.tasks.length ? corrects : null,
       ...(claims.length === 0 ? {} : { claims }) });
   }
-  return additions;
+  return additions.length === 0 && parsed.data.additions.length > 0 ? undefined : additions;
 }
 
-/**
- * The numbers of a menu's tasks that are the paid planner's additions: those whose line starts with PLAN_ADDITION_MARK.
- * Read only for a menu whose plain-answer receipt was signed in the trial's third arm, so on any other menu no task is
- * an addition, whatever its line says.
- */
-export function additionTaskNumbers(tasks: readonly { task: string }[]): ReadonlySet<number> {
-  return new Set(tasks.flatMap(({ task }, index) => task.startsWith(PLAN_ADDITION_MARK) ? [index + 1] : []));
+/** Signed inside the account receipt. The suffix after callerTasks is the actual addition list. */
+export function additionMenuBinding(tasks: readonly PlanTask[], callerTasks: number): string {
+  const ordered = tasks.map(({ task, kind, could_change, sources, minutes, loop, person_asked, discovery, claims }) =>
+    [task, kind, could_change, sources, minutes, loop, person_asked, discovery, claims]);
+  const digest = createHash("sha256").update(JSON.stringify(ordered)).digest("base64url");
+  return `${callerTasks}.${digest}`;
+}
+
+/** Older receipts and any change to the accepted task list use ordinary recommendations. */
+export function additionTaskNumbers(tasks: readonly PlanTask[], binding: string): ReadonlySet<number> | undefined {
+  const callerTasks = Number(binding.split(".", 1)[0]);
+  if (!Number.isInteger(callerTasks) || callerTasks < 1 || callerTasks >= tasks.length ||
+      binding !== additionMenuBinding(tasks, callerTasks)) return undefined;
+  return new Set(tasks.slice(callerTasks).map((_, index) => callerTasks + index + 1));
 }
 
 /**
@@ -237,11 +249,14 @@ export async function additionsWithin(planner: ResearchPlanner | undefined, sour
   plan: ResearchPlan, accountKey: string, waitMs: number): Promise<PlanAdditionsCall> {
   const addToPlan = planner?.addToPlan;
   if (addToPlan === undefined) return skippedAdditions("off");
+  const start = Date.now();
   let waited: ReturnType<typeof setTimeout> | undefined;
   return await Promise.race([
     Promise.resolve().then(() => addToPlan.call(planner, source, plan, accountKey)),
     new Promise<PlanAdditionsCall>((resolve) => {
-      waited = setTimeout(() => resolve(skippedAdditions("error")), waitMs);
+      waited = setTimeout(() => resolve({ adding: { status: "skipped", reason: "timeout" },
+        cached: false, milliseconds: Date.now() - start }), waitMs);
     }),
-  ]).catch(() => skippedAdditions("error")).finally(() => clearTimeout(waited));
+  ]).catch((): PlanAdditionsCall => ({ adding: { status: "skipped", reason: "error" },
+    cached: false, milliseconds: Date.now() - start })).finally(() => clearTimeout(waited));
 }

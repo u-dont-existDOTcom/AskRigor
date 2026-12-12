@@ -1641,7 +1641,17 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
 
   // Owner answer 497b (plan-additions.ts): the additions to the person's own AI's plan, kept for the hour under a digest of
   // what they were made from, as a plan is, and forgotten by a pause as plans are.
-  const additionsCache = new Map<string, { until: number; call: Promise<PlanAdditionsCall>; account: string; seq: number }>();
+  const additionsCache = new Map<string, { until: number; call: Promise<PlanAdditionsCall>; account: string;
+    seq: number; timer: ReturnType<typeof setTimeout> }>();
+  function forgetAdditions(hash: string) {
+    clearTimeout(additionsCache.get(hash)?.timer);
+    additionsCache.delete(hash);
+  }
+  function expireAdditions(hash: string, seq: number) {
+    const timer = setTimeout(() => { if (additionsCache.get(hash)?.seq === seq) forgetAdditions(hash); }, HOUR);
+    timer.unref?.();
+    return timer;
+  }
 
   /**
    * One request for additions to the AI's plan: the rubric the AI planned from first, as for a plan, then the bundle with
@@ -1686,7 +1696,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         system: [{ type: "text", text: researchPlannerRubric(rulesOf(source)).text, cache_control: { type: "ephemeral" } }],
         messages: [
           { role: "user", content: JSON.stringify({ ...researchPlannerBundle(source, today()),
-            own_ai_plan: ownPlanForAdditions(plan) }) },
+            own_ai_plan: ownPlanForAdditions(plan, source.accounting) }) },
           { role: "system" as const, content: PLAN_ADDITIONS_INSTRUCTION },
         ],
       }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
@@ -1727,8 +1737,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       const account = accountDigest(accountKey);
       const hash = createHash("sha256").update(JSON.stringify(["additions", PLAN_ADDITIONS_VERSION, model, effort,
         researchPlannerRubric(rulesOf(source)).version, accountKey, researchPlannerBundle(source, today()),
-        ownPlanForAdditions(plan)])).digest("hex");
-      for (const [entry, kept] of additionsCache) if (kept.until <= current) additionsCache.delete(entry);
+        ownPlanForAdditions(plan, source.accounting)])).digest("hex");
+      for (const [entry, kept] of additionsCache) if (kept.until <= current) forgetAdditions(entry);
       const kept = additionsCache.get(hash);
       if (kept !== undefined && afterLatestPause(kept.account, kept.seq)) {
         return { ...(await kept.call), cached: true, costUsd: 0, milliseconds: 0 };
@@ -1738,13 +1748,11 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       if (used >= accountCalls) return skippedAdditions("account_limit");
       calls.set(account, used + 1);
       save();
-      if (additionsCache.size >= 200) additionsCache.delete(additionsCache.keys().next().value!);
+      if (additionsCache.size >= 200) forgetAdditions(additionsCache.keys().next().value!);
       const call = requestAdditions(source, plan);
-      additionsCache.set(hash, { until: current + HOUR, call, account, seq });
-      const forget = setTimeout(() => { if (additionsCache.get(hash)?.call === call) additionsCache.delete(hash); }, HOUR);
-      forget.unref?.();
+      additionsCache.set(hash, { until: current + HOUR, call, account, seq, timer: expireAdditions(hash, seq) });
       const result = await call;
-      if (result.adding.status !== "added" && additionsCache.get(hash)?.call === call) additionsCache.delete(hash);
+      if (result.adding.status !== "added" && additionsCache.get(hash)?.seq === seq) forgetAdditions(hash);
       return result;
     } catch {
       return skippedAdditions("error");
@@ -1775,7 +1783,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // and ends at most two hours after it, however often it is set again.
       for (const [entry, cached] of cache) if (cached.account === account) cache.delete(entry);
       for (const [entry, kept] of lanes) if (kept.account === account) lanes.delete(entry);
-      for (const [entry, kept] of additionsCache) if (kept.account === account) additionsCache.delete(entry);
+      for (const [entry, kept] of additionsCache) if (kept.account === account) forgetAdditions(entry);
       const started = runs ? running.started : at;
       const until = Math.min(at + minutes * 60_000, started + PLANNER_PAUSE_MAX_MINUTES * 60_000);
       keepPause(account, { seq: ++sequence, started, until });
