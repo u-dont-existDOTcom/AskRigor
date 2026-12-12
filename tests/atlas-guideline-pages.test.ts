@@ -13,6 +13,15 @@ import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-gu
 
 import { atStep, day, fixture, withGuidelineServer } from "./fixtures/atlas-guideline.js";
 
+// The page's text without its tags, for word checks in these tests. Taking tags out once can leave a new tag
+// behind ("<<b>i>" becomes "<i>"), so it repeats until nothing changes.
+function textOf(page: string): string {
+  let text = page;
+  let previous: string;
+  do { previous = text; text = text.replace(/<[^>]*>/gu, ""); } while (text !== previous);
+  return text;
+}
+
 describe("an invented panel, including its patient partner", () => {
   it.each([0,1,2,3,4,5])("shows the label for position %i in words and keeps the medical notice adjacent", n => {
     const e = atStep(n);
@@ -165,7 +174,7 @@ describe("checked-in review previews", () => {
       const ownWords = { ...entry, sources: Object.fromEntries(Object.entries(entry.sources)
         .map(([id, source]) => [id, { ...source, quote: source.quote === null ? null : "." }])) };
       expect(Object.values(entry.sources).filter(s => s.quote !== null).every(s => page.includes(escapeHtml(s.quote!)))).toBe(true);
-      expect(renderGuideline(ownWords, day, false).replace(/<[^>]*>/gu, ""))
+      expect(textOf(renderGuideline(ownWords, day, false)))
         .not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
       expect(page).toContain(escapeHtml(entry.title)); expect(markdown).toContain(entry.title);
       expect(page).toContain(escapeHtml(derive(entry, day).label)); expect(markdown).toContain(derive(entry, day).label);
