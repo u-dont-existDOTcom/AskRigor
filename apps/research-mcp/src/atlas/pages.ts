@@ -53,6 +53,8 @@ import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
+import { trackersForTopic } from "./trackers.js";
+import { readerTextNumbers, type AtlasReaderStudy, type AtlasReaderStudyResult, type AtlasReaderText } from "./reader-texts.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -98,6 +100,18 @@ const joined = (items: readonly SafeHtml[], separator: string) =>
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const CERTAINTY_WORDS = { high: "High", moderate: "Moderate", low: "Low", very_low: "Very low" } as const;
+/**
+ * The fixed word beside a result said in a few words, by how sure it is, as Cochrane's plain-language summaries fix
+ * theirs (the Atlas's next design, 1 Dec 2026, section 4): no word when high, "probably" when moderate, "possibly" when
+ * low and "unclear" when very low.
+ */
+const CERTAINTY_CUES = { high: null, moderate: "Probably", low: "Possibly", very_low: "Unclear" } as const;
+
+/** A result's fixed word for how sure, as a label before it; nothing when it is high or has no grade. */
+function certaintyCue(certainty: ShownFinding["certainty"]): SafeHtml | "" {
+  const word = certainty === null ? null : CERTAINTY_CUES[certainty];
+  return word === null || certainty === null ? "" : html`<span class="cue cue-${certainty.replace("_", "-")}">${word}</span> `;
+}
 const KIND_WORDS = {
   effect: "An effect",
   harm: "A harm",
@@ -517,11 +531,15 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
   } else {
     facts.push(html`${finding.status.kind === "lead" ? "Reviewed" : "Checked"} ${day(finding.status.checkedOn)}`);
   }
+  // ASKRIGOR_ATLAS_READER_PAGES: a finding with a reader text is listed by its takeaway (the owner's direction 350a), with
+  // its how-much line and the fixed word for how sure beside it.
+  const howMuchLine = finding.reader?.howMuchLine;
   return html`<li class="finding">
 ${badge(finding)}
 ${questionLine(finding)}
-<p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.claim}</a></p>
-${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
+<p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.reader?.title ?? finding.claim}</a></p>
+${howMuchLine === undefined ? "" : html`<p class="finding-howmuch">${certaintyCue(finding.certainty)}${howMuchLine}</p>
+`}${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
 `}</li>
@@ -533,6 +551,7 @@ ${extra === "" ? "" : html`${extra}
  * without it says so (its topic follows in the facts line).
  */
 function questionLine(finding: ShownFinding): SafeHtml {
+  if (finding.reader !== undefined) return html`<p class="finding-question">Question: ${finding.reader.question}</p>`;
   return finding.question === null
     ? html`<p class="finding-question">Published without its question${finding.topic === null ? " or a topic" : ""}</p>`
     : html`<p class="finding-question">Question: ${finding.question}</p>`;
@@ -864,7 +883,7 @@ ${model.sections.map((section) => html`<section aria-labelledby="part-${section.
 ${SECTION_NOTES[section.id] === undefined ? "" : html`<p>${SECTION_NOTES[section.id]!}</p>`}
 ${findingList(section.findings)}
 </section>
-`)}`;
+`)}${model.readerLayout === true ? trackersSection(model.topic.key) : ""}`;
   return page({
     path: topicPath(model.topic.key),
     noindex: unreviewedOnly(model.sections.flatMap(({ findings }) => findings)) && dossiers?.anyChecked !== true,
@@ -1306,8 +1325,8 @@ function cardFindings(finding: ShownFinding, siblings: readonly ShownFinding[]):
 <p>${all.length} findings from the same research are published here. Each has its own page.</p>
 <ol class="card-findings">
 ${all.map((entry) => html`<li${entry === finding ? html` aria-current="page"` : ""}>${badge(entry)}
-<p class="finding-claim">${entry === finding ? html`<strong>This finding:</strong> ${entry.claim}`
-    : html`<a href="${findingPath(entry.publicationNumber)}">${entry.claim}</a>`}</p>
+<p class="finding-claim">${entry === finding ? html`<strong>This finding:</strong> ${entry.reader?.title ?? entry.claim}`
+    : html`<a href="${findingPath(entry.publicationNumber)}">${entry.reader?.title ?? entry.claim}</a>`}</p>
 ${entry.certainty === null ? "" : html`<p class="meta">How sure: ${CERTAINTY_WORDS[entry.certainty]}</p>
 `}</li>
 `)}</ol>
@@ -1415,6 +1434,7 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
+  if (model.readerLayout === true) return renderReaderFinding(model, participationView, reader);
   const finding = model.finding;
   const status = finding.status;
   const facts: SafeHtml[] = [];
@@ -1499,6 +1519,508 @@ ${sources}</ul>
     // Atlas Release B: an unverified claim about a person is never a title or a description (design 4.4).
     title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70)} | AskRigor Atlas`,
     description: finding.personClaims?.neutralDescription ?? shortened(finding.claim, 160),
+    body,
+  });
+}
+
+// The reader layout -----------------------------------------------------------------------------------------------------
+
+/** How sure, as filled steps out of four: very low, low, moderate, high. */
+const SURE_STEPS = { very_low: 1, low: 2, moderate: 3, high: 4 } as const;
+
+function sureSteps(certainty: NonNullable<ShownFinding["certainty"]>): SafeHtml {
+  const filled = SURE_STEPS[certainty];
+  return html`<span class="sure-steps" aria-hidden="true">${[1, 2, 3, 4].map((step) =>
+    html`<span class="sure-step${step <= filled ? " sure-on" : ""}"></span>`)}</span>`;
+}
+
+/**
+ * Who has checked it, in one line under the title (owner answer 224a: every finding no person has reviewed is labelled).
+ * A contested, lead or superseded finding keeps the whole status block, whose links say what disagrees or replaces it.
+ * The day of the research is at the top of "At a glance" (researchDayLine).
+ */
+function labelLine(finding: ShownFinding): SafeHtml {
+  const status = finding.status;
+  if (status.kind === "unreviewed") {
+    return html`<p class="label-line"><span class="badge badge-unreviewed">${AI_LABEL}</span>${needsChecking(finding)
+      ? html` <span class="badge badge-needs-checking">${NEEDS_CHECKING_LABEL}</span>` : ""}</p>
+`;
+  }
+  if (status.kind === "checked") {
+    return html`<p class="label-line"><span class="badge badge-checked">${STATUS_WORDS.checked}</span> <span class="aside">AskRigor’s owner checked it on ${day(status.checkedOn)}</span></p>
+`;
+  }
+  return statusBlock(finding);
+}
+
+/**
+ * When the research was done, or last checked once reviewed, at the top of the page beside what it found rather than at
+ * the bottom (the Atlas's next design, 1 Dec 2026, section 4; Cochrane's "how up to date" near the top).
+ */
+function researchDayLine(finding: ShownFinding): SafeHtml | "" {
+  if (finding.status.kind !== "unreviewed") {
+    return finding.researchCheckedOn === null ? ""
+      : html`<p class="research-day">Research last checked ${day(finding.researchCheckedOn)}</p>
+`;
+  }
+  return finding.savedOn === null ? "" : html`<p class="research-day">Research done ${day(finding.savedOn)}</p>
+`;
+}
+
+/**
+ * How much, when the finding has no reader text: each group out of 100 from its first figure's counts, worked out as
+ * "The numbers" works them out; otherwise a plain note that it gives no counts.
+ */
+function countsLine(finding: ShownFinding): SafeHtml {
+  const entry = finding.numbers[0];
+  if (entry === undefined) {
+    return html`This finding gives no counts for each group; what was measured is in the research below.`;
+  }
+  const [option, comparator] = binaryGroups({
+    option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+    comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+  });
+  return html`${withoutEndPunctuation(entry.outcome)}: ${outOf100(option.events / option.total)} in 100 with ${option.name}, ${outOf100(comparator.events / comparator.total)} in 100 with ${comparator.name}, over ${withoutEndPunctuation(entry.followUp)}.`;
+}
+
+/** The sources a reader text's numbers come from, as links built from their identifiers. */
+function numbersFromLine(identifiers: readonly string[]): SafeHtml | "" {
+  const links = identifiers.flatMap((identifier) => {
+    const at = identifier.indexOf(":");
+    const link = at < 0 ? undefined : sourceLink({ scheme: identifier.slice(0, at), value: identifier.slice(at + 1) });
+    return link === undefined ? [] : [html`<a href="${link.href}">${link.text}</a>`];
+  });
+  return links.length === 0 ? "" : html`<p class="meta">Numbers from: ${joined(links, " · ")}</p>
+`;
+}
+
+/**
+ * Pictures of people (the owner's answer 453, part 2a, 2 Dec 2026): each group of a finding's first figure as 100
+ * squares, one per person, filled for those who had the outcome, rounded to whole people. Only when how sure is moderate
+ * or high, since a picture is remembered longer than its caption; only when the figure's counts are ones the reader text
+ * also gives (countsAgreeWithText); and not when both groups round to nobody.
+ */
+function peoplePicture(finding: ShownFinding): SafeHtml | "" {
+  const entry = finding.numbers[0];
+  if (entry === undefined || (finding.certainty !== "moderate" && finding.certainty !== "high")) return "";
+  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader)) return "";
+  const [option, comparator] = binaryGroups({
+    option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+    comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+  });
+  const groups = [option, comparator].map(({ name, events, total }) => ({ name, filled: Math.round((100 * events) / total),
+    exact: outOf100(events / total) }));
+  if (groups.every(({ filled }) => filled === 0)) return "";
+  const rounded = groups.some(({ filled, exact }) => String(filled) !== exact);
+  const grid = (filled: number) => html`<svg class="people-grid" viewBox="0 0 109 109" aria-hidden="true" focusable="false">${Array.from({ length: 100 }, (_, index) =>
+    html`<rect class="${index < filled ? "person person-had" : "person"}" x="${(index % 10) * 11}" y="${Math.floor(index / 10) * 11}" width="9" height="9" rx="1.5"/>`)}</svg>`;
+  return html`<figure class="people-picture">
+<div class="people-groups">${groups.map(({ name, filled }) => html`<div class="people-group">${grid(filled)}<p><strong>${filled} in 100</strong> with ${name}</p></div>`)}</div>
+<figcaption>Each square is one person out of 100; filled squares had ${withoutEndPunctuation(entry.outcome)}, over ${withoutEndPunctuation(entry.followUp)}${rounded ? ", rounded to whole people" : ""}.</figcaption>
+</figure>`;
+}
+
+/**
+ * At a glance (the owner's 340c card, top to bottom, and HRP's CountsOutOf100WithEvidenceGrade): when the research was
+ * done; how much, as one big line with the fixed word for how sure beside it, then the detail; how sure, as a grade with
+ * its reason; whom it applies to; and what was studied.
+ */
+function glanceSection(finding: ShownFinding): SafeHtml {
+  const text = finding.reader;
+  let howMuch: SafeHtml;
+  if (text?.howMuchLine !== undefined) {
+    howMuch = html`<p class="big-line">${certaintyCue(finding.certainty)}${text.howMuchLine}</p>
+<p>${text.howMuch}</p>`;
+  } else if (text !== undefined) {
+    howMuch = html`${text.howMuch}`;
+  } else if (finding.numbers.length > 0) {
+    howMuch = html`<p class="big-line">${certaintyCue(finding.certainty)}${countsLine(finding)}</p>`;
+  } else {
+    howMuch = countsLine(finding);
+  }
+  const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${howMuch}${peoplePicture(finding)}</dd>`];
+  if (finding.certainty !== null) {
+    rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
+      : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
+  }
+  if (text !== undefined) rows.push(html`<dt>Who it applies to</dt><dd>${text.who}</dd>`);
+  else if (finding.appliesTo !== null) rows.push(html`<dt>Who it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
+  if (text !== undefined) rows.push(html`<dt>What was studied</dt><dd>${text.studied}</dd>`);
+  return html`<section class="glance" aria-labelledby="glance">
+<h2 id="glance">At a glance</h2>
+${researchDayLine(finding)}<dl class="glance-facts">
+${joined(rows, "\n")}
+</dl>
+${text === undefined ? "" : numbersFromLine(text.numbersFrom)}</section>
+`;
+}
+
+/**
+ * Links to each part of a finding's page, under its title (the Atlas's next design, section 4, after Examine.com's jump
+ * buttons): plain anchors, no script.
+ */
+function jumpLinks(parts: ReadonlyArray<readonly [string, string]>): SafeHtml {
+  return html`<nav class="jump-links" aria-label="On this page"><ul>
+${parts.map(([id, label]) => html`<li><a href="#${id}">${label}</a></li>
+`)}</ul></nav>
+`;
+}
+
+/**
+ * A part of the page that opens on a tap (the details element, no script), its heading what is tapped; the research
+ * record and the page's own notes are folded this way, so the page reads short and keeps everything (the Atlas's next
+ * design, section 4). A jump link lands on its heading.
+ */
+function folded(id: string, heading: string, body: SafeHtml, level: 2 | 3 = 2, extraClass = ""): SafeHtml {
+  const summary = level === 2 ? html`<summary><h2>${heading}</h2></summary>` : html`<summary><h3>${heading}</h3></summary>`;
+  return html`<details class="fold${extraClass === "" ? "" : ` ${extraClass}`}" id="${id}">
+${summary}
+${body}</details>
+`;
+}
+
+/** The sites that already track the research on a finding's or topic's subject (atlas/trackers.ts). */
+function trackersSection(topicKey: string | null | undefined): SafeHtml | "" {
+  const trackers = trackersForTopic(topicKey);
+  if (trackers.length === 0) return "";
+  return html`<section aria-labelledby="trackers">
+<h2 id="trackers">Others who track this research</h2>
+<p>These sites keep their own lists of the studies on this subject. Use them to find studies; their verdicts are their own, not AskRigor’s.</p>
+<ul class="tracker-list">
+${trackers.map((tracker) => html`<li><a href="${tracker.url}" rel="noopener noreferrer">${tracker.name}</a>. ${tracker.what} <span class="aside">${tracker.use}</span></li>
+`)}</ul>
+</section>
+`;
+}
+
+// The studies, side by side (route A of the Atlas's next design, 1 Dec 2026, section 3) -----------------------------------
+
+const STUDY_DESIGN_WORDS = {
+  randomized: "Randomized trial: people were put in groups by chance",
+  observational: "Observational: people weren’t put in groups by chance",
+  other: "Another kind of study",
+} as const;
+
+/** A percentage change in words: "12% higher", "5% lower". */
+function percentWords(value: number): string {
+  return value > 0 ? `${value}% higher` : value < 0 ? `${-value}% lower` : "no difference";
+}
+
+/** A range in words: "range 1% to 24% higher", "range 9% to 2% lower", "range 8% lower to 14% higher". */
+function rangeWords(low: number, high: number): string {
+  if (low > 0) return `range ${low}% to ${high}% higher`;
+  if (high < 0) return `range ${-low}% to ${-high}% lower`;
+  return `range ${percentWords(low)} to ${percentWords(high)}`;
+}
+
+/** Explain the reported directions, not whether an effect matters or is certain. */
+function studyRangeMeaning(low: number, high: number): string {
+  if (low > 0) return "The range spans increases only; their size is uncertain.";
+  if (high < 0) return "The range spans decreases only; their size is uncertain.";
+  if (low < 0 && high > 0) return "The range includes a decrease, no change, and an increase.";
+  if (low < 0) return "The range includes a decrease and no change.";
+  if (high > 0) return "The range includes no change and an increase.";
+  return "Both reported endpoints show no change.";
+}
+
+/** A study's result in words, as the row gives it; a row without its number says so. */
+function resultWords(result: AtlasReaderStudyResult): string {
+  if (result.percent === undefined) {
+    return result.finding === "no_difference"
+      ? "the study reported no clear difference; its estimate isn’t on this page"
+      : "its result isn’t given as a number on this page";
+  }
+  const estimate = `estimated ${percentWords(result.percent)}`;
+  const { low, high } = result;
+  if (low === undefined || high === undefined) return `${estimate} (its range isn’t on this page)`;
+  return `${estimate}, reported ${rangeWords(low, high)}. ${studyRangeMeaning(low, high)}`;
+}
+
+/** The study chart's drawing area, in its pictures' own units. */
+const STUDY_CHART = { left: 12, width: 296, height: 24 } as const;
+/** Where the scale's labels may go, nearest to no difference first. */
+const STUDY_TICKS = [0, 10, -10, 25, -25, 5, -5, 50, -50, 100, -75, 200, -90, 400, 900] as const;
+
+interface StudyScale {
+  /** Where a percentage change sits across the drawing. */
+  at: (percent: number) => number;
+  ticks: number[];
+}
+
+/**
+ * The shared scale of a study chart: ratios on a log scale, so 50% lower and twice as high sit as far from no difference,
+ * spanning every number the rows hold and no difference itself; labelled at round changes far enough apart to read.
+ */
+function studyScale(rows: readonly AtlasReaderStudy[]): StudyScale {
+  const values = rows.flatMap((row) => row.results.flatMap((result) => [result.percent, result.low, result.high]))
+    .filter((value): value is number => value !== undefined);
+  const logs = [0, ...values.map((value) => Math.log1p(value / 100))];
+  let low = Math.min(...logs);
+  let high = Math.max(...logs);
+  const pad = Math.max((high - low) * 0.12, 0.03);
+  low -= pad;
+  high += pad;
+  const at = (percent: number) => STUDY_CHART.left + ((Math.log1p(percent / 100) - low) / (high - low)) * STUDY_CHART.width;
+  const ticks: number[] = [];
+  for (const tick of STUDY_TICKS) {
+    const log = Math.log1p(tick / 100);
+    if (log < low || log > high) continue;
+    if (ticks.every((kept) => Math.abs(at(kept) - at(tick)) >= 34)) ticks.push(tick);
+  }
+  return { at, ticks: ticks.sort((left, right) => left - right) };
+}
+
+/** A number for a picture's coordinates, to a tenth. */
+const coordinate = (value: number) => (Math.round(value * 10) / 10).toString();
+
+/** One result's mark on the shared scale: a filled circle for a randomized trial, a square for other studies. */
+function resultMark(result: AtlasReaderStudyResult, design: AtlasReaderStudy["design"], scale: StudyScale): SafeHtml | "" {
+  if (result.percent === undefined) return "";
+  const middle = STUDY_CHART.height / 2;
+  const x = scale.at(result.percent);
+  const zero = coordinate(scale.at(0));
+  const range = result.low === undefined || result.high === undefined ? ""
+    : html`<line class="mark-range" x1="${coordinate(scale.at(result.low))}" y1="${middle}" x2="${coordinate(scale.at(result.high))}" y2="${middle}"/>`;
+  const mark = design === "randomized"
+    ? html`<circle class="mark mark-randomized" cx="${coordinate(x)}" cy="${middle}" r="5"/>`
+    : html`<rect class="mark mark-${design}" x="${coordinate(x - 4.5)}" y="${middle - 4.5}" width="9" height="9"/>`;
+  return html`<svg class="study-mark" viewBox="0 0 320 ${STUDY_CHART.height}" aria-hidden="true" focusable="false"><line class="mark-zero" x1="${zero}" y1="0" x2="${zero}" y2="${STUDY_CHART.height}"/>${range}${mark}</svg>`;
+}
+
+/** The shared scale under a study chart, labelled in percentage changes. */
+function studyAxis(scale: StudyScale): SafeHtml {
+  const label = (tick: number) => tick === 0 ? "0" : tick > 0 ? `+${tick}%` : `−${-tick}%`;
+  return html`<svg class="study-axis" viewBox="0 0 320 28" aria-hidden="true" focusable="false"><line class="axis-line" x1="${STUDY_CHART.left}" y1="4" x2="${STUDY_CHART.left + STUDY_CHART.width}" y2="4"/>${scale.ticks.map((tick) =>
+    html`<line class="axis-tick" x1="${coordinate(scale.at(tick))}" y1="1" x2="${coordinate(scale.at(tick))}" y2="8"/><text class="axis-label" x="${coordinate(scale.at(tick))}" y="22" text-anchor="middle">${label(tick)}</text>`)}</svg>
+<p class="axis-words"><span>← lower</span> <span>higher →</span></p>
+`;
+}
+
+/** A study's size against the largest on the page, as a bar. */
+function sizeBar(people: number, largest: number): SafeHtml {
+  return html`<svg class="size-bar" viewBox="0 0 300 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="size-track" x="0" y="0" width="300" height="6"/><rect class="size-fill" x="0" y="0" width="${coordinate(Math.max(1, (people / largest) * 300))}" height="6"/></svg>
+`;
+}
+
+/**
+ * The studies a reader text names, one per row (c19early's study rows, without its pooled number): each with how it was
+ * done, its size and its results in words, and, when every study has a number, each result as a mark on one shared scale.
+ * A study whose number this page doesn't hold is never drawn as a blank beside one that has a mark, which would make it
+ * look absent: then no study is drawn, and all are in words. The rows' numbers are checked against the text's sentences
+ * (readerTextProblems); the studies are never added up into one number.
+ */
+function studiesSection(text: AtlasReaderText): SafeHtml | "" {
+  const studies = text.studies;
+  if (studies === undefined) return "";
+  const drawn = studies.rows.every((row) => row.results.some((result) => result.percent !== undefined));
+  const sized = studies.rows.every((row) => row.people !== undefined);
+  const largest = Math.max(...studies.rows.map((row) => row.people ?? 0));
+  const scale = drawn ? studyScale(studies.rows) : undefined;
+  const intro = drawn
+    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is the study’s estimate; the line shows values compatible with the study data and its assumptions. A wider range leaves more uncertainty about the size of the effect. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
+    : html`Each study the summary names, with its results in words. The results are ${studies.scale}. They aren’t drawn on a scale, because this page doesn’t hold a number for every one of them, and marks for only some would make the others look absent.`;
+  return html`<section class="studies" aria-labelledby="studies">
+<h2 id="studies">The studies, side by side</h2>
+<p>${intro} The studies are not added up into one number.${sized ? " The bar under each name shows its size against the largest." : ""}</p>
+${studies.rows.map((row) => html`<article class="study">
+<h3>${row.name}</h3>
+<p class="meta">${STUDY_DESIGN_WORDS[row.design]}${row.where === undefined ? "" : html` · ${row.where}`}${row.people === undefined ? ""
+    : html` · ${row.peopleApprox === true ? "about " : ""}${row.people.toLocaleString("en-US")} people`}</p>
+${sized ? sizeBar(row.people!, largest) : ""}<ul class="study-results">
+${row.results.map((result) => html`<li><span class="result-words">${result.group}: ${resultWords(result)}</span>${scale === undefined ? "" : resultMark(result, row.design, scale)}</li>
+`)}</ul>
+</article>
+`)}${scale === undefined ? "" : studyAxis(scale)}</section>
+`;
+}
+
+// The numbers, drawn ------------------------------------------------------------------------------------------------------
+
+/**
+ * TheNNT's line, under a figure's chart: "1 in N" more or fewer people had the outcome with the option, as "The numbers"
+ * works it out, and only when the range leaves out no difference (owner answer 225a); whether that is a benefit or a
+ * harm follows from which way is better.
+ */
+function nntLine(entry: ShownNumber, option: string, comparator: string, clear: boolean): SafeHtml | "" {
+  const contrast = binaryContrast({
+    option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+    comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+  });
+  if (!clear || contrast === undefined) return "";
+  const better = contrast.optionHigher === (entry.better === "more");
+  return html`<p class="nnt-line"><span class="nnt-kind nnt-${better ? "benefit" : "harm"}">${better ? "Benefit" : "Harm"}</span> <strong>1 in ${contrast.roundedUp}</strong> ${contrast.optionHigher ? "more" : "fewer"} people had ${withoutEndPunctuation(entry.outcome)} with ${option} than with ${comparator}.</p>
+`;
+}
+
+/** A round end for a shared scale of differences out of 100. */
+function differenceReach(largest: number): number {
+  return [1, 2, 5, 10, 20, 25, 50, 100].find((step) => step >= largest) ?? 100;
+}
+
+/** A difference out of 100 with the group it is for: "7 more in 100 with zentarine", or "No difference". */
+function differenceInWords(share: number, option: string): string {
+  const words = differenceWords(share);
+  return words === "no difference" ? "No difference" : `${words} in 100 with ${option}`;
+}
+
+/** A share out of 100 as a bar on a track of 100. */
+function shareBar(share: number): SafeHtml {
+  const width = share <= 0 ? 0 : Math.max(0.6, share * 100);
+  return html`<svg class="share-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="0" width="100" height="8"/><rect class="bar-fill" x="0" y="0" width="${coordinate(width)}" height="8"/></svg>`;
+}
+
+/**
+ * Each figure a finding holds, drawn from its counts (the Atlas's next design, section 3: "two groups out of 100"): each
+ * group as a bar out of 100, and the difference as a dot with its 95% range on one scale shared by the finding's figures,
+ * with the dashed line at no difference. Words beside each give the numbers; the counts and the method follow, folded.
+ */
+function countsCharts(numbers: readonly ShownNumber[]): SafeHtml | "" {
+  if (numbers.length === 0) return "";
+  const drawn = numbers.map((entry) => {
+    const counts = {
+      option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+      comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+    };
+    const [option, comparator] = binaryGroups(counts);
+    return { entry, option, comparator, range: differenceRange(counts) };
+  });
+  const reach = differenceReach(Math.max(...drawn.flatMap(({ range }) => [Math.abs(range.lower), Math.abs(range.upper)])) * 100);
+  const at = (share: number) => 160 + (share * 100 / reach) * 140;
+  return html`${drawn.map(({ entry, option, comparator, range }) => html`<figure class="counts-chart">
+<figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)}: people out of 100 in each group</figcaption>
+${[option, comparator].map(({ name, events, total }) => html`<div class="bar-row"><span class="bar-name">${name}</span>${shareBar(events / total)}<span class="bar-value">${outOf100(events / total)} in 100</span></div>
+`)}<div class="bar-row diff-row"><span class="bar-name">Difference</span><svg class="diff-mark" viewBox="0 0 320 16" aria-hidden="true" focusable="false"><line class="mark-zero" x1="160" y1="0" x2="160" y2="16"/><line class="mark-range" x1="${coordinate(at(range.lower))}" y1="8" x2="${coordinate(at(range.upper))}" y2="8"/><circle class="mark mark-randomized" cx="${coordinate(at(range.difference))}" cy="8" r="4.5"/></svg><span class="bar-value">${differenceInWords(range.difference, option.name)} (range ${differenceWords(range.lower)} to ${differenceWords(range.upper)})</span></div>
+${nntLine(entry, option.name, comparator.name, range.clear)}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
+</figure>
+`)}`;
+}
+
+/**
+ * Whether a finding's recorded counts are ones its reader text also gives: for each figure, both groups' counts, or both
+ * groups' people out of 100 (as "The numbers" works them out, or rounded to whole people). A reader text is written from
+ * the papers and checked; the recorded counts can be a different reading of them (raw counts where the paper gives risks
+ * over a set time), so they are drawn up front only when the words agree, and otherwise shown folded, said to be the
+ * record's.
+ */
+function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText): boolean {
+  const given = readerTextNumbers(text);
+  const has = (value: number) => given.has(String(value));
+  const share = (events: number, total: number) =>
+    given.has(outOf100(events / total)) || has(Math.round((100 * events) / total));
+  return numbers.every((entry) =>
+    (has(entry.optionEvents) && has(entry.optionTotal) && has(entry.comparatorEvents) && has(entry.comparatorTotal)) ||
+    (share(entry.optionEvents, entry.optionTotal) && share(entry.comparatorEvents, entry.comparatorTotal)));
+}
+
+/**
+ * A finding's page in the reader layout (ASKRIGOR_ATLAS_READER_PAGES; the owner's direction 350a of 18 Nov 2026, his note
+ * of 1 Dec 2026 that the pages "aren't readable or useful", and the Atlas's next design of 1 Dec 2026, section 4): the
+ * question in everyday words; the takeaway as the title; who has checked it, in one line; links to each part; at a glance,
+ * when the research was done, how much in one big line with the fixed word for how sure, how sure and why, whom it applies
+ * to and what was studied; the studies side by side; what it shows and what it doesn't; what would change it; the usual
+ * view it goes against and the rest of its research's findings; the numbers, drawn; and, folded, the finding as the
+ * research recorded it, the research behind it, what was searched, the sources and how the page was made. What people
+ * report and the sites that track the subject stay open. A finding without a reader text keeps its own claim as the title
+ * and its counts, if any, as "how much".
+ */
+function renderReaderFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
+  reader?: AtlasPageReader): string {
+  const finding = model.finding;
+  const text = finding.reader;
+  const status = finding.status;
+  const recorded: SafeHtml[] = [];
+  // With a reader text, the research's own words for whom it holds and what would change it stay in the record.
+  if (text !== undefined && finding.appliesTo !== null) {
+    recorded.push(html`<dt>Whom it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
+  }
+  if (text !== undefined && finding.whatWouldChangeIt !== null) {
+    recorded.push(html`<dt>What would change it</dt><dd>${personText(finding, "whatWouldChangeIt")}</dd>`);
+  }
+  if (finding.kind !== null) recorded.push(html`<dt>Kind</dt><dd>${KIND_WORDS[finding.kind]}</dd>`);
+  if (finding.subject !== null) {
+    recorded.push(html`<dt>Subject</dt><dd>${personText(finding, "subject")}${finding.subjectType === null ? "" : html` (${finding.subjectType})`}</dd>`);
+  }
+  if (finding.direction !== null) recorded.push(html`<dt>Direction</dt><dd>${DIRECTION_WORDS[finding.direction]}</dd>`);
+  if (finding.verifiedBases.length > 0) {
+    recorded.push(html`<dt>What the research verified</dt><dd>${joined(finding.verifiedBases.map((basis) => html`${BASIS_WORDS[basis]}`), "; ")}</dd>`);
+  }
+  if (finding.aiReadings === "caller") recorded.push(html`<dt>Who checked it</dt><dd>${ATLAS_CALLER_READINGS_SENTENCE}</dd>`);
+  const dates: SafeHtml[] = [html`${finding.publicationNumber}`];
+  if (status.kind !== "unreviewed") dates.push(html`Atlas number ${status.atlasNumber}`);
+  if (finding.savedOn !== null) dates.push(html`Saved ${day(finding.savedOn)}`);
+  if (status.kind !== "unreviewed") {
+    dates.push(html`${status.kind === "lead" ? "Reviewed" : "Checked"} by supervisors ${day(status.checkedOn)}`);
+  }
+  if (finding.researchCheckedOn !== null) dates.push(html`Research last checked ${day(finding.researchCheckedOn)}`);
+  if (finding.askrigorVersion !== null) dates.push(html`AskRigor ${finding.askrigorVersion}`);
+  const sources = finding.sources.map(source).filter((item): item is SafeHtml => item !== "");
+  const question = text !== undefined ? html`<p class="question"><span class="eyebrow">The question</span> ${text.question}</p>`
+    : finding.question !== null ? html`<p class="question"><span class="eyebrow">The question</span> ${personText(finding, "question")}</p>`
+      : "";
+  const usual = finding.usualAnswer === null && finding.whyNotUsual === null ? "" : html`<dl class="facts">
+${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt><dd>${personText(finding, "usualAnswer")}</dd>
+`}${finding.whyNotUsual === null ? "" : html`<dt>Why this finding isn’t it</dt><dd>${personText(finding, "whyNotUsual")}</dd>
+`}</dl>
+`;
+  const made = status.kind === "unreviewed"
+    ? html`An AI wrote this finding from the research below. ${quickAnswerWords(finding)}AskRigor’s owner has not reviewed it yet.${needsChecking(finding)
+      ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
+    : html`${STATUS_WORDS[status.kind]}.`;
+  const changes = text !== undefined || finding.whatWouldChangeIt !== null;
+  const parts: Array<readonly [string, string]> = [["glance", "At a glance"]];
+  if (text?.studies !== undefined) parts.push(["studies", "The studies"]);
+  if (text !== undefined) parts.push(["means", "What it shows"]);
+  if (changes) parts.push(["change", "What would change it"]);
+  if (finding.numbers.length > 0) parts.push(["numbers", "The numbers"]);
+  if (sources.length > 0) parts.push(["sources", "Sources"]);
+  const method = html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
+${finding.numbers.map(figure)}`;
+  const numbersPart = finding.numbers.length === 0 ? ""
+    : text === undefined || countsAgreeWithText(finding.numbers, text) ? html`<section aria-labelledby="numbers">
+<h2 id="numbers">The numbers</h2>
+${countsCharts(finding.numbers)}${folded("numbers-detail", "The counts, and how the range is worked out", method, 3)}</section>
+`
+      : folded("numbers", "The counts the research recorded", html`<p>These are worked out from the counts the research recorded, which the summary at the top doesn’t give. Where they differ, the summary’s figures are the paper’s own (for example, risks over a set time), checked against it.</p>
+${countsCharts(finding.numbers)}${method}`);
+  const research = finding.research.length === 0 ? "" : folded("research", "The research behind it", html`<p>Each source this finding rests on, with how AskRigor read it. Words in quotation blocks are the paper’s own, which AskRigor found word for word in a text it fetched itself; the strongest thing against the finding is in AskRigor’s words.</p>
+${finding.research.map(researchSource)}`);
+
+  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${finding.topic === null ? ""
+    : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
+${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
+` : ""}${personBanner(finding)}${question}
+<h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
+${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">
+<h2 id="means">What it shows, and what it doesn’t</h2>
+<p>${text.means}</p>
+</section>
+`}${!changes ? "" : html`<section aria-labelledby="change">
+<h2 id="change">What would change it</h2>
+<p>${text?.wouldChange ?? personText(finding, "whatWouldChangeIt")}</p>
+</section>
+`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${numbersPart}${folded("recorded", text === undefined ? "More about this finding" : "The finding as the research recorded it", html`${text === undefined ? ""
+    : html`<p class="recorded-claim">${personText(finding, "claim")}</p>
+`}${recorded.length === 0 ? "" : html`<dl class="facts">
+${joined(recorded, "\n")}
+</dl>
+`}${usual}`)}${namedVideosSection(finding.namedVideos)}${research}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? ""
+    : folded("searches", "What was searched, and found nothing", html`<ul class="search-list">
+${finding.searches.map(search)}</ul>
+`)}${trackersSection(finding.topic?.key)}${sources.length === 0 ? "" : folded("sources", `Sources (${sources.length})`, html`<ul class="source-list">
+${sources}</ul>
+`)}${folded("made", "How this page was made", html`<p>${made}</p>
+${text === undefined ? "" : html`<p>The plain-words summary at the top was written on ${day(text.written)} from the sources it names. ${text.checkedBy}</p>
+`}<p class="meta">${joined(dates, " · ")}</p>
+`, 2, "made")}${personDisputeLine(finding)}${participation(finding.publicationNumber, participationView)}`;
+  const title = text?.title ?? finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70);
+  return page({
+    path: findingPath(finding.publicationNumber),
+    noindex: finding.status.kind === "unreviewed" || finding.kept || finding.personClaims?.noindex === true ||
+      model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
+    reader,
+    title: `${shortened(title, 90)} | AskRigor Atlas`,
+    description: finding.personClaims?.neutralDescription ?? shortened(text === undefined ? finding.claim
+      : `${text.title}. ${text.howMuchLine ?? text.howMuch}`, 160),
     body,
   });
 }
@@ -2137,6 +2659,103 @@ button:hover, button:focus-visible { background: var(--accent-hover); border-col
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; transition: none; }
+}
+/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
+h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0 0 0.6rem; }
+.label-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 1.25rem; }
+.label-line .badge { font-size: 0.85rem; }
+.glance {
+  margin: 1.25rem 0 1.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 0.35rem solid var(--accent);
+  border-radius: 0.5rem;
+}
+.glance h2 { margin: 0 0 0.6rem; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.glance-facts { display: grid; grid-template-columns: minmax(8.5rem, max-content) 1fr; gap: 0.55rem 1.25rem; margin: 0; }
+.glance-facts dt { font-weight: 800; }
+.glance-facts dd { margin: 0; }
+.glance .meta { margin-top: 0.75rem; }
+.sure-steps { display: inline-flex; gap: 0.2rem; vertical-align: middle; margin-right: 0.25rem; }
+.sure-step { display: inline-block; width: 0.9rem; height: 0.55rem; border: 1px solid var(--muted); border-radius: 0.15rem; }
+.sure-step.sure-on { background: var(--text); border-color: var(--text); }
+.recorded-claim { padding: 0.6rem 1rem; border-left: 0.3rem solid var(--line); background: var(--surface); }
+.tracker-list { padding-left: 1.25rem; }
+.tracker-list li { margin: 0.6rem 0; }
+.tracker-list .aside { display: block; font-size: 0.95rem; }
+.made { margin-top: 2.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); color: var(--muted); }
+.made h2 { font-size: 1.1rem; }
+/* The Atlas's next design (1 Dec 2026, section 4): the big how-much line and its fixed word for how sure, links to each
+   part, the day of the research at the top, folded parts, the studies side by side and the numbers drawn. */
+.research-day { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--muted); }
+.big-line { margin: 0 0 0.45rem; font-size: 1.3rem; font-weight: 800; line-height: 1.3; }
+.big-line + p { margin: 0; }
+.cue {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.2em;
+}
+.cue-moderate { color: var(--checked); }
+.cue-low { color: var(--unreviewed); }
+.cue-very-low { color: var(--contested); }
+.finding-howmuch { margin: 0.15rem 0 0.35rem; font-weight: 600; }
+.jump-links ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: 0.95rem; }
+details.fold { margin: 1.25rem 0; border-top: 1px solid var(--line); }
+details.fold > summary { cursor: pointer; padding: 0.6rem 0 0.2rem; }
+details.fold > summary h2, details.fold > summary h3 { display: inline; margin: 0; }
+details.fold[open] > summary { margin-bottom: 0.5rem; }
+.studies .study { margin: 1rem 0; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.studies .study h3 { margin: 0 0 0.2rem; }
+.study-results { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.study-results li { margin: 0.5rem 0; }
+.result-words { display: block; }
+svg.study-mark, svg.study-axis, svg.diff-mark { display: block; width: 100%; max-width: 32rem; height: auto; }
+.mark-zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.mark-range { stroke: var(--text); stroke-width: 2; }
+.mark { fill: var(--accent); stroke: var(--accent); stroke-width: 2; }
+.mark-observational, .mark-other { fill: var(--surface); }
+.axis-line, .axis-tick { stroke: var(--muted); stroke-width: 1; }
+.axis-label { fill: var(--muted); font-size: 11px; }
+.axis-words { display: flex; justify-content: space-between; max-width: 32rem; margin: 0; font-size: 0.85rem; color: var(--muted); }
+svg.size-bar { display: block; width: 100%; max-width: 20rem; height: 0.4rem; margin: 0.3rem 0 0.4rem; }
+.size-track, .bar-track { fill: var(--quiet-surface); }
+.size-fill { fill: var(--muted); }
+.bar-fill { fill: var(--accent); }
+.counts-chart { margin: 1rem 0 1.5rem; }
+.counts-chart figcaption { margin-bottom: 0.4rem; }
+.bar-row { display: grid; grid-template-columns: minmax(6rem, 11rem) minmax(8rem, 1fr) 6.5rem; gap: 0.3rem 0.75rem; align-items: center; margin: 0.35rem 0; }
+.diff-row .bar-value { grid-column: 2 / 4; }
+.bar-name { font-weight: 700; overflow-wrap: anywhere; }
+svg.share-bar { display: block; width: 100%; height: 0.75rem; }
+.people-picture { margin: 0.75rem 0 0; }
+.people-groups { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.people-group p { margin: 0.3rem 0 0; }
+svg.people-grid { display: block; width: 7.5rem; height: 7.5rem; }
+.person { fill: var(--quiet-surface); stroke: var(--line); stroke-width: 0.5; }
+.person-had { fill: var(--accent); stroke: var(--accent); }
+.people-picture figcaption { margin-top: 0.4rem; font-size: 0.9rem; color: var(--muted); }
+.nnt-line { margin: 0.5rem 0 0.2rem; }
+.nnt-kind { display: inline-block; margin-right: 0.3rem; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 0.3rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.nnt-benefit { color: var(--checked); }
+.nnt-harm { color: var(--contested); }
+.bar-value { font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) {
+  .bar-row { grid-template-columns: 1fr; gap: 0.15rem; }
+  .diff-row .bar-value { grid-column: auto; }
+  .big-line { font-size: 1.15rem; }
+}
+@media (max-width: 40rem) {
+  .glance-facts { grid-template-columns: 1fr; gap: 0.1rem; }
+  .glance-facts dd { margin-bottom: 0.6rem; }
+  .glance { padding: 0.85rem 1rem; }
 }
 .person-mark { display: inline; border-left: 3px solid #b45309; padding-left: 0.35em; font-weight: normal; }
 .person-mark strong { color: #92400e; }
