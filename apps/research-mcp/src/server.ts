@@ -171,6 +171,7 @@ export interface AskRigorMcpServerOptions {
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
   researchContributionReviewService?: ResearchContributionReviewService;
   /** The owner's findings actions for the Atlas; made once per process, from the environment by default. */
@@ -629,6 +630,8 @@ export function createAskRigorHttpServer(
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl,
     allowedReviewerSubjects: oauthResourceServer?.reviewerSubjects,
+    // This delegated review grant is for the primary connector only, not other owner features or Gemini.
+    additionalFindingsReviewerSubjects: profile === "gemini" ? undefined : oauthResourceServer?.additionalFindingsReviewerSubjects,
     researchContributorAccessService,
     researchContributionReviewService,
     atlasReview,

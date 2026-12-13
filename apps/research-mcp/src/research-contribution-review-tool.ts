@@ -45,6 +45,7 @@ import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
 import { laterInputShape } from "./later-inputs.js";
 import { CASE_REVIEW_SCOPE } from "./oauth-resource-server.js";
+import { ownerReviewGates } from "./oauth-resource-server.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import type { DossierPrivacyReader } from "./findings/dossier-privacy-reading.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
@@ -292,6 +293,7 @@ const reviewErrorSchema = z.object({
   code: z.enum([
     "authorization_required",
     "insufficient_scope",
+    "owner_reviewer_required",
     "review_service_unavailable",
     "proposal_not_found",
     "payload_mismatch",
@@ -385,6 +387,7 @@ export interface ResearchContributionReviewToolOptions {
   service?: ResearchContributionReviewService;
   resourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   /** The canonical store's read-only identity view, for the related records and the promotion preflight. */
   canonical?: CanonicalIdentityReader;
   /** The owner's findings actions for the Atlas (phase 2). */
@@ -416,13 +419,16 @@ export function createResearchContributionReviewHandler(
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
-    const authError = authorizeOwnerReview(extra, options);
+    const authError = authorizeOwnerReview(extra, options, input);
     if (authError !== undefined) return authError;
     const request = researchContributionReviewRuntimeInputSchema.safeParse(input);
     if (!request.success) {
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);
     }
     const parsed = request.data;
+    // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
+    const parsedAuthError = authorizeOwnerReview(extra, options, parsed);
+    if (parsedAuthError !== undefined) return parsedAuthError;
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
     }
@@ -617,9 +623,15 @@ function reviewAidText(proposal: ResearchContributionReviewView): string {
   return parts.length === 0 ? "" : ` ${parts.join(" ")}`;
 }
 
+// The additional grant covers the private findings queue and actual review decisions, not general
+// owner administration, raw shared answers, canonical proposals, arbitrary publication or erasure.
+const DELEGATED_FINDINGS_REVIEW_ACTIONS = new Set([
+  "list_findings", "inspect_finding", "accept_finding", "edit_finding", "reject_finding",
+]);
 function authorizeOwnerReview(
   extra: ResearchOperationExtra | undefined,
   options: ResearchContributionReviewToolOptions,
+  request: Record<string, unknown>,
 ): CallToolResult | undefined {
   const authInfo = extra?.authInfo;
   if (
@@ -633,25 +645,29 @@ function authorizeOwnerReview(
       "invalid_token",
     );
   }
-  if (!authInfo.scopes.includes(CASE_REVIEW_SCOPE)) {
-    return oauthError(
-      "insufficient_scope",
-      "The connected account lacks the cases:review permission.",
-      options.resourceMetadataUrl,
-      "insufficient_scope",
-    );
+  const primaryGates = ownerReviewGates(authInfo, options.allowedReviewerSubjects);
+  const delegated = !primaryGates.subjectAllowed &&
+    ownerReviewGates(authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+  if (delegated && (typeof request.action !== "string" ||
+      !DELEGATED_FINDINGS_REVIEW_ACTIONS.has(request.action) || request.eraseWording === true)) {
+    return reviewError("owner_reviewer_required",
+      "This login is authorized only to list, inspect, accept, edit or reject Atlas findings without erasing wording. " +
+      "Reconnecting will not grant other owner privileges.");
   }
-  const subject = authInfo.extra?.subject;
-  if (
-    typeof subject !== "string" || options.allowedReviewerSubjects === undefined ||
-    !options.allowedReviewerSubjects.has(subject)
-  ) {
-    return oauthError(
-      "insufficient_scope",
-      "The connected account is not an allowed AskRigor owner reviewer.",
-      options.resourceMetadataUrl,
-      "insufficient_scope",
-    );
+  const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || delegated };
+  // An OAuth scope challenge cannot repair an identity mismatch. Refuse before asking for any broader consent.
+  if (!gates.subjectAllowed) {
+    return reviewError("owner_reviewer_required",
+      "The connected account is not an allowed AskRigor owner reviewer. " +
+      (gates.hasScope ? "" : "It also lacks the cases:review permission. ") +
+      "Reconnecting this same account will not repair its reviewer identity. Do not retry authorization; " +
+      "the maintainer must verify the exact owner login and its review configuration.");
+  }
+  if (!gates.hasScope) {
+    return reviewError("insufficient_scope",
+      "The connected login is on the exact owner-reviewer allowlist, but its token lacks cases:review. " +
+      "This is an Auth0 API/client-grant configuration issue, not a sign-in failure. Do not reconnect or retry " +
+      "authorization: the maintainer must verify the API permission and the ChatGPT client's user-delegated grant first.");
   }
   return undefined;
 }
@@ -671,10 +687,10 @@ function successfulResult(
 }
 
 function oauthError(
-  code: "authorization_required" | "insufficient_scope",
+  code: "authorization_required",
   message: string,
   resourceMetadataUrl: URL | undefined,
-  oauthCode: "invalid_token" | "insufficient_scope",
+  oauthCode: "invalid_token",
 ): CallToolResult {
   const result = reviewError(code, message);
   if (resourceMetadataUrl !== undefined) {
