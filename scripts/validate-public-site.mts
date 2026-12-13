@@ -91,11 +91,12 @@ const pageRequirements = [
     fragments: [
       // Claude's connector signs in through its own route; ChatGPT's is /mcp (the review of 12 Nov 2026).
       "paste this address: <code>https://mcp.askrigor.com/mcp/claude</code>",
-      "use ChatGPT's address, <code>https://mcp.askrigor.com/mcp</code>",
+      "paste this address: <code>https://mcp.askrigor.com/mcp</code>",
       "<code>https://mcp.askrigor.com/mcp/gemini</code>",
       '<a href="/sign-in-help">If Gemini shows a sign-in error</a>',
       "Add custom connector",
-      "coming to ChatGPT's app directory",
+      '<h2 id="chatgpt">In ChatGPT: add by address</h2>',
+      "We added AskRigor by its address on a free ChatGPT account.",
       "doesn't diagnose, treat or prescribe"
     ]
   },

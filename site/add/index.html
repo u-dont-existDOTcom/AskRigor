@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How to add AskRigor to Claude (free plan included), Gemini, and supported ChatGPT plans.">
+  <meta name="description" content="How to add AskRigor to Claude and ChatGPT, including free accounts with custom apps, and what to expect in Gemini.">
   <title>Add AskRigor | AskRigor</title>
   <link rel="canonical" href="https://askrigor.com/add">
   <link rel="icon" href="/assets/askrigor-mark.svg" type="image/svg+xml">
@@ -37,7 +37,8 @@
     </section>
 
     <section aria-labelledby="gemini">
-      <h2 id="gemini">In Gemini</h2>
+      <h2 id="gemini">In Gemini: works, with limits</h2>
+      <p><strong>Gemini works, with limits.</strong> In Gemini, AskRigor runs with fewer of its tools (24 of 35), so we can't promise its full research steps work as well there as in ChatGPT or Claude. Gemini has a strength of its own: it searches YouTube itself, and in our test it found more than twice as many real videos as AskRigor's own search, many more of them people's own stories. Its daily limits are tight, though: on a Gemini Pro plan, our first full research used up the day's allowance before it finished. For the most thorough answers, use AskRigor in ChatGPT, or, we expect, better still in Claude. For free use, ChatGPT is currently the most generous, and free ChatGPT can add AskRigor today.</p>
       <ol class="steps">
         <li>In Gemini's settings, add AskRigor as a custom connector. Use <code>https://mcp.askrigor.com/mcp/gemini</code> as the server address.</li>
         <li>Sign in with your AskRigor account.</li>
@@ -48,9 +49,21 @@
     </section>
 
     <section aria-labelledby="chatgpt">
-      <h2 id="chatgpt">In ChatGPT: coming to the app directory</h2>
-      <p>AskRigor is coming to ChatGPT's app directory. Once it's there, anyone can add it from the directory, free ChatGPT included, and use it in Instant mode as in <a href="/compare/free-chatgpt">our comparison</a>.</p>
-      <p>Until then, free ChatGPT can't add an app by its address. Some paid ChatGPT plans can, through developer mode in ChatGPT's settings: if yours can, use ChatGPT's address, <code>https://mcp.askrigor.com/mcp</code>.</p>
+      <h2 id="chatgpt">In ChatGPT: add by address</h2>
+      <p>We added AskRigor by its address on a free ChatGPT account. These steps work on free and paid ChatGPT accounts that offer custom apps.</p>
+      <ol class="steps">
+        <li>In ChatGPT on the web, open <b>Plugins</b>, choose the plus button, then choose <b>Add custom MCP server</b> if it is available.</li>
+        <li>Name it <b>AskRigor</b> and paste <code>https://mcp.askrigor.com/mcp</code> under <b>Connection</b>.</li>
+        <li>Choose <b>OAuth</b> for authentication and sign in to AskRigor when asked.</li>
+        <li>Review the warning, tick <b>I understand and want to continue</b>, and choose <b>Create as a plugin</b>.</li>
+      </ol>
+      <p>If your ChatGPT shows <b>Settings → Apps → Create</b> instead, follow these steps.</p>
+      <ol class="steps">
+        <li>In ChatGPT on the web, open <b>Settings → Apps</b> and choose <b>Create</b> if it is available.</li>
+        <li>Name the app <b>AskRigor</b> and paste this address: <code>https://mcp.askrigor.com/mcp</code></li>
+        <li>Choose <b>Scan Tools</b> and sign in to AskRigor if prompted. When the scan finishes, choose <b>Create</b>.</li>
+      </ol>
+      <p>See <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI's help article on connecting custom MCP servers</a> for setup details, and <a href="/compare/free-chatgpt">our comparison with free ChatGPT</a> for an example.</p>
       <p><b>Type @AskRigor to use it.</b> Start your message with <b>@AskRigor</b> and pick it from the list that appears, then ask your question. Just naming AskRigor often isn't enough: ChatGPT, in Instant mode especially, may answer on its own without it.</p>
       <p><b>Ask ChatGPT to finish the checks.</b> Paste the sentence below into each research message, including requests to continue, even if you've added it to your project's instructions.</p>
       <p><code>follow every step of AskRigor protocol exactly and fix all problems it indicates</code></p>

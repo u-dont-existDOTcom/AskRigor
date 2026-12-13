@@ -196,6 +196,8 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(PAGE_POLICY).toContain("form-action 'self'");
     expect(page.body).not.toContain("<script");
     expect(page.body).not.toContain('class="changed"');
+    // ChatGPT and Claude use this same Auth0 notice page.
+    expect(page.body).not.toContain("Before you start:");
     // The notice every AI app is given, one sentence per paragraph, and nothing added to it.
     const notice = page.body.slice(page.body.indexOf("</h1>") + 5, page.body.indexOf('<p class="links">'));
     const sentences = [...notice.matchAll(/<p>([^<]*)<\/p>/gu)].map(([, sentence]) => unescape(sentence!));

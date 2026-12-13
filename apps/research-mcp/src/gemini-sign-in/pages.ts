@@ -35,6 +35,12 @@ export function noticeStepPath(uid: string): string {
 /** Above the notice: why Gemini's sign-in shows it. */
 export const NOTICE_STEP_LEAD = "Google Gemini can't show this notice in its chat, so AskRigor shows it here, before you " +
   "choose whether to connect Gemini.";
+const APP_SETUP_INTRO = {
+  label: "Before you start:",
+  text: "in Gemini, AskRigor runs with fewer of its tools, so its research may be less thorough here than in ChatGPT " +
+    "or Claude, and Gemini's daily limits can stop a long research partway, even on Gemini Pro. Gemini's own YouTube " +
+    "search is a strength. For the most thorough answers, add AskRigor to ChatGPT or Claude too:",
+};
 /** Below the buttons: what each answer does. */
 export const NOTICE_STEP_AFTER = "Either answer goes on to that choice. If you decline, nothing is recorded, and " +
   "AskRigor's research tools won't run for this account until the notice is accepted or paid private access is active.";
@@ -52,6 +58,7 @@ export function noticeStepPage(input: { uid: string; formToken: string; noticeVe
     fields: [["form_token", input.formToken]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
+    appSetupIntro: APP_SETUP_INTRO,
     lead: NOTICE_STEP_LEAD,
     after: NOTICE_STEP_AFTER,
   });
