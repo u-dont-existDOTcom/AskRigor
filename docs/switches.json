@@ -1229,10 +1229,10 @@
       "code": [
         "apps/research-mcp/src/atlas/account-features.ts:246",
         "apps/research-mcp/src/atlas/account-features.ts:294",
-        "apps/research-mcp/src/register-tools.ts:3958",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1777",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1780",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1829"
+        "apps/research-mcp/src/register-tools.ts:3968",
+        "apps/research-mcp/src/research-contributor-access-tool.ts:1827",
+        "apps/research-mcp/src/research-contributor-access-tool.ts:1831",
+        "apps/research-mcp/src/research-contributor-access-tool.ts:1887"
       ]
     }
   ],
