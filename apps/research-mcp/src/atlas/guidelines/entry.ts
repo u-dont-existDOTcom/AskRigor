@@ -29,6 +29,8 @@ const member = z.object({
   name: text, role: text, chair: z.boolean(), decided: answer, leftDiscussion: answer, leftDecision: answer,
   registerYears: z.array(z.string().regex(/^\d{4}$/u)).optional(),
   declarationRead: z.enum(["yes", "no", "none published"]), recusal: text, refs: cited, ties: z.array(interest),
+  // A register line about this member that is not a link the steps count, shown on the member's own entry.
+  notes: z.array(note).optional(),
 });
 const processCheck = z.object({
   status: z.enum(["Documented", "Falls short", "Unclear", "Does not apply"]), reason: text, refs,
@@ -81,6 +83,7 @@ export const guidelineSchema = z.object({
   if (new Set(entry.people.map(p => p.name)).size !== entry.people.length) problem("Duplicate panel member");
   for (const p of entry.people) {
     verify(p.refs, true, true);
+    for (const n of p.notes ?? []) verify(n.refs, true, true);
     if (p.decided === "yes" && p.leftDecision === "yes") problem("Contradictory decision for " + p.name);
     for (const tie of p.ties) {
       verify(tie.refs, true, true);

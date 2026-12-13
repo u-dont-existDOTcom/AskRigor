@@ -152,7 +152,7 @@ export function memberView(e: GuidelineEntry, p: Member) {
   const participation = allUnknown
     ? "The record does not say whether this member joined the discussion or voted."
     : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. Voted: ${vote}.`;
-  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs),
+  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...p.ties.flatMap(t => tieLines(e, p, t))] };
 }
@@ -280,7 +280,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
       .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${v.complete ? "Complete" : "Incomplete"}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : v.reason}`, v.refs))] },
     { title: "Earlier advice and other links", lines: [line(`${e.issuer} had already given the same advice: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
       e.slug === "bmj-2025-colonoscopy-polyp-detection" && note.refs.includes("registry-byline")
-        ? line("Joseph C Anderson helped write the guideline article. The name and White River Junction workplace match entries for food and drinks in CMS Open Payments (the US government register of payments from health companies). The entries name Lenvima and VIO3 APC3. The documents do not establish that this author was on the decision panel, so these payments do not set the step.", note.refs)
+        ? line("Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.", note.refs)
         : note)] },
     { title: "Studies and research summaries", lines: e.studies.map(l => line(l.text.replace("The contributor statement identifies PW’s study-design, data and analysis roles. Pu Wang is a guideline coauthor.", "Guideline coauthor Pu Wang helped design that study and worked on its data and analysis."), l.refs)) },
     { title: "Gaps in the record", lines: e.gaps.map(g => line(g)) },

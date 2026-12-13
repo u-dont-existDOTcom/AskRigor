@@ -526,7 +526,15 @@
         "patient"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "notes": [
+        {
+          "text": "The register of interests lists this member’s salaried job at the Royal Voluntary Service, which it says provides services to older people based on the Move It or Lose It programme, as a direct financial interest. NICE’s recorded decision was “Declare and participate”.",
+          "refs": [
+            "patient"
+          ]
+        }
+      ]
     },
     {
       "name": "Catherine Ruane",

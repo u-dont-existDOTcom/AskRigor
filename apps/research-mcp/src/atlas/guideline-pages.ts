@@ -48,7 +48,7 @@ export function recordSections(e: GuidelineEntry, v: View) {
   const members = e.people.map(p => memberView(e, p));
   return [
     { title: "About this recommendation", body: html`<p>${v.details}</p><p>${v.applicability}</p><p>${v.dates} ${v.overdue ? OVERDUE : ""}</p><p><a href="${e.url}">Original guideline</a></p>` },
-    { title: "Every panel member and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
+    { title: e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
 <p>${PEOPLE_NOTE}</p>${v.hasPayments ? html`<p>${TOTALS_NOTE}</p>` : ""}${members.length ? members.map(m =>
       html`<details><summary>${m.summary}</summary><ul>${m.lines.map(l => item(e, l))}</ul></details>`) : html`<p>${EMPTY_SECTION}</p>`}` },
     ...v.sections.filter(s => s.lines.length).map(s => ({ title: s.title, body: html`<ul>${s.lines.map(l => item(e, l))}</ul>` })),

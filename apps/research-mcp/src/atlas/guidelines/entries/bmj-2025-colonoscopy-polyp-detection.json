@@ -239,7 +239,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help.",
+      "reason": "It says which adults the advice covers and compares routine colonoscopy with and without computer help.",
       "refs": [
         "rec",
         "question"
@@ -304,7 +304,7 @@
     },
     "review": {
       "status": "Unclear",
-      "reason": "The vote is public. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
+      "reason": "The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.",
       "refs": [
         "vote"
       ]
@@ -373,7 +373,7 @@
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.",
+      "recusal": "The collaborating AGA guideline says the BMJ guideline’s co-chair, with the initials F.F., served on its panel. This person is listed first among the journal article’s authors. AskRigor found no record saying the person stepped aside from this decision.",
       "refs": [
         "cochair",
         "byline"
@@ -405,7 +405,7 @@
       ]
     },
     {
-      "text": "The affiliation listed for guideline coauthor Joseph C Anderson and records in CMS Open Payments (the US government register of payments from health companies) identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel.",
+      "text": "The article lists guideline coauthor Joseph C Anderson at White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and beverage entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont (2023) and Farmington, Connecticut (2024), naming Lenvima and VIO3 APC3. AskRigor did not establish that they are this coauthor’s. The records read do not establish that the coauthor was on the decision panel.",
       "refs": [
         "auth",
         "cms2023",
@@ -451,9 +451,9 @@
     }
   ],
   "gaps": [
-    "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.",
+    "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline refers to the BMJ guideline’s co-chair by the initials F.F., which match the first author of the journal article.",
     "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
-    "In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
+    "In CMS general payments for 2022–2025, AskRigor found entries under one coauthor’s name and specialty, recorded in Windsor, Vermont, and Farmington, Connecticut; the article lists that coauthor at White River Junction VAMC and the University of Connecticut. AskRigor did not establish that the entries are the coauthor’s. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",

@@ -245,6 +245,23 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("says every panel member only when the member list is complete, and shows a member's own register notes in that member's entry", () => {
+    for (const e of readGuidelines()) {
+      const page = renderGuideline(e, day, false);
+      const heading = e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links";
+      expect(page, e.slug).toContain(heading);
+      for (const p of e.people) for (const n of p.notes ?? []) {
+        const start = page.indexOf("<details><summary>" + escapeHtml(p.name));
+        expect(start, p.name).toBeGreaterThan(-1);
+        // Source folds have their own class, so the next bare fold is the next member's entry.
+        const next = page.indexOf("<details><summary>", start + 1);
+        const entry = page.slice(start, next > -1 ? next : page.indexOf("</section>", start));
+        expect(entry).toContain(escapeHtml(n.text));
+      }
+    }
+    expect(readGuidelines().some(e => e.people.some(p => p.notes?.length))).toBe(true);
+  });
+
   it("gives each of the twelve lines one of three results whose words never overlap", () => {
     const words = Object.values(OUTCOME).map(w => w.toLowerCase());
     expect(new Set(words).size).toBe(3);

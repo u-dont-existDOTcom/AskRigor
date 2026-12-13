@@ -25,7 +25,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Can&#39;t tell from what was published</em>. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
 <li><a href="#src-question">PubMed 40147837, abstract, clinical question</a></li></ul></details></li>
 <li><strong>It explains how and when the panel looked for studies.</strong> <em>True</em>. The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -50,7 +50,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
 <li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Can&#39;t tell from what was published</em>. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
-<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Can&#39;t tell from what was published</em>. The vote is public. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Can&#39;t tell from what was published</em>. The guideline reports the vote count: 13 against and 9 for. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
 <li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Can&#39;t tell from what was published</em>. The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
@@ -76,7 +76,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 <p>BMJ Rapid Recommendations · BMJ 388:e082656, MAGIC v1.0 · Published 27 March 2025 · International · English. Last search for studies: The review summary gives February 2024. The correction notice does not give a new search date.</p><p>This covers adults who agree to a bowel camera examination for screening, a repeat check, follow-up after an abnormal stool test or bowel symptoms. The guideline’s summary chart leaves out people with inflammatory bowel disease [ongoing bowel inflammation], abnormal scan results or a procedure to treat a problem. The panel leans against routine computer help. It has low confidence in the evidence for many results and is very uncertain whether the computer reduces the number of people who develop bowel cancer.</p><p>Checked by AskRigor on 12 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf">Original guideline</a></p>
 
-### Every panel member and their reported links
+### Panel members AskRigor could identify, and their reported links
 
 <p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details>
@@ -84,7 +84,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
-<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The collaborating AGA guideline says the BMJ guideline’s co-chair, with the initials F.F., served on its panel. This person is listed first among the journal article’s authors. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li></ul></details>
 
@@ -118,7 +118,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li>BMJ Rapid Recommendations had already given the same advice: Can&#39;t tell. AskRigor could not tell whether the publisher had given the same advice before.</li>
 <li>The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
-<li>Joseph C Anderson helped write the guideline article. The name and White River Junction workplace match entries for food and drinks in CMS Open Payments (the US government register of payments from health companies). The entries name Lenvima and VIO3 APC3. The documents do not establish that this author was on the decision panel, so these payments do not set the step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Joseph C Anderson helped write the guideline article, which lists this coauthor’s workplaces as White River Junction VAMC and the University of Connecticut. CMS Open Payments (the US government register of payments from health companies) has food and drink entries for a gastroenterologist named Joseph Anderson, recorded in Windsor, Vermont, and Farmington, Connecticut. The entries name Lenvima and VIO3 APC3. AskRigor did not establish that the entries are this coauthor’s, and the documents do not establish that this author was on the decision panel, so these entries do not set the step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-auth">PubMed 40147837, author and affiliations, Anderson</a></li>
 <li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
 <li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li>
@@ -149,9 +149,9 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 ### Gaps in the record
 
 <ul>
-<li>The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.</li>
+<li>The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline refers to the BMJ guideline’s co-chair by the initials F.F., which match the first author of the journal article.</li>
 <li>AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.</li>
-<li>In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment.</li></ul>
+<li>In CMS general payments for 2022–2025, AskRigor found entries under one coauthor’s name and specialty, recorded in Windsor, Vermont, and Farmington, Connecticut; the article lists that coauthor at White River Junction VAMC and the University of Connecticut. AskRigor did not establish that the entries are the coauthor’s. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment.</li></ul>
 
 ### When AskRigor checked this page
 

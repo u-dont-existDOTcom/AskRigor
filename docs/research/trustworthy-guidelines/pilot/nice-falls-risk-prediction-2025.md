@@ -126,6 +126,8 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-manzie">Committee member list, p. 2</a></li>
+<li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li>
+<li>The register of interests lists this member’s salaried job at the Royal Voluntary Service, which it says provides services to older people based on the Move It or Lose It programme, as a direct financial interest. NICE’s recorded decision was “Declare and participate”.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-patient">Michelle Manzie, application, p. 15; role from 2022</a></li></ul></details></li></ul></details><details><summary>Catherine Ruane — Carer representative · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-ruane">Committee member list, p. 2</a></li>
