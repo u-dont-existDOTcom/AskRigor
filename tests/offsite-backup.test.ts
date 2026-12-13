@@ -351,9 +351,12 @@ function lockedArchive(members: Array<[string, string | { link: string } | { har
     else if ("link" in content) symlinkSync(content.link, join(root, name));
     else linkSync(join(root, content.hardLink), join(root, name));
   }
+  // The one-byte-over case makes an archive just over 1 MiB, Node's default output limit for spawnSync: past it the
+  // child is killed (status null) or not, depending on which finishes first, so the limit is raised well above it.
   const made = spawnSync(real.tar, ["--create", "--file=-", "--format=ustar", "--numeric-owner", "--no-recursion",
-    `--directory=${root}`, "--", ...members.map(([name]) => name), ...again]);
+    `--directory=${root}`, "--", ...members.map(([name]) => name), ...again], { maxBuffer: 16 * 1024 * 1024 });
   rmSync(root, { recursive: true, force: true });
+  expect(made.error).toBeUndefined();
   expect(made.status).toBe(0);
   return Buffer.concat([Buffer.from(STUB_HEADER), rot13Bytes(made.stdout)]);
 }
