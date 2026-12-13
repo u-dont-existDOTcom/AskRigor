@@ -4540,25 +4540,38 @@ export async function verifyAtlasPublications(context: {
       `SELECT decision.card_number, decision.item_number, decision.public_number
        FROM ${schema}.atlas_card_decisions decision
        WHERE decision.item_kind = 'finding' AND decision.decision = 'accepted'
-         AND decision.public_number IS NOT NULL
+         AND decision.public_number IS NOT NULL AND decision.publication_sha256 IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM ${schema}.atlas_publications publication
            WHERE publication.card_number = decision.card_number AND publication.finding_number = decision.item_number)
        ORDER BY decision.card_number, decision.item_number LIMIT 1`,
     )).rows[0];
     assert(reviewed !== undefined, "ATLAS_DEVELOPER_REVIEW_FIXTURE_MISSING");
     const ordinaryCard = 79501;
-    const duplicateDigest = atlasHex("synthetic-developer-review-duplicate");
+    const duplicateDigest = atlasHex(`synthetic-publication-content:${reviewed.card_number}`);
     const position = reviewed.item_number;
     const [ordinary] = await store.publish({ cardNumber: ordinaryCard, cardSha256: duplicateDigest,
       findings: [draft(position, { shownBy: "automatic_showing" })], publishedAt: tick(), revive: false });
     const reviewedInput = {
       cardNumber: reviewed.card_number, cardSha256: duplicateDigest, revive: false,
+      inspectedCardSha256: atlasCardSha256(reviewed.card_number),
       findings: [draft(position, { state: "accepted", atlasNumber: reviewed.public_number,
         shownBy: "owner_action", reviewedDuplicate: true })], publishedAt: tick(),
     };
     const [unrecorded] = await store.publish({ ...reviewedInput, cardNumber: 79502 });
     assert(unrecorded?.outcome === "existing" && unrecorded.state === "unreviewed" &&
       unrecorded.cardNumber === ordinaryCard, "ATLAS_UNRECORDED_REVIEW_CHANGED_DUPLICATE");
+    const [wrongHash] = await store.publish({ ...reviewedInput, inspectedCardSha256: atlasHex("another inspection") });
+    assert(wrongHash?.outcome === "existing" && wrongHash.state === "unreviewed" &&
+      wrongHash.cardNumber === ordinaryCard && wrongHash.publicationNumber === ordinary?.publicationNumber &&
+      wrongHash.atlasNumber === null, "ATLAS_MISMATCHED_INSPECTION_ADOPTED_DUPLICATE");
+    checks.push("atlas_a_different_inspection_hash_cannot_adopt_the_ordinary_publication");
+    const unrelatedDigest = atlasHex("content from another card");
+    await store.publish({ cardNumber: 79503, cardSha256: unrelatedDigest, findings: [draft(position)],
+      publishedAt: tick(), revive: false });
+    const [otherContent] = await store.publish({ ...reviewedInput, cardSha256: unrelatedDigest });
+    assert(otherContent?.outcome === "existing" && otherContent.cardNumber === 79503 &&
+      otherContent.state === "unreviewed", "ATLAS_MISMATCHED_CONTENT_ADOPTED_DUPLICATE");
+    checks.push("atlas_a_valid_inspection_cannot_adopt_different_content");
     const [adopted] = await store.publish(reviewedInput);
     assert(adopted?.outcome === "reviewed_duplicate" && adopted.state === "accepted" &&
       adopted.publicationNumber === ordinary?.publicationNumber && adopted.cardNumber === reviewed.card_number &&
@@ -4573,7 +4586,8 @@ export async function verifyAtlasPublications(context: {
     assert((await store.decide({ cardNumber: ordinaryCard, findingNumber: position, state: "rejected",
       atlasNumber: null, decidedAt: tick() })).length === 0, "ATLAS_ORDINARY_CARD_CHANGED_REVIEWED_DUPLICATE");
     // Remove only this isolated acceptance fixture before the existing page/participation checks.
-    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [duplicateDigest]);
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 IN ($1, $2)`,
+      [duplicateDigest, unrelatedDigest]);
     checks.push("atlas_identical_publication_is_adopted_only_by_a_recorded_supervisor_decision");
   } finally {
     await Promise.allSettled([store.close(), admin.end()]);
@@ -5571,6 +5585,7 @@ export async function verifyAtlasStorage(context: {
       itemNumber,
       decision,
       cardSha256: atlasCardSha256(card),
+      ...(decision === "accepted" ? { publicationSha256: atlasHex(`synthetic-publication-content:${card}`) } : {}),
       ownerReason: options.reason ?? null,
       decidedAt: tick(),
       intent: prepared === null ? null : { intentId: nextIntentId(), ...prepared },
@@ -6186,12 +6201,12 @@ export async function verifyAtlasStorage(context: {
       await client.query("SELECT * FROM inspect_atlas_finding_intents(NULL)");
       await client.query(
         `SELECT * FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-           NULL, NULL, NULL, NULL, 'findings_only')`,
+           NULL, NULL, NULL, NULL, 'findings_only', NULL)`,
         [atlasCardSha256(9010), now],
       );
       const replay = await client.query(
         `SELECT reviewer_role FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1,
-           'A role check.', $2::timestamptz, NULL, NULL, NULL, NULL, 'primary')`, [atlasCardSha256(9010), now],
+           'A role check.', $2::timestamptz, NULL, NULL, NULL, NULL, 'primary', NULL)`, [atlasCardSha256(9010), now],
       );
       assert(replay.rows[0]?.reviewer_role === "findings_only", "ATLAS_REPLAY_CHANGED_REVIEWER");
       await client.query("SELECT * FROM forget_atlas_cards(ARRAY[9010], $1::timestamptz)", [now]);
@@ -6319,7 +6334,7 @@ export async function verifyAtlasStorage(context: {
     );
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(
       `SELECT * FROM decide_atlas_card_item_with_role(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-         NULL, NULL, NULL, NULL, 'primary')`,
+         NULL, NULL, NULL, NULL, 'primary', NULL)`,
       [atlasCardSha256(9011), now],
     )));
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(

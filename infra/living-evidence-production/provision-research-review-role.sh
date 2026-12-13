@@ -64,7 +64,7 @@ REVOKE EXECUTE ON FUNCTION living_evidence.decide_atlas_card_item(
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[])
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.decide_atlas_card_item_with_role(
-  integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text
+  integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text
 ) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.record_atlas_finding_intent(
   uuid, text, text, jsonb, text, text, timestamptz, uuid

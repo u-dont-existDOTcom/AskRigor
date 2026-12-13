@@ -14,6 +14,7 @@ import {
   ATLAS_VERIFIED_BASES,
   assertSafeAtlasSchema,
   atlasPool,
+  type AtlasReviewStore,
   type PostgresAtlasStoreOptions,
 } from "./atlas-findings.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
@@ -315,6 +316,8 @@ export interface AtlasPublishInput {
   cardNumber: number;
   /** The digest finalize_research signed of the card: with each finding's place, what makes publishing idempotent. */
   cardSha256: string;
+  /** Freshly computed over the supervisor card and its saves. Never part of published_json. */
+  inspectedCardSha256?: string;
   findings: AtlasPublicationDraft[];
   /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
   keepNewUnshownFor?: string;
@@ -384,6 +387,7 @@ interface PublishedPosition {
 function checkDigests(digests: readonly string[]): void {
   if (digests.length > 100 || digests.some((digest) => !SHA256_HEX.test(digest))) throw invalid();
 }
+
 export interface AtlasPublicationStore {
   /** Publishes a card's findings, idempotently by the card's digest and each finding's place. */
   publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]>;
@@ -579,6 +583,7 @@ function validHeldReasons(reasons: readonly string[] | null): boolean {
  */
 function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[] {
   if (!validCard(input.cardNumber) || !SHA256_HEX.test(input.cardSha256) || !validInstant(input.publishedAt) ||
+    (input.inspectedCardSha256 !== undefined && !SHA256_HEX.test(input.inspectedCardSha256)) ||
     (input.keepNewUnshownFor !== undefined && !validKeepReason(input.keepNewUnshownFor)) ||
     typeof input.revive !== "boolean" || !Array.isArray(input.findings) || input.findings.length < 1 ||
     input.findings.length > 5 || new Set(input.findings.map(({ findingNumber }) => findingNumber)).size !== input.findings.length) {
@@ -590,6 +595,7 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
       !["unreviewed", "held", "accepted", "edited"].includes(draft.state) ||
       accepted !== (draft.atlasNumber !== null) || (draft.atlasNumber !== null && !ATLAS_NUMBER.test(draft.atlasNumber)) ||
       (draft.state === "held") !== (draft.heldBecause !== null) || !validHeldReasons(draft.heldBecause) ||
+      (input.inspectedCardSha256 !== undefined && draft.reviewedDuplicate !== true) ||
       (draft.reviewedDuplicate !== undefined &&
         (draft.reviewedDuplicate !== true || !accepted || draft.shownBy !== "owner_action")) ||
       (draft.shownBy !== undefined && !((draft.shownBy === "automatic_showing" && draft.state === "unreviewed") ||
@@ -659,6 +665,8 @@ const iso = (value: string) => new Date(value).toISOString();
  * scenarios.
  */
 export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
+  constructor(private readonly review?: Pick<AtlasReviewStore, "inspectCards">) {}
+
   private readonly rows: AtlasPublicationView[] = [];
   private readonly displayTopics = new Map<string, AtlasPublicationTopic>();
   private readonly callerTopics = new Map<string, CallerReviewedTopic>();
@@ -673,6 +681,8 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
   async publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]> {
     const drafts = validatePublishInput(input);
     const at = iso(input.publishedAt);
+    const decisions = drafts.some((draft) => draft.reviewedDuplicate)
+      ? await this.review?.inspectCards([input.cardNumber]) ?? [] : [];
     const outcomes = new Map<number, AtlasPublishedRow["outcome"]>();
     for (const draft of drafts) {
       const existing = this.rows.find((row) => row.cardSha256 === input.cardSha256 && row.findingNumber === draft.findingNumber);
@@ -702,7 +712,12 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
         outcomes.set(draft.findingNumber, "published");
       } else if (draft.reviewedDuplicate === true && existing.cardNumber !== input.cardNumber &&
         (existing.state === "unreviewed" || existing.state === "held") &&
-        existing.textsErasedAt === null && existing.cardForgottenAt === null) {
+        existing.textsErasedAt === null && existing.cardForgottenAt === null &&
+        decisions.some((decision) => decision.cardNumber === input.cardNumber &&
+          decision.cardSha256 === (input.inspectedCardSha256 ?? input.cardSha256) &&
+          (decision.publicationSha256 ?? decision.cardSha256) === input.cardSha256 &&
+          decision.itemKind === "finding" && decision.itemNumber === draft.findingNumber &&
+          decision.publicNumber === draft.atlasNumber && decision.decision !== "rejected")) {
         // This is the exact same card digest, not merely a similar claim. Bind the public number to the
         // card whose decision was actually recorded. Preserve explicit keeps, comments, and the public number.
         Object.assign(existing, {
@@ -1020,12 +1035,17 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
 
   async publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]> {
     const drafts = validatePublishInput(input);
+    // The target hash identifies the exact inspection. The publication key still uses the signed
+    // digest shared by ordinary and supervisor copies. Pass it only as private function metadata.
+    const wireDrafts = input.inspectedCardSha256 === undefined ? drafts
+      : drafts.map((draft) => ({ ...draft, publicationDigest: input.cardSha256 }));
     const insert = async (client?: PoolClient) => {
       const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
         `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
            $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
          )`,
-        [input.cardNumber, input.cardSha256, JSON.stringify(drafts), input.publishedAt, input.revive], client,
+        [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
+          input.publishedAt, input.revive], client,
       );
       return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
     };

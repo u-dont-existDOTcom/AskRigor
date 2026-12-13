@@ -103,7 +103,8 @@ function harness(options: {
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
   const tokenProvider = { getToken: async () => "synthetic-findings-token" };
-  const publications = new InMemoryAtlasPublicationStore();
+  const review = new InMemoryAtlasReviewStore();
+  const publications = new InMemoryAtlasPublicationStore(review);
   const library = new FindingsSaveService({
     receiptSecret: () => SECRET,
     limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
@@ -114,7 +115,6 @@ function harness(options: {
     now: clock,
     publisher: new AtlasCardPublisher({ store: publications, now: clock, showOnPages: options.showOnPages }),
   });
-  const review = new InMemoryAtlasReviewStore();
   const canonical = new InMemoryAtlasCanonicalStore({ now: () => clock().toISOString() });
   const runner = new AtlasFindingPromotionRunner(new InMemoryAtlasPromotionStore(review, canonical),
     { now: () => clock().toISOString() });
@@ -417,6 +417,22 @@ describe("the publications through the owner's review", () => {
       expect(page).toContain("Checked by supervisors");
       expect(page).not.toContain("AskRigor’s owner has not reviewed it yet.");
     }
+  });
+
+  it("does not adopt a duplicate on a stale inspection, even with the right card, finding and F number", async () => {
+    await stubProviders();
+    const h = harness({ showOnPages: true });
+    const ordinary = await h.save(DOI_CARD, FREE, { sfy: [] });
+    const dev = await h.save(DOI_CARD, { ...FREE, requiresSupervisorReview: true }, { sfy: [] });
+    const hash = await cardSha256Of(h, dev.card_id!, 1);
+    const publish = h.publications.publish.bind(h.publications);
+    h.publications.publish = (input) => publish({ ...input, inspectedCardSha256: "0".repeat(64) });
+    const result = await h.call({ action: "accept_finding", card: dev.card_id, finding: 1, cardSha256: hash });
+    expect(result.structured.outcome).toBe("finding_queued");
+    expect(await states(h)).toEqual([["P-1001", Number(ordinary.card_id!.slice(4)), 1, "unreviewed", null]]);
+    h.publications.publish = publish;
+    await h.call({ action: "inspect_finding", card: dev.card_id });
+    expect(await states(h)).toEqual([["P-1001", Number(dev.card_id!.slice(4)), 1, "accepted", "F-1001"]]);
   });
 
   it("publishes no developer finding when the reviewer rejects it", async () => {

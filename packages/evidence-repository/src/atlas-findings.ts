@@ -1806,6 +1806,7 @@ export type AtlasReviewerRole = "primary" | "findings_only";
 export interface AtlasDecisionView {
   /** Null only for decisions made before attribution. */
   reviewerRole: AtlasReviewerRole | null;
+  publicationSha256: string | null;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -1840,6 +1841,8 @@ export interface AtlasIntentView {
 
 export interface AtlasDecideInput {
   reviewerRole: AtlasReviewerRole;
+  /** The signed digest for a supervisor-reviewed card, separate from its inspection snapshot. */
+  publicationSha256?: string;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -1936,6 +1939,7 @@ function validateDecideInput(input: AtlasDecideInput): AtlasDecideInput["intent"
     (input.itemKind === "open_lead" && input.itemNumber >= 1 && input.itemNumber <= 6);
   let valid = Number.isInteger(input.cardNumber) && input.cardNumber >= 1 && Number.isInteger(input.itemNumber) &&
     (input.reviewerRole === "primary" || input.reviewerRole === "findings_only") &&
+    (input.publicationSha256 === undefined || /^[a-f0-9]{64}$/u.test(input.publicationSha256)) &&
     itemValid && desired !== undefined && !(input.itemKind === "open_lead" && input.decision === "accepted") &&
     /^[a-f0-9]{64}$/u.test(input.cardSha256) && reasonValid && !Number.isNaN(Date.parse(input.decidedAt));
   let intent: AtlasDecideInput["intent"] = null;
@@ -2020,6 +2024,7 @@ interface StoredAtlasIntent {
 
 interface StoredAtlasDecision {
   reviewerRole: AtlasReviewerRole;
+  publicationSha256: string | null;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -2080,6 +2085,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
         ownerReason: input.ownerReason,
         intentId: desired === null ? null : input.intent!.intentId,
         reviewerRole: input.reviewerRole,
+        publicationSha256: input.publicationSha256 ?? null,
         decidedAt: input.decidedAt,
       });
     } else if (current.decision !== input.decision) {
@@ -2110,6 +2116,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
           ownerReason: input.ownerReason,
           intentId: input.intent!.intentId,
           reviewerRole: input.reviewerRole,
+          publicationSha256: input.publicationSha256 ?? null,
           decidedAt: input.decidedAt,
         });
       } else if (current.cardSha256 !== input.cardSha256 || stored.payloadSha256 !== input.intent!.payloadSha256 ||
@@ -2347,13 +2354,13 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
     const result = await this.call<DecisionRow>(
       `SELECT * FROM ${this.schema}.decide_atlas_card_item_with_role(
          $1::integer, $2::text, $3::integer, $4::text, $5::text, $6::text, $7::timestamptz, $8::uuid, $9::jsonb,
-         $10::text, $11::text, $12::text
+         $10::text, $11::text, $12::text, $13::text
        )`,
       [
         input.cardNumber, input.itemKind, input.itemNumber, input.decision, input.cardSha256, input.ownerReason,
         input.decidedAt, input.intent?.intentId ?? null,
         input.intent === null ? null : JSON.stringify(input.intent.payload),
-        input.intent?.payloadSha256 ?? null, input.recheckedPublicNumber, input.reviewerRole,
+        input.intent?.payloadSha256 ?? null, input.recheckedPublicNumber, input.reviewerRole, input.publicationSha256 ?? null,
       ],
     );
     if (result.rows.length !== 1) throw new Error("ATLAS_DECISION_RESULT_MISSING");
@@ -2444,6 +2451,7 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
 
 interface DecisionRow {
   reviewer_role: AtlasReviewerRole | null;
+  publication_sha256: string | null;
   card_number: number;
   item_kind: AtlasCardItemKind;
   item_number: number;
@@ -2508,6 +2516,7 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
     ownerReason: row.owner_reason,
     intentId: row.intent_id,
     reviewerRole: row.reviewer_role,
+    publicationSha256: row.publication_sha256,
     decidedAt: isoInstant(row.decided_at),
     intent: row.intent_kind === null || row.intent_status === null || row.intent_created_at === null ? null : {
       intentKind: row.intent_kind,

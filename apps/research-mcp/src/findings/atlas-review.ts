@@ -1608,7 +1608,8 @@ export class AtlasReview {
         intentsOf: (numbers) => this.deps.store.inspectIntents(numbers),
         at: this.now().toISOString(),
         ...(card === undefined ? {} : { card: { record: card.record, setAside: isSetAside(card.labels),
-          ...(card.marks.supervisorReviewRequired === true ? { supervisorReviewRequired: true as const } : {}) } }),
+          ...(card.marks.supervisorReviewRequired === true
+            ? { inspectedCardSha256: findingsCardSha256(cardNumber, card.record, card.occurrences) } : {}) } }),
       });
     } catch {
       return [];
@@ -2185,6 +2186,7 @@ export class AtlasReview {
     if (request.reviewerRole === undefined) return errorOf("invalid_request", "Missing authorized reviewer role.");
     const stored = await this.deps.store.decide({
       reviewerRole: request.reviewerRole,
+      ...(loaded.card.marks.supervisorReviewRequired === true ? { publicationSha256: loaded.card.record.card_sha256 } : {}),
       cardNumber,
       itemKind: ref.itemKind,
       itemNumber: ref.itemNumber,
