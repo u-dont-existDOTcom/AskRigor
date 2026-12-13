@@ -284,7 +284,7 @@ export class GitHubFindingsQueue {
       ...(metadata.question === undefined ? {} : { question: metadata.question }),
       refiled_from: input.refiledFrom,
       ...(metadata.supervisor_review_required === true ? { supervisor_review_required: true as const } : {}),
-      ...(metadata.supervisor_review_required === true && metadata.paid_private === true ? { paid_private: true as const } : {}),
+      ...(metadata.paid_private === true ? { paid_private: true as const } : {}),
     };
     const response = await this.request(this.issuesPath, {
       method: "POST",
@@ -433,7 +433,7 @@ export class GitHubFindingsQueue {
       thread: input.thread,
       occurrence_count: highestCount + 1,
       ...(input.supervisorReviewRequired === true ? { supervisor_review_required: true as const } : {}),
-      ...(input.supervisorReviewRequired === true && input.paidPrivate === true ? { paid_private: true as const } : {}),
+      ...(input.paidPrivate === true ? { paid_private: true as const } : {}),
     };
     const created = await this.request(`${this.issuesPath}/${issueNumber}/comments`, {
       method: "POST",

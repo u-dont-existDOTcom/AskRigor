@@ -928,6 +928,34 @@ describe("the publications through the owner's review", () => {
 });
 
 describe("forgetting a card", () => {
+  it.each([
+    { original: PAID, later: FREE, source: "original paid-private card with an unmarked later save" },
+    { original: FREE, later: PAID, source: "paid-private later save on an ordinary card" },
+    { original: PAID, later: PAID, source: "two paid-private saves" },
+  ])("keeps the paid-private restriction after refiling a $source", async ({ original, later }) => {
+    const h = harness();
+    await h.save(DOI_CARD, original);
+    h.later(1);
+    expect(await h.save(DOI_CARD, later)).toMatchObject({ status: "existing_card", card_id: "ARF-0042" });
+    const forgotten = await h.call({ action: "forget_card", card: "ARF-0042", confirm: true });
+    expect(forgotten.structured.forget.refiled).toEqual([{ from: "ARF-0042", card: "ARF-0043" }]);
+    const published = await h.call({ action: "publish_cards", shown_by: "owner", cards: ["ARF-0043"] });
+    expect(published.structured.publications.cards).toMatchObject([
+      { card: "ARF-0043", outcome: "not_published", problems: ["not_free_contributor"], publications: [] },
+    ]);
+    expect(await h.publications.inspect({ cardNumbers: [43] })).toEqual([]);
+  });
+
+  it("does not add a paid-private restriction when both saves were ordinary", async () => {
+    const h = harness();
+    await h.save(DOI_CARD);
+    h.later(1);
+    await h.save(DOI_CARD);
+    await h.call({ action: "forget_card", card: "ARF-0042", confirm: true });
+    const published = await h.call({ action: "publish_cards", shown_by: "owner", cards: ["ARF-0043"] });
+    expect(published.structured.publications.cards).toMatchObject([{ card: "ARF-0043", outcome: "published" }]);
+  });
+
   it("withdraws its publications that are not accepted, erasing them, and keeps the accepted one", async () => {
     await stubProviders();
     const h = harness();
