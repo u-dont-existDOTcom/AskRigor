@@ -624,8 +624,8 @@ function reviewAidText(proposal: ResearchContributionReviewView): string {
   return parts.length === 0 ? "" : ` ${parts.join(" ")}`;
 }
 
-// The additional grant covers the private findings queue and actual review decisions, not general
-// owner administration, raw shared answers, canonical proposals, arbitrary publication or erasure.
+// The additional grant covers the five findings actions on every card, including the owner's own cards.
+// General owner administration, raw shared answers, canonical proposals, arbitrary publication and erasure stay excluded.
 const DELEGATED_FINDINGS_REVIEW_ACTIONS = new Set([
   "list_findings", "inspect_finding", "accept_finding", "edit_finding", "reject_finding",
 ]);
