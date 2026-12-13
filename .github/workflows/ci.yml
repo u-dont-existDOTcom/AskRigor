@@ -81,5 +81,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Build the workspace packages
+        run: npm run build
+
       - name: Run the contributor access PostgreSQL acceptance
         run: npm run contributor-access:postgres-acceptance
