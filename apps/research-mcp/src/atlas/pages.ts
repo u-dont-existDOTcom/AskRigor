@@ -10,7 +10,10 @@ import {
   type AtlasSourceReading,
 } from "@askrigor/evidence-repository";
 
-import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
+import {
+  binaryContrast, binaryGroups, differenceRange, differenceWords, outOf100, withoutEndPunctuation,
+  zeroInclusiveRangeReason,
+} from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
@@ -187,17 +190,7 @@ export function percent(events: number, total: number): string {
   return `${outOf100(events / total)}%`;
 }
 
-/** A share as a number out of 100, to one decimal place where it has one. */
-export function outOf100(share: number): string {
-  const rounded = Math.round(1_000 * share) / 10;
-  return Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1);
-}
-
-/** A difference out of 100 in words: "10 more", "3.5 fewer" or "no difference". */
-const differenceWords = (share: number) => {
-  const text = outOf100(Math.abs(share));
-  return text === "0" ? "no difference" : `${text} ${share > 0 ? "more" : "fewer"}`;
-};
+export { outOf100 };
 
 const disagreementWords = (disagreement: string | null) =>
   disagreement === null ? "what they found" : DISAGREEMENT_WORDS[disagreement] ?? "how the studies were done";
@@ -1129,13 +1122,13 @@ function figure(entry: ShownNumber): SafeHtml {
   // Owner answer 225a: the difference out of 100 with its 95% range, and a number needed only when the range leaves
   // out no difference.
   const range = differenceRange(counts);
-  const difference = html`<p>Difference: ${differenceWords(range.difference)} out of 100 with ${option.name} than with ${comparator.name} (95% range: ${differenceWords(range.lower)} to ${differenceWords(range.upper)}).</p>
+  const difference = html`<p>Estimated difference: ${differenceWords(range.difference)} out of 100 with ${option.name} than with ${comparator.name} (95% range: ${differenceWords(range.lower)} to ${differenceWords(range.upper)}).</p>
 `;
   let needed: SafeHtml;
   if (contrast === undefined) {
     needed = html`The two groups’ rates are the same, so there is no number needed to treat or harm.`;
   } else if (!range.clear) {
-    needed = html`<strong>No clear difference</strong>: the range includes no difference, so there is no number needed to treat or harm.`;
+    needed = html`No number needed to treat or harm is shown, because ${zeroInclusiveRangeReason(range.lower, range.upper)}.`;
   } else {
     // The option did better when a larger share had an outcome more people should have, or a smaller share one fewer
     // should (atlasNumbersProblems reads it the same way).

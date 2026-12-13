@@ -72,8 +72,10 @@ const digestOf = (text: string) => {
   // The test's sentence goes with the space after it, as a finding's status gives it (atlas/pages.ts, quickAnswerWords).
   let reduced = text.replaceAll(`${REACH_TEST_SENTENCE} `, "").replaceAll(REACH_TEST_SENTENCE, "");
   for (const sentence of REACH_HOME_SENTENCES) reduced = reduced.replaceAll(sentence, "[routes]");
-  // The footer's support link now reads "Support AskRigor", where main's read "Support": the only other change.
+  // The footer's support link now reads "Support AskRigor", where main's read "Support".
   reduced = reduced.replaceAll(">Support AskRigor</a>", ">Support</a>");
+  // 2 Dec 2026 (PR 615): the finding figures now call the group's difference an estimate.
+  reduced = reduced.replaceAll("<p>Estimated difference: ", "<p>Difference: ");
   return createHash("sha256").update(reduced).digest("hex");
 };
 

@@ -100,6 +100,28 @@ export interface AtlasNumbersReading {
   text?: string;
 }
 
+/** A share as a number out of 100, to one decimal place where it has one. */
+export function outOf100(share: number): string {
+  const rounded = Math.round(1_000 * share) / 10;
+  return Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1);
+}
+
+/** A difference out of 100 in words: "10 more", "3.5 fewer" or "no difference". */
+export function differenceWords(share: number, zero = "no difference"): string {
+  if (share === 0) return zero;
+  const magnitude = Math.abs(share);
+  const rounded = outOf100(magnitude);
+  // Keep the direction of a nonzero value that rounds to zero at the usual precision.
+  const text = rounded === "0" ? (magnitude * 100).toLocaleString("en", { maximumSignificantDigits: 2 }) : rounded;
+  return `${text} ${share > 0 ? "more" : "fewer"}`;
+}
+
+/** Why a range that includes zero leaves out the number needed to treat or harm. */
+export function zeroInclusiveRangeReason(lower: number, upper: number): string {
+  return `the range runs from ${differenceWords(lower, "0")} to ${differenceWords(upper, "0")} out of 100 ` +
+    "and so includes no difference";
+}
+
 /**
  * The exact checks on an Atlas finding's numbers against its wording (owner answers 149a and 153b), as
  * finalize_research checks binary_results against an answer: events never exceed the group's total; a number needed to
@@ -139,10 +161,12 @@ export function atlasNumbersProblems(
       // until it is left out.
       unclear = true;
       const range = differenceRange(entry);
-      const points = (value: number) => Number((value * 100).toFixed(1));
-      add(at, "difference_not_clear", `${at} gives ${stated.join(" and ")}, but the difference between the groups is ` +
-        `not clear: its 95% range runs from ${points(range.lower)} to ${points(range.upper)} percentage points, which ` +
-        `includes no difference. Leave ${stated.join(" and ")} out and say there was no clear difference.`);
+      add(at, "difference_not_clear", `${at} gives ${stated.join(" and ")}. AskRigor estimated a difference of ` +
+        `${differenceWords(range.difference)} out of 100 (option compared with comparator). ` +
+        "AskRigor worked out the 95% interval from the two groups' counts using Newcombe's score method, treating " +
+        "the groups as independent. Report the estimate and identify this interval as AskRigor's calculation from " +
+        "the counts. If the study reports its own interval for this comparison, give that interval too and label " +
+        `which is which. Leave ${stated.join(" and ")} out because ${zeroInclusiveRangeReason(range.lower, range.upper)}.`);
     } else if (contrast !== undefined && stated.length > 0) {
       // The option did better when a larger share had an outcome more people should have, or a smaller share one
       // fewer should.

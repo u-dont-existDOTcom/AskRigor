@@ -188,6 +188,16 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
     if (surface === "gate") return;
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
     vi.stubEnv("ASKRIGOR_FINDINGS_LIBRARY", "false");
+    const fetchLocal = globalThis.fetch;
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      if (url.hostname === "127.0.0.1") return fetchLocal(input, init);
+      // The MCP finalizer checks declared Reddit links. Simulate an unavailable embed lookup.
+      if (url.origin === "https://www.reddit.com" && url.pathname === "/oembed") {
+        return Promise.resolve(new Response(null, { status: 503 }));
+      }
+      return Promise.reject(new Error(`Unexpected test request to ${url.origin}`));
+    });
     // These tests call the endpoint more often than the public 60-a-minute limit allows one address.
     server = createAskRigorHttpServer({
       publicServerEnabled: true, actionsEnabled: false, researchActionsEnabled: false,
@@ -217,6 +227,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
     });
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
   // Leads are always given, undefined when the call leaves community_leads out.
   const call = async (leads: Leads, overrides: Record<string, unknown> = {}): Promise<FinalizeResearchOutput> => {
