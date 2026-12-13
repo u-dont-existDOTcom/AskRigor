@@ -265,7 +265,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 12, 2026");
+    expect(privacy).toContain("Effective December 13, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -297,7 +297,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 12, 2026");
+    expect(privacy).toContain("Effective December 13, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -306,7 +306,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 12, 2026",
+      "Effective December 13, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -426,7 +426,7 @@ describe("AskRigor public site", () => {
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
       // November 21, 2026: Atlas Release B's "Claims about people in the Atlas" (owner answer 366b).
-      "Effective December 12, 2026",
+      "Effective December 13, 2026",
       "for each finished research answer a findings card",
       "or a findings card saved under it",
       "saves an answer’s findings card or lesson feedback only when you accept saving it for that answer",
@@ -445,14 +445,14 @@ describe("AskRigor public site", () => {
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 12, 2026",
+      "Effective December 13, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
       "rather than silently rewritten. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without you and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
       "<section><h2>Comments in the Atlas</h2><p>Comments in the Atlas must be about the finding. Your own experiences are welcome, and comments are not medical advice. Don’t post contact details, personal information about anyone else, advertising or harassment. AskRigor may hide or remove any comment and stop an account from commenting. By posting a comment you let AskRigor show it in the Atlas, and you can delete it at any time.</p></section>",
       "does not promise attribution, publication, compensation, or a particular outcome",
-      "Effective December 12, 2026",
+      "Effective December 13, 2026",
     ]) expect(terms).toContain(fragment);
   });
 
