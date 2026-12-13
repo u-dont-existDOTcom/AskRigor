@@ -108,6 +108,32 @@ async function researchFixture(dev = false, subject = SUBJECT) {
 }
 
 describe("the signed-in Atlas research record", () => {
+  it("shows an omitted YouTube result and its error code on the signed-in step page", async () => {
+    const f = await researchFixture();
+    f.rows.set(grouped, [{ ...step(1), tool: "get_youtube_video", outcome: "refused",
+      result: { omitted: "youtube_result", error_code: "invented_refusal" } }]);
+    const { body } = await f.get(`${RECORD_PATH}/${grouped}`, f.cookie);
+    expect(body).toContain("What YouTube returned for this step is not kept.");
+    expect(body).toContain("invented_refusal");
+    expect(body).not.toContain("youtube_result");
+    const planted = "invented-pinecone-canary";
+    f.rows.set(grouped, [{ ...step(1), tool: "get_youtube_video", result: { structuredContent: { title: planted } } }]);
+    const legacy = await f.get(`${RECORD_PATH}/${grouped}`, f.cookie);
+    expect(legacy.body).not.toContain(planted);
+    expect(legacy.body).toContain("What YouTube returned for this step is not kept.");
+  });
+
+  it.each([false, true])("explains what the research record saves and when it is deleted (developer %s)", async (dev) => {
+    const f = await researchFixture(dev);
+    const { body } = await f.get("/atlas/account", f.cookie);
+    expect(body.replace(/\s+/gu, " ")).toContain(
+      "Save what your app sends to each AskRigor tool and what the tool returns, including private details. " +
+      "Results of YouTube tools are never kept, here or in the call log: for a YouTube step AskRigor keeps the tool, " +
+      "what your AI asked and the time. AskRigor keeps your record until you delete it" +
+      (dev ? ". Revoking research access stops recording and keeps your saved steps."
+        : " or revoke research access. Revoking research access deletes your saved steps."));
+  });
+
   it("shows groups, losses by UTC day, and what AskRigor never sees, on the owning account alone", async () => {
     const f = await researchFixture();
     const account = await f.get("/atlas/account", f.cookie);

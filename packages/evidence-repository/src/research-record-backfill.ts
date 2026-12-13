@@ -1,13 +1,14 @@
 import type { PoolClient } from "pg";
 import { sha256 } from "./hash.js";
-import { FULL_CALL_LOG_TRUNCATED } from "./research-full-call-log.js";
+import { isYoutubeResearchTool, storedResearchArguments, storedResearchResult } from "./research-stored-result.js";
+import { FULL_CALL_LOG_TRUNCATED, readYoutubeFullCallPayload } from "./research-full-call-log.js";
 import { storedResearchRecordGrouping, type ResearchRecordEntry, type ResearchRecordGrouping } from "./research-record.js";
 
 type HistoricalCall = Pick<ResearchRecordEntry, "accountKey" | "tool" | "app" | "receivedAt" | "arguments" | "result">;
 
 export interface ResearchRecordBackfillOptions {
   devAccountReferences?: ReadonlySet<string>;
-  /** Uses only the same receipt evidence as a live call. W33 never stored transport metadata. */
+  /** For legacy calls, use only their original receipt evidence. Omitted results can carry the digests derived at capture. */
   groupHistoricalResearchCall?: (call: HistoricalCall) => ResearchRecordGrouping;
 }
 
@@ -47,6 +48,7 @@ interface HistoricalRow {
   route: string;
   tool: string;
   outcome: string;
+  error_code: string | null;
   payload: string;
   dev_default: boolean;
 }
@@ -79,7 +81,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
     const { rows } = await client.query<HistoricalRow>(`
       SELECT l.id::text AS id, l.call_id::text AS call_id, l.account_key::text AS account_key,
         to_char(l.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS received_at,
-        l.route, l.app, l.tool, l.outcome, l.payload, left(l.account_key, 12) = ANY($1::text[]) AS dev_default
+        l.route, l.app, l.tool, l.outcome, l.error_code, l.payload, left(l.account_key, 12) = ANY($1::text[]) AS dev_default
       FROM research_full_call_log l JOIN research_use_accounts a USING (account_key)
       JOIN research_record_import_progress p ON p.singleton
       WHERE l.id <= p.upper_id AND (l.received_at,l.id) > (p.last_received_at,p.last_id) AND a.status = 'ACTIVE'
@@ -92,16 +94,18 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
     }
     const importedLegacyIds: string[] = [];
     for (const row of rows) {
-      const payload = recoverFullCallPayload(row.payload);
-      const grouping = !payload.cut && options.groupHistoricalResearchCall
+      const omitted = isYoutubeResearchTool(row.tool) ? readYoutubeFullCallPayload(row.tool, row.payload) : undefined;
+      const payload = omitted ?? recoverFullCallPayload(row.payload);
+      const grouping = (!payload.cut || omitted && payload.arguments !== null) && options.groupHistoricalResearchCall
         ? options.groupHistoricalResearchCall({ accountKey: row.account_key, receivedAt: row.received_at,
           app: row.app, tool: row.tool, arguments: payload.arguments, result: payload.result })
         : {};
       const { rows: appended } = await client.query<{ saved: boolean }>(
         "SELECT append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) AS saved",
         [row.account_key, row.dev_default, row.call_id ?? "log:" + row.id, row.received_at, row.route, row.app, row.tool,
-          row.outcome, JSON.stringify(payload.arguments), JSON.stringify(payload.result),
-          storedResearchRecordGrouping(grouping), payload.cut]);
+          row.outcome, JSON.stringify(storedResearchArguments(row.tool, payload.arguments)),
+          JSON.stringify(storedResearchResult(row.tool, payload.result, row.error_code ?? undefined)),
+          storedResearchRecordGrouping({ ...grouping, ...omitted?.grouping }), payload.cut]);
       if (!appended[0]?.saved) {
         // The append locked this account. A pause, erasure or revocation since the page read can disqualify the row.
         const { rows: [check] } = await client.query<{ eligible: boolean }>(

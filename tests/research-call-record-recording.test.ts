@@ -150,6 +150,73 @@ describe("background call recording", () => {
       "distinctive-call-argument-marker", "private result"]) expect(encoded).not.toContain(marker);
   });
 
+  it("keeps raw sense-check repair inputs and results out of answered, refused and failed call records", async () => {
+    const sent = {
+      answer: "synthetic-private-current-answer-marker",
+      prior_answer: "synthetic-private-prior-answer-marker",
+      prior_result: "synthetic-private-prior-result-marker",
+      reader_input: "synthetic-private-reader-input-marker",
+      repair_input: "synthetic-private-repair-input-marker",
+    };
+    const returned = {
+      answer: "synthetic-private-returned-answer-marker",
+      prior_answer: "synthetic-private-returned-prior-answer-marker",
+      prior_result: "synthetic-private-returned-prior-result-marker",
+      reader_input: "synthetic-private-returned-reader-input-marker",
+      repair_input: "synthetic-private-returned-repair-input-marker",
+    };
+    const payload = (words: typeof sent) => ({
+      mode: "repair", prior_answer: words.prior_answer,
+      prior_result: { fix: [{ reason: words.prior_result, quotes: [{ text: words.prior_answer }] }] },
+      review: { reader_input: JSON.stringify({ answer: words.answer, context: words.reader_input }) },
+      repair_input: JSON.stringify({ prior_answer: words.prior_answer, context: words.repair_input }),
+    });
+    const input = { answer_draft: sent.answer, later_inputs: { sense_check: payload(sent) } };
+
+    for (const outcome of ["answered", "refused", "failed"] as const) {
+      for (const chatgpt of [false, true]) {
+        const { store, recording } = setup();
+        const result: CallToolResult = {
+          content: [{ type: "text", text: returned.answer }],
+          structuredContent: { status: "ready_with_limits", sense_check: payload(returned),
+            ...(outcome === "refused" ? { error: { code: "invalid_declaration", message: returned.reader_input } } : {}) },
+          ...(outcome === "refused" ? { isError: true } : {}),
+        };
+        const failure = new Error(JSON.stringify(result));
+        let received: unknown;
+        const handler = forTextClients("finalize_research", async (value) => {
+          received = value;
+          if (outcome === "failed") throw failure;
+          return result;
+        }, recording);
+        const request = { ...extra(), ...(chatgpt ? { _meta: { "openai/locale": "en" } } : {}) };
+        if (outcome === "failed") await expect(handler(input, request)).rejects.toBe(failure);
+        else {
+          const delivered = await handler(input, request);
+          expect(delivered.structuredContent).toBe(result.structuredContent);
+          if (chatgpt) expect(delivered).toBe(result);
+          else {
+            const last = delivered.content.at(-1)!;
+            expect(last.type).toBe("text");
+            if (last.type === "text") expect(JSON.parse(last.text)).toEqual(result.structuredContent);
+          }
+        }
+        expect(received).toBe(input);
+        await waitForPendingCallRecords(store);
+        const rows = await store.list(accountKey, new Date());
+        expect(rows).toEqual([{
+          accountKey, receivedAt: expect.any(Date), tool: "finalize_research", action: null, route: "/mcp",
+          chatgpt, outcome, code: outcome === "refused" ? "invalid_declaration" : null, durationMs: expect.any(Number),
+        }]);
+        const persisted = JSON.stringify(rows);
+        for (const marker of [...Object.values(sent), ...Object.values(returned)]) expect(persisted).not.toContain(marker);
+        for (const field of ["sense_check", "prior_answer", "prior_result", "reader_input", "repair_input"]) {
+          expect(persisted).not.toContain(field);
+        }
+      }
+    }
+  });
+
   it.each([undefined, {}, { authInfo: { ...extra().authInfo, expiresAt: undefined } },
     { authInfo: { ...extra().authInfo, expiresAt: 0 } }, { authInfo: { ...extra().authInfo, scopes: [] } },
     { authInfo: { ...extra().authInfo, extra: { subject: 123 } } },

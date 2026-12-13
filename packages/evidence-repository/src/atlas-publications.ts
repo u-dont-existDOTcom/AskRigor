@@ -1,4 +1,4 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { sha256 } from "./hash.js";
 import { z } from "zod";
 
@@ -314,6 +314,8 @@ export interface AtlasPublishInput {
   /** The digest finalize_research signed of the card: with each finding's place, what makes publishing idempotent. */
   cardSha256: string;
   findings: AtlasPublicationDraft[];
+  /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
+  keepNewUnshownFor?: string;
   publishedAt: string;
   /**
    * The owner's choice of a card (publish_cards): a finding withdrawn because its card was set aside or replaced, or
@@ -518,6 +520,9 @@ export interface AtlasKeptView {
 /** The most numbers one keep takes, as migration 0024 does. */
 export const ATLAS_KEEP_NUMBERS_PER_CALL = 100;
 
+const validKeepReason = (reason: unknown): reason is string =>
+  typeof reason === "string" && reason === reason.trim() && reason.length >= 1 && reason.length <= 2_000;
+
 function validateKeep(change: AtlasKeepChange): void {
   const route = change.route as { by?: unknown; verdict?: unknown } | undefined;
   if (route !== undefined && (change.keep || typeof route !== "object" || route === null ||
@@ -527,8 +532,7 @@ function validateKeep(change: AtlasKeepChange): void {
   }
   const count = change.publicationNumbers.length + change.atlasNumbers.length;
   const reasonOk = change.keep
-    ? typeof change.reason === "string" && change.reason === change.reason.trim() && change.reason.length >= 1 &&
-      change.reason.length <= 2_000
+    ? validKeepReason(change.reason)
     : change.reason === null;
   if (count < 1 || count > ATLAS_KEEP_NUMBERS_PER_CALL || !reasonOk || !validInstant(change.at) ||
     !change.publicationNumbers.every((number) => PUBLICATION_NUMBER.test(number)) ||
@@ -564,6 +568,7 @@ function validHeldReasons(reasons: readonly string[] | null): boolean {
  */
 function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[] {
   if (!validCard(input.cardNumber) || !SHA256_HEX.test(input.cardSha256) || !validInstant(input.publishedAt) ||
+    (input.keepNewUnshownFor !== undefined && !validKeepReason(input.keepNewUnshownFor)) ||
     typeof input.revive !== "boolean" || !Array.isArray(input.findings) || input.findings.length < 1 ||
     input.findings.length > 5 || new Set(input.findings.map(({ findingNumber }) => findingNumber)).size !== input.findings.length) {
     throw invalid();
@@ -678,6 +683,9 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
           cardForgottenAt: null,
           textsErasedAt: null,
         });
+        if (input.keepNewUnshownFor !== undefined && draft.state === "unreviewed" && draft.shownBy === undefined) {
+          this.kept.set(publicationNumber, { reason: input.keepNewUnshownFor, at });
+        }
         outcomes.set(draft.findingNumber, "published");
       } else if (input.revive && existing.state === "withdrawn" && existing.withdrawnBecause !== null &&
         existing.withdrawnBecause !== "card_forgotten" && existing.textsErasedAt === null &&
@@ -963,6 +971,9 @@ const PUBLICATION_COLUMNS = "publication_number, card_number, card_sha256, findi
   "atlas_number, held_because, withdrawn_because, owner_reason, published_at, state_changed_at, card_forgotten_at, " +
   "texts_erased_at";
 
+const keepPublicationsSql = (schema: string) =>
+  `SELECT * FROM ${schema}.keep_atlas_publications($1::text[], $2::text[], $3::boolean, $4::text, $5::timestamptz)`;
+
 /** The publication store through the review role's six SECURITY DEFINER functions; it reads no table directly. */
 export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
   readonly schema: string;
@@ -975,13 +986,42 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
 
   async publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]> {
     const drafts = validatePublishInput(input);
-    const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
-      `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
-         $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
-       )`,
-      [input.cardNumber, input.cardSha256, JSON.stringify(drafts), input.publishedAt, input.revive],
-    );
-    return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
+    const insert = async (client?: PoolClient) => {
+      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
+        `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
+           $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
+         )`,
+        [input.cardNumber, input.cardSha256, JSON.stringify(drafts), input.publishedAt, input.revive], client,
+      );
+      return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
+    };
+    const reason = input.keepNewUnshownFor;
+    const unshown = drafts.filter((draft) => draft.state === "unreviewed" && draft.shownBy === undefined)
+      .map((draft) => draft.findingNumber);
+    if (reason === undefined || unshown.length === 0) return insert();
+
+    const client = await this.pool.connect();
+    let discardClient = false;
+    try {
+      await client.query("BEGIN");
+      const rows = await insert(client);
+      const waiting = rows.filter((row) => row.outcome === "published" && unshown.includes(row.findingNumber))
+        .map((row) => row.publicationNumber);
+      if (waiting.length > 0) {
+        await this.call(keepPublicationsSql(this.schema), [waiting, [], true, reason, input.publishedAt], client);
+      }
+      await client.query("COMMIT");
+      return rows;
+    } catch (error) {
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        discardClient = true;
+      }
+      throw error;
+    } finally {
+      client.release(discardClient);
+    }
   }
 
   async inspect(raw: AtlasPublicationQuery): Promise<AtlasPublicationView[]> {
@@ -1077,7 +1117,7 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const route = change.route;
     const result = await this.call<{ kept_publication_number: string; kept_state: AtlasPublicationState;
       kept_atlas_number: string | null; kept: boolean }>(route === undefined
-      ? `SELECT * FROM ${this.schema}.keep_atlas_publications($1::text[], $2::text[], $3::boolean, $4::text, $5::timestamptz)`
+      ? keepPublicationsSql(this.schema)
       : `SELECT * FROM ${this.schema}.show_atlas_publications($1::text[], $2::text[], $3::text, $4::text, $5::timestamptz)`,
     route === undefined
       ? [[...change.publicationNumbers], [...change.atlasNumbers], change.keep, change.reason, change.at]
@@ -1111,9 +1151,9 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     return result.rows.map(challengeFromRow);
   }
 
-  private async call<Row extends object>(sql: string, values: unknown[]): Promise<{ rows: Row[] }> {
+  private async call<Row extends object>(sql: string, values: unknown[], client: Pool | PoolClient = this.pool): Promise<{ rows: Row[] }> {
     try {
-      return await this.pool.query(sql, values) as unknown as { rows: Row[] };
+      return await client.query(sql, values) as unknown as { rows: Row[] };
     } catch (error) {
       if (error instanceof Error && error.message.includes("ATLAS_PUBLICATION_INPUT_INVALID")) throw invalid();
       if (error instanceof Error && error.message.includes("ATLAS_PUBLICATION_NOT_KEEPABLE")) {

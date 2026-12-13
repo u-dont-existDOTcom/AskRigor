@@ -191,7 +191,7 @@ describe("AskRigor public site", () => {
     ]) expect(html).toContain(fragment);
 
     expect(html).toContain(
-      "The application does not log full requests or responses, candidate content, or every call.",
+      "The application does not log full requests or responses, candidate content, or every call, except in the two places an account controls, described below: the full call log and the research record.",
     );
     expect(html).toContain(
       "Only four aggregate budget data values are retained in that ledger: UTC month, fixed monthly limit, charged nano-USD total, and update time.",
@@ -227,7 +227,13 @@ describe("AskRigor public site", () => {
       "released immediately after successful report finalization",
       "hourly sweep removes expired files",
       "does not contain raw comment or reply text",
-      "do not log YouTube queries, URLs, identifiers, comment text, request or response bodies, provider bodies, or credentials"
+      "Apart from the full call log and the research record of an account that has them on, AskRigor’s application and " +
+        "reverse proxy do not log YouTube queries, URLs, identifiers, comment text, request or response bodies, provider " +
+        "bodies, or credentials. Those two keep what the AI asked a YouTube tool, such as search words, a video’s address " +
+        "and a page marker, and never what YouTube returned. A receipt that AskRigor issued for what it read, when an AI " +
+        "sends it back in a later step, is kept with that step: it can hold video and channel IDs, counts and status codes " +
+        "and, for a product audit or survey, the product name the AI supplied, with no YouTube titles, channel names or " +
+        "comment text."
     ]) expect(privacy).toContain(fragment);
 
     const terms = await pageHtml("site/terms/index.html");
@@ -259,7 +265,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective November 29, 2026");
+    expect(privacy).toContain("Effective December 12, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -291,7 +297,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective November 29, 2026");
+    expect(privacy).toContain("Effective December 12, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -300,7 +306,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective November 29, 2026",
+      "Effective December 12, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -341,8 +347,9 @@ describe("AskRigor public site", () => {
       "and at each research call that carries a Gemini sign-in, it writes the time and fixed words, counts and status codes " +
       "only (the step and how it ended, which parts of the request came and of what kind, coarse time ranges, the type of " +
       "call, and the reason for a failure in words set in advance), never an identifier, code, token, web address, header " +
-      "value, account, tool name, or anything you ask or are answered. Apart from that log and the error log, which " +
-      "covers calls whether or not you are signed in, the only record of calls is the content-free call record described " +
+      "value, account, tool name, or anything you ask or are answered. Apart from that log, the error log, which " +
+      "covers calls whether or not you are signed in, and the full call log and research record of an account that has " +
+      "them on, the only record of calls is the content-free call record described " +
       "under “Your call record”, kept only for signed-in research accounts. The optional lesson path");
     expect(privacy.match(/only record of calls is/giu)).toHaveLength(1);
   });
@@ -366,6 +373,28 @@ describe("AskRigor public site", () => {
       "AskRigor deletes each entry, and any copy it controls, within 30 days.");
     expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
       '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
+  });
+
+  it("describes sign-in diagnostics and both account-controlled stores after the logging exception", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    const afterException = privacy.split("described below: the full call log and the research record.")[1] ?? "";
+    const section = afterException.split("</section>")[0];
+    for (const fragment of [
+      "<p>When an AskRigor tool refuses sign-in, we may keep the reason and whether it asked your app to reconnect.",
+      "This diagnostic has no account key, token, subject, client ID, address, or header and is kept for up to 30 days.</p>",
+      "<p>With <strong>Keep my full call log</strong> on,",
+      "For a YouTube tool it keeps what your AI asked and never what YouTube returned.",
+      "200 calls per UTC day for an opted-in account and 2,000 for a developer account",
+      "We exclude these logs from backups.</p>",
+      "<p><strong>Your research record.</strong> On your Atlas account page",
+      "For a YouTube tool it keeps what your AI asked and the time, and never what YouTube returned.",
+      "Turning the record off stops recording and keeps what is saved.",
+      "Deleting a step also deletes its matching copy in the full call log.",
+      "Until you confirm, your access and your record stay as they are; when you confirm, the record is deleted.",
+      "so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
+      "they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted",
+      "or turn the full call log off, which deletes that log.</p>",
+    ]) expect(section).toContain(fragment);
   });
 
   // Owner answer 419a for Gemini (built 27 Nov 2026, the owner: "gemini is still not working"): what Gemini's sign-in
@@ -416,7 +445,7 @@ describe("AskRigor public site", () => {
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective November 29, 2026",
+      "Effective December 12, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [

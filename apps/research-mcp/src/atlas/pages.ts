@@ -1632,9 +1632,12 @@ AskRigor reads these each time you open this page and keeps no copy.</p>
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>
-<p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>
+${row.on === null ? "" : html`<p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>`}
 <dl class="facts">
-<dt>For you</dt><dd>${row.forYou}</dd>
+<dt>For you</dt><dd>${row.forYou}${row.items === undefined ? "" : html`
+<ul>
+${row.items.map((item) => html`<li>${item}</li>
+`)}</ul>`}</dd>
 <dt>Who pays</dt><dd>${row.whoPays}</dd>
 <dt>Limit</dt><dd>${row.limit}</dd>
 </dl>
@@ -1689,7 +1692,7 @@ ${view.failedSearches.enabled ? html`<option value="on" selected>On</option><opt
 ${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/account/keep-full-call-log">
 ${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
 <h2 id="keep-full-call-log">Full call log</h2>
-<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Turning this off deletes it.</p>
+<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
 <label for="keep-full-call-log-choice">Keep my full call log</label>
 <select name="keep" id="keep-full-call-log-choice">
 ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`

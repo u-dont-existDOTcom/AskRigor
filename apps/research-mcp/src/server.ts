@@ -250,6 +250,7 @@ function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchC
   const auth = authorizedSubject({ authInfo }, undefined);
   if ("error" in auth) return false;
   const accountKey = service.accountKeyForSubject(auth.subject);
+  // switch: gemini-final-check
   return geminiFinalCheckForAccount(mode, accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 

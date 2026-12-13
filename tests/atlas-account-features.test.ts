@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,12 +17,14 @@ import {
 import {
   atlasFeatureRows,
   atlasServerFeaturesFromEnv,
+  devOnlyFeaturesFromRegistry,
   noticeWords,
   type AtlasFeatureRow,
   type AtlasFeaturesRuntime,
   type AtlasResearchAccount,
   type AtlasServerFeatures,
 } from "../apps/research-mcp/src/atlas/account-features.js";
+import { createMeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
 import { atlasParticipationFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { PRIVATE_PAGES_PATH, atlasPageProblems } from "../apps/research-mcp/src/atlas/pages.js";
 import {
@@ -51,7 +54,12 @@ afterEach(closeAtlasServers);
 
 const NOW = "2026-11-05T09:00:00.000Z";
 const IDS = ["research-access", "plain-answer-note", "findings-cards", "detailed-lesson-reports", "forums", "video-search",
-  "video-scout", "video-reading", "owner-library", "sharing", "meaning-judge", "research-planner"];
+  "video-scout", "video-reading", "owner-library", "sharing", "meaning-judge", "research-planner", "dev-accounts-only"];
+
+/** W51: the gates sentence of each entry of docs/switches.json only for the dev accounts, read here on their own. */
+const REGISTRY_DEV_ONLY = (JSON.parse(readFileSync(new URL("../docs/switches.json", import.meta.url), "utf8")) as {
+  switches: { who: string; gates: string }[] }).switches.filter(({ who }) => who === "dev").map(({ gates }) => gates);
+const DEV_ONLY = devOnlyFeaturesFromRegistry();
 
 /** Every server feature set up, with room left in this month's AI budget and in today's video time. */
 const SERVER: AtlasServerFeatures = {
@@ -64,6 +72,7 @@ const SERVER: AtlasServerFeatures = {
   ownerLibrary: true,
   sharedAnswers: true,
   findingsLibrary: true,
+  devOnlyFeatures: DEV_ONLY,
 };
 
 const agreement = (noticeVersion: string = RESEARCH_USE_NOTICE_VERSION) => ({
@@ -95,9 +104,10 @@ const section = (body: string) => body.includes('<h2 id="features">')
 function featureOf(body: string, id: string): { on: string; forYou: string; whoPays: string; limit: string } {
   const at = body.indexOf(`id="feature-${id}"`);
   expect(at, id).toBeGreaterThan(-1);
-  const item = body.slice(at, body.indexOf("</li>", at));
+  // To the end of its three lines: a line may hold a list of its own (the features only for the dev accounts).
+  const item = body.slice(at, body.indexOf("</dl>", at));
   const dd = [...item.matchAll(/<dd>([\s\S]*?)<\/dd>/gu)].map((match) => textOf(match[1]!));
-  return { on: textOf(/<p class="badge[^"]*">([^<]*)<\/p>/u.exec(item)![1]!), forYou: dd[0]!, whoPays: dd[1]!, limit: dd[2]! };
+  return { on: textOf(/<p class="badge[^"]*">([^<]*)<\/p>/u.exec(item)?.[1] ?? ""), forYou: dd[0]!, whoPays: dd[1]!, limit: dd[2]! };
 }
 
 /** The Atlas with the features runtime over an in-memory research access service, which records every account read. */
@@ -230,6 +240,53 @@ describe("Your AskRigor features on the account page", () => {
     expect(theirs).not.toContain("Free contributor use, under");
   });
 
+  it("lists every feature only for the owner's dev accounts, as the switch registry words them, to a dev account and to " +
+    "an ordinary account", async () => {
+    // W51 (the owner, 29 Nov and 9 Dec 2026): the list reads docs/switches.json's entries whose who is dev, not only
+    // the planner and the meaning judge.
+    expect(DEV_ONLY).toEqual(REGISTRY_DEV_ONLY);
+    expect(REGISTRY_DEV_ONLY.length).toBeGreaterThan(2);
+    const { f, service } = await atlas({ dev: [OTHER_SUBJECT] });
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    await service.acceptFreeContributor(OTHER_SUBJECT, agreement());
+    const itemsOf = (body: string) => {
+      const at = body.indexOf('id="feature-dev-accounts-only"');
+      const forYou = /<dd>([\s\S]*?)<\/dd>/u.exec(body.slice(at, body.indexOf("</dl>", at)))![1]!;
+      return [...forYou.matchAll(/<li>([\s\S]*?)<\/li>/gu)].map(([, item]) => textOf(item!));
+    };
+    const pays = "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API " +
+      "credits; the others cost nothing.";
+    const limit = "The owner set a ceiling of $7 a day for the paid Claude features together; the draft reviewer starts " +
+      "only if all their configured daily caps fit within it.";
+
+    const ordinary = (await f.get("/atlas/account", await f.signIn(SUBJECT))).body;
+    expect(atlasPageProblems(ordinary)).toEqual([]);
+    expect(itemsOf(ordinary)).toEqual(REGISTRY_DEV_ONLY);
+    expect(featureOf(ordinary, "dev-accounts-only")).toEqual({
+      on: "",
+      forYou: ["These features are reserved for the owner's dev accounts; each runs only while its own server setting is on, and several are off.", ...REGISTRY_DEV_ONLY].join("\n"),
+      whoPays: pays,
+      limit,
+    });
+
+    const dev = (await f.get("/atlas/account", await f.signIn(OTHER_SUBJECT))).body;
+    expect(atlasPageProblems(dev)).toEqual([]);
+    expect(itemsOf(dev)).toEqual(REGISTRY_DEV_ONLY);
+    expect(featureOf(dev, "dev-accounts-only")).toEqual({
+      on: "",
+      forYou: ["These features are reserved for the owner's dev accounts; each runs only while its own server setting is on, and several are off.", ...REGISTRY_DEV_ONLY].join("\n"),
+      whoPays: pays,
+      limit,
+    });
+    // Every other feature is written as before: no list, and the meaning judge's lines as they were.
+    for (const body of [ordinary, dev]) {
+      expect(body.match(/<ul>/gu)).toHaveLength(1);
+    }
+    expect(ordinary).toContain(("<dt>For you</dt><dd>It runs only for the owner's dev accounts.</dd>\n<dt>Who pays</dt>" +
+      "<dd>AskRigor's owner, from their monthly Claude API credits.</dd>\n<dt>Limit</dt><dd>At most $3 a day.</dd>")
+      .replace(/'/gu, "&#39;"));
+  });
+
   it("gives the owner both their features and the link to their private pages, and no one else that link", async () => {
     // The owner's private page (#418) and this list share the account page: the owner gets both, a reader only the list.
     const { f } = await atlas();
@@ -248,7 +305,7 @@ describe("Your AskRigor features on the account page", () => {
     const session = await f.signIn();
     const page = async () => (await f.get("/atlas/account", session)).body;
     // Every feature between research access and the meaning judge needs research access.
-    const needsAccess = (body: string) => IDS.slice(1, -1).map((id) => featureOf(body, id))
+    const needsAccess = (body: string) => IDS.slice(1, -2).map((id) => featureOf(body, id))
       .filter((feature) => feature.forYou === "It needs research access, above.").length;
 
     let body = await page();
@@ -378,6 +435,67 @@ describe("the features' words", () => {
     expect(row(rows({ devAccount: true, status: "REVOKED", mode: null, settings: null }), "meaning-judge"))
       .toMatchObject({ on: false, forYou: "It needs research access, above." });
   });
+
+  it("shows individual On and Off states on an eligible account without a group badge", async () => {
+    const { f, service } = await atlas({ dev: [SUBJECT] });
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    const body = (await f.get("/atlas/account", await f.signIn(SUBJECT))).body;
+    expect(featureOf(body, "meaning-judge").on).toBe("On");
+    expect(featureOf(body, "research-planner").on).toBe("Off");
+    expect(featureOf(body, "dev-accounts-only").on).toBe("");
+  });
+
+  it("distinguishes the owner's intended $7 daily ceiling from the judge's configured $10 cap", () => {
+    const judge = createMeaningJudge({
+      env: { ASKRIGOR_MEANING_JUDGE: "on", ASKRIGOR_MEANING_JUDGE_KEY_FILE: "/fixture",
+        ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD: "10" },
+      readFile: () => "synthetic-credential-for-atlas",
+      client: () => ({ messages: { create: () => { throw new Error("unexpected model call"); } } }),
+    });
+    expect(judge.enabled).toBe(true);
+    const dev = rows({ devAccount: true }, { meaningJudge: { on: judge.enabled, dailyCapUsd: judge.dailyCapUsd ?? null } });
+    expect(row(dev, "meaning-judge").limit).toBe("At most $10 a day.");
+    expect(row(dev, "dev-accounts-only").limit).toContain("a ceiling of $7 a day");
+  });
+
+  it("shows No dev-only features when the last dev-only feature has been promoted", () => {
+    const promoted = devOnlyFeaturesFromRegistry(() => JSON.stringify({
+      switches: [{ who: "everyone_by_setting", gates: "Available to everyone." }],
+    }));
+    expect(promoted).toEqual([]);
+    expect(row(rows({}, { devOnlyFeatures: promoted }), "dev-accounts-only").forYou).toBe("No dev-only features.");
+  });
+
+  it("words the features only for the dev accounts for whom they serve, and says when their list can't be read", () => {
+    const list = ["The first sentence.", "The second sentence."];
+    for (const account of [{}, { devAccount: true }, { devAccount: true, status: "REVOKED" as const }]) {
+      expect(row(rows(account, { devOnlyFeatures: list }), "dev-accounts-only")).toMatchObject({
+        on: null, items: list, forYou: "These features are reserved for the owner's dev accounts; each runs only while its own server setting is on, and several are off.",
+      });
+    }
+    const unread = row(rows({ devAccount: true }, { devOnlyFeatures: null }), "dev-accounts-only");
+    expect(unread).toMatchObject({ on: null, forYou: "AskRigor couldn't read which of its features are only for the " +
+      "owner's dev accounts just now." });
+    expect(unread.items).toBeUndefined();
+    // Only this row has a list.
+    expect(atlasFeatureRows(FREE, SERVER, new Date(NOW)).filter(({ items }) => items !== undefined).map(({ id }) => id))
+      .toEqual(["dev-accounts-only"]);
+  });
+
+  it("reads the list from the registry's entries only for the dev accounts, or none from a registry it can't read", () => {
+    const registry = (switches: unknown) => () => JSON.stringify({ switches });
+    expect(devOnlyFeaturesFromRegistry(registry([{ who: "dev", gates: "A." }, { who: "owner_tool", gates: "B." },
+      { who: "dev_default", gates: "C." }, { who: "dev", gates: "D." }]))).toEqual(["A.", "D."]);
+    expect(devOnlyFeaturesFromRegistry(registry([]))).toEqual([]);
+    for (const unreadable of [() => "{", registry("none"), registry([null]), registry([{ who: "typo", gates: "A." }]), registry([{ who: "dev", gates: "" }]),
+      registry([{ who: "dev" }]), () => { throw new Error("ENOENT"); }]) {
+      expect(devOnlyFeaturesFromRegistry(unreadable)).toBeNull();
+    }
+    // The image carries the registry the page reads, beside the build it reads it from.
+    const dockerfile = readFileSync(new URL("../Dockerfile", import.meta.url), "utf8");
+    expect(dockerfile).toContain("\nCOPY docs/switches.json ./docs/switches.json\n");
+    expect(dockerfile).toContain("\nCOPY --from=build /app/docs/switches.json ./docs/switches.json\n");
+  });
 });
 
 describe("the features from the server's settings", () => {
@@ -436,6 +554,7 @@ describe("the features from the server's settings", () => {
         videoSecondsLeft: 28_800,
         // The process's own judge and shared answers, which these tests' environment leaves off.
         meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null }, ownerLibrary: true, sharedAnswers: false, findingsLibrary: true,
+        devOnlyFeatures: REGISTRY_DEV_ONLY,
       });
       for (const value of Object.values(secrets)) expect(JSON.stringify(features)).not.toContain(value);
 
@@ -444,7 +563,7 @@ describe("the features from the server's settings", () => {
         gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
         aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null },
-        ownerLibrary: false, sharedAnswers: false, findingsLibrary: false });
+        ownerLibrary: false, sharedAnswers: false, findingsLibrary: false, devOnlyFeatures: REGISTRY_DEV_ONLY });
       // A ledger in an unsafe place cannot be read: null, and the page says so.
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_AI_BUDGET_LEDGER: "relative/ai-budget.json" })())
         .toMatchObject({ gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });

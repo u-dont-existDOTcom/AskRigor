@@ -1,5 +1,5 @@
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, youtubeFullCallPayload, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -7,6 +7,7 @@ import { devAccountKeysFromEnv } from "./config.js";
 import { isDevAccount } from "./research-contributor-access-tool.js";
 
 export function fullCallLogByDefault(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  // switch: full-call-log-dev, research-record-dev
   return isDevAccount(accountKey, devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS ?? ""));
 }
 
@@ -31,7 +32,13 @@ export function scrubResearchJson(input: unknown, scrub: readonly string[]): str
 }
 
 /** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
-export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[]): string {
+export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[],
+  call: { tool: string; errorCode?: string; grouping?: ResearchRecordGrouping }): string {
+  if (isYoutubeResearchTool(call.tool)) {
+    const stored = storedResearchArguments(call.tool, args, value => JSON.parse(scrubResearchJson(value, scrub)));
+    return youtubeFullCallPayload(call.tool, { result, arguments: stored,
+      grouping: call.grouping ?? {}, cut: false }, call.errorCode);
+  }
   const response = result as Partial<CallToolResult> | null | undefined;
   const content = response?.content;
   const lastTextIndex = Array.isArray(content) ? content.findLastIndex((block) => block.type === "text") : -1;
@@ -50,10 +57,13 @@ export function fullCallLogPayload(args: unknown, result: unknown, scrub: readon
 }
 
 export async function recordFullResearchCall(service: ResearchContributorAccessService, store: ResearchFullCallLogStore,
-  entry: Omit<ResearchFullCallLogEntry, "payload">, args: unknown, result: unknown, scrub: readonly string[]): Promise<void> {
+  entry: Omit<ResearchFullCallLogEntry, "payload">, args: unknown, result: unknown, scrub: readonly string[],
+  grouping?: () => ResearchRecordGrouping): Promise<void> {
   // Check consent before serializing or sending content to PostgreSQL. The insert function rechecks
   // on the locked consent row to cover a concurrent switch-off or revoke.
   const preference = await fullCallLogPreference(service, entry.account_key);
   if (preference !== true) return;
-  await store.record({ ...entry, payload: fullCallLogPayload(args, result, scrub) }, fullCallLogByDefault(entry.account_key));
+  const payload = fullCallLogPayload(args, result, scrub, { tool: entry.tool, errorCode: entry.error_code,
+    grouping: isYoutubeResearchTool(entry.tool) ? grouping?.() : undefined });
+  await store.record({ ...entry, payload }, fullCallLogByDefault(entry.account_key));
 }

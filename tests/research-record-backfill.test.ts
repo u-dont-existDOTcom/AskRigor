@@ -118,3 +118,46 @@ describe("W33 research record backfill", () => {
     expect(query.mock.calls.some(([sql]) => sql.includes("UPDATE research_record_import_progress"))).toBe(!eligible);
   });
 });
+
+it("keeps the receipt fingerprints of a newly omitted result through a full-log round trip", async () => {
+  const { fullCallLogPayload } = await import("../apps/research-mcp/src/research-full-call-log.js");
+  const tool = "search_youtube";
+  const result = { content: [{ type: "text", text: "synthetic-private-plum" }],
+    structuredContent: { synthetic: "synthetic-private-plum" } };
+  const receipts = ["f".repeat(64)];
+  const args = { query: "invented lookup" };
+  const metadata = { tool, errorCode: "synthetic_error", grouping: { receipts } };
+  const intact = fullCallLogPayload(args, result, [], metadata);
+  const large = fullCallLogPayload({ query: "a".repeat(300_000) }, result, [], metadata);
+  expect(intact).not.toContain("synthetic-private-plum");
+  expect(large).toContain(FULL_CALL_LOG_TRUNCATED);
+  const legacyArgs = { query: '}, "result": a string', nested: [{ result: "invented request" }] };
+  const old = JSON.stringify({ arguments: legacyArgs, result });
+  const cut = old.slice(0, old.lastIndexOf("plum")) + FULL_CALL_LOG_TRUNCATED;
+  const rows = [intact, large, cut].map((payload, index) => ({ payload, tool, id: String(index), call_id: null,
+    error_code: "synthetic_error", account_key: "a".repeat(64), app: "chatgpt", route: "/mcp", outcome: "refused",
+    received_at: "2026-12-08T00:00:00Z", dev_default: false }));
+  let next = true;
+  const query = vi.fn(async (sql: string, _args?: unknown[]) => {
+    if (sql.includes("FROM research_full_call_log l") && next) { next = false; return { rows }; }
+    return { rows: sql.includes("SELECT append_research_record(") ? [{ saved: true }] : [] };
+  });
+  await backfillResearchRecord({ query } as unknown as PoolClient, {});
+  const writes = query.mock.calls.filter(([sql]) => sql.includes("SELECT append_research_record(")).map(([, args]) => args!);
+  expect(writes).toHaveLength(3);
+  expect(JSON.stringify(writes)).not.toContain("synthetic-private-plum");
+  for (const write of writes) expect(JSON.parse(write[9] as string)).toEqual({ omitted: "youtube_result", error_code: "synthetic_error" });
+  expect(writes.map(write => JSON.parse(write[8] as string))).toEqual([args, null, legacyArgs]);
+  expect(writes.map(write => write[10])).toEqual([{ receipts }, { receipts }, {}]);
+});
+
+it("preserves a fixed error code on a legacy YouTube result even when the source column has no code", async () => {
+  const { storedResearchResult } = await import("../packages/evidence-repository/src/research-stored-result.js");
+  const reply = { isError: true, content: [{ type: "text", text: "invented private iris detail" }],
+    structuredContent: { error: { code: "synthetic_iris_failure", message: "invented private iris detail" } } };
+  expect(storedResearchResult("get_youtube_comments", reply)).toEqual({ omitted: "youtube_result", error_code: "synthetic_iris_failure" });
+  expect(storedResearchResult("get_youtube_comments", { code: -32603, message: "invented private reason" }))
+    .toEqual({ omitted: "youtube_result", error_code: "-32603" });
+  expect(storedResearchResult("get_youtube_comments", { isError: true, structuredContent: { error_code: "free text" } }))
+    .toEqual({ omitted: "youtube_result" });
+});

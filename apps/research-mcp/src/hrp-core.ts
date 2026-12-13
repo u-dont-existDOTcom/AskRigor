@@ -58,6 +58,14 @@ const READ_AND_FOLLOW = "They are the rules this research and its answer are hel
   "first search. When this result says to ask the person first, ask first, and load them once they have answered. If " +
   "what you see of hrp_core.text doesn't end with hrp_core.ends_with, load the core with load_protocol (protocol " +
   "\"hrp\", section \"core\"); otherwise do not load the core again in this conversation.";
+/**
+ * W45 (plain-guidance.ts), where ASKRIGOR_PLAIN_GUIDANCE holds: the same facts as READ_AND_FOLLOW, said as what the core
+ * is and what load_protocol returns, without "now" or orders in the tool's own voice.
+ */
+export const HRP_CORE_NEXT_STEP_PLAIN = "HRP governs this research and answer. All hrp_core.text is read before the next call. " +
+  'Only a copy not ending with hrp_core.ends_with needs load_protocol (hrp, section "core"). Under Architecture, ' +
+  "only the sections this question needs from hrp_core.further_sections are loaded before the first search, " +
+  "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
 const registerAgain = (core: Pick<HrpCore, "sha256">, again = " again"): string => "If you register the plain answer" +
   `${again} in this conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`;
 
@@ -80,10 +88,10 @@ export function hrpCoreStructured(core: HrpCore) {
 }
 
 /** Where the core is, for an app's model: ChatGPT's text carries no copy; every other app's carries it last, raw. */
-export function hrpCoreText(core: HrpCore, chatGpt: boolean): string {
+export function hrpCoreText(core: HrpCore, chatGpt: boolean, plain = false): string {
   return `HRP's core rules (version ${core.version}, exact canonical text) come with this result: hrp_core.text in its ` +
-    `structured content${chatGpt ? ", not in this text" : ", and the last text block of this result"}. ${READ_AND_FOLLOW} ` +
-    registerAgain(core);
+    `structured content${chatGpt ? ", not in this text" : ", and the last text block of this result"}. ` +
+    `${plain ? HRP_CORE_NEXT_STEP_PLAIN : READ_AND_FOLLOW} ${registerAgain(core)}`;
 }
 /** The same in next_step, for an app that hands its model only the structured content. */
 export const HRP_CORE_NEXT_STEP = "Before your next call, read all of HRP's core rules in hrp_core.text of this result " +
@@ -91,7 +99,6 @@ export const HRP_CORE_NEXT_STEP = "Before your next call, read all of HRP's core
   `hrp_core.further_sections, ${ONE_CALL}. When this result says to ask the person first, ask first, and load them once ` +
   "they have answered. Do not load the core again in this conversation, unless hrp_core.text doesn't end with " +
   "hrp_core.ends_with.";
-
 /**
  * What a result served of HRP's core, in its structured content (runtime only), so that a test round can tell its runs
  * apart (the review of 24 Nov 2026, F4): the core itself (here); the word that it comes with plan_research's result; the
@@ -146,3 +153,7 @@ export const HRP_CORE_CLAIM = /^[0-9a-f]{16}$/u;
 /** In place of the core, when the result has no room for it or the server could not read it, in text and next_step. */
 export const HRP_CORE_LOAD_FIRST = "Before the first search, call load_protocol with protocol \"hrp\" and section " +
   "\"core\", and follow what it gives.";
+/** W45: the same in short, where ASKRIGOR_PLAIN_GUIDANCE holds: where the core is, and the reading order. */
+export const HRP_CORE_LOAD_FIRST_PLAIN = 'Before the first search, load_protocol (protocol "hrp", section "core") ' +
+  "supplies HRP's core for reading in full. After any required clarification, only the further sections this " +
+  "question needs are loaded before that search, in one call with their comma-separated names.";

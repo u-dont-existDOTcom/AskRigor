@@ -273,7 +273,7 @@ describe("AskRigor public-review packet", () => {
     );
     expect(privacyMap).not.toContain("publisher-matching public notice is live");
     expect(privacyMap).not.toContain("the notice, rather than this internal map, is the public privacy policy");
-    expect(privacySite).toContain("Effective November 29, 2026");
+    expect(privacySite).toContain("Effective December 12, 2026");
     expect(privacySite).toContain("Unpaywall");
     expect(privacySite).toContain("encrypted single-host checkpoint");
     expect(privacySite).toContain("Optional lesson feedback");
@@ -534,7 +534,7 @@ describe("AskRigor public-review packet", () => {
     ]);
 
     expect(privacyMap).toContain(
-      "The application does not log full requests or responses, candidate content, or every call.",
+      "The application does not log full requests or responses, candidate content, or every call, except in the two places an account controls, described below: the full call log and the research record.",
     );
     expect(privacyMap).toContain(
       "the separately described disabled-by-default MCP connector diagnostic may temporarily emit only its bounded non-content classifications.",

@@ -487,6 +487,11 @@ reports it, with one line above the final check panel's fold (`docs/final-check.
 other value, or none, turns it off, which is its rollback: nothing is stored, so nothing needs undoing. AskRigor's own
 planning call and review log `fallback_answered` or `fallback_refused` whatever the setting.
 
+W45 (4 December 2026; built, not released): `ASKRIGOR_PLAIN_GUIDANCE` in `runtime.env`, `off` (the default, and any
+other value), `dev` or `on`, then recreate `research-mcp`. Where it holds, AskRigor's results say what a tool does and
+whose rule or setting applies instead of giving the AI orders (`docs/research-contributor-access.md`); off is its
+rollback, since nothing is stored.
+
 Owner answers 413a, 412a and 416a, and promise P90 (24 and 27 November 2026; built, not released):
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT` and `ASKRIGOR_CLOSING_COMPARISON` in
 `runtime.env`, each `off` (the default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. The
@@ -1073,8 +1078,12 @@ Since owner answer 240a the save path keeps each finding it publishes for
 AskRigor's research until the quick-answer test shows it
 (`../../docs/atlas-quick-answer-test.md`). The owner, 17 Nov 2026, asked for
 what passed the checks to show at once: `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS=enabled`
-in `runtime.env` makes the save path keep nothing, so a saved finding shows on
-the pages at once, unreviewed and labelled "Not checked by supervisors yet".
+in `runtime.env` makes a saved finding show on the pages at once, unreviewed and
+labelled "Not checked by supervisors yet". One kind still waits for the
+quick-answer test with the setting on (owner answer 490a with 2b, 10 Dec 2026):
+a finding the final check tied to a safety claim the answer declared, and every
+finding of a card whose tie can't be told (its safety list left out, cut short,
+sent in `later_inputs` or not found in the answer, or a final check from before the tie was signed).
 Leave it unset, which is off, for now: it goes on only once the later release
 that marks an unconfirmed claim about a named person "Unverifiable" (the owner,
 19 Nov 2026, 353b and 356a) has shipped and has read the findings already shown.
@@ -1612,7 +1621,7 @@ database administrator. Keep the preference columns so a later return respects s
 
 #### Private research record (W34, proposed release)
 
-Before the release, the operator checks database and backup free space, WAL headroom and the expected capture rate against the local replay in the W34 plan. Check the permissions and persistent storage for the research-planner state mount, which can hold owner-only dated write-failure notices. The owner approves public privacy wording explaining the dev default, opt-in, full arguments and results, maintainer access, deletion and backup retention. This setting is independent of the diagnostic log.
+Before the release, the operator checks database and backup free space, WAL headroom and the expected capture rate against the local replay in the W34 plan. Check the permissions and persistent storage for the research-planner state mount, which can hold owner-only dated write-failure notices. The owner approves public privacy wording explaining the dev default, opt-in, saved arguments and results, the exclusion of YouTube tool results, maintainer access, deletion and backup retention. This setting is independent of the diagnostic log.
 
 Account reads use a 1.5-second database deadline. Deletion, account revocation and expiry use a separate pool with 1.5 seconds to acquire a connection, 60 seconds for a PostgreSQL statement, and 65 seconds for the client to receive its reply. The record and its linked diagnostic copies are erased in one transaction. If the browser cannot confirm a deletion, check the account to see what remains. A failed startup or hourly sweep writes `askrigor_research_sweep_failed` and the sweep name to the service log. Check the next scheduled sweep when investigating an expiry delay.
 

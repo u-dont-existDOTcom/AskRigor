@@ -1244,6 +1244,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       ]).then(async ([enabled, { groups, notices }]) => {
         const deletion = recordDeletion(groups, "all");
         const record = runtime.researchRecord!;
+        // switch: research-record-dev, gemini-final-check
         const isDevAccount = record.isDevAccount(key);
         const geminiOffersNotes = geminiFinalCheckForAccount(record.geminiFinalCheckMode, key, isDevAccount);
         const contextOnly = groups.length > 0 && !groups.some(group => group.id === "ungrouped") &&
@@ -1651,6 +1652,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               await message(response, 400, "Preference not saved", "Choose on or off.", back);
               return;
             }
+            // switch: research-record-dev
             if (!await record.setPreference(session.accountKey, keep === "on", record.isDevAccount(session.accountKey))) {
               await message(response, 404, "Preference not saved", "An active research account is needed.", back);
               return;

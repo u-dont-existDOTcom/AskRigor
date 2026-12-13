@@ -92,3 +92,16 @@ describe("research record append after a lock timeout", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+it("projects a direct database append and its pending result before serializing either SQL argument", async () => {
+  const { store, query } = fixture();
+  query.mockResolvedValue({ rows: [{ saved: true }] });
+  const privateResult = { content: [{ type: "text", text: "invented-private-cobalt" }] };
+  for (const replyState of ["disconnected", "completed_after_disconnect"] as const) {
+    await store.append({ ...entry, tool: "get_youtube_video", result: privateResult, grouping: { replyState } }, false);
+  }
+  for (const [, args] of query.mock.calls) {
+    expect(JSON.stringify(args)).not.toContain("invented-private-cobalt");
+    expect(JSON.parse(args[9] as string)).toEqual({ omitted: "youtube_result" });
+  }
+});

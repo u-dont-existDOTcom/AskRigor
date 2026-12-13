@@ -4273,6 +4273,33 @@ export async function verifyAtlasPublications(context: {
         !without.some((entry) => entry.startsWith(`${keptNumber}:`)) && withKept.includes(`${keptNumber}:true`) &&
         refused && shownAgain?.kept === false && (await listed(false)).includes(`${keptNumber}:false`),
       `ATLAS_KEPT_FOR_RESEARCH_MISMATCH ${JSON.stringify({ kept, without, withKept, refused })}`);
+
+      // Reject the keep after the insert succeeds, using a constraint in this disposable acceptance database.
+      const mixed = { cardNumber: 7007, cardSha256: atlasHex("synthetic-mixed-card-wait"),
+        findings: [draft(1, { shownBy: "automatic_showing" }), draft(2)], publishedAt: tick(), revive: false,
+        keepNewUnshownFor: "waiting for the quick-answer test (owner answer 240a)" };
+      const before = await listed(false);
+      const queueBefore = await store.inspectKept();
+      await admin.query(`ALTER TABLE ${schema}.atlas_publications ADD CONSTRAINT reject_fixture_keep
+        CHECK (card_number <> 7007 OR kept_for_research_at IS NULL)`);
+      try {
+        await expectCode(() => store.publish(mixed), "23514");
+        assert(isDeepStrictEqual(await listed(false), before) && isDeepStrictEqual(await store.inspectKept(), queueBefore) &&
+          (await store.inspect({ cardNumbers: [mixed.cardNumber] })).length === 0, "ATLAS_PARTIAL_PUBLICATION_AFTER_FAILURE");
+      } finally {
+        await admin.query(`ALTER TABLE ${schema}.atlas_publications DROP CONSTRAINT reject_fixture_keep`);
+      }
+      const [automatic, waiting] = await store.publish(mixed);
+      const visible = await listed(false);
+      assert(visible.includes(`${automatic!.publicationNumber}:false`) && !visible.includes(`${waiting!.publicationNumber}:false`) &&
+        (await store.inspectKept()).some((entry) => entry.publicationNumber === waiting!.publicationNumber &&
+          entry.reason === mixed.keepNewUnshownFor), "ATLAS_RETRY_LOST_INITIAL_WAIT");
+      await store.keep({ publicationNumbers: [waiting!.publicationNumber], atlasNumbers: [], keep: false, reason: null,
+        at: tick(), route: { by: "owner_action" } });
+      await store.publish(mixed);
+      assert((await listed(false)).includes(`${waiting!.publicationNumber}:false`), "ATLAS_RETRY_REVERSED_SHOWING");
+      await store.withdraw({ reason: "card_set_aside", cardNumbers: [mixed.cardNumber], withdrawnAt: tick() });
+      checks.push("atlas_mixed_card_publication_and_initial_keep_roll_back_and_retry_together");
     } finally {
       await pages.close();
     }
