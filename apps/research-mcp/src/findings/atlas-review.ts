@@ -3341,7 +3341,11 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
 }
 
 function reviewerText(decision: AtlasDecisionView | undefined): string {
-  return decision?.reviewerRole == null ? "" : ` by ${decision.reviewerRole}`;
+  switch (decision?.reviewerRole) {
+    case "primary": return " by the main reviewer login";
+    case "findings_only": return " by the findings-only reviewer login";
+    default: return "";
+  }
 }
 
 function decisionWords(decision: AtlasCardDecision, publicNumber: string | null): string {

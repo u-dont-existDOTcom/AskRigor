@@ -1583,6 +1583,10 @@ machine JSON.
   research closed; it does not restore anonymous access. Retain account and
   proposal rows for explicit review/deletion rather than deleting them during
   code rollback.
+- To roll back to a build before migration 0060, run the previous build's
+  `provision-research-review-role.sh` to restore EXECUTE for
+  `askrigor_research_review` on `inspect_atlas_cards(integer[])` and the
+  11-argument `decide_atlas_card_item` before starting the old service.
 - An image rollback below a free contributor notice that accounts have
   accepted holds that notice's account rows first and restores them once the
   newer image serves again: `research-use-notice-v4-hold.sql` and

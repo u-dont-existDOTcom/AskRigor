@@ -1127,6 +1127,9 @@ describe("production living-evidence deployment", () => {
     expect(runbook).toContain("expect `no_pending_promotion` for both queues");
     expect(runbook).toContain("an earlier image never selects an Atlas intent");
     expect(runbook).toContain("Re-run `/usr/local/bin/provision-research-review-role`");
+    expect(runbook).toContain("To roll back to a build before migration 0060, run the previous build's " +
+      "`provision-research-review-role.sh` to restore EXECUTE for `askrigor_research_review` on " +
+      "`inspect_atlas_cards(integer[])` and the 11-argument `decide_atlas_card_item` before starting the old service.");
     // Atlas phase 3: 0018's release and a rollback that drains the Atlas queue and keeps the owner's actions closed.
     expect(runbook).toContain("Migration `0018_atlas_card_fields` adds three nullable columns");
     expect(runbook).toContain("expect `no_pending_promotion` for the Atlas queue");

@@ -542,7 +542,7 @@ describe("the findings actions' calls", () => {
     expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted", reviewerRole: "findings_only" }]);
     for (const focus of [{}, { finding: 1 }]) {
       const inspected = await h.call({ action: "inspect_finding", card: "ARF-0042", ...focus });
-      expect(inspected.text).toContain("by findings_only");
+      expect(inspected.text).toContain("by the findings-only reviewer login");
     }
     expect(JSON.stringify(await h.review.inspectIntents(null))).not.toContain("findings_only");
     expect(JSON.stringify(h.github.comments.get(42))).not.toContain("findings_only");
@@ -643,7 +643,7 @@ describe("what binds a decision to the card the owner inspected", () => {
       "stays private, on the decision.");
     expect(await h.review.inspectCards([42])).toMatchObject([{ itemNumber: 2, decision: "rejected",
       reviewerRole: "primary", ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
-    expect((await h.call({ action: "list_findings" })).text).toContain("Finding 2 decided by primary.");
+    expect((await h.call({ action: "list_findings" })).text).toContain("Finding 2 decided by the main reviewer login.");
     const comments = h.github.comments.get(42)!.map(({ body }) => body);
     expect(comments.at(-1)).toContain("Finding 2: rejected, 4 Nov 2026.");
     expect(comments.join("\n")).not.toContain("speculative");
