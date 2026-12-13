@@ -376,11 +376,20 @@ export type AtlasPublicationWithdrawal =
   | { reason: "card_forgotten" | "card_set_aside" | "card_replaced"; cardNumbers: readonly number[]; withdrawnAt: string }
   | { reason: "owner_unpublished"; publicationNumbers: readonly string[]; ownerReason: string; withdrawnAt: string };
 
-/** Migration 0021's six review-role functions, in TypeScript. */
+interface PublishedPosition {
+  cardSha256: string;
+  findingNumber: number;
+}
+
+function checkDigests(digests: readonly string[]): void {
+  if (digests.length > 100 || digests.some((digest) => !SHA256_HEX.test(digest))) throw invalid();
+}
 export interface AtlasPublicationStore {
   /** Publishes a card's findings, idempotently by the card's digest and each finding's place. */
   publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]>;
   inspect(query: AtlasPublicationQuery): Promise<AtlasPublicationView[]>;
+  /** At most 100 digests. A publication can now belong to another card. */
+  publishedPositions(digests: readonly string[]): Promise<PublishedPosition[]>;
   /** Sets or clears editorial placement. Returns false for a missing or unavailable publication. */
   setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean>;
   /** Sets or clears the caller's placement, leaving the underlying screened topic alone. */
@@ -740,6 +749,13 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
       .map((row) => ({ ...structuredClone(row), outcome: outcomes.get(row.findingNumber)! }));
   }
 
+  async publishedPositions(digests: readonly string[]): Promise<PublishedPosition[]> {
+    checkDigests(digests);
+    const wanted = new Set(digests);
+    return this.rows.flatMap(({ cardSha256, findingNumber }) =>
+      cardSha256 !== null && wanted.has(cardSha256) ? [{ cardSha256, findingNumber }] : []);
+  }
+
   async inspect(raw: AtlasPublicationQuery): Promise<AtlasPublicationView[]> {
     const query = validateQuery(raw);
     return this.rows
@@ -1040,6 +1056,15 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     } finally {
       client.release(discardClient);
     }
+  }
+
+  async publishedPositions(digests: readonly string[]): Promise<PublishedPosition[]> {
+    checkDigests(digests);
+    const result = await this.call<PublishedPosition>(
+      `SELECT card_sha256 AS "cardSha256", finding_number AS "findingNumber"
+         FROM ${this.schema}.atlas_published_positions($1::text[])`, [[...digests]],
+    );
+    return result.rows;
   }
 
   async inspect(raw: AtlasPublicationQuery): Promise<AtlasPublicationView[]> {

@@ -60,6 +60,7 @@ export function announcingPublicationStore(
   return {
     publish: (input) => announcing(signal, () => store.publish(input)),
     inspect: (query) => store.inspect(query),
+    publishedPositions: (digests) => store.publishedPositions(digests),
     setDisplayTopic: (number, topic) => announcing(signal, () => store.setDisplayTopic(number, topic)),
     setCallerReviewedTopic: (number, topic) => announcing(signal, () => store.setCallerReviewedTopic(number, topic)),
     decide: (decision) => announcing(signal, () => store.decide(decision)),

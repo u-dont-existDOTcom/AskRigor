@@ -3013,7 +3013,7 @@ const ATLAS_REVIEW_FUNCTIONS = [
 ] as const;
 // Decision 171, section 4B: migration 0021's six functions for the Atlas publications.
 const ATLAS_PUBLICATION_FUNCTIONS = [
-  "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
+  "atlas_published_positions", "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
   "publish_atlas_findings", "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic", "withdraw_atlas_publications",
 ] as const;
 // Decision 171, section 4E: migration 0022's tables, and the functions each role is granted.
@@ -4564,6 +4564,9 @@ export async function verifyAtlasPublications(context: {
       adopted.publicationNumber === ordinary?.publicationNumber && adopted.cardNumber === reviewed.card_number &&
       adopted.atlasNumber === reviewed.public_number && adopted.publishedAt === ordinary.publishedAt,
     "ATLAS_REVIEWED_DUPLICATE_DID_NOT_PRESERVE_PUBLICATION");
+    const positions = await store.publishedPositions([duplicateDigest, atlasHex("unpublished-duplicate")]);
+    assert(positions.length === 1 && positions[0]?.cardSha256 === duplicateDigest &&
+      positions[0].findingNumber === position, "ATLAS_ADOPTED_POSITION_MISSING");
     const [adoptedReplay] = await store.publish(reviewedInput);
     assert(adoptedReplay?.outcome === "existing" && adoptedReplay.cardNumber === reviewed.card_number,
       "ATLAS_REVIEWED_DUPLICATE_NOT_IDEMPOTENT");

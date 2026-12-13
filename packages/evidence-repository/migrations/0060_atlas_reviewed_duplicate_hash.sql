@@ -224,3 +224,19 @@ $function$;
 REVOKE ALL ON FUNCTION decide_atlas_card_item_with_role(
   integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text
 ) FROM PUBLIC;
+
+-- Look up just the publication keys, using the existing unique index even after
+-- adoption moves the row to another card. No page contents or card numbers.
+CREATE OR REPLACE FUNCTION atlas_published_positions(digests text[])
+RETURNS TABLE (card_sha256 text, finding_number smallint)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog
+AS $function$
+  SELECT p.card_sha256, p.finding_number
+    FROM atlas_publications p
+   WHERE cardinality(digests) <= 100 AND p.card_sha256 = ANY(digests)
+$function$;
+
+REVOKE ALL ON FUNCTION atlas_published_positions(text[]) FROM PUBLIC;

@@ -402,6 +402,9 @@ describe("the publications through the owner's review", () => {
       const [checked] = await h.publications.inspect({ cardNumbers: [devNumber] });
       expect(checked).toMatchObject({ state: "accepted", atlasNumber: "F-1001" });
       expect(await h.publications.inspect({ cardNumbers: [otherNumber] })).toEqual([]);
+      const afterAdoption = await h.call({ action: "list_publications" });
+      expect(afterAdoption.structured.publications.waitingToPublish).toEqual([]);
+      expect(afterAdoption.text).not.toContain("publishing did not complete");
       const duplicateRejected = await h.call({ action: "reject_finding", card: otherId, finding: 1,
         reason: "The ordinary contribution was not the reviewed card." });
       expect(duplicateRejected.structured.outcome).toBe("finding_rejected");
@@ -860,6 +863,20 @@ describe("the publications through the owner's review", () => {
     const second = await h.call({ action: "set_aside_cards", cardsFrom: "ARF-0300", cardsTo: "ARF-0351" });
     expect(second.structured.publications.cards.filter(({ outcome }: { outcome: string }) => outcome === "set_aside")
       .map(({ card }: { card: string }) => card)).toEqual(["ARF-0350", "ARF-0351"]);
+  });
+
+  it("requires each publishable position for the same digest, even across card numbers", async () => {
+    const h = harness();
+    await h.save(VELMOR_CARD);
+    const [first, second] = await h.publications.inspect({ cardNumbers: [42] });
+    const positions = h.publications.publishedPositions.bind(h.publications);
+    h.publications.publishedPositions = async () => [
+      { cardSha256: first!.cardSha256!, findingNumber: first!.findingNumber },
+      { cardSha256: "e".repeat(64), findingNumber: second!.findingNumber },
+    ];
+    expect((await h.call({ action: "list_publications" })).structured.publications.waitingToPublish).toEqual(["ARF-0042"]);
+    h.publications.publishedPositions = positions;
+    expect((await h.call({ action: "list_publications" })).structured.publications.waitingToPublish).toEqual([]);
   });
 
   it("lists a card whose publishing at its save failed, and publish_cards publishes it", async () => {
