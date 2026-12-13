@@ -841,7 +841,7 @@ describe("the owner's review of held YouTube findings", () => {
       { action: "move_youtube_findings", cards: ["ARF-0042"] },
     ]) {
       expect((await h.call(input, {})).structured.error?.code).toBe("authorization_required");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("owner_reviewer_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error?.code).toBe("insufficient_scope");
       expect((await harness({ enabled: false }).call(input)).structured.error?.code).toBe("atlas_review_closed");
       const unconfigured = await harness({ reviewHeld: null }).call(input);
