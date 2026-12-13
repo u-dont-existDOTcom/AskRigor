@@ -80,7 +80,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 <p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><details><summary>Farid Foroutan — BMJ co-chair; named by the collaborating guideline and listed first in the journal article · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><details><summary>Farid Foroutan — BMJ co-chair (the collaborating guideline gives the initials F.F.); listed first in the journal article · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>

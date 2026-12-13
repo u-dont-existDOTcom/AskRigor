@@ -529,7 +529,7 @@
       "declarationRead": "no",
       "notes": [
         {
-          "text": "The register of interests lists this member’s salaried job at the Royal Voluntary Service, which it says provides services to older people based on the Move It or Lose It programme, as a direct financial interest. NICE’s recorded decision was “Declare and participate”.",
+          "text": "The register of interests lists this member’s salaried job at the Royal Voluntary Service, which it says provides services to older people based on the Move It or Lose It programme, as a direct financial interest. NICE’s recorded decision was “Declare and participate”. NICE’s term is not AskRigor’s: on the five steps a direct link is a personal payment from a company related to the advice or a role in a study the panel used, and AskRigor did not count this job as either.",
           "refs": [
             "patient"
           ]
@@ -572,10 +572,11 @@
       "decided": "no",
       "leftDiscussion": "unknown",
       "leftDecision": "yes",
-      "recusal": "The register required withdrawal from making the recommendation when eFalls entered the electronic-records review. It does not separately record removal from discussion.",
+      "recusal": "The register first recorded “Declare and participate” in 2019. Its 2024 entry changed this to “Declare and withdraw for recommendation making” when eFalls entered the electronic-records review. It does not separately record removal from discussion.",
       "refs": [
         "member-clegg",
-        "withdraw"
+        "withdraw",
+        "study"
       ],
       "ties": [
         {
