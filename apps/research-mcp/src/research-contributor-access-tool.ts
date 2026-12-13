@@ -46,6 +46,7 @@ import {
 } from "./connector-input-schema.js";
 import {
   RESEARCH_USE_SCOPE,
+  ownerReviewGates,
   SIGN_IN_REFUSALS,
   type SignInRefusal,
   type SignInState,
@@ -331,6 +332,9 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  developerAccount: z.literal(true).optional(),
+  ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
+    authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
   error: researchAccessErrorSchema.extend({
     // Owner answer 303a: learn mode asked of an account that is not a dev account, or while the planning call is off.
     code: z.union([researchAccessErrorSchema.shape.code, z.literal("call_record_unavailable"),
@@ -727,6 +731,8 @@ export interface ResearchContributorToolOptions {
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
+  allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   /** What happened to this request's sign-in on /mcp; undefined without OAuth. */
   signIn?: SignInState;
   /**
@@ -1812,6 +1818,25 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
+      const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+      const findingsOnly = !primaryGates.subjectAllowed &&
+        ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+      const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || findingsOnly };
+      const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
+        // switch: developer-findings-review
+        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed,
+          ...(findingsOnly ? { findingsOnly: true as const } : {}) } : undefined;
+      const roleMessage = reviewAccess === undefined ? "" :
+        // switch: developer-findings-review
+        (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
+        (reviewAccess.authorized ? findingsOnly
+          ? "Atlas findings-review authorization is ready; other owner-only actions remain unavailable."
+          : "Owner-review authorization is ready." :
+          "Owner review is unavailable: " +
+          (!gates.subjectAllowed ? "the connected login is not on the exact owner-reviewer allowlist. " : "") +
+          (!gates.hasScope ? "The token lacks cases:review. " : "") +
+          (!gates.subjectAllowed ? "Reconnecting the same login cannot fix the allowlist; do not retry authorization." :
+            "Do not retry authorization if it was declined."));
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
           noticeAcceptanceSentence(access.acceptance) + (notShared === undefined ? "" : ` ${notShared}`)
@@ -1838,6 +1863,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
+            roleMessage +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
@@ -1856,6 +1882,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ...(settings === undefined ? {} : { detailedLessonReports: settings.detailedLessonReports }),
           // switch: findings-save-off
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
+          ...(reviewAccess === undefined ? {} : { ownerReview: reviewAccess,
+            // switch: developer-findings-review
+            ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
           settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
@@ -3244,12 +3273,13 @@ export function createResearchAccessGuard(
 
 /**
  * The caller's active research-use mode and pseudonymous account key, which
- * decide what the findings library does with its research: saved (free
- * contributor) or offered for a yes (paid private); its plain-answer note
+ * decide what the findings library does with its research: saved in free
+ * contributor mode (ordinary accounts publish at save; developer accounts wait for supervisor review) or offered for
+ * a yes (paid private); its plain-answer note
  * setting (owner answer 140b); whether its lessons may carry a detailed
  * report (owner question 154); its findings-card saving setting (owner answer 171); and the free contributor notice it accepted
- * (decision 171: its cards are published as soon as they are saved under the
- * current one). Undefined for an inactive account, a call without a valid
+ * (ordinary free-contributor cards publish at save under the current notice; developer cards wait for supervisor review).
+ * Undefined for an inactive account, a call without a valid
  * research:use token, or no access service. Never throws.
  */
 export async function researchUseAccount(
