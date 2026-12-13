@@ -7,9 +7,9 @@
     "code: file:line where the code reads the setting or makes the check, as of the branch that wrote this registry; a check's line is the one after its // switch: marker."
   ],
   "as_of": {
-    "main": "266727c5",
+    "main": "0f182319",
     "newest_release_record": "docs/audits/2026-12-03-owner-answer-468b-production-release.md",
-    "written": "2026-12-10, code lines refreshed 2026-12-12"
+    "written": "2026-12-12, code lines refreshed 2026-12-12"
   },
   "switches": [
     {
@@ -1212,6 +1212,28 @@
       "code": [
         "apps/research-mcp/src/research-call-recording.ts:33"
       ]
+    },
+    {
+      "id": "developer-findings-review",
+      "setting": null,
+      "modes": null,
+      "who": "dev",
+      "gates": "A designated developer account's findings card remains private until a real hash-bound supervisor acceptance or edit; developer enrollment never marks it checked.",
+      "owner_answer": "Owner correction, 12 Dec 2026 (docs/design-decisions.md:650-651)",
+      "since": null,
+      "finished": "yes",
+      "paid": "no",
+      "next_step": "After PR #684 review, apply migration 0049 and deploy; verify the private-to-reviewed publication path.",
+      "next_step_due": "awaiting owner date",
+      "note": "Implemented in PR #684; not yet in production. The server derives this policy from the developer-account list; it is not a separate environment switch.",
+      "code": [
+        "apps/research-mcp/src/atlas/account-features.ts:246",
+        "apps/research-mcp/src/atlas/account-features.ts:294",
+        "apps/research-mcp/src/register-tools.ts:3958",
+        "apps/research-mcp/src/research-contributor-access-tool.ts:1777",
+        "apps/research-mcp/src/research-contributor-access-tool.ts:1780",
+        "apps/research-mcp/src/research-contributor-access-tool.ts:1829"
+      ]
     }
   ],
   "configuration": [
@@ -1642,6 +1664,14 @@
       "code": [
         "apps/research-mcp/src/atlas/pages-http.ts:2113",
         "apps/research-mcp/src/atlas/user-counts.ts:153"
+      ]
+    },
+    {
+      "setting": "ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT",
+      "what": "Optional exact additional OAuth subject for Atlas findings review on the primary ChatGPT connector only; not the primary owner or a developer-wide permission",
+      "code": [
+        "apps/research-mcp/src/oauth-resource-server.ts:109",
+        "apps/research-mcp/src/research-contribution-review-tool.ts:633"
       ]
     },
     {
