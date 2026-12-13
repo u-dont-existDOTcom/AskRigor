@@ -37,6 +37,7 @@ import {
   type AtlasCardDecision,
   type AtlasCardItemKind,
   type AtlasDecisionView,
+  type AtlasReviewerRole,
   type AtlasFindingDirection,
   type AtlasFindingIntent,
   type AtlasFindingKind,
@@ -529,6 +530,8 @@ export interface AtlasReviewRequest {
   shown_by?: AtlasKeepRequest["shown_by"];
   /** The reviewer login that made the call, set by the tool after its owner check; never an input. */
   reviewer?: string;
+  /** Set only by the authorization gate, never supplied by the caller. */
+  reviewerRole?: AtlasReviewerRole;
 }
 
 const EDIT_TEXTS = ["wording", "appliesTo", "whyNotUsual", "whatWouldChangeIt"] as const;
@@ -1742,6 +1745,7 @@ export class AtlasReview {
     const findings: AtlasFindingsList = {
       refused, waitingForWriter, cards, nextCursor, unreadableCards: unreadable, setAsideLeftOut,
     };
+    // Keep attribution in private review text. The advertised schema and public payloads stay unchanged.
     const lines = [
       ...refused.map((intent) => `The Atlas writer refused ${intent.atlasNumber}'s ${intent.kind} with ` +
         `${intent.failureCode}: ${intent.explanation}.`),
@@ -1753,7 +1757,10 @@ export class AtlasReview {
         card.items.map((item) => `  ${item.item === "finding" ? "Finding" : "Open lead"} ${item.number}: ${item.text}` +
           `${item.certainty === null ? "" : ` (${item.certainty}${item.kind === null ? "" : `, ${item.kind}`})`} -> ` +
           wouldBecomeWords(item.wouldBecome, item.recheckOf))
-          .join("\n"))),
+          .join("\n") +
+        decisionsOf(findingsCardNumber(card.card)!).map((d) =>
+          `\n  ${d.itemKind === "finding" ? "Finding" : "Open lead"} ${d.itemNumber} decided${reviewerText(d)}.`
+        ).join(""))),
       ...(nextCursor === null ? [] : ["More cards wait: call list_findings with the nextCursor."]),
       ...(unreadable.length === 0 ? [] : [`${unreadable.join(", ")} cannot be read as the library saved ` +
         `${unreadable.length === 1 ? "it" : "them"}, so ${unreadable.length === 1 ? "it is" : "they are"} left out.`]),
@@ -1802,7 +1809,9 @@ export class AtlasReview {
           card.items.map((item) => `${item.item === "finding" ? "Finding" : "Open lead"} ${item.number}: ` +
             `${clip(item.text, 160)} -> ${item.decision === null
               ? wouldBecomeWords(item.wouldBecome, item.recheckOf)
-              : `decided: ${decisionWords(item.decision.decision, item.decision.atlasNumber)}`}`).join("\n") +
+              : `decided: ${decisionWords(item.decision.decision, item.decision.atlasNumber)}${reviewerText(
+                decisionFor(loaded.decisions, { itemKind: item.item === "finding" ? "finding" : "open_lead", itemNumber: item.number })
+              )}`}`).join("\n") +
           heldLines(held) +
           (loaded.synced ? "" : "\nGitHub is not up to date with the decisions yet; the next inspect posts them."),
       };
@@ -1815,7 +1824,7 @@ export class AtlasReview {
         card,
         ...(status === undefined ? {} : { atlas: status }),
         text: `${focus.name} is decided: ${decisionWords(decision.decision, decision.publicNumber)}, ` +
-          `${decisionDate(decision.decidedAt)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
+          `${decisionDate(decision.decidedAt)}${reviewerText(decision)}.${status === undefined ? "" : ` ${statusSentence(status)}`}`,
       };
     }
     const recheckOf = focus.ref.itemKind === "finding" ? recheckTarget(state, focus.cardWordingKey) : undefined;
@@ -2173,7 +2182,9 @@ export class AtlasReview {
     const checks = checksNow();
     if (prepared === undefined) return checksNotPassed(item.name, checks);
 
+    if (request.reviewerRole === undefined) return errorOf("invalid_request", "Missing authorized reviewer role.");
     const stored = await this.deps.store.decide({
+      reviewerRole: request.reviewerRole,
       cardNumber,
       itemKind: ref.itemKind,
       itemNumber: ref.itemNumber,
@@ -2604,7 +2615,9 @@ export class AtlasReview {
         `${decisionWords(existing.decision, existing.publicNumber)}, ${decisionDate(existing.decidedAt)}. A decision on ` +
         `a card item is final; ${existing.publicNumber} can be withdrawn with withdraw_finding.`);
     }
+    if (request.reviewerRole === undefined) return errorOf("invalid_request", "Missing authorized reviewer role.");
     const stored = await this.deps.store.decide({
+      reviewerRole: request.reviewerRole,
       cardNumber,
       itemKind: ref.itemKind,
       itemNumber: ref.itemNumber,
@@ -3323,6 +3336,10 @@ function wouldBecomeWords(value: WouldBecome, recheckOf: string | null | undefin
     case "recheck": return `a re-check of ${recheckOf}`;
     case "community_only": return "held: community evidence only (4a)";
   }
+}
+
+function reviewerText(decision: AtlasDecisionView | undefined): string {
+  return decision?.reviewerRole == null ? "" : ` by ${decision.reviewerRole}`;
 }
 
 function decisionWords(decision: AtlasCardDecision, publicNumber: string | null): string {

@@ -414,6 +414,7 @@ describe("the findings actions' calls", () => {
       cardSha256: await inspected(h, "ARF-0042", 1), topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome",
       numbers: [LOW_DOSE], sources: [kept, other] });
     expect(edited.structured.outcome, edited.text).toBe("finding_queued");
+    expect(await h.review.inspectCards([42])).toMatchObject([{ reviewerRole: "primary" }]);
     const [accepted] = await h.review.inspectIntents(["F-1001"]);
     const research = (accepted!.payload as { content: { research: AtlasResearch } }).content.research;
     expect(research.backing!.map(({ source }) => source)).toEqual([kept, other]);
@@ -538,7 +539,15 @@ describe("the findings actions' calls", () => {
       ok: true, outcome: "finding_queued", atlas: { labelAfter: "checked" },
     });
     expect((await h.promote()).result.status).toBe("promoted");
-    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted" }]);
+    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted", reviewerRole: "findings_only" }]);
+    for (const focus of [{}, { finding: 1 }]) {
+      const inspected = await h.call({ action: "inspect_finding", card: "ARF-0042", ...focus });
+      expect(inspected.text).toContain("by findings_only");
+    }
+    expect(JSON.stringify(await h.review.inspectIntents(null))).not.toContain("findings_only");
+    expect(JSON.stringify(h.github.comments.get(42))).not.toContain("findings_only");
+    expect(researchContributionReviewInputSchema.safeParse({ action: "accept_finding", card: "ARF-0042",
+      finding: 1, cardSha256: shown.structured.card.cardSha256, reviewerRole: "primary" }).success).toBe(false);
   });
 
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
@@ -633,7 +642,8 @@ describe("what binds a decision to the card the owner inspected", () => {
     expect(reply.text).toBe("Rejected ARF-0042 finding 2; nothing from it is written to the Atlas, and your reason " +
       "stays private, on the decision.");
     expect(await h.review.inspectCards([42])).toMatchObject([{ itemNumber: 2, decision: "rejected",
-      ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
+      reviewerRole: "primary", ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
+    expect((await h.call({ action: "list_findings" })).text).toContain("Finding 2 decided by primary.");
     const comments = h.github.comments.get(42)!.map(({ body }) => body);
     expect(comments.at(-1)).toContain("Finding 2: rejected, 4 Nov 2026.");
     expect(comments.join("\n")).not.toContain("speculative");
@@ -1094,7 +1104,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
       researchCheckedOn: "2026-10-30",
       madeWith: { askrigorVersion: "0.1.0", build: "0123abc", protocols: PROTOCOLS, depth: "standard", status: "ready" },
     });
-    const decided = await h.review.decide({ cardNumber: 900, itemKind: "finding", itemNumber: 1, decision: "accepted",
+    const decided = await h.review.decide({ reviewerRole: "primary", cardNumber: 900, itemKind: "finding", itemNumber: 1, decision: "accepted",
       cardSha256: sha256("phase-2-card-record"), ownerReason: null, decidedAt: "2026-11-04T09:00:00.000Z",
       intent: { intentId: deterministicUuid("phase-2-accept"), ...phase2 }, recheckedPublicNumber: null });
     expect(decided.publicNumber).toBe("F-1002");

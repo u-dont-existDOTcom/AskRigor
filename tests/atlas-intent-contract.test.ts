@@ -267,9 +267,10 @@ function atlas(options: { store?: (review: InMemoryAtlasReviewStore, canonical: 
   let sequence = 0;
   const intentId = () => deterministicUuid(`atlas-contract-test:${sequence++}`);
   const decide = (card: number, payload: unknown, decision: "accepted" | "accepted_as_lead" | "rechecked" | "rejected" = "accepted",
-    extra: { itemKind?: "finding" | "open_lead"; reason?: string; rechecked?: string } = {}) => {
+    extra: { itemKind?: "finding" | "open_lead"; reason?: string; rechecked?: string; reviewerRole?: "primary" | "findings_only" } = {}) => {
     const prepared = payload === null ? null : prepareAtlasFindingIntent(payload);
     return review.decide({
+      reviewerRole: extra.reviewerRole ?? "primary",
       cardNumber: card, itemKind: extra.itemKind ?? "finding", itemNumber: 1, decision,
       cardSha256: sha256(`card:${card}`), ownerReason: extra.reason ?? null, decidedAt: tick(),
       intent: prepared === null ? null : { intentId: intentId(), ...prepared },
@@ -323,6 +324,7 @@ describe("the owner's Atlas decisions", () => {
       { intentId: deterministicUuid("rehashed"), payload: prepared.payload, payloadSha256: sha256("another payload") },
     ]) {
       expect(await reviewCode(() => review.decide({
+        reviewerRole: "primary",
         cardNumber: 154, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: sha256("card:154"),
         ownerReason: null, decidedAt: "2026-10-22T12:00:00.000Z",
         intent: intent as Parameters<typeof review.decide>[0]["intent"], recheckedPublicNumber: null,
@@ -524,8 +526,12 @@ describe("the Atlas promotion runner", () => {
     });
     const failed = await decide(1, accept({ sources: [source("10.0000/a-review")] }));
     expect((await runner.promoteAccepted()).failed.map(({ failureCode }) => failureCode)).toEqual(["SOURCE_IDENTIFIER_CONFLICT"]);
-    const retried = await decide(1, accept({ sources: [{ ...source("10.0000/a-review"), kind: "review" }] }));
-    expect(retried).toMatchObject({ publicNumber: failed.publicNumber, intent: { retryOfIntentId: failed.intentId } });
+    const revised = accept({ sources: [{ ...source("10.0000/a-review"), kind: "review" }] });
+    const retried = await decide(1, revised, "accepted", { reviewerRole: "findings_only" });
+    expect(failed.reviewerRole).toBe("primary");
+    expect(retried).toMatchObject({ reviewerRole: "findings_only", publicNumber: failed.publicNumber,
+      intent: { retryOfIntentId: failed.intentId } });
+    expect((await decide(1, revised)).reviewerRole).toBe("findings_only");
     expect((await runner.promoteAccepted()).result).toMatchObject({ status: "promoted", receipt: { publicNumber: "F-1001" } });
   });
 });

@@ -419,16 +419,16 @@ export function createResearchContributionReviewHandler(
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
-    const authError = authorizeOwnerReview(extra, options, input);
-    if (authError !== undefined) return authError;
+    const initial = authorizeOwnerReview(extra, options, input);
+    if (typeof initial !== "string") return initial;
     const request = researchContributionReviewRuntimeInputSchema.safeParse(input);
     if (!request.success) {
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);
     }
     const parsed = request.data;
     // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
-    const parsedAuthError = authorizeOwnerReview(extra, options, parsed);
-    if (parsedAuthError !== undefined) return parsedAuthError;
+    const reviewerRole = authorizeOwnerReview(extra, options, parsed);
+    if (typeof reviewerRole !== "string") return reviewerRole;
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
     }
@@ -472,7 +472,8 @@ export function createResearchContributionReviewHandler(
         parsed.action === "show_dossier_naming_living_person" || parsed.action === "read_dossier_privacy"
         ? options.atlas.dossierConflictReader?.() : undefined;
       return atlasToolResult(await options.atlas.review.run(
-        { ...parsed, action: parsed.action, ...(typeof reviewer === "string" ? { reviewer } : {}),
+        { ...parsed, action: parsed.action, reviewerRole,
+          ...(!DELEGATED_FINDINGS_REVIEW_ACTIONS.has(parsed.action) && typeof reviewer === "string" ? { reviewer } : {}),
           ...(dossierPrivacyReader === undefined ? {} : { dossierPrivacyReader }),
           ...(dossierConflictReader === undefined ? {} : { dossierConflictReader }) } as AtlasReviewRequest,
         options.atlas.providers(),
@@ -632,7 +633,7 @@ function authorizeOwnerReview(
   extra: ResearchOperationExtra | undefined,
   options: ResearchContributionReviewToolOptions,
   request: Record<string, unknown>,
-): CallToolResult | undefined {
+): CallToolResult | "primary" | "findings_only" {
   const authInfo = extra?.authInfo;
   if (
     authInfo === undefined || authInfo.expiresAt === undefined ||
@@ -669,7 +670,7 @@ function authorizeOwnerReview(
       "This is an Auth0 API/client-grant configuration issue, not a sign-in failure. Do not reconnect or retry " +
       "authorization: the maintainer must verify the API permission and the ChatGPT client's user-delegated grant first.");
   }
-  return undefined;
+  return delegated ? "findings_only" : "primary";
 }
 
 function successfulResult(

@@ -1801,7 +1801,11 @@ export interface AtlasIntentState {
   retryOfIntentId: string | null;
 }
 
+export type AtlasReviewerRole = "primary" | "findings_only";
+
 export interface AtlasDecisionView {
+  /** Null only for decisions made before attribution. */
+  reviewerRole: AtlasReviewerRole | null;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -1835,6 +1839,7 @@ export interface AtlasIntentView {
 }
 
 export interface AtlasDecideInput {
+  reviewerRole: AtlasReviewerRole;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -1930,6 +1935,7 @@ function validateDecideInput(input: AtlasDecideInput): AtlasDecideInput["intent"
   const itemValid = (input.itemKind === "finding" && input.itemNumber >= 1 && input.itemNumber <= 5) ||
     (input.itemKind === "open_lead" && input.itemNumber >= 1 && input.itemNumber <= 6);
   let valid = Number.isInteger(input.cardNumber) && input.cardNumber >= 1 && Number.isInteger(input.itemNumber) &&
+    (input.reviewerRole === "primary" || input.reviewerRole === "findings_only") &&
     itemValid && desired !== undefined && !(input.itemKind === "open_lead" && input.decision === "accepted") &&
     /^[a-f0-9]{64}$/u.test(input.cardSha256) && reasonValid && !Number.isNaN(Date.parse(input.decidedAt));
   let intent: AtlasDecideInput["intent"] = null;
@@ -2013,6 +2019,7 @@ interface StoredAtlasIntent {
 }
 
 interface StoredAtlasDecision {
+  reviewerRole: AtlasReviewerRole;
   cardNumber: number;
   itemKind: AtlasCardItemKind;
   itemNumber: number;
@@ -2072,6 +2079,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
         cardSha256: input.cardSha256,
         ownerReason: input.ownerReason,
         intentId: desired === null ? null : input.intent!.intentId,
+        reviewerRole: input.reviewerRole,
         decidedAt: input.decidedAt,
       });
     } else if (current.decision !== input.decision) {
@@ -2101,6 +2109,7 @@ export class InMemoryAtlasReviewStore implements AtlasReviewStore {
           cardSha256: input.cardSha256,
           ownerReason: input.ownerReason,
           intentId: input.intent!.intentId,
+          reviewerRole: input.reviewerRole,
           decidedAt: input.decidedAt,
         });
       } else if (current.cardSha256 !== input.cardSha256 || stored.payloadSha256 !== input.intent!.payloadSha256 ||
@@ -2327,7 +2336,7 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
 
   async inspectCards(cardNumbers: readonly number[]): Promise<AtlasDecisionView[]> {
     const result = await this.pool.query<DecisionRow>(
-      `SELECT * FROM ${this.schema}.inspect_atlas_cards($1::integer[])`,
+      `SELECT * FROM ${this.schema}.inspect_atlas_cards_with_role($1::integer[])`,
       [[...cardNumbers]],
     );
     return result.rows.map(decisionFromRow);
@@ -2336,15 +2345,15 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
   async decide(raw: AtlasDecideInput): Promise<AtlasDecisionView> {
     const input = { ...raw, intent: validateDecideInput(raw) };
     const result = await this.call<DecisionRow>(
-      `SELECT * FROM ${this.schema}.decide_atlas_card_item(
+      `SELECT * FROM ${this.schema}.decide_atlas_card_item_with_role(
          $1::integer, $2::text, $3::integer, $4::text, $5::text, $6::text, $7::timestamptz, $8::uuid, $9::jsonb,
-         $10::text, $11::text
+         $10::text, $11::text, $12::text
        )`,
       [
         input.cardNumber, input.itemKind, input.itemNumber, input.decision, input.cardSha256, input.ownerReason,
         input.decidedAt, input.intent?.intentId ?? null,
         input.intent === null ? null : JSON.stringify(input.intent.payload),
-        input.intent?.payloadSha256 ?? null, input.recheckedPublicNumber,
+        input.intent?.payloadSha256 ?? null, input.recheckedPublicNumber, input.reviewerRole,
       ],
     );
     if (result.rows.length !== 1) throw new Error("ATLAS_DECISION_RESULT_MISSING");
@@ -2434,6 +2443,7 @@ export class PostgresAtlasReviewStore implements AtlasReviewStore {
 }
 
 interface DecisionRow {
+  reviewer_role: AtlasReviewerRole | null;
   card_number: number;
   item_kind: AtlasCardItemKind;
   item_number: number;
@@ -2497,6 +2507,7 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
     cardSha256: row.card_sha256,
     ownerReason: row.owner_reason,
     intentId: row.intent_id,
+    reviewerRole: row.reviewer_role,
     decidedAt: isoInstant(row.decided_at),
     intent: row.intent_kind === null || row.intent_status === null || row.intent_created_at === null ? null : {
       intentKind: row.intent_kind,

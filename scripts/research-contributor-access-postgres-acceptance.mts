@@ -3008,7 +3008,7 @@ const ATLAS_CANONICAL_TABLES = [
   "atlas_finding_link_withdrawals", "atlas_finding_changes", "atlas_source_checks", "atlas_redactions",
 ] as const;
 const ATLAS_REVIEW_FUNCTIONS = [
-  "decide_atlas_card_item", "forget_atlas_cards", "inspect_atlas_cards", "inspect_atlas_finding_intents",
+  "decide_atlas_card_item_with_role", "forget_atlas_cards", "inspect_atlas_cards_with_role", "inspect_atlas_finding_intents",
   "record_atlas_finding_intent",
 ] as const;
 // Decision 171, section 4B: migration 0021's six functions for the Atlas publications.
@@ -3301,11 +3301,14 @@ export async function verifyAtlasMigrations(context: { adminUrl: string; schema:
         sources: [atlasSource("10.0000/synthetic-velmor-upgrade", "2026-10-22T10:00:00.000Z")],
       }));
       const decided = await upgradeReview.decide({
+        reviewerRole: "primary",
         cardNumber: 8001, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: atlasCardSha256(8001),
         ownerReason: null, decidedAt: "2026-10-22T10:30:00.000Z",
         intent: { intentId: deterministicUuid(`atlas-upgrade-intent:${upgrade}`), ...prepared },
         recheckedPublicNumber: null,
       });
+      assert(decided.reviewerRole === "primary" &&
+        (await upgradeReview.inspectCards([8001]))[0]?.reviewerRole === "primary", "ATLAS_REVIEWER_NOT_STORED");
       const promoted = await upgradeRunner.promoteAccepted();
       assert(
         decided.publicNumber === "F-1001" && promoted.failed.length === 0 && promoted.result.status === "promoted" &&
@@ -3395,6 +3398,11 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
            '[]'::jsonb, '["full_text_audit"]'::jsonb, '[]'::jsonb, '2026-10-22', $3::jsonb, NULL, NULL, false)`,
         [versionId, findingId, JSON.stringify(ATLAS_MADE_WITH)],
       );
+      // A decision predating reviewer attribution must remain unattributed, including on replay.
+      await client.query(
+        `SELECT * FROM ${schema}.decide_atlas_card_item(8999, 'finding', 1, 'rejected', $1, 'Legacy decision.',
+           $2::timestamptz, NULL, NULL, NULL, NULL)`, [atlasCardSha256(8999), tick()],
+      );
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");
@@ -3421,6 +3429,13 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         const state = await reader.readAtlasState({ publicNumbers: [publicNumber] });
         return state.findings.find((finding) => finding.publicNumber === publicNumber)!.versions.map(({ content }) => content);
       };
+      const [legacy] = await review.inspectCards([8999]);
+      const replay = await review.decide({
+        reviewerRole: "primary", cardNumber: 8999, itemKind: "finding", itemNumber: 1, decision: "rejected",
+        cardSha256: atlasCardSha256(8999), ownerReason: "Legacy decision.", decidedAt: tick(),
+        intent: null, recheckedPublicNumber: null,
+      });
+      assert(legacy?.reviewerRole === null && replay.reviewerRole === null, "ATLAS_LEGACY_REVIEWER_INVENTED");
       const [phase2] = await contentOf("F-1001");
       assert(
         migrations === (await migrationsInForce()).length && phase2 !== undefined &&
@@ -3433,6 +3448,7 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
       const decide = async (cardNumber: number, payload: unknown) => {
         const prepared = prepareAtlasFindingIntent(payload);
         const decided = await review.decide({
+          reviewerRole: "primary",
           cardNumber, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: atlasCardSha256(cardNumber),
           ownerReason: null, decidedAt: tick(),
           intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:${cardNumber}`), ...prepared },
@@ -3779,6 +3795,7 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         researchCheckedOn: "2026-11-05", madeWith: ATLAS_MADE_WITH,
       });
       await review.decide({
+        reviewerRole: "primary",
         cardNumber: 9005, itemKind: "finding", itemNumber: 1, decision: "rechecked", cardSha256: atlasCardSha256(9005),
         ownerReason: null, decidedAt: tick(),
         intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:9005`), ...recheck },
@@ -5545,6 +5562,7 @@ export async function verifyAtlasStorage(context: {
   ) => {
     const prepared = payload === null ? null : prepareAtlasFindingIntent(payload);
     return review.decide({
+      reviewerRole: "primary",
       cardNumber: card,
       itemKind,
       itemNumber,
@@ -6161,13 +6179,18 @@ export async function verifyAtlasStorage(context: {
     );
     const now = tick();
     await asRole("askrigor_research_review", async (client) => {
-      await client.query("SELECT * FROM inspect_atlas_cards(ARRAY[9002])");
+      await client.query("SELECT * FROM inspect_atlas_cards_with_role(ARRAY[9002])");
       await client.query("SELECT * FROM inspect_atlas_finding_intents(NULL)");
       await client.query(
-        `SELECT * FROM decide_atlas_card_item(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-           NULL, NULL, NULL, NULL)`,
+        `SELECT * FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
+           NULL, NULL, NULL, NULL, 'findings_only')`,
         [atlasCardSha256(9010), now],
       );
+      const replay = await client.query(
+        `SELECT reviewer_role FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1,
+           'A role check.', $2::timestamptz, NULL, NULL, NULL, NULL, 'primary')`, [atlasCardSha256(9010), now],
+      );
+      assert(replay.rows[0]?.reviewer_role === "findings_only", "ATLAS_REPLAY_CHANGED_REVIEWER");
       await client.query("SELECT * FROM forget_atlas_cards(ARRAY[9010], $1::timestamptz)", [now]);
     });
     // Owner answer 229a (migration 0025): the review role sets, moves and removes placements and lists them; a
@@ -6292,8 +6315,8 @@ export async function verifyAtlasStorage(context: {
       "ATLAS_READER_STATE_MISMATCH",
     );
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(
-      `SELECT * FROM decide_atlas_card_item(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-         NULL, NULL, NULL, NULL)`,
+      `SELECT * FROM decide_atlas_card_item_with_role(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
+         NULL, NULL, NULL, NULL, 'primary')`,
       [atlasCardSha256(9011), now],
     )));
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(

@@ -1186,12 +1186,14 @@ describe("move_youtube_findings: cards stored before findings were left out", ()
     const decidedCard = { ...CARD, findings: [FROM_AUDIT, STUDY] };
     storeCardBeforeSeventy(h.github, 8, decidedCard, [["comment_audit"], ["full_text_audit"]], "2026-10-08T08:00:00.000Z");
     await h.review.decide({
+      reviewerRole: "primary",
       cardNumber: 8, itemKind: "finding", itemNumber: 2, decision: "rejected", cardSha256: "d".repeat(64),
       ownerReason: "A synthetic decision.", decidedAt: "2026-10-20T08:00:00.000Z", intent: null, recheckedPublicNumber: null,
     });
     // A decision before the first finding moved is no obstacle.
     storeCardBeforeSeventy(h.github, 9, SEVEN, BASES, "2026-10-09T08:00:00.000Z");
     await h.review.decide({
+      reviewerRole: "primary",
       cardNumber: 9, itemKind: "finding", itemNumber: 1, decision: "rejected", cardSha256: "d".repeat(64),
       ownerReason: "A synthetic decision.", decidedAt: "2026-10-20T08:00:00.000Z", intent: null, recheckedPublicNumber: null,
     });
@@ -1306,6 +1308,7 @@ describe("move_youtube_findings: cards stored before findings were left out", ()
       cardlessMoveFixture(h, blocker === "later_save_study_only" ? "study_only" : blocker === "later_save");
       if (blocker === "decision") {
         for (const itemNumber of [1, 2]) await h.review.decide({
+          reviewerRole: "primary",
           cardNumber: 12, itemKind: "finding", itemNumber, decision: "rejected", cardSha256: "d".repeat(64),
           ownerReason: "A synthetic decision.", decidedAt: h.clock().toISOString(), intent: null, recheckedPublicNumber: null,
         });

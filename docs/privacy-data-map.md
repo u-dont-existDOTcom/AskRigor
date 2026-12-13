@@ -1699,7 +1699,11 @@ check bound them, and are kept only while its kind stays `nothing_found`.
 - **Decisions** (`atlas_card_decisions`): the card's issue number, the item
   number, the decision, the F number it took, the SHA-256 of the card record
   and its later saves as the owner inspected them, the owner's private reason
-  (always for a rejection, optional otherwise) and the time. They are the only rows that name a card. They are kept
+  (always for a rejection, optional otherwise), the time and the reviewer role
+  (`reviewer_role`, either `primary` or `findings_only`, null for older decisions).
+  The authorization check supplies only the role. No subject, account key or
+  account reference is stored with it. It appears in owner review text only,
+  never on public pages or in the finding intent. These are the only rows that name a card. They are kept
   until the card is forgotten (`forget_card`, decision 7), which deletes them,
   the owner's private reasons with them. The reader role can read them, as it
   can read every table today.

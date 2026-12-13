@@ -653,7 +653,7 @@ describe("production living-evidence deployment", () => {
     expect(files).toEqual(migrateList);
   });
 
-  it("grants the review role exactly migration 0017's five SECURITY DEFINER functions, revoked from PUBLIC", async () => {
+  it("grants only the current five Atlas review functions, revoked from PUBLIC", async () => {
     const migration = await read("packages/evidence-repository/migrations/0017_atlas_findings.sql");
     const provision = await read("infra/living-evidence-production/provision-research-review-role.sh");
 
@@ -668,9 +668,12 @@ describe("production living-evidence deployment", () => {
       if (name === "reject_living_evidence_mutation") continue;
       expect(migration).toMatch(new RegExp(`REVOKE ALL ON FUNCTION ${name}\\([^;]*\\) FROM PUBLIC;`, "u"));
     }
+    const roles = await read("packages/evidence-repository/migrations/0060_atlas_reviewed_duplicate_hash.sql");
+    const current = ATLAS_REVIEW_FUNCTIONS.map((name) =>
+      name === "inspect_atlas_cards" || name === "decide_atlas_card_item" ? name + "_with_role" : name);
     const granted = [...provision.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\(/gu)].map(([, name]) => name);
     expect(granted.filter((name) => name!.includes("atlas")))
-      .toEqual([...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic",
+      .toEqual([...current, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic",
         ...ATLAS_MODERATION_FUNCTIONS,
         ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
         ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS]);
@@ -683,9 +686,13 @@ describe("production living-evidence deployment", () => {
       const start = text.indexOf(prefix) + prefix.length;
       return text.slice(start, text.indexOf(")", start)).replace(/\s+/gu, " ").trim();
     };
-    for (const name of ATLAS_REVIEW_FUNCTIONS) {
+    for (const name of current) {
+      if (name.endsWith("_with_role")) {
+        expect(roles).toContain(`REVOKE ALL ON FUNCTION ${name}(`);
+        expect(provision).toContain(`REVOKE EXECUTE ON FUNCTION living_evidence.${name.slice(0, -10)}(`);
+      }
       expect(signature(provision, `GRANT EXECUTE ON FUNCTION living_evidence.${name}(`))
-        .toBe(signature(migration, `REVOKE ALL ON FUNCTION ${name}(`));
+        .toBe(signature(name.endsWith("_with_role") ? roles : migration, `REVOKE ALL ON FUNCTION ${name}(`));
     }
     for (const writerOnly of ["erase_atlas_wording", "atlas_redaction_permits", "atlas_question_erasable",
       "atlas_numbers_without_labels", "validate_atlas_finding_version", "atlas_public_number_seq"]) {
