@@ -334,7 +334,7 @@ const noticeAcceptanceSchema = z.object({
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
-    authorized: z.boolean() }).strict().optional(),
+    authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
   error: researchAccessErrorSchema.extend({
     // Owner answer 303a: learn mode asked of an account that is not a dev account, or while the planning call is off.
     code: z.union([researchAccessErrorSchema.shape.code, z.literal("call_record_unavailable"),
@@ -732,6 +732,7 @@ export interface ResearchContributorToolOptions {
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   /** What happened to this request's sign-in on /mcp; undefined without OAuth. */
   signIn?: SignInState;
   /**
@@ -1817,14 +1818,20 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
-      const gates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+      const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+      const findingsOnly = !primaryGates.subjectAllowed &&
+        ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+      const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || findingsOnly };
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
-        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed } : undefined;
+        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed,
+          ...(findingsOnly ? { findingsOnly: true as const } : {}) } : undefined;
       const roleMessage = reviewAccess === undefined ? "" :
         // switch: developer-findings-review
         (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
-        (reviewAccess.authorized ? "Owner-review authorization is ready." :
+        (reviewAccess.authorized ? findingsOnly
+          ? "Atlas findings-review authorization is ready; other owner-only actions remain unavailable."
+          : "Owner-review authorization is ready." :
           "Owner review is unavailable: " +
           (!gates.subjectAllowed ? "the connected login is not on the exact owner-reviewer allowlist. " : "") +
           (!gates.hasScope ? "The token lacks cases:review. " : "") +

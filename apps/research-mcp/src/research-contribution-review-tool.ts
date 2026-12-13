@@ -387,6 +387,7 @@ export interface ResearchContributionReviewToolOptions {
   service?: ResearchContributionReviewService;
   resourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   /** The canonical store's read-only identity view, for the related records and the promotion preflight. */
   canonical?: CanonicalIdentityReader;
   /** The owner's findings actions for the Atlas (phase 2). */
@@ -418,13 +419,16 @@ export function createResearchContributionReviewHandler(
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
   ): Promise<CallToolResult> => {
-    const authError = authorizeOwnerReview(extra, options);
+    const authError = authorizeOwnerReview(extra, options, input);
     if (authError !== undefined) return authError;
     const request = researchContributionReviewRuntimeInputSchema.safeParse(input);
     if (!request.success) {
       return reviewError("invalid_request", `The owner-review request is invalid: ${issuesText(request.error)}`);
     }
     const parsed = request.data;
+    // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
+    const parsedAuthError = authorizeOwnerReview(extra, options, parsed);
+    if (parsedAuthError !== undefined) return parsedAuthError;
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
     }
@@ -619,9 +623,15 @@ function reviewAidText(proposal: ResearchContributionReviewView): string {
   return parts.length === 0 ? "" : ` ${parts.join(" ")}`;
 }
 
+// The additional grant covers the private findings queue and actual review decisions, not general
+// owner administration, raw shared answers, canonical proposals, arbitrary publication or erasure.
+const DELEGATED_FINDINGS_REVIEW_ACTIONS = new Set([
+  "list_findings", "inspect_finding", "accept_finding", "edit_finding", "reject_finding",
+]);
 function authorizeOwnerReview(
   extra: ResearchOperationExtra | undefined,
   options: ResearchContributionReviewToolOptions,
+  request: Record<string, unknown>,
 ): CallToolResult | undefined {
   const authInfo = extra?.authInfo;
   if (
@@ -635,7 +645,16 @@ function authorizeOwnerReview(
       "invalid_token",
     );
   }
-  const gates = ownerReviewGates(authInfo, options.allowedReviewerSubjects);
+  const primaryGates = ownerReviewGates(authInfo, options.allowedReviewerSubjects);
+  const delegated = !primaryGates.subjectAllowed &&
+    ownerReviewGates(authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+  if (delegated && (typeof request.action !== "string" ||
+      !DELEGATED_FINDINGS_REVIEW_ACTIONS.has(request.action) || request.eraseWording === true)) {
+    return reviewError("owner_reviewer_required",
+      "This login is authorized only to list, inspect, accept, edit or reject Atlas findings without erasing wording. " +
+      "Reconnecting will not grant other owner privileges.");
+  }
+  const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || delegated };
   // An OAuth scope challenge cannot repair an identity mismatch. Refuse before asking for any broader consent.
   if (!gates.subjectAllowed) {
     return reviewError("owner_reviewer_required",

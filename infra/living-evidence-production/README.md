@@ -163,10 +163,14 @@ acceptance/edit decision for the card being reviewed. Apply migration `0049` bef
 #684; never start the new server image against the old schema.
 
 Owner review has two independent gates: the verified token must contain `cases:review`, and its exact OAuth subject must
-match the configured owner-reviewer subject. The current runtime uses the single exact subject in
-`ASKRIGOR_OAUTH_ALLOWED_SUBJECT`; a developer account reference is not proof of reviewer identity. Do not add a developer
-login to the owner-reviewer allowlist merely because it is a developer account. Verify the intended owner login in the
-Auth0 tenant's user list before changing the configured subject. Also verify that the Auth0 API defines `cases:review` and
+match the configured owner-reviewer subject. The primary owner remains the single exact subject in
+`ASKRIGOR_OAUTH_ALLOWED_SUBJECT`. When the owner approves a second login for Atlas findings review, set the optional
+`ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT` in the private runtime configuration, without replacing the primary
+owner. It admits only list, inspect, accept, edit and reject findings on the primary ChatGPT connector, never wording
+erasure or other owner actions. Both subjects still require the verified token's `cases:review` scope for review. A
+developer account reference is not proof of reviewer identity: compare the tenant's exact user subject to the signed-in
+account's derived reference within the trusted runtime before setting it. Do not commit or print the actual subject.
+Leave the optional setting unset to preserve the previous behavior. Also verify that the Auth0 API defines `cases:review` and
 that the ChatGPT metadata client has the user-delegated grant for that scope. Do not ask the person to reconnect or
 retry a declined scope request until both the API permission and client grant are correct.
 

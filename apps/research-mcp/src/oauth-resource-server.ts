@@ -32,6 +32,8 @@ export interface AskRigorOAuthResourceServer {
   resourceUrl: URL;
   authorizationServerUrls: readonly URL[];
   reviewerSubjects: ReadonlySet<string>;
+  /** Extra explicitly configured Atlas findings reviewers, not primary owner identities. */
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   // Scopes advertised in protected-resource metadata. Defaults to both scopes.
   scopesSupported?: readonly string[];
   verifier: OAuthTokenVerifier;
@@ -103,12 +105,18 @@ export function oauthResourceServerFromEnv(
     env.ASKRIGOR_OAUTH_ALLOWED_SUBJECT,
     "ASKRIGOR_OAUTH_ALLOWED_SUBJECT",
   );
+  const additionalReviewer = env.ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT;
   return createJwtOAuthResourceServer({
     resourceUrl,
     issuerUrl,
     jwks: createRemoteJWKSet(jwksUrl),
     allowedClientIds,
     reviewerSubjects: [allowedSubject],
+    ...(additionalReviewer === undefined ? {} : {
+      additionalFindingsReviewerSubjects: [
+        parseTokenBinding(additionalReviewer, "ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT"),
+      ],
+    }),
   });
 }
 
@@ -163,6 +171,7 @@ export function createJwtOAuthResourceServer(options: {
   allowedClientIds?: readonly string[];
   allowedSubjects?: readonly string[];
   reviewerSubjects?: readonly string[];
+  additionalFindingsReviewerSubjects?: readonly string[];
   scopesSupported?: readonly string[];
 }): AskRigorOAuthResourceServer {
   const resourceUrl = parseHttpsUrl(
@@ -180,6 +189,9 @@ export function createJwtOAuthResourceServer(options: {
     resourceUrl,
     authorizationServerUrls: Object.freeze([issuerUrl]),
     reviewerSubjects,
+    ...(options.additionalFindingsReviewerSubjects === undefined ? {} : {
+      additionalFindingsReviewerSubjects: new Set(options.additionalFindingsReviewerSubjects),
+    }),
     ...(options.scopesSupported === undefined
       ? {}
       : { scopesSupported: Object.freeze([...options.scopesSupported]) }),

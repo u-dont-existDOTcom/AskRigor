@@ -1150,6 +1150,7 @@ export interface RegisterToolsOptions {
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
   researchCallRecord?: ResearchCallRecordStore;
   researchContributionReviewService?: ResearchContributionReviewService;
@@ -2543,6 +2544,7 @@ function defineResearchOperations(
       signIn: options.signIn,
       toolListVersion: options.toolListVersion,
       allowedReviewerSubjects: options.allowedReviewerSubjects,
+      additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       // The review of 12 Nov 2026: plan_research's menu digest, keyed like the research receipts.
       menuDigestSecret: () => researchReceiptSecretFromEnv(),
       devAccountKeys: () => devAccountKeysFromEnv(),
@@ -2661,6 +2663,7 @@ function defineResearchOperations(
       service: options.researchContributionReviewService,
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
       allowedReviewerSubjects: options.allowedReviewerSubjects,
+      additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       canonical: RESEARCH_FRONTIER_READER,
       atlas: {
         enabled: options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv(),

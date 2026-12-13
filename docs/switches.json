@@ -1667,6 +1667,14 @@
       ]
     },
     {
+      "setting": "ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT",
+      "what": "Optional exact additional OAuth subject for Atlas findings review on the primary ChatGPT connector only; not the primary owner or a developer-wide permission",
+      "code": [
+        "apps/research-mcp/src/oauth-resource-server.ts:109",
+        "apps/research-mcp/src/research-contribution-review-tool.ts:633"
+      ]
+    },
+    {
       "setting": "ASKRIGOR_OAUTH_CHATGPT_METADATA_CLIENT_ID",
       "what": "OAuth: ChatGPT's metadata client",
       "code": [

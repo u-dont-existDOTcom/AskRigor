@@ -684,7 +684,7 @@ describe("finalize_research, save_research_findings and the findings library", (
         if (registered === name) handler = execute;
       },
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
-    return async (input: Record<string, unknown>, subject?: string) => {
+    return async (input: Record<string, unknown>, subject?: string, scopes = ["research:use"]) => {
       const { finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
       // The contribution tool accepts any call and checks it itself; the access tool's input is plain.
       const parsed = name === "finalize_research" && !("later_inputs" in input)
@@ -696,7 +696,7 @@ describe("finalize_research, save_research_findings and the findings library", (
         authInfo: {
           token: "synthetic-token",
           clientId: "synthetic-client",
-          scopes: ["research:use"],
+          scopes,
           expiresAt: Math.floor(Date.now() / 1_000) + 60,
           extra: { subject },
         },
@@ -932,6 +932,17 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect((await allowlisted({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({
       developerAccount: true, ownerReview: { hasScope: false, subjectAllowed: true, authorized: false },
     });
+    const additionalReviewer = connectorTool("manage_research_access", {
+      researchContributorAccessService: service, mcpSurface: "/mcp", additionalFindingsReviewerSubjects: new Set(["auth0|free"]),
+    });
+    expect((await additionalReviewer({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({
+      developerAccount: true, ownerReview: { hasScope: false, subjectAllowed: true, authorized: false, findingsOnly: true },
+    });
+    const authorized = await additionalReviewer({ action: "inspect" }, "auth0|free", ["research:use", "cases:review"]);
+    expect(authorized.structuredContent).toMatchObject({
+      ownerReview: { hasScope: true, subjectAllowed: true, authorized: true, findingsOnly: true },
+    });
+    expect(JSON.stringify(authorized.content)).toContain("other owner-only actions remain unavailable");
     expect(JSON.stringify(inspected.content)).toContain("Findings-card saving is on for this dev account.");
     const off = await manage({ action: "set_findings_save", findingsSave: false }, "auth0|free");
     expect(off.structuredContent).toEqual({ ok: true, findingsSave: false });
