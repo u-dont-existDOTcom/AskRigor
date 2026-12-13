@@ -1,0 +1,162 @@
+{
+  "schema_version": "0.1",
+  "title": "KCOR multiverse runner contract",
+  "created": "2026-12-07",
+  "status": "PROPOSED_NOT_EXECUTABLE",
+  "purpose": "Define the immutable run record and aggregation rules for a future GitHub-hosted KCOR m206 multiverse runner. This contract does not implement or modify the estimator.",
+  "source_identity": {
+    "repository": "skirsch/KCOR",
+    "pinned_commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+    "required_hashes": [
+      "KCOR.py",
+      "kcor_early_fit.py",
+      "paper.md",
+      "generator.py",
+      "configuration",
+      "runner.py"
+    ],
+    "rule": "A run is invalid for reproduction if any required source/configuration hash is absent."
+  },
+  "run_record": {
+    "run_id": "unique immutable identifier",
+    "created_utc": "ISO-8601 timestamp",
+    "estimand": {
+      "estimand_id": "KCOR_ANCHORED_DESCRIPTIVE or other registry id",
+      "scope": "descriptive_noncausal",
+      "population": "explicit cohort definition",
+      "contrast": "explicit cohort/exposure contrast",
+      "outcome": "all-cause mortality or explicitly defined endpoint",
+      "time_origin": "explicit time origin and stabilization skip",
+      "anchor": "exact reference period and effective index",
+      "horizon": "exact endpoint week",
+      "formula_version": "exact formula text or content hash",
+      "target_value": "known simulation truth when applicable"
+    },
+    "pipeline": {
+      "pipeline_id": "deterministic identifier for a unique analytical pipeline",
+      "decision_registry_version": "decision-registry-v0.2",
+      "selected_options": "one explicit value for every decision node used",
+      "defensibility": "DEFENSIBLE|CONTESTED|UNSUPPORTED|UNKNOWN",
+      "equivalence": "E|N|U",
+      "rationale_by_node": "source/theory justification for every option",
+      "visibility_status": "proposed_before_outcome|proposed_after_outcome",
+      "exclusions": "all incompatible options and reasons"
+    },
+    "dgp": {
+      "dgp_id": "unique DGP identifier",
+      "generator_path": "repository path",
+      "generator_sha256": "exact content hash",
+      "parameters": "complete machine-readable DGP parameters",
+      "outer_seed": "integer or recorded seed derivation",
+      "replicate_index": "integer",
+      "latent_truth": "exact target value or target-generating function",
+      "data_hash": "hash of the generated outer dataset"
+    },
+    "bootstrap": {
+      "method": "full_refit_person_history or other explicitly named method",
+      "resampling_unit": "individual_history|cluster|other",
+      "draw_count": "integer",
+      "seed": "integer or recorded seed derivation",
+      "interval_type": "percentile|basic|BCa|other",
+      "refit_complete": "boolean",
+      "valid_draw_count": "integer",
+      "failed_draw_count": "integer",
+      "failure_reasons": "all failed draw reasons"
+    },
+    "execution": {
+      "host": "github_actions",
+      "workflow_run_id": "GitHub Actions run id",
+      "commit_sha": "runner repository commit",
+      "python_version": "exact version",
+      "dependencies_lock_hash": "hash",
+      "command": "exact command line",
+      "exit_code": "integer",
+      "stdout_artifact": "path or URL",
+      "stderr_artifact": "path or URL"
+    },
+    "outputs": {
+      "estimate": "numeric",
+      "true_value": "numeric or null for empirical data",
+      "bias": "numeric or null",
+      "lower_bound": "numeric or null",
+      "upper_bound": "numeric or null",
+      "interval_covers_truth": "boolean or null",
+      "interval_width": "numeric or null",
+      "fit_status": "exact model status",
+      "zero_boundary_by_cohort": "array of cohort-specific boundary flags",
+      "residual_screen_flag": "boolean",
+      "valid_bootstrap_draws": "integer",
+      "failed_bootstrap_draws": "integer",
+      "diagnostic_flags": "all flags, never silently filtered",
+      "error": "null or complete error record"
+    },
+    "validation": {
+      "stage": "discovery|development|frozen_validation|empirical_sensitivity",
+      "holdout_id": "required for frozen_validation",
+      "method_frozen_commit": "required for frozen_validation",
+      "registry_frozen_commit": "required for frozen_validation",
+      "holdout_accessed_during_development": "boolean",
+      "independence_attestation": "explicit explanation; never inferred from a new seed alone"
+    }
+  },
+  "invariants": [
+    "The estimand is fixed before pipelines are compared.",
+    "Different populations, anchors, endpoints or estimands are never pooled without a justified common-target mapping.",
+    "A DGP scenario is not an analytical specification and lives in a separate registry.",
+    "Every pipeline is run on the same outer datasets when paired comparison is intended.",
+    "Outer replicates, not inner bootstrap draws, determine repeated-sampling coverage.",
+    "All generated outer replicates remain in the primary denominator.",
+    "Accepted-only coverage is secondary and uses a frozen acceptance rule.",
+    "Every fit failure, bootstrap failure, boundary hit and residual flag is retained.",
+    "Specification frequencies are descriptive, not probabilities of truth.",
+    "AI analyst outputs discover candidate choices; they do not vote on correctness.",
+    "A fresh seed is not automatically an independent holdout if its outcomes informed method development.",
+    "No causal interpretation is permitted from the descriptive KCOR estimand alone."
+  ],
+  "aggregation": {
+    "primary_metrics": [
+      "bias",
+      "RMSE",
+      "coverage",
+      "exact_binomial_interval",
+      "interval_width",
+      "fit_failure_rate",
+      "zero_boundary_rate",
+      "valid_bootstrap_draw_rate"
+    ],
+    "secondary_metrics": [
+      "accepted_only_coverage",
+      "residual_flag_rate",
+      "paired_pipeline_difference",
+      "distributional_distance_between_bootstrap_draws"
+    ],
+    "pairing_rule": "For each DGP replicate, apply every admissible pipeline to the identical generated data; report paired differences and the complete discordance table.",
+    "multiplicity_rule": "No p-value is assigned to the fraction of specifications supporting a result. If inferential aggregation or selection is desired, derive and validate an estimator-specific procedure before use.",
+    "estimand_rule": "Report each estimand panel separately; anchored and unanchored outputs and different horizons are not pooled."
+  },
+  "minimum_first_pilot": {
+    "primary_estimand": "KCOR_ANCHORED_DESCRIPTIVE",
+    "reference_pipeline": "pinned m206 defaults exactly as transcribed from source/configuration",
+    "discovery_only_sensitivities": [
+      "weekly_hazard_increment",
+      "quiet_window_choice",
+      "interval_method"
+    ],
+    "dgp_stress_tests": [
+      "equal_gamma_null",
+      "unequal_gamma_null",
+      "zero_vs_positive_frailty",
+      "non_gamma_frailty",
+      "time_varying_selection",
+      "non_death_exit_or_censoring"
+    ],
+    "holdout_policy": "Use new outer datasets and seeds generated only after the source commit, estimand, decision registry and pipeline universe are frozen.",
+    "run_scale": "Choose outer replicate count from a predeclared Monte Carlo precision target; do not inherit 100 or 120 merely because those were previous run sizes."
+  },
+  "nonclaims": [
+    "This contract does not implement the runner.",
+    "This contract does not change m206.",
+    "This contract does not certify the current m206 validation artifacts as independent holdouts.",
+    "This contract does not validate any actual vaccine effect."
+  ]
+}

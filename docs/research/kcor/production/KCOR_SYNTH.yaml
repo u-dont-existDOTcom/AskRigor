@@ -1,0 +1,20 @@
+# Synthetic KCOR benchmark config: public, no patient records.
+dosePairs:
+  "2021_24":
+    - [1, 0]
+quietWindow:
+  startDate: "2021-30"
+  endDate: "2022-24"
+theta_estimation_windows:
+  - ["2021-30","2022-24","prespecified_clean_pre-effect_window"]
+time_varying_theta:
+  gompertz_gamma: 0.085
+  k_anchor_weeks: 4
+  k_anchor_tolerance: 0.20
+  convergence_tol: 1.0e-8
+  max_iterations: 25
+  min_quiet_deaths: 30
+  degenerate_fit:
+    theta0_max: 100
+    bad_fit_relrmse_threshold: 0.10
+    action: "zero"

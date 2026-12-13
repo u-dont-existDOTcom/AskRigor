@@ -1,0 +1,454 @@
+{
+  "schema_version": "1.0",
+  "title": "KCOR v7.7 executable pipeline universe",
+  "freeze_date": "2026-12-07",
+  "status": "FROZEN_FOR_VALIDATION_DESIGN_ONLY",
+  "methodological_status": "PROVISIONAL_PENDING_INDEPENDENT_REVIEW_AND_MANUSCRIPT_ALIGNMENT",
+  "authority": "Created under the user's explicit instruction to complete task 4 only. This freezes the executable reference and finite design universe; it is not an independent methodological endorsement.",
+  "scope": {
+    "included": "The promoted root KCOR v7.7 executable at the pinned commit, applied to the dataset-configured enrollment cohorts, dose pairs and five-year birth-year bands. The finite sensitivity universe varies only which of the four configured quiet windows contributes to the same frailty fit.",
+    "excluded_from_scope": [
+      "simulation execution",
+      "boundary-data recovery",
+      "independent statistical review",
+      "GitHub Actions execution",
+      "runner implementation",
+      "outer seed schedule selection"
+    ],
+    "unit_of_analysis": "For each enrollment date, configured dose pair and five-year birth-year band, the code fits cohort/dose-specific frailty parameters and returns a weekly cumulative trajectory. Each population/contrast is a separate target.",
+    "target_interpretation": "Descriptive depletion-neutralized cumulative cohort contrast; not an ATE, ATT, instantaneous hazard ratio, or counterfactual survival effect."
+  },
+  "source_identity": {
+    "repository": "skirsch/KCOR",
+    "pinned_commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+    "promoted_version": "v7.7 (m206)",
+    "root_source_sha256": {
+      "code/KCOR.py": "29b59adc547223841336bf5e8642f6db34560c7a1da77457f910df7a3e1e9a77",
+      "code/kcor_early_fit.py": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+      "code/bootstrap_reporting.py": "7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5",
+      "code/fixed_cohort_history.py": "c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a",
+      "code/kcor_survivor.py": "dd63c33fa3e19176edfa2b5d962e644ff843503d2d87a0d3640cce9406fc319e"
+    },
+    "root_git_blob_sha": {
+      "code/KCOR.py": "6530b36a7e973ae2bcbc831ddd854e73921b5886",
+      "code/bootstrap_reporting.py": "3325d0bce530b8ea5312ced80595af0f89076941",
+      "code/fixed_cohort_history.py": "cd8ae29bf75579b90de280a2b81ea04691dd7f44",
+      "data/Czech/Czech.yaml": "93a1e73b17213eb48681deb01abd7280a9fb9d48",
+      "documentation/preprint/paper.md": "2684e1cb7e25554410fe5daf1f023d391103d9fd",
+      "docs/executables.md": "151e9c247c4bbe4215d4e01c399253b149030a87"
+    },
+    "archived_candidate_overlay": {
+      "manifest_path": "KCOR critique/iterative review/candidates/m206/manifest.json",
+      "manifest_sha256": "022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306",
+      "file_count": 116,
+      "status": "HISTORICAL_ONLY_NOT_REFERENCE",
+      "reason": "The archived overlay is not byte-identical to promoted root v7.7; its inherited PR6 pre-refresh base has no commit SHA. Do not substitute it for the pinned promoted root."
+    },
+    "comparator_v76": {
+      "commit": "13fea2f962ef7da41b299e45a5c0c58c472f0c31",
+      "role": "separate historical comparator, not a member of the m206 pipeline universe"
+    }
+  },
+  "estimands": {
+    "manuscript_formal_primary": {
+      "id": "KCOR_PAPER_COHORT_LEVEL_UNANCHORED",
+      "status": "FORMAL_PAPER_TARGET",
+      "formula": "K_U(t)=H0_tilde_A(t)/H0_tilde_B(t)",
+      "meaning": "Unanchored ratio of depletion-neutralized baseline cumulative hazards for cohorts A and B at event time t.",
+      "interpretation": "Descriptive cumulative contrast, not an instantaneous hazard ratio and not a causal intervention effect."
+    },
+    "executable_v77_primary": {
+      "id": "KCOR_V77_PER_STRATUM_UNANCHORED",
+      "status": "FROZEN_EXECUTABLE_TARGET",
+      "formula": "For each configured birth-year band y and fixed dose pair A/B: K_U,y(t)=H0_tilde_A,y(t)/H0_tilde_B,y(t).",
+      "meaning": "The promoted v7.7 code groups by YearOfBirth and Dose and calls the frailty fitter separately for each birth-year-band/dose history. Therefore its executable primary output is per-stratum, not the manuscript's cohort-level shared-stratum description.",
+      "output_field": "KCOR_unanchored",
+      "equivalence_to_manuscript_target": "NOT_ESTABLISHED; population/stratum frailty fitting differs from manuscript §2.9.1."
+    },
+    "executable_v77_secondary": {
+      "id": "KCOR_V77_PER_STRATUM_ANCHORED_POINT",
+      "status": "SECONDARY_REFERENCE_NORMALIZED_PRESENTATION",
+      "formula": "K_A,y(t;t0)=K_U,y(t)/K_U,y(t0)",
+      "reference": {
+        "stabilization_skip_weeks": 2,
+        "reporting_anchor_accumulating_weeks": 4,
+        "effective_zero_based_index": 5,
+        "rule": "The executable code uses the single raw ratio at the effective reference week."
+      },
+      "output_fields": [
+        "KCOR_anchored",
+        "KCOR"
+      ],
+      "note": "The legacy KCOR field aliases the anchored output. It must not replace KCOR_unanchored as the formal primary output."
+    },
+    "separate_aggregate_targets": [
+      {
+        "id": "KCOR_V77_DIRECT_ALL_AGES",
+        "code_population": "YearOfBirth=-2",
+        "status": "SEPARATE_POPULATION_TARGET",
+        "rule": "Report separately; do not pool with individual birth-year bands."
+      },
+      {
+        "id": "KCOR_V77_ASMR_POOLED",
+        "code_population": "YearOfBirth=0",
+        "status": "SEPARATE_WEIGHTED_AGGREGATE_TARGET",
+        "rule": "Uses the code's expected-deaths weighting; report separately from per-stratum curves."
+      }
+    ],
+    "causal_target": {
+      "id": "CAUSAL_INTERVENTION_EFFECT",
+      "status": "NOT_IDENTIFIED_BY_KCOR_ALONE",
+      "rule": "Do not relabel any descriptive KCOR output as ATE, ATT, vaccine effectiveness, or a counterfactual survival effect."
+    }
+  },
+  "reference_pipeline": {
+    "id": "V77-P0-DEFAULT-UNION",
+    "code_path": "Promoted root v7.7 at the pinned commit",
+    "population_and_contrast": "Each enrollment date and dose pair exactly as declared in data/Czech/Czech.yaml; five-year birth-year bands fitted separately. All-age direct aggregate and ASMR pooled rows remain separate targets.",
+    "outcome": "All-cause mortality",
+    "time_origin": "Enrollment week",
+    "risk_set": {
+      "formula": "N_d(t)=N_d(0)-D_d(t-1)",
+      "weekly_fields": "MR[d,t]=Dead[d,t]/Alive[d,t], with Alive representing the risk set at the start of the week",
+      "history_policy": "KCOR_RISK_HISTORY_POLICY=death_only (default)",
+      "assumption": "Fixed cohort membership with death-only exit; unexplained non-death loss, migration or censoring is not silently accepted."
+    },
+    "stabilization": {
+      "skip_weeks": 2,
+      "cumulative_hazard_starts_after_skip": true
+    },
+    "weekly_hazard_increment": "delta_H_obs[d,t]=-log(1-MR[d,t])",
+    "observed_cumulative_hazard": "H_obs[d,t]=sum of weekly exact discrete-time integrated-hazard increments after the stabilization skip.",
+    "frailty_model": {
+      "family": "mean-one gamma frailty",
+      "parameter": "theta_d is the frailty variance",
+      "survival": "S_d(t)=(1+theta_d*H0_d(t))^(-1/theta_d)",
+      "inversion": "H0_tilde[d,t]=expm1(theta_d*H_obs[d,t])/theta_d",
+      "zero_limit": "H0_tilde[d,t]=H_obs[d,t] when theta_d=0",
+      "interpretation": "Exact under the specified gamma working model; under non-gamma DGPs theta_hat is an effective working-model curvature parameter, not necessarily literal variance."
+    },
+    "baseline_and_fitting": {
+      "family": "Gompertz",
+      "shared_slope_per_year": 0.085,
+      "shared_slope_per_week": "0.085/52",
+      "opening_calibration_weeks_after_skip": 4,
+      "opening_calibration_formula": "k_d(theta)=expm1(theta*H_open,d)/(theta*F_gamma(4)); at theta=0 use H_open,d/F_gamma(4); F_gamma(w)=expm1(gamma*w)/gamma.",
+      "active_fitter": "kcor_early_fit.fit_proportional via KCOR._fit_early_calibrated_gamma",
+      "fitting_rule": "For each candidate theta, calibrate k analytically from opening survival, then minimize quiet-window hazard-space residuals using a theta grid (zero plus 101 positive grid values) and bounded local refinement.",
+      "quiet_death_floor": 30,
+      "theta_upper_guard": 500,
+      "upper_guard_action": "set_zero",
+      "inactive_legacy_yaml_fields": [
+        "k_anchor_tolerance=0.20",
+        "convergence_tol=1e-8",
+        "max_iterations"
+      ],
+      "inactive_fields_note": "These values are returned by the config reader but are not consumed by the active opening-calibrated fit_proportional path; they are not decision nodes in this freeze."
+    },
+    "quiet_windows": {
+      "rule": "Union of all four configured windows in data/Czech/Czech.yaml",
+      "windows": [
+        {
+          "start": "2023-19",
+          "end": "2023-40",
+          "label": "2023 post COVID"
+        },
+        {
+          "start": "2022-22",
+          "end": "2022-25",
+          "label": "post booster"
+        },
+        {
+          "start": "2021-26",
+          "end": "2021-36",
+          "label": "post primary"
+        },
+        {
+          "start": "2024-11",
+          "end": "2024-14",
+          "label": "post 2024"
+        }
+      ],
+      "provenance_warning": "The YAML says the earlier rationale was that CY2023 showed the least vaccine harm and explicitly says outcome-independent prespecification has not been established. The union is frozen for reproducibility, not endorsed as outcome-independent."
+    },
+    "reporting_anchor": {
+      "normalization_weeks": 4,
+      "distinct_from_opening_calibration_weeks": true,
+      "effective_index_formula": "KCOR_NORMALIZATION_WEEKS + DYNAMIC_HVE_SKIP_WEEKS - 1",
+      "effective_zero_based_index": 5,
+      "code_rule": "Single effective-week ratio, not a mean over a multiweek reference window."
+    },
+    "optional_nph": {
+      "configured_mode": "identified_only",
+      "identified_alpha": null,
+      "forced_alpha": 1.18,
+      "active_by_default": false,
+      "reason": "identified_only with no identified_alpha returns missing_identified_alpha; forced_alpha is sensitivity-only and excluded from the core universe."
+    },
+    "uncertainty": {
+      "method": "full-refit multinomial fixed-cohort history bootstrap",
+      "resampling_unit": "complete event-time histories represented by cohort/stratum multinomial history cells; reconstruct weekly Alive/Dead histories",
+      "layout": "disjoint",
+      "risk_history_policy": "death_only",
+      "draws": 999,
+      "seed": 33080,
+      "workers": 5,
+      "interval": "95% percentile interval, 2.5th and 97.5th percentiles",
+      "refit": "Each bootstrap draw rebuilds histories and calls KCOR.process_workbook to refit the full pipeline.",
+      "failure_policy": "Do not silently condition on a subset of successful draws; retain flags and failures, and intervals are unavailable unless all requested draws are finite.",
+      "manuscript_mismatch": "Root manuscript §2.9.1 describes a block-preserving aggregated bootstrap, not the executable multinomial full-refit history bootstrap."
+    },
+    "trajectory": "Primary output is the full weekly unanchored curve over common observed follow-up; any single endpoint must be declared separately and cannot replace the trajectory."
+  },
+  "pipeline_universe": [
+    {
+      "id": "V77-P0-DEFAULT-UNION",
+      "role": "reference_executable",
+      "status": "IMPLEMENTED_REFERENCE_NOT_RUN_IN_THIS_TASK",
+      "quiet_windows": "union of all four configured windows",
+      "changes_from_reference": [],
+      "equivalence": "E",
+      "defensibility": "CONTESTED",
+      "rationale": "This is the promoted root v7.7 executable default. It is frozen for reproducibility; the quiet-window selection provenance is outcome-informed/uncertain and independent review is pending."
+    },
+    {
+      "id": "V77-P1-QW-2023-POSTCOVID",
+      "role": "single_window_diagnostic_sensitivity",
+      "status": "CONFIG_ONLY_OVERRIDE_NOT_RUN",
+      "quiet_windows": [
+        [
+          "2023-19",
+          "2023-40"
+        ]
+      ],
+      "changes_from_reference": [
+        "quiet-window mask only"
+      ],
+      "equivalence": "E",
+      "defensibility": "CONTESTED",
+      "rationale": "Same per-stratum unanchored target and model family; isolates the longest configured quiet window. Do not use to choose the most favorable estimate."
+    },
+    {
+      "id": "V77-P2-QW-2022-POSTBOOSTER",
+      "role": "single_window_diagnostic_sensitivity",
+      "status": "CONFIG_ONLY_OVERRIDE_NOT_RUN",
+      "quiet_windows": [
+        [
+          "2022-22",
+          "2022-25"
+        ]
+      ],
+      "changes_from_reference": [
+        "quiet-window mask only"
+      ],
+      "equivalence": "E",
+      "defensibility": "CONTESTED",
+      "rationale": "Same target/model family conditional on fit identifiability; four-week window and outcome-independent selection not established."
+    },
+    {
+      "id": "V77-P3-QW-2021-POSTPRIMARY",
+      "role": "single_window_diagnostic_sensitivity",
+      "status": "CONFIG_ONLY_OVERRIDE_NOT_RUN",
+      "quiet_windows": [
+        [
+          "2021-26",
+          "2021-36"
+        ]
+      ],
+      "changes_from_reference": [
+        "quiet-window mask only"
+      ],
+      "equivalence": "E",
+      "defensibility": "CONTESTED",
+      "rationale": "Same target/model family conditional on fit identifiability; window is a post-primary period and its suitability must not be inferred from observed results."
+    },
+    {
+      "id": "V77-P4-QW-2024-POST",
+      "role": "single_window_diagnostic_sensitivity",
+      "status": "CONFIG_ONLY_OVERRIDE_NOT_RUN",
+      "quiet_windows": [
+        [
+          "2024-11",
+          "2024-14"
+        ]
+      ],
+      "changes_from_reference": [
+        "quiet-window mask only"
+      ],
+      "equivalence": "E",
+      "defensibility": "CONTESTED",
+      "rationale": "Same target/model family conditional on fit identifiability; short window and outcome-independent selection not established."
+    }
+  ],
+  "finite_universe_rule": {
+    "total_pipelines": 5,
+    "primary_pipeline": "V77-P0-DEFAULT-UNION",
+    "diagnostic_sensitivities": [
+      "V77-P1-QW-2023-POSTCOVID",
+      "V77-P2-QW-2022-POSTBOOSTER",
+      "V77-P3-QW-2021-POSTPRIMARY",
+      "V77-P4-QW-2024-POST"
+    ],
+    "combination_policy": "Do not enumerate every subset or combination of quiet windows. The frozen universe is the union reference plus each configured window singly.",
+    "selection_policy": "Report all five. Do not choose a best window or weight by number of specifications."
+  },
+  "classification_legend": {
+    "defensibility": "DEFENSIBLE means supported conditional on explicit assumptions; CONTESTED means plausible but material assumptions/provenance are unresolved; UNSUPPORTED means no defensible derivation/source/implementation for this v7.7 core; UNKNOWN means insufficient evidence.",
+    "equivalence": "E means same declared per-stratum unanchored target under the same structural model; N means a different target/population/time origin; U means target mapping cannot be established.",
+    "provisional": true,
+    "independent_review_status": "PENDING"
+  },
+  "excluded_or_parked_options": [
+    {
+      "option": "weekly Nelson-Aalen increment as an alternative to -log(1-MR)",
+      "status": "NOT_IN_V1",
+      "reason": "The pinned root paper identifies Nelson-Aalen for its event-time Cox illustration; no root v7.7 weekly-count pipeline or reproducible weekly sensitivity is specified. Do not claim unchanged weekly trajectories."
+    },
+    {
+      "option": "midpoint-corrected weekly hazard",
+      "status": "UNSUPPORTED_NOT_INCLUDED",
+      "reason": "No pinned derivation or executable v7.7 implementation."
+    },
+    {
+      "option": "alternative frailty distributions (lognormal, inverse Gaussian, two-point, mixtures)",
+      "status": "DGP_STRESS_TEST_NOT_PIPELINE",
+      "reason": "These test gamma-model misspecification; v7.7 does not provide corresponding alternative inversion pipelines."
+    },
+    {
+      "option": "alternative baseline families or estimated Gompertz slope",
+      "status": "DGP_STRESS_TEST_OR_NEW_METHOD_VERSION",
+      "reason": "Not part of the finite v7.7 pipeline universe; would require a separately specified fit and target map."
+    },
+    {
+      "option": "zero- or one-week stabilization skip",
+      "status": "DIFFERENT_TARGET_NOT_INCLUDED",
+      "reason": "Changes time origin and early follow-up inclusion."
+    },
+    {
+      "option": "seven-week or other reporting anchor",
+      "status": "DIFFERENT_ANCHORED_TARGET_NOT_INCLUDED",
+      "reason": "Different reference-defined presentation; not pooled with the unanchored primary or four-week point anchor."
+    },
+    {
+      "option": "reference-window-mean anchored output",
+      "status": "MANUSCRIPT_ONLY_UNRESOLVED",
+      "reason": "Root paper §2.8 describes a mean over a short reference window; root v7.7 code selects a single effective reference week."
+    },
+    {
+      "option": "forced NPH alpha=1.18",
+      "status": "OPTIONAL_STRUCTURAL_EXTENSION_NOT_INCLUDED",
+      "reason": "No identified alpha is supplied; default identified_only mode is inactive."
+    },
+    {
+      "option": "basic or BCa bootstrap intervals",
+      "status": "NOT_IMPLEMENTED_IN_V77_NOT_INCLUDED",
+      "reason": "The promoted v7.7 default reporter implements percentile intervals; the pre-m206 basic-interval result is not a v7.7 pipeline."
+    },
+    {
+      "option": "block-preserving aggregated bootstrap",
+      "status": "MANUSCRIPT_METHOD_NOT_EXECUTED_BY_ROOT_V77",
+      "reason": "Root paper §2.9.1 describes this, but executable root code uses multinomial history resampling and full refitting."
+    },
+    {
+      "option": "cohort-level shared frailty parameter across birth-year strata",
+      "status": "MANUSCRIPT_TARGET_NOT_IMPLEMENTED_BY_ROOT_V77",
+      "reason": "Root paper §2.9.1 says frailty parameters are not estimated separately by stratum; root v7.7 code fits by YearOfBirth and Dose."
+    },
+    {
+      "option": "nondeath exits or allow_exits policy",
+      "status": "NOT_IN_CORE",
+      "reason": "Default is death_only; allow_exits requires explicit opt-in and changes risk-set assumptions."
+    },
+    {
+      "option": "ASMR pooled and direct all-age outputs as pipeline variants",
+      "status": "SEPARATE_TARGETS_NOT_PIPELINE_VARIANTS",
+      "reason": "Different population/aggregation targets; report in separate panels."
+    },
+    {
+      "option": "historical archived m206 candidate overlay",
+      "status": "NOT_REFERENCE",
+      "reason": "Not byte-identical to promoted root v7.7 and inherited base commit is unpinned."
+    }
+  ],
+  "method_literature_assessment": [
+    {
+      "source": "Balan TA, Putter H. A tutorial on frailty models. Stat Methods Med Res. 2020;29(11):3424-3454. DOI 10.1177/0962280220921889.",
+      "contribution": "Explains survivor depletion under frailty, gamma and alternative frailty families, marginal versus conditional hazard behavior, and the strong parametric assumptions/identifiability limitations of univariate frailty models.",
+      "classification": "Gamma frailty is a defensible working model conditional on its assumptions; its application to aggregate univariate cohort curves is CONTESTED and not validated by fit convergence alone."
+    },
+    {
+      "source": "Vaupel JW, Manton KG, Stallard E. The impact of heterogeneity in individual frailty on the dynamics of mortality. Demography. 1979;16(3):439-454. PMID 510638.",
+      "contribution": "Foundational account of how unobserved heterogeneity changes aggregate mortality through selective survival/depletion.",
+      "classification": "Supports the existence of depletion/selection as a population phenomenon; does not validate the gamma inversion, quiet windows, or v7.7 pipeline."
+    }
+  ],
+  "source_document_discrepancies": [
+    {
+      "id": "STRATUM_FRAILTY_FIT",
+      "manuscript": "Root paper §2.9.1 says age/sex strata are used for aggregation and frailty parameters are not estimated separately by stratum.",
+      "executable": "Root v7.7 build_kcor_rows groups by YearOfBirth and Dose and calls fit_theta0_gompertz separately for each group.",
+      "impact": "The executable per-stratum target is not identical to the manuscript's cohort-level shared-frailty description.",
+      "freeze_rule": "Freeze the code-defined per-birth-year-band target for execution; do not claim manuscript equivalence until reconciled."
+    },
+    {
+      "id": "THETA_FIT_ALGORITHM",
+      "manuscript": "Root paper §2.5 and §2.10 describe a four-step delta-iteration/offset-alignment procedure.",
+      "executable": "Root v7.7 fit_theta0_gompertz calls _fit_early_calibrated_gamma and kcor_early_fit.fit_proportional: k is calibrated analytically from the opening four post-skip weeks for each candidate theta, followed by quiet-window theta profile search.",
+      "impact": "The fitting algorithm described in the root manuscript is not a faithful description of the active v7.7 code path.",
+      "freeze_rule": "Freeze the executable opening-calibrated profile-search algorithm; paper synchronization is a prerequisite for publication claims."
+    },
+    {
+      "id": "ANCHOR_FORMULA",
+      "manuscript": "§2.1.1 gives a point-reference formula; §2.8 describes normalization to a mean over a short reference window.",
+      "executable": "_set_kcor_reference selects the single row at KCOR_NORMALIZATION_WEEKS_EFFECTIVE and divides the unanchored ratio by that point.",
+      "impact": "The anchored secondary presentation is internally inconsistent in the manuscript; executable rule is a single-week point anchor.",
+      "freeze_rule": "Freeze code-defined point anchor only as a secondary output; unanchored remains primary."
+    },
+    {
+      "id": "BOOTSTRAP_METHOD",
+      "manuscript": "Root paper §2.9.1 describes contiguous block-preserving aggregated event-time resampling.",
+      "executable": "Root bootstrap_reporting.py samples multinomial fixed-cohort event-time history cells, reconstructs weekly histories and calls process_workbook for a full refit; default percentile interval uses 999 draws, seed 33080, five workers.",
+      "impact": "The uncertainty procedure in the manuscript differs from the promoted root executable.",
+      "freeze_rule": "Freeze executable full-refit history bootstrap for the code-defined v7.7 interval; retain the manuscript mismatch as unresolved."
+    }
+  ],
+  "method_assessment": {
+    "risk_set": "DEFENSIBLE_CONDITIONAL: exact weekly risk set is standard if Alive is the true start-of-week at-risk count and death-only accounting holds; empirical data provenance/nondeath exits remain contested.",
+    "discrete_hazard": "DEFENSIBLE_CONDITIONAL: -log(1-MR) is the exact integrated-hazard increment for a weekly conditional death probability; do not replace with D/Y without defining the grouped-data target.",
+    "gamma_frailty": "CONTESTED_APPLICATION: closed-form inversion is mathematically defensible under mean-one gamma frailty; univariate frailty identification and distributional adequacy are not established by optimizer convergence.",
+    "gompertz_slope": "CONTESTED: Gompertz is a standard mortality working model, but the fixed shared 0.085/year slope and its transport across cohorts are not independently validated here.",
+    "quiet_windows": "CONTESTED: the config explicitly says outcome-independent prespecification has not been established.",
+    "opening_calibration": "CONTESTED: four post-skip weeks are the frozen executable choice, not a literature-established optimum.",
+    "bootstrap": "CONTESTED: executable full-refit history resampling is frozen for reproducibility, but its manuscript discrepancy and calibration are unresolved."
+  },
+  "seed_schedule": {
+    "status": "NOT_FROZEN_IN_TASK_4",
+    "reason": "Outer DGP master seed and confirmatory holdout derivation belong to the separate validation-execution plan; no simulations are authorized in this task."
+  },
+  "execution_status": {
+    "pipelines_run": 0,
+    "simulations_run": 0,
+    "code_changed": false,
+    "runner_implemented": false,
+    "github_actions_run": false,
+    "independent_review_completed": false,
+    "emails_sent": false
+  },
+  "freeze_gate": {
+    "status": "DESIGN_FREEZE_COMPLETE_METHOD_VALIDATION_PENDING",
+    "requirements_before_confirmatory_run": [
+      "Independent statistical review of the code-defined per-stratum estimand and its difference from the manuscript target.",
+      "Reconcile root paper §2.5/§2.10 fitting algorithm with executable opening-calibrated profile search.",
+      "Reconcile paper anchoring and bootstrap descriptions with executable code.",
+      "Run the existing GitHub Actions registry/source-provenance check.",
+      "Only after separate approval, freeze outer seed schedule and holdout."
+    ]
+  },
+  "nonclaims": [
+    "This freeze does not validate v7.7 coverage or causal identification.",
+    "This freeze does not establish that the four quiet windows were outcome-independent.",
+    "This freeze does not establish equivalence between the manuscript's cohort-level target and the code's per-stratum output.",
+    "This freeze does not resolve manuscript/executable discrepancies.",
+    "No simulations, boundary recovery, independent review, CI execution or runner implementation were performed in task 4."
+  ]
+}

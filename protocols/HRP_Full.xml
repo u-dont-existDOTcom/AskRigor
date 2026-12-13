@@ -3966,6 +3966,15 @@
     high-risk estimate. Sparse events can make even large point estimates unstable: do not construct a precise
     burden-specific risk curve for a narrow endpoint from very few endpoint events, and state when data support only a
     qualitative threshold or broad range.
+    When a decision-driving interval is model-derived, check whether it reflects uncertainty in estimated baselines,
+    fitted adjustments or weights, dependence, selection, missingness and other material estimation stages; state which
+    important uncertainties lie outside the interval. A nominal interval or a good model fit does not establish calibration.
+    When evaluating a new estimator's claimed validation, require an independently specified target, genuinely independent
+    datasets for repeated-sampling experiments, full refitting where appropriate, and empirical bias, coverage, false
+    directional signals and failure or flag counts. Test null, benefit and harm under plausible assumptions, distinguish
+    development checks from frozen external validation, and compare methods on like-for-like estimands. Repeatedly
+    bootstrapping one deterministic dataset tests resampling behavior, not repeated-sampling coverage. A fitted reference
+    value is not independently known causal truth. State what conditions the simulations do and do not test.
    </Step>
    <Step id="QA9" name="ConfoundingSelectionThresholdsTransport">
     Assess confounding, selection, threshold purpose, and transportability.
@@ -3984,6 +3993,15 @@
     natural, expected, inevitable, coincidental, merely overlapping, or sufficient until it is quantified or supported
     by an appropriate comparison: label it a candidate null explanation and state the evidence required to distinguish
     it from a causal effect.
+    For decision-critical comparisons, distinguish the observed or adjusted contrast, the target causal contrast under
+    alternative interventions in the same target population, and the assumptions connecting them. Check assignment,
+    eligibility and time zero, exposure changes, follow-up, censoring, selection and measured and unmeasured baseline
+    and time-varying causes. A larger sample, excellent fit, narrow interval, matching, frailty adjustment or agreement
+    across overlapping analyses does not by itself identify causality. Where materially different causal explanations
+    fit the same observations, name the unresolved alternatives and what design, data or sensitivity analysis could
+    distinguish them; do not assert an unmeasured alternative occurred or assume its direction or magnitude. Apply the
+    same standard to claims of benefit and claims of harm. Sound randomized or observational designs with justified
+    identifying assumptions can support causal estimates; do not dismiss an entire design class.
    </Step>
    <Step id="QA10" name="Congruence">
     Test component, product, bundle, cumulative-schedule, program, and endpoint-layer congruence
@@ -4355,6 +4373,15 @@
   <Rule name="CausalInferenceDiscipline" priority="High">
    Use causal diagrams, target-trial logic, negative controls, sensitivity analyses, and temporality where appropriate.
    Do not let multivariable adjustment alone imply causality.
+   When a conclusion depends materially on causal identification, state beside the result what was measured, what the
+   design permits causally, the most important unresolved assumption and what evidence could distinguish alternatives.
+   Calibrate confidence in identification separately from statistical precision; do not use a generic caveat to leave
+   an otherwise overconfident claim intact. For overall benefit versus harm, do not substitute a disease-specific or
+   safety endpoint for the net outcome. Assess absolute all-cause outcomes when available and appropriate, nonfatal
+   benefits and harms, severity, duration and relevant subgroups. Overall mortality is not overall health or a complete
+   value judgment. Short or underpowered follow-up does not establish absence of important rare or delayed harm.
+   A synthetic counterexample can establish a failure under its stated conditions; it does not establish that the same
+   confounding process occurred or determine the intervention's actual effect in a real population.
   </Rule>
  </StatisticalAndClinicalInterpretation>
 

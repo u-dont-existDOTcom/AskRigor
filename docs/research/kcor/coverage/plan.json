@@ -1,0 +1,13 @@
+{
+  "population_per_arm": 120000,
+  "weeks": 156,
+  "seed": 2026120404,
+  "reps_each": 120,
+  "anchor_sensitivity_reps_each": 60,
+  "truth": 1,
+  "version": "13fea2f962ef7da41b299e45a5c0c58c472f0c31",
+  "quiet_weeks": "2021-30 to 2022-24",
+  "primary_anchor": 4,
+  "sensitivity_anchor": 7,
+  "acceptance": "Both dose statuses OK and both summary flags false, finite interval. No stopping based on results."
+}

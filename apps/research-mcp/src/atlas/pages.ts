@@ -53,6 +53,7 @@ import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
+import { methodologyTopic, KCOR_ARCHIVE, KCOR_AUTHOR, KCOR_NULL_RESULTS } from "./methodology-dossier.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -428,6 +429,7 @@ export function renderAtlasTopics(model: AtlasTopicsModel, reader?: AtlasPageRea
   return page({ path: "/atlas/topics", title: "Topics | AskRigor Atlas", current: "topics", reader,
     description: "Topics with published findings in the AskRigor Atlas.",
     body: html`<h1>Topics</h1>
+<p><a href="/atlas/topics/statistical-evaluation-of-data">Statistical evaluation of data</a> · <a href="/atlas/health/vaccines">Vaccines</a></p>
 ${model.topics.length === 0 ? html`<p>No topics have findings yet.</p>` : html`<ul>${model.topics.map((topic) =>
       html`<li><a href="${topicPath(topic.key)}">${topic.label}</a> — ${topic.count} ${topic.count === 1 ? "finding" : "findings"}</li>`)}</ul>`}${
   pages === undefined || (pages.after === undefined && pages.next === undefined) ? "" : html`
@@ -576,6 +578,7 @@ ${findingItem(first!)}${second === undefined ? "" : findingItem(second)}</ul>
 export function renderAtlasHome(model: AtlasHomeModel, reader?: AtlasPageReader): string {
   const body = html`<p class="eyebrow">Public research findings</p>
 <h1>AskRigor Atlas</h1>
+<p><a href="/atlas/topics/statistical-evaluation-of-data">Statistical evaluation of data</a> · <a href="/atlas/health/vaccines">Vaccines</a></p>
 <p class="lede">Findings from research done with AskRigor, written without the people who asked.</p>
 <div class="notice">
 <p>${ATLAS_HOME_ROUTES} A finding is marked “${NOT_CHECKED_LABEL}” until AskRigor’s owner has reviewed it. A reviewed finding shows the wording the owner accepted, its Atlas number and the day it was checked; a rejected one leaves these pages.</p>
@@ -823,8 +826,54 @@ ${INOSITOL_DOSSIER.comparisons.map((row) => html`<tr><th scope="row">${row.form}
  * A topic page. dossiers (AskRigor#477 stage 2, dossier-pages.ts) is its research dossiers' part, which leads the page
  * when the topic has shown dossiers; the page is kept out of search engines only when nothing on it is checked.
  */
+
+/** Editorial case study: keep its review status separate from that of any individually accepted findings. */
+function methodologyCollection(key: string): SafeHtml {
+  if (key === "statistical-evaluation-of-data") return html`
+<p class="notice-line">Research-methods collection. The case study is AI-assisted and has not received independent statistical or supervisor review.</p>
+<h2>What a study measures versus what it establishes</h2>
+<p>An observed association, an adjusted estimate and a causal effect are different claims. A precise result can still be biased. Ask what would happen to the same target population under alternative interventions, and which design and assumptions connect the observed groups to that question.</p>
+<p>Check the comparison population, time zero, eligibility, changes in exposure, loss to follow-up, measured and unmeasured confounding, selection and competing causes. A large sample cannot by itself repair a comparison that does not identify the intended effect.</p>
+<h2>Validation and uncertainty</h2>
+<p>A goodness-of-fit check does not establish causal validity. A new estimator's claimed interval coverage should be checked using independently sampled datasets with independently known targets, full refitting where appropriate, and explicit counts of rejected or flagged runs. Bootstrapping one fixed dataset is not the same test. Compare like-for-like estimands and preserve failures as well as successes.</p>
+<h2>Case studies</h2>
+<ul><li><a href="${topicPath("steve-kirsch")}">KCOR mortality estimator: synthetic stress tests, independent null simulations and reproducibility archive</a></li>
+<li><a href="${topicPath("vaccine-research")}">Vaccine research: interpreting selected-decedent and other observational comparisons</a></li></ul>
+<p><a href="/how-to-research#causal-claims">How to research: a guide for evaluating studies</a>.</p>`;
+  return html`
+<p class="breadcrumbs"><a href="/atlas/health/vaccines">Vaccines</a> · <a href="${topicPath("statistical-evaluation-of-data")}">Statistical evaluation of data</a></p>
+<p class="notice-line">AI-assisted methodological investigation, 4 December 2026. Not yet independently reviewed. These synthetic experiments do not estimate the effects of COVID vaccination or establish that any particular vaccine is safe or harmful.</p>
+<h2>KCOR: what we tested</h2>
+<p>KCOR normalizes cumulative mortality-hazard contrasts to an early baseline, with frailty adjustments. We tested the unchanged public production implementation pinned to commit 13fea2f, with the same input distributions in the two randomized arms and no treatment effect. The true normalized contrast was 1. This is a test of the standard reported workbook intervals, not of separately refitted bootstrap intervals.</p>
+<div class="table-scroll"><table><caption>Four-week normalization; accepted runs passed the recorded diagnostics</caption><thead><tr><th scope="col">Generator</th><th scope="col">Generated</th><th scope="col">Accepted</th><th scope="col">95% intervals containing 1</th><th scope="col">Entire interval above 1</th><th scope="col">Entire interval below 1</th></tr></thead><tbody>
+${KCOR_NULL_RESULTS.map((r) => html`<tr><th scope="row">${r.model}</th><td>${r.generated}</td><td>${r.accepted}</td><td>${r.covered}</td><td>${r.above}</td><td>${r.below}</td></tr>`)}
+<tr><th scope="row">Total</th><td>240</td><td>208</td><td>27</td><td>100</td><td>81</td></tr></tbody></table></div>
+<p>Only 27 of 208 accepted intervals contained 1 (13.0%); 32 runs were flagged or did not meet acceptance criteria. Across all 240 independent datasets, ordinary death-risk-ratio intervals contained the shared null in 226 cases (94.2%); on the same 208 accepted datasets, 197 did (94.7%). The 120 additional runs with seven-week normalization reused inputs and did not restore nominal coverage.</p>
+<p>The interval implementation appears to account for post-anchor count variation without fully propagating baseline and fitted-frailty uncertainty. This is a hypothesis about the failure, not an isolated proof of its cause. A full-refit bootstrap may behave differently.</p>
+<h2>Identification, not just precision</h2>
+<p>Under tested conditions the frailty correction helped with some differences in mortality distributions. Other tests produced apparent benefit or harm with no intervention effect when selection-related health differences changed over time. An early, persistent proportional effect can disappear in a baseline-normalized contrast by construction. This limits causal interpretations; it is not necessarily a failure to compute the intended descriptive statistic. A simulation does not show that its confounding process occurred in a real vaccinated population.</p>
+<h2>Author validation and response</h2>
+<p>The pinned author repository's April 2026 coverage output reports 500 repetitions in each scenario. In four scenarios the simulation generator computes expected deaths deterministically; each has only one distinct original estimate across its 500 rows. All four report 100% coverage. The non-gamma scenario has 500 distinct estimates and 25.4% coverage against its reference value. The author procedure uses a reference estimate from one simulated draw as its target. These details limit the claim that the four scenarios establish repeated-sampling coverage. We welcome a correction, an alternative configuration or a genuinely independent simulation comparison.</p>
+<p>No publication-approved author response is recorded here yet. A response and any resulting correction should be preserved with version and date.</p>
+<ul><li><a href="${KCOR_ARCHIVE}">Pinned AskRigor execution artifacts, generators, configurations and raw results</a></li>
+<li><a href="${KCOR_AUTHOR}">Pinned KCOR source and author validation outputs</a></li>
+<li><a href="https://github.com/u-dont-existDOTcom/AskRigor/tree/main/docs/research/kcor">Research dossier and replication instructions</a></li>
+<li><a href="/how-to-research#causal-claims">General lessons for assessing studies</a></li></ul>
+<p>The benchmark is limited to the simulated designs and configurations. Its results do not rank all statistical methods, assess all KCOR modes or establish real-world treatment effects.</p>`;
+}
+
 export function renderAtlasTopic(model: AtlasTopicModel, reader?: AtlasPageReader,
   dossiers?: { section: SafeHtml; anyChecked: boolean }): string {
+  const editorial = methodologyTopic(model.topic.key);
+  if (editorial !== undefined) return page({
+    path: topicPath(editorial.key), title: `${editorial.label} | AskRigor Atlas`,
+    description: "Research methods and source-linked statistical case studies.", reader, noindex: true,
+    body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="/atlas/topics">Topics</a></p>
+<h1>${editorial.label}</h1>
+${methodologyCollection(editorial.key)}
+${dossiers === undefined ? "" : dossiers.section}
+${model.sections.map((section) => html`<section aria-labelledby="part-${section.id}"><h2 id="part-${section.id}">${section.heading}</h2>${findingList(section.findings)}</section>`)}`,
+  });
   // Substance-family dossiers collect source-bound claims previously filed under separate condition/topic names.
   // Unreviewed and research-only claims retain their original labels and never become accepted by being grouped.
   if (model.family !== undefined) {
