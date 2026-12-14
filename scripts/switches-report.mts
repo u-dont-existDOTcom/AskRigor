@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import MarkdownIt from "markdown-it";
 
+import { markdownAnchors, switchCitationProblems } from "./switch-citations.mts";
+
 // The list each production release record pastes (AGENTS.md, Workflow): from docs/switches.json, every switch still only
 // for the owner's development accounts, and every switch for everyone that the newest release record names as off.
 // The owner, 29 Nov 2026: "make sure every time you switch something on only for me, you are testing it and not
@@ -14,6 +16,7 @@ import MarkdownIt from "markdown-it";
 
 interface SwitchEntry {
   id: string;
+  code: string[];
   setting: string | null;
   modes: string[] | null;
   who: "dev" | "dev_default" | "everyone_by_setting" | "owner_tool";
@@ -30,7 +33,12 @@ const AUDITS = join(ROOT, "docs/audits");
 const RECORD_NAME = /^(\d{4}-\d{2}-\d{2})-.+-production-release\.md$/u;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const registry = JSON.parse(readFileSync(join(ROOT, "docs/switches.json"), "utf8")) as { switches: SwitchEntry[] };
+const registry = JSON.parse(readFileSync(join(ROOT, "docs/switches.json"), "utf8")) as {
+  switches: SwitchEntry[];
+  configuration: { setting: string; code: string[] }[];
+};
+const problems = switchCitationProblems(registry);
+if (problems.length) throw new Error(problems.join("\n"));
 
 /** The release time a record's opening lines state (the latest HH:MM UTC there), for records of the same day. */
 function releasedAt(text: string): string {
@@ -51,7 +59,7 @@ function newestRecord(): string {
 /** Read only standalone assignments in the record's "## Deployed settings" section.
  * A missing or contradictory assignment leaves that setting unknown. */
 function deployedSettings(text: string, settings: ReadonlySet<string>) {
-  const deployed = new Map<string, { value: string; line: number } | null>();
+  const deployed = new Map<string, string | null>();
   const lines = text.split(/\r?\n/u);
   const tokens = new MarkdownIt("commonmark").parse(text, {});
   for (const [index, token] of tokens.entries()) {
@@ -68,9 +76,12 @@ function deployedSettings(text: string, settings: ReadonlySet<string>) {
       const value = match[2]!;
       if (!settings.has(name)) continue;
       const prior = deployed.get(name);
-      if (prior === undefined) deployed.set(name, { value, line: line + 1 });
-      else if (prior?.value !== value) deployed.set(name, null);
+      if (prior === undefined) deployed.set(name, value);
+      else if (prior !== value) deployed.set(name, null);
     }
+  }
+  if (deployed.size && markdownAnchors(text).filter((id) => id === "deployed-settings").length !== 1) {
+    throw new Error("Ambiguous #deployed-settings anchor in the release record.");
   }
   return deployed;
 }
@@ -119,15 +130,15 @@ for (const entry of devOnly) {
     `${entry.next_step === null ? "none recorded." : sentence(entry.next_step)}`);
 }
 lines.push("", "## Off for everyone", "");
-lines.push(`${which}: ${record}.`);
+lines.push(`${which}: ${record}${deployed.size ? "#deployed-settings" : ""}.`);
 const unknown = everyone.filter(({ setting }) => !deployed.get(setting!)).length;
 let off = 0;
 for (const entry of everyone) {
   const evidence = deployed.get(entry.setting!);
-  if (evidence && isOff(entry, evidence.value)) {
+  if (evidence && isOff(entry, evidence)) {
     off++;
-    const value = evidence.value === "off" ? "" : `=${evidence.value}`;
-    lines.push(`- **${entry.id}** (\`${entry.setting}${value}\`, line ${evidence.line}): ${sentence(entry.gates)}`);
+    const value = evidence === "off" ? "" : `=${evidence}`;
+    lines.push(`- **${entry.id}** (\`${entry.setting}${value}\`): ${sentence(entry.gates)}`);
   }
 }
 if (off === 0) lines.push("No setting is verified off.");
