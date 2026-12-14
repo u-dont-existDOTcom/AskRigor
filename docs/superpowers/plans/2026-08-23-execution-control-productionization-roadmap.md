@@ -1,5 +1,7 @@
 # AskRigor execution-control productionization roadmap
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 **Status:** Active. Phases A through J are merged. Phase H landed as
 `8c292a4`, Phase I as `cc78d49`, and Phase J as `af8d96e`. Phase K is active;
 its discovery-resilience repair is locally verified on
@@ -1112,7 +1114,7 @@ InnerSignal already has a deterministic controller/autopilot philosophy. Reuse o
 
 ## Worker operating procedure for this roadmap
 
-1. Start every session from current `main`; read `AGENTS.md`, complete canonical protocols, `project/PROJECT_INSTRUCTIONS.md`, relevant modules, `project/CODEX-CURRENT-STATE.md`, the predecessor orchestrator plan, and this roadmap.
+1. Start every session from current `main`; read `AGENTS.md`, complete canonical protocols, `project/PROJECT_INSTRUCTIONS.md`, relevant modules, `docs/archive/CODEX-CURRENT-STATE.md`, the predecessor orchestrator plan, and this roadmap.
 2. Run `npm run lessons:status` using the maintainer's local GitHub authentication and report its exact available/unavailable result.
 3. Re-audit the code touched by the next phase before designing changes. If the phase has already landed since this roadmap was written, update the roadmap instead of duplicating it.
 4. Work on exactly one roadmap phase/subphase at a time in an isolated worktree/task branch. A complex phase gets its own implementation plan under `docs/superpowers/plans/` if needed.

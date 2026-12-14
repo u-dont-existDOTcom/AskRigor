@@ -13,8 +13,6 @@
    `../apps/research-mcp/`: source-access truth model, adapters, and public MCP
    behavior, verified by current tests.
 7. The release, review, and privacy records below.
-8. `../project/CODEX-CURRENT-STATE.md`: recovery checkpoint, not protocol or
-   release authority.
 
 `../README.md` is the repository entry point and command/source map. Manifests,
 hashes, status records, release notes, plans, generated excerpts, and lesson
@@ -24,6 +22,14 @@ complete XML protocol.
 `design-decisions.md` is the quick reference of design decisions: what was
 chosen, why, what wasn't, and when. Read it before redesigning anything. It
 records decisions and their sources; it adds no authority to the list above.
+
+For repository maintenance, follow [the agent map](../AGENTS.md) and
+[development inheritance](../project/DEVELOPMENT_INHERITANCE.md). Only Codex
+and ChatGPT Work read the [GPT worker rules](../project/GPT_WORKER_RULES.md).
+Claude sessions skip them.
+
+The [state archive](archive/README.md) holds superseded task and recovery records
+for historical checks only.
 
 ## Validation and release
 

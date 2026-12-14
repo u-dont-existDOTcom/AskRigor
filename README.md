@@ -52,8 +52,7 @@ AskRigor uses this order when sources disagree:
 5. source-access contracts and adapters in `packages/contracts/` and
    `packages/sources/`, then the public MCP implementation in
    `apps/research-mcp/`;
-6. current release/reviewer evidence indexed by `docs/INDEX.md`; and
-7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
+6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
 The current canonical files identify HRP `20.6.54` (2026-12-03), SHA-256
 `68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad`,

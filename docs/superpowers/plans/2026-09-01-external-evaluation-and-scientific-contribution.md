@@ -88,7 +88,7 @@ Completion boundary:
 
 - the promotion scheduler remained the exclusive active task until its exact production receipt reached protected `main`;
 - this program, its child lanes, source identities, overlap decision, and next actions were stored as a queued-next record;
-- `tasks/ACTIVE-TASK.json` was replaced by PR #168 only after the scheduler terminal closeout and fresh priority check;
+- `docs/archive/ACTIVE-TASK.json` was replaced by PR #168 only after the scheduler terminal closeout and fresh priority check;
 - prior production identities remain preserved;
 - the private lesson queue is checked and recorded.
 
