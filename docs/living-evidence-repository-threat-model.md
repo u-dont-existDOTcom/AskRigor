@@ -133,7 +133,7 @@ Provisioning is allowed only when all of these can be read back before import:
 
 - exact isolated project and environment identity;
 - private-only PostgreSQL connectivity;
-- enforceable resource/spend limits from `tasks/ACTIVE-TASK.json`;
+- enforceable resource and spending limits authorized for the current task;
 - non-production credentials and database name;
 - no public domain/database endpoint;
 - logical export and restore capability; and

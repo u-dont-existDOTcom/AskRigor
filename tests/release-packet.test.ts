@@ -75,7 +75,7 @@ describe("AskRigor public-review packet", () => {
       readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8"),
       readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
-      readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
+      readFile(rootFile("docs/archive/CODEX-CURRENT-STATE.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-instructions.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-sync.json"), "utf8"),
       readFile(rootFile("docs/forum-signal-routing-matrix-v0.1.0.json"), "utf8"),
@@ -273,7 +273,8 @@ describe("AskRigor public-review packet", () => {
     );
     expect(privacyMap).not.toContain("publisher-matching public notice is live");
     expect(privacyMap).not.toContain("the notice, rather than this internal map, is the public privacy policy");
-    expect(privacySite).toContain("Effective December 12, 2026");
+    expect(privacySite).toContain("Effective December 13, 2026");
+    expect(privacySite).toContain("Designated developer accounts are an exception");
     expect(privacySite).toContain("Unpaywall");
     expect(privacySite).toContain("encrypted single-host checkpoint");
     expect(privacySite).toContain("Optional lesson feedback");
@@ -297,7 +298,7 @@ describe("AskRigor public-review packet", () => {
         readFile(rootFile("docs/INDEX.md"), "utf8"),
         readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
         readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
-        readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
+        readFile(rootFile("docs/archive/CODEX-CURRENT-STATE.md"), "utf8"),
         readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8")
       ]);
 
@@ -495,7 +496,7 @@ describe("AskRigor public-review packet", () => {
       readFile(rootFile("README.md"), "utf8"),
       readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
       readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
-      readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
+      readFile(rootFile("docs/archive/CODEX-CURRENT-STATE.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8"),
     ]);
     const directGptUrl =

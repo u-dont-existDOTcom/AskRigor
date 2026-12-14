@@ -71,6 +71,8 @@ export interface FindingsSaveAccount {
   mode: "FREE_CONTRIBUTOR" | "PAID_PRIVATE";
   /** The free contributor notice the account accepted; null for a paid private account. */
   noticeVersion: string | null;
+  /** Server-derived developer classification, not a user-supplied claim or a review decision. */
+  requiresSupervisorReview?: true;
 }
 
 /** A confirmed save, as the Atlas publisher reads it. */
@@ -421,6 +423,7 @@ export class FindingsSaveService {
         question: findingsQuestionKey(input.findings_card.question),
         ...(publisher?.accountPublishes(context.account) === true ? { atlasPublish: true } : {}),
         ...(context.account?.mode === "PAID_PRIVATE" ? { paidPrivate: true } : {}),
+        ...(context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
       });
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {

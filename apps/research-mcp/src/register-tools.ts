@@ -1150,6 +1150,7 @@ export interface RegisterToolsOptions {
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
   researchCallRecord?: ResearchCallRecordStore;
   researchContributionReviewService?: ResearchContributionReviewService;
@@ -2524,7 +2525,12 @@ function defineResearchOperations(
         "receipt; the final check uses the receipt to compare that answer with the checked one in a note, which " +
         "set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on " +
         "or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) " +
-        "and is refused for other accounts. AskRigor's results name any other action.",
+        "and is refused for other accounts. Ordinary free-contributor findings publish unchecked; designated " +
+        "developer findings stay private until actual supervisor acceptance or edit. Developer enrollment " +
+        "does not grant owner-review authority. A missing cases:review scope or reviewer-subject mismatch " +
+        "is a configuration failure, not a reason to reconnect or retry a declined authorization; the " +
+        "maintainer must verify the Auth0 API permission, ChatGPT client grant and exact reviewer subject. " +
+        "AskRigor's results name any other action.",
       inputSchema: manageResearchAccessInputSchemaFor(options.toolListVersion),
       outputSchema: manageResearchAccessOutputSchema,
       annotations: MUTATING_ANNOTATIONS,
@@ -2537,6 +2543,8 @@ function defineResearchOperations(
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
       signIn: options.signIn,
       toolListVersion: options.toolListVersion,
+      allowedReviewerSubjects: options.allowedReviewerSubjects,
+      additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       // The review of 12 Nov 2026: plan_research's menu digest, keyed like the research receipts.
       menuDigestSecret: () => researchReceiptSecretFromEnv(),
       devAccountKeys: () => devAccountKeysFromEnv(),
@@ -2655,6 +2663,7 @@ function defineResearchOperations(
       service: options.researchContributionReviewService,
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
       allowedReviewerSubjects: options.allowedReviewerSubjects,
+      additionalFindingsReviewerSubjects: options.additionalFindingsReviewerSubjects,
       canonical: RESEARCH_FRONTIER_READER,
       atlas: {
         enabled: options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv(),
@@ -3952,8 +3961,11 @@ function registerFindingsSave(
 function findingsSaveAccount(account: {
   mode: "FREE_CONTRIBUTOR" | "PAID_PRIVATE";
   noticeVersion: string | null;
+  accountKey: string;
 }): FindingsSaveAccount {
-  return { mode: account.mode, noticeVersion: account.noticeVersion };
+  return { mode: account.mode, noticeVersion: account.noticeVersion,
+    // switch: developer-findings-review
+    ...(isDevAccount(account.accountKey, devAccountKeysFromEnv()) ? { requiresSupervisorReview: true } : {}) };
 }
 
 /**

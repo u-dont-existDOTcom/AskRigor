@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, loadProtocol } from "@askrigor/protocol";
+import { loadProtocol } from "@askrigor/protocol";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 describe("approved source appraisal and author contact guidance", () => {
   it("delivers the change and preserves the previous protocol when the edits are undone", async () => {
@@ -21,9 +22,7 @@ describe("approved source appraisal and author contact guidance", () => {
     }, prior)).toBe(current);
     expect(current).toContain("Owner-approved bug-triage repairs (463a, 3 Dec 2026)");
     expect(createHash("sha256").update(prior).digest("hex")).toBe("54578c7d29b2c6c7aa766d10233eb7cef2c3a3ae16398a6fa9f91a9941b0625b");
-    expect(await getProtocolManifest("hrp")).toMatchObject({
-      version: "20.6.54", revisionDate: "2026-12-03", sha256: createHash("sha256").update(running).digest("hex"),
-    });
+    await expectCurrentProtocol("hrp", running);
     expect(current).toContain("reader any verified article and supplement links");
     expect(current).toContain("the named recipient and message before sending correspondence");
     expect(current).toContain("Before drafting a substantive critique for the authors, read the decisive primary evidence");

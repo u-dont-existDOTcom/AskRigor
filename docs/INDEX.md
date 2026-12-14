@@ -13,8 +13,6 @@
    `../apps/research-mcp/`: source-access truth model, adapters, and public MCP
    behavior, verified by current tests.
 7. The release, review, and privacy records below.
-8. `../project/CODEX-CURRENT-STATE.md`: recovery checkpoint, not protocol or
-   release authority.
 
 `../README.md` is the repository entry point and command/source map. Manifests,
 hashes, status records, release notes, plans, generated excerpts, and lesson
@@ -25,7 +23,23 @@ complete XML protocol.
 chosen, why, what wasn't, and when. Read it before redesigning anything. It
 records decisions and their sources; it adds no authority to the list above.
 
+For repository maintenance, follow [the agent map](../AGENTS.md) and
+[development inheritance](../project/DEVELOPMENT_INHERITANCE.md). Only Codex
+and ChatGPT Work read the [GPT worker rules](../project/GPT_WORKER_RULES.md).
+Claude sessions skip them.
+
+The [state archive](archive/README.md) holds superseded task and recovery records
+for historical checks only.
+
 ## Validation and release
+
+The [PostgreSQL workflow](../.github/workflows/postgres-acceptance.yml) runs contributor access and
+dossier publications when a pull request or a push to `main` changes a listed path, including the
+workflow itself. To run both checks on any pull request, add the `postgres-acceptance` label.
+The coordinator must create that label in the repository before it can be used.
+
+- [Developer-account Atlas publication and owner-review authorization](superpowers/plans/2026-12-12-developer-account-atlas-review.md): PR #684, private developer-card review, separate OAuth gates, migration 0049, production verification and the pending Auth0 admin check.
+
 
 - [Retraction and author-dispute audit](superpowers/plans/2026-11-30-retraction-dispute-audit.md): claim-specific publication-integrity judgment, current-version history, author rebuttal assessment, regression tests and the ARL-0107 release boundary.
 - [Forum reader build](superpowers/plans/2026-11-01-forum-reader.md): public-page and Reddit readers, signed thread/search receipts, privacy boundaries and release preparation; two added tools require one app refresh at release
@@ -687,7 +701,7 @@ records decisions and their sources; it adds no authority to the list above.
 - `../infra/living-evidence-production/README.md`: private VPS PostgreSQL,
   SELECT-only reader, curated stdin import, activation, acceptance, and rollback
   runbook for production study-audit read-through, and the off-server locked
-  daily copy (owner decision 501b): install, owner steps and restore test
+  daily copy ([owner decision 501b](design-decisions/privacy.md#offsite-backup)): install, owner steps and restore test
 - `privacy-data-map.md`: data classes, flows, exclusions, and handling
 - `owner-regressions.md`: the owner's reported regressions as synthetic prompts with pass criteria, run at
   every release and reported in three stages (loaded, executed, finalized)

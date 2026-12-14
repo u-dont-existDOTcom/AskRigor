@@ -1,9 +1,12 @@
 # Off-server locked daily copy (owner decision 501b)
 
 The runbook declared host loss a durability limit, and the daily research-record export (draft 654) stays on the same
-disk. Owner decision 501b: a storage service outside the hosting provider receives a locked (encrypted) copy straight
-from the server every day. Owner decision 508 (12 December 2026, "1c 2a 3c 4b 5a") settled the five choices this plan
+disk. [Owner decision 501b]: a storage service outside the hosting provider receives a locked (encrypted) copy straight
+from the server every day. [Owner decision 508] (12 December 2026, "1c 2a 3c 4b 5a") settled the five choices this plan
 left open; see "Decided by the owner" below.
+
+[owner decision 501b]: ../../design-decisions/privacy.md#offsite-backup
+[owner decision 508]: ../../design-decisions/privacy.md#offsite-backup
 
 ## What is built (switched off)
 
@@ -15,7 +18,7 @@ left open; see "Decided by the owner" below.
   file, then the secrets file, then a manifest with signed HTTPS PUTs (`curl --aws-sigv4`, SHA-256 payload hash,
   Content-MD5; curl 7.87 or newer, checked) to a Backblaze B2 bucket in its EU data centre, with a `writeFiles`-only key
   loaded through `LoadCredential=`. One upload is capped at 5,000,000,000 bytes. It records the success locally.
-- The server's secrets (owner decision 508, 3c): an explicit list in the script, `/opt/askrigor/runtime.env` and the five
+- The server's secrets ([owner decision 508], 3c): an explicit list in the script, `/opt/askrigor/runtime.env` and the five
   password files under `/opt/askrigor/secrets/` that the runbook and the repository's Compose files name (the base
   `/opt/askrigor/compose.yaml` lives only on the server: install step 1 compares it by hand). `tar` archives them straight
   into `age` to the same public key (`server-secrets.tar.age`, at most 16 MiB); no plain copy is written. The backup
@@ -24,7 +27,7 @@ left open; see "Decided by the owner" below.
   dump reads the migrator password from its mounted file into its own process environment. The script checks each
   listed file before the dump and again before archiving: a file that is missing, a link, not a regular file, not
   owned by root, unreadable or over 1 MiB (the restore's limit for one file, the same number in both scripts) is a
-  problem. A failure of the secrets part fails the run but keeps that day's database copy (owner decision 508). After
+  problem. A failure of the secrets part fails the run but keeps that day's database copy ([owner decision 508]). After
   a problem with a file, a failed archive, an unreadable size or SHA-256 of the locked file, or a failed secrets upload
   (which has its own 600-second limit), the database copy and a manifest with no `secrets` line are uploaded, the
   success stamp is written, and the run ends with status 4. The unit adds no path restriction: it needs the Docker
@@ -33,14 +36,14 @@ left open; see "Decided by the owner" below.
   `tests/offsite-backup.test.ts` fails if the list, the restore's list and the files the runbook and Compose files
   name drift.
 - Leave-outs: the table data of `research_error_log`, `research_full_call_log` and `research_full_call_log_erasures`,
-  as the privacy data map and the runbook promise, and of `gemini_oauth_store` (owner decision 508, 4b: the data map's
+  as the privacy data map and the runbook promise, and of `gemini_oauth_store` ([owner decision 508], 4b: the data map's
   "the table has no off-host backup" stays true, and after a restore every Gemini user signs in once more), plus
   `--no-unlogged-table-data`, and `--no-statistics` from `pg_dump` 18. A second reader checks each dump's table of
   contents as it streams; any data of a left-out table, or any planner statistics, fails the run.
   `tests/offsite-backup.test.ts` fails if the list and the documented promises drift.
-- Retention: Object Lock 11 days (Governance, so the owner can delete early with the master key: owner decision 508,
+- Retention: Object Lock 11 days (Governance, so the owner can delete early with the master key: [owner decision 508],
   5a), a minimum; lifecycle hide due after 11 days and delete due 1 day after hiding, applied by Backblaze on its own
-  schedule, which the proposed privacy sentence words as "normally within 14 days" (owner decision 508, 1c);
+  schedule, which the proposed privacy sentence words as "normally within 14 days" ([owner decision 508], 1c);
   unfinished multipart uploads cancelled after 1 day.
 - `monitor-offsite-backup.sh` with an hourly freshness check (27 hours: a day plus the service's 3-hour allowance) and
   the research-record export's fixed-issue alert pattern and Issues credential. The copy's size goes in the daily journal
