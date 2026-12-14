@@ -25,6 +25,7 @@ describe("AskRigor ChatGPT Project router", () => {
     const repositoryControlFiles = new Set([
       "AGENTS.md",
       "DEVELOPMENT_INHERITANCE.md",
+      "GPT_WORKER_RULES.md",
       "CODEX-CURRENT-STATE.md",
       "CUSTOM_GPT_ACTION_MODULE.md",
       "CUSTOM_GPT_CONTROLLED_INSTRUCTIONS.md"
@@ -40,7 +41,8 @@ describe("AskRigor ChatGPT Project router", () => {
       "CODEX-CURRENT-STATE.md",
       "CUSTOM_GPT_ACTION_MODULE.md",
       "CUSTOM_GPT_CONTROLLED_INSTRUCTIONS.md",
-      "DEVELOPMENT_INHERITANCE.md"
+      "DEVELOPMENT_INHERITANCE.md",
+      "GPT_WORKER_RULES.md"
     ]);
 
     const readme = await projectFile("README.md");
