@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
 import {
   undoOwnerQuestion93Hrp, undoOwnerQuestions86To89Hrp, undoOwnerQuestions90To92Hrp, undoOwnerQuestions97And99Hrp,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const parser = new XMLParser({ parseTagValue: false });
@@ -35,7 +36,6 @@ const PINS = {
   to: { version: "20.6.24", sha256: "04bf76e20ebab9ab5cd6138ca45adbce79dccdd91a505df5ada14366bc0b0589" },
   hrp20622: "da82943f56614783d9316bd9a7d87a3233bf8c03255f20c88cc7bfefa39d73e9",
   hrp20621: "e43fcb2174645f30fc7d8e7f143e2d17403c69d39d5824efc1d6a0d764bf68d7",
-  universal: { version: "20.5.48", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" },
 } as const;
 const WIDTH = 118;
 const GATE = "PatientSpecificInterventionSafetyReconciliationGate";
@@ -104,15 +104,9 @@ describe("owner-approved question 93: 93a (2026-10-15)", () => {
     expect(hash(beforePrevious)).toBe(PINS.hrp20622);
     await expect(undoOwnerQuestions90To92Hrp(await loadCurrent())).resolves.toBe(beforePrevious);
     expect(hash(await undoOwnerQuestions86To89Hrp(await loadCurrent()))).toBe(PINS.hrp20621);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: hash(await loadCurrent()),
-    });
+    await expectCurrentProtocol("hrp", await loadCurrent());
     const universal = await loadCurrent("Universal_Instructions.xml");
-    expect(hash(universal)).toBe(PINS.universal.sha256);
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-12-02",
-      sha256: PINS.universal.sha256,
-    });
+    await expectCurrentProtocol("universal", universal);
   });
 
   it("puts the exact Critical revision first, directly above 20.6.23's, wrapped like its neighbours", async () => {
@@ -151,7 +145,7 @@ describe("owner-approved question 93: 93a (2026-10-15)", () => {
     const bytes = await readFile(new URL("protocols/HRP_Full.xml", ROOT));
     const { manifest, sections, text } = await loadProtocolSectionSnapshot("hrp");
     expect(text).toBe(bytes.toString("utf8"));
-    expect(manifest).toEqual({ name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: hash(text) });
+    await expectCurrentProtocol("hrp", { text, manifest });
     const [rule, ...others] = protocolNamedElements(text, "SafestOptionsFirst");
     expect(others).toEqual([]);
     expect(rule).toMatchObject({ tag: "Rule", section: "EpistemicSafetyRules" });
