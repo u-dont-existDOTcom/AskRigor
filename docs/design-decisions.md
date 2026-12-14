@@ -7,6 +7,7 @@ How to use this:
 3. When a decision changes, edit its entry, keep the date of the change, and say briefly what it replaced.
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident. Add it to the file for its area below.
+6. Put a unique subject name such as `<a id="research-planner"></a>` above the bold opening line. Keep that name when editing the decision.
 
 - [Atlas research requests](design-decisions/requests.md)
 - [Atlas topic privacy](design-decisions/topic-privacy.md)

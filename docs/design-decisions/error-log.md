@@ -1,14 +1,20 @@
 ## Research tool error log
 
+<a id="research-error-log"></a>
+
 **Keep a 30-day diagnostic log for failed MCP research calls and calls that take more than 10 seconds. Keep search words only for failed searches when the account has opted in.**
 
 A row records the time, duration, tool, known app and provider-confirmed public paper identifiers. A failed call adds fixed error and location categories and the shape of filled argument fields. The existing developer-account list starts with the switch on. Other accounts start off, and a saved account preference takes priority. Search words require an actual attempt at an allowlisted provider and must pass identifier redaction and the privacy screen. Validation, authorization and privacy refusals keep shape only. The database locks the account row while it checks the preference and inserts an entry that can carry search words. Slow successes keep metadata only, including when a fallback succeeded. The tool catalog stays the same.
 
 The log excludes accounts, user/session/request IDs, network addresses, credentials, tokens, headers, URLs, tool results, answers, source text and raw errors. YouTube-capable and unknown destinations keep shape only. · Decided 27–28 Nov 2026, owner answers 432 1b 2a 3a and 433a.
 
+<a id="search-word-screen"></a>
+
 **Release the improved search-word screen and delete pre-fix error-log entries at release.**
 
 Accounts that turned on **Keep my failed searches** keep words from failed searches that reached an allowlisted source and pass the stricter screen. Rarer identifier shapes can still slip through. The release kit deletes entries made before the fix. For every caller, signed in or out, the log keeps only provider-confirmed numbers for the paper a lookup or full-text request was about. Search result lists could reveal the topic for callers who never opted in, so the log omits them. · Decided 29 Nov 2026, owner answer 439b.
+
+<a id="failed-search-opt-in"></a>
 
 **Offer one unticked checkbox for the 30-day failed-search log when a person accepts AskRigor's notice.**
 
@@ -16,9 +22,13 @@ The notice page asks “Help fix AskRigor: keep my failed searches for 30 days�
 
 Keep the current search-word screen and disclose on the privacy page and beside the notice checkbox that it leaves names in retained search words. · Decided 29 Nov 2026, owner answer 441a.
 
+<a id="private-call-log"></a>
+
 **Keep anonymous sign-in diagnostics for everyone and a private full call log for dev accounts and accounts that opt in.**\
 The owner said, “well keep all the logs so we can figure stuff out, at least for me. and anyone who opts in”. The anonymous log keeps the MCP route on every failed or slow row and uses unknown_tool for a sign-in refusal that names an unrecognized tool. Its sign-in fields are a fixed reason, the challenge code if sent, and, when a JWT signature verified, its expiry and whole minutes overdue and two scope booleans. The fixed reason distinguishes expiry during a call and insufficient scope after transport acceptance. The separate full log keeps the derived account key, call metadata, arguments and the same sign-in facts. It keeps result text and structured content for tools other than YouTube tools. A saved choice overrides the dev-account default. Both logs keep rows for up to 30 days. Full rows have a 256 KiB payload cap and a cap per account per UTC day of 200 for other opted-in accounts and 2,000 for dev accounts. The private reader flags capped days for immediate fault diagnosis. Turning logging off or revoking access deletes that account's full rows. Revocation clears a saved on choice and preserves a saved off choice, so a returning account without a choice starts from its default.\
 Not done: recording raw OAuth tokens, subjects, client IDs or headers, keeping full content for other callers, backing up either log, changing any OAuth advertisement or tool list, and publishing privacy wording before the owner's release decision. · Decided: 5 Dec 2026.
+
+<a id="research-record"></a>
 
 **Keep a private, durable account record of the research steps AskRigor receives.**
 
@@ -28,32 +38,50 @@ On 2 December 2026 the owner asked for enough research history to reconstruct th
 
 Attribute calls by signed research IDs bound to an account and registration, verified receipt bindings and supported conversation hints. A later final check can add a membership while the source stays in its original research. A signed, unambiguous target can connect a step to its registration before a final check. Many literature and full-text receipts carry no such target. Keep ambiguous or unlinked calls under the account and time. In the ungrouped timeline, registrations are chronological dividers only. The person can inspect folded steps, download one research or the entire account, and delete one or all on the private account page. The maintainer can read one account in a terminal. Neither future chat recall nor publication on Atlas study pages belongs to this stage. The owner still needs to decide the default for everyone else. · Decided 8 Dec 2026.
 
+<a id="exclude-youtube-from-records"></a>
+
 **Leave YouTube results out of the private research record and the 30-day call log.**
 
 When applying for API quota, the owner told YouTube that AskRigor would store nothing from YouTube durably. Both stores keep the tool, what the app asked, the time, the outcome and any error code. A marker takes the place of the entire YouTube tool result. The record still groups the step using receipt fingerprints and keeps the AI’s own notes and submitted answer. The owner accepted that a YouTube step cannot be reconstructed in full. He considered keeping YouTube results for 30 days, asking YouTube first, and keeping every result. He chose to leave the results out of both stores before release. Decided by the owner on 12 December 2026, answer 509a.
+
+<a id="library-pdf-headings"></a>
 
 **Let the reading model audit a verified library PDF when its body uses unconventional section headings.**
 
 The server verifies the PDF transfer, exact DOI and readable article body. When the ordinary heading check misses an article with a separate body and references, AskRigor returns page-linked text for the existing method audit. The reading model identifies the paper's own methods, findings and interpretation, and reports missing details. Supported claims need evidence from the marked article body. This path uses the existing account and source-access checks and makes no additional model API call. · Decided 30 Nov 2026.
 
+<a id="remaining-research"></a>
+
 **When a person explicitly authorizes full research, a passing check can point out decision-important work that is still available for the same question.**\
 A passing check covers the six checks on the draft. Use the exact authorization and available research steps to decide whether to continue. Save and share offers wait while verified work is pending. A changed draft gets one further check. A repeated check says what changed in the draft, declared inputs, verified records or required fixes, and identifies recorded access limits. · Decided 1 Dec 2026 in the open issue review.
+
+<a id="ssrn-short-titles"></a>
 
 **Verify a dated SSRN working paper when the usual PDF identity check cannot settle a short title.**
 
 Match the public registry record to the PDF’s front pages using the repository record, title, byline and full date. Retain the full-text check and distinguish that version from the published paper. · Decided 1 Dec 2026 in the open issue review.
 
+<a id="paper-access-before-contact"></a>
+
 **Give the reader an available way to get the paper before proposing author contact, and appraise the decisive primary evidence before drafting a critique.**\
 Open the relevant tables, supplements and citations where available. When a decisive point remains unresolved, name the gap and ask a neutral question. Sending a message requires permission for the recipient and the text. · Decided 1 Dec 2026 in the open issue review.
+
+<a id="claim-reading-support"></a>
 
 **Show how the reading supports each claim that could change the answer.**\
 Test whether WordsAreNotSizes and the existing effect-size, comparator and reading-depth rules already get the answer to match the source, reported outcome, exposure, comparison and follow-up, and give the supported amount or the specific gap. The check keeps a note when a declared source-line claim is missing from the draft. Report how many community records were returned separately from the reading AI’s declaration of what it reviewed and used. A general web read is counted as community evidence when the reader declares it as discussion evidence. · Decided 1 Dec 2026 in the open issue review. Test plan added 2 Dec 2026.
 
+<a id="private-save-readback"></a>
+
 **Verify an eligible private save and any approved detailed bug report by readback.**\
 Use the existing private dossier’s record of declared findings. Check the complete stored GitHub body before confirming a detailed report. A failed readback leaves filing unconfirmed. · Decided 1 Dec 2026 in the open issue review.
 
+<a id="developer-finding-review"></a>
+
 **Developer-account findings wait for an actual supervisor decision; developer enrollment alone is not review.**\
 Research sharing mode (including free contributor) remains independent of developer enrollment and of owner-review authorization. Persist a private supervisor-review-required marker at save, including across duplicate handling and refiling. Do not automatically publish or bulk-publish those cards. On an actual hash-bound acceptance or edit, use the existing reviewed finding route; rejection never grants checked status. If identical card content already has an unchecked publication, reconcile that publication to the reviewed card, preserving its public number rather than inventing a duplicate. Do not resurrect explicitly withdrawn, rejected, forgotten or erased publications or overwrite previously reviewed ones. Ordinary contributor behavior is unchanged. Owner review requires both the exact allowlisted subject and the OAuth review scope; an identity mismatch does not produce a reconnect challenge. · Decided 12 Dec 2026; supersedes 196a for developer-card publication only.
+
+<a id="second-review-login"></a>
 
 **Preserve the primary owner and separately authorize an explicitly verified second login for Atlas findings review.**\
 Owner approved the current connected developer login for owner review on 13 December 2026. Its Auth0 subject was verified against the connected account reference, and it differs from the primary owner. Preserve the existing primary subject and unrelated owner-only privileges. The optional exact additional subject is limited to listing, inspecting, accepting, editing and rejecting findings without erasing wording on the primary ChatGPT connector, and still requires cases:review. Developer enrollment alone gives no review authority. The actual subject belongs only in private runtime configuration after release review, never in Git.
