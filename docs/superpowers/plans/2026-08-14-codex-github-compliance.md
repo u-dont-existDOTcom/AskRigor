@@ -1,5 +1,7 @@
 # AskRigor Codex + GitHub Compliance Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **Execution note:** Follow this plan in order, preserving the canonical protocol bytes, the source-access truth model, and the public MCP boundary.
 
 **Goal:** Bring AskRigor to the risk-adjusted Codex + GitHub baseline without changing health-research policy, protocol authority, public release state, or live-provider behavior.
@@ -27,10 +29,10 @@
 **Files:**
 - Modify: `.github/codex-repository.json`
 - Modify: `CURRENT-STATE.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 
 1. Declare only commands recovered from `package.json`, `.nvmrc`, CI, and successful final execution.
-2. Make `project/CODEX-CURRENT-STATE.md` the canonical recovery checkpoint and retain the root file as an obvious pointer.
+2. Make `docs/archive/CODEX-CURRENT-STATE.md` the canonical recovery checkpoint and retain the root file as an obvious pointer.
 3. Record hosted controls only from dated API evidence; mark inaccessible controls `unverified` and unsupported/disabled controls truthfully.
 
 ## Task 3: Restore and protect the deterministic gate
@@ -66,7 +68,7 @@
 
 **Files:**
 - Add: `docs/audits/2026-08-14-codex-github-compliance.md`
-- Update: `project/CODEX-CURRENT-STATE.md`
+- Update: `docs/archive/CODEX-CURRENT-STATE.md`
 
 1. Run `npm ci` and the final `npm run verify` outside socket-restricted execution when necessary.
 2. Run site checks only if site/release behavior is changed; otherwise record them as not applicable to this governance-only diff.

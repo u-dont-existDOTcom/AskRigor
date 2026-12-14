@@ -13,8 +13,7 @@ For repository maintenance and internal supervision, first follow `project/DEVEL
 5. `project/FORUM_SIGNAL_MODULE.md` when that module is required
 6. Current source-access contracts, adapters, public MCP behavior, and tests
 7. `docs/INDEX.md` for validation, privacy, public-review, and release evidence
-8. `project/CODEX-CURRENT-STATE.md` for recovery only
-9. Relevant current patterns from `u-dont-existDOTcom/universal-dev-architecture`
+8. Relevant current patterns from `u-dont-existDOTcom/universal-dev-architecture`
 
 Never reconstruct a missing current protocol from chat memory. A manifest, hash,
 router, module, status file, release record, generated excerpt, or lesson summary
