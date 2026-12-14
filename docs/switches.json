@@ -774,7 +774,7 @@
       "next_step_due": null,
       "note": "docs/design-decisions.md has no entry for it; the code cites the Atlas Release B design.",
       "code": [
-        "apps/research-mcp/src/atlas/person-claims-admin.ts#ASKRIGOR_ATLAS_PERSON_MARK",
+        "apps/research-mcp/src/atlas/person-claims-admin.ts#personMarkSinceFromEnv",
         "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_MARK"
       ]
     },
@@ -857,7 +857,7 @@
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_PUBLIC_DOSSIERS",
         "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_PUBLIC_DOSSIERS",
-        "apps/research-mcp/src/findings/atlas-review.ts#ASKRIGOR_PUBLIC_DOSSIERS",
+        "apps/research-mcp/src/findings/atlas-review.ts#dossierPublications",
         "apps/research-mcp/src/findings/runtime.ts#ASKRIGOR_PUBLIC_DOSSIERS"
       ]
     },
@@ -878,7 +878,7 @@
       "note": "The earliest record on main that shows it on, \"as before\"; none on main switches it on. docs/design-decisions.md has no entry.",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_DOSSIER_PRIVACY_READING",
-        "apps/research-mcp/src/atlas/dossier-review.ts#ASKRIGOR_DOSSIER_PRIVACY_READING"
+        "apps/research-mcp/src/atlas/dossier-review.ts#privacyReader"
       ]
     },
     {
@@ -1190,7 +1190,7 @@
       "note": "No release record on main names this setting; the code cites the owner's zero-spend policy.",
       "code": [
         "apps/research-mcp/src/actions/gemini-scout-route.ts#ASKRIGOR_GEMINI_BILLING",
-        "apps/research-mcp/src/gemini-video-tool.ts#ASKRIGOR_GEMINI_BILLING",
+        "apps/research-mcp/src/gemini-video-tool.ts#geminiKeyUnbilled",
         "apps/research-mcp/src/register-tools.ts#geminiKeyDeclaredUnbilled"
       ]
     },
