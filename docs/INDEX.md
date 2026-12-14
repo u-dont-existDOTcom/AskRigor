@@ -25,6 +25,11 @@ complete XML protocol.
 chosen, why, what wasn't, and when. Read it before redesigning anything. It
 records decisions and their sources; it adds no authority to the list above.
 
+For repository maintenance, follow [the agent map](../AGENTS.md) and
+[development inheritance](../project/DEVELOPMENT_INHERITANCE.md). Only Codex
+and ChatGPT Work read the [GPT worker rules](../project/GPT_WORKER_RULES.md).
+Claude sessions skip them.
+
 ## Validation and release
 - [Developer-account Atlas publication and owner-review authorization](superpowers/plans/2026-12-12-developer-account-atlas-review.md): PR #684, private developer-card review, separate OAuth gates, migration 0049, production verification and the pending Auth0 admin check.
 

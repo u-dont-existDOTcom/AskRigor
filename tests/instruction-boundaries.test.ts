@@ -49,6 +49,25 @@ describe("instruction boundary source contracts (not live compliance)", () => {
     }
   });
 
+  it("adds the worker file and supervisor routing only to the GPT role", () => {
+    const { roles } = JSON.parse(read("scripts/instruction-layering-profile.json"));
+    const workerFile = "project/GPT_WORKER_RULES.md";
+    const routing = "patterns/runtime-chat-work-authority-admission-and-internal-routing.md";
+    expect(roles.askrigor_gpt_worker).toMatchObject({
+      audience: "internal",
+      inherits: ["askrigor_internal"],
+      local_sources: [workerFile],
+      external_sources: expect.arrayContaining([expect.stringContaining(routing)]),
+    });
+    for (const name of Object.keys(roles)) {
+      if (name === "askrigor_gpt_worker") continue;
+      const role = roles[name];
+      expect(role.local_sources ?? []).not.toContain(workerFile);
+      expect(role.external_sources ?? []).not.toContainEqual(expect.stringContaining(routing));
+      expect(role.inherits ?? []).not.toContain("askrigor_gpt_worker");
+    }
+  });
+
   it("keeps public role profiles separate from internal governance", () => {
     const profile = JSON.parse(read("scripts/instruction-layering-profile.json"));
     for (const role of Object.values(profile.roles) as Array<{ audience: string; inherits?: string[]; local_sources?: string[] }>) {

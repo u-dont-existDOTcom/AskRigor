@@ -47,7 +47,7 @@ describe("AskRigor ChatGPT Project router", () => {
 
     const readme = await projectFile("README.md");
     expect(readme).toContain(
-      "`AGENTS.md` and `CODEX-CURRENT-STATE.md` are repository-control files, not ChatGPT installation inputs."
+      "`AGENTS.md`, `CODEX-CURRENT-STATE.md`, `DEVELOPMENT_INHERITANCE.md` and `GPT_WORKER_RULES.md` are for repository maintenance only. Leave them out of both installations."
     );
     expect(readme).toContain(
       "`CUSTOM_GPT_ACTION_MODULE.md` is retained for historical/technical MCP projection context"

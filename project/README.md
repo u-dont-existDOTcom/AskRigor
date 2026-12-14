@@ -2,7 +2,7 @@
 
 These source-controlled files serve two distinct ChatGPT installation surfaces. Updating GitHub or the MCP server does not update an existing ChatGPT Project automatically, and it does not update an existing Custom GPT automatically.
 
-`AGENTS.md` and `CODEX-CURRENT-STATE.md` are repository-control files, not ChatGPT installation inputs.
+`AGENTS.md`, `CODEX-CURRENT-STATE.md`, `DEVELOPMENT_INHERITANCE.md` and `GPT_WORKER_RULES.md` are for repository maintenance only. Leave them out of both installations.
 `CUSTOM_GPT_CONTROLLED_INSTRUCTIONS.md` is the dedicated Custom GPT generator source. `CUSTOM_GPT_ACTION_MODULE.md` is retained for historical/technical MCP projection context; neither is pasted separately into the editor.
 
 ## ChatGPT Project with MCP
