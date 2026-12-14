@@ -1,5 +1,7 @@
 # Discovery Atlas expansion implementation plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 Date: 2026-08-30
 Branch: `codex/public-discovery-atlas`
 Status: implementation sequence proposed; fixture work authorized by design, while real health-story intake, public story publication, autonomous long-range spending, and c19early content import remain separately gated
@@ -19,7 +21,7 @@ Before implementation, read fresh:
 
 1. `AGENTS.md`
 2. `docs/INDEX.md`
-3. `project/CODEX-CURRENT-STATE.md`
+3. `docs/archive/CODEX-CURRENT-STATE.md`
 4. current complete Universal and HRP protocols when substantive health evidence is handled
 5. living-evidence and research-frontier audits/specs/plans
 6. public Discovery Atlas audit/spec/plan

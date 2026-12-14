@@ -10,7 +10,7 @@
     route-failure wording (113), and the 11 rules question 123 moved word for word into core sections (the core is
     38,208 bytes, one page). Universal 20.5.44: after sending a bug report, say what the lesson tool returned; the
     short-answer paragraph (121).
-  - `finalize_research`: `user_observations`, `proposed_tests` and `corrections[].report` declarations; on ChatGPT's
+  - <a id="second-reader"></a>`finalize_research`: `user_observations`, `proposed_tests` and `corrections[].report` declarations; on ChatGPT's
     surface AskRigor validates the hidden parts itself and answers `not_ready` with every problem and an example;
     the carried state (`carry_forward` / `carried_state`, a signed token, never stored); two spaced
     `full_text_route_failure` receipts let a study stand as a lead; a second reader, built but off; the panel's empty

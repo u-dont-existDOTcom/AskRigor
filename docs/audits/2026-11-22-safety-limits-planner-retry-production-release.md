@@ -54,7 +54,7 @@
 - **Stage C (to 01:34:51 UTC):** `/version` names M with HRP 20.6.44; 35 tools equal to the frozen fixture; the 9 site
   pages equal M's (no site change); the three compiled tool lists equal; LEDGER_OFF_OK and PUBLIC_DOSSIERS_OFF_OK in a
   container of the new image; PROMOTION_OK; STAGE_C_DONE, BC_DONE.
-- **Stage D (01:35:10 to 01:35:41 UTC):** the preflight ("safety limits now false; with ASKRIGOR_SAFETY_LIMITS=on: true;
+- <a id="safety-limits"></a>**Stage D (01:35:10 to 01:35:41 UTC):** the preflight ("safety limits now false; with ASKRIGOR_SAFETY_LIMITS=on: true;
   HRP 20.6.44 a486702b879aba2c"); runtime.env kept as `runtime.env.before-stage-d`; **`ASKRIGOR_SAFETY_LIMITS=on` written**
   (103 names, 102 before); research-mcp recreated at 01:35:26 UTC, healthy (no automatic undo); the service sees the
   name and reads it on with the other lines as before; in the live container, an in-process `finalize_research` call

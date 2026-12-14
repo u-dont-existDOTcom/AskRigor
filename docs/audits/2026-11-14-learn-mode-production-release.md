@@ -10,7 +10,7 @@
 - **Contents:** #461, after #453's merge:
   - `fd204aa0`: the release record of #453. `afb8a349`: 14 Nov named as a date whose releases change nothing people
     would notice, in the comment the public "What's new" page keeps for such dates.
-  - `75654d2d`: learn mode. A switch on the account (`research_use_accounts.learn_menu_choices`, off by default),
+  - <a id="learn-mode"></a>`75654d2d`: learn mode. A switch on the account (`research_use_accounts.learn_menu_choices`, off by default),
     turned on only on a dev account while AskRigor's own planning call is on, and turned off for any account in any
     state, which deletes what was kept. While it is on, each `plan_research` call that carries the person's answer
     keeps one row in `research_menu_choices`: the lane, whether it was "you decide", each task's kind, what it could

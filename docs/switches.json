@@ -2,9 +2,9 @@
   "about": [
     "Every behaviour switch the server reads, and its configuration, so nothing finished stays on only for the owner's development accounts unnoticed. tests/switch-registry.test.ts keeps it complete; scripts/switches-report.mts prints the list each release record pastes.",
     "switches: one entry per switch. setting is the environment variable name, or null where the code itself decides. modes are the values the code reads (any other value is off). who is dev (only the owner's development accounts), dev_default (development accounts start on and others can opt in), everyone_by_setting, or owner_tool (a tool for the owner's own testing and review). A switch with the modes off, trial, dev and on is placed where production has it, by the newest release record on main that says; one released off for testing on development accounts is dev.",
-    "gates says in one sentence what holds while it is on. owner_answer is the decision as docs/design-decisions.md gives it, or null where it gives none (note then says what the code cites). since is the release record and line that first switched it on, or, where no record on main does, the first that shows it on (note says so), or null. finished is yes, no or untested. paid is no, or the measured cost with its source. next_step_due records a calendar date, or awaiting owner date when a finished dev or dev_default entry has no agreed date. Other entries may use null.",
+    "gates says in one sentence what holds while it is on. owner_answer is the decision in the area linked from docs/design-decisions.md, or null where it gives none (note then says what the code cites). since is the release record and section that first switched it on, or, where no record on main does, the first that shows it on (note says so), or null. finished is yes, no or untested. paid is no, or the measured cost with its source. next_step_due records a calendar date, or awaiting owner date when a finished dev or dev_default entry has no agreed date. Other entries may use null.",
     "configuration: every other environment setting the code or the n8n workflow reads (addresses, keys, models, caps, timeouts, file paths), one line each. Only names are written here, never a value.",
-    "code: file:line where the code reads the setting or makes the check, as of the branch that wrote this registry; a check's line is the one after its // switch: marker."
+    "code: cite file#symbol for the setting, function or check. Cite decisions by area file and stable ID, and records by heading or explicit anchor. Keep these names when moving text."
   ],
   "as_of": {
     "main": "9012995d",
@@ -20,20 +20,20 @@
       ],
       "who": "dev",
       "gates": "Right after the quick answer is registered, AskRigor's own call to Claude plans the research: what the question is about, the one question to ask first or none, and the research tasks.",
-      "owner_answer": "Owner answer 298b, 13 Nov 2026 (docs/design-decisions.md:135)",
-      "since": "docs/audits/2026-11-13-research-planner-production-release.md:66",
+      "owner_answer": "Owner answer 298b, 13 Nov 2026 (docs/design-decisions/research.md#research-planner)",
+      "since": "docs/audits/2026-11-13-research-planner-production-release.md#planner-settings",
       "finished": "yes",
-      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions.md:134); at most USD 1.5 a day and 20 plans a day per account (docs/audits/2026-11-13-research-planner-production-release.md:67-68)",
-      "next_step": "The owner's question whether it goes to every account, which needs a spend ceiling and the notice to say the question goes to Anthropic (docs/design-decisions.md:135).",
+      "paid": "6 to 9 US cents and 10 to 22 seconds a plan on the test questions (docs/design-decisions/research.md#research-planner); at most USD 1.5 a day and 20 plans a day per account (docs/audits/2026-11-13-research-planner-production-release.md#planner-settings)",
+      "next_step": "The owner's question whether it goes to every account, which needs a spend ceiling and the notice to say the question goes to Anthropic (docs/design-decisions/research.md#research-planner).",
       "next_step_due": "awaiting owner date",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1270",
-        "apps/research-mcp/src/atlas/account-features.ts:162",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/atlas/account-features.ts:439",
-        "apps/research-mcp/src/atlas/account-features.ts:443",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:960"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER",
+        "apps/research-mcp/src/atlas/account-features.ts#loadAtlasAccountFeatures",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#planner",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#planned",
+        "apps/research-mcp/src/atlas/account-features.ts#researchPlanner",
+        "apps/research-mcp/src/atlas/account-features.ts#researchPlannerFromEnv",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#activePlanner"
       ]
     },
     {
@@ -44,15 +44,15 @@
       ],
       "who": "dev",
       "gates": "At the final check, AskRigor's own call to Claude reviews the draft against the person's words and gives advice only; it never stops an answer.",
-      "owner_answer": "Owner answer 301a, 13 Nov 2026 (docs/design-decisions.md:139)",
-      "since": "docs/audits/2026-11-13-answer-review-production-release.md:26",
+      "owner_answer": "Owner answer 301a, 13 Nov 2026 (docs/design-decisions/research.md#draft-reviewer)",
+      "since": "docs/audits/2026-11-13-answer-review-production-release.md#reviewer-settings",
       "finished": "yes",
-      "paid": "7 to 10 US cents and 23 to 39 seconds a review, measured 13 Nov 2026 (apps/research-mcp/src/research-reviewer.ts:368); at most USD 3 a day (docs/audits/2026-11-13-answer-review-production-release.md:26)",
-      "next_step": "The owner's question whether it goes to every account (docs/design-decisions.md:139).",
+      "paid": "7 to 10 US cents and 23 to 39 seconds a review, measured 13 Nov 2026 (apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_EFFORT); at most USD 3 a day (docs/audits/2026-11-13-answer-review-production-release.md#reviewer-settings)",
+      "next_step": "The owner's question whether it goes to every account (docs/design-decisions/research.md#draft-reviewer).",
       "next_step_due": "awaiting owner date",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:351",
-        "apps/research-mcp/src/register-tools.ts:3174"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER",
+        "apps/research-mcp/src/register-tools.ts#configuredReviewer"
       ]
     },
     {
@@ -63,19 +63,19 @@
       ],
       "who": "dev",
       "gates": "Once a final check passes, a second model reads the answer and its findings card for what exact checks can't judge, and adds notes only.",
-      "owner_answer": "Owner answer 221, 2 Nov 2026 (docs/design-decisions.md:287)",
+      "owner_answer": "Owner answer 221, 2 Nov 2026 (docs/design-decisions/final-check.md#meaning-judge)",
       "since": null,
       "finished": "no",
-      "paid": "USD 0.029 a call on average, at most USD 0.069, over 111 calls (docs/audits/2026-11-04-meaning-judge-validation.md:12-13)",
-      "next_step": "Revise job 2's rule and validate on a regression run nothing has read; switching it on, even for the dev accounts, stays the owner's decision (docs/audits/2026-11-04-meaning-judge-validation.md:70-73).",
+      "paid": "USD 0.029 a call on average, at most USD 0.069, over 111 calls (docs/audits/2026-11-04-meaning-judge-validation.md#what-was-measured)",
+      "next_step": "Revise job 2's rule and validate on a regression run nothing has read; switching it on, even for the dev accounts, stays the owner's decision (docs/audits/2026-11-04-meaning-judge-validation.md#what-it-comes-to).",
       "next_step_due": null,
-      "note": "No release record on main switches it on; the 25 Nov record reads it as not set (docs/audits/2026-11-25-server-fixes-gemini-allow-page-production-release.md:155-156). Job 2 did not hold up on new data (docs/audits/2026-11-04-meaning-judge-validation.md:63).",
+      "note": "No release record on main switches it on; the 25 Nov record reads it as not set (docs/audits/2026-11-25-server-fixes-gemini-allow-page-production-release.md#readers). Job 2 did not hold up on new data (docs/audits/2026-11-04-meaning-judge-validation.md#what-it-comes-to).",
       "code": [
-        "apps/research-mcp/src/meaning-judge.ts:399",
-        "apps/research-mcp/src/atlas/account-features.ts:162",
-        "apps/research-mcp/src/register-tools.ts:3412",
-        "apps/research-mcp/src/atlas/account-features.ts:423",
-        "apps/research-mcp/src/atlas/account-features.ts:427"
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE",
+        "apps/research-mcp/src/atlas/account-features.ts#loadAtlasAccountFeatures",
+        "apps/research-mcp/src/register-tools.ts#meaningJudgeFromEnv",
+        "apps/research-mcp/src/atlas/account-features.ts#meaningJudge",
+        "apps/research-mcp/src/atlas/account-features.ts#meaningJudgeFromEnv"
       ]
     },
     {
@@ -87,17 +87,17 @@
       "who": "dev",
       "gates": "The final check keeps a signed ledger of each problem it reports, so a later check can tell a problem that was fixed from one that was only answered.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:107",
+      "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release",
       "finished": "untested",
       "paid": "no",
       "next_step": "Record how it is tested on the owner's runs, then the owner's question whether ASKRIGOR_FINDINGS_LEDGER_ACCOUNTS becomes all.",
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry for it; the code cites owner answers 338a and 339a and the design of 17 Nov 2026 (apps/research-mcp/src/findings-ledger.ts:9). The earliest record on main that shows it on reads it \"as before\"; the record that switched it on is not on main. No measurement of it was found in docs/audits.",
+      "note": "docs/design-decisions.md has no entry for it; the code cites owner answers 338a and 339a and the design of 17 Nov 2026 (apps/research-mcp/src/findings-ledger.ts#FINDINGS_LEDGER_RULES_VERSION). The earliest record on main that shows it on reads it \"as before\"; the record that switched it on is not on main. No measurement of it was found in docs/audits.",
       "code": [
-        "apps/research-mcp/src/findings-ledger.ts:76",
-        "apps/research-mcp/src/register-tools.ts:3151",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1606",
-        "apps/research-mcp/src/register-tools.ts:3995"
+        "apps/research-mcp/src/findings-ledger.ts#ASKRIGOR_FINDINGS_LEDGER",
+        "apps/research-mcp/src/register-tools.ts#findingsLedger",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#findingsLedger",
+        "apps/research-mcp/src/register-tools.ts#findingsLedgerFor"
       ]
     },
     {
@@ -111,23 +111,23 @@
       ],
       "who": "dev",
       "gates": "The note that closes a checked answer counts what was read of each study and says how, and shows the paper's own sentence where AskRigor finds it.",
-      "owner_answer": "Owner answer 416a, 24 Nov 2026; owner answer 486 1b, 10 Dec 2026: it stays only for the dev accounts (docs/design-decisions.md:89)",
-      "since": "docs/audits/2026-11-29-owner-answer-442-production-release.md:21",
+      "owner_answer": "Owner answer 416a, 24 Nov 2026; owner answer 486 1b, 10 Dec 2026: it stays only for the dev accounts (docs/design-decisions/research.md#study-reading-counts)",
+      "since": "docs/audits/2026-11-29-owner-answer-442-production-release.md#dev-account-settings",
       "finished": "yes",
-      "paid": "no: no model call; the replay on 8 saved answers cost $0 (docs/audits/2026-11-29-owner-answer-442-production-release.md:26-27)",
-      "next_step": "None decided: on 10 Dec 2026 the owner chose to keep it only for his dev accounts (owner answer 486 1b, docs/design-decisions.md:89); when it is next reviewed waits for his date.",
+      "paid": "no: no model call; the replay on 8 saved answers cost $0 (docs/audits/2026-11-29-owner-answer-442-production-release.md#evidence-before-release)",
+      "next_step": "None decided: on 10 Dec 2026 the owner chose to keep it only for his dev accounts (owner answer 486 1b, docs/design-decisions/research.md#study-reading-counts); when it is next reviewed waits for his date.",
       "next_step_due": "awaiting owner date",
-      "note": "docs/design-decisions.md's build note reads \"not released\" (docs/design-decisions.md:89); production has it at dev since 29 Nov 2026, and owner answer 486 1b keeps it there.",
+      "note": "docs/design-decisions.md's build note reads \"not released\" (docs/design-decisions/research.md#study-reading-counts); production has it at dev since 29 Nov 2026, and owner answer 486 1b keeps it there.",
       "code": [
-        "apps/research-mcp/src/config.ts:520",
-        "apps/research-mcp/src/register-tools.ts:2583",
-        "apps/research-mcp/src/register-tools.ts:3177",
-        "apps/research-mcp/src/register-tools.ts:3239",
-        "apps/research-mcp/src/register-tools.ts:4010",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208",
-        "apps/research-mcp/src/research-trial.ts:37"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_CLOSING_COMPARISON",
+        "apps/research-mcp/src/register-tools.ts#closingComparison",
+        "apps/research-mcp/src/register-tools.ts#devResearcher",
+        "apps/research-mcp/src/register-tools.ts#researchSwitchModes",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#closingComparison",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
     {
@@ -141,22 +141,22 @@
       ],
       "who": "everyone_by_setting",
       "gates": "AskRigor tells the AI to follow every step of the AskRigor protocol precisely: in inspect and, on Gemini, at the end of every successful result but load_protocol's.",
-      "owner_answer": "Asked by the owner, 27 Nov 2026; trial, dev and on each need the owner's yes; owner answer 486 2a, 10 Dec 2026: on for every account with the next release (docs/design-decisions.md:103)",
-      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md:78",
+      "owner_answer": "Asked by the owner, 27 Nov 2026; trial, dev and on each need the owner's yes; owner answer 486 2a, 10 Dec 2026: on for every account with the next release (docs/design-decisions/research.md#full-protocol-for-everyone)",
+      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#deployed-settings",
       "finished": "yes",
-      "paid": "no model call; the measured cost is time: preferred on 6 of 9 questions by a blind judge, median time 4% longer (docs/audits/2026-11-29-owner-answer-442-production-release.md:27-28)",
+      "paid": "no model call; the measured cost is time: preferred on 6 of 9 questions by a blind judge, median time 4% longer (docs/audits/2026-11-29-owner-answer-442-production-release.md#evidence-before-release)",
       "next_step": null,
       "next_step_due": null,
       "note": "Switched from dev to on for every account in the 13 Dec 2026 release (owner answer 486 2a).",
       "code": [
-        "apps/research-mcp/src/config.ts:460",
-        "apps/research-mcp/src/register-tools.ts:2569",
-        "apps/research-mcp/src/register-tools.ts:4010",
-        "apps/research-mcp/src/register-tools.ts:5749",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208",
-        "apps/research-mcp/src/research-trial.ts:37"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_FULL_PROTOCOL",
+        "apps/research-mcp/src/register-tools.ts#fullProtocolFor",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/register-tools.ts#geminiFullProtocolApplies",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#fullProtocolFor",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
     {
@@ -170,24 +170,24 @@
       ],
       "who": "dev",
       "gates": "The research menu accounts for each point of the quick answer a person would act on: a task covers it, or it is left out with a reason.",
-      "owner_answer": "Owner answer 413a, the research half, 24 Nov 2026 (docs/design-decisions.md:95)",
+      "owner_answer": "Owner answer 413a, the research half, 24 Nov 2026 (docs/design-decisions/research.md#register-actionable-claims)",
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "The measurement, before any release question (docs/design-decisions.md:95).",
+      "next_step": "The measurement, before any release question (docs/design-decisions/research.md#register-actionable-claims).",
       "next_step_due": null,
-      "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:39-40).",
+      "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#full-protocol-switch).",
       "code": [
-        "apps/research-mcp/src/config.ts:434",
-        "apps/research-mcp/src/register-tools.ts:2563",
-        "apps/research-mcp/src/register-tools.ts:4010",
-        "apps/research-mcp/src/register-tools.ts:5863",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1606",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208",
-        "apps/research-mcp/src/research-trial.ts:37"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_CLAIM_ACCOUNTING",
+        "apps/research-mcp/src/register-tools.ts#claimAccounting",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/register-tools.ts#researchSwitchModes",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#claimAccounting",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#planResearchAction",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#plainAnswerRequest",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
     {
@@ -201,27 +201,27 @@
       ],
       "who": "dev",
       "gates": "Registering the quick answer hands over HRP's core, the exact text load_protocol serves, and the final check notes when no receipt shows it.",
-      "owner_answer": "Owner answer 412a with option c, 24 Nov 2026 (docs/design-decisions.md:99)",
+      "owner_answer": "Owner answer 412a with option c, 24 Nov 2026 (docs/design-decisions/research.md#deliver-hrp-core)",
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "Test before and after in the owner's ChatGPT; a release question only if answers improve (docs/design-decisions.md:99).",
+      "next_step": "Test before and after in the owner's ChatGPT; a release question only if answers improve (docs/design-decisions/research.md#deliver-hrp-core).",
       "next_step_due": null,
-      "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:39).",
+      "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#full-protocol-switch).",
       "code": [
-        "apps/research-mcp/src/config.ts:442",
-        "apps/research-mcp/src/register-tools.ts:2567",
-        "apps/research-mcp/src/register-tools.ts:3177",
-        "apps/research-mcp/src/register-tools.ts:3191",
-        "apps/research-mcp/src/register-tools.ts:4010",
-        "apps/research-mcp/src/register-tools.ts:4050",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1606",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208",
-        "apps/research-mcp/src/register-tools.ts:3193",
-        "apps/research-mcp/src/research-trial.ts:37"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_HRP_CORE",
+        "apps/research-mcp/src/register-tools.ts#hrpCoreFor",
+        "apps/research-mcp/src/register-tools.ts#devResearcher",
+        "apps/research-mcp/src/register-tools.ts#coreChecked",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/register-tools.ts#hrpCoreReceiptsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#hrpCoreFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#hrpCoreReceipt",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#fullProtocolLine",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/register-tools.ts#laneAsked",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
     {
@@ -235,21 +235,21 @@
       ],
       "who": "dev",
       "gates": "AskRigor's own plan reaches for evidence one step away where its searches found little direct evidence, and says it is indirect.",
-      "owner_answer": "Promise P90, 24 Nov 2026 (docs/design-decisions.md:115)",
+      "owner_answer": "Promise P90, 24 Nov 2026 (docs/design-decisions/research.md#indirect-evidence-search)",
       "since": null,
       "finished": "untested",
       "paid": "no: it changes the planning call's rules, not its number",
-      "next_step": "Test it: docs/design-decisions.md rules out shipping it untested (docs/design-decisions.md:115).",
+      "next_step": "Test it: docs/design-decisions.md rules out shipping it untested (docs/design-decisions/research.md#indirect-evidence-search).",
       "next_step_due": null,
-      "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:40).",
+      "note": "Released off on 28 Nov 2026 (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#full-protocol-switch).",
       "code": [
-        "apps/research-mcp/src/config.ts:451",
-        "apps/research-mcp/src/register-tools.ts:2580",
-        "apps/research-mcp/src/register-tools.ts:4010",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208",
-        "apps/research-mcp/src/research-trial.ts:37"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PLAN_INDIRECT",
+        "apps/research-mcp/src/register-tools.ts#indirectEvidence",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#indirectEvidence",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
     {
@@ -260,18 +260,18 @@
       ],
       "who": "dev",
       "gates": "AskRigor's own planning call can give a question that needs the person's answers before research a first look: danger signs and one to three questions.",
-      "owner_answer": "Owner answer 457, 2 Dec 2026 (docs/design-decisions.md:171); owner answer 466a, 3 Dec 2026 (docs/design-decisions.md:174)",
-      "since": "docs/audits/2026-12-02-owner-answer-460a-production-release.md:4",
+      "owner_answer": "Owner answer 457, 2 Dec 2026 (docs/design-decisions/research.md#first-look); owner answer 466a, 3 Dec 2026 (docs/design-decisions/research.md#planner-only-first-look)",
+      "since": "docs/audits/2026-12-02-owner-answer-460a-production-release.md#first-look",
       "finished": "untested",
-      "paid": "no call of its own: it is part of the planning call's reply (apps/research-mcp/src/first-look.ts:11)",
-      "next_step": "Record how the trial is judged, then the owner's question about other accounts (docs/design-decisions.md:171).",
+      "paid": "no call of its own: it is part of the planning call's reply (apps/research-mcp/src/first-look.ts#FIRST_LOOK_RUBRIC)",
+      "next_step": "Record how the trial is judged, then the owner's question about other accounts (docs/design-decisions/research.md#first-look).",
       "next_step_due": null,
-      "note": "docs/design-decisions.md still reads \"not released\" (docs/design-decisions.md:171).",
+      "note": "docs/design-decisions.md still reads \"not released\" (docs/design-decisions/research.md#first-look).",
       "code": [
-        "apps/research-mcp/src/config.ts:493",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/register-tools.ts:2588"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_FIRST_LOOK",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#firstLook",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#firstLookLine",
+        "apps/research-mcp/src/register-tools.ts#firstLookEnabledFromEnv"
       ]
     },
     {
@@ -283,17 +283,17 @@
       ],
       "who": "dev",
       "gates": "The final-check panel previews a filterable evidence explorer of each source's reading record and the quotes the check found.",
-      "owner_answer": "Owner answer 443 3a, 29 Nov 2026 (docs/design-decisions.md:271)",
+      "owner_answer": "Owner answer 443 3a, 29 Nov 2026 (docs/design-decisions/final-check.md#evidence-explorer)",
       "since": null,
       "finished": "untested",
       "paid": "no",
       "next_step": "The owner's question whether to switch it on for the dev accounts.",
       "next_step_due": null,
-      "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md:56).",
+      "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md#switched-off).",
       "code": [
-        "apps/research-mcp/src/config.ts:525",
-        "apps/research-mcp/src/register-tools.ts:3177",
-        "apps/research-mcp/src/register-tools.ts:3183"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_EVIDENCE_EXPLORER",
+        "apps/research-mcp/src/register-tools.ts#explorerEnabled",
+        "apps/research-mcp/src/register-tools.ts#evidenceExplorerModeFromEnv"
       ]
     },
     {
@@ -305,21 +305,21 @@
       ],
       "who": "dev",
       "gates": "Inside a dev account's own test window, the person's AI can submit the research plan itself instead of AskRigor's paid planning call, for a comparison.",
-      "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions.md:480-484)",
+      "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial)",
       "since": null,
       "finished": "untested",
-      "paid": "no: that arm makes no paid planning call (docs/design-decisions.md:482)",
-      "next_step": "The comparison, on the owner's yes (docs/design-decisions.md:483-484).",
+      "paid": "no: that arm makes no paid planning call (docs/design-decisions/spending.md#own-ai-planner-trial)",
+      "next_step": "The comparison, on the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial).",
       "next_step_due": null,
-      "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md:57).",
+      "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md#switched-off).",
       "code": [
-        "apps/research-mcp/src/config.ts:482",
-        "apps/research-mcp/src/register-tools.ts:4150",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:960",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:966",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:972"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_OWN_AI_PLANNER",
+        "apps/research-mcp/src/register-tools.ts#ownAiPlannerFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#trialArm",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#ownAi",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#activePlanner",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#plannerTrialArm",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#additionsWindowOpen"
       ]
     },
     {
@@ -328,15 +328,15 @@
       "modes": null,
       "who": "dev",
       "gates": "In the own-AI arm of a dev account's test window that also sets ownAiPlanAdditions, after AskRigor accepts the plan the person's AI submitted, the paid planner proposes up to four tasks the plan is missing, marked as its additions and run on top of the AI's own tasks.",
-      "owner_answer": "Owner answer 497b, 10 Dec 2026, and his answer 504 of 12 Dec 2026 on how it is compared (docs/design-decisions.md:489-496)",
+      "owner_answer": "Owner answer 497b, 10 Dec 2026, and his answer 504 of 12 Dec 2026 on how it is compared (docs/design-decisions/spending.md#own-ai-planner-trial)",
       "since": null,
       "finished": "untested",
-      "paid": "yes: one paid planner call per registration, within the research planner's caps; about 4 to 9 US cents a call, not yet measured for this use (docs/superpowers/plans/2026-11-30-own-ai-planner-trial.md:92-93)",
-      "next_step": "The owner's maximum extra time (his question 506), then the comparison on his yes (docs/design-decisions.md:493-494).",
+      "paid": "yes: one paid planner call per registration, within the research planner's caps; about 4 to 9 US cents a call, not yet measured for this use (docs/superpowers/plans/2026-11-30-own-ai-planner-trial.md#what-the-third-arm-adds)",
+      "next_step": "The owner's maximum extra time (his question 506), then the comparison on his yes (docs/design-decisions/spending.md#own-ai-planner-trial).",
       "next_step_due": null,
       "note": "Built in draft #674, off by default, not released.",
       "code": [
-        "apps/research-mcp/src/research-contributor-access-tool.ts:972"
+        "apps/research-mcp/src/research-contributor-access-tool.ts#additionsWindowOpen"
       ]
     },
     {
@@ -349,17 +349,17 @@
       ],
       "who": "dev",
       "gates": "AskRigor's results say what a tool does and whose rule or setting applies, instead of giving the AI orders in the tool's own voice.",
-      "owner_answer": "Asked by the owner, 4 Dec 2026; the owner approves the words in the release question (docs/design-decisions.md:107)",
+      "owner_answer": "Asked by the owner, 4 Dec 2026; the owner approves the words in the release question (docs/design-decisions/research.md#tool-result-explanations)",
       "since": null,
       "finished": "untested",
       "paid": "no",
-      "next_step": "The owner's yes to the words in the release question, then one research in his ChatGPT and one in his Claude with it on (docs/design-decisions.md:107).",
+      "next_step": "The owner's yes to the words in the release question, then one research in his ChatGPT and one in his Claude with it on (docs/design-decisions/research.md#tool-result-explanations).",
       "next_step_due": null,
-      "note": "Built behind the switch, off, not released (docs/design-decisions.md:107).",
+      "note": "Built behind the switch, off, not released (docs/design-decisions/research.md#tool-result-explanations).",
       "code": [
-        "apps/research-mcp/src/config.ts:469",
-        "apps/research-mcp/src/config.ts:478",
-        "apps/research-mcp/src/register-tools.ts:4023"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PLAIN_GUIDANCE",
+        "apps/research-mcp/src/config.ts#plainGuidanceHolds",
+        "apps/research-mcp/src/register-tools.ts#plainGuidanceForCall"
       ]
     },
     {
@@ -372,19 +372,19 @@
       ],
       "who": "dev",
       "gates": "The person's own AI has a fresh reader and a reader from another AI company check that its finished answer makes sense, and AskRigor checks their declared readings in code and sorts the flagged problems into items to fix and notes.",
-      "owner_answer": "Decided by the owner, 30 Nov 2026 (build) and 8 Dec 2026 (no Venice); rebuilt without a server reader, 10 Dec 2026; which flagged problems must be fixed awaits the owner (docs/design-decisions.md:259-260)",
+      "owner_answer": "Decided by the owner, 30 Nov 2026 (build) and 8 Dec 2026 (no Venice); rebuilt without a server reader, 10 Dec 2026; which flagged problems must be fixed awaits the owner (docs/design-decisions/final-check.md#caller-sense-check)",
       "since": null,
       "finished": "untested",
-      "paid": "no: AskRigor makes no API call for it; the person's own AI runs both readers. Each submission reruns the ordinary final check, whose own readers, where they are on, can make a call (apps/research-mcp/src/sense-check.ts:263-264)",
-      "next_step": "The owner's decision on which flagged problems must be fixed, the open points before the switch is set (docs/superpowers/plans/2026-12-10-w17d-sense-check-own-ai.md:44), then a trial on the owner's development accounts.",
+      "paid": "no: AskRigor makes no API call for it; the person's own AI runs both readers. Each submission reruns the ordinary final check, whose own readers, where they are on, can make a call (apps/research-mcp/src/sense-check.ts#SenseCheckMode)",
+      "next_step": "The owner's decision on which flagged problems must be fixed, the open points before the switch is set (docs/superpowers/plans/2026-12-10-w17d-sense-check-own-ai.md#before-enabling-sense-check), then a trial on the owner's development accounts.",
       "next_step_due": null,
-      "note": "Built behind the switch, off, not released; nothing sets it (docs/design-decisions.md:259).",
+      "note": "Built behind the switch, off, not released; nothing sets it (docs/design-decisions/final-check.md#caller-sense-check).",
       "code": [
-        "apps/research-mcp/src/sense-check.ts:269",
-        "apps/research-mcp/src/sense-check.ts:274",
-        "apps/research-mcp/src/register-tools.ts:2574",
-        "apps/research-mcp/src/register-tools.ts:3130",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727"
+        "apps/research-mcp/src/sense-check.ts#ASKRIGOR_SENSE_CHECK",
+        "apps/research-mcp/src/sense-check.ts#senseCheckHoldsFor",
+        "apps/research-mcp/src/register-tools.ts#senseCheckFor",
+        "apps/research-mcp/src/register-tools.ts#senseCheckHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#senseCheckFor"
       ]
     },
     {
@@ -397,7 +397,7 @@
       ],
       "who": "dev",
       "gates": "AskRigor warns when a printed percentage disagrees with its count and computes other figures when the AI names the cells and declares their roles.",
-      "owner_answer": "Owner answer 516a, 12 Dec 2026 (docs/design-decisions.md:699)",
+      "owner_answer": "Owner answer 516a, 12 Dec 2026 (docs/design-decisions/research.md#table-facts)",
       "since": null,
       "finished": "no",
       "paid": "no",
@@ -405,13 +405,13 @@
       "next_step_due": null,
       "note": "Draft. The switch defaults to off. The cell index expires with the document handle.",
       "code": [
-        "apps/research-mcp/src/config.ts:504",
-        "apps/research-mcp/src/register-tools.ts:446",
-        "apps/research-mcp/src/register-tools.ts:4059",
-        "apps/research-mcp/src/register-tools.ts:4063",
-        "apps/research-mcp/src/research-trial.ts:37",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_TABLE_FACTS",
+        "apps/research-mcp/src/register-tools.ts#tableFactsSwitchOn",
+        "apps/research-mcp/src/register-tools.ts#tableFactsFor",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchHolds",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState"
       ]
     },
     {
@@ -420,20 +420,20 @@
       "modes": null,
       "who": "dev",
       "gates": "Learn mode, which the person turns on by saying so, keeps the account's own answers to the menu of next tasks to inform its later plans, while AskRigor's own planning call is on.",
-      "owner_answer": "Owner answer 303a, 14 Nov 2026 (docs/design-decisions.md:178)",
-      "since": "docs/audits/2026-11-14-learn-mode-production-release.md:13",
+      "owner_answer": "Owner answer 303a, 14 Nov 2026 (docs/design-decisions/research.md#learn-mode)",
+      "since": "docs/audits/2026-11-14-learn-mode-production-release.md#learn-mode",
       "finished": "untested",
       "paid": "no",
-      "next_step": "The owner's question about every account (docs/design-decisions.md:178).",
+      "next_step": "The owner's question about every account (docs/design-decisions/research.md#learn-mode).",
       "next_step_due": null,
       "note": "No measurement of whether the kept choices improve the plans was found in docs/audits.",
       "code": [
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1597",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1606",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1601",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1762",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:2704"
+        "apps/research-mcp/src/research-contributor-access-tool.ts#setResearchSteering",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#learning",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#learnModeInspectSentence",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#learnMenuChoices",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#learnMode",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#shownSteering"
       ]
     },
     {
@@ -442,20 +442,20 @@
       "modes": null,
       "who": "dev",
       "gates": "The research menu names the one question to ask the person before research, or none, and a refused menu comes back with that place marked.",
-      "owner_answer": "Owner answers 294c, 296b and 297c, 12 and 13 Nov 2026 (docs/design-decisions.md:131)",
-      "since": "docs/audits/2026-11-13-greptile-fixes-question-named-production-release.md:8",
+      "owner_answer": "Owner answers 294c, 296b and 297c, 12 and 13 Nov 2026 (docs/design-decisions/research.md#balanced-time-confirmation)",
+      "since": "docs/audits/2026-11-13-greptile-fixes-question-named-production-release.md#named-question",
       "finished": "no",
       "paid": "no",
       "next_step": "The owner's question whether the menu's named question stays for the dev accounts now that AskRigor's own planning call names it (owner answer 298b).",
       "next_step_due": null,
-      "note": "Round 6 on that build scored 2 of 5 (docs/design-decisions.md:130); owner answer 298b, the same day, gave the question to AskRigor's own planning call (docs/design-decisions.md:131).",
+      "note": "Round 6 on that build scored 2 of 5 (docs/design-decisions/research.md#balanced-time-confirmation); owner answer 298b, the same day, gave the question to AskRigor's own planning call (docs/design-decisions/research.md#balanced-time-confirmation).",
       "code": [
-        "apps/research-mcp/src/register-tools.ts:5851",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1546",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1606",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:940",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1258",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:2915"
+        "apps/research-mcp/src/register-tools.ts#named-question",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#registrationMenuOutline",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#planResearchAction",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#steering_choice",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#named",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#steeringChoiceLeftOut"
       ]
     },
     {
@@ -464,14 +464,14 @@
       "modes": null,
       "who": "dev_default",
       "gates": "The 30-day error log keeps the search words of failed searches for a dev account unless it turned that off; every other account starts off and can turn it on.",
-      "owner_answer": "Owner answers 432 1b 2a 3a and 433a, 27 to 28 Nov 2026 (docs/design-decisions.md:618); the developer-account default stays on, owner answer 434a, 28 Nov 2026 (docs/design-decisions.md:626)",
-      "since": "docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:21-22",
+      "owner_answer": "Owner answers 432 1b 2a 3a and 433a, 27 to 28 Nov 2026 (docs/design-decisions/error-log.md#research-error-log); the developer-account default stays on, owner answer 434a, 28 Nov 2026 (docs/design-decisions/error-log.md#failed-search-opt-in)",
+      "since": "docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#error-log",
       "finished": "yes",
       "paid": "no",
       "next_step": "Each release record confirms the developer-account default stays as owner answer 434a decided.",
       "next_step_due": "awaiting owner date",
       "code": [
-        "apps/research-mcp/src/failed-search-preference.ts:17"
+        "apps/research-mcp/src/failed-search-preference.ts#keepFailedSearchesByDefault"
       ]
     },
     {
@@ -480,18 +480,18 @@
       "modes": null,
       "who": "dev_default",
       "gates": "The private research record saves a dev account's research steps unless it chose off, and a dev account keeps its record when it leaves active status; every other account starts off and can turn it on.",
-      "owner_answer": "Keep a private, durable account record of the research steps, 8 Dec 2026; the owner decides when it is ready to merge or release (docs/design-decisions.md:659)",
-      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md:28",
+      "owner_answer": "Keep a private, durable account record of the research steps, 8 Dec 2026; the owner decides when it is ready to merge or release (docs/design-decisions/error-log.md#research-record)",
+      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#what-the-release-carries",
       "finished": "untested",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "note": "Released 13 Dec 2026 (owner answer 518a): on by default for the dev accounts, off for everyone else until they turn it on.",
       "code": [
-        "apps/research-mcp/src/research-full-call-log.ts:11",
-        "apps/research-mcp/src/atlas/pages-http.ts:1248",
-        "apps/research-mcp/src/atlas/pages-http.ts:1656",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727"
+        "apps/research-mcp/src/research-full-call-log.ts#fullCallLogByDefault",
+        "apps/research-mcp/src/atlas/pages-http.ts#recordSection",
+        "apps/research-mcp/src/atlas/pages-http.ts#setPreference",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#confirmRecordRevoke"
       ]
     },
     {
@@ -500,15 +500,15 @@
       "modes": null,
       "who": "dev_default",
       "gates": "The private 30-day full call log keeps a dev account's tool calls unless it chose off; every other account starts off and can turn it on.",
-      "owner_answer": "Keep a private full call log for dev accounts and accounts that opt in, 5 Dec 2026 (docs/design-decisions.md:655)",
-      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md:28",
+      "owner_answer": "Keep a private full call log for dev accounts and accounts that opt in, 5 Dec 2026 (docs/design-decisions/error-log.md#private-call-log)",
+      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#what-the-release-carries",
       "finished": "untested",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "note": "Released 13 Dec 2026 (owner answer 518a): on by default for the dev accounts, off for everyone else until they turn it on.",
       "code": [
-        "apps/research-mcp/src/research-full-call-log.ts:11"
+        "apps/research-mcp/src/research-full-call-log.ts#fullCallLogByDefault"
       ]
     },
     {
@@ -517,19 +517,19 @@
       "modes": null,
       "who": "owner_tool",
       "gates": "A dev account can pause AskRigor's own planning call for itself for at most two hours, so a test round compares research with and without it.",
-      "owner_answer": "Owner answer 395b, 21 Nov 2026 (docs/design-decisions.md:155)",
-      "since": "docs/audits/2026-11-21-owner-answer-399b-production-release.md:12",
+      "owner_answer": "Owner answer 395b, 21 Nov 2026 (docs/design-decisions/research.md#research-test-window)",
+      "since": "docs/audits/2026-11-21-owner-answer-399b-production-release.md#planner-pause",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions.md:155).",
+      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions/research.md#research-test-window).",
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:162",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1606",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1658",
-        "apps/research-mcp/src/atlas/account-features.ts:167",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1616"
+        "apps/research-mcp/src/atlas/account-features.ts#plannerPausedUntil",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#pausedUntil",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#pause_research_planner",
+        "apps/research-mcp/src/atlas/account-features.ts#plannerPausedUntilFromEnv",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#withoutLane"
       ]
     },
     {
@@ -538,15 +538,15 @@
       "modes": null,
       "who": "owner_tool",
       "gates": "A dev account can open a test window of at most two hours that turns one research switch on or off for itself, so the same question can be asked with it and without it.",
-      "owner_answer": "Owner answers 413a and 412a and promise P90, 24 Nov 2026, and the full-protocol line, 28 Nov 2026, as the code cites them (apps/research-mcp/src/research-contributor-access-tool.ts:1605); docs/design-decisions.md names the window (docs/design-decisions.md:115)",
+      "owner_answer": "Owner answers 413a and 412a and promise P90, 24 Nov 2026, and the full-protocol line, 28 Nov 2026, as the code cites them (apps/research-mcp/src/research-contributor-access-tool.ts#set_research_trial); docs/design-decisions.md names the window (docs/design-decisions/research.md#indirect-evidence-search)",
       "since": null,
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "The 28 Nov record shows it already released, when it gained fullProtocol (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:41); no record on main shows its first release.",
+      "note": "The 28 Nov record shows it already released, when it gained fullProtocol (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#full-protocol-switch); no record on main shows its first release.",
       "code": [
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1684"
+        "apps/research-mcp/src/research-contributor-access-tool.ts#set_research_trial"
       ]
     },
     {
@@ -556,16 +556,16 @@
       "who": "owner_tool",
       "gates": "Only a dev account may name a Gemini model trial arm for the video scout or the video reading.",
       "owner_answer": null,
-      "since": "docs/audits/2026-10-22-owner-answers-138-154-production-release.md:17-18",
+      "since": "docs/audits/2026-10-22-owner-answers-138-154-production-release.md#scout-and-gemini",
       "finished": "yes",
       "paid": "no: Gemini runs only on a key declared to have no billing",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry; the code cites owner answer 146b (apps/research-mcp/src/register-tools.ts:4719).",
+      "note": "docs/design-decisions.md has no entry; the code cites owner answer 146b (apps/research-mcp/src/register-tools.ts#MODEL_TRIAL_DEV_ONLY).",
       "code": [
-        "apps/research-mcp/src/register-tools.ts:2840",
-        "apps/research-mcp/src/register-tools.ts:3043",
-        "apps/research-mcp/src/gemini-video-tool.ts:288"
+        "apps/research-mcp/src/register-tools.ts#model_trial",
+        "apps/research-mcp/src/register-tools.ts#MODEL_TRIAL_DEV_ONLY",
+        "apps/research-mcp/src/gemini-video-tool.ts#model_trial"
       ]
     },
     {
@@ -574,21 +574,21 @@
       "modes": null,
       "who": "owner_tool",
       "gates": "Only a dev account may turn findings-card saving off or on for itself, for regression runs.",
-      "owner_answer": "Test runs never save or show cards: owner answer 171, 24 Oct 2026 (docs/design-decisions.md:571)",
-      "since": "docs/audits/2026-10-25-owner-answers-165-176-production-release.md:65",
+      "owner_answer": "Test runs never save or show cards: owner answer 171, 24 Oct 2026 (docs/design-decisions/releases.md#post-release-regressions)",
+      "since": "docs/audits/2026-10-25-owner-answers-165-176-production-release.md#in-image-probes",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:162",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1643",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1727",
-        "apps/research-mcp/src/atlas/account-features.ts:290",
-        "apps/research-mcp/src/atlas/account-features.ts:295",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1840",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1859",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1801"
+        "apps/research-mcp/src/atlas/account-features.ts#loadAtlasAccountFeatures",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#setFindingsSave",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#findingsSave",
+        "apps/research-mcp/src/atlas/account-features.ts#findingsSave",
+        "apps/research-mcp/src/atlas/account-features.ts#findingsCards",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#FINDINGS_SAVE_ON",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#FINDINGS_SAVE_OFF",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#findingsSaveRequest"
       ]
     },
     {
@@ -600,20 +600,20 @@
       ],
       "who": "owner_tool",
       "gates": "In shadow mode, the owner's own news check, run from a dev account with saving off, stages checked news cards privately; no page shows them.",
-      "owner_answer": "The owner, 17 and 18 Nov 2026; stage 1 (shadow) built 21 Nov (docs/design-decisions.md:346)",
-      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md:22",
+      "owner_answer": "The owner, 17 and 18 Nov 2026; stage 1 (shadow) built 21 Nov (docs/design-decisions/atlas.md#atlas-news)",
+      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md#atlas-news",
       "finished": "no",
       "paid": "no",
-      "next_step": "A page only after a clean shadow period, and its own release (docs/design-decisions.md:346).",
+      "next_step": "A page only after a clean shadow period, and its own release (docs/design-decisions/atlas.md#atlas-news).",
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/config.ts:563",
-        "apps/research-mcp/src/news/runtime.ts:34",
-        "apps/research-mcp/src/research-contribution-review-tool.ts:436",
-        "apps/research-mcp/src/register-tools.ts:3327",
-        "apps/research-mcp/src/register-tools.ts:3538",
-        "apps/research-mcp/src/news/staging.ts:77",
-        "apps/research-mcp/src/news/staging.ts:79"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_NEWS",
+        "apps/research-mcp/src/news/runtime.ts#ASKRIGOR_ATLAS_NEWS",
+        "apps/research-mcp/src/research-contribution-review-tool.ts#isAtlasNewsAction",
+        "apps/research-mcp/src/register-tools.ts#newsMode",
+        "apps/research-mcp/src/register-tools.ts#stageNewsCard",
+        "apps/research-mcp/src/news/staging.ts#stageNewsCard",
+        "apps/research-mcp/src/news/staging.ts#devAccount"
       ]
     },
     {
@@ -625,17 +625,17 @@
       "who": "owner_tool",
       "gates": "Opens the owner's findings actions for the Atlas on review_research_contribution.",
       "owner_answer": null,
-      "since": "docs/audits/2026-10-22-owner-answers-149-163-production-release.md:131",
+      "since": "docs/audits/2026-10-22-owner-answers-149-163-production-release.md#atlas-review",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry; the code cites the Atlas phase 2 design, section 3 (apps/research-mcp/src/config.ts:530).",
+      "note": "docs/design-decisions.md has no entry; the code cites the Atlas phase 2 design, section 3 (apps/research-mcp/src/config.ts#atlasReviewEnabledFromEnv).",
       "code": [
-        "apps/research-mcp/src/config.ts:537",
-        "apps/research-mcp/src/findings/runtime.ts:176",
-        "apps/research-mcp/src/research-contribution-review-tool.ts:432",
-        "apps/research-mcp/src/research-contribution-review-tool.ts:452"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_REVIEW",
+        "apps/research-mcp/src/findings/runtime.ts#ASKRIGOR_ATLAS_REVIEW",
+        "apps/research-mcp/src/research-contribution-review-tool.ts#createResearchContributionReviewHandler",
+        "apps/research-mcp/src/research-contribution-review-tool.ts#atlasToolResult"
       ]
     },
     {
@@ -654,7 +654,7 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:227"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_REVIEW_ENABLED"
       ]
     },
     {
@@ -673,8 +673,8 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:133",
-        "apps/research-mcp/src/server.ts:452"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PRIVATE_ORCHESTRATION_ENABLED",
+        "apps/research-mcp/src/server.ts#privateResearchOrchestrationIsEnabled"
       ]
     },
     {
@@ -688,22 +688,22 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Gemini's signed-in connection gets finalize_research with signed run receipts; at dev or trial it is the dev accounts' only.",
-      "owner_answer": "Owner answer 440a and follow-up, 29 Nov 2026 (docs/design-decisions.md:530)",
-      "since": "docs/audits/2026-11-29-owner-answer-442-production-release.md:23",
+      "owner_answer": "Owner answer 440a and follow-up, 29 Nov 2026 (docs/design-decisions/releases.md#gemini-final-check)",
+      "since": "docs/audits/2026-11-29-owner-answer-442-production-release.md#dev-account-settings",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "On for everyone since 30 Nov 2026 (docs/audits/2026-11-30-gemini-final-check-everyone-production-release.md:11); docs/design-decisions.md still says the switch defaults to off and waits for testing (docs/design-decisions.md:530).",
+      "note": "On for everyone since 30 Nov 2026 (docs/audits/2026-11-30-gemini-final-check-everyone-production-release.md#gemini-final-check); docs/design-decisions.md still says the switch defaults to off and waits for testing (docs/design-decisions/releases.md#gemini-final-check).",
       "code": [
-        "apps/research-mcp/src/config.ts:511",
-        "apps/research-mcp/src/register-tools.ts:4010",
-        "apps/research-mcp/src/research-trial.ts:176",
-        "apps/research-mcp/src/research-trial.ts:208",
-        "apps/research-mcp/src/server.ts:254",
-        "apps/research-mcp/src/research-trial.ts:37",
-        "apps/research-mcp/src/research-trial.ts:145",
-        "apps/research-mcp/src/atlas/pages-http.ts:1248"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_GEMINI_FINAL_CHECK",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/server.ts#geminiFinalCheckForAccount",
+        "apps/research-mcp/src/research-trial.ts#switchHolds",
+        "apps/research-mcp/src/research-trial.ts#geminiFinalCheckForAccount",
+        "apps/research-mcp/src/atlas/pages-http.ts#geminiFinalCheckForAccount"
       ]
     },
     {
@@ -715,15 +715,15 @@
       "who": "everyone_by_setting",
       "gates": "The public Atlas pages answer under /atlas; otherwise every /atlas path answers 404.",
       "owner_answer": null,
-      "since": "docs/audits/2026-10-25-owner-answers-165-176-production-release.md:69",
+      "since": "docs/audits/2026-10-25-owner-answers-165-176-production-release.md#atlas-pages",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry for the switch; the code cites decision 171, section 4C (apps/research-mcp/src/config.ts:543).",
+      "note": "docs/design-decisions.md has no entry for the switch; the code cites decision 171, section 4C (apps/research-mcp/src/config.ts#atlasPagesEnabledFromEnv).",
       "code": [
-        "apps/research-mcp/src/config.ts:549",
-        "apps/research-mcp/src/atlas/pages-http.ts:2137"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_PAGES",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_PAGES"
       ]
     },
     {
@@ -735,14 +735,14 @@
       "who": "everyone_by_setting",
       "gates": "Votes, comments and sign-in on the Atlas pages; without it only the search forms show.",
       "owner_answer": null,
-      "since": "docs/audits/2026-10-25-security-updates-and-atlas-votes-production-release.md:8",
+      "since": "docs/audits/2026-10-25-security-updates-and-atlas-votes-production-release.md#votes-and-comments",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2016",
-        "apps/research-mcp/src/atlas/report-door.ts:58"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_PARTICIPATION",
+        "apps/research-mcp/src/atlas/report-door.ts#ASKRIGOR_ATLAS_PARTICIPATION"
       ]
     },
     {
@@ -753,15 +753,15 @@
       ],
       "who": "everyone_by_setting",
       "gates": "The Atlas's research requests page and its link in the Atlas menu exist.",
-      "owner_answer": "Proposed 2 Dec 2026, the setting to stay off until the owner approves the page's wording (docs/design-decisions.md:15); owner answer 465 1a 2b, 3 Dec 2026 (docs/design-decisions.md:18)",
-      "since": "docs/audits/2026-12-02-owner-answer-460a-production-release.md:97",
+      "owner_answer": "Proposed 2 Dec 2026, the setting to stay off until the owner approves the page's wording (docs/design-decisions/requests.md#propose-atlas-investigations); owner answer 465 1a 2b, 3 Dec 2026 (docs/design-decisions/requests.md#close-request-submissions)",
+      "since": "docs/audits/2026-12-02-owner-answer-460a-production-release.md#server",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "It was switched on when its pull request was deployed outside a release, and the 2 Dec record found it so; the owner then said \"yes publish research requests page\" in chat, and the release kept it on (docs/audits/2026-12-02-owner-answer-460a-production-release.md:97). What is missing is an approval of the page's exact wording, which docs/design-decisions.md asks for before the setting goes on (docs/design-decisions.md:15) and does not record. The newest release record says it \"is off unless exactly enabled\" (docs/audits/2026-12-03-owner-answer-468b-production-release.md:54), which describes the code, not production.",
+      "note": "It was switched on when its pull request was deployed outside a release, and the 2 Dec record found it so; the owner then said \"yes publish research requests page\" in chat, and the release kept it on (docs/audits/2026-12-02-owner-answer-460a-production-release.md#server). What is missing is an approval of the page's exact wording, which docs/design-decisions.md asks for before the setting goes on (docs/design-decisions/requests.md#propose-atlas-investigations) and does not record. The newest release record says it \"is off unless exactly enabled\" (docs/audits/2026-12-03-owner-answer-468b-production-release.md#release-checks), which describes the code, not production.",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2172"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_RESEARCH_REQUESTS"
       ]
     },
     {
@@ -772,17 +772,17 @@
       ],
       "who": "everyone_by_setting",
       "gates": "A saved finding that passed AskRigor's checks shows on the Atlas pages at once, labelled \"Not checked by supervisors yet\", except a finding the final check tied to a safety claim the answer declared, and every finding of a card whose tie can't be told, which wait for the daily quick-answer test.",
-      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions.md:316); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim (docs/design-decisions.md:318)",
+      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions/atlas.md#publish-checked-findings); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim (docs/design-decisions/atlas.md#safety-claim-quote-check)",
       "since": null,
       "finished": "yes",
       "paid": "no",
-      "next_step": "A release turns it on in runtime.env; the owner's answer of 10 Dec 2026 switches it on with the next release (docs/design-decisions.md:319).",
+      "next_step": "A release turns it on in runtime.env; the owner's answer of 10 Dec 2026 switches it on with the next release (docs/design-decisions/atlas.md#safety-claim-quote-check).",
       "next_step_due": null,
-      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:108). Not yet asked of the owner: whether a card whose answer sends no safety list waits, as built, or shows at once (docs/design-decisions.md:321). The 13 Dec 2026 release left it unset (docs/audits/2026-12-13-research-record-and-reviewer-production-release.md:82).",
+      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). Not yet asked of the owner: whether a card whose answer sends no safety list waits, as built, or shows at once (docs/design-decisions/atlas.md#safety-claim-quote-check). The 13 Dec 2026 release left it unset (docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#deployed-settings).",
       "code": [
-        "apps/research-mcp/src/config.ts:581",
-        "apps/research-mcp/src/findings/runtime.ts:156",
-        "apps/research-mcp/src/atlas/publication.ts:646"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS",
+        "apps/research-mcp/src/findings/runtime.ts#atlasShowSavedFindingsFromEnv",
+        "apps/research-mcp/src/atlas/publication.ts#showOnPages"
       ]
     },
     {
@@ -794,15 +794,15 @@
       "who": "everyone_by_setting",
       "gates": "From the time it names, a Claude call reads each published finding for claims about named people, and the Atlas pages label them, with a route to dispute a label.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:84",
+      "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#person-mark-settings",
       "finished": "yes",
-      "paid": "94 readings for USD 0.37 on its first day (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:115); at most USD 1 a day by default (apps/research-mcp/src/atlas/person-reading.ts:509)",
+      "paid": "94 readings for USD 0.37 on its first day (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#first-readings); at most USD 1 a day by default (apps/research-mcp/src/atlas/person-reading.ts#personReadingCapFromEnv)",
       "next_step": null,
       "next_step_due": null,
       "note": "docs/design-decisions.md has no entry for it; the code cites the Atlas Release B design.",
       "code": [
-        "apps/research-mcp/src/atlas/person-claims-admin.ts:51",
-        "apps/research-mcp/src/atlas/person-reading.ts:499"
+        "apps/research-mcp/src/atlas/person-claims-admin.ts#personMarkSinceFromEnv",
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_MARK"
       ]
     },
     {
@@ -816,15 +816,15 @@
       "who": "everyone_by_setting",
       "gates": "The home page shows how many accounts use AskRigor, leaving out the owner's own and the dev accounts.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md:14",
+      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md#public-user-counts",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "note": "docs/design-decisions.md has no entry; the release record cites owner answer 393b.",
       "code": [
-        "apps/research-mcp/src/atlas/user-counts.ts:31",
-        "apps/research-mcp/src/atlas/user-counts.ts:147"
+        "apps/research-mcp/src/atlas/user-counts.ts#publicUserCountsModeFromEnv",
+        "apps/research-mcp/src/atlas/user-counts.ts#publicUserCountsFromEnv"
       ]
     },
     {
@@ -836,15 +836,15 @@
       "who": "everyone_by_setting",
       "gates": "finalize_research checks findings cards and offers to save them, and save_research_findings saves them.",
       "owner_answer": null,
-      "since": "docs/audits/2026-10-01-pr246-production-release.md:203",
+      "since": "docs/audits/2026-10-01-pr246-production-release.md#findings-library",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry for the switch; the code cites owner decision Q10, 30 Sep 2026 (apps/research-mcp/src/config.ts:374).",
+      "note": "docs/design-decisions.md has no entry for the switch; the code cites owner decision Q10, 30 Sep 2026 (apps/research-mcp/src/config.ts#findingsLibraryEnabledFromEnv).",
       "code": [
-        "apps/research-mcp/src/config.ts:379",
-        "apps/research-mcp/src/atlas/account-features.ts:525"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_FINDINGS_LIBRARY",
+        "apps/research-mcp/src/atlas/account-features.ts#ASKRIGOR_FINDINGS_LIBRARY"
       ]
     },
     {
@@ -856,14 +856,14 @@
       "who": "everyone_by_setting",
       "gates": "Free contributors' research dossiers are saved privately on the research-access database.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-25-server-fixes-gemini-allow-page-production-release.md:157",
+      "since": "docs/audits/2026-11-25-server-fixes-gemini-allow-page-production-release.md#readers",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "The earliest record on main that shows it on; none on main switches it on. docs/design-decisions.md has no entry; the code cites owner answer 329a, 16 Nov 2026 (apps/research-mcp/src/config.ts:385).",
+      "note": "The earliest record on main that shows it on; none on main switches it on. docs/design-decisions.md has no entry; the code cites owner answer 329a, 16 Nov 2026 (apps/research-mcp/src/config.ts#researchDossiersEnabledFromEnv).",
       "code": [
-        "apps/research-mcp/src/config.ts:390"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_DOSSIERS"
       ]
     },
     {
@@ -880,12 +880,12 @@
       "paid": "no",
       "next_step": "The free-use notice that covers public dossiers, released on the owner's yes, as the code says.",
       "next_step_due": null,
-      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:108). docs/design-decisions.md has no entry; the code cites owner answers 331a, 332a and 333a, 16 Nov 2026 (apps/research-mcp/src/config.ts:396).",
+      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). docs/design-decisions.md has no entry; the code cites owner answers 331a, 332a and 333a, 16 Nov 2026 (apps/research-mcp/src/config.ts#publicDossiersEnabledFromEnv).",
       "code": [
-        "apps/research-mcp/src/config.ts:403",
-        "apps/research-mcp/src/atlas/pages-http.ts:2157",
-        "apps/research-mcp/src/findings/atlas-review.ts:1443",
-        "apps/research-mcp/src/findings/runtime.ts:284"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PUBLIC_DOSSIERS",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_PUBLIC_DOSSIERS",
+        "apps/research-mcp/src/findings/atlas-review.ts#dossierPublications",
+        "apps/research-mcp/src/findings/runtime.ts#ASKRIGOR_PUBLIC_DOSSIERS"
       ]
     },
     {
@@ -897,15 +897,15 @@
       "who": "everyone_by_setting",
       "gates": "Every research dossier is read for personal details by a Claude call on the planner's path before it is stored, and one that is not read or not passed is not saved.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md:107",
+      "since": "docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release",
       "finished": "yes",
-      "paid": "at most about USD 0.0069 a reading at list price, held against the planner's daily cap (apps/research-mcp/src/findings/dossier-privacy-reading.ts:25)",
+      "paid": "at most about USD 0.0069 a reading at list price, held against the planner's daily cap (apps/research-mcp/src/findings/dossier-privacy-reading.ts#DOSSIER_PRIVACY_READING_RESERVED_USD)",
       "next_step": null,
       "next_step_due": null,
       "note": "The earliest record on main that shows it on, \"as before\"; none on main switches it on. docs/design-decisions.md has no entry.",
       "code": [
-        "apps/research-mcp/src/config.ts:414",
-        "apps/research-mcp/src/atlas/dossier-review.ts:856"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_DOSSIER_PRIVACY_READING",
+        "apps/research-mcp/src/atlas/dossier-review.ts#privacyReader"
       ]
     },
     {
@@ -916,15 +916,15 @@
       ],
       "who": "everyone_by_setting",
       "gates": "finalize_research lists each research step a model's own safety rules limited as a limit, saying who reports it.",
-      "owner_answer": "Promise P69, 21 Nov 2026; owner answer 400a, 22 Nov 2026 (docs/design-decisions.md:291)",
-      "since": "docs/audits/2026-11-22-safety-limits-planner-retry-production-release.md:58",
+      "owner_answer": "Promise P69, 21 Nov 2026; owner answer 400a, 22 Nov 2026 (docs/design-decisions/final-check.md#safety-limits)",
+      "since": "docs/audits/2026-11-22-safety-limits-planner-retry-production-release.md#safety-limits",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions.md:291).",
+      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions/final-check.md#safety-limits).",
       "code": [
-        "apps/research-mcp/src/config.ts:425"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_SAFETY_LIMITS"
       ]
     },
     {
@@ -938,12 +938,12 @@
       "owner_answer": null,
       "since": null,
       "finished": "untested",
-      "paid": "priced by its own settings, at most USD 4 a day by default (apps/research-mcp/src/second-reader.ts:81); no measured cost in docs/audits",
+      "paid": "priced by its own settings, at most USD 4 a day by default (apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_DAILY_CAP_USD); no measured cost in docs/audits",
       "next_step": null,
       "next_step_due": null,
-      "note": "Built but off since 20 Oct 2026 (docs/audits/2026-10-20-carried-state-production-release.md:16). docs/design-decisions.md has no entry; the code cites owner answer 117b.",
+      "note": "Built but off since 20 Oct 2026 (docs/audits/2026-10-20-carried-state-production-release.md#second-reader). docs/design-decisions.md has no entry; the code cites owner answer 117b.",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:72"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER"
       ]
     },
     {
@@ -962,7 +962,7 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/result-size-limits.ts:42"
+        "apps/research-mcp/src/result-size-limits.ts#ASKRIGOR_DECLARE_RESULT_SIZES"
       ]
     },
     {
@@ -980,10 +980,10 @@
       "paid": "no",
       "next_step": "See findings-ledger.",
       "next_step_due": null,
-      "note": "docs/design-decisions.md has no entry; the code cites Fable's check of 17 Nov 2026 (apps/research-mcp/src/findings-ledger.ts:80).",
+      "note": "docs/design-decisions.md has no entry; the code cites Fable's check of 17 Nov 2026 (apps/research-mcp/src/findings-ledger.ts#findingsLedgerAccountsFromEnv).",
       "code": [
-        "apps/research-mcp/src/findings-ledger.ts:85",
-        "apps/research-mcp/src/register-tools.ts:3995"
+        "apps/research-mcp/src/findings-ledger.ts#ASKRIGOR_FINDINGS_LEDGER_ACCOUNTS",
+        "apps/research-mcp/src/register-tools.ts#findingsLedgerAccountsFromEnv"
       ]
     },
     {
@@ -994,16 +994,16 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Every account outside the dev accounts starts with Keep my failed searches on; a saved preference still comes first.",
-      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions.md:626)",
+      "owner_answer": "The developer-account default stays on; other accounts start off, owner answer 434a, 28 Nov 2026 (docs/design-decisions/error-log.md#failed-search-opt-in)",
       "since": null,
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md:23).",
+      "note": "Released unset (docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md#error-log).",
       "code": [
-        "apps/research-mcp/src/config.ts:602",
-        "apps/research-mcp/src/failed-search-preference.ts:18"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT",
+        "apps/research-mcp/src/failed-search-preference.ts#ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT"
       ]
     },
     {
@@ -1014,15 +1014,15 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Google's Gemini app signs in through AskRigor's own authorization server for /mcp/gemini.",
-      "owner_answer": "Owner answer 386b, 20 Nov 2026 (docs/design-decisions.md:524)",
-      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md:18",
+      "owner_answer": "Owner answer 386b, 20 Nov 2026 (docs/design-decisions/releases.md#gemini-authorization)",
+      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md#gemini-sign-in",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions.md:524).",
+      "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions/releases.md#gemini-authorization).",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:65"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_GEMINI_OAUTH"
       ]
     },
     {
@@ -1034,13 +1034,13 @@
       "who": "everyone_by_setting",
       "gates": "Gemini's sign-in logs each of its steps, without secrets, so a failed link can be diagnosed.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-22-gemini-allow-behind-proxy-production-release.md:7",
+      "since": "docs/audits/2026-11-22-gemini-allow-behind-proxy-production-release.md#gemini-diagnostics",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:91"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_GEMINI_OAUTH_DIAGNOSTICS"
       ]
     },
     {
@@ -1059,7 +1059,7 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:275"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_MCP_HANDSHAKE_DIAGNOSTICS"
       ]
     },
     {
@@ -1071,17 +1071,17 @@
       "who": "everyone_by_setting",
       "gates": "The MCP endpoints take OAuth sign-in through Auth0, and research then needs a research account.",
       "owner_answer": null,
-      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md:45",
+      "since": "docs/audits/2026-11-21-user-count-gemini-news-production-release.md#prior-state",
       "finished": "yes",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
       "note": "The earliest record on main that names it set; sign-in was in use before that record.",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:66",
-        "apps/research-mcp/src/account-terms/tokens.ts:66",
-        "apps/research-mcp/src/oauth-resource-server.ts:39",
-        "apps/research-mcp/src/oauth-resource-server.ts:78"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_OAUTH_ENABLED",
+        "apps/research-mcp/src/account-terms/tokens.ts#ASKRIGOR_OAUTH_ENABLED",
+        "apps/research-mcp/src/oauth-resource-server.ts#claudeOAuthResourceServerFromEnv",
+        "apps/research-mcp/src/oauth-resource-server.ts#oauthResourceServerFromEnv"
       ]
     },
     {
@@ -1100,8 +1100,8 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:115",
-        "apps/research-mcp/src/server.ts:847"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PUBLIC_SERVER_ENABLED",
+        "apps/research-mcp/src/server.ts#publicServerIsEnabled"
       ]
     },
     {
@@ -1120,8 +1120,8 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:121",
-        "apps/research-mcp/src/lessons/runtime.ts:84"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_ACTIONS_ENABLED",
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_ACTIONS_ENABLED"
       ]
     },
     {
@@ -1138,9 +1138,9 @@
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "No record on main switches it on; the 1 Dec record reads it as true before and after (docs/audits/2026-12-01-ordinary-logic-rules-production-release.md:78).",
+      "note": "No record on main switches it on; the 1 Dec record reads it as true before and after (docs/audits/2026-12-01-ordinary-logic-rules-production-release.md#acceptance-and-remaining-boundaries).",
       "code": [
-        "apps/research-mcp/src/config.ts:127"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_ACTIONS_ENABLED"
       ]
     },
     {
@@ -1159,7 +1159,7 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:141"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_LIVING_EVIDENCE_REUSE_ENABLED"
       ]
     },
     {
@@ -1178,7 +1178,7 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/config.ts:186"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_ACCESS_ENABLED"
       ]
     },
     {
@@ -1197,7 +1197,7 @@
       "next_step_due": null,
       "note": "No release record on main names this setting.",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:59"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_INTAKE_ENABLED"
       ]
     },
     {
@@ -1216,9 +1216,9 @@
       "next_step_due": null,
       "note": "No release record on main names this setting; the code cites the owner's zero-spend policy.",
       "code": [
-        "apps/research-mcp/src/actions/gemini-scout-route.ts:240",
-        "apps/research-mcp/src/gemini-video-tool.ts:180",
-        "apps/research-mcp/src/register-tools.ts:4778"
+        "apps/research-mcp/src/actions/gemini-scout-route.ts#ASKRIGOR_GEMINI_BILLING",
+        "apps/research-mcp/src/gemini-video-tool.ts#geminiKeyUnbilled",
+        "apps/research-mcp/src/register-tools.ts#geminiKeyDeclaredUnbilled"
       ]
     },
     {
@@ -1229,15 +1229,15 @@
       ],
       "who": "everyone_by_setting",
       "gates": "Discovery results for an active account on /mcp and /mcp/claude open with a reminder to call inspect when the account's call record holds no inspect in the last hour.",
-      "owner_answer": "Owner answer 472a, 5 Dec 2026 (docs/design-decisions.md:554)",
+      "owner_answer": "Owner answer 472a, 5 Dec 2026 (docs/design-decisions/releases.md#tool-description-safety-review)",
       "since": null,
       "finished": "untested",
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "Left unset by the 13 Dec 2026 release, whose question did not name it; the production runbook sets it to enabled (infra/living-evidence-production/README.md:558), so it goes into a later release that names it to the owner.",
+      "note": "Left unset by the 13 Dec 2026 release, whose question did not name it; the production runbook sets it to enabled (infra/living-evidence-production/README.md#inspect-reminder), so it goes into a later release that names it to the owner.",
       "code": [
-        "apps/research-mcp/src/research-call-recording.ts:33"
+        "apps/research-mcp/src/research-call-recording.ts#ASKRIGOR_INSPECT_REMINDER"
       ]
     },
     {
@@ -1246,20 +1246,20 @@
       "modes": null,
       "who": "dev",
       "gates": "A designated developer account's findings card remains private until a real hash-bound supervisor acceptance or edit; developer enrollment never marks it checked.",
-      "owner_answer": "Owner correction, 12 Dec 2026 (docs/design-decisions.md:650-651)",
-      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md:29",
+      "owner_answer": "Owner correction, 12 Dec 2026 (docs/design-decisions/error-log.md#developer-finding-review)",
+      "since": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#what-the-release-carries",
       "finished": "yes",
       "paid": "no",
-      "next_step": "Verify the private-to-reviewed path on a real developer card: it stays private when saved, an acceptance or edit publishes it as checked, a rejection publishes nothing (infra/living-evidence-production/README.md:179-180).",
+      "next_step": "Verify the private-to-reviewed path on a real developer card: it stays private when saved, an acceptance or edit publishes it as checked, a rejection publishes nothing (infra/living-evidence-production/README.md#verify-developer-findings).",
       "next_step_due": "awaiting owner date",
       "note": "Released 13 Dec 2026 with migration 0049 and the additional findings reviewer setting. The server derives this policy from the developer-account list; it is not a separate environment switch.",
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:246",
-        "apps/research-mcp/src/atlas/account-features.ts:294",
-        "apps/research-mcp/src/register-tools.ts:3964",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1778",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1781",
-        "apps/research-mcp/src/research-contributor-access-tool.ts:1830"
+        "apps/research-mcp/src/atlas/account-features.ts#researchAccess",
+        "apps/research-mcp/src/atlas/account-features.ts#findingsCards",
+        "apps/research-mcp/src/register-tools.ts#requiresSupervisorReview",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#reviewAccess",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#roleMessage",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#developerAccount"
       ]
     }
   ],
@@ -1268,859 +1268,859 @@
       "setting": "ASKRIGOR_ACTIONS_API_KEY",
       "what": "key of the Action routes",
       "code": [
-        "apps/research-mcp/src/config.ts:281",
-        "apps/research-mcp/src/lessons/runtime.ts:86"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_ACTIONS_API_KEY",
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_ACTIONS_API_KEY"
       ]
     },
     {
       "setting": "ASKRIGOR_AI_BUDGET_LEDGER",
       "what": "file path of the AI budget ledger",
       "code": [
-        "apps/research-mcp/src/actions/gemini-scout-route.ts:1099",
-        "apps/research-mcp/src/gemini-video-ledger.ts:64"
+        "apps/research-mcp/src/actions/gemini-scout-route.ts#ASKRIGOR_AI_BUDGET_LEDGER",
+        "apps/research-mcp/src/gemini-video-ledger.ts#ASKRIGOR_AI_BUDGET_LEDGER"
       ]
     },
     {
       "setting": "ASKRIGOR_AI_MONTHLY_BUDGET_USD",
       "what": "cap: the monthly AI budget",
       "code": [
-        "apps/research-mcp/src/actions/gemini-scout-route.ts:1103",
-        "apps/research-mcp/src/lessons/runtime.ts:28"
+        "apps/research-mcp/src/actions/gemini-scout-route.ts#ASKRIGOR_AI_MONTHLY_BUDGET_USD",
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_AI_MONTHLY_BUDGET_USD"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_AUTH0_CLIENT_ID",
       "what": "the Atlas's Auth0 client",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:78",
-        "apps/research-mcp/src/atlas/pages-http.ts:2022"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_ATLAS_AUTH0_CLIENT_ID",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_AUTH0_CLIENT_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_AUTH0_CLIENT_SECRET",
       "what": "the Atlas's Auth0 client secret",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:80",
-        "apps/research-mcp/src/atlas/pages-http.ts:2023"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_ATLAS_AUTH0_CLIENT_SECRET",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_AUTH0_CLIENT_SECRET"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_OWNER_SUBJECT",
       "what": "the owner's other login, read only to leave the owner out of counts and to find the owner's account",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2113",
-        "apps/research-mcp/src/atlas/user-counts.ts:153"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_OWNER_SUBJECT",
+        "apps/research-mcp/src/atlas/user-counts.ts#ASKRIGOR_ATLAS_OWNER_SUBJECT"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL",
       "what": "key: the Atlas participants' secret",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2019",
-        "apps/research-mcp/src/atlas/report-door.ts:60"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL",
+        "apps/research-mcp/src/atlas/report-door.ts#ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PERSON_READING_DAILY_CAP_USD",
       "what": "cap of the person reading",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:511"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_READING_DAILY_CAP_USD"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PERSON_READING_EFFORT",
       "what": "model effort of the person reading",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:129"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_READING_EFFORT"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PERSON_READING_KEY_FILE",
       "what": "file path of the person reading's key",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:120"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_READING_KEY_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PERSON_READING_MODEL",
       "what": "model of the person reading",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:128"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_READING_MODEL"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PERSON_READING_TIMEOUT_SECONDS",
       "what": "timeout of the person reading",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:132"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_READING_TIMEOUT_SECONDS"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PERSON_READING_WORKSPACE_ID",
       "what": "API workspace of the person reading",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:130"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_ATLAS_PERSON_READING_WORKSPACE_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PROXY_SECRET",
       "what": "key: the apex site proxy's secret",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2168",
-        "apps/research-mcp/src/atlas/pages-http.ts:2169"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_PROXY_SECRET",
+        "apps/research-mcp/src/atlas/pages-http.ts#proxySecret"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_PUBLIC_ORIGIN",
       "what": "address where readers reach the Atlas",
       "code": [
-        "apps/research-mcp/src/atlas/lookup-tool.ts:95",
-        "apps/research-mcp/src/atlas/pages-http.ts:2020"
+        "apps/research-mcp/src/atlas/lookup-tool.ts#ASKRIGOR_ATLAS_PUBLIC_ORIGIN",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_PUBLIC_ORIGIN"
       ]
     },
     {
       "setting": "ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL",
       "what": "key: the Atlas session key",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2018",
-        "apps/research-mcp/src/atlas/report-door.ts:61"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL",
+        "apps/research-mcp/src/atlas/report-door.ts#ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL"
       ]
     },
     {
       "setting": "ASKRIGOR_AUTH0_TERMS_SECRET",
       "what": "key: the account terms token secret",
       "code": [
-        "apps/research-mcp/src/account-terms/tokens.ts:78"
+        "apps/research-mcp/src/account-terms/tokens.ts#ASKRIGOR_AUTH0_TERMS_SECRET"
       ]
     },
     {
       "setting": "ASKRIGOR_BUILD_COMMIT",
       "what": "the running build's commit",
       "code": [
-        "apps/research-mcp/src/config.ts:363",
-        "apps/research-mcp/src/findings/runtime.ts:271"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_BUILD_COMMIT",
+        "apps/research-mcp/src/findings/runtime.ts#ASKRIGOR_BUILD_COMMIT"
       ]
     },
     {
       "setting": "ASKRIGOR_DEV_ACCOUNT_KEYS",
       "what": "which accounts are the owner's dev accounts; every dev switch reads it; never write its value",
       "code": [
-        "apps/research-mcp/src/config.ts:594",
-        "apps/research-mcp/src/atlas/pages-http.ts:2093"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_DEV_ACCOUNT_KEYS",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_DEV_ACCOUNT_KEYS"
       ]
     },
     {
       "setting": "ASKRIGOR_EVIDENCE_GAP_DATABASE_SCHEMA",
       "what": "database schema of the evidence-gap store",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:62"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_DATABASE_SCHEMA"
       ]
     },
     {
       "setting": "ASKRIGOR_EVIDENCE_GAP_DATABASE_SSLMODE",
       "what": "database TLS mode of the evidence-gap store",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:90"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_DATABASE_SSLMODE"
       ]
     },
     {
       "setting": "ASKRIGOR_EVIDENCE_GAP_DATABASE_URL",
       "what": "database address of the evidence-gap store",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:60"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_DATABASE_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_BASE64URL",
       "what": "key: the evidence-gap store's encryption key",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:63"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_BASE64URL"
       ]
     },
     {
       "setting": "ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_ID",
       "what": "key id of the evidence-gap store's encryption key",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:64"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_EVIDENCE_GAP_REVIEW_API_KEY",
       "what": "key of the evidence-gap review",
       "code": [
-        "apps/research-mcp/src/public-evidence-gap-http.ts:65"
+        "apps/research-mcp/src/public-evidence-gap-http.ts#ASKRIGOR_EVIDENCE_GAP_REVIEW_API_KEY"
       ]
     },
     {
       "setting": "ASKRIGOR_EXTERNAL_EVIDENCE_RECEIPT_KEY_ID",
       "what": "key id of external evidence receipts",
       "code": [
-        "apps/research-mcp/src/config.ts:293",
-        "apps/research-mcp/src/research-session-runtime.ts:116"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_EXTERNAL_EVIDENCE_RECEIPT_KEY_ID",
+        "apps/research-mcp/src/research-session-runtime.ts#ASKRIGOR_EXTERNAL_EVIDENCE_RECEIPT_KEY_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_EXTERNAL_EVIDENCE_RECEIPT_SECRET",
       "what": "key: external evidence receipts' secret",
       "code": [
-        "apps/research-mcp/src/config.ts:287",
-        "apps/research-mcp/src/research-session-runtime.ts:114"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_EXTERNAL_EVIDENCE_RECEIPT_SECRET",
+        "apps/research-mcp/src/research-session-runtime.ts#ASKRIGOR_EXTERNAL_EVIDENCE_RECEIPT_SECRET"
       ]
     },
     {
       "setting": "ASKRIGOR_FINALIZATION_KEY_ID",
       "what": "key id of finalization receipts",
       "code": [
-        "apps/research-mcp/src/config.ts:305"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_FINALIZATION_KEY_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_FINALIZATION_SIGNING_SECRET",
       "what": "key: finalization receipts' signing secret",
       "code": [
-        "apps/research-mcp/src/config.ts:304",
-        "apps/research-mcp/src/research-receipts.ts:247"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_FINALIZATION_SIGNING_SECRET",
+        "apps/research-mcp/src/research-receipts.ts#ASKRIGOR_FINALIZATION_SIGNING_SECRET"
       ]
     },
     {
       "setting": "ASKRIGOR_FINDINGS_REPOSITORY",
       "what": "the findings library's private repository",
       "code": [
-        "apps/research-mcp/src/findings/runtime.ts:109"
+        "apps/research-mcp/src/findings/runtime.ts#ASKRIGOR_FINDINGS_REPOSITORY"
       ]
     },
     {
       "setting": "ASKRIGOR_GEMINI_API_KEY",
       "what": "key of Gemini",
       "code": [
-        "apps/research-mcp/src/actions/gemini-scout-route.ts:263",
-        "apps/research-mcp/src/actions/gemini-scout-route.ts:476"
+        "apps/research-mcp/src/actions/gemini-scout-route.ts#ASKRIGOR_GEMINI_API_KEY",
+        "apps/research-mcp/src/actions/gemini-scout-route.ts#executeResumableAutomatedGeminiScout"
       ]
     },
     {
       "setting": "ASKRIGOR_GEMINI_LOGIN_CLIENT_ID",
       "what": "Gemini sign-in's own login client",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:77",
-        "apps/research-mcp/src/gemini-sign-in/config.ts:78"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_GEMINI_LOGIN_CLIENT_ID",
+        "apps/research-mcp/src/gemini-sign-in/config.ts#geminiSignInSettingsFromEnv"
       ]
     },
     {
       "setting": "ASKRIGOR_GEMINI_LOGIN_CLIENT_SECRET",
       "what": "Gemini sign-in's own login client secret",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:80",
-        "apps/research-mcp/src/gemini-sign-in/config.ts:81"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_GEMINI_LOGIN_CLIENT_SECRET",
+        "apps/research-mcp/src/gemini-sign-in/config.ts#geminiSignInSettingsFromEnv"
       ]
     },
     {
       "setting": "ASKRIGOR_GEMINI_OAUTH_SECRET",
       "what": "key: Gemini sign-in's secret",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:69"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_GEMINI_OAUTH_SECRET"
       ]
     },
     {
       "setting": "ASKRIGOR_GITHUB_APP_ID",
       "what": "the lessons' GitHub App",
       "code": [
-        "apps/research-mcp/src/lessons/runtime.ts:130"
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_GITHUB_APP_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_GITHUB_INSTALLATION_ID",
       "what": "the lessons' GitHub App installation",
       "code": [
-        "apps/research-mcp/src/lessons/runtime.ts:131"
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_GITHUB_INSTALLATION_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_GITHUB_PRIVATE_KEY_BASE64",
       "what": "key: the lessons' GitHub App key",
       "code": [
-        "apps/research-mcp/src/lessons/runtime.ts:132"
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_GITHUB_PRIVATE_KEY_BASE64"
       ]
     },
     {
       "setting": "ASKRIGOR_INFOACCESS_TOKEN",
       "what": "key of the owner's library",
       "code": [
-        "apps/research-mcp/src/infoaccess-client.ts:49"
+        "apps/research-mcp/src/infoaccess-client.ts#ASKRIGOR_INFOACCESS_TOKEN"
       ]
     },
     {
       "setting": "ASKRIGOR_INFOACCESS_URL",
       "what": "address of the owner's library",
       "code": [
-        "apps/research-mcp/src/infoaccess-client.ts:48"
+        "apps/research-mcp/src/infoaccess-client.ts#ASKRIGOR_INFOACCESS_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_LESSONS_REPOSITORY",
       "what": "the lessons' private repository",
       "code": [
-        "apps/research-mcp/src/lessons/runtime.ts:95"
+        "apps/research-mcp/src/lessons/runtime.ts#ASKRIGOR_LESSONS_REPOSITORY"
       ]
     },
     {
       "setting": "ASKRIGOR_LESSON_INCIDENT_DIRECTORY",
       "what": "file path of the lesson incident vault",
       "code": [
-        "apps/research-mcp/src/lessons/file-incident-vault.ts:332"
+        "apps/research-mcp/src/lessons/file-incident-vault.ts#ASKRIGOR_LESSON_INCIDENT_DIRECTORY"
       ]
     },
     {
       "setting": "ASKRIGOR_LESSON_INCIDENT_KEY",
       "what": "key of the lesson incident vault",
       "code": [
-        "apps/research-mcp/src/lessons/file-incident-vault.ts:333"
+        "apps/research-mcp/src/lessons/file-incident-vault.ts#ASKRIGOR_LESSON_INCIDENT_KEY"
       ]
     },
     {
       "setting": "ASKRIGOR_LESSON_INCIDENT_KEY_ID",
       "what": "key id of the lesson incident vault",
       "code": [
-        "apps/research-mcp/src/lessons/file-incident-vault.ts:334"
+        "apps/research-mcp/src/lessons/file-incident-vault.ts#ASKRIGOR_LESSON_INCIDENT_KEY_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL",
       "what": "database address of the living-evidence reader",
       "code": [
-        "apps/research-mcp/src/config.ts:142"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_LIVING_EVIDENCE_READER_SSLMODE",
       "what": "database TLS mode of the living-evidence reader",
       "code": [
-        "apps/research-mcp/src/config.ts:159"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_LIVING_EVIDENCE_READER_SSLMODE"
       ]
     },
     {
       "setting": "ASKRIGOR_LIVING_EVIDENCE_SCHEMA",
       "what": "database schema of the living-evidence store",
       "code": [
-        "apps/research-mcp/src/config.ts:143",
-        "apps/research-mcp/src/living-evidence-admin.ts:231"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_LIVING_EVIDENCE_SCHEMA",
+        "apps/research-mcp/src/living-evidence-admin.ts#ASKRIGOR_LIVING_EVIDENCE_SCHEMA"
       ]
     },
     {
       "setting": "ASKRIGOR_LIVING_EVIDENCE_WRITER_DATABASE_URL",
       "what": "database address of the living-evidence writer (admin script)",
       "code": [
-        "apps/research-mcp/src/living-evidence-admin.ts:230"
+        "apps/research-mcp/src/living-evidence-admin.ts#ASKRIGOR_LIVING_EVIDENCE_WRITER_DATABASE_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_LIVING_EVIDENCE_WRITER_SSLMODE",
       "what": "database TLS mode of the living-evidence writer (admin script)",
       "code": [
-        "apps/research-mcp/src/living-evidence-admin.ts:232"
+        "apps/research-mcp/src/living-evidence-admin.ts#ASKRIGOR_LIVING_EVIDENCE_WRITER_SSLMODE"
       ]
     },
     {
       "setting": "ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD",
       "what": "cap of the meaning judge",
       "code": [
-        "apps/research-mcp/src/meaning-judge.ts:411"
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD"
       ]
     },
     {
       "setting": "ASKRIGOR_MEANING_JUDGE_EFFORT",
       "what": "model effort of the meaning judge",
       "code": [
-        "apps/research-mcp/src/meaning-judge.ts:412"
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE_EFFORT"
       ]
     },
     {
       "setting": "ASKRIGOR_MEANING_JUDGE_KEY_FILE",
       "what": "file path of the meaning judge's key",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:120",
-        "apps/research-mcp/src/meaning-judge.ts:400"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_MEANING_JUDGE_KEY_FILE",
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE_KEY_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_MEANING_JUDGE_MODEL",
       "what": "model of the meaning judge",
       "code": [
-        "apps/research-mcp/src/meaning-judge.ts:408"
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE_MODEL"
       ]
     },
     {
       "setting": "ASKRIGOR_MEANING_JUDGE_TIMEOUT_SECONDS",
       "what": "timeout of the meaning judge",
       "code": [
-        "apps/research-mcp/src/meaning-judge.ts:413"
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE_TIMEOUT_SECONDS"
       ]
     },
     {
       "setting": "ASKRIGOR_MEANING_JUDGE_WORKSPACE_ID",
       "what": "API workspace of the meaning judge",
       "code": [
-        "apps/research-mcp/src/atlas/person-reading.ts:130",
-        "apps/research-mcp/src/meaning-judge.ts:409"
+        "apps/research-mcp/src/atlas/person-reading.ts#ASKRIGOR_MEANING_JUDGE_WORKSPACE_ID",
+        "apps/research-mcp/src/meaning-judge.ts#ASKRIGOR_MEANING_JUDGE_WORKSPACE_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_N8N_ADAPTER_BEARER",
       "what": "names the n8n workflow's key; the server only checks the workflow file names it",
       "code": [
-        "ops/n8n/askrigor-control-plane.workflow.json:28"
+        "ops/n8n/askrigor-control-plane.workflow.json#ASKRIGOR_N8N_ADAPTER_BEARER"
       ]
     },
     {
       "setting": "ASKRIGOR_N8N_ADAPTER_URL",
       "what": "names the n8n workflow's address; the server only checks the workflow file names it",
       "code": [
-        "ops/n8n/askrigor-control-plane.workflow.json:22"
+        "ops/n8n/askrigor-control-plane.workflow.json#ASKRIGOR_N8N_ADAPTER_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_ALLOWED_CLIENT_ID",
       "what": "OAuth: the allowed client",
       "code": [
-        "apps/research-mcp/src/oauth-resource-server.ts:116",
-        "apps/research-mcp/src/oauth-resource-server.ts:117"
+        "apps/research-mcp/src/oauth-resource-server.ts#ASKRIGOR_OAUTH_ALLOWED_CLIENT_ID",
+        "apps/research-mcp/src/oauth-resource-server.ts#allowedChatGptClientIds"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_ALLOWED_SUBJECT",
       "what": "OAuth: the owner's login, for the owner's review and to find the owner's account",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2113",
-        "apps/research-mcp/src/atlas/user-counts.ts:153"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_OAUTH_ALLOWED_SUBJECT",
+        "apps/research-mcp/src/atlas/user-counts.ts#ASKRIGOR_OAUTH_ALLOWED_SUBJECT"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT",
       "what": "Optional exact additional OAuth subject for Atlas findings review on the primary ChatGPT connector only; not the primary owner or a developer-wide permission",
       "code": [
-        "apps/research-mcp/src/oauth-resource-server.ts:109",
-        "apps/research-mcp/src/research-contribution-review-tool.ts:633"
+        "apps/research-mcp/src/oauth-resource-server.ts#ASKRIGOR_OAUTH_ADDITIONAL_FINDINGS_REVIEWER_SUBJECT",
+        "apps/research-mcp/src/research-contribution-review-tool.ts#additionalFindingsReviewerSubjects"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_CHATGPT_METADATA_CLIENT_ID",
       "what": "OAuth: ChatGPT's metadata client",
       "code": [
-        "apps/research-mcp/src/oauth-resource-server.ts:119",
-        "apps/research-mcp/src/oauth-resource-server.ts:124"
+        "apps/research-mcp/src/oauth-resource-server.ts#ASKRIGOR_OAUTH_CHATGPT_METADATA_CLIENT_ID",
+        "apps/research-mcp/src/oauth-resource-server.ts#allowedChatGptClientIds"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_CLAUDE_CLIENT_ID",
       "what": "OAuth: the Claude connector's client",
       "code": [
-        "apps/research-mcp/src/oauth-resource-server.ts:40",
-        "apps/research-mcp/src/oauth-resource-server.ts:58"
+        "apps/research-mcp/src/oauth-resource-server.ts#ASKRIGOR_OAUTH_CLAUDE_CLIENT_ID",
+        "apps/research-mcp/src/oauth-resource-server.ts#claudeOAuthResourceServerFromEnv"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_CLAUDE_RESOURCE_URL",
       "what": "OAuth: the Claude connector's resource address",
       "code": [
-        "apps/research-mcp/src/oauth-resource-server.ts:43",
-        "apps/research-mcp/src/oauth-resource-server.ts:44"
+        "apps/research-mcp/src/oauth-resource-server.ts#ASKRIGOR_OAUTH_CLAUDE_RESOURCE_URL",
+        "apps/research-mcp/src/oauth-resource-server.ts#claudeOAuthResourceServerFromEnv"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_ISSUER_URL",
       "what": "OAuth: issuer address",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:86",
-        "apps/research-mcp/src/account-terms/tokens.ts:69"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_OAUTH_ISSUER_URL",
+        "apps/research-mcp/src/account-terms/tokens.ts#ASKRIGOR_OAUTH_ISSUER_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_JWKS_URL",
       "what": "OAuth: key set address",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:87",
-        "apps/research-mcp/src/atlas/pages-http.ts:2025"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_OAUTH_JWKS_URL",
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_OAUTH_JWKS_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_OAUTH_RESOURCE_URL",
       "what": "OAuth: resource address",
       "code": [
-        "apps/research-mcp/src/gemini-sign-in/config.ts:67",
-        "apps/research-mcp/src/final-check-panel.ts:23"
+        "apps/research-mcp/src/gemini-sign-in/config.ts#ASKRIGOR_OAUTH_RESOURCE_URL",
+        "apps/research-mcp/src/final-check-panel.ts#ASKRIGOR_OAUTH_RESOURCE_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_PRIVATE_COMMENT_MAPS_FILE",
       "what": "file path of the owner's private comment maps",
       "code": [
-        "apps/research-mcp/src/atlas/pages-http.ts:2122"
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_PRIVATE_COMMENT_MAPS_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_PRIVATE_ORCHESTRATION_API_KEY",
       "what": "key of the private orchestration routes",
       "code": [
-        "apps/research-mcp/src/config.ts:257"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_PRIVATE_ORCHESTRATION_API_KEY"
       ]
     },
     {
       "setting": "ASKRIGOR_REDDIT_READER_KEY_FILE",
       "what": "file path of the Reddit reader's key",
       "code": [
-        "apps/research-mcp/src/reddit-reader-client.ts:164"
+        "apps/research-mcp/src/reddit-reader-client.ts#ASKRIGOR_REDDIT_READER_KEY_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_REDDIT_READER_KNOWN_HOSTS_FILE",
       "what": "file path of the Reddit reader's known hosts",
       "code": [
-        "apps/research-mcp/src/reddit-reader-client.ts:165"
+        "apps/research-mcp/src/reddit-reader-client.ts#ASKRIGOR_REDDIT_READER_KNOWN_HOSTS_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_REDDIT_READER_SSH_TARGET",
       "what": "address of the Reddit reader",
       "code": [
-        "apps/research-mcp/src/reddit-reader-client.ts:163"
+        "apps/research-mcp/src/reddit-reader-client.ts#ASKRIGOR_REDDIT_READER_SSH_TARGET"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_ACCESS_DATABASE_SCHEMA",
       "what": "database schema of research access",
       "code": [
-        "apps/research-mcp/src/config.ts:188"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_ACCESS_DATABASE_SCHEMA"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_ACCESS_DATABASE_SSLMODE",
       "what": "database TLS mode of research access",
       "code": [
-        "apps/research-mcp/src/config.ts:206"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_ACCESS_DATABASE_SSLMODE"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL",
       "what": "database address of research access",
       "code": [
-        "apps/research-mcp/src/config.ts:187"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL",
       "what": "key: the research identity secret",
       "code": [
-        "apps/research-mcp/src/config.ts:191"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS",
       "what": "cap: the planner's plans a day per account",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1282"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD",
       "what": "cap of the planner",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1281"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_EFFORT",
       "what": "model effort of the planner",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1283"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_EFFORT"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_KEY_FILE",
       "what": "file path of the planner's key",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1271",
-        "apps/research-mcp/src/research-reviewer.ts:353"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_KEY_FILE",
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_PLANNER_KEY_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_MODEL",
       "what": "model of the planner",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1279"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_MODEL"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_STATE_FILE",
       "what": "file path of the planner's state",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1368"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_STATE_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS",
       "what": "timeout of the planner",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1284"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID",
       "what": "API workspace of the planner",
       "code": [
-        "apps/research-mcp/src/research-planner.ts:1280",
-        "apps/research-mcp/src/research-reviewer.ts:363"
+        "apps/research-mcp/src/research-planner.ts#ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID",
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS",
       "what": "cap: the review's calls a day per account",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:365"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD",
       "what": "cap of the review",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:364"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_EFFORT",
       "what": "model effort of the review",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:369"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_EFFORT"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE",
       "what": "file path of the review's key",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:353"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_MODEL",
       "what": "model of the review",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:361"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_MODEL"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE",
       "what": "file path of the review's state",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:395"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS",
       "what": "timeout of the review",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:370"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID",
       "what": "API workspace of the review",
       "code": [
-        "apps/research-mcp/src/research-reviewer.ts:362"
+        "apps/research-mcp/src/research-reviewer.ts#ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEW_DATABASE_SCHEMA",
       "what": "database schema of the private review",
       "code": [
-        "apps/research-mcp/src/config.ts:229"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_REVIEW_DATABASE_SCHEMA"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEW_DATABASE_SSLMODE",
       "what": "database TLS mode of the private review",
       "code": [
-        "apps/research-mcp/src/config.ts:231"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_REVIEW_DATABASE_SSLMODE"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL",
       "what": "database address of the private review",
       "code": [
-        "apps/research-mcp/src/config.ts:228"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_SESSION_DIRECTORY",
       "what": "file path of research sessions",
       "code": [
-        "apps/research-mcp/src/config.ts:319"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_SESSION_DIRECTORY"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_SESSION_ENCRYPTION_KEY_BASE64URL",
       "what": "key: research sessions' encryption key",
       "code": [
-        "apps/research-mcp/src/config.ts:320"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_SESSION_ENCRYPTION_KEY_BASE64URL"
       ]
     },
     {
       "setting": "ASKRIGOR_RESEARCH_SESSION_ENCRYPTION_KEY_ID",
       "what": "key id of research sessions' encryption key",
       "code": [
-        "apps/research-mcp/src/config.ts:321"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RESEARCH_SESSION_ENCRYPTION_KEY_ID"
       ]
     },
     {
       "setting": "ASKRIGOR_RETRACTION_WATCH_DIRECTORY",
       "what": "file path of the Retraction Watch snapshot",
       "code": [
-        "apps/research-mcp/src/config.ts:347"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_RETRACTION_WATCH_DIRECTORY"
       ]
     },
     {
       "setting": "ASKRIGOR_SECOND_READER_BASE_URL",
       "what": "address of the second reader's provider",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:73",
-        "apps/research-mcp/src/second-reader.ts:84"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_BASE_URL",
+        "apps/research-mcp/src/second-reader.ts#createSecondReader"
       ]
     },
     {
       "setting": "ASKRIGOR_SECOND_READER_DAILY_CAP_USD",
       "what": "cap of the second reader",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:81"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_DAILY_CAP_USD"
       ]
     },
     {
       "setting": "ASKRIGOR_SECOND_READER_KEY",
       "what": "key of the second reader",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:73",
-        "apps/research-mcp/src/second-reader.ts:78"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_KEY",
+        "apps/research-mcp/src/second-reader.ts#createSecondReader"
       ]
     },
     {
       "setting": "ASKRIGOR_SECOND_READER_MODEL",
       "what": "model of the second reader",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:73",
-        "apps/research-mcp/src/second-reader.ts:77"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_MODEL",
+        "apps/research-mcp/src/second-reader.ts#createSecondReader"
       ]
     },
     {
       "setting": "ASKRIGOR_SECOND_READER_PRICE_IN",
       "what": "price of the second reader's input",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:74",
-        "apps/research-mcp/src/second-reader.ts:79"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_PRICE_IN",
+        "apps/research-mcp/src/second-reader.ts#createSecondReader"
       ]
     },
     {
       "setting": "ASKRIGOR_SECOND_READER_PRICE_OUT",
       "what": "price of the second reader's output",
       "code": [
-        "apps/research-mcp/src/second-reader.ts:74",
-        "apps/research-mcp/src/second-reader.ts:80"
+        "apps/research-mcp/src/second-reader.ts#ASKRIGOR_SECOND_READER_PRICE_OUT",
+        "apps/research-mcp/src/second-reader.ts#createSecondReader"
       ]
     },
     {
       "setting": "ASKRIGOR_SHARED_ANSWERS_DIRECTORY",
       "what": "file path of shared answers",
       "code": [
-        "apps/research-mcp/src/shared-answers.ts:324",
-        "apps/research-mcp/src/shared-answers.ts:328"
+        "apps/research-mcp/src/shared-answers.ts#ASKRIGOR_SHARED_ANSWERS_DIRECTORY",
+        "apps/research-mcp/src/shared-answers.ts#sharedAnswerVaultFromEnv"
       ]
     },
     {
       "setting": "ASKRIGOR_SHARED_ANSWERS_KEY_BASE64URL",
       "what": "key: shared answers' encryption key",
       "code": [
-        "apps/research-mcp/src/shared-answers.ts:325",
-        "apps/research-mcp/src/shared-answers.ts:328"
+        "apps/research-mcp/src/shared-answers.ts#ASKRIGOR_SHARED_ANSWERS_KEY_BASE64URL",
+        "apps/research-mcp/src/shared-answers.ts#sharedAnswerVaultFromEnv"
       ]
     },
     {
       "setting": "ASKRIGOR_TRUSTED_CLIENT_IP_HEADER",
       "what": "which header gives a client's address",
       "code": [
-        "apps/research-mcp/src/config.ts:624"
+        "apps/research-mcp/src/config.ts#ASKRIGOR_TRUSTED_CLIENT_IP_HEADER"
       ]
     },
     {
       "setting": "ASKRIGOR_UNPAYWALL_EMAIL",
       "what": "contact address sent to Unpaywall",
       "code": [
-        "apps/research-mcp/src/actions/open-full-text-route.ts:1004"
+        "apps/research-mcp/src/actions/open-full-text-route.ts#ASKRIGOR_UNPAYWALL_EMAIL"
       ]
     },
     {
       "setting": "ASKRIGOR_YOUTUBE_CONTINUATION_SECRET",
       "what": "key: the secret that signs continuations",
       "code": [
-        "apps/research-mcp/src/actions/research-routes.ts:423",
-        "apps/research-mcp/src/register-tools.ts:5958"
+        "apps/research-mcp/src/actions/research-routes.ts#ASKRIGOR_YOUTUBE_CONTINUATION_SECRET",
+        "apps/research-mcp/src/register-tools.ts#ASKRIGOR_YOUTUBE_CONTINUATION_SECRET"
       ]
     },
     {
       "setting": "CROSSREF_MAILTO",
       "what": "contact email sent to Crossref",
       "code": [
-        "apps/research-mcp/src/config.ts:620"
+        "apps/research-mcp/src/config.ts#CROSSREF_MAILTO"
       ]
     },
     {
       "setting": "NCBI_API_KEY",
       "what": "optional key for NCBI requests",
       "code": [
-        "apps/research-mcp/src/config.ts:614"
+        "apps/research-mcp/src/config.ts#NCBI_API_KEY"
       ]
     },
     {
       "setting": "NCBI_EMAIL",
       "what": "contact email sent to NCBI",
       "code": [
-        "apps/research-mcp/src/config.ts:613"
+        "apps/research-mcp/src/config.ts#NCBI_EMAIL"
       ]
     },
     {
       "setting": "NCBI_TOOL",
       "what": "tool name sent to NCBI",
       "code": [
-        "apps/research-mcp/src/config.ts:612"
+        "apps/research-mcp/src/config.ts#NCBI_TOOL"
       ]
     },
     {
       "setting": "NODE_ENV",
       "what": "Node environment, used to skip NCBI pacing in tests",
       "code": [
-        "packages/sources/src/ncbi-pacing.ts:44"
+        "packages/sources/src/ncbi-pacing.ts#NODE_ENV"
       ]
     },
     {
       "setting": "OPENAI_API_KEY",
       "what": "key checked when validating the legacy AI configuration",
       "code": [
-        "apps/research-mcp/src/lessons/runtime.ts:164"
+        "apps/research-mcp/src/lessons/runtime.ts#OPENAI_API_KEY"
       ]
     },
     {
       "setting": "OPENALEX_API_KEY",
       "what": "key used for OpenAlex source lookups",
       "code": [
-        "apps/research-mcp/src/register-tools.ts:4533"
+        "apps/research-mcp/src/register-tools.ts#OPENALEX_API_KEY"
       ]
     },
     {
       "setting": "PORT",
       "what": "port the server listens on",
       "code": [
-        "apps/research-mcp/src/index.ts:524"
+        "apps/research-mcp/src/index.ts#PORT"
       ]
     },
     {
       "setting": "YOUTUBE_API_KEY",
       "what": "key for YouTube Data API video search",
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:523"
+        "apps/research-mcp/src/atlas/account-features.ts#YOUTUBE_API_KEY"
       ]
     }
   ]

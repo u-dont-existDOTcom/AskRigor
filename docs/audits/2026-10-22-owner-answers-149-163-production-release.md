@@ -128,7 +128,7 @@
     contributions and `"queue":"atlas_findings"`. The timer was re-enabled with the selector naming the new image; its
     next trigger was 22:25:03 UTC.
 - **The Atlas review, last (22:25 UTC):**
-  - `ASKRIGOR_ATLAS_REVIEW=enabled` was added to `runtime.env`: 66 names, the dev account line kept, SHA-256 prefix
+  - <a id="atlas-review"></a>`ASKRIGOR_ATLAS_REVIEW=enabled` was added to `runtime.env`: 66 names, the dev account line kept, SHA-256 prefix
     `3bd0ae28b3d6e712`. The prior file is kept as `runtime.env.before-atlas` in the rollback folder.
   - Only `research-mcp` was recreated; it started at 22:25:39 UTC, healthy, and reports the Atlas review open. Its log
     has one line with no credential-like marker.

@@ -289,7 +289,7 @@ export async function historicalPilotContributions(root: string): Promise<Living
         receiptId: cureusReceiptId,
         receiptKind: "historical_method_audit_receipt",
         receiptSha256: auditReceiptSha256,
-        locator: "repo:project/CODEX-CURRENT-STATE.md",
+        locator: "repo:docs/archive/CODEX-CURRENT-STATE.md",
         details: { source_blocks: 58, source_blocks_consumed: 58, source_body_included: false },
       },
     ],

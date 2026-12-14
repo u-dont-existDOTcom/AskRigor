@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { XMLParser } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { loadProtocolSnapshot } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // These tests protect source/loader integrity, not model behavior or hidden routing.
 describe("portable task-mode integration source contract", () => {
@@ -17,7 +18,7 @@ describe("portable task-mode integration source contract", () => {
   ];
   it.each(expected)("loads the %s obligation at the protocol consumer", async (name, phrase) => {
     const { text, manifest } = await loadProtocolSnapshot("universal");
-    expect(manifest).toMatchObject({ version: "20.5.48", revisionDate: "2026-12-02" });
+    await expectCurrentProtocol("universal", { text, manifest });
     const gate = parser.parse(text).Protocol.reasoning_selection.task_mode_integration;
     expect(gate["@_ruleId"]).toBe("portable.task-mode-integration.v1");
     expect(gate.rule.filter((rule: Record<string, string>) => rule["@_name"] === name)).toHaveLength(1);
