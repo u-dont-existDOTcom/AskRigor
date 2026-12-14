@@ -65,12 +65,39 @@ function parseReleaseInputs(path: string): Inputs {
   } catch {
     throw new Error("Invalid release JSON.");
   }
+  // Object parsers can silently drop this key. Refuse it just like any other unknown name.
+  if (raw && typeof raw === "object" && "settings" in raw && raw.settings &&
+    typeof raw.settings === "object" && Object.hasOwn(raw.settings, "__proto__")) {
+    throw new Error("Unknown deployed setting: __proto__");
+  }
   const result = releaseInputs.safeParse(raw);
   if (!result.success) {
     // Parser errors can quote the original value. Report only the schema field.
     throw new Error(`Invalid release input in ${result.error.issues[0]?.path[0] ?? "receipt"}.`);
   }
   return result.data;
+}
+
+// configuration[] includes credentials, private subjects, URLs and file names.
+// Membership alone is never permission to publish an arbitrary value.
+function releaseSettingLines(input: Inputs): string {
+  const registry = JSON.parse(readFileSync(repoFile(join(ROOT, "docs/switches.json")), "utf8")) as {
+    configuration: { setting: string }[];
+  };
+  const allowed = new Set(registry.configuration.map(({ setting }) => setting));
+  allowed.add("ASKRIGOR_BUILD_COMMIT");
+  return Object.entries(input.settings).map(([name, value]) => {
+    if (!allowed.has(name)) throw new Error(`Unknown deployed setting: ${JSON.stringify(name)}`);
+    const safe = (name === "ASKRIGOR_BUILD_COMMIT" && value === input.deployedCommit) ||
+      (name === "NODE_ENV" && ["production", "development", "test"].includes(value)) ||
+      (name === "PORT" && /^[1-9]\d{0,4}$/u.test(value) && Number(value) <= 65535) ||
+      (name.endsWith("_SSLMODE") && ["require", "disable"].includes(value)) ||
+      (name.endsWith("_EFFORT") && ["minimal", "low", "medium", "high", "xhigh", "max"].includes(value)) ||
+      (/_(?:TIMEOUT_SECONDS|ACCOUNT_DAILY_CALLS)$/u.test(name) && /^\d{1,6}$/u.test(value)) ||
+      (/_(?:DAILY_CAP|MONTHLY_BUDGET)_USD$/u.test(name) && /^\d{1,6}(?:\.\d{1,6})?$/u.test(value));
+    if (!safe) throw new Error(`No public value allowed for this assignment: ${name}`);
+    return `- \`${name}=${value}\``;
+  }).join("\n");
 }
 
 export function releaseServerLines(input: Inputs): string {
@@ -133,7 +160,7 @@ async function readReleaseManifests() {
   return Promise.all([getProtocolManifest("hrp"), getProtocolManifest("universal")]);
 }
 
-function releaseDraft(input: Inputs, protocols: string): string {
+function releaseDraft(input: Inputs, protocols: string, settings: string): string {
   const day = new Date(input.date).toLocaleDateString("en-GB", {
     timeZone: "UTC", day: "numeric", month: "long", year: "numeric",
   });
@@ -158,6 +185,8 @@ function releaseDraft(input: Inputs, protocols: string): string {
     author("Rollback", "Give the verified rollback path and its limits."),
     author("Migrations", "Record migration results and checksums, or explain why none ran."),
     author("Boundaries", "Describe access checks, grants and data boundaries."),
+    "## Deployed settings",
+    settings,
     "## Acceptance",
     `- **In-image probe.** ${probe}\n- **Catalog.** \`PUBLIC_CATALOG_RECEIPT_OK\`: ${receipts.join("; ")}.`,
     author("Other acceptance", "Record site, connector, refresh and plugin checks and any gaps."),
@@ -168,9 +197,10 @@ function releaseDraft(input: Inputs, protocols: string): string {
 async function writeReleaseRecord(path: string): Promise<string> {
   const input = parseReleaseInputs(path);
   const record = `docs/audits/${input.date}-${input.slug}-production-release.md`;
+  const settings = releaseSettingLines(input);
   const previous = earlierRelease(input);
   const protocols = protocolBytesLine(await readReleaseManifests(), previous, input.protocolsVerifiedInImageAndLive === true);
-  const text = releaseDraft(input, protocols);
+  const text = releaseDraft(input, protocols, settings);
   writeFileSync(join(ROOT, record), text, { flag: "wx" });
   return record;
 }
