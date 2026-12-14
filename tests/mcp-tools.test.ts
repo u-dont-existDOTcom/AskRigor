@@ -3209,6 +3209,7 @@ describe("AskRigor MCP tools", () => {
 
   it("returns the complete canonical protocol losslessly in bounded pages", async () => {
     const { client, server } = await createInMemoryClient();
+    const hrp = await getProtocolManifest("hrp");
     const canonicalText = await readFile(
       new URL("../protocols/HRP_Full.xml", import.meta.url),
       "utf8"
@@ -3224,17 +3225,12 @@ describe("AskRigor MCP tools", () => {
       expect(first.structuredContent).toMatchObject({
         ok: true,
         protocol: "hrp",
-        manifest: {
-          name: "HRP",
-          version: "20.6.54",
-          revisionDate: "2026-12-03",
-          sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
-        },
+        manifest: hrp,
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+        scope_sha256: hrp.sha256
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([
@@ -3280,10 +3276,7 @@ describe("AskRigor MCP tools", () => {
         index: Array<{ name: string; core: boolean; runtime: boolean; sha256: string }>;
         core_sections: string[];
       };
-      expect(indexContent.manifest).toMatchObject({
-        version: "20.5.48",
-        sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
-      });
+      expect(indexContent.manifest).toMatchObject(await getProtocolManifest("universal"));
       expect(indexContent.index).toHaveLength(40);
       expect(indexContent.core_sections).toContain("epistemics");
       expect(indexContent.index.find(({ name }) => name === "revision_history")?.runtime).toBe(false);
@@ -3692,12 +3685,7 @@ describe("AskRigor Streamable HTTP server", () => {
         expect(manifest.structuredContent).toMatchObject({
           ok: true,
           protocol: "universal",
-          manifest: {
-            name: "AskRigor.com universal saved instructions",
-            version: "20.5.48",
-            revisionDate: "2026-12-02",
-            sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
-          }
+          manifest: await getProtocolManifest("universal")
         });
       } finally {
         await client.close();
@@ -3755,10 +3743,7 @@ describe("AskRigor Streamable HTTP server", () => {
         expect(manifest.structuredContent).toMatchObject({
           ok: true,
           protocol: "universal",
-          manifest: {
-            version: "20.5.48",
-            sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
-          }
+          manifest: await getProtocolManifest("universal")
         });
       } finally {
         await client.close();

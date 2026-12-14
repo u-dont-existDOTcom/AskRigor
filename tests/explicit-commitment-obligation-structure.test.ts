@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import { loadProtocol } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 
@@ -22,9 +23,8 @@ describe("Universal explicit-commitment obligation closure integration", () => {
   it("requires the 20.5.19 revision and Critical obligation gate exactly once", async () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
-    expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.48" revisionDate="2026-12-02"[^>]+Explicit-Commitment-Obligation-Closure/u,
-    );
+    await expectCurrentProtocol("universal", text);
+    expect(text).toMatch(/<Protocol [^>]+Explicit-Commitment-Obligation-Closure/u);
 
     for (const singleton of [
       '<revision version="20.5.19" priority="Critical">',
