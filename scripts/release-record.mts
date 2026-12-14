@@ -201,7 +201,11 @@ async function writeReleaseRecord(path: string): Promise<string> {
   const previous = earlierRelease(input);
   const protocols = protocolBytesLine(await readReleaseManifests(), previous, input.protocolsVerifiedInImageAndLive === true);
   const text = releaseDraft(input, protocols, settings);
-  writeFileSync(join(ROOT, record), text, { flag: "wx" });
+  const { renderSwitchReport } = await import("./switches-report.mts");
+  const report = renderSwitchReport(record, text, {
+    readSource: (file) => readFileSync(repoFile(join(ROOT, file)), "utf8"),
+  });
+  writeFileSync(join(ROOT, record), `${text}\n## Switch report\n\n${report}`, { flag: "wx" });
   return record;
 }
 
