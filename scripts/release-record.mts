@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 import type { ProtocolManifest } from "../packages/protocol/src/index.js";
+import { validateWhatsNew } from "./validate-public-site.mts";
 
 // npx tsx scripts/release-record.mts --inputs .artifacts/release.json
+// npx tsx scripts/release-record.mts --check docs/audits/<date>-<slug>-production-release.md
 // Public receipts from a successful deploy only. Times are HH:MM UTC.
 // Omit optional receipts when the corresponding checks have not been verified.
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -160,10 +162,14 @@ async function readReleaseManifests() {
   return Promise.all([getProtocolManifest("hrp"), getProtocolManifest("universal")]);
 }
 
-function releaseDraft(input: Inputs, protocols: string, settings: string): string {
-  const day = new Date(input.date).toLocaleDateString("en-GB", {
+function releaseDateLabel(date: string): string {
+  return new Date(date).toLocaleDateString("en-GB", {
     timeZone: "UTC", day: "numeric", month: "long", year: "numeric",
   });
+}
+
+function releaseDraft(input: Inputs, protocols: string, settings: string): string {
+  const day = releaseDateLabel(input.date);
   const last = input.lastCheckTime ? `; the last check passed at ${input.lastCheckTime} UTC` : "";
   const receipts = input.catalog.map(({ path, toolCount, listHash, previousHash }) =>
     `\`${path}\` ${toolCount} tools, \`${listHash}\` (was \`${previousHash}\`)`);
@@ -209,13 +215,33 @@ async function writeReleaseRecord(path: string): Promise<string> {
   return record;
 }
 
+function checkReleaseRecord(path: string): void {
+  const name = relative(join(ROOT, "docs/audits"), resolve(path));
+  const date = name.slice(0, 10);
+  if (name.includes(sep) || !/^\d{4}-\d{2}-\d{2}-.+-production-release\.md$/u.test(name) ||
+    !z.iso.date().safeParse(date).success) {
+    throw new Error("Expected docs/audits/<date>-<slug>-production-release.md.");
+  }
+  const text = readFileSync(repoFile(path), "utf8");
+  const roadmap = readFileSync(repoFile(join(ROOT, "site/roadmap/index.html")), "utf8");
+  const problems = validateWhatsNew(roadmap, [name]);
+  if (problems.length) {
+    const summary = `<summary>${releaseDateLabel(date)}</summary>`;
+    if (!problems.some((message) => message.includes(summary))) problems.push(summary);
+    problems.push(`For a quiet release, include ${date} in the comment for releases people wouldn't notice.`);
+  }
+  if (text.includes("TODO(release-author)")) problems.unshift(`${name} still contains TODO(release-author).`);
+  if (problems.length) throw new Error(problems.join("\n"));
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const [, , mode, path, ...extra] = process.argv;
-    if (mode !== "--inputs" || !path || extra.length) {
-      throw new Error("Usage: release-record.mts --inputs <path>");
+    if (!path || extra.length || (mode !== "--inputs" && mode !== "--check")) {
+      throw new Error("Usage: release-record.mts --inputs <path> | --check <record>");
     }
-    console.log(await writeReleaseRecord(path));
+    if (mode === "--check") checkReleaseRecord(path);
+    else console.log(await writeReleaseRecord(path));
   } catch (error) {
     console.error(error instanceof Error ? error.message : "Release record failed.");
     process.exitCode = 1;
