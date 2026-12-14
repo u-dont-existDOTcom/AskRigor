@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { getProtocolManifest } from "@askrigor/protocol";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { previousProtocolBytes, protocolBytesLine, releaseServerLines } from "../scripts/release-record.mts";
+import { previousProtocolBytes, protocolBytesLine, releaseServerLines, releaseSettingLines } from "../scripts/release-record.mts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const record = "docs/audits/2099-02-03-example-production-release.md";
@@ -54,7 +54,12 @@ describe("production release record", () => {
     }
     mkdirSync(join(dir, "docs/audits"), { recursive: true });
     put("docs/switches.json", JSON.stringify({
-      switches: [],
+      switches: [
+        { id: "example", setting: "EXAMPLE_SWITCH", modes: ["off", "preview"], who: "everyone_by_setting",
+          gates: "Example", code: [], since: null },
+        { id: "other", setting: "OTHER_SWITCH", modes: ["enabled"], who: "everyone_by_setting",
+          gates: "Other", code: [], since: null },
+      ],
       configuration: ["NODE_ENV", "ASKRIGOR_ACTIONS_API_KEY"].map((setting) => ({ setting, code: [] })),
     }));
     put("example.json", JSON.stringify(inputs));
@@ -79,7 +84,7 @@ describe("production release record", () => {
     const [draft, pasted] = text.split("## Switch report\n\n");
     const cli = run("switches-report", record);
     expect(cli.status, cli.stderr).toBe(0);
-    expect(pasted).toBe(cli.stdout);
+    expect(pasted).toBe(`The output of \`npx tsx scripts/switches-report.mts ${record}\` after this release:\n\n${cli.stdout}`);
     expect(pasted).toContain(`The release record: ${record}.`);
     const judgments = [...draft!.matchAll(/^## (.+)\n\nTODO\(release-author\): (.+)\n\n/gmu)];
     expect(judgments.map((m) => m[1])).toEqual([
@@ -109,6 +114,41 @@ describe("production release record", () => {
     expect(again.stderr).toContain("EEXIST");
     expect(readFileSync(join(dir, record), "utf8")).toBe("preserve these edits");
   }, 30_000);
+
+  it("publishes an exact declared mode and uses it in the switch report", () => {
+    put("example.json", JSON.stringify({ ...inputs, settings: { EXAMPLE_SWITCH: "off" } }));
+    const result = generate();
+    expect(result.status, result.stderr).toBe(0);
+    const text = readFileSync(join(dir, record), "utf8");
+    expect(text).toContain("## Deployed settings\n\n- `EXAMPLE_SWITCH=off`\n\n");
+    expect(text).toContain("- **example** (`EXAMPLE_SWITCH`): Example.");
+  });
+
+  it("rejects another switch's mode, different case and extra whitespace without echoing the value", () => {
+    for (const value of ["enabled", "PREVIEW", "preview "]) {
+      put("example.json", JSON.stringify({ ...inputs, settings: { EXAMPLE_SWITCH: value } }));
+      const result = generate();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("No public value allowed for this assignment: EXAMPLE_SWITCH");
+      expect(result.stdout + result.stderr).not.toContain(value);
+      expect(existsSync(join(dir, record))).toBe(false);
+    }
+  });
+
+  it("regenerates the public December 13 Deployed settings list byte for byte with the real registry", () => {
+    const published = readFileSync(join(root, "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md"), "utf8");
+    const expected = published.split("## Deployed settings\n\n")[1]!.split("\n\n")[0]!;
+    const deployedCommit = /RELEASE_OK ([a-f0-9]{40})/u.exec(published)![1]!;
+    const settings = {
+      ASKRIGOR_BUILD_COMMIT: deployedCommit,
+      ASKRIGOR_FULL_PROTOCOL: "on",
+      ASKRIGOR_ATLAS_RESEARCH_REQUESTS: "enabled",
+      ASKRIGOR_FIRST_LOOK: "enabled",
+      ASKRIGOR_GEMINI_FINAL_CHECK: "on",
+      ASKRIGOR_CLOSING_COMPARISON: "dev",
+    };
+    expect(releaseSettingLines({ deployedCommit, settings })).toBe(expected);
+  });
 
   it.each(["UNLISTED", "ASKRIGOR_ACTIONS_API_KEY", "ASKRIGOR_BUILD_COMMIT", "NODE_ENV"])(
     "rejects unsafe assignments to %s before writing or printing values", (name) => {

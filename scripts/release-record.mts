@@ -82,15 +82,19 @@ function parseReleaseInputs(path: string): Inputs {
 
 // configuration[] includes credentials, private subjects, URLs and file names.
 // Membership alone is never permission to publish an arbitrary value.
-function releaseSettingLines(input: Inputs): string {
+export function releaseSettingLines(input: Pick<Inputs, "settings" | "deployedCommit">): string {
   const registry = JSON.parse(readFileSync(repoFile(join(ROOT, "docs/switches.json")), "utf8")) as {
+    switches: { setting: string | null; modes: string[] | null }[];
     configuration: { setting: string }[];
   };
   const allowed = new Set(registry.configuration.map(({ setting }) => setting));
   allowed.add("ASKRIGOR_BUILD_COMMIT");
   return Object.entries(input.settings).map(([name, value]) => {
-    if (!allowed.has(name)) throw new Error(`Unknown deployed setting: ${JSON.stringify(name)}`);
-    const safe = (name === "ASKRIGOR_BUILD_COMMIT" && value === input.deployedCommit) ||
+    const entry = registry.switches.find(({ setting }) => setting === name);
+    if (!entry && !allowed.has(name)) throw new Error(`Unknown deployed setting: ${JSON.stringify(name)}`);
+    // Only this switch's exact modes qualify. Never fall back to a configuration rule for a switch.
+    const safe = entry ? Array.isArray(entry.modes) && entry.modes.includes(value) :
+      (name === "ASKRIGOR_BUILD_COMMIT" && value === input.deployedCommit) ||
       (name === "NODE_ENV" && ["production", "development", "test"].includes(value)) ||
       (name === "PORT" && /^[1-9]\d{0,4}$/u.test(value) && Number(value) <= 65535) ||
       (name.endsWith("_SSLMODE") && ["require", "disable"].includes(value)) ||
@@ -211,7 +215,8 @@ async function writeReleaseRecord(path: string): Promise<string> {
   const report = renderSwitchReport(record, text, {
     readSource: (file) => readFileSync(repoFile(join(ROOT, file)), "utf8"),
   });
-  writeFileSync(join(ROOT, record), `${text}\n## Switch report\n\n${report}`, { flag: "wx" });
+  const intro = `The output of \`npx tsx scripts/switches-report.mts ${record}\` after this release:`;
+  writeFileSync(join(ROOT, record), `${text}\n## Switch report\n\n${intro}\n\n${report}`, { flag: "wx" });
   return record;
 }
 
