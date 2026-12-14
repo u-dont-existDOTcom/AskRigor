@@ -27,7 +27,7 @@ def category(name: str) -> str|None:
     if p.parts[0]=='protocols' and p.suffix=='.xml': return 'canonical_public_protocol'
     if p.parts[0]=='patterns' and p.suffix=='.md': return 'conditional_pattern'
     if p.parts[0]=='templates' and p.suffix in {'.md','.json'}: return 'template'
-    if p.parts[0]=='project' and p.suffix=='.md' and any(x in p.name for x in ('INSTRUCTIONS','MODULE','INHERITANCE')): return 'project_routing'
+    if p.parts[0]=='project' and p.suffix=='.md' and any(x in p.name for x in ('INSTRUCTIONS','MODULE','INHERITANCE','GPT_WORKER_RULES')): return 'project_routing'
     if p.name in {'LESSON-INDEX.md','INDEX.md'} and (len(p.parts)==1 or p.parts[0] in {'docs','skills','project'}): return 'index'
     if p.suffix in {'.ts','.mts','.mjs','.js','.json','.py'} and any(x in p.name.lower() for x in ('prompt','supervis','instruction','admission','directive','custom-gpt','plugin')):
         if p.parts[0] not in {'tests','test','audits','state','feedback'}: return 'runtime_or_packaging_candidate'
@@ -55,7 +55,7 @@ def check_profile(root: Path, profile: dict) -> list[str]:
             inherited=role.get('inherits',[])
             if any(roles.get(x,{}).get('audience')!='public' for x in inherited): errors.append(name+': public inherits internal role')
             joined=' '.join(role.get('local_sources',[])+role.get('external_sources',[]))
-            if any(x in joined for x in ('AGENTS.md','DEVELOPMENT_INHERITANCE','universal-dev-architecture','codex-mission-control')):
+            if any(x in joined for x in ('AGENTS.md','DEVELOPMENT_INHERITANCE','GPT_WORKER_RULES','universal-dev-architecture','codex-mission-control')):
                 errors.append(name+': public development dependency')
     for path,cap in profile.get('max_chars',{}).items():
         if (root/path).is_file() and len((root/path).read_text(encoding='utf-8'))>=cap:

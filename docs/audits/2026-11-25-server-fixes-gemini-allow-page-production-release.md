@@ -152,7 +152,7 @@
   log's lines. Of 18 log lines one names an error: the step line of 01:40:39, "authorization error_page step=resume
   status=400 reason=authorization request has expired", the acceptance's own expired-sign-in probe (acceptance 2 wrote
   the same line at 01:48:44).
-- **Readers (01:41:12 UTC):** M healthy since 01:37:49; the reviewer and the planner on, the second reader and the
+- <a id="readers"></a>**Readers (01:41:12 UTC):** M healthy since 01:37:49; the reviewer and the planner on, the second reader and the
   meaning judge not set; Gemini's sign-in enabled, its step log enabled, the secret set (not shown), no separate login
   client; Atlas news shadow; dossiers on, public dossiers and show-at-once off; the findings ledger on for dev accounts;
   safety limits on; the mark on since 2026-11-21T19:16:33Z (cap USD 1); the planner's timeout not set (45 seconds); 18
