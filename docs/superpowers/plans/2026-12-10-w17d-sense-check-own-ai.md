@@ -41,7 +41,7 @@ takes draft 591's caller route by removal: AskRigor reads no draft itself.
   calls names the draft review, the second reader, the meaning judge and the dossier privacy reader; the second
   reader's prompt calls the positional IDs and passages "hints only" again, which moved the rubric ID to
   `5c91f9ea…`.
-- [ ] Also before the switch is set (Claude's review of the fix round, 12 December 2026):
+- [ ] <a id="before-enabling-sense-check"></a>Also before the switch is set (Claude's review of the fix round, 12 December 2026):
   - Run the two readers once on the planted and clean passages with the final second-reader prompt: no reader run
     has used it, nor the fix round's wording before it.
   - Finding 2: the caller must offer the second reader exactly the findings the server will find usable, but is

@@ -274,13 +274,13 @@ describe("docs/switches.json, the registry of every switch", () => {
       expect(["yes", "no", "untested"], entry.id).toContain(entry.finished);
       expect(entry.gates, entry.id).toMatch(/^\S[^\n]*[.!?]$/u);
       expect(entry.next_step_due === null || validDue(entry.next_step_due), entry.id).toBe(true);
-      expect(entry.since === null || /^docs\/audits\/\d{4}-\d{2}-\d{2}-[^:]+-production-release\.md:\d+(?:-\d+)?$/u
+      expect(entry.since === null || /^docs\/audits\/\d{4}-\d{2}-\d{2}-[^/#:]+-production-release\.md#[a-z][a-z0-9-]*$/u
         .test(entry.since), entry.id).toBe(true);
       expect(entry.setting === null ? entry.modes === null : (entry.modes ?? []).length > 0, entry.id).toBe(true);
     }
     const cited = [...REGISTRY.switches.flatMap(({ code, since }) => [...code, ...(since === null ? [] : [since])]),
       ...REGISTRY.configuration.flatMap(({ code }) => code)];
-    expect(cited.filter((at) => !existsSync(join(ROOT, at.replace(/:\d+(?:-\d+)?$/u, ""))))).toEqual([]);
+    expect(cited.filter((at) => !existsSync(join(ROOT, at.split("#")[0]!)))).toEqual([]);
     // The registry names settings only, never a value of one (no "NAME=value" for the dev accounts' list).
     expect(JSON.stringify(REGISTRY)).not.toMatch(/ASKRIGOR_DEV_ACCOUNT_KEYS\s*=/u);
   });
