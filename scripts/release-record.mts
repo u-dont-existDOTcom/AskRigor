@@ -1,0 +1,136 @@
+import { lstatSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { z } from "zod";
+
+// npx tsx scripts/release-record.mts --inputs .artifacts/release.json
+// Public receipts from a successful deploy only. Times are HH:MM UTC.
+// Omit optional receipts when the corresponding checks have not been verified.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u);
+const commit = z.string().regex(/^[a-f0-9]{40}$/u);
+const image = z.string().regex(/^sha256:[a-f0-9]{64}$/u);
+const listHash = z.string().regex(/^[a-f0-9]{16}$/u);
+const count = z.int().positive();
+const releaseInputs = z.strictObject({
+  date: z.iso.date(),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u),
+  title: z.string().min(1).max(200).regex(/^[^\p{Cc}\p{Zl}\p{Zp}<>`]+$/u),
+  releaseTime: clock,
+  deployedCommit: commit,
+  previousCommit: commit,
+  imageId: image,
+  previousImageId: image,
+  siteReleaseTime: clock,
+  lastCheckTime: clock.optional(),
+  // The laptop git-archive build and staging receipt in the December 13 record.
+  archive: z.strictObject({
+    bytes: count, sha256: z.string().regex(/^[a-f0-9]{64}$/u), checksumLines: count,
+  }).optional(),
+  beforeEnvironmentChecked: z.boolean().optional(),
+  protocolsVerifiedInImageAndLive: z.boolean().optional(),
+  inImageProbeOkLines: count.optional(),
+  catalog: z.array(z.strictObject({
+    path: z.enum(["/mcp", "/mcp/claude", "/mcp/gemini"]),
+    toolCount: count, listHash, previousHash: listHash,
+  })).length(3).refine((rows) => new Set(rows.map(({ path }) => path)).size === rows.length),
+  settings: z.record(z.string(), z.string()),
+});
+type Inputs = z.infer<typeof releaseInputs>;
+
+// Resolve first, then reject links in every path component, including the output directory.
+// A second name for a private file must not turn it into a public JSON receipt.
+function repoFile(path: string, directory = false): string {
+  const parts = relative(ROOT, resolve(path)).split(sep);
+  if (parts[0] === ".." || !parts[0]) throw new Error("Expected a path inside the repository.");
+  let current = ROOT;
+  for (const [i, part] of parts.entries()) {
+    current = join(current, part);
+    const stat = lstatSync(current);
+    if (i < parts.length - 1 || directory ? !stat.isDirectory() : !stat.isFile() || stat.nlink !== 1) {
+      throw new Error("Expected a repository path without links.");
+    }
+  }
+  return current;
+}
+
+function parseReleaseInputs(path: string): Inputs {
+  if (!path.endsWith(".json")) throw new Error("Expected a repository JSON file.");
+  const source = readFileSync(repoFile(path), "utf8");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(source);
+  } catch {
+    throw new Error("Invalid release JSON.");
+  }
+  const result = releaseInputs.safeParse(raw);
+  if (!result.success) {
+    // Parser errors can quote the original value. Report only the schema field.
+    throw new Error(`Invalid release input in ${result.error.issues[0]?.path[0] ?? "receipt"}.`);
+  }
+  return result.data;
+}
+
+export function releaseServerLines(input: Inputs): string {
+  const { deployedCommit, imageId, previousCommit, previousImageId, archive } = input;
+  const build = archive ? " Built on the laptop from an exact `git archive` of the merge. " +
+    `Archive \`image.tar.gz\`: ${archive.bytes.toLocaleString("en-US")} bytes, SHA-256 \`${archive.sha256}\`. ` +
+    `Staged with ${archive.checksumLines} checksum lines passing.` : "";
+  const before = input.beforeEnvironmentChecked ? " The read-only check before staging confirmed that `compose.yaml` " +
+    "loads `runtime.env` for `research-mcp` and that every name in it reaches the container." : "";
+  return `- **Image.** \`askrigor-research:${deployedCommit}\`, ID \`${imageId}\`.${build}\n` +
+    `- **Before.** The server ran \`${previousCommit.slice(0, 8)}\` (image \`${previousImageId}\`).${before}`;
+}
+
+function releaseDraft(input: Inputs): string {
+  const day = new Date(input.date).toLocaleDateString("en-GB", {
+    timeZone: "UTC", day: "numeric", month: "long", year: "numeric",
+  });
+  const last = input.lastCheckTime ? `; the last check passed at ${input.lastCheckTime} UTC` : "";
+  const receipts = input.catalog.map(({ path, toolCount, listHash, previousHash }) =>
+    `\`${path}\` ${toolCount} tools, \`${listHash}\` (was \`${previousHash}\`)`);
+  const probe = input.inImageProbeOkLines
+    ? `\`IN_IMAGE_PROBE_OK\`, ${input.inImageProbeOkLines} \`ok\` lines.`
+    : "No receipt supplied.";
+  const author = (heading: string, prompt: string) => `## ${heading}\n\nTODO(release-author): ${prompt}`;
+  return [
+    `# Production release, ${day} (${input.title})`,
+    `Status: **released** ${input.date} at ${input.releaseTime} UTC (\`RELEASE_OK ${input.deployedCommit}\`); ` +
+      `the public site at ${input.siteReleaseTime} UTC${last}.`,
+    author("The owner's decisions", "Record the release authority and decisions."),
+    author("What the release carries", "List the reviewed changes since the previous release."),
+    "## Server",
+    releaseServerLines(input),
+    author("Quiet window", "Describe the preflight and any waiting."),
+    author("Rollback", "Give the verified rollback path and its limits."),
+    author("Migrations", "Record migration results and checksums, or explain why none ran."),
+    author("Boundaries", "Describe access checks, grants and data boundaries."),
+    "## Acceptance",
+    `- **In-image probe.** ${probe}\n- **Catalog.** \`PUBLIC_CATALOG_RECEIPT_OK\`: ${receipts.join("; ")}.`,
+    author("Other acceptance", "Record site, connector, refresh and plugin checks and any gaps."),
+    author("Follow-ups", "Name remaining work and who will do it."),
+  ].join("\n\n") + "\n";
+}
+
+function writeReleaseRecord(path: string): string {
+  const input = parseReleaseInputs(path);
+  const record = `docs/audits/${input.date}-${input.slug}-production-release.md`;
+  repoFile(join(ROOT, "docs/audits"), true);
+  const text = releaseDraft(input);
+  writeFileSync(join(ROOT, record), text, { flag: "wx" });
+  return record;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const [, , mode, path, ...extra] = process.argv;
+    if (mode !== "--inputs" || !path || extra.length) {
+      throw new Error("Usage: release-record.mts --inputs <path>");
+    }
+    console.log(writeReleaseRecord(path));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Release record failed.");
+    process.exitCode = 1;
+  }
+}
