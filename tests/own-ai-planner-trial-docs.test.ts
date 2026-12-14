@@ -35,10 +35,12 @@ it("adds the third arm and keeps the first two as set", () => {
   expect(prose).toContain("Lock the grades before revealing the arms.");
   expect(prose).toContain("**Pass bar** Each ChatGPT-planned answer must score at least as well as its paid-planner " +
     "counterpart on **every key point of every question**.");
-  // The third arm's rule is the owner's (12 Dec 2026, 2b). Its time limit is his to set, and none is invented here.
+  // The third arm's rule is the owner's (12 Dec 2026, 2b), and so is its time limit (his answer 506c, the same day).
   expect(prose).toContain("A quality gain counts even if the research takes longer, up to a maximum extra time.");
-  expect(prose).toContain("The time limit is set by the owner in question 506 before any run; until then no pass " +
-    "or fail is declared.");
+  expect(prose).toContain("The owner set that limit on 12 December 2026, before any run (his answer 506c): up to " +
+    "twice as long, so a 20-minute research may take 40.");
+  expect(prose).toContain("the third arm's total research time for the question is at most twice the ChatGPT arm's.");
+  expect(prose).not.toContain("until then no pass or fail is declared");
   expect(prose).toContain("This plan adds no number and no further rule to the owner's.");
 });
 
