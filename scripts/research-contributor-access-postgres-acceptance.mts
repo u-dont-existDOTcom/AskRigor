@@ -3045,6 +3045,11 @@ const ATLAS_PERSON_FUNCTIONS = ["ack_atlas_person_hint", "atlas_person_removed_t
   "list_atlas_person_unchecked_removals",
   "purge_atlas_person_disputes", "record_atlas_person_notice", "reserve_atlas_person_spend", "save_atlas_person_reading",
   "settle_atlas_person_spend", "submit_atlas_person_dispute", "take_atlas_person_hints", "take_atlas_person_notices"] as const;
+// Migration 0059: the private guideline correction queue and its public history.
+const ATLAS_GUIDELINE_FUNCTIONS = [
+  "atlas_guideline_review_history_for", "change_atlas_guideline_dispute", "list_atlas_guideline_disputes",
+  "open_atlas_guideline_reviews", "resolve_atlas_guideline_dispute",
+] as const;
 const ATLAS_PARTICIPATION_FUNCTIONS = [
   "atlas_session_current", "delete_atlas_comment", "end_atlas_sessions", "forget_atlas_participant",
   "inspect_atlas_participant", "post_atlas_comment", "report_atlas_comment", "set_atlas_display_name", "set_atlas_vote",
@@ -5513,6 +5518,106 @@ export async function verifyAtlasScenario(context: { adminUrl: string; schema: s
   }
 }
 
+// asRole rolls back both the synthetic reports and the temporary role used to exercise PUBLIC permissions.
+async function verifyAtlasGuidelineFunctions(client: import("pg").PoolClient, schema: string): Promise<void> {
+  const slug = "synthetic-guideline-panel";
+  const submit = async (kind: string, id: string) => {
+    const { rows } = await client.query<{ outcome: string; dispute_number: string }>(
+      `SELECT outcome, dispute_number FROM submit_atlas_person_dispute($1, $2, $3, $4, 'wrong', 'queued', false,
+         $5, '{}', '{}', 'Synthetic sentence.', 'Private correction.', 'https://example.org/source',
+         'reporter@example.org', now(), 20, 5, 3, 10, NULL, NULL)`,
+      [`guideline-role-check-${id}`, kind, id, atlasHex(id), atlasHex("synthetic reporter")]);
+    assert(rows[0]?.outcome === "queued", "ATLAS_GUIDELINE_REPORT_NOT_QUEUED");
+    return rows[0].dispute_number;
+  };
+  const number = await submit("guideline", slug);
+  const other = await submit("news", "N-12");
+  const at = (await client.query<{ at: Date }>("SELECT now() AS at")).rows[0]!.at;
+
+  await client.query("SET LOCAL ROLE NONE");
+  const functions = await client.query<{ proname: string }>(
+    `SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = $1 AND p.proname = ANY($2::text[])
+        AND has_function_privilege('askrigor_research_review', p.oid, 'EXECUTE')
+        AND NOT has_function_privilege('askrigor_reader', p.oid, 'EXECUTE')
+        AND NOT has_function_privilege('public', p.oid, 'EXECUTE') ORDER BY p.proname`,
+    [schema, ATLAS_GUIDELINE_FUNCTIONS]);
+  assert(isDeepStrictEqual(functions.rows.map(row => row.proname), ATLAS_GUIDELINE_FUNCTIONS),
+    "ATLAS_GUIDELINE_FUNCTION_PRIVILEGES");
+  for (const table of ["atlas_person_disputes", "atlas_person_owner_notices", "atlas_guideline_review_history"]) {
+    for (const role of ["askrigor_research_review", "askrigor_reader", "public"]) {
+      const result = await client.query<{ allowed: boolean }>(
+        `SELECT has_table_privilege($1, $2, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+             OR has_any_column_privilege($1, $2, 'SELECT,INSERT,UPDATE') AS allowed`, [role, `${schema}.${table}`]);
+      assert(result.rows[0]?.allowed === false, `ATLAS_GUIDELINE_DIRECT_ACCESS_${role}_${table}`);
+    }
+  }
+  const disputes = async () => (await client.query("SELECT * FROM atlas_person_disputes ORDER BY dispute_number")).rows;
+  const notices = async () => (await client.query("SELECT * FROM atlas_person_owner_notices ORDER BY notice_number")).rows;
+  const changes = async () => (await client.query(
+    "SELECT dispute_number, slug, status, reason, changed_at FROM atlas_guideline_review_history ORDER BY change_number")).rows;
+  const before = await disputes();
+  const noticesBefore = await notices();
+  const changesBefore = await changes();
+
+  // PUBLIC cannot be selected with SET ROLE. Give a fresh role only schema usage, so a missing schema
+  // privilege cannot hide an unintended function grant. Each rejected call must return SQLSTATE 42501.
+  await client.query("CREATE ROLE guideline_public_probe NOLOGIN");
+  await client.query(`GRANT USAGE ON SCHEMA ${schema} TO guideline_public_probe`);
+  for (const role of ["askrigor_reader", "guideline_public_probe"]) {
+    await client.query(`SET LOCAL ROLE ${role}`);
+    for (const [sql, args] of [
+      ["SELECT * FROM open_atlas_guideline_reviews()", []],
+      ["SELECT * FROM list_atlas_guideline_disputes(0)", []],
+      ["SELECT * FROM atlas_guideline_review_history_for($1)", [slug]],
+      ["SELECT resolve_atlas_guideline_dispute($1, $2, 'Checked')", [slug, number]],
+      ["SELECT change_atlas_guideline_dispute($1, $2, true, 'Checked')", [slug, number]],
+    ] as const) {
+      await client.query("SAVEPOINT denied");
+      await expectPermissionDenied(() => client.query(sql, [...args]));
+      await client.query("ROLLBACK TO SAVEPOINT denied");
+      await client.query("RELEASE SAVEPOINT denied");
+    }
+  }
+
+  await client.query("SET LOCAL ROLE askrigor_research_review");
+  const open = async () => (await client.query("SELECT * FROM open_atlas_guideline_reviews()")).rows;
+  const listed = async () => (await client.query("SELECT * FROM list_atlas_guideline_disputes($1::bigint - 1)", [number])).rows;
+  const history = async () => (await client.query("SELECT * FROM atlas_guideline_review_history_for($1)", [slug])).rows;
+  const report = { dispute_number: number, slug, status: "open", received_at: at, sentence: "Synthetic sentence.",
+    what_is_wrong: "Private correction.", source_link: "https://example.org/source", email: "reporter@example.org", legal: false };
+  assert(isDeepStrictEqual(await open(), [{ slug }]) && isDeepStrictEqual(await listed(), [report]) &&
+    (await history()).length === 0, "ATLAS_GUIDELINE_INITIAL_QUEUE");
+  const closeReport = async (id: string) => (await client.query<{ done: boolean }>(
+    "SELECT resolve_atlas_guideline_dispute($1, $2, 'Source checked') AS done", [id, number])).rows[0]!.done;
+  const change = async (id: string, target: string, close: boolean, reason: string) => (await client.query<{ done: boolean }>(
+    "SELECT change_atlas_guideline_dispute($1, $2, $3, $4) AS done", [id, target, close, reason])).rows[0]!.done;
+  assert(await closeReport("wrong-panel") === false, "ATLAS_GUIDELINE_WRONG_SLUG");
+  assert(await change(slug, other, true, "Checked") === false, "ATLAS_GUIDELINE_WRONG_NUMBER");
+  assert(await change("N-12", other, true, "Checked") === false, "ATLAS_GUIDELINE_WRONG_KIND");
+  assert(await change(slug, number, true, "  ") === false && (await history()).length === 0,
+    "ATLAS_GUIDELINE_INVALID_CHANGE");
+  const closed = { status: "closed", reason: "Source checked", changed_at: at };
+  assert(await closeReport(slug) === true && await closeReport(slug) === false, "ATLAS_GUIDELINE_CLOSE_ONCE");
+  assert((await open()).length === 0 &&
+    isDeepStrictEqual(await listed(), [{ ...report, status: "closed" }]) && isDeepStrictEqual(await history(), [closed]),
+    "ATLAS_GUIDELINE_CLOSE");
+  await client.query("SET LOCAL ROLE NONE");
+  assert(isDeepStrictEqual(await disputes(), before.map(row => row.dispute_number === number
+    ? { ...row, resolved_at: at, resolution: closed.reason } : row)), "ATLAS_GUIDELINE_CLOSE_CHANGED_OTHER_FIELDS");
+
+  await client.query("SET LOCAL ROLE askrigor_research_review");
+  const reopened = { status: "reopened", reason: "New evidence", changed_at: at };
+  assert(await change(slug, number, false, reopened.reason) === true, "ATLAS_GUIDELINE_REOPEN_REFUSED");
+  assert(isDeepStrictEqual(await open(), [{ slug }]) && isDeepStrictEqual(await listed(), [report]) &&
+    isDeepStrictEqual(await history(), [closed, reopened]), "ATLAS_GUIDELINE_REOPEN");
+  await client.query("SET LOCAL ROLE NONE");
+  assert(isDeepStrictEqual(await disputes(), before) && isDeepStrictEqual(await notices(), noticesBefore),
+    "ATLAS_GUIDELINE_UNEXPECTED_WRITE");
+  assert(isDeepStrictEqual(await changes(), [...changesBefore, { dispute_number: number, slug, ...closed },
+    { dispute_number: number, slug, ...reopened }]), "ATLAS_GUIDELINE_UNEXPECTED_HISTORY");
+}
+
 /** The owner's Atlas decisions through the review role, and the runner's canonical writes. */
 export async function verifyAtlasStorage(context: {
   adminUrl: string;
@@ -6140,9 +6245,9 @@ export async function verifyAtlasStorage(context: {
     }
     checks.push("every_canonical_atlas_table_refuses_update_and_delete");
 
-    // The review role executes the five Atlas functions, the six publication ones and the five moderation ones
-    // (decision 171), the six held YouTube findings ones (owner answer 173) and the three contribution ones, and nothing
-    // else; it reads and writes no table. The reader reads the Atlas and writes nothing.
+    // The review role runs only the listed Atlas, publication, moderation, person, guideline correction,
+    // news, contribution, held YouTube and dossier functions. It has no direct table access.
+    // The reader reads the public Atlas and writes nothing.
     const executable = await admin.query<{ proname: string }>(
       `SELECT DISTINCT proc.proname FROM pg_proc proc
          JOIN pg_namespace namespace ON namespace.oid = proc.pronamespace
@@ -6154,11 +6259,13 @@ export async function verifyAtlasStorage(context: {
       executable.rows.map(({ proname }) => proname).join() ===
         [...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, ...ATLAS_MODERATION_FUNCTIONS,
           ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
-          ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS,
+          ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS, ...ATLAS_GUIDELINE_FUNCTIONS,
           ...CONTRIBUTION_REVIEW_FUNCTIONS, ...HELD_REVIEW_FUNCTIONS, ...DOSSIER_REVIEW_FUNCTIONS,
           ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...DOSSIER_PUBLICATION_REVIEW_FUNCTIONS].sort().join(),
       `ATLAS_REVIEW_ROLE_FUNCTIONS_MISMATCH ${executable.rows.map(({ proname }) => proname).join()}`,
     );
+    await asRole("askrigor_research_review", client => verifyAtlasGuidelineFunctions(client, schema));
+    checks.push("atlas_guideline_review_role_lists_closes_and_reopens_without_other_writes_reader_and_public_denied");
     const now = tick();
     await asRole("askrigor_research_review", async (client) => {
       await client.query("SELECT * FROM inspect_atlas_cards(ARRAY[9002])");
