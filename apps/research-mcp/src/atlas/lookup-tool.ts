@@ -11,6 +11,7 @@ import { machineFinding } from "./person-claims.js";
 import { personMarkSinceFromEnv } from "./person-reading.js";
 import { atlasSearchQuery } from "./search.js";
 import { atlasPageUrl, atlasReceiptFinding } from "./reuse.js";
+import { trackersForTopic } from "./trackers.js";
 
 // The lookup's structured content, at most. Claude Code shows a result inline up to 50,000 characters, counted in the
 // part it shows, and a client that reads only text gets the tool's line and this JSON again (lesson #59), so it stays
@@ -223,11 +224,28 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
   }
   return atlasLookupOutputSchema.parse(output);
 }
+/**
+ * The sites that already track the research on the lookup's topics (atlas/trackers.ts; the owner, 1 Dec 2026: "as a
+ * resource for askrigor ... it could help our research go faster and deeper, building on what's already done"), as a
+ * line of the result's text: the asked topic and the topics of the findings it returned, by exact key. The structured
+ * output keeps its fixed shape (owner answer 189a); guidance goes in the result's words.
+ */
+export function atlasTrackersLine(output: Pick<z.infer<typeof atlasLookupOutputSchema>, "topic_key" | "findings" | "topic_leads">): string {
+  const keys = [output.topic_key, ...output.findings.map(({ topic }) => topic?.key ?? null),
+    ...output.topic_leads.map(({ topic_key }) => topic_key)];
+  const trackers = [...new Map(keys.flatMap((key) => trackersForTopic(key)).map((tracker) => [tracker.id, tracker])).values()];
+  if (trackers.length === 0) return "";
+  return " Other sites already track this topic's research; use their study lists to find studies faster and aim the " +
+    "search, then read and judge each study you rely on yourself, and never take their pooled results or verdicts as " +
+    `your own: ${trackers.map((tracker) => `${tracker.name} (${tracker.url}): ${tracker.what} ${tracker.use}`).join(" ")}`;
+}
+
 export async function atlasLookupToolResult(input: unknown, dependencies: AtlasLookupDependencies): Promise<CallToolResult> {
   const output = await lookupAtlas(input, dependencies);
   return { content: [{ type: "text", text: `Atlas lookup: ${output.status}; ${output.findings.length} matching findings and ${output.open_trails.length} open research trails. ` +
     "Before research, build on the returned findings and leads; pass the research_receipt to finalize_research and declare each finding in atlas_reuse. " +
-    (output.research_receipt === undefined ? "No lookup receipt was issued." : `research_receipt: ${output.research_receipt}`) }],
+    (output.research_receipt === undefined ? "No lookup receipt was issued." : `research_receipt: ${output.research_receipt}`) +
+    atlasTrackersLine(output) }],
     // A failed lookup that signed its attempt receipt is not an error result: clients keep a result's receipt only then.
     structuredContent: output,
     ...(["error", "inaccessible"].includes(output.status) && output.research_receipt === undefined ? { isError: true } : {}) };
