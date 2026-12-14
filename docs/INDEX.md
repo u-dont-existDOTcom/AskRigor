@@ -26,6 +26,12 @@ chosen, why, what wasn't, and when. Read it before redesigning anything. It
 records decisions and their sources; it adds no authority to the list above.
 
 ## Validation and release
+
+The [PostgreSQL workflow](../.github/workflows/postgres-acceptance.yml) runs contributor access and
+dossier publications when a pull request or a push to `main` changes a listed path, including the
+workflow itself. To run both checks on any pull request, add the `postgres-acceptance` label.
+The coordinator must create that label in the repository before it can be used.
+
 - [Developer-account Atlas publication and owner-review authorization](superpowers/plans/2026-12-12-developer-account-atlas-review.md): PR #684, private developer-card review, separate OAuth gates, migration 0049, production verification and the pending Auth0 admin check.
 
 
