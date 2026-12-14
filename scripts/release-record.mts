@@ -1,8 +1,9 @@
-import { lstatSync, readFileSync, writeFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
+import type { ProtocolManifest } from "../packages/protocol/src/index.js";
 
 // npx tsx scripts/release-record.mts --inputs .artifacts/release.json
 // Public receipts from a successful deploy only. Times are HH:MM UTC.
@@ -83,7 +84,56 @@ export function releaseServerLines(input: Inputs): string {
     `- **Before.** The server ran \`${previousCommit.slice(0, 8)}\` (image \`${previousImageId}\`).${before}`;
 }
 
-function releaseDraft(input: Inputs): string {
+// A changed record names both the old and the new pair. Only the final pair is current.
+// On December 3 the final revision of each protocol is the last matching table row.
+export function previousProtocolBytes(record: string): string {
+  const section = record.split(/^## Protocol bytes\s*$/mu)[1]?.split(/^## /mu)[0] ?? "";
+  const pair = ["HRP", "Universal"].map((name) => {
+    const prose = new RegExp(name + " ([\\d.]+) \\(([\\d-]+), `([a-f0-9]{64})`\\)", "gu");
+    const table = new RegExp("^\\| " + name + "[^|]*\\| ([\\d.]+) \\| ([\\d-]+) \\| `([a-f0-9]{64})` \\|", "gmu");
+    const match = [...section.matchAll(prose)].at(-1) ?? [...section.matchAll(table)].at(-1);
+    if (!match) throw new Error(`Cannot establish ${name} from the preceding release's Protocol bytes.`);
+    return `${name} ${match[1]} (${match[2]}, \`${match[3]}\`)`;
+  });
+  return pair.join(" and ");
+}
+
+function earlierRelease(input: Inputs): string | undefined {
+  const audits = repoFile(join(ROOT, "docs/audits"), true);
+  const releases = readdirSync(audits).filter((name) =>
+    /^\d{4}-\d{2}-\d{2}-.+-production-release\.md$/u.test(name) && name.slice(0, 10) <= input.date);
+  let newest = "";
+  let previous: string | undefined;
+  for (const name of releases.sort().reverse()) {
+    const date = name.slice(0, 10);
+    if (date < newest.slice(0, 10)) break;
+    const text = readFileSync(repoFile(join(audits, name)), "utf8");
+    const time = /^Status: .*? at (\d\d:\d\d) UTC/mu.exec(text)?.[1];
+    if (date === input.date && (!time || time >= input.releaseTime)) continue;
+    const key = `${date} ${time ?? ""}`;
+    if (key > newest) {
+      newest = key;
+      previous = text;
+    }
+  }
+  return previous;
+}
+
+export function protocolBytesLine(manifests: readonly [ProtocolManifest, ProtocolManifest], previous: string | undefined, verified: boolean): string {
+  const current = manifests.map(({ version, revisionDate, sha256 }, index) =>
+    `${index === 0 ? "HRP" : "Universal"} ${version} (${revisionDate}, \`${sha256}\`)`).join(" and ");
+  const old = previous === undefined ? undefined : previousProtocolBytes(previous);
+  const change = !old ? "Initial" : old === current ? "Unchanged" : `Changed from ${old}`;
+  return `${change}: ${current}${verified ? ", checked in the image and served live" : ""}.`;
+}
+
+async function readReleaseManifests() {
+  for (const file of ["HRP_Full.xml", "Universal_Instructions.xml"]) repoFile(join(ROOT, "protocols", file));
+  const { getProtocolManifest } = await import("../packages/protocol/src/index.ts");
+  return Promise.all([getProtocolManifest("hrp"), getProtocolManifest("universal")]);
+}
+
+function releaseDraft(input: Inputs, protocols: string): string {
   const day = new Date(input.date).toLocaleDateString("en-GB", {
     timeZone: "UTC", day: "numeric", month: "long", year: "numeric",
   });
@@ -100,6 +150,8 @@ function releaseDraft(input: Inputs): string {
       `the public site at ${input.siteReleaseTime} UTC${last}.`,
     author("The owner's decisions", "Record the release authority and decisions."),
     author("What the release carries", "List the reviewed changes since the previous release."),
+    "## Protocol bytes",
+    protocols,
     "## Server",
     releaseServerLines(input),
     author("Quiet window", "Describe the preflight and any waiting."),
@@ -113,11 +165,12 @@ function releaseDraft(input: Inputs): string {
   ].join("\n\n") + "\n";
 }
 
-function writeReleaseRecord(path: string): string {
+async function writeReleaseRecord(path: string): Promise<string> {
   const input = parseReleaseInputs(path);
   const record = `docs/audits/${input.date}-${input.slug}-production-release.md`;
-  repoFile(join(ROOT, "docs/audits"), true);
-  const text = releaseDraft(input);
+  const previous = earlierRelease(input);
+  const protocols = protocolBytesLine(await readReleaseManifests(), previous, input.protocolsVerifiedInImageAndLive === true);
+  const text = releaseDraft(input, protocols);
   writeFileSync(join(ROOT, record), text, { flag: "wx" });
   return record;
 }
@@ -128,7 +181,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (mode !== "--inputs" || !path || extra.length) {
       throw new Error("Usage: release-record.mts --inputs <path>");
     }
-    console.log(writeReleaseRecord(path));
+    console.log(await writeReleaseRecord(path));
   } catch (error) {
     console.error(error instanceof Error ? error.message : "Release record failed.");
     process.exitCode = 1;
