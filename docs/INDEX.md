@@ -33,6 +33,13 @@ for historical checks only.
 
 ## Validation and release
 
+After a successful deploy, use the released checkout and copy only public receipts into a
+repository-local JSON file (see the [example inputs](../tests/release-record.test.ts)).
+Run `npx tsx scripts/release-record.mts --inputs .artifacts/release.json` once. Write the
+decisions, changes, quiet window, rollback, migrations, boundaries, other checks and follow-ups
+by hand at the markers. Add the roadmap entry or quiet date, then run
+`npx tsx scripts/release-record.mts --check <record>` on the printed path.
+
 The [PostgreSQL workflow](../.github/workflows/postgres-acceptance.yml) runs contributor access and
 dossier publications when a pull request or a push to `main` changes a listed path, including the
 workflow itself. To run both checks on any pull request, add the `postgres-acceptance` label.
