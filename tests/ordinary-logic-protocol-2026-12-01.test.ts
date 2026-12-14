@@ -8,6 +8,7 @@ import {
 import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
 import { undoPrecautionaryAdviceTradeoff } from "./helpers/undo-precautionary-advice.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Source, preservation and delivery tests. These do not evaluate a model's judgment.
 const ROOT = new URL("../", import.meta.url);
@@ -24,9 +25,7 @@ describe("ordinary logic clarification source and delivery contract", () => {
     const snapshot = await loadProtocolSectionSnapshot("universal");
     expect(snapshot.text).toBe(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
     expect(XMLValidator.validate(snapshot.text)).toBe(true);
-    expect(snapshot.manifest).toMatchObject({
-      version: "20.5.49", revisionDate: "2026-12-12", sha256: hash(snapshot.text),
-    });
+    await expectCurrentProtocol("universal", snapshot);
     expect(hash(undoCollectionRules455Universal(snapshot.text))).toBe(AFTER);
   });
 

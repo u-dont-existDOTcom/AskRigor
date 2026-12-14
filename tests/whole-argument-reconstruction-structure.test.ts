@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { undoCollectionRules455Hrp } from "./helpers/undo-collection-rules-455.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 const HRP_URL = new URL("../protocols/HRP_Full.xml", import.meta.url);
@@ -14,9 +15,7 @@ describe("Universal whole-argument reconstruction integration", () => {
   it("requires the complete Universal 20.5.13 reconstruction gate", async () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
-    expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.49" revisionDate="2026-12-12"/
-    );
+    await expectCurrentProtocol("universal", text);
 
     for (const required of [
       '<revision version="20.5.13" priority="Critical">',

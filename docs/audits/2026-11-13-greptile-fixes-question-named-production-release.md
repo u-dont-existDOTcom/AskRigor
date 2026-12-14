@@ -5,7 +5,7 @@
     can do releases without my yes if you don't think there's any downside to the decisions, and we can roll back if it
     looks like the release made things worse"). The owner asked for them in chat on 13 Nov 2026 at 00:55 UTC: "inbox.
     and fix what greptile found", with the report of another session's Greptile reviews.
-  - The question named on a dev account is the owner's answer 296b, chosen in their Inbox on 13 Nov 2026 at 00:53 UTC,
+  - <a id="named-question"></a>The question named on a dev account is the owner's answer 296b, chosen in their Inbox on 13 Nov 2026 at 00:53 UTC,
     with the reply "for pewdiepie, i do recall it answered mostly the wrong question". Question 296's option b named
     the change and its release to dev accounts. The owner was told in chat at 01:02 UTC that both would go out when
     they passed, without another question.

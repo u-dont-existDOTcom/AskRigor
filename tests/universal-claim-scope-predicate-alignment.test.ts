@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const protocol = readFileSync(
   resolve(process.cwd(), "protocols/Universal_Instructions.xml"),
@@ -10,9 +11,9 @@ const protocol = readFileSync(
 );
 
 describe("Universal claim-scope / predicate-alignment gate", () => {
-  it("preserves the 20.5.25 unified gate under Universal 20.5.27", () => {
+  it("preserves the 20.5.25 unified gate under Universal 20.5.27", async () => {
     expect(XMLValidator.validate(protocol)).toBe(true);
-    expect(protocol).toContain('version="20.5.49" revisionDate="2026-12-12"');
+    await expectCurrentProtocol("universal", protocol);
     expect(protocol.match(/<claim_scope_predicate_alignment_gate\b/gu)).toHaveLength(1);
     expect(protocol).not.toContain("<claim_scope_contradiction_gate");
     expect(protocol).not.toContain("<predicate_alignment_before_correction_gate");

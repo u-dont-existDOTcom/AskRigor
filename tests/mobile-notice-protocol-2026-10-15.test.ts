@@ -2,8 +2,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { coreSectionNames, loadProtocolSectionSnapshot } from "@askrigor/protocol";
 import { undoOwnerQuestion109Universal, undoMobileNoticeUniversal, undoOwnerQuestions86To89Universal } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const parser = new XMLParser({ parseTagValue: false });
@@ -27,12 +28,10 @@ const REQUESTED = {
   paragraph: "When the context or the person shows that the response will be read in a mobile app or a phone's browser, start each substantive response with this notice, as its own sentence and in the response's language: “Mobile responses may be shorter and less intelligent than desktop web/app, even with the same model and thinking level selected.” When nothing shows a phone, leave it out.",
   revision: "Owner request (2026-10-15): when the context or the person shows a phone, each substantive response starts with the owner's notice that mobile responses may be shorter and less intelligent than desktop web/app, even with the same model and thinking level selected.",
 } as const;
-const CURRENT_UNIVERSAL = {"version": "20.5.49", "sha256": "b6dbe904c3cbcf95e4f16dd28b786c5404eda43698786309e31d1211a40e4b82"};
 const PINS = {
   from: { version: "20.5.42", sha256: "0401335ed4b1f0ec44d4d7351ecb369828dd1c7f362b5c4e0234df22c7f10173" },
   to: { version: "20.5.43", sha256: "7f03ddbd280a9906860f5a34b022b95931f61da87377b3c6e33afcdbaf9a1bdd" },
   universal20541: "115b22a595b4cdcd663bb60986bd3dba0fb0d3f65f64bcc7bbb6d5a4bfd8a708",
-  hrp: { version: "20.6.55", sha256: "664bba72bbe59eb33f8137eafe7998c8e062dfea2da39e21ef83384c48e7c76c" },
 } as const;
 const WIDTH = 118;
 const NEXT_STEP = "For every substantive response, finish with an explicit “Next step:”";
@@ -89,16 +88,10 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     const beforePrevious = [...previous.edits].reverse().reduce((text, [before, after]) => replaceOnce(text, after, before), prior);
     expect(hash(beforePrevious)).toBe(PINS.universal20541);
     await expect(undoOwnerQuestions86To89Universal(await loadCurrent())).resolves.toBe(beforePrevious);
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-12",
-      sha256: hash(await loadCurrent()),
-    });
+    await expectCurrentProtocol("universal", await loadCurrent());
     // HRP does not change.
     const hrp = await loadCurrent("HRP_Full.xml");
-    expect(hash(hrp)).toBe(PINS.hrp.sha256);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: PINS.hrp.version, revisionDate: "2026-12-12", sha256: PINS.hrp.sha256,
-    });
+    await expectCurrentProtocol("hrp", hrp);
   });
 
   it("quotes the owner's sentence exactly, in curly quotes, as the paragraph's only non-ASCII characters", () => {
@@ -149,10 +142,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     const bytes = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT));
     const { manifest, sections, text } = await loadProtocolSectionSnapshot("universal");
     expect(text).toBe(bytes.toString("utf8"));
-    expect(manifest).toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-12",
-      sha256: CURRENT_UNIVERSAL.sha256,
-    });
+    await expectCurrentProtocol("universal", { text, manifest });
     expect(coreSectionNames("universal")).toContain("output_style");
     const style = sections.filter(({ name }) => name === "output_style");
     expect(style).toHaveLength(1);

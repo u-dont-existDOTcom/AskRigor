@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest } from "@askrigor/protocol";
 import {
   undoAcceptedLessonsHrp, undoAcceptedLessonsUniversal, undoMobileNoticeUniversal, undoOwnerQuestions86To89Hrp,
   undoOwnerQuestions86To89Universal, undoOwnerQuestions90To92Hrp,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const parser = new XMLParser({ parseTagValue: false });
@@ -150,12 +150,7 @@ describe("owner-approved questions 86 to 89: 89a 88a 87a 86a (2026-10-14)", () =
       const beforePrevious = [...previous.edits].reverse().reduce((text, [before, after]) => replaceOnce(text, after, before), prior);
       expect(hash(beforePrevious)).toBe(previous.from.sha256);
       await expect((protocol === "hrp" ? undoAcceptedLessonsHrp : undoAcceptedLessonsUniversal)(await loadCurrent(protocol))).resolves.toBe(beforePrevious);
-      await expect(getProtocolManifest(protocol)).resolves.toEqual({
-        name: protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions",
-        version: protocol === "hrp" ? "20.6.55" : "20.5.49",
-        revisionDate: protocol === "hrp" ? "2026-12-12" : "2026-12-12",
-        sha256: hash(await loadCurrent(protocol)),
-      });
+      await expectCurrentProtocol(protocol, await loadCurrent(protocol));
     });
   }
 

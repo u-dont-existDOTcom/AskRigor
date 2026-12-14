@@ -2,12 +2,13 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
+import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
 import { undoCollectionRules455Hrp, undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
 import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const element = (text: string, name: string) => protocolNamedElements(text, name)
@@ -33,10 +34,8 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-12",
-      sha256: hash(runningHrp) });
-    expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
-      version: "20.5.49", revisionDate: "2026-12-12", sha256: hash(runningUniversal) });
+    await expectCurrentProtocol("hrp", runningHrp);
+    await expectCurrentProtocol("universal", runningUniversal);
     expect(hash(currentUniversal)).toBe(universal.to.sha256);
   });
 

@@ -3,9 +3,10 @@ import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import {
-  getProtocolManifest, loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage
+  loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage
 } from "@askrigor/protocol";
 
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
 
 // Owner answers 493 2b and 519a (12 Dec 2026): "change the wording in place. The rule covers any source an answer uses as
@@ -36,8 +37,8 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     const runningUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(runningHrp)).toBe(true);
     expect(XMLValidator.validate(runningUniversal)).toBe(true);
-    expect(hash(runningHrp)).toBe("664bba72bbe59eb33f8137eafe7998c8e062dfea2da39e21ef83384c48e7c76c");
-    expect(hash(runningUniversal)).toBe("b6dbe904c3cbcf95e4f16dd28b786c5404eda43698786309e31d1211a40e4b82");
+    await expectCurrentProtocol("hrp", runningHrp);
+    await expectCurrentProtocol("universal", runningUniversal);
     expect(hrp.to.sha256).toBe(hash(runningHrp));
     expect(universal.to.sha256).toBe(hash(runningUniversal));
     // The bytes before: HRP 20.6.54 and Universal 20.5.48 as main had them at 578cc6fd.
@@ -49,10 +50,6 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     // Seven HRP edits (the version, the revision entry and the five passages) and three Universal ones; nothing else.
     expect(hrp.edits).toHaveLength(7);
     expect(universal.edits).toHaveLength(3);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-12",
-      sha256: hash(runningHrp) });
-    expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
-      version: "20.5.49", revisionDate: "2026-12-12", sha256: hash(runningUniversal) });
   });
 
   it("widens StudyReadDepthDisclosure to any source used as evidence, beside the source, and keeps the rest", async () => {

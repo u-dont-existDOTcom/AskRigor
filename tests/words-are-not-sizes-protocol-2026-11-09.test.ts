@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { coreSectionNames, getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
+import { coreSectionNames, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { undoStudyMapSingleLeadsHrp, undoWordsAreNotSizesHrp } from "./helpers/undo-read-depth.js";
 import { undoDeepResearchSavingPolicy } from "./helpers/undo-deep-research-saving.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const FIXTURE = "./fixtures/protocol-edits/2026-11-09-words-are-not-sizes-hrp.json";
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
@@ -81,15 +82,14 @@ describe("owner answer 282a: HRP 20.6.41", () => {
   });
 
   it("binds the current manifest and first revision to these bytes, and reverses to 20.6.40's", async () => {
-    const text = undoDeepResearchSavingPolicy(await loadProtocol("hrp"));
+    const running = await loadProtocol("hrp");
+    const text = undoDeepResearchSavingPolicy(running);
     const { hrp } = JSON.parse(await readFile(new URL(FIXTURE, import.meta.url), "utf8")) as {
       hrp: { from: { version: string; sha256: string }; to: { version: string; sha256: string }; edits: Array<[string, string]> };
     };
     expect(XMLValidator.validate(text)).toBe(true);
     expect(hrp.to.version).toBe("20.6.41");
-    expect(await getProtocolManifest("hrp")).toEqual({
-      name: "HRP", version: "20.6.55", revisionDate: "2026-12-12", sha256: "664bba72bbe59eb33f8137eafe7998c8e062dfea2da39e21ef83384c48e7c76c",
-    });
+    await expectCurrentProtocol("hrp", running);
     expect([...text.matchAll(/<Revision version="([^"]+)"/gu)].slice(0, 2).map((match) => match[1]))
       .toEqual(["20.6.41", "20.6.40"]);
     const revision = text.match(/<Revision version="20\.6\.41" priority="Critical">([\s\S]*?)<\/Revision>/u)?.[1] ?? "";

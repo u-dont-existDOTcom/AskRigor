@@ -6,6 +6,7 @@ import { loadProtocol, loadProtocolSectionSnapshot, protocolSections, PROTOCOL_P
 import { TRADITIONAL_SYSTEM_CASE_IDS, undoTraditionalSystemAccount } from "./helpers/undo-traditional-system-account.js";
 
 import { undoOptionsFromLivingTraditions } from "./helpers/undo-options-from-living-traditions.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const PURPOSE = "Load for traditional, regional or folk medical concepts, claims, remedies, diagnoses, practices and " +
   "safety, named or not. Find the traditions' own accounts and relevant differences; check empirical health claims " +
@@ -15,7 +16,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 describe("HRP 20.6.45: the tradition's own account (owner answer 402a)", () => {
   it("preserves the approved module bytes, placement and single core pointer", async () => {
     const { text, sections, manifest } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.55", revisionDate: "2026-12-12" });
+    await expectCurrentProtocol("hrp", { text, manifest });
     const module = /^ <TraditionalSystemAccount priority="Critical">[\s\S]*?^ <\/TraditionalSystemAccount>/mu.exec(undoOptionsFromLivingTraditions(text))?.[0];
     expect(module).toBeDefined();
     // SHA-256 of the owner's approved XML block, including its indentation and internal newlines.

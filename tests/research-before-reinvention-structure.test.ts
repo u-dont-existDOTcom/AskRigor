@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 const PATCHER_URL = new URL(
@@ -15,9 +16,7 @@ describe("Universal research-before-reinvention integration", () => {
   it("requires the complete Universal 20.5.14 gate and point-of-generation check exactly once", async () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
-    expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.49" revisionDate="2026-12-12"/
-    );
+    await expectCurrentProtocol("universal", text);
 
     for (const singleton of [
       '<revision version="20.5.14" priority="Critical">',

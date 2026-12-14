@@ -1,0 +1,80 @@
+## The final check
+
+<a id="caller-sense-check"></a>
+
+**The sense check is read by the person's own AI: a fresh reader and a reader at another company read the draft that passed, and AskRigor only checks their readings in code.**\
+Why: the owner, 30 Nov 2026: "yes build sense check"; and 8 Dec 2026: "we don't need to use venice for now". AskRigor checks that each reading was given the exact draft and question, that each quotation is in the draft once and that the two companies differ. The draft requires a fix or a reasoned dispute only when both readers identify the same kind of problem. Other findings appear in notes. This rule awaits the owner's decision before activation. Each account, research target and rubric gets one initial reading and one repair in an hour, kept as hashes, IDs and outcome codes in one process. The six checks still decide the status. `ASKRIGOR_SENSE_CHECK` is `off` (default), `dev` (development accounts) or `on` (every active account); no deployment sets it.\
+Not done: a reader on AskRigor's side (a request for one gets a sentence saying the person's own AI must supply the readings); a route for apps that cannot start a subagent. · Decided: 30 Nov 2026 (build); 8 Dec 2026 (no Venice); rebuilt without a server reader 10 Dec 2026. [How it works](../final-check.md#sense-check-read-by-the-persons-own-ai).
+
+<a id="source-reading-at-first-use"></a>
+
+**Give the reading in parentheses at a source’s first use as evidence. Add “unseen by AskRigor” in the answer’s language when AskRigor has no record of that reading.**\
+Owner answer 519a (12 Dec 2026) approves the six rule passages. State all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer. Sources named together and read the same way can share one note. For a study, include only a search result and not read for this answer among the possibilities, and say whether its method audit was validated, or that it was not audited. The mark belongs in AskRigor’s guidance and results. The existing read-depth check uses entries, quoted words and receipts. It cannot verify a reading for which it has no record. Under answer 493, each link or ChatGPT marker with no record needs an entry, even a shop link. A named source without a link can pass. A reported examination is distinct from a validated method audit. Answer 515a (12 Dec 2026) approves `markdown-it-footnote` 4.0.0 and `parse5` 8.0.1 for reading links.\
+Not done: 1a (leave sources AskRigor has no record of as they were) and 1b (ask for their readings in a note only); 2a (no rule change, the result texts only) and 2c (2b plus a sentence in HRP's always-loaded core, paid for by cutting other text there); 3a (only what AskRigor's records show in the bracket). Open: the placement hold, whether the check may hold an answer back when the bracket isn't beside the source, decided after the measurement on saved drafts; not built, not even behind a switch. Gemini's final check is unchanged. · Decided: 10 Dec 2026 (owner answer 493).
+
+<a id="six-blocking-checks"></a>
+
+**Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\
+Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
+Not done: a seventh stopping check, asked for several times (a quote not found, a trial counted twice). · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b).
+
+<a id="advisory-notes"></a>
+
+**Everything else the check finds comes back once, as a note to the AI or a limit the answer states, and a check that can't pass stops after 10 rounds in a turn and says why.**\
+Why: the owner wanted a limit "so we don't end up in a loop", and to "tell them WHY the check failed", with a bug report when nothing else can be done.\
+Not done: simplifying answers so they pass (the owner: "no need to dumb down the answers"). · Decided: 24 Oct 2026 (owner answers 169, 172a); skipped checks named, 27 Oct (187); notes, 29 Oct (195a).
+
+<a id="visible-final-check"></a>
+
+**AskRigor can't see or hold back the answer a person reads, so it makes the check visible: a closing check line, and a folded panel with what was checked, every limit and the checked figures.**\
+Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check.\
+Not done: repeating the whole checked answer in the panel (dropped 2 Nov). · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a).
+
+<a id="evidence-explorer"></a>
+
+**Preview a filterable evidence explorer inside the existing ChatGPT final-check panel for the owner's account, with the same view in Claude and a plain-text version.**\
+Why: the owner can inspect each source's reading record, the AI's reading declaration and the locations of quotes the check found. The preview uses the existing check and defaults to off. · Decided: 29 Nov 2026 (owner answer 443 3a).
+
+<a id="answer-limits"></a>
+
+**Under a passing check, the answer states in its own words only the limits that change what the person should believe or do; the panel lists them all.**\
+Why: checks gave long lists of limits about the research itself (ten for one simple everyday question), and answers pasted them word for word.\
+Not done: printing every limit in every answer. · Decided: 30 Oct 2026 (owner answer 205a).
+
+<a id="last-passing-check"></a>
+
+**A passing check is the turn's last unless the draft itself changes, and then once more; notes about later inputs (the study map, the findings card, source lines) are for a later answer, and the shapes those inputs need are given before the first check.**\
+Why: in the 10 Nov timing runs, 49 of 88 final-check calls came after the check had passed, 0 to 6 in a turn. Most were invited by notes about later inputs and by the study map's shape, which came only with a pass. All 17 checks that held an answer back were a turn's first, mostly over a reading the receipts already showed but whose entry came with guessed field names or none. Every pass also says it covers the six checks, not whether the search was complete: a research lane had read a pass as the end of discovery (lesson 56, 5 Nov).\
+Not done: changing the six checks; dropping the 22 Oct rule that a draft changed after a pass is checked again. · Decided: 11 Nov 2026; released 12 Nov (owner answer 292a).
+
+<a id="meaning-judgments"></a>
+
+**Judgments of meaning go to a model, or to an exact check of what the model declares; word lists and patterns decide only exact, structural questions.**\
+Why: a word list can't judge paraphrase, negation or relevance, works only in the languages it lists, and such fixes kept letting the same failure back in.\
+Not done: fixing a meaning check by adding words (the scout's English group-word list was dropped, 30 Oct, 201a). · Decided: 29 Sep 2026 (AskRigor's agent rules, from the shared development rules); refined 20 Oct.
+
+<a id="meaning-judge"></a>
+
+**A second model, the meaning judge, reads what exact checks can't, but only adds notes and never stops an answer; it is for the owner's own test accounts and stays off until measured.**\
+Why: in tests, model checkers found about a third to a half of what the regression judges found, with false alarms, so they fit as a second opinion, not a gate.\
+Not done: a model check on other people's answers before payments and a privacy change (their health details would go to the model's company). · Decided: 2 Nov 2026 (owner answer 221); models measured 30 Oct (198a).
+
+<a id="safety-limits"></a>
+
+**When a model's own safety rules limited a research step, the answer says so: which step, who observed it, what was left out in neutral words and whether it was examined, whether another model did it again and recovered it, and what it could change; AskRigor's final check lists each one as a limit saying who reports it, and shows a line above the panel's fold.**\
+Why: the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from considering something at your max intelligence", after his app asked him for the first time to switch models because of a guardrail; on 19 Nov he asked that conflicts of interest and misconduct stay stateable.\
+Not done: rewording, splitting or disguising a request to get past a model's rules, or pointing readers to what a model declined to give (no links in an entry; no retrieval directions or prompts in the limits note); a blocking check (the six stay six); judging in code whether a safety rule did it, or vouching for a report of it; asking for a declaration of none (the check never says there was none: a model often can't see its own guardrail); the HRP sentence that asks the AI to declare it (the owner's question). · Requested: 21 Nov 2026 (promise P69); corrected after Codex's red team the same day. Decided: 22 Nov 2026 (owner answer 400a): HRP 20.6.44's LimitsNote asks every AI for it, and the release turns `ASKRIGOR_SAFETY_LIMITS` on; not yet released.
+
+<a id="account-for-audit-areas"></a>
+
+**Account for every area a key study's audit marked. Put the important ones beside the result.**
+
+The AI explains the problems that most affect the claim it takes from the study, with more detail for a study
+central to the answer (owner answer 422a, 26 Nov 2026). For every other marked area it gives AskRigor a few words
+on why the area does not affect that result. The panel lists all marks and shows the AI's own reason for each
+area it set aside. AskRigor does not check those reasons. This includes areas the audit left unclear and programs
+the paper did not describe. Bug reports 103, 119 and 134 showed how a study label could take the place of its limits.
+
+The owner chose option a on 12 Dec 2026 (507a). He declined b, which would leave the AI's choice unseen,
+c, which would list the limits alone, and d, the draft as built, which asked for words in the answer on every
+marked area. Missing entries give notes and consume no round. Built in draft W49. Release pending.

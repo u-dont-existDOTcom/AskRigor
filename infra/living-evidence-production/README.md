@@ -174,7 +174,7 @@ Leave the optional setting unset to preserve the previous behavior. Also verify 
 that the ChatGPT metadata client has the user-delegated grant for that scope. Do not ask the person to reconnect or
 retry a declined scope request until both the API permission and client grant are correct.
 
-After deployment, use `manage_research_access` action `inspect` as the read-only diagnostic. For a developer account it
+<a id="verify-developer-findings"></a>After deployment, use `manage_research_access` action `inspect` as the read-only diagnostic. For a developer account it
 must report `developerAccount=true` and `ownerReview.hasScope`, `ownerReview.subjectAllowed` and `ownerReview.authorized`
 separately. Do not call the owner-only review tool while either gate is false. Verify that a newly saved developer card
 stays private, an actual acceptance/edit publishes it as checked, a rejection publishes nothing, and an ordinary
@@ -548,7 +548,7 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
-Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
+<a id="inspect-reminder"></a>Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
 `research-mcp` to turn on the reminder on discovery tools for active accounts on `/mcp` and `/mcp/claude` that have
 no inspect in the last hour. Unset, `off`, and every other value leave it off. Each extra lookup may delay the reply by
 up to 300 ms. A failed or timed-out lookup gives the ordinary discovery result. Inspect waits up to 300 ms for its

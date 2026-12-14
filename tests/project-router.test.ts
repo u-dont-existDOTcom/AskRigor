@@ -25,7 +25,7 @@ describe("AskRigor ChatGPT Project router", () => {
     const repositoryControlFiles = new Set([
       "AGENTS.md",
       "DEVELOPMENT_INHERITANCE.md",
-      "CODEX-CURRENT-STATE.md",
+      "GPT_WORKER_RULES.md",
       "CUSTOM_GPT_ACTION_MODULE.md",
       "CUSTOM_GPT_CONTROLLED_INSTRUCTIONS.md"
     ]);
@@ -37,15 +37,15 @@ describe("AskRigor ChatGPT Project router", () => {
     ]);
     expect(files.filter((file) => repositoryControlFiles.has(file)).sort()).toEqual([
       "AGENTS.md",
-      "CODEX-CURRENT-STATE.md",
       "CUSTOM_GPT_ACTION_MODULE.md",
       "CUSTOM_GPT_CONTROLLED_INSTRUCTIONS.md",
-      "DEVELOPMENT_INHERITANCE.md"
+      "DEVELOPMENT_INHERITANCE.md",
+      "GPT_WORKER_RULES.md"
     ]);
 
     const readme = await projectFile("README.md");
     expect(readme).toContain(
-      "`AGENTS.md` and `CODEX-CURRENT-STATE.md` are repository-control files, not ChatGPT installation inputs."
+      "`AGENTS.md`, `DEVELOPMENT_INHERITANCE.md` and `GPT_WORKER_RULES.md` are for repository maintenance only. Leave them out of both installations."
     );
     expect(readme).toContain(
       "`CUSTOM_GPT_ACTION_MODULE.md` is retained for historical/technical MCP projection context"

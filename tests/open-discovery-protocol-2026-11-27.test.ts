@@ -4,9 +4,10 @@ import { undoRetractionDisputeAudit } from "./helpers/undo-retraction-dispute.js
 
 import { describe, expect, it } from "vitest";
 
-import { getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "../packages/protocol/src/index.js";
+import { loadProtocol, protocolNamedElements, protocolSections } from "../packages/protocol/src/index.js";
 import { HRP_20_6_47_SHA256, INVENTORY_LIST_20_6_47, INVENTORY_LIST_20_6_48, undoOpenDiscovery527 }
   from "./helpers/undo-open-discovery-527.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 /**
  * The owner's approved words (owner answer 424a, 27 Nov 2026; AskRigor#527), copied exactly from the owner's decisions
@@ -56,10 +57,9 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("names the new version and puts its revision first", async () => {
-    const text = undoRetractionDisputeAudit(await loadProtocol("hrp"));
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.55", revisionDate: "2026-12-12", sha256: hash(await loadProtocol("hrp")),
-    });
+    const running = await loadProtocol("hrp");
+    const text = undoRetractionDisputeAudit(running);
+    await expectCurrentProtocol("hrp", running);
     expect(hash(text)).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.48" priority="Critical">\n' +
       "   Owner-approved question 424 (2026-11-27, answer a): AskRigor#527. ");
