@@ -119,7 +119,7 @@ it("checks the bearer and dev list on each request and retains main entitlements
     expect(await standard.text()).toContain(main);
     expect(await lean.text()).toContain(digest);
     const current = await (await post(dev, manifest(digest))).text();
-    expect(current).toContain("Reference for get_protocol_manifest");
+    expect(current).not.toContain("Reference for get_protocol_manifest");
     expect(current).not.toContain("older than");
     expect(await (await post(dev, manifest(main))).text()).toContain("older than");
     for (const [params, reason] of [
@@ -131,6 +131,8 @@ it("checks the bearer and dev list on each request and retains main entitlements
         const refusal = await (await post(dev, params, path)).text();
         expect(refusal).toContain('"isError":true');
         expect(refusal).toContain(reason);
+        if (path === "/mcp/lean") expect(refusal).toContain("Reference for " + params.name);
+        else expect(refusal).not.toContain("Reference for " + params.name);
       }
     }
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");

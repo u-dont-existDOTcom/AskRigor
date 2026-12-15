@@ -64,7 +64,7 @@ export function leanPublication(operation: RegisteredResearchOperation, execute:
   // Outside recording and text adaptation. Keep structured results, receipts and UI metadata intact.
   const withReference: ResearchOperationHandler = async (input, extra) => {
     const result = await execute(input, extra);
-    return { ...result, content: [...result.content, { type: "text", text }] };
+    return result.isError === true ? { ...result, content: [...result.content, { type: "text", text }] } : result;
   };
   return { config: { ...config, description, inputSchema: permissiveConnectorInputSchema(schema) }, withReference };
 }
