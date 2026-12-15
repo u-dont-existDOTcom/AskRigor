@@ -164,7 +164,8 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
     const workDir = join(options.stateDir, "work");
     await privateDirectory(workDir);
     const statePath = join(options.stateDir, "state.json");
-    const state = await loadState(statePath);
+    const savedState = await loadState(statePath);
+    const state = options.continue ? savedState : undefined;
     if (options.continue && !state) throw new Error("No previous conversation; start without --continue");
 
     // The full list is transient only; never log it or include it in diagnostics.
@@ -191,7 +192,7 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
 
     const outcome = await runStrictTurn({
       ownerText: options.ownerText, carriedState: state?.carry_forward,
-      threadId: options.continue ? state?.thread_id : undefined,
+      threadId: state?.thread_id,
       rounds: options.rounds, showUnchecked: options.showUnchecked, secondReading: options.secondReading,
     }, async (prompt, threadId, secondReading) => {
       const turn = emptyTurn();
@@ -227,6 +228,9 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
           }
         });
         if (pending) parseEventLine(turn, pending);
+        if (threadId !== undefined && turn.threadId !== threadId) {
+          return { ...emptyTurn(), failure: "Codex did not resume the requested conversation" };
+        }
         if (code !== 0) turn.failure = "Codex exited unsuccessfully";
         if (turn.threadId && !/^[A-Za-z0-9_-]+$/.test(turn.threadId)) {
           turn.threadId = undefined;
@@ -238,7 +242,7 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
       return turn;
     });
     if (outcome.turn.threadId) {
-      const token = latestCarryForward(outcome.turn) ?? state?.carry_forward;
+      const token = latestCarryForward(outcome.turn, state?.carry_forward) ?? state?.carry_forward;
       await saveState(statePath, {
         thread_id: outcome.turn.threadId, ...(token === undefined ? {} : { carry_forward: token }),
         updated_at: new Date().toISOString(),

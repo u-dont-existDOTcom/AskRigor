@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import {
   ATLAS_DISAGREEMENTS,
   ATLAS_VERIFIED_BASES,
+  hasReadAtlasRecord,
   type AtlasLinkRelation,
 } from "@askrigor/evidence-repository";
 
@@ -73,7 +74,9 @@ export function atlasBasesOf(
   const own = card.card.findings[findingNumber - 1];
   if (own === undefined) return undefined;
   const ownBases = atlasBases(own);
-  if (ownBases.length > 0) return { from: "card", record: card, finding: own, bases: ownBases, entryKind: "finding" };
+  if (ownBases.length > 0 || hasReadAtlasRecord(own.record_citations)) {
+    return { from: "card", record: card, finding: own, bases: ownBases, entryKind: "finding" };
+  }
   const claim = normalizedFindingsText(own.claim);
   const cardSavedAt = Date.parse(card.stamp.saved_at);
   // Newest first by save time, and by later position among saves made at the same time; a save that reads as earlier
@@ -84,7 +87,8 @@ export function atlasBasesOf(
     .sort((left, right) => right.savedAt - left.savedAt || right.index - left.index);
   for (const { record, index } of later) {
     const finding = record.card.findings.find((candidate) =>
-      normalizedFindingsText(candidate.claim) === claim && atlasBases(candidate).length > 0);
+      normalizedFindingsText(candidate.claim) === claim &&
+      (atlasBases(candidate).length > 0 || hasReadAtlasRecord(candidate.record_citations)));
     if (finding !== undefined) {
       const bases = atlasBases(finding);
       return { from: "occurrence", occurrence: index, record, finding, bases, entryKind: "finding" };
@@ -112,9 +116,9 @@ export interface AtlasCommunityCheck {
  * answers 252a and 254a). Pass the sources the accept would keep when the owner keeps fewer than the finding's own.
  */
 export function communityState(
-  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal">
+  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" | "record_citations">
 ): AtlasCommunityCheck {
-  if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined)) {
+  if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined) && !finding.record_citations?.length) {
     const forumOnly = finding.forum_signal !== undefined && (finding.verified_bases ?? []).includes("forum_read") &&
       (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
       !(finding.verified_bases ?? []).includes("comment_audit");

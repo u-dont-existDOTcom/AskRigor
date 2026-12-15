@@ -1053,6 +1053,26 @@ describe("AskRigor MCP tools", () => {
         secret: "mcp-continuation-secret-value-32-bytes"
       })).toMatchObject({ ok: true, kind: "finalization", claims: { status: "ready_with_limits" } });
 
+      const state = (declined.structuredContent as { carry_forward?: string }).carry_forward;
+      expect(state).toEqual(expect.any(String));
+      const continuation = await client.callTool({
+        name: "finalize_research",
+        arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
+      });
+      expect(continuation.isError).not.toBe(true);
+      const continuity = "The supplied state has a valid AskRigor signature. On a retry or follow-up, attach the " +
+        "exact state returned by the latest matching check in this signed-in conversation. If the client cannot " +
+        "establish that match, say that continuity could not be verified and keep the last verified state. " +
+        "An answer check and a continuation check each report their own result.";
+      expect(continuation.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        carry_forward: expect.any(String),
+        carry_forward_note: continuity
+      });
+      const shown = continuation.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
+      expect(shown).toContain(continuity);
+      expect(shown).toContain("Pass this as carried_state in this conversation's next finalize_research call, in this turn or a later one");
+
       // The server knows the canonical protocols' rule names, so an answer
       // that shows one goes back, as the option A rerun's did.
       const leaky = await client.callTool({

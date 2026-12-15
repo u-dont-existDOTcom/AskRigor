@@ -319,6 +319,7 @@ import {
 } from "./news/pubmed-fallback.js";
 import type { AtlasNewsOptions } from "./news/runtime.js";
 import { stageNewsCard } from "./news/staging.js";
+import { RECORD_CITATION_GUIDANCE } from "./findings/record-citations.js";
 import { lookUpNewsPages, onNewsPage, type NewsLineLookup } from "./news/web-page.js";
 import { atlasReportDoorFromEnv } from "./atlas/report-door.js";
 import {
@@ -3795,6 +3796,8 @@ function defineResearchOperations(
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
+          (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
+            ? `\n${RECORD_CITATION_GUIDANCE}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -3842,8 +3845,9 @@ function defineResearchOperations(
                 ? ""
                 : `; not saved: ${analyses.not_saved.map(({ reason, count }) => `${count} (${reason})`).join(", ")}`) +
               ".") +
+          (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`) +
           (result.carry_forward === undefined
-            ? (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`)
+            ? ""
             // A turn's first call without the conversation's state: in the 30 Oct rerun 10 of 13 later turns began
             // so, and their next calls passed back this call's fresh state, so the earlier turns' state was lost.
             : checkedInput !== undefined && checkedInput.carried_state === undefined && checkedInput.round_token === undefined

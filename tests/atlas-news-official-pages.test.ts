@@ -13,6 +13,8 @@ import {
 } from "@askrigor/evidence-repository";
 import { sectionKind, type ForumPage } from "@askrigor/sources";
 
+import { checkRecordCitations } from "../apps/research-mcp/src/findings/record-citations.js";
+import { checkAtlasSources } from "../apps/research-mcp/src/findings/source-checks.js";
 import { forumTextDigest, forumThreadDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { checkNewsCard, newsCardDigest, newsCardSchema, type NewsCard } from "../apps/research-mcp/src/news/card.js";
 import { publishNewsDay, type NewsDayPayload, type NewsReading } from "../apps/research-mcp/src/news/day.js";
@@ -297,14 +299,20 @@ describe("finalize_research looks an official notice's quotes up in the page its
       handlers.set(name, execute);
     } } as unknown as McpServer, {
       researchAccessRequired: true, mcpSurface: "/mcp/claude", researchContributorAccessService: service,
+      findingsLibrary: true,
       atlasNews: { mode: "shadow", staging: store }, forumPageReader: reader as RegisterToolsOptions["forumPageReader"],
       sourceLineTexts: { fullText: (handle) => handle === HANDLE ? { kind: "full_text", blocks: [{ text: STUDY, section: "Results" }] }
         : undefined, abstract: async () => undefined },
     });
-    const call = async (name: string, input: Record<string, unknown>) => (await handlers.get(name)!(input, {
-      authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
-        expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: SUBJECT } },
-    })).structuredContent as Record<string, any>;
+    let lastCallText = "";
+    const call = async (name: string, input: Record<string, unknown>) => {
+      const reply = await handlers.get(name)!(input, {
+        authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+          expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: SUBJECT } },
+      });
+      lastCallText = reply.content.flatMap((item) => item.type === "text" ? [item.text] : []).join("\n");
+      return reply.structuredContent as Record<string, any>;
+    };
     /** The research: the notice read through the tool itself, and a paper's audit. Reads so far are forgotten. */
     const receipts = async (url = NOTICE) => {
       const read = await call("read_forum_thread", { url });
@@ -337,7 +345,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
         }),
         later_inputs: laterInputs,
       }) as Record<string, unknown>);
-    return { store, reader, call, receipts, finalize };
+    return { store, reader, call, receipts, finalize, textOfLastCall: () => lastCallText };
   }
 
   const claims = (structured: Record<string, any>) => {
@@ -363,6 +371,65 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(item!.receiptClaims.nl).toEqual(["1:f:web_page", "2:f:web_page", "3:f:web_page", "4:f:full_text"]);
     // Nothing of the page is kept: the record holds what it held before.
     expect(JSON.stringify(item)).not.toContain("Skip to main content");
+  });
+
+  it("admits an Atlas record citation through an authenticated page and passage match", async () => {
+    const record = {
+      kind: "archival_record",
+      url: "https://records.example/archive/cedar-register/second-edition",
+      identifier: "Cedar Register Archive",
+      edition_or_version: "Second edition",
+      locator: "Appendix C, entry Cedar",
+      passage: "The Cedar entry records the opening of the western reading room on the first Monday of spring.",
+      claim: "The western reading room opened in spring.",
+    };
+    const original = [record.identifier + ".", record.edition_or_version + ".", record.locator + ".",
+      record.passage, filler(40)].join("\n");
+    const { call, reader } = await setUp(async (url) => page(original, { url }));
+    const result = await call("read_forum_thread", { url: record.url });
+    const [checked] = await checkRecordCitations([{ record_citations: [{
+      ...record, kind: "archival_record", read_receipt: result.research_receipt as string,
+    }] }], SECRET, new Date(), reader);
+    await expect(checkAtlasSources([], {
+      crossref: { mailto: "synthetic@example.org" },
+      pubmed: { tool: "askrigor-test", email: "synthetic@example.org" },
+      recordCitations: checked,
+    })).resolves.toMatchObject({
+      status: "passed",
+      sources: [],
+      recordCitations: [{ identifier: record.identifier, claim: record.claim, evidence: {
+        passage: "found", edition_as_stated_on_page: true, receipt: { text_digest: forumTextDigest(original) },
+      } }],
+    });
+    expect(reader.mock.calls.map(([url]) => url)).toEqual([record.url, record.url]);
+  });
+
+  it("teaches and accepts the record fields in later_inputs without changing the answer checks", async () => {
+    const { finalize, receipts, textOfLastCall } = await setUp(async (url) => page(NOTICE_TEXT, { url }));
+    const given = await receipts();
+    const checked = await finalize(given, { findings_save: "off", ai_readings: "caller", findings_card: {
+      question: "What did the invented agency order?",
+      usual_answer: "The order was not described.",
+      topic: { key: "invented-medicine-labels", label: "Invented medicine labels" },
+      public_value: { scope: "public", who_else: "People comparing product labels.", what_it_changes: "Recognizing the warning." },
+      findings: [{ claim: ACTION, answer_quote: ACTION, certainty: "low", applies_to: "Readers of the invented label.",
+        kind: "correction", direction: "descriptive", subject: "invented medicine", subject_type: "product",
+        sources: [], tags: [], why_not_usual: "The original notice is rarely cited.", what_would_change_it: "A later notice.",
+        record_citations: [{ kind: "official_report", identifier: "Invented label register",
+          edition_or_version: "First issue", locator: "What is the agency doing?", passage: ACTION, claim: ACTION,
+          url: NOTICE, read_receipt: given[0] }],
+      }],
+    } });
+    expect(checked, JSON.stringify(checked)).toMatchObject({
+      status: expect.stringMatching(/^ready/u), next_steps: [], findings_card: { status: "checked" },
+    });
+    const text = textOfLastCall();
+    expect(text).toContain("later_inputs.findings_card.findings[].record_citations");
+    for (const field of ["kind", "identifier", "edition_or_version", "issuer", "locator", "passage", "claim", "url", "read_receipt"]) {
+      expect(text).toContain(field);
+    }
+    expect(text).toContain("Use the source’s own identifier, edition or version, and an exact passage locator. " +
+      "Say what you read and what it supports. Include the passage that supports the claim.");
   });
 
   it("finds the paper's closing-comparison sentence in the same call that rereads the official notice", async () => {

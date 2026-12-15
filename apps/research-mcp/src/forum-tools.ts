@@ -11,7 +11,7 @@ import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE } from "./open-discovery.js";
 import { CONTINUATION_NOT_VALID, CONTINUATION_OTHER_THREAD, redditReaderFromEnv } from "./reddit-reader-client.js";
 import {
-  comparableUrl, forumLinkDigest, forumPageDigest, forumReadLink, forumSiteDigest, forumTextDigest, forumThreadDigest,
+  comparableUrl, exactForumReadUrlDigest, forumLinkDigest, forumPageDigest, forumReadLink, forumSiteDigest, forumTextDigest, forumThreadDigest,
   nextPageLink, pagePickedAfterFirst, sameSiteRedirect, sameThreadAtSite, signedSubreddit
 } from "./forum-thread-links.js";
 import { researchUseAccount } from "./research-contributor-access-tool.js";
@@ -274,7 +274,9 @@ export function registerForumTools(
         ...(reddit ? {} : { w: forumPageDigest(data.url) }),
         // The digest of a forum page's text as returned, so a news card's quote from it is looked up only in that text
         // when AskRigor's server reads the page again (the 24 Nov 2026 news audit).
-        ...(reddit || data.page_text === undefined ? {} : { tx: forumTextDigest(data.page_text) }),
+        ...(reddit || data.page_text === undefined ? {} : {
+          tx: forumTextDigest(data.page_text), wu: exactForumReadUrlDigest(url),
+        }),
         ...(readLink === undefined ? {} : { l: forumLinkDigest(readLink) }),
         ...(requestedThread !== readThread && (sameThreadAtSite(url, data.url) || (!reddit && sameSiteRedirect(url, data.url)))
           ? { ur: requestedThread } : {}),

@@ -14,6 +14,8 @@ export {
   type ResearchFrontierContribution,
   type TopicLinkContribution,
 } from "./contracts.js";
+
+export * from "./atlas-record-citations.js";
 export { deterministicUuid, sha256, stableJson } from "./hash.js";
 export {
   RESEARCH_CALL_RECORD_RETENTION_DAYS,
