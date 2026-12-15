@@ -54,6 +54,17 @@ const EMPTY_LANE = {
   lane_pull_status: "available", lane_pull_unrecorded: 0, lane_pull_unrecorded_items: [],
 };
 const EMPTY_PULLS = { lane_pull_status: "available", lane_pull_unrecorded: 0, lane_pull_unrecorded_items: [] };
+const MAIN_LEDGER_PATH = "repos/u-dont-existDOTcom/AskRigor/contents/docs/suggested-fixes-ledger.md";
+const MAIN_LEDGER_CALL = {
+  file: "gh",
+  args: ["api", "--method", "GET", MAIN_LEDGER_PATH, "-f", "ref=main"],
+  shell: false,
+};
+interface MainLedgerOptions {
+  // null reads main's ledger through gh, answered by `response`.
+  read?: LessonStatusDependencies["readMainLedger"] | null;
+  response?: unknown;
+}
 
 async function runCommand(
   scenario: string,
@@ -63,6 +74,7 @@ async function runCommand(
   pulls: unknown = [],
   pullFiles: Record<number, unknown> = {},
   repository: unknown = { open_issues_count: 0 },
+  mainLedger: MainLedgerOptions = {},
 ): Promise<CommandResult> {
   const calls: CommandResult["calls"] = [];
   let listings = 0;
@@ -76,6 +88,10 @@ async function runCommand(
   const execute: LessonStatusExecFile = (file, ghArgs, options, callback) => {
     calls.push({ file, args: ghArgs, shell: options.shell });
     queueMicrotask(() => {
+      if (ghArgs.includes(MAIN_LEDGER_PATH)) {
+        answer(callback, mainLedger.response);
+        return;
+      }
       if (ghArgs.includes(PULLS_PATH)) {
         answer(callback, pulls);
         return;
@@ -205,6 +221,7 @@ async function runCommand(
   const exitCode = await runLessonsStatus(args, {
     execute,
     readLedger: ledger,
+    ...(mainLedger.read === null ? {} : { readMainLedger: mainLedger.read ?? (async () => "") }),
     now: () => NOW,
     stdout: (value) => stdout.push(value),
     stderr: (value) => stderr.push(value),
@@ -594,6 +611,65 @@ describe("lesson queue command", () => {
     expect(result.exitCode).toBe(1);
     expect(JSON.parse(result.stdout)).toEqual({
       ...summarizeLessonIssues([...page1, ...page2], NOW),
+      lane_status: "unavailable", lane_reason_code: "ledger_unavailable",
+      lane_pull_status: "unavailable", lane_pull_reason_code: "ledger_unavailable",
+    });
+    expect(`${result.stdout}${result.stderr}`).not.toContain("PRIVATE");
+  });
+
+  it("counts an item recorded in either this checkout's ledger or main's", async () => {
+    const lane = (name: string) => ({ filename: `suggested-fixes/AskRigor/${name}`, status: "added" });
+    const result = await runCommand("success", [], [
+      { name: "on-main.md", type: "file" }, { name: "on-branch.md", type: "file" }, { name: "nowhere.md", type: "file" },
+    ], async () => "| on-branch | adopted |\n", [{ number: 9 }], {
+      9: [lane("pull-on-main.md"), lane("pull-nowhere.md")],
+    }, undefined, { read: async () => "| on-main | adopted |\n| pull-on-main | deferred |\n" });
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({
+      ...summarizeLessonIssues([...page1, ...page2], NOW),
+      lane_status: "available", lane_unrecorded: 1, lane_unrecorded_items: ["nowhere"],
+      lane_pull_status: "available", lane_pull_unrecorded: 1, lane_pull_unrecorded_items: ["#9 pull-nowhere"],
+    });
+  });
+
+  it("reads main's ledger through gh once per run", async () => {
+    const content = Buffer.from("| fix-a | adopted |\n| fix-b | adapted |\n").toString("base64");
+    const result = await runCommand("success", [], [{ name: "fix-a.md", type: "file" }], async () => "", [{ number: 7 }], {
+      7: [{ filename: "suggested-fixes/AskRigor/fix-b.md", status: "added" }],
+    }, undefined, {
+      read: null,
+      // GitHub wraps the encoded file every 60 characters.
+      response: { encoding: "base64", content: content.replace(/(.{20})/g, "$1\n"), sha: "PRIVATE" },
+    });
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual({ ...summarizeLessonIssues([...page1, ...page2], NOW), ...EMPTY_LANE });
+    expect(result.calls.filter((call) => call.args.includes(MAIN_LEDGER_PATH))).toEqual([MAIN_LEDGER_CALL]);
+    expect(result.stdout).not.toContain("PRIVATE");
+  });
+
+  it.each([
+    ["HTTP 404 PRIVATE ghp_token", "repository_unavailable"],
+    ["HTTP 401 PRIVATE", "auth_unavailable"],
+    [{ private: "PRIVATE" }, "invalid_response"],
+    [{ encoding: "none", content: "" }, "invalid_response"],
+  ])("reports an unreadable main ledger without inventing unrecorded counts", async (response, reason) => {
+    const result = await runCommand("success", [], [{ name: "fix-a.md", type: "file" }], async () => "| fix-a | adopted |\n",
+      [], {}, undefined, { read: null, response });
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout)).toEqual({
+      ...summarizeLessonIssues([...page1, ...page2], NOW),
+      lane_status: "unavailable", lane_reason_code: reason,
+      lane_pull_status: "unavailable", lane_pull_reason_code: reason,
+    });
+    expect(`${result.stdout}${result.stderr}`).not.toMatch(/PRIVATE|ghp_/);
+  });
+
+  it("reports a failed injected main-ledger read as an unreadable ledger", async () => {
+    const result = await runCommand("success", [], [], async () => "", [], {}, undefined, {
+      read: async () => { throw new Error("PRIVATE"); },
+    });
+    expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout)).toMatchObject({
       lane_status: "unavailable", lane_reason_code: "ledger_unavailable",
       lane_pull_status: "unavailable", lane_pull_reason_code: "ledger_unavailable",
     });
