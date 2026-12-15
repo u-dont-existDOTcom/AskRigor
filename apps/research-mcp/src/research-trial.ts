@@ -33,7 +33,7 @@ export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): bo
 
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 
@@ -171,7 +171,7 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
   const shown = SWITCH_NAMES.filter((name) =>
     (name !== "geminiFinalCheck" || modes[name] === "trial") && (name !== "evidenceMatch" || modes[name] !== "off"));
   const descriptions = shown.map((name) => {
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check
     const on = switchHolds(modes[name], true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -202,7 +202,7 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, evidence-match, gemini-final-check
   const { geminiFinalCheck, evidenceMatch, ...switches } = eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true));
   return {
     ...switches,
