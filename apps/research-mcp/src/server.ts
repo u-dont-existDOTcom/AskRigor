@@ -158,6 +158,8 @@ import { geminiFinalCheckForAccount } from "./research-trial.js";
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  /** Standard registration with the trial publication, after the HTTP dev check. */
+  leanCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
   researchCallRecord?: ResearchCallRecordStore;
@@ -241,6 +243,18 @@ export function createAskRigorServer(
     installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
   }
   return server;
+}
+
+const LEAN_PATH = "/mcp/lean";
+
+function leanAccount(request: IncomingMessage, service: ResearchContributorAccessService): boolean {
+  const authInfo = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+  if (!authInfo) return false;
+  const auth = authorizedSubject({ authInfo }, undefined);
+  if ("error" in auth) return false;
+  const accountKey = service.accountKeyForSubject(auth.subject);
+  // switch: lean-chatgpt
+  return isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
 function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchContributorAccessService | undefined): boolean {
@@ -668,9 +682,9 @@ export function createAskRigorHttpServer(
   });
   // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
   // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
-  const toolListVersions = new Map<McpSurface | "gemini-final-check" | undefined, Promise<string | undefined>>();
+  const toolListVersions = new Map<McpSurface | "lean" | "gemini-final-check" | undefined, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
-    const catalog = profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
+    const catalog = serverOptions.leanCatalog ? "lean" : profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
       ? "gemini-final-check" : serverOptions.mcpSurface;
     let version = toolListVersions.get(catalog);
     if (version === undefined) {
@@ -836,12 +850,14 @@ export function createAskRigorHttpServer(
       return;
     }
 
+    const leanSurface = pathname === LEAN_PATH && process.env.ASKRIGOR_LEAN_CHATGPT === "dev" &&
+      oauthResourceServer !== undefined && researchContributorAccessService !== undefined;
     const claudeSurface = pathname === CLAUDE_MCP_PATH &&
       claudeOAuthResourceServer !== undefined;
     if (
       pathname !== "/mcp" &&
       pathname !== GEMINI_COMPATIBLE_MCP_PATH &&
-      !claudeSurface
+      !leanSurface && !claudeSurface
     ) {
       response.writeHead(404).end();
       return;
@@ -935,11 +951,26 @@ export function createAskRigorHttpServer(
               request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : undefined]
               .filter((value): value is string => typeof value === "string");
           }
-          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
+          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname === LEAN_PATH ? "/mcp" : pathname, researchContributorAccessService,
             httpTiming, researchFullCallLog, identity, recordCapture);
           logTransport.watchResponse(parsedBody, response);
         }
         if (response.destroyed) return;
+        // Stateless, including discovery and direct calls with a previously cached list.
+        // Use the main OAuth resource, then leave all tool-specific checks in place.
+        if (leanSurface) {
+          response.setHeader("Cache-Control", "private, no-store");
+          if (signIn?.state !== "accepted") {
+            await recordRefusal();
+            writeOAuthChallenge(response, oauthResourceServer);
+            return;
+          }
+          if (!leanAccount(request, researchContributorAccessService)) {
+            await recordRefusal();
+            response.writeHead(403).end();
+            return;
+          }
+        }
         if (claudeSurface && signIn?.state !== "accepted") {
           await recordRefusal();
           writeOAuthChallenge(response, claudeOAuthResourceServer!);
@@ -954,10 +985,11 @@ export function createAskRigorHttpServer(
         const profile = geminiSurface ? "gemini" : "standard";
         await runningVersionsRead;
         const createMcpServer = options.createMcpServer;
-        if (createMcpServer !== undefined) {
+        if (createMcpServer !== undefined && !leanSurface) {
           server = createMcpServer(profile, signIn);
         } else {
           const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
+          if (leanSurface) serverOptions.leanCatalog = true;
           // Each stateless Gemini request selects its catalog after bearer verification, including tools/list.
           if (geminiSurface) {
             serverOptions.geminiFinalCheckMode = geminiFinalCheckForRequest(request, researchContributorAccessService)
