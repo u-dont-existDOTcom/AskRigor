@@ -18,7 +18,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 ## The 12 things AskRigor looks for
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 6 are true. For 6, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
-<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. The published summaries do not give payment dates and reporting periods for everyone on the panel.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>

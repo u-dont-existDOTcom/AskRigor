@@ -18,7 +18,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 ## The 12 things AskRigor looks for
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
-<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. The publisher says it checked members’ interests, but the records do not identify the whole panel or show each member’s payments.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
