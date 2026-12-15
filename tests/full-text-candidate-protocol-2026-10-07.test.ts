@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 
 import { XMLParser } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, protocolSections } from "@askrigor/protocol";
+import { protocolSections } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const squash = (text: string) => text.replace(/\s+/gu, " ").trim();
@@ -79,10 +80,7 @@ describe("full-text candidate: exact public-copy discovery and truthful access s
     expect({ name: root["@_name"], version: root["@_version"], revisionDate: root["@_revisionDate"], sha256: sha256(hrp) }).toEqual({
       name: "HRP", version: "20.6.14", revisionDate: "2026-10-09", sha256: fixture.to.sha256,
     });
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-02",
-      sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654",
-    });
+    await expectCurrentProtocol("universal", await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
   });
 
   it("replaces the escalation's first paragraph in place while preserving the lawful handoff paragraph", async () => {

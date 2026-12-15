@@ -1,5 +1,7 @@
 # Calibrated Discovery Phase 1 Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the deterministic, private AskRigor v0.2 benchmark for source authorization, Creative Tail Sampling parity, claim-warrant ceilings, bounded research-task receipts, and critical-overclaim scoring without changing public v0.1.
@@ -61,7 +63,7 @@
 - `.gitignore`: already ignores `.artifacts/`; no change expected.
 - `docs/privacy-data-map.md`: record the private runner's data boundary and disabled sources.
 - `docs/INDEX.md`: index the plan and private benchmark evidence.
-- `project/CODEX-CURRENT-STATE.md`: record branch, gates, and exact resume step after implementation.
+- `docs/archive/CODEX-CURRENT-STATE.md`: record branch, gates, and exact resume step after implementation.
 
 ---
 
@@ -867,7 +869,7 @@ git commit -m "test: freeze public v0.1 during private evaluation"
 **Files:**
 - Modify: `docs/privacy-data-map.md`
 - Modify: `docs/INDEX.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 - Read: `docs/superpowers/specs/2026-08-16-calibrated-discovery-research-runner-design.md`
 - Read: `docs/superpowers/plans/2026-08-16-calibrated-discovery-phase-1-implementation.md`
 
@@ -940,7 +942,7 @@ planning.
 - [ ] **Step 9: Commit documentation and checkpoint**
 
 ```bash
-git add docs/privacy-data-map.md docs/INDEX.md project/CODEX-CURRENT-STATE.md
+git add docs/privacy-data-map.md docs/INDEX.md docs/archive/CODEX-CURRENT-STATE.md
 git commit -m "docs: close calibrated discovery phase one"
 ```
 

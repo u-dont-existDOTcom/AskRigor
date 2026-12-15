@@ -71,5 +71,5 @@ primary ordinary-Chat plugin uses the complete standard catalog.
   converted into exclusion or corpus-wide extrapolation.
 - Continuous completion: proceed through routine implementation and validation;
   pause only for a consequential decision or unavailable release authority.
-- Exclusive task and recovery: this file and `tasks/ACTIVE-TASK.json` bind the
-  task to this branch; stale worktree queues cannot replace it.
+- Exclusive task and recovery: this plan and the record now in
+  `docs/archive/ACTIVE-TASK.json` bound the task to this branch.

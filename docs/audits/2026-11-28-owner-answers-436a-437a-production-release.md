@@ -11,7 +11,7 @@
   hand-over). The coordinator, at 18:05 UTC: go on without #552; the other coordinator session rebuilds it on main after
   #551, and it goes out with the next release. Releasing five of the six approved items stays inside 436a and 437a.
 - **What changed for people:**
-  - **The error log (#539, 432 1b and 433a).** Research tool calls that end in an error, and calls over 10 seconds even
+  - <a id="error-log"></a>**The error log (#539, 432 1b and 433a).** Research tool calls that end in an error, and calls over 10 seconds even
     when they succeed, are logged: the time, how long, the tool, the app if known (ChatGPT, Claude, Gemini, other,
     unknown), public paper numbers (PMID, PMCID, DOI), and for a failed call a fixed error kind and source and the
     search's shape (fields filled, word counts, options). The words of a failed search are kept only for an account that
@@ -36,7 +36,7 @@
   - **The support page (#549):** `/donate`, `/donations`, `/donation` and `/sponsor`, with or without a trailing slash,
     answer 301 to `/support`; every page's footer says "Support AskRigor", and the home page has the link under its
     introduction; the Atlas pages' footer too.
-  - **The full-protocol switch (#551, with #520), released off:** `ASKRIGOR_FULL_PROTOCOL`, `ASKRIGOR_HRP_CORE`,
+  - <a id="full-protocol-switch"></a>**The full-protocol switch (#551, with #520), released off:** `ASKRIGOR_FULL_PROTOCOL`, `ASKRIGOR_HRP_CORE`,
     `ASKRIGOR_CLAIM_ACCOUNTING` and `ASKRIGOR_PLAN_INDIRECT` are unset, so every text and result is as before; nothing
     changes until the owner's measurement and its own question. `set_research_trial` gains `fullProtocol` in its
     `later_inputs`; the frozen tool lists are unchanged.

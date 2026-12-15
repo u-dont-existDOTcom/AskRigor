@@ -1,9 +1,11 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseSync, Visitor, type ESTree } from "vite";
 import { describe, expect, it } from "vitest";
+
+import { markdownAnchors, switchCitationProblems } from "../scripts/switch-citations.mts";
 
 // The owner, 29 Nov 2026: "make sure every time you switch something on only for me, you are testing it and not
 // forgetting about it so it doesn't stay only for me"; and 9 Dec 2026: "make sure we have a priority not to leave finished
@@ -261,7 +263,7 @@ describe("docs/switches.json, the registry of every switch", () => {
     expect(problems, problems.join("\n")).toEqual([]);
   });
 
-  it("holds each entry once, with the fields and values the registry describes, and cites files that exist", () => {
+  it("holds each entry once, with the fields and values the registry describes, and contains no development account keys", () => {
     const ids = REGISTRY.switches.map(({ id }) => id);
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
     const settings = [...REGISTRY.switches.flatMap(({ setting }) => setting === null ? [] : [setting]),
@@ -274,15 +276,63 @@ describe("docs/switches.json, the registry of every switch", () => {
       expect(["yes", "no", "untested"], entry.id).toContain(entry.finished);
       expect(entry.gates, entry.id).toMatch(/^\S[^\n]*[.!?]$/u);
       expect(entry.next_step_due === null || validDue(entry.next_step_due), entry.id).toBe(true);
-      expect(entry.since === null || /^docs\/audits\/\d{4}-\d{2}-\d{2}-[^:]+-production-release\.md:\d+(?:-\d+)?$/u
-        .test(entry.since), entry.id).toBe(true);
       expect(entry.setting === null ? entry.modes === null : (entry.modes ?? []).length > 0, entry.id).toBe(true);
     }
-    const cited = [...REGISTRY.switches.flatMap(({ code, since }) => [...code, ...(since === null ? [] : [since])]),
-      ...REGISTRY.configuration.flatMap(({ code }) => code)];
-    expect(cited.filter((at) => !existsSync(join(ROOT, at.replace(/:\d+(?:-\d+)?$/u, ""))))).toEqual([]);
     // The registry names settings only, never a value of one (no "NAME=value" for the dev accounts' list).
     expect(JSON.stringify(REGISTRY)).not.toMatch(/ASKRIGOR_DEV_ACCOUNT_KEYS\s*=/u);
+  });
+
+  it("resolves references in prose as well as code and production release fields", () => {
+    expect(JSON.stringify(REGISTRY)).not.toMatch(/[\w./-]+\.\w+:\d+/u);
+    expect(switchCitationProblems(REGISTRY)).toEqual([]);
+  });
+
+  it("rejects a partial symbol, a missing file, stale prose and a non-production since record", () => {
+    const entry = {
+      id: "example",
+      code: ["tests/fixtures/switch-registry/setting-reads.ts#YOUTUBE_API",
+        "tests/fixtures/switch-registry/missing.ts#ABSENT"],
+      since: "docs/design-decisions/research.md#research-planner",
+      note: "First (docs/design-decisions/research.md#research-planner), then (docs/design-decisions/research.md#absent).",
+      paid: "See docs/design-decisions/research.md:12-14.",
+      next_step: "See docs/design-decisions/research.md#research-plan.",
+      owner_answer: "See docs/design-decisions/research.md#.",
+      gates: "See docs/design-decisions/research.md#research-and-sources or docs/design-decisions/research.md.",
+    };
+    const problems = switchCitationProblems({ switches: [entry], configuration: [] });
+    expect(problems.map((problem) => problem.split(":")[0])).toEqual([
+      "example.code", "example.code", "example.since", "example.note", "example.paid", "example.next_step",
+      "example.owner_answer", "example.gates", "example.gates",
+    ]);
+  });
+
+  it("counts duplicate IDs and heading collisions, ignoring code examples", () => {
+    expect(markdownAnchors([
+      "## Deployed settings", "", '<a id="deployed-settings"></a>', "", '<a id="deployed-settings"></a>', "",
+      '`<a id="example"></a>`', "", "~~~md", "## Deployed settings", '<a id="fenced"></a>', "~~~",
+    ].join("\n"))).toEqual(["deployed-settings", "deployed-settings", "deployed-settings"]);
+  });
+
+  it("indexes every area and assigns a unique subject ID to every decision, even if no switch cites it", () => {
+    const index = readFileSync(join(ROOT, "docs/design-decisions.md"), "utf8");
+    const areas = [...index.matchAll(/\]\(design-decisions\/([\w-]+\.md)\)/gu)].map((match) => match[1]!);
+    const directory = join(ROOT, "docs/design-decisions");
+    expect(areas.length).toBeGreaterThan(0);
+    expect([...areas].sort()).toEqual(readdirSync(directory).filter((name) => name.endsWith(".md")).sort());
+    const names = new Set<string>();
+    for (const area of areas) {
+      const source = readFileSync(join(directory, area), "utf8");
+      const ids = [...source.matchAll(/^<a id="([a-z][a-z0-9-]*)"><\/a>\n\n(?=\*\*)/gmu)].map((match) => match[1]!);
+      expect(ids.length, area).toBeGreaterThan(0);
+      expect(ids, area).toHaveLength(source.match(/^\*\*/gmu)?.length ?? 0);
+      const anchors = markdownAnchors(source);
+      expect(source.match(/<a (?:id|name)=/gu) ?? [], area).toHaveLength(ids.length);
+      for (const id of ids) {
+        expect(anchors.filter((name) => name === id), area).toHaveLength(1);
+        expect(names.has(id), `duplicate decision ID ${id} in ${area}`).toBe(false);
+        names.add(id);
+      }
+    }
   });
 
   it("catches a raw first-look dev-account predicate without a marker", () => {

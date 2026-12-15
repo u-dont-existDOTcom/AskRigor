@@ -7,7 +7,7 @@
 - **What changed for people** — Every signed-in Gemini user now gets AskRigor’s slim final check, which verifies the
   receipts for the sources Gemini cites. The check uses no paid model call. Gemini keeps the tool list it received when
   AskRigor was added, so people who already connected AskRigor need to remove it and add it again once.
-- **Server** — At 03:05 UTC the release backed up the server’s settings and changed exactly one line,
+- <a id="gemini-final-check"></a>**Server** — At 03:05 UTC the release backed up the server’s settings and changed exactly one line,
   `ASKRIGOR_GEMINI_FINAL_CHECK=dev` to `ASKRIGOR_GEMINI_FINAL_CHECK=on`. The most recent research call was 397 seconds
   earlier. The release recreated the research service on the same image, build `62832e9a`, deployed by an earlier
   release at about 02:56 UTC. The service came back healthy and reported `ASKRIGOR_GEMINI_FINAL_CHECK=on` from inside
