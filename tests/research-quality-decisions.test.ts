@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const decisions = readFileSync(new URL("../docs/design-decisions.md", import.meta.url), "utf8").split(/^\*\*/mu);
+const decisions = readFileSync(new URL("../docs/design-decisions/research.md", import.meta.url), "utf8").split(/^\*\*/mu);
 const titles = [
   "Carry research coverage from the plan into the final check.",
   "Use consistent written-review counts and put directly applicable evidence beside the result.",
