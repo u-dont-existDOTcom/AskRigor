@@ -282,6 +282,18 @@ describe("strict runner gate and bounded fixes", () => {
     expect(gate(parseEventLog(log(passingDraft, check(), final()))).kind).toBe("passed");
   });
 
+  it("accepts a pending research token only on a matching retry in the same turn", () => {
+    const pending = check("ready_with_limits", {
+      carriedState: "seed", researchNext: "Read the study.", carryForward: "pending",
+    });
+    const finished = check("ready", { carriedState: "pending", carryForward: "finished" });
+    const turn = parseEventLog(log(pending, finished, final()));
+    expect(gate(turn, "seed").kind).toBe("passed");
+    expect(latestCarryForward(turn, "seed")).toBe("finished");
+    expect(latestCarryForward(turn, "another-thread")).toBeUndefined();
+    expect(latestCarryForward(parseEventLog(log(finished, final())), "seed")).toBeUndefined();
+  });
+
   it("withholds the earlier answer when classification calls a rejected final check", async () => {
     const { result, calls } = await fixtures([
       log(final()),

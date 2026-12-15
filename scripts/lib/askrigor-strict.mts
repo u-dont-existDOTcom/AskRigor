@@ -364,9 +364,17 @@ function inspectCarriedState(finalizations: readonly FinalizeCall[], expected?: 
 } {
   let lastMatches = true;
   let latestPassing: string | undefined;
+  let provisional: string | undefined;
   for (const call of finalizations) {
-    lastMatches = call.carriedState === expected;
-    if (!lastMatches || call.failed || call.researchNext !== undefined || call.carryForward === undefined) continue;
+    lastMatches = call.carriedState === expected ||
+      (provisional !== undefined && call.carriedState === provisional);
+    if (!lastMatches || call.failed || call.carryForward === undefined) continue;
+    // A pending research pass may supply the retry token in this turn, but cannot replace saved state.
+    if (call.researchNext !== undefined) {
+      provisional = call.carryForward;
+      continue;
+    }
+    provisional = undefined;
     const passed = call.status === "ready" || call.status === "ready_with_limits";
     if (passed) latestPassing = call.carryForward;
     // An unfinished check can carry state into the next attempt, but only a passing one replaces the saved token.
