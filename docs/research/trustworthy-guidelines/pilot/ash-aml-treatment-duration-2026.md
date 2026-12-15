@@ -17,7 +17,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## The 12 things AskRigor looks for
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 9 are true and 2 are not true. For 1, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
+<p>Of the 12 things AskRigor looks for, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
 <li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Not true</em>. The records identify at least one personal company payment in those years, from BMS/Celgene.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-1-105-1">ASH participant declaration, PDF p. 105</a></li>
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li>
@@ -43,8 +43,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-116-1">ASH participant declaration, PDF p. 116</a></li></ul></details></li>
 <li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>True</em>. The list of participants names the person who stepped aside. The article distinguishes discussing the research from judging it and discussing the advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-role">PDF p. 5</a></li></ul></details></li>
-<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>True</em>. ASH says who paid for the work and which parts its committees could review.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-funder">PDF p. 5</a></li></ul></details></li>
+<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Not true</em>. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>True</em>. The guideline describes how the public could comment and how the panel reviewed the final text.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Can&#39;t tell from what was published</em>. AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -6745,8 +6746,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ### Who paid for the guideline, and what say they had
 
 <ul>
-<li>American Society of Hematology. Funded and organized the work. Staff and committee reviewed the guideline and reported no role in determining its recommendations. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-funder">PDF p. 5</a></li></ul></details></li></ul>
+<li>American Society of Hematology. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li></ul>
 
 ### What AskRigor was able to check
 
@@ -6760,8 +6762,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-chua-study">PDF p. 47</a></li></ul></details></li>
 <li>Members’ other links to the subject — Incomplete. Clinicians shared their experience. The records do not show how much of each person’s income came from this treatment or everything they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-clinic">PDF p. 20</a></li></ul></details></li>
-<li>Who funded or controlled the work — Complete. ASH paid for the guideline and hired McMaster. It distinguishes its staff’s review from the decision about what advice to give.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-funder">PDF p. 5</a></li></ul></details></li>
+<li>Who funded or controlled the work — Complete. ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-funder">Methods, printed p. 1901 (PDF p. 5)</a></li>
+<li><a href="#src-outsidereview">PDF p. 7</a></li></ul></details></li>
 <li>Payments in the three years before publication — Incomplete. Some records give dates. AskRigor could not check every member and payer for all three years.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
 <li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details></li></ul>
@@ -6804,8 +6807,8 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li id="src-outcome"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>mortality at 12 months</q></details></li>
 <li id="src-values"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=20">PDF p. 20</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>variability in values and preferences</q></details></li>
 <li id="src-role"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">PDF p. 5</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Panelists (C.F. for recommendation 2 and C.C.C. for recommendations 6 and 7) were recused because of leadership role in relevant research; that is, they participated in group discussions about evidence but they did not participate in making judgments about the evidence or in group discussions about the direction and strength of recommendations.</q></details></li>
-<li id="src-outsidereview"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=7">PDF p. 7</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>external review by stakeholders</q></details></li>
-<li id="src-funder"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">PDF p. 5</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>fully funded the development of these guidelines</q></details></li>
+<li id="src-outsidereview"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=7">PDF p. 7</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>external review by stakeholders … ASH revised the document to address pertinent comments but made no changes to the recommendations</q></details></li>
+<li id="src-funder"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5">Methods, printed p. 1901 (PDF p. 5)</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>ASH guided the overall guideline development process, including project funding, panel formation, conflict-of-interest management, internal and external review, and organizational approval</q></details></li>
 <li id="src-prior"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=6">PDF p. 6</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Original 2020 question with updated terminology and recommendation</q></details></li>
 <li id="src-chair"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Mikkael A. Sekeres, MD, MS Clinical co-chair, Hematology/Oncology</q></details></li>
 <li id="src-method"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=99">Panel and methodology roster, PDF p. 99</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>1 Romina Brignardello-Petersen, PhD, DDS Methodology co-chair, McMaster University</q></details></li>

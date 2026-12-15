@@ -61,15 +61,15 @@
     "outsidereview": {
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=7",
       "page": "PDF p. 7",
-      "quote": "external review by stakeholders",
+      "quote": "external review by stakeholders … ASH revised the document to address pertinent comments but made no changes to the recommendations",
       "depth": "extract",
       "date": "2026-12-12",
       "access": "official index"
     },
     "funder": {
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/PMC12993901.1.pdf#page=5",
-      "page": "PDF p. 5",
-      "quote": "fully funded the development of these guidelines",
+      "page": "Methods, printed p. 1901 (PDF p. 5)",
+      "quote": "ASH guided the overall guideline development process, including project funding, panel formation, conflict-of-interest management, internal and external review, and organizational approval",
       "depth": "extract",
       "date": "2026-12-12",
       "access": "official index"
@@ -2866,10 +2866,11 @@
       ]
     },
     "funding": {
-      "status": "Documented",
-      "reason": "ASH says who paid for the work and which parts its committees could review.",
+      "status": "Falls short",
+      "reason": "ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.",
       "refs": [
-        "funder"
+        "funder",
+        "outsidereview"
       ]
     },
     "review": {
@@ -2934,9 +2935,10 @@
     },
     "funders": {
       "complete": true,
-      "reason": "ASH paid for the guideline and hired McMaster. It distinguishes its staff’s review from the decision about what advice to give.",
+      "reason": "ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.",
       "refs": [
-        "funder"
+        "funder",
+        "outsidereview"
       ]
     }
   },
@@ -9102,10 +9104,11 @@
   "payers": [
     {
       "name": "American Society of Hematology",
-      "control": "Funded and organized the work. Staff and committee reviewed the guideline and reported no role in determining its recommendations.",
+      "control": "ASH paid for the work and guided panel formation and organizational approval. The panel developed the recommendations. ASH revised the document after public review without changing the recommendations. Its role in forming the panel goes beyond financial support.",
       "direct": "no",
       "refs": [
-        "funder"
+        "funder",
+        "outsidereview"
       ],
       "indirect": "unknown"
     }

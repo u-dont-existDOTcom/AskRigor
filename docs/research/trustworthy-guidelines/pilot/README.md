@@ -14,7 +14,7 @@ The steps run from most concern to least concern about links that could influenc
 
 The American Society of Hematology suggests that older adults whose acute myeloid leukemia \[a blood cancer\] responded to treatment based on a hypomethylating drug or low-dose cytarabine \[types of cancer medicine\], both initially and after remission \[when signs of cancer have decreased\], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.
 
-Of the 12 things AskRigor looks for, the published record shows that 9 are true and 2 are not true. For 1, AskRigor can't tell from what was published. The more that are true, the better.
+Of the 12 things AskRigor looks for, the published record shows that 8 are true and 3 are not true. For 1, AskRigor can't tell from what was published. The more that are true, the better.
 
 **Step 1 · Direct link at the top**
 

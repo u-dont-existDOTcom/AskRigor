@@ -244,7 +244,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "AHRQ helped develop and write the guideline. This falls short of the check that the funder had no part in developing it. AHRQ had no final say over approval.",
+      "reason": "AHRQ supported operations and commissioned the evidence review. It helped develop and write the statement but had no role in final approval. Its drafting role goes beyond financial support.",
       "refs": [
         "fund",
         "approval"
