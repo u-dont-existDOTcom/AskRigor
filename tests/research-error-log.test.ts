@@ -802,7 +802,7 @@ describe("error-log storage", () => {
       "SELECT keep_failed_searches FROM living_evidence.research_use_accounts WHERE account_key = $1 FOR UPDATE",
       ["synthetic-account-key"]);
     const insertBindings = query.mock.calls[2]![1]!;
-    expect(insertBindings.at(-1)).toEqual(retain ? words : null);
+    expect(insertBindings[10]).toEqual(retain ? words : null);
     expect(insertBindings).not.toContain("synthetic-account-key");
     expect(outsideQuery).not.toHaveBeenCalled();
     expect(release).toHaveBeenCalledOnce();
@@ -832,7 +832,7 @@ describe("error-log storage", () => {
       expect(outsideQuery).toHaveBeenCalledOnce();
       const [sql, bindings] = outsideQuery.mock.calls[0]!;
       expect(sql).toMatch(/^INSERT INTO living_evidence\.research_error_log/u);
-      expect(bindings.slice(-2)).toEqual([entry.shape, null]);
+      expect(bindings.slice(9, 13)).toEqual([entry.shape, null, null, null]);
       expect(bindings).not.toContain("synthetic-account-key");
     } else {
       await expect(write).rejects.toThrow("fixture rollback failure");

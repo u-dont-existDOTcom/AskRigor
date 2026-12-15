@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { undoCollectionRules455Hrp } from "./helpers/undo-collection-rules-455.js";
 import { undoPrecautionaryAdviceTradeoff } from "./helpers/undo-precautionary-advice.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // The approved paragraph, before line wrapping in the XML.
 const APPROVED_BODY_SHA256 = "a02e5e2835de8f57392b02e71979b7d5bbd9078bf65a9fe1aabddfa374d37117";
@@ -47,10 +48,8 @@ describe("precautionary advice in the health research protocol", () => {
 
   it("keeps the review cases with the versioned edit and restores the previous protocol exactly", async () => {
     const { text: running, manifest } = await loadProtocolSectionSnapshot("hrp");
-    // Since HRP 20.6.51 the running file is newer; its own test checks its manifest. This layer is HRP 20.6.50.
-    expect(manifest).toEqual({
-      name: "HRP", version: "20.6.51", revisionDate: "2026-12-02", sha256: sha256(running)
-    });
+    // The running file is newer. This edit fixture covers HRP 20.6.50.
+    await expectCurrentProtocol("hrp", { text: running, manifest });
     const text = undoCollectionRules455Hrp(running);
     expect(text.split('<Protocol name="HRP" version="20.6.50" revisionDate="2026-12-02"')).toHaveLength(2);
     expect(sha256(text)).toBe("b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3");

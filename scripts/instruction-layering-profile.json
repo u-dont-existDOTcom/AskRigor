@@ -10,7 +10,19 @@
         "project/DEVELOPMENT_INHERITANCE.md"
       ],
       "external_sources": [
-        "u-dont-existDOTcom/universal-dev-architecture:AGENTS.md",
+        "u-dont-existDOTcom/universal-dev-architecture:AGENTS.md"
+      ]
+    },
+    "askrigor_gpt_worker": {
+      "audience": "internal",
+      "inherits": [
+        "askrigor_internal"
+      ],
+      "local_sources": [
+        "project/GPT_WORKER_RULES.md"
+      ],
+      "external_sources": [
+        "u-dont-existDOTcom/universal-dev-architecture:patterns/chat-work-execution-routing-threshold.md",
         "u-dont-existDOTcom/universal-dev-architecture:patterns/runtime-chat-work-authority-admission-and-internal-routing.md"
       ]
     },
@@ -69,6 +81,7 @@
   "required_fragments": {
     "AGENTS.md": [
       "project/DEVELOPMENT_INHERITANCE.md",
+      "project/GPT_WORKER_RULES.md",
       "governance/chat-work-authority-policy.json"
     ],
     "protocols/Universal_Instructions.xml": [
@@ -77,7 +90,7 @@
     ],
     "protocols/HRP_Full.xml": [
       "ruleId=\"portable.obligation-boundary.v1\"",
-      "version=\"20.6.48\""
+      "version=\"20.6.54\""
     ],
     "skills/askrigor/SKILL.md": [
       "complete",

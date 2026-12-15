@@ -1,5 +1,8 @@
+import { withoutResearchRecordInputs } from "./research-record-note.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { fullResearchWorkSchema } from "./full-research.js";
+import { communityReadingSchema } from "./community-reading.js";
 import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./connector-input-schema.js";
@@ -12,6 +15,11 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
+import { reportedExecutionSchema } from "./version.js";
+import { textualAbsencesSchema } from "./textual-absence.js";
+import { materialIdentitySchema } from "./material-identities.js";
+import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
 import { RESEARCH_COVERAGE_RESULT_GUIDE, researchCoverageSchema } from "./research-coverage.js";
@@ -116,7 +124,23 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
+  submit_research_contribution: {
+    exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
+  },
   finalize_research: {
+    full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
+    community_reading: communityReadingSchema.optional(),
+    material_identity: materialIdentitySchema.optional().describe(
+      "For results where exact material identity could change the comparison, declare the links from species or product " +
+      "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
+      "result's draft quote, give its detection limit when below detection, and declare whether the numerical comparison " +
+      "matches the samples. The notes check these declarations and do not judge comparative evidence."),
+    reported_execution: reportedExecutionSchema.optional()
+      .describe("The runner version when used and the reasoning setting when the surface reports it."),
+    textual_absences: textualAbsencesSchema.optional().describe(
+      "Use for exact wording in a named text, separately from empirical and clinical absence_claims. Give its exact draft " +
+      "quote, corpus, terms and coverage_limits, and each document's identifier, edition where known and full-text " +
+      "receipt also passed in receipts. AskRigor checks authenticated extracts while held. The result is advisory."),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
@@ -167,6 +191,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "full text read), beside or in the sentence citing it, in the answer's language, copied from answer_draft. " +
         "A cited key source without an entry, or whose quote the answer doesn't show, holds the answer back under the " +
         "reading-depth check."),
+    // Owner answer 507a. Both forms use the existing later input.
+    audit_limits: auditLimitsInputSchema.optional()
+      .describe("For each area a key source's method audit in this research marked (a limit, something it could not " +
+        "establish from the paper, or a program the paper does not describe): " + AUDIT_LIMITS_GUIDANCE +
+        " Give one entry per marked area. Use the study's id from key_sources and " +
+        "the audit's area name. Give either {source, area, quote} with words copied from answer_draft or " +
+        `{source, area, reason} with your explanation. A reason can have up to ${AUDIT_LIMITS_LIMITS.reasonCharacters} characters. ` +
+        `The check keeps the first ${AUDIT_LIMITS_LIMITS.entries} usable entries. Any uncovered areas stay in a note. ` +
+        "None of it holds the answer back."),
     // The free Claude test of 5 Nov 2026 (absence-searches.ts): before saying something was not found, the key name's
     // other spellings, older names and synonyms, each searched, and a source beyond PubMed and Europe PMC.
     name_forms: nameFormsSchema.optional()
@@ -253,8 +286,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "draws_on_youtube_comments as that call had it.")
   },
   // The owner regressions on #412's build (judged 6 Nov 2026): doi's newer form, which takes the "<" and ">" of older
-  // SICI-form DOIs, refused by the published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such a DOI
-  // fits the published field too.
+  // SICI-form DOIs, refused by the older published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such
+  // a DOI fits that older field too. The published pattern takes them since the research record's refresh (owner answer
+  // 484b); this form stays for apps that hold the older list.
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
@@ -295,8 +329,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
+    // The one-use code offered only when revoking access would delete this person's research record.
+    confirmRecordDeletion: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
     sharedAnswer: sharedAnswerInputSchema.optional()
       .describe("With share_answer: the de-identified copy the person saw and confirmed."),
@@ -692,10 +729,13 @@ export function withLaterInputs(
     inputSchema: input,
     publishedInputSchema: publication,
     runtimeSchema,
-    execute: async (raw, extra) => {
+    execute: async (supplied, extra) => {
+      const raw = withoutResearchRecordInputs(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
-      if (tool === "manage_research_access" && Object.hasOwn(raw, "keepFailedSearches")) {
-        return inputError(["keepFailedSearches: give this input only in later_inputs."]);
+      if (tool === "manage_research_access") {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+          if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
       }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {
@@ -705,7 +745,8 @@ export function withLaterInputs(
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);
-      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged));
+      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged),
+        { reportInput: true });
       if (!parsed.success) return inputError(issueProblems(parsed.error.issues, [], additions));
       return execute(parsed.data, extra);
     },
@@ -717,6 +758,29 @@ function issuePath(parts: readonly PropertyKey[]): string {
     ? `${text}[${part}]` : `${text}${text ? "." : ""}${String(part)}`, "") || "(input)";
 }
 
+function correctionForIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === "invalid_value") {
+    const values = issue.values.map((value) => typeof value === "string" ? JSON.stringify(value) : String(value));
+    return `Invalid option: expected one of ${values.join(", ")}. Choose an accepted value.`;
+  }
+  if (issue.code === "invalid_type") {
+    return issue.input === undefined ? `This field is required. Supply a ${issue.expected}.`
+      : `Expected type ${issue.expected}. Supply a value of the expected type.`;
+  }
+  if (issue.code !== "too_big" && issue.code !== "too_small") return issue.message;
+
+  const lower = issue.code === "too_small";
+  const measure = issue.origin === "string" ? " characters" : issue.origin === "array" || issue.origin === "set" ? " items" : "";
+  const bound = lower ? issue.minimum : issue.maximum;
+  const relation = issue.exact ? "exactly" : lower
+    ? issue.inclusive === false ? "more than" : "at least"
+    : issue.inclusive === false ? "fewer than" : "at most";
+  const correction = issue.origin === "string" ? lower ? "Lengthen this text." : "Shorten this text."
+    : measure === " items" ? lower ? "Add items to this collection." : "Remove items from this collection."
+    : "Use a value within the indicated limit.";
+  return `Expected ${relation} ${bound}${measure}. ${correction}`;
+}
+
 function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = [], later = new Set<string>()): string[] {
   return issues.flatMap((issue) => {
     const path = [...prefix, ...issue.path];
@@ -724,7 +788,7 @@ function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[
     const paths = issue.code === "unrecognized_keys" ? issue.keys.map((key) => [...path, key]) : [path];
     return paths.map((parts) => {
       if (later.has(String(parts[0]))) parts = ["later_inputs", ...parts];
-      return `${issuePath(parts)}: ${issue.message}`;
+      return `${issuePath(parts)}: ${correctionForIssue(issue)}`;
     });
   });
 }

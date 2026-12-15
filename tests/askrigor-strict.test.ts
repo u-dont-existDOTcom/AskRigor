@@ -18,10 +18,13 @@ const mcp = (server: string, tool: string, args: unknown = {}, result: unknown =
 function check(status = "ready", options: {
   draft?: string; carriedState?: string; nextSteps?: string[]; carryForward?: string;
   textOnly?: boolean; error?: unknown; declarations?: Record<string, unknown>;
-  plainAnswerNote?: string; savedLine?: string; shareLine?: string;
+  plainAnswerNote?: string; savedLine?: string; shareLine?: string; researchNext?: string;
 } = {}) {
   const receipt = {
     status, next_steps: options.nextSteps ?? [], caveats: ["A declared limit."], check_line: "Checked.",
+    ...(options.researchNext === undefined ? {} : { full_research_next: {
+      work: [{ kind: "key_study", index: 0 }], next_step: options.researchNext
+    } }),
     ...(options.carryForward === undefined ? {} : { carry_forward: options.carryForward }),
     ...(options.plainAnswerNote === undefined ? {} : { plain_answer_note: options.plainAnswerNote }),
     ...(options.savedLine === undefined ? {} : { saved_line: options.savedLine }),
@@ -247,6 +250,39 @@ describe("strict runner gate and bounded fixes", () => {
   it("takes the latest finalization even if an earlier call passed", () => {
     const turn = parseEventLog(log(check(), check("not_ready", { nextSteps: ["Still open"] }), final()));
     expect(gate(turn)).toMatchObject({ kind: "fix", steps: ["Still open"] });
+  });
+
+  it("keeps a passing draft with authorized work open from being reported as finished", async () => {
+    const next = "Read the outstanding key study.";
+    const passingDraft = check("ready_with_limits", { researchNext: next, carryForward: "provisional-token" });
+    const { result } = await fixtures([log(passingDraft, final())], { rounds: 0 });
+    expect(result.kind).toBe("failed");
+    expect(result.output).toContain(next);
+    expect(result.output).not.toContain(footer);
+    expect(latestCarryForward(result.turn)).toBeUndefined();
+    expect(gate(parseEventLog(log(passingDraft, check(), final()))).kind).toBe("passed");
+  });
+
+  it("withholds the earlier answer when classification calls a rejected final check", async () => {
+    const { result, calls } = await fixtures([
+      log(final()),
+      log(check("not_ready", { nextSteps: ["Inspect the remaining source."] }), final("NOT RESEARCH")),
+    ], { rounds: 0 });
+    expect(calls[1]?.prompt).toBe(CLASSIFY_PROMPT);
+    expect(result.kind).toBe("failed");
+    expect(result.output).toContain("Inspect the remaining source.");
+    expect(result.output).not.toContain(answer);
+  });
+
+  it("requires the checked draft when classification calls a passing final check", async () => {
+    const { result, calls } = await fixtures([
+      log(final()),
+      log(check(), final("NOT RESEARCH")),
+      log(final()),
+    ]);
+    expect(calls[2]?.prompt).toBe(DRAFT_PROMPT);
+    expect(result.kind).toBe("passed");
+    expect(result.output).toBe(`${answer}\n\n${footer}`);
   });
 
   it.each([null, { message: "tool failed" }])("retries missing/failed finalizer results (%j)", (error) => {

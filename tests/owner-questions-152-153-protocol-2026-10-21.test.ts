@@ -5,7 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import {
-  coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
+  coreSectionNames, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
   protocolSections,
 } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -14,6 +14,7 @@ import {
   undoBookReviewsUniversal, undoOwnerQuestion125Hrp, undoOwnerQuestion149Hrp, undoOwnerQuestion153Universal,
   undoOwnerQuestions152And153Hrp, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 type Protocol = "hrp" | "universal";
 
@@ -90,11 +91,6 @@ const PINS = {
 const REVISION_DATE = "2026-10-21";
 // The current files: owner answer 149a (HRP 20.6.30, 2026-10-22) has since added a core rule to HRP, and owner answer
 // 161a (HRP 20.6.31, 2026-10-22) a rule outside the core; 193a (HRP 20.6.32, 2026-10-29) adds later wording.
-const CURRENT = {
-  hrp: { version: "20.6.51", revisionDate: "2026-12-02", sha256: "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463" },
-  universal: { version: "20.5.48", revisionDate: "2026-12-02", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" },
-} as const;
-const NAMES = { hrp: "HRP", universal: "AskRigor.com universal saved instructions" } as const;
 const FIXTURES = {
   hrp: ["2026-10-21-owner-questions-152-153-hrp.json", "2026-10-20-owner-question-125-hrp.json"],
   universal: ["2026-10-21-owner-question-153-universal.json", "2026-10-20-book-reviews-universal.json"],
@@ -228,11 +224,7 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
     await expect(undoPrevious(protocol)).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8"))[protocol] as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(protocol), protocol))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest(protocol)).resolves.toEqual({
-      name: NAMES[protocol], version: CURRENT[protocol].version, revisionDate: CURRENT[protocol].revisionDate,
-      sha256: CURRENT[protocol].sha256,
-    });
-    expect(hash(await loadCurrent(protocol))).toBe(CURRENT[protocol].sha256);
+    await expectCurrentProtocol(protocol, await loadCurrent(protocol));
   });
 
   it.each(HRP_SENTENCES)("ends %s, in %s, with the approved sentence word for word and nothing else", async (rule, home, sentence) => {

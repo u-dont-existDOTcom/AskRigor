@@ -3,10 +3,11 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { getProtocolManifest, loadProtocol as loadCurrentProtocol, protocolNamedElements, protocolSections }
+import { loadProtocol as loadCurrentProtocol, protocolNamedElements, protocolSections }
   from "../packages/protocol/src/index.js";
 import { undoLessons81And83 } from "./helpers/undo-lessons-81-83.js";
 import { HRP_20_6_47_SHA256, undoOpenDiscovery527 } from "./helpers/undo-open-discovery-527.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 /**
  * HRP 20.6.47 exactly: since HRP 20.6.48 (owner answer 424a, AskRigor#527) the current file is rewound first, so these
@@ -71,7 +72,7 @@ describe("HRP 20.6.47: lessons #81 and #83 (owner answer 422a)", () => {
     const text = await loadProtocol("hrp");
     expect(text.split('<Protocol name="HRP" version="20.6.47" revisionDate="2026-11-26"')).toHaveLength(2);
     // Since HRP 20.6.48 the running file is newer; its own test checks its manifest.
-    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ name: "HRP", version: "20.6.51" });
+    await expectCurrentProtocol("hrp", await loadCurrentProtocol("hrp"));
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.47" priority="Critical">\n' +
       "   Owner-approved question 422 (2026-11-26, answer a): ");
     const revision = /  <Revision version="20\.6\.47" priority="Critical">[\s\S]*?<\/Revision>/u.exec(text)![0];

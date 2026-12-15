@@ -1,4 +1,4 @@
-import { getProtocolManifest, loadProtocol } from "@askrigor/protocol";
+import { loadProtocol } from "@askrigor/protocol";
 import {
   InMemoryResearchContributorAccessStore,
   InMemoryResearchDossierStore,
@@ -29,6 +29,7 @@ import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts
 import { PLAN_LIMITS } from "../apps/research-mcp/src/research-steering.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { withSourceReading } from "./helpers/source-reading.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // AskRigor#477 stage 1, Codex's finding 9 and its red team of the instruction proposal (16 Nov 2026): the dossier is
 // asked for before the first final check, with one rule for every ask, and HRP says so in the wording Codex corrected.
@@ -80,7 +81,7 @@ describe("HRP 20.6.43: the private research dossier in DeepResearchTimeSavingAtl
     expect(flat).toContain("preserve eligible work during this turn through a source-verified findings_card plus, " +
       "when supported, the structured research map.");
     expect(hrp).toContain('<Revision version="20.6.43" priority="Critical">');
-    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ version: "20.6.51", revisionDate: "2026-12-02" });
+    await expectCurrentProtocol("hrp", hrp);
   });
 
   it("leaves the server instructions within their cap, unchanged", () => {

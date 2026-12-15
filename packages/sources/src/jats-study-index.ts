@@ -52,7 +52,13 @@ export const jatsStudyIndexSchema = z.object({
   blocks: z.array(jatsStudyBlockSchema).max(MAX_BLOCKS),
   article_metadata_block_ids: z.array(blockIdSchema).max(100_000).optional(),
   oversized_auxiliary_block_omitted: z.literal(true).optional(),
-  publisher_notes_omitted: z.literal(true).optional()
+  publisher_notes_omitted: z.literal(true).optional(),
+  unread_visual_components: z.object({
+    figures: z.array(z.string()).max(8),
+    tables: z.array(z.string()).max(8),
+    more_figures: z.number().int().nonnegative(),
+    more_tables: z.number().int().nonnegative(),
+  }).strict().optional(),
 }).strict();
 
 export type JatsStudyBlock = z.output<typeof jatsStudyBlockSchema>;
@@ -158,6 +164,7 @@ export function indexJatsStudyDocument(
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
 
+  const unread = unreadVisualComponents(articleNode, blocks);
   const index = {
     source: {
       pmcid: article.pmcid,
@@ -172,9 +179,59 @@ export function indexJatsStudyDocument(
     ...(auxiliaryCoverage.articleMetadataBlockIds.size > 0
       ? { article_metadata_block_ids: [...auxiliaryCoverage.articleMetadataBlockIds] } : {}),
     ...(auxiliaryCoverage.omittedOversizedBlock ? { oversized_auxiliary_block_omitted: true } : {}),
-    ...(publisherNotesOmitted ? { publisher_notes_omitted: true } : {})
+    ...(publisherNotesOmitted ? { publisher_notes_omitted: true } : {}),
+    ...(unread === undefined ? {} : { unread_visual_components: unread }),
   };
   return jatsStudyIndexSchema.parse(index);
+}
+
+/** The structural markup can identify material outside the extraction, even when the captions were returned. */
+function unreadVisualComponents(
+  nodes: OrderedNode[],
+  blocks: readonly JatsStudyBlock[],
+): JatsStudyIndex["unread_visual_components"] {
+  const sampleLimit = 8;
+  const figures: string[] = [];
+  const tables: string[] = [];
+  let moreFigures = 0;
+  let moreTables = 0;
+  let figure = 0;
+  let table = 0;
+  const reference = (node: OrderedNode, fallback: string): string => {
+    const id = asAttributes(node)?.["@_id"];
+    return typeof id === "string" && /^[a-z][a-z0-9._-]{0,27}$/iu.test(id) ? id : fallback;
+  };
+  const visit = (container: OrderedNode[]): void => {
+    for (const node of container) {
+      const fig = namedChildren(node, "fig");
+      if (fig !== undefined) {
+        figure += 1;
+        if (["graphic", "inline-graphic"].some((tag) => findNamedDescendants(fig, tag).length > 0)) {
+          if (figures.length < sampleLimit) figures.push(reference(node, `figure ${figure}`));
+          else moreFigures += 1;
+        }
+      }
+      const tab = namedChildren(node, "table-wrap");
+      if (tab !== undefined) {
+        table += 1;
+        const body = findNamedDescendants(tab, "tbody");
+        const cells = (body.length === 0 ? [tab] : body).flatMap((section) =>
+          findNamedDescendants(section, "td"));
+        // Indexed tables are extracted as a unit, including any label or caption. They can also sit inside indexed prose.
+        const tableText = normalizeText(textContent(tab));
+        const indexed = cells.some((cell) => textContent(cell).trim() !== "") &&
+          blocks.some(({ text }) => text.includes(tableText));
+        if (!indexed) {
+          if (tables.length < sampleLimit) tables.push(reference(node, `table ${table}`));
+          else moreTables += 1;
+        }
+      }
+      for (const children of childArrays(node)) visit(children);
+    }
+  };
+  visit(nodes);
+  return figures.length === 0 && tables.length === 0 ? undefined
+    : { figures, tables, more_figures: moreFigures, more_tables: moreTables };
 }
 
 type AuxiliaryCoverage = { omittedOversizedBlock: boolean; articleMetadataBlockIds: Set<string> };

@@ -1,6 +1,11 @@
 # AskRigor current state
 
-## Active owner task: instruction optimization (2026-09-26)
+For current work, follow [AGENTS.md](AGENTS.md), the current owner request
+and the matching branch and pull request. The dated notes below describe past
+work. The [archived snapshots](docs/archive/README.md) grant no authority to
+resume a closed task.
+
+## Instruction optimization (2026-09-26)
 
 The owner started a new task in a Claude Code session: make AskRigor at least as
 rigorous with far less instruction text and more server-enforced rules, so it
@@ -108,14 +113,14 @@ The approved privacy and terms wording went live at 20:18 UTC, and the
 findings library opened at 20:19 UTC (owner question 21). The MAST
 records below are unchanged; the owner set aside a full MAST rerun for this task.
 
-## Authority and parent task
+## Historical MAST parent task (September 2026)
 
 Read `AGENTS.md` and `governance/chat-work-authority-policy.json` first.
-The parent task is `askrigor-external-evaluation-contribution-v1` and remains OPEN.
+The September checkpoint listed `askrigor-external-evaluation-contribution-v1` as OPEN.
 This entrypoint reports operational status; it is not an execution grant, a
 scientific verdict, or a release receipt.
 
-## Last validated repository integration
+## September 2026 repository integration
 
 PR #190 uses branch `task/mast-four-arm-zero-spend-harness-20260901`.
 The accepted integration checkpoint is `9d88e7f23e52efa4d077168f19103aa66521cff9`,
@@ -127,12 +132,12 @@ These results apply to that checkpoint, not automatically to later edits.
 Universal 20.5.18 is preserved from accepted main; HRP remains byte-identical.
 This source checkpoint does not establish deployment or product acceptance.
 
-## Current execution boundary
+## Execution boundary for that task
 
 Every new controlled execution requires a current source-bound directive and fresh
 authenticated runtime admission for that exact scope. Historical directives,
 commands, and admission receipts grant no present execution allowance.
-The retained `currentSlice` and earlier execution fields in `tasks/ACTIVE-TASK.json`
+The retained `currentSlice` and earlier execution fields in `docs/archive/ACTIVE-TASK.json`
 are historical records. Its separate `repositoryIntegration` record concerns
 repository integration only; it does not reopen historical execution.
 Calibration remains CLOSED_BLOCKED; no further browser diagnostic is authorized.

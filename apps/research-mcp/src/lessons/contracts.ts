@@ -279,7 +279,14 @@ const detailedReportRefusedResultSchema = z.strictObject({
 
 /** The connector's public receipt: the Action's, or the refusal of a detailed report this account has not turned on. */
 export const connectorLessonSubmissionResultSchema = z.discriminatedUnion("status", [
-  ...lessonSubmissionResultSchema.options,
+  submittedResultSchema,
+  existingCandidateResultSchema,
+  privacyRejectedResultSchema,
+  rateLimitedResultSchema,
+  anonymizerUnavailableResultSchema,
+  githubUnavailableResultSchema.extend({
+    reason_code: z.enum(["github_auth_unavailable", "github_service_unavailable", "report_readback_unverified"]),
+  }),
   detailedReportRefusedResultSchema,
   z.strictObject({ status: z.literal("check_report_refused"), retryable: z.literal(false), reason_code: z.literal("invalid_check_report_token") }),
   z.strictObject({ status: z.literal("correction_rule_refused"), retryable: z.literal(false), reason_code: z.literal("invalid_preventing_rule") }),

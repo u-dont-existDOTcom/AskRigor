@@ -25,7 +25,7 @@ Assurance lane: release
 | Owner correction | Partial corpora remain eligible for evidence review; label them partial instead of excluding retrieved records | Aligned | HRP 20.5.24, Project/plugin rules, partial-output samples, regressions, and product acceptance |
 
 Worker-to-contract alignment and contract-to-owner alignment are tracked
-separately in `tasks/ACTIVE-TASK.json`. The current typed completion claim is
+separately in `docs/archive/ACTIVE-TASK.json`. The current typed completion claim is
 `WORKING`.
 
 ## Bounded contract

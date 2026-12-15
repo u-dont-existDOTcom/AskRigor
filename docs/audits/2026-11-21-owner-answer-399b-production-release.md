@@ -9,7 +9,7 @@
     can give, when the decision is about one person or one thing, or when the person's words mean two things its search
     can't settle and one answer can't cover; otherwise it says which reading it took and gives a risky reading a task
     of its own.
-  - The pause switch (owner answer 395b): the runtime-only `pause_research_planner` action with
+  - <a id="planner-pause"></a>The pause switch (owner answer 395b): the runtime-only `pause_research_planner` action with
     `later_inputs.pauseMinutes` (0 to 120), for a dev account's own planning call, ending at most two hours after it
     starts; held in memory only (a restart ends it); `inspect` says nothing of it; the account page shows it.
   - Balanced research (everyone's default): a research's first menu no longer waits for its length; the go-ahead has

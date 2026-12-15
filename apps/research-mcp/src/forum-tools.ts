@@ -285,6 +285,7 @@ export function registerForumTools(
         // it, by any rel="next" tag, followable or not, is part-way too (the review of #421), and so is one whose links
         // to later pages the reader couldn't all list, none of them this thread's (Greptile's review of 12 Nov 2026).
         e: unfinished ? "0" : "1",
+        ...(!reddit && wayOn && data.next_page !== undefined ? { nx: forumPageDigest(data.next_page) } : {}),
         // Whether a forum page has a page before it (pv), by any rel="prev" tag, followable or not, or the page its link
         // picks (start=30, page=2, /page-2): the final check reads a forum thread in full only from one read of a page
         // with nothing before it and nothing after it, a whole thread on one page; a thread of several pages is part
@@ -300,7 +301,7 @@ export function registerForumTools(
       const site = reddit ? undefined : forumSiteDigest(url);
       const stoppedAs = login ? "login_required" : data.access_state;
       const unread = data.access_state !== "read" && site !== undefined && UNREAD_PAGE_STATES.has(stoppedAs)
-        ? receipt("forum_page_unread", { u: requestedThread, s: stoppedAs, sd: site }) : undefined;
+        ? receipt("forum_page_unread", { u: requestedThread, w: forumPageDigest(url), s: stoppedAs, sd: site }) : undefined;
       // 5 Nov 2026: the loop from people's reports to studies is asked for where reports were read (community-leads.ts),
       // and only there: a page the reader couldn't read raised no lead.
       return result("forum_thread", data, READ_GUIDANCE + (data.access_state === "read" ? ` ${COMMUNITY_LEADS_GUIDANCE}` : "") +

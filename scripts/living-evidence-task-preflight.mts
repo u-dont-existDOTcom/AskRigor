@@ -36,7 +36,7 @@ function assertAncestor(root: string, ancestor: string, descendant: string): voi
 async function main(): Promise<void> {
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
   const task = activeTaskSchema.parse(
-    JSON.parse(await readFile(join(root, "tasks", "ACTIVE-TASK.json"), "utf8")),
+    JSON.parse(await readFile(join(root, "docs", "archive", "ACTIVE-TASK.json"), "utf8")),
   );
   const currentBranch = git(root, ["branch", "--show-current"]);
   if (currentBranch !== task.requiredBranch) {
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   }
 
   const currentState = await readFile(
-    join(root, "project", "CODEX-CURRENT-STATE.md"),
+    join(root, "docs", "archive", "CODEX-CURRENT-STATE.md"),
     "utf8",
   );
   for (const required of [task.taskId, task.preflightCommand, task.completionCommand]) {

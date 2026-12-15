@@ -1,4 +1,5 @@
-import { Pool } from "pg";
+import type { Pool } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
 import {
@@ -379,14 +380,14 @@ export class PostgresHeldYouTubeFindingsStore implements HeldYouTubeFindingsStor
 
   constructor(options: PostgresAtlasStoreOptions & { max?: number }) {
     this.schema = assertSafeAtlasSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ssl: options.ssl,
       max: options.max ?? 2,
       connectionTimeoutMillis: options.connectionTimeoutMillis,
       query_timeout: options.queryTimeoutMillis,
       statement_timeout: options.statementTimeoutMillis,
-    });
+    }, "held_youtube_findings");
   }
 
   async hold(raw: HoldYouTubeFindingsInput): Promise<HeldYouTubeFindingHold[]> {

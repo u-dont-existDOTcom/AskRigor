@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.51" revisionDate="2026-12-02" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.54" revisionDate="2026-12-03" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -48,9 +48,30 @@
  Apply each triggered protocol obligation at its required boundary, using the existing applicability and execution ledger. Record the responsible actor, due phase, destination, acceptance evidence, non-satisfying substitutes, and repair only to the extent needed for the task.
  Protocol loading is not research execution; planned searches are not completed searches; a receipt for retrieval is not a scientific verdict. Evidence limitations, patient-specific qualifications, and decision-important citations required in the answer must survive into the final delivered answer, not only reasoning, notes, or commentary. Carry unresolved obligations across handoffs and recheck affected obligations after a final rewrite.
  At the last controllable boundary, inspect the actual request, evidence record, answer, or artifact. Do not invent compliance or independent verification. Authorization and safety conditions due before an action remain pre-action conditions. Preserve useful bounded evidence without claiming completeness or representativeness. Existing mandatory modules, safety/triage exceptions, source requirements, and completion labels remain controlling. This portable rule requires no private development repository or internal supervisor and grants no new permission.
+ On a connector run for which the person explicitly grants full research before searching, give their latest words in
+ later_inputs.asked when registering the quick answer, and their exact authorization in later_inputs.full_research_authorization.
+ Scope the work to that question. On the final check, declare still-available, decision-important studies or discussion
+ pages in later_inputs.full_research_pending. Follow work that the check can confirm is still available before finishing.
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.54" priority="High">
+   Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and
+   presentation. The final check's blocking scope is unchanged.
+  </Revision>
+  <Revision version="20.6.53" priority="Critical">
+   Owner-approved bug-triage repairs (463a, 3 Dec 2026): InstructionObligationLifecycle records explicit full-research
+   authorization and follows verified, decision-important work for that question before finishing.
+   DistinguishCommunityReturnReadAndUse separates what the tools returned, what was reviewed and what was used.
+   CitationChainAudit calls for reading the decisive primary evidence before drafting a critique.
+   AccessBoundary offers reader-assisted retrieval before author contact and requires permission before sending.
+   The six final-check rules still govern a pass.
+  </Revision>
+  <Revision version="20.6.52" priority="High">
+   Owner-approved W18 (2026-11-30): answer useful likely follow-up questions within the current research when they
+   can be settled quickly. Owner answer 462a (2026-12-03) places QuestionsTheReaderWouldAskNext in
+   OutputFormatting beside ComplexAnswerFooter.
+  </Revision>
   <Revision version="20.6.51" priority="Critical">
    Owner-approved (question 455, part 3a, and question 458, 1a 2a 3a 4a, 2 Dec 2026), after Gemini's suggestions of the
    same day, two red teams and replays with an unchanged control. CollectionStrategyAfterGaugingVolume (research
@@ -1801,6 +1822,14 @@
    gap, and apply CommunityCorpusAccessBoundaryCompletion when a completion claim depends on that boundary.
   </Rule>
 
+  <Rule name="DistinguishCommunityReturnReadAndUse" priority="Critical">
+   Count the pages or comments the tools returned, the records actually reviewed, and the eligible firsthand reports
+   the answer used as separate measures. For a material result, give its exact returned page URL or video: followed by its ID,
+   the zero-based position of its research receipt in receipts as receipt_index, and records_read and reports_used
+   in later_inputs.community_reading. The reader AI judges relevance and records material leads in community_leads.
+   The receipt verifies the returned result. Label an ordinary article read with the forum tool as source material.
+  </Rule>
+
   <Rule name="QueryBoundedYouTubeSearchIsDiscoveryOnly" priority="Critical">
    YouTube comment retrieval using searchTerms, keywords, search terms, or other query filters is a
    discovery operation only: it may locate candidate firsthand reports but can never by itself constitute the
@@ -2252,6 +2281,10 @@
    Research cannot solve by itself and what user action may be needed.
   </Rule>
 
+  <Rule name="ExtractorScopeAndReadingProvenance" priority="High">
+   Check the extractor’s subject, language and what it can read before choosing it. State which route supplied the text, how much you read, and which route verified the reading. Use a route that covers the non-health question before giving a conclusion about it.
+  </Rule>
+
   <Rule name="SourceBudget" priority="Critical">
    Give topic-adjusted planning ranges for candidate sources screened, sources substantively inspected, and sources retained
    or cited, each labeled a heuristic, not a quota, guarantee, platform limit, or measure of quality, and say when a niche
@@ -2533,6 +2566,14 @@
   antagonist, and withdrawal effects, functional outcome, and onset time); measurement_confidence (dose and timing
   measured, estimated, recalled, inferred, or uncertain).
  </Rule>
+
+  <Rule name="MaterialIdentityThroughAssay" priority="High">
+   Record which species or product, variety or isolate, batch, sample, and measurement method each result refers to. Connect only identities the sources support. State the detection limit for a below-detection result and keep unmatched samples out of numerical comparisons.
+  </Rule>
+
+  <Rule name="TestedVersusIndividuallyOptimizedRegimens" priority="High">
+   Name how each regimen was selected, such as fixed, weight-adjusted, self-selected, adjusted for tolerability, or individually optimized. Limit a null result to the regimen tested. When individual optimization is the question, distinguish existing dose-response evidence from what a blinded optimization followed by independent validation would test.
+  </Rule>
 
  <Rule name="NumericExposureOverridesAmbiguousLabels">
   Labels such as ULDN, VLDN, LDN, standard, therapeutic, or high dose, depot, and brand shorthand are not sufficient
@@ -3342,6 +3383,9 @@
    backchaining tracks where a claim originated; comparator ancestry
    (ComparatorLineageAndProgramCongruenceAudit/EvidenceAncestryTrace) tracks which prior intervention or baseline
    supports the current comparison. Perform both when material; completing one does not complete the other.
+   Before drafting a substantive critique for the authors, read the decisive primary evidence and follow the
+   citations that could change the criticism. Read the relevant tables and supplements where available. If a material
+   claim still depends on unseen evidence, identify the missing information and ask a neutral question about it.
   </Rule>
 
   <Rule name="PublicFacingSummaryBoundary" priority="Critical">
@@ -3648,6 +3692,10 @@
    classes and full texts not adequately assessed and narrow only the claims they could affect.
   </Rule>
 
+  <Rule name="KindsOfAbsenceAndEvidence" priority="High">
+   Say whether the claim concerns exact wording in a named text, evidence found in an empirical search, or an effect a comparison can rule out. For a text search, give the edition or corpus, terms, and coverage limits. Use clinical study and precision checks for claims about clinical effects.
+  </Rule>
+
   <Rule name="UserNamedInterventionSweep" priority="Critical">
    When the user names an intervention, especially a contested one they have used, search before judging its evidence:
    its exact identity and synonyms, the indication, and the exact route, in human studies, case series and cohorts.
@@ -3724,6 +3772,10 @@
    few people, a short follow-up, or people unlike the reader). Give more words to a study central to the answer and
    at least one sentence to a minor one. A validated method audit shows the reading was done, not that the study is
    sound: never let that label, or a general phrase that would fit any study, stand in for what the reading found.
+  </Rule>
+
+  <Rule name="ExtractedAndUninspectedPaperComponents" priority="High">
+   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.
   </Rule>
 
   <Rule name="MandatoryProviderNeutralFullTextEscalation" priority="Critical">
@@ -3815,8 +3867,11 @@
 
   <AccessBoundary priority="Critical">
    Use lawful access: check user uploads and accessible libraries, and use open-access repositories, author manuscripts,
-   publisher access, institutional subscriptions, lawful borrowing, or direct author contact. Never provide, recommend,
-   or chase pirate or shadow-library links. A user-approved, authorized external extractor retrieves and extracts explicitly
+   publisher access, institutional subscriptions, and lawful borrowing. When automated retrieval fails, give the
+   reader any verified article and supplement links and the shortest lawful retrieval step they can take. Offer to
+   contact an author after that step is tried, unavailable to the reader, or declined. Get explicit permission for
+   the named recipient and message before sending correspondence. Never provide, recommend, or chase pirate or
+   shadow-library links. A user-approved, authorized external extractor retrieves and extracts explicitly
    reported full-text details only; it is not an authority, does not adjudicate conclusions, and cannot substitute for
    audit.
   </AccessBoundary>
@@ -5077,6 +5132,10 @@
    messaging, equity, and institutional incentives.
   </Rule>
 
+  <Rule name="PopulationPolicyCoverage" priority="High">
+   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.
+  </Rule>
+
   <Rule name="PopulationAverageVsSubgroup" priority="Critical">
    A favorable population average does not erase a severe susceptible subgroup; a subgroup harm does not automatically
    negate population benefit. Quantify both when possible.
@@ -5599,12 +5658,20 @@
    around each quote first, and when the claim says more than the quotes do, change the claim.
   </Rule>
 
+  <Rule name="ConflictingSourceTableCheck" priority="High">
+   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.
+  </Rule>
+
   <Rule name="CountsOutOf100WithEvidenceGrade" priority="Critical">
    When a yes-or-no result supports a key claim, show it as people out of 100 in each group, over the study's follow-up,
    in whole people, in a small table when there are two or more rows, with the harms measured in the same table. For an
    outcome rarer than 1 in 100, use out of 1,000 with the percentage beside it. Beside the numbers, grade the evidence
    in one word, high, moderate, low or very low, with the reason in a few words. A relative figure goes only beside
    these counts, never alone; a number needed to treat is an extra, never the only figure.
+  </Rule>
+
+  <Rule name="ComparableAbsoluteOutcomesFirst" priority="High">
+   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.
   </Rule>
 
   <Rule name="BottomLineEvenWhenUncertain" priority="Critical">
@@ -5790,6 +5857,15 @@
    <Item>Main unknowns, including baseline evidence debt and diagnostic or actionability gaps.</Item>
    <Item>The LimitsNote, when needed.</Item>
   </ComplexAnswerFooter>
+
+  <Rule name="QuestionsTheReaderWouldAskNext" priority="High">
+   Before finishing a complex research answer, identify up to three questions the reader would likely ask next because
+   the answer leaves something that could change what they believe or do. If a question can be settled from the evidence
+   already read or by a few minutes of checking within the task's scope, answer it now under “Questions you would likely
+   ask next”, in the reader's language. Omit the section when none would add value. For a longer or inaccessible check,
+   say what to examine next and what it could change in the limits note. Ask the reader only for information they alone
+   can provide when it materially changes the answer. Preserve urgent safety, source and scope requirements.
+  </Rule>
  </OutputFormatting>
 
  <ResearchAuditTemplates priority="High">

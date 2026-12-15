@@ -926,7 +926,12 @@ describe("the routes", () => {
     expect(body).toContain("RR-0001");
     expect(body).toContain("Proposed");
     expect(body).toContain("not established findings");
-    expect(body).toContain("mailto:joel@askrigor.com");
+    expect(body).toContain("A listing does not mean a study has been approved, funded or started. " +
+      "AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>");
+    expect(body).not.toMatch(/mailto:/iu);
+    expect(body).not.toMatch(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/iu);
+    expect(body).toContain("New research requests will be proposed from checked AskRigor research; that route isn't open yet.");
+    expect(body).toContain("This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.");
     expect(body).toContain("researchidea.org/share");
     expect(body).not.toContain("PRIVATE_REQUEST_SENTINEL");
     expect(body).not.toContain("<form action=\"/atlas/research-requests");
@@ -2450,8 +2455,11 @@ describe("findings that challenge the usual view", () => {
   it("reads how a finding reached the pages from its publication, so its page stays true when the setting is off", async () => {
     const { store, source, shown } = await fixture();
     const record = recordOf(oneFindingCard("SHOWNATONCE zentarine 20 mg cut relapse from 30 of 120 to 18 of 120 in one invented trial."));
+    // Saved with a receipt that ties none of its findings to a declared safety claim (owner answer 490a with 2b), so it
+    // shows at once; a receipt from before the tie was signed would keep it for the quick-answer test.
     await new AtlasCardPublisher({ store: store.publications, now: () => new Date(store.tick()), showOnPages: true })
-      .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE });
+      .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE,
+        safetyClaimFindings: [] });
     const [atOnce] = await store.publications.inspect({ cardNumbers: [4400] });
     expect(atOnce).toMatchObject({ state: "unreviewed" });
     // The pages run with the setting off: nothing in their options says saved findings show at once.

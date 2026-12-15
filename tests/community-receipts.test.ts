@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { communityReadingNotes } from "../apps/research-mcp/src/community-reading.js";
 
 import {
   communitySkipCaveat, finalizeResearch, forumThreadDigest, type FinalizeResearchOutput
@@ -91,6 +92,23 @@ describe("a community declared searched or read needs this call's receipt for it
     const forum = entry("Shrub Forum", "forum", { threads_read: [{ url: FORUM_THREAD }] });
     expect(receiptNotes(check([forum]))).toEqual([unreadForum("Shrub Forum")]);
     expect(receiptNotes(check([forum], [read(FORUM_THREAD)]))).toEqual([]);
+  });
+
+  it("counts a signed general web page only when the reader declares a community discussion", () => {
+    const article = "https://journal.example.net/briefs/transport-policy";
+    const articleRead = sign("forum_thread_read", { u: forumThreadDigest(article), w: forumPageDigest(article),
+      v: "page", n: 1731, pv: "0", pa: "0", e: "1" });
+    const search = entry("Shrub Forum", "forum", { access_boundary: "no_relevant_results", url: "https://forum.example.org/" });
+    const notes = advisoryNotes(check([search], [articleRead])).join("\n");
+    expect(notes).toContain("No forum thread was read.");
+    expect(notes).not.toContain("community_leads is missing: this research read");
+
+    const threadRead = sign("forum_thread_read", { u: forumThreadDigest(FORUM_THREAD), w: forumPageDigest(FORUM_THREAD),
+      v: "page", n: 1623, pv: "0", pa: "0", e: "1" });
+    const declared = entry("Shrub Forum", "forum", { threads_read: [{ url: FORUM_THREAD }] });
+    const discussion = advisoryNotes(check([declared], [articleRead, threadRead])).join("\n");
+    expect(discussion).toContain("Forum evidence rests on 1 thread read in 1 community.");
+    expect(discussion).not.toContain("Forum evidence rests on 2 threads");
   });
 
   // The review of 5 Nov 2026: a subreddit is read from its name exactly, in any case, with its address or a slash before
@@ -285,4 +303,22 @@ describe("a community declared searched or read needs this call's receipt for it
     expect(asSource.next_steps).toHaveLength(1);
     expect(asSource.next_steps[0]?.slice(0, unreceipted.length)).toBe(unreceipted);
   });
+});
+
+it("binds reviewed and used counts to the exact returned result", () => {
+  const video = "localVideoX";
+  const page = FORUM_THREAD;
+  const receipts = [
+    { index: 0, kind: "youtube_video_audit" as const, claims: { video, records: "400", ret: "5" } },
+    { index: 1, kind: "forum_thread_read" as const, claims: { v: "page", w: forumPageDigest(page) } },
+  ];
+  const watched = { source: `video:${video}`, receipt_index: 0, records_read: 3, reports_used: 1 };
+  const read = { source: page, receipt_index: 1, records_read: 2, reports_used: 1 };
+  expect(communityReadingNotes([watched, read], receipts)).toEqual([
+    "community_reading[0] verifies 5 returned records. The reading AI reports reviewing 3 records and using 1 eligible firsthand reports.",
+    "community_reading[1] verifies one web page with no verified record count. The reading AI reports reviewing 2 records and using 1 eligible firsthand reports.",
+  ]);
+  expect(communityReadingNotes([{ ...watched, records_read: 400 }, { ...read, source: `${page}?page=2` }], receipts))
+    .toEqual(["community_reading[0] counts more reports than records reviewed, or more records reviewed than this result returned.",
+      "community_reading[1] does not match the source covered by its receipt."]);
 });

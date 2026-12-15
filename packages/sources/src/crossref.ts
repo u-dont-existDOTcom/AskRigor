@@ -12,7 +12,8 @@ import {
 } from "@askrigor/contracts";
 import { z } from "zod";
 
-import { fetchJson } from "./http.js";
+import { fetchJson, type UpstreamFetchOptions } from "./http.js";
+import { ssrnRecordFromDoi, ssrnRecordFromUrl, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { doiUrl, normalizeDoiIdentifier } from "./doi.js";
 
 const WORKS_URL = "https://api.crossref.org/works";
@@ -224,10 +225,40 @@ export async function checkCrossrefPublicationIntegrity(
   }
 }
 
-const fetchWork = async (doi: string, config: CrossrefConfig): Promise<{ work: Message; doi: string }> => {
+/** Check only the public DOI. The supplied PDF and research question stay local. */
+export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPaperLookup | undefined> {
+  const record = ssrnRecordFromDoi(doi);
+  if (record === undefined) return undefined;
+  try {
+    const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+    const title = work.title?.find((value) => value.trim().length > 0)?.trim();
+    const authors = work.author?.map(({ family }) => family?.trim() ?? "") ?? [];
+    const posted = datePartsSchema.safeParse(work.posted);
+    const parts = [posted.data, work["published-online"], work.issued]
+      .map((value) => value?.["date-parts"][0] ?? []).find((value) => value.length === 3);
+    const date = parts?.map((value, i) => String(value).padStart(i === 0 ? 4 : 2, "0")).join("-") ?? "";
+    const parsed = new Date(date + "T00:00:00Z");
+    const resource = landingUrlFromResource(work.resource);
+    const registeredRecord = resource === undefined ? undefined : ssrnRecordFromUrl(resource);
+    if (registeredRecord !== undefined && registeredRecord !== record) {
+      return { limitation: "Crossref's repository link did not agree with the requested SSRN record." };
+    }
+    if (title === undefined || authors.length === 0 || authors.some((author) => author.length === 0) ||
+        !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      return { limitation: "Crossref did not confirm a title, author list and full version date for this SSRN record." };
+    }
+    return { paper: { doi, record, title, authors, date } };
+  } catch {
+    return { limitation: "Crossref did not confirm the exact SSRN working-paper record. Try the DOI's repository page to verify the version." };
+  }
+}
+
+type CrossrefRequestOptions = Pick<UpstreamFetchOptions, "timeoutMs" | "maxRetries">;
+
+const fetchWork = async (doi: string, config?: CrossrefConfig, options?: CrossrefRequestOptions): Promise<{ work: Message; doi: string }> => {
   const url = new URL(`${WORKS_URL}/${encodeURIComponent(doi)}`);
-  url.searchParams.set("mailto", config.mailto);
-  const response = workResponseSchema.safeParse(await crossrefFetchJson(url.toString(), config));
+  if (config !== undefined) url.searchParams.set("mailto", config.mailto);
+  const response = workResponseSchema.safeParse(await crossrefFetchJson(url.toString(), config, options));
   if (!response.success) throw new CrossrefResponseError();
   const work = response.data.message;
   const confirmedDoi = normalizeDoi(work.DOI);
@@ -236,8 +267,9 @@ const fetchWork = async (doi: string, config: CrossrefConfig): Promise<{ work: M
   return { work, doi: confirmedDoi };
 };
 
-const crossrefFetchJson = <T = unknown>(url: string, config: CrossrefConfig): Promise<T> =>
-  fetchJson<T>(url, { headers: { "User-Agent": `askrigor-research/0.1.0 (mailto:${config.mailto})` } });
+const crossrefFetchJson = <T = unknown>(url: string, config?: CrossrefConfig, options?: CrossrefRequestOptions): Promise<T> =>
+  fetchJson<T>(url, { ...options, headers: { "User-Agent": config === undefined
+    ? "askrigor-research/0.1.0" : `askrigor-research/0.1.0 (mailto:${config.mailto})` } });
 
 const validateMarkerContainers = (message: Message): void => {
   for (const key of ["update-to", "updated-by"] as const) {
