@@ -137,6 +137,22 @@ it("serves the three frozen current catalogs over HTTP while the lean trial is e
   }
 }, 30000);
 
+it.each([undefined, false])("returns a successful result unchanged with isError=%s", async (isError) => {
+  const operation = RESEARCH_OPERATIONS.find(tool => tool.name === "get_protocol_manifest")!;
+  const result = {
+    content: [{ type: "text" as const, text: "Existing guidance" }],
+    structuredContent: { ok: true, receipt: "synthetic-receipt" },
+    _meta: { "synthetic/meta": { retained: true } },
+    ...(isError === undefined ? {} : { isError }),
+  };
+  const original = structuredClone(result);
+  const { withReference } = leanPublication(operation, async () => result);
+  const returned = await withReference({}, {});
+  expect(returned).toBe(result);
+  expect(returned).toStrictEqual(original);
+  expect(returned.content).toEqual([{ type: "text", text: "Existing guidance" }]);
+});
+
 it("checks the bearer and dev list on each request and retains main entitlements and stale-list warnings", async () => {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const resourceUrl = new URL("https://mcp.example/mcp");
