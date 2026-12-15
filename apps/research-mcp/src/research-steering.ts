@@ -1213,13 +1213,13 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
       ", register_plain_answer takes the revised plain answer, leaving later_inputs.framing out. " +
       "Then screening and the plan_research menu follow. " +
       TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
-      claims;
+      scope + claims;
   }
   if (plain && framing !== undefined && !asks && steering.style === "guided") {
     return "One line asking for confirmation ends this guided turn. Research and finalize_research " +
       "wait for their reply. A changed target" + (doubts ? " or a potentially false doubt missing from the claims" : "") +
       " goes through register_plain_answer, leaving later_inputs.framing out, before screening and plan_research. " +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + scope + claims;
   }
   if (framing !== undefined && asks && steering.style !== "autonomous") {
     return "Ask the person your framing's redirecting_questions now and end your turn: no research call until they " +
