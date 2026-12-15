@@ -118,6 +118,18 @@ docker exec -i \
   --env ASKRIGOR_RESEARCH_REVIEW_PASSWORD_FILE=/tmp/review-password \
   "$container_name" sh -s < tests/fixtures/provision-research-review-role-pre-0060.sh
 
+# The old script predates the three new grants. Follow the rollback runbook.
+docker exec -i "$container_name" sh -c '
+  PGPASSWORD="$(cat /tmp/migrator-password)" exec psql -X -v ON_ERROR_STOP=1 \
+    -h 127.0.0.1 -U askrigor_migrator -d askrigor_living_evidence
+' <<'SQL'
+REVOKE EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[]),
+  living_evidence.decide_atlas_card_item_with_role(
+    integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text),
+  living_evidence.atlas_published_positions(text[])
+FROM askrigor_research_review;
+SQL
+
 docker exec -i "$container_name" sh -c '
   PGPASSWORD="$(cat /tmp/review-password)" exec psql -X -v ON_ERROR_STOP=1 \
     -h 127.0.0.1 -U askrigor_research_review -d askrigor_living_evidence

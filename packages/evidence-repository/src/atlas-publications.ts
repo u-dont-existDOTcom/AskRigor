@@ -597,7 +597,7 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
       (draft.state === "held") !== (draft.heldBecause !== null) || !validHeldReasons(draft.heldBecause) ||
       (input.inspectedCardSha256 !== undefined && draft.reviewedDuplicate !== true) ||
       (draft.reviewedDuplicate !== undefined &&
-        (draft.reviewedDuplicate !== true || !accepted || draft.shownBy !== "owner_action")) ||
+        (input.revive || draft.reviewedDuplicate !== true || !accepted || draft.shownBy !== "owner_action")) ||
       (draft.shownBy !== undefined && !((draft.shownBy === "automatic_showing" && draft.state === "unreviewed") ||
         (draft.shownBy === "owner_action" && draft.state !== "held")))) {
       throw invalid();

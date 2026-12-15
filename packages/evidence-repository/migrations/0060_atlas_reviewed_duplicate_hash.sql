@@ -241,14 +241,18 @@ REVOKE ALL ON FUNCTION decide_atlas_card_item_with_role(
 -- adoption moves the row to another card. No page contents or card numbers.
 CREATE OR REPLACE FUNCTION atlas_published_positions(digests text[])
 RETURNS TABLE (card_sha256 text, finding_number smallint)
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
-  SELECT p.card_sha256, p.finding_number
-    FROM atlas_publications p
-   WHERE cardinality(digests) <= 100 AND p.card_sha256 = ANY(digests)
+BEGIN
+  IF cardinality(digests) > 100 THEN
+    RAISE EXCEPTION 'ATLAS_PUBLICATION_INPUT_INVALID';
+  END IF;
+  RETURN QUERY SELECT p.card_sha256, p.finding_number
+    FROM atlas_publications p WHERE p.card_sha256 = ANY(digests);
+END;
 $function$;
 
 REVOKE ALL ON FUNCTION atlas_published_positions(text[]) FROM PUBLIC;
@@ -320,6 +324,7 @@ BEGIN
     draft_shown_by := NULLIF(draft -> 'shownBy', 'null'::jsonb);
     IF coalesce(draft ->> 'publicationDigest', target_card_sha256) IS DISTINCT FROM publication_digest
        OR (draft ? 'publicationDigest' AND (draft -> 'reviewedDuplicate') IS DISTINCT FROM 'true'::jsonb)
+       OR (revive_withdrawn AND draft ? 'reviewedDuplicate')
        OR outcomes ? draft_number::text
        OR (draft_state IN ('accepted', 'edited')) <> (draft_atlas IS NOT NULL)
        OR (draft_atlas IS NOT NULL AND draft_atlas !~ '^F-[1-9][0-9]{3,}$')

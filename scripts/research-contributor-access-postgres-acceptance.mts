@@ -4609,6 +4609,16 @@ export async function verifyAtlasPublications(context: {
       findings: [draft(position, { state: "accepted", atlasNumber: reviewed.public_number,
         shownBy: "owner_action", reviewedDuplicate: true })], publishedAt: tick(),
     };
+    await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
+      "SELECT * FROM publish_atlas_findings($1, $2, $3::jsonb, $4, true)",
+      [reviewed.card_number, duplicateDigest, JSON.stringify(reviewedInput.findings), tick()],
+    )), "ATLAS_PUBLICATION_INPUT_INVALID");
+    await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
+      "SELECT * FROM atlas_published_positions(array_fill($1::text, ARRAY[101]))", [duplicateDigest],
+    )), "ATLAS_PUBLICATION_INPUT_INVALID");
+    assert((await store.publishedPositions(Array(100).fill(duplicateDigest))).length === 1,
+      "ATLAS_PUBLICATION_POSITIONS_LIMIT_REJECTED");
+    checks.push("atlas_rejects_review_with_revival_and_more_than_100_digests");
     const [unrecorded] = await store.publish({ ...reviewedInput, cardNumber: 79502 });
     assert(unrecorded?.outcome === "existing" && unrecorded.state === "unreviewed" &&
       unrecorded.cardNumber === ordinaryCard, "ATLAS_UNRECORDED_REVIEW_CHANGED_DUPLICATE");

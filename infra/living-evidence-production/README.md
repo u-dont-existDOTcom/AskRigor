@@ -1587,6 +1587,17 @@ machine JSON.
   `provision-research-review-role.sh` to restore EXECUTE for
   `askrigor_research_review` on `inspect_atlas_cards(integer[])` and the
   11-argument `decide_atlas_card_item` before starting the old service.
+  Before restarting, also run this as the migrator in `askrigor_living_evidence`.
+  The previous script leaves these three grants in place.
+
+  ```sql
+  REVOKE EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[]),
+    living_evidence.decide_atlas_card_item_with_role(
+      integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text),
+    living_evidence.atlas_published_positions(text[])
+  FROM askrigor_research_review;
+  ```
+
 - An image rollback below a free contributor notice that accounts have
   accepted holds that notice's account rows first and restores them once the
   newer image serves again: `research-use-notice-v4-hold.sql` and

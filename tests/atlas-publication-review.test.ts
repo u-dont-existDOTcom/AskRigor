@@ -419,6 +419,19 @@ describe("the publications through the owner's review", () => {
     }
   });
 
+  it("refuses to revive and adopt together and enforces the 100-digest lookup limit", async () => {
+    const h = harness({ showOnPages: true });
+    await h.save(DOI_CARD, FREE, { sfy: [] });
+    const [row] = await h.publications.inspect({});
+    await expect(h.publications.publish({ cardNumber: 43, cardSha256: row!.cardSha256!,
+      publishedAt: row!.publishedAt, revive: true, findings: [{ findingNumber: 1, state: "accepted",
+        atlasNumber: "F-1001", heldBecause: null, shownBy: "owner_action", published: row!.published!,
+        reviewedDuplicate: true }] })).rejects.toMatchObject({ code: "INPUT_INVALID" });
+    await expect(h.publications.publishedPositions(Array(100).fill(row!.cardSha256))).resolves.toHaveLength(1);
+    await expect(h.publications.publishedPositions(Array(101).fill(row!.cardSha256)))
+      .rejects.toMatchObject({ code: "INPUT_INVALID" });
+  });
+
   it("requires the matching inspection for a pre-0060 decision without a signed digest", async () => {
     await stubProviders();
     const h = harness({ showOnPages: true });
