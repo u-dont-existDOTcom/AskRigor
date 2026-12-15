@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,7 +88,7 @@ describe("offline tool-catalog measurement", () => {
     const reports = JSON.parse(execFileSync(process.execPath, [script, "--json"], { encoding: "utf8" }));
     for (const path of discoverCatalogs()) {
       const catalog = reports.find((report: { catalog: string }) => path.endsWith("/" + report.catalog));
-      const fixture = JSON.parse(readFileSync(path, "utf8"));
+      const fixture = readCatalog(path);
       expect(catalog.toolCount).toBe(fixture.length);
       expect(catalog.totals.compactBytes).toBe(byteLength({ tools: fixture }));
     }
