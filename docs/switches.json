@@ -7,9 +7,9 @@
     "code: cite file#symbol for the setting, function or check. Cite decisions by area file and stable ID, and records by heading or explicit anchor. Keep these names when moving text."
   ],
   "as_of": {
-    "main": "9012995d",
-    "newest_release_record": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md",
-    "written": "2026-12-13, after the 13 Dec release"
+    "main": "13b3a14d",
+    "newest_release_record": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md",
+    "written": "2026-12-15, after the 15 Dec release"
   },
   "switches": [
     {
@@ -745,13 +745,13 @@
       ],
       "who": "everyone_by_setting",
       "gates": "A saved finding that passed AskRigor's checks shows on the Atlas pages at once, labelled \"Not checked by supervisors yet\", except a finding the final check tied to a safety claim the answer declared, and every finding of a card whose tie can't be told, which wait for the daily quick-answer test.",
-      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions/atlas.md#publish-checked-findings); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim (docs/design-decisions/atlas.md#safety-claim-quote-check)",
-      "since": null,
+      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions/atlas.md#publish-checked-findings); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim, and owner answer 525.1a, 15 Dec 2026, for a card whose final check sends no safety list (docs/design-decisions/atlas.md#safety-claim-quote-check)",
+      "since": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#deployed-settings",
       "finished": "yes",
       "paid": "no",
-      "next_step": "A release turns it on in runtime.env; the owner's answer of 10 Dec 2026 switches it on with the next release (docs/design-decisions/atlas.md#safety-claim-quote-check).",
+      "next_step": "Check the first real save by a free contributor account that is not a development account: its passing findings show at once, while a safety-claim finding, and every finding of a card with no safety list, wait for the daily test (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#follow-ups).",
       "next_step_due": null,
-      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). Not yet asked of the owner: whether a card whose answer sends no safety list waits, as built, or shows at once (docs/design-decisions/atlas.md#safety-claim-quote-check). The 13 Dec 2026 release left it unset (docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#deployed-settings).",
+      "note": "Switched on for everyone on 15 Dec 2026 (owner answer 525.1a), on the running build; not yet observed on a real save. A development account's save can't show it: those cards publish nothing until an owner reviewer accepts or edits them (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#acceptance).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS",
         "apps/research-mcp/src/findings/runtime.ts#atlasShowSavedFindingsFromEnv",
@@ -1203,12 +1203,12 @@
       "who": "everyone_by_setting",
       "gates": "Discovery results for an active account on /mcp and /mcp/claude open with a reminder to call inspect when the account's call record holds no inspect in the last hour.",
       "owner_answer": "Owner answer 472a, 5 Dec 2026 (docs/design-decisions/releases.md#tool-description-safety-review)",
-      "since": null,
-      "finished": "untested",
+      "since": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#deployed-settings",
+      "finished": "yes",
       "paid": "no",
-      "next_step": null,
+      "next_step": "Check that the reminder opens a search result in a real ChatGPT research run that skips inspect (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#follow-ups).",
       "next_step_due": null,
-      "note": "Left unset by the 13 Dec 2026 release, whose question did not name it; the production runbook sets it to enabled (infra/living-evidence-production/README.md#inspect-reminder), so it goes into a later release that names it to the owner.",
+      "note": "Switched on for everyone on 15 Dec 2026 (owner answer 525.1a). The release's search through Claude Code's AskRigor connector, on the owner's development account, returned the inspect_reminder field; that client doesn't show the result text, and no ChatGPT chat has shown it yet (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#acceptance).",
       "code": [
         "apps/research-mcp/src/research-call-recording.ts#ASKRIGOR_INSPECT_REMINDER"
       ]

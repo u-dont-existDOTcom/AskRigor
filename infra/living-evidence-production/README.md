@@ -1112,9 +1112,12 @@ quick-answer test with the setting on (owner answer 490a with 2b, 10 Dec 2026):
 a finding the final check tied to a safety claim the answer declared, and every
 finding of a card whose tie can't be told (its safety list left out, cut short,
 sent in `later_inputs` or not found in the answer, or a final check from before the tie was signed).
-Leave it unset, which is off, for now: it goes on only once the later release
-that marks an unconfirmed claim about a named person "Unverifiable" (the owner,
-19 Nov 2026, 353b and 356a) has shipped and has read the findings already shown.
+It was to go on only once the later release that marks an unconfirmed claim
+about a named person "Unverifiable" (the owner, 19 Nov 2026, 353b and 356a) had
+shipped and read the findings already shown. That release shipped on 21 Nov 2026,
+and the setting went on in production on 15 Dec 2026 (owner answer 525.1a, which
+also keeps a card with its safety list left out waiting:
+`../../docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md`).
 With it off, a save publishes exactly as before: kept for the quick-answer test,
 off every list, with its own page and in the research lookup. Findings that
 name a living person are published like any other (352b); nothing holds them.

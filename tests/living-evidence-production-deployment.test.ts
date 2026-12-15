@@ -1559,10 +1559,12 @@ describe("migration 0041", () => {
     expect(columns).not.toContain("owner_decision");
   });
 
-  it("says the setting stays off, who must say who acts at release, and how a rollback stays safe", async () => {
+  it("says when the setting went on, who must say who acts at release, and how a rollback stays safe", async () => {
     const readme = await read("infra/living-evidence-production/README.md");
-    expect(readme).toContain("Leave it unset, which is off, for now: it goes on only once the later release\n" +
-      "that marks an unconfirmed claim about a named person \"Unverifiable\"");
+    // Owner answer 525.1a (15 Dec 2026) switched it on, after the release that marks an unconfirmed claim had shipped.
+    expect(readme).toContain("It was to go on only once the later release that marks an unconfirmed claim\n" +
+      "about a named person \"Unverifiable\"");
+    expect(readme).toContain("the setting went on in production on 15 Dec 2026 (owner answer 525.1a");
     expect(readme).not.toContain("The recommended value is `enabled`");
     expect(readme).toContain("whatever calls `show_on_pages` or `publish_cards` says who acts in\n`later_inputs.shown_by`");
     expect(readme).toContain("To roll back to the image before this release, leave the setting off.");
