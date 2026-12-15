@@ -8,6 +8,7 @@ COPY protocols ./protocols
 COPY project/PROJECT_INSTRUCTIONS.md ./project/PROJECT_INSTRUCTIONS.md
 COPY project/FORUM_SIGNAL_MODULE.md ./project/FORUM_SIGNAL_MODULE.md
 COPY integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md ./integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md
+COPY docs/switches.json ./docs/switches.json
 COPY tsconfig.base.json ./
 RUN npm ci
 RUN npm run build
@@ -25,6 +26,7 @@ COPY --from=build /app/protocols ./protocols
 COPY --from=build /app/project/PROJECT_INSTRUCTIONS.md ./project/PROJECT_INSTRUCTIONS.md
 COPY --from=build /app/project/FORUM_SIGNAL_MODULE.md ./project/FORUM_SIGNAL_MODULE.md
 COPY --from=build /app/integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md ./integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md
+COPY --from=build /app/docs/switches.json ./docs/switches.json
 
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-client && rm -rf /var/lib/apt/lists/*
 

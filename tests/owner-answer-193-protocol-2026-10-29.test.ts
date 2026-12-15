@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { coreSectionNames, getProtocolManifest, loadProtocol, protocolSections } from "@askrigor/protocol";
+import { coreSectionNames, loadProtocol, protocolSections } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { undoLesson51AndUda444Hrp, undoOwnerAnswer193Hrp } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 describe("owner answer 193a: HRP 20.6.32", () => {
   it("preserves the new sentences in each of the seven owner-edited rules, all outside the core", async () => {
@@ -56,12 +57,10 @@ describe("owner answer 193a: HRP 20.6.32", () => {
   });
 
   it("binds the exact owner-edited bytes and reverses them to HRP 20.6.31", async () => {
-    expect(await getProtocolManifest("hrp")).toMatchObject({
-      version: "20.6.49", revisionDate: "2026-11-30",
-      sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee",
-    });
+    const running = await loadProtocol("hrp");
+    await expectCurrentProtocol("hrp", running);
     // HRP 20.6.33 (lesson #51 and UDA #444) and 20.6.34 (owner answer 205a) are the layers above this one.
-    const text = await undoLesson51AndUda444Hrp(await loadProtocol("hrp"));
+    const text = await undoLesson51AndUda444Hrp(running);
     expect(XMLValidator.validate(text)).toBe(true);
     expect(createHash("sha256").update(text).digest("hex"))
       .toBe("62f9e0a934800ae0a6002d3b433ed2c640e0b8263b6891d7d897a2c0c49b9c89");

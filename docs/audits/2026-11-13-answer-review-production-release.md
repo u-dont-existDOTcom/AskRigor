@@ -22,7 +22,7 @@
     release on seven saved answers (the owner's three test answers of 13 Nov and four written cases with
     significance wording) it added no note.
 
-  The tool list is unchanged (35 tools). No migration, role script, compose, privacy-notice or site change.
+  <a id="reviewer-settings"></a>The tool list is unchanged (35 tools). No migration, role script, compose, privacy-notice or site change.
   `runtime.env` gains four lines: `ASKRIGOR_RESEARCH_REVIEWER=on`, `ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD=3`,
   `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS=20` and
   `ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE=/run/askrigor-research-planner/reviewer-state.json` (the planner's writable

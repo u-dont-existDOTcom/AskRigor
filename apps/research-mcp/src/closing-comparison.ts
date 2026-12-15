@@ -3,7 +3,7 @@ import { z } from "zod";
 import { countedPhrase, verifiedWorkParts, type VerifiedWork } from "./findings/card.js";
 import {
   lookUpQuotes, quoteCache, quoteTooShort, SOURCE_LINE_LIMITS, SOURCE_LINE_TEXTS,
-  type QuoteCache, type QuoteSource, type SourceLineTexts
+  type QuoteCache, type QuoteEvidence, type QuoteSource, type QuoteTextOrigin, type SourceLineTexts
 } from "./source-lines.js";
 
 /**
@@ -123,7 +123,8 @@ const REASON_ORDER: readonly ComparisonSentenceReason[] = ["text_expired", "text
 export async function lookUpComparisonSentences(
   requests: readonly ComparisonSentenceRequest[],
   texts: SourceLineTexts,
-  cache: QuoteCache = quoteCache()
+  cache: QuoteCache = quoteCache(),
+  evidence?: QuoteEvidence
 ): Promise<ComparisonSentenceLookup[]> {
   const lookups: ComparisonSentenceLookup[] = [];
   for (const { entry, sentence, papers } of requests) {
@@ -134,12 +135,19 @@ export async function lookUpComparisonSentences(
     let supplied: ComparisonSentenceLookup | undefined;
     let ownText: ComparisonSentenceLookup | undefined;
     const unchecked: ComparisonSentenceReason[] = [];
+    const abstractPmids: string[] = [];
     for (const paper of papers) {
-      const { document, reason, quotes } = await lookUpQuotes(paper, [sentence], texts, cache);
+      let origin: QuoteTextOrigin | undefined;
+      const recordText = evidence === undefined ? undefined : (used: QuoteTextOrigin) => {
+        origin = used;
+        if ("pmid" in used) abstractPmids.push(used.pmid);
+      };
+      const { document, reason, quotes } = await lookUpQuotes(paper, [sentence], texts, cache, "standard", recordText);
       const [quote] = quotes;
       if (quote?.outcome === "found" && document !== undefined) {
         const found: ComparisonSentenceLookup = { entry, outcome: "found", source: paper.source, text: document.kind,
           ...(quote.section === undefined ? {} : { section: quote.section }) };
+        evidence?.set(found, { matchOrigin: origin, abstractPmids });
         if (document.kind !== "search_copy") {
           ownText = found;
           break;
@@ -156,6 +164,7 @@ export async function lookUpComparisonSentences(
       lookups.push({ entry, outcome: "not_checked",
         reason: REASON_ORDER.find((reason) => unchecked.includes(reason)) ?? "no_text" });
     }
+    if (found === undefined) evidence?.set(lookups.at(-1)!, { abstractPmids, matchOrigin: undefined });
   }
   return lookups;
 }

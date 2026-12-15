@@ -24,7 +24,7 @@ describe("treatment-landscape lesson closeout", () => {
         ),
         "utf8",
       ),
-      readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
+      readFile(rootFile("docs/archive/CODEX-CURRENT-STATE.md"), "utf8"),
     ]);
 
     expect(createHash("sha256").update(source).digest("hex")).toBe(

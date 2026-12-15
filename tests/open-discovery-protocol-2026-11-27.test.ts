@@ -1,12 +1,13 @@
-import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { undoRetractionDisputeAudit } from "./helpers/undo-retraction-dispute.js";
 
 import { describe, expect, it } from "vitest";
 
-import { getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "../packages/protocol/src/index.js";
+import { loadProtocol, protocolNamedElements, protocolSections } from "../packages/protocol/src/index.js";
 import { HRP_20_6_47_SHA256, INVENTORY_LIST_20_6_47, INVENTORY_LIST_20_6_48, undoOpenDiscovery527 }
   from "./helpers/undo-open-discovery-527.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 /**
  * The owner's approved words (owner answer 424a, 27 Nov 2026; AskRigor#527), copied exactly from the owner's decisions
@@ -56,10 +57,9 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("names the new version and puts its revision first", async () => {
-    const text = undoRetractionDisputeAudit(await loadProtocol("hrp"));
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.49", revisionDate: "2026-11-30", sha256: hash(await loadProtocol("hrp")),
-    });
+    const running = await loadProtocol("hrp");
+    const text = undoRetractionDisputeAudit(running);
+    await expectCurrentProtocol("hrp", running);
     expect(hash(text)).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.48" priority="Critical">\n' +
       "   Owner-approved question 424 (2026-11-27, answer a): AskRigor#527. ");
@@ -142,7 +142,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
     expect(now.filter(({ core }) => core).reduce((sum, { bytes }) => sum + bytes, 0)).toBe(39_983);
     expect(now.find(({ name }) => name === "TreatmentLandscapeAndVideoSelectionGate"))
       .toMatchObject({ core: false, runtime: true, pages: 1 });
-    const universal = await undoLessonFollowThroughUniversal(await loadProtocol("universal"));
+    const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
     expect(universal).toContain('version="20.5.46" revisionDate="2026-10-21"');
     expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });

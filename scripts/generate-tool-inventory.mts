@@ -16,7 +16,7 @@ export interface ToolInventory {
 export interface ToolInventoryEntry {
   [key: string]: unknown;
   name: string;
-  title?: undefined;
+  title?: string;
   _meta?: Record<string, unknown>;
   description: string;
   inputSchema: unknown;

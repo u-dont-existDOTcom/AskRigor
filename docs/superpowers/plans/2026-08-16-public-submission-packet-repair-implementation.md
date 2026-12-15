@@ -1,5 +1,7 @@
 # AskRigor Public Submission Packet Repair Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** Execute this plan in order. Preserve the extended
 > review suite and all historical receipts; do not modify production behavior.
 
@@ -165,7 +167,7 @@ Expected: both PASS on the clean worktree.
 - Modify: `docs/INDEX.md`
 - Modify: `docs/public-review-checklist.md`
 - Modify: `docs/release-evidence-v0.1.0.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 
 ### Step 1: Correct package/submission descriptions
 

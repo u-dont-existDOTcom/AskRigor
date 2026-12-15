@@ -32,7 +32,7 @@ docker run --detach --name "$container_name" \
 
 ready=false
 for _ in $(seq 1 45); do
-  if docker exec "$container_name" pg_isready \
+  if docker exec "$container_name" pg_isready --host 127.0.0.1 \
     --username askrigor_migrator --dbname askrigor_living_evidence >/dev/null 2>&1; then
     ready=true
     break
@@ -62,6 +62,12 @@ docker exec \
 
 DATABASE_URL="$admin_url" npx tsx \
   scripts/research-contributor-access-postgres-acceptance.mts migrate
+
+# Verify the production export against real migrated tables and a second, isolated restore database.
+docker cp infra/living-evidence-production/export-research-record.sh "$container_name:/tmp/export-research-record.sh"
+docker cp infra/living-evidence-production/restore-research-record.sh "$container_name:/tmp/restore-research-record.sh"
+docker cp scripts/check-research-record-export.sh "$container_name:/tmp/check-research-record-export.sh"
+docker exec "$container_name" bash /tmp/check-research-record-export.sh
 
 docker cp infra/living-evidence-production/provision-research-access-role.sh \
   "$container_name:/tmp/provision-research-access-role"
@@ -97,3 +103,8 @@ ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL="$reader_url" \
 ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
 ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL="$reader_url" \
   npx tsx scripts/gemini-sign-in-postgres-acceptance.mts
+
+# The listener must survive real idle and checked-out connection loss and persist the next call as its restricted runtime role.
+DATABASE_URL="$admin_url" \
+ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
+  npx tsx scripts/research-listener-postgres-acceptance.mts

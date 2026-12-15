@@ -219,7 +219,12 @@ describe("AskRigor's own review of a draft: the call", () => {
       usage: { input: 6_000, output: 900, cacheWrite: 1_000, cacheRead: 15_000, searches: 2 } });
     expect(made.logs).toEqual([]);
     // The rubric is the owner's, with its version, and the schema names every kind a gap may have.
-    expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-11-14.1");
+    expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-12-02.1");
+    // AskRigor-lessons#116: a review relabelled claims found eligible as claims paid and offered an older cut-off as
+    // current; a figure it gives keeps its source's status, group, denominator and date.
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("When a gap gives a figure, in any of its fields, keep what its source says it counts: the same " +
+      "outcome or status (for example, claims found eligible are not claims paid)");
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("call it current only when the source supports that");
     // AskRigor#458: an answer that calls itself preliminary must say what is left and what happens next.
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("5. A draft that calls itself preliminary, provisional or a first pass");
     expect(RESEARCH_REVIEWER_RUBRIC.startsWith("You review one research answer before it reaches the person who asked."))
@@ -229,29 +234,35 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect([...ANSWER_GAP_KINDS]).toEqual(["missing", "wrong", "overstated", "understated"]);
   });
 
-  it("gives the bundle null for words not passed on, and cuts a long draft to 24,000 characters", () => {
+  it("gives the bundle null for words not passed on and preserves the draft exactly", () => {
     expect(researchReviewerBundle({ researchTarget: "T", answer: "A." }, "2026-11-13")).toEqual({
       today: "2026-11-13", asked: null, research_target: "T", answer: "A." });
     const exact = "x".repeat(RESEARCH_REVIEWER_LIMITS.answer);
     expect(researchReviewerBundle({ researchTarget: "T", answer: exact }, "2026-11-13").answer).toBe(exact);
-    const cut = researchReviewerBundle({ researchTarget: "T", answer: `${"y".repeat(30_000)}` }, "2026-11-13").answer;
     expect(RESEARCH_REVIEWER_LIMITS.answer).toBe(24_000);
-    expect(cut).toHaveLength(24_000);
-    expect(cut.endsWith("y…")).toBe(true);
-    // Never half of a character written with two code units: one whose second half would be cut goes whole.
-    const at = (zs: number) => researchReviewerBundle({ researchTarget: "T", answer: `${"z".repeat(zs)}😀😀😀` },
-      "2026-11-13").answer;
-    expect(at(23_998)).toBe(`${"z".repeat(23_998)}…`);
-    expect(at(23_997)).toBe(`${"z".repeat(23_997)}😀…`);
   });
 
-  it("sends a cut draft and null words in the call", async () => {
-    const made = reviewer();
-    await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: "w".repeat(50_000) }, "account-a");
-    const sent = JSON.parse(made.bodies[0]!.messages[0]!.content as string) as { asked: unknown; answer: string };
-    expect(sent.asked).toBeNull();
-    expect(sent.answer).toHaveLength(24_000);
-    expect(sent.answer.endsWith("…")).toBe(true);
+  it("does not send a partial draft to the whole-answer review or consume the account's call", async () => {
+    const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE }, now: () => TODAY });
+    const draft = `${"あ".repeat(RESEARCH_REVIEWER_LIMITS.answer - 1)}😀`;
+    const skipped = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: draft }, "account-a");
+    expect(made.bodies).toEqual([]);
+    expect(made.files.writes).toEqual([]);
+    expect(skipped).toEqual({ reviewing: { status: "skipped", reason: "draft_over_limit" }, costUsd: 0, milliseconds: 0 });
+    expect(answerReviewNote(skipped)).toBe(
+      "The optional whole-answer review was skipped because the full draft exceeds its input limit. The ordinary final check still applies.");
+    expect(made.logs).toEqual(["draft_over_limit"]);
+
+    const exact = "a".repeat(RESEARCH_REVIEWER_LIMITS.answer - 2) + "😀";
+    const reviewed = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: exact }, "account-a");
+    expect(reviewed.reviewing.status).toBe("reviewed");
+    expect(made.bodies).toHaveLength(1);
+    expect(JSON.parse(made.bodies[0]!.messages[0]!.content as string)).toMatchObject({ answer: exact, asked: null });
+    expect(made.files.state().account_calls).toEqual({ [digest("account-a")]: 1 });
+    const again = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: draft }, "account-a");
+    expect(again.reviewing).toEqual({ status: "skipped", reason: "given_before" });
+    expect(made.bodies).toHaveLength(1);
   });
 
   it("reads a review's shape and nothing else: three gaps at most, a bad gap dropped alone, none a review", () => {
@@ -612,7 +623,9 @@ describe("the note the final check adds (answerReviewNote)", () => {
       "names a study or a figure you have not read, read it first when a few minutes cover it, and otherwise say in " +
       "one line of the answer that it was not checked. Then check the revised draft with finalize_research once more, " +
       "unless this result says its check is the turn's last: then make these changes in the answer with no further " +
-      "check. This review is made once for a question.");
+      "check. The next final check checks the revised draft against its ordinary rules. The optional reviewer runs " +
+      "once per question. Carry its earlier findings forward and say which fixes were verified and which still need " +
+      "a separate review.");
   });
 
   it("says when the review found nothing, adds nothing when it is off or was given before, and says why it did not run", () => {

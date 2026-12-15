@@ -56,7 +56,7 @@ async function main(): Promise<void> {
       productionActivated: z.literal(false),
     }),
   }).passthrough().parse(
-    JSON.parse(await readFile(join(root, "tasks", "ACTIVE-TASK.json"), "utf8")),
+    JSON.parse(await readFile(join(root, "docs", "archive", "ACTIVE-TASK.json"), "utf8")),
   );
   const branch = git(root, ["branch", "--show-current"]);
   if (branch !== task.requiredBranch) {

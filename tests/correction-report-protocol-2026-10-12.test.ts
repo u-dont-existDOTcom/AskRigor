@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest } from "@askrigor/protocol";
 import { undoCorrectionReport, undoReviewProvenance } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const parser = new XMLParser({ parseTagValue: false });
@@ -52,10 +52,7 @@ describe("question 78: correction bug report with clarification and consent", ()
     expect(hash(prior)).toBe(fixture.from.sha256);
     expect(fixture.edits.reduce((text, [before, after]) => replaceOnce(text, before, after), prior)).toBe(current);
     await expect(undoCorrectionReport(await loadCurrent())).resolves.toBe(prior);
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.49",
-      revisionDate: "2026-12-01", sha256: hash(await loadCurrent()),
-    });
+    await expectCurrentProtocol("universal", await loadCurrent());
   });
 
   it("places the exact Critical revision first above 20.5.38", async () => {

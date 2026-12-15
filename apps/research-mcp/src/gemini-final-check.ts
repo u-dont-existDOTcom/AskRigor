@@ -153,7 +153,9 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   }));
   const community = sections.some((section) => COMMUNITY_MODULES.has(section));
   const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
-    research.some(({ tool, failed }) => (tool === "search_youtube" || tool === "survey_youtube_community") && failed !== true)
+    // A caller's checked list counts only when it found a video: its searches were never AskRigor's.
+    research.some(({ tool, failed, callerList, sources }) => (tool === "search_youtube" || tool === "survey_youtube_community") &&
+      failed !== true && (callerList !== true || (sources?.length ?? 0) > 0))
       ? "discovery_only" : "no_completed_comment_audit";
   const auditStates = [...new Set(research.flatMap(({ commentAudit }) => commentAudit?.state === undefined ? [] : [commentAudit.state]))];
   const moduleSteps = [

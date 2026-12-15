@@ -53,6 +53,8 @@ export const CARD_PUBLICATION_PROBLEMS = [
   "not_free_contributor",
   /** The saving account had not accepted the current free contributor notice. */
   "notice_not_current",
+  /** The developer's card waits for a recorded acceptance or edit, not merely a passed final check. */
+  "supervisor_review_required",
   /** The card carries the set-aside label. */
   "set_aside",
   /** The card does not declare its findings public (owner answer 156a). */
@@ -79,7 +81,7 @@ export type FindingLeftOutReason = typeof FINDING_LEFT_OUT_REASONS[number];
  */
 export type CardPublicationRoute =
   | { route: "save"; account: FindingsSaveAccount | undefined }
-  | { route: "owner"; paidPrivate: boolean };
+  | { route: "owner"; paidPrivate: boolean; supervisorReviewRequired?: boolean };
 
 /** The card-level checks: an empty list when the card's eligible findings are published. */
 export function cardPublicationProblems(
@@ -89,7 +91,10 @@ export function cardPublicationProblems(
 ): CardPublicationProblem[] {
   const problems: CardPublicationProblem[] = [];
   if (route.route === "save") problems.push(...accountPublicationProblems(route.account));
-  if (route.route === "owner" && route.paidPrivate) problems.push("not_free_contributor");
+  if (route.route === "owner") {
+    if (route.paidPrivate) problems.push("not_free_contributor");
+    if (route.supervisorReviewRequired) problems.push("supervisor_review_required");
+  }
   if (setAside) problems.push("set_aside");
   // A card saved before cards declared whether their findings help anyone else has no declaration: the owner naming
   // it is that choice (owner answer 182a, the owner's earlier cards). A card declared personal only never publishes.
@@ -99,13 +104,15 @@ export function cardPublicationProblems(
 }
 
 /**
- * The saving account's checks: free contributor mode and a yes that covers the current notice (the notice that says
- * cards are published as soon as they are saved): RESEARCH_USE_NOTICE_VERSION itself, never a literal, or an earlier
- * version no version since changed materially (researchUseNoticeCovered; the owner, 6 Nov 2026). A dev account's cards
- * publish like everyone's (owner answer 196a, 29 Oct 2026): a regression run switches its card saving off instead.
+ * The saving account's checks: free contributor mode and a yes that covers the current notice (ordinary free-contributor
+ * cards publish at save): RESEARCH_USE_NOTICE_VERSION itself, never a literal, or an earlier
+ * version no version since changed materially (researchUseNoticeCovered; the owner, 6 Nov 2026).
+ * Developer findings wait for the existing supervisor decision path (owner correction, 12 Dec 2026, superseding
+ * 196a for this publication policy). Developer enrollment never establishes a review.
  */
 export function accountPublicationProblems(account: FindingsSaveAccount | undefined): CardPublicationProblem[] {
   if (account === undefined || account.mode !== "FREE_CONTRIBUTOR") return ["not_free_contributor"];
+  if (account.requiresSupervisorReview === true) return ["supervisor_review_required"];
   return researchUseNoticeCovered(account.noticeVersion) ? [] : ["notice_not_current"];
 }
 
@@ -600,6 +607,12 @@ export const QUICK_ANSWER_TEST_WAITING = "waiting for the quick-answer test (own
  * supervisors yet", and nothing is kept. What is held, left out or never published stays so: a finding whose text
  * holds contact details, a card reference or a YouTube link is held, one drawn from YouTube comments is left out, and
  * a paid private or earlier-notice card publishes nothing here (planCardPublication, cardPublicationProblems).
+ *
+ * Owner answer 490a with 2b (10 Dec 2026): with showOnPages too, "a finding the AI declares as a safety claim (safe or
+ * unsafe, for a use or a group) waits for the daily quick-answer test, as every finding does today": a finding the
+ * final check tied to a declared safety claim (SavedFindingsCard.safetyClaimFindings), and every finding of a card whose
+ * receipt is from before the tie was signed, is published and kept for the test exactly as with the setting off. It
+ * keeps its direct page and its place in the research lookup, as every finding waiting for the test does.
  */
 export class AtlasCardPublisher implements FindingsCardPublisher {
   private readonly now: () => Date;
@@ -609,7 +622,10 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     now?: () => Date;
     /** The sources' titles and years for the pages; without it, a page shows each source's identifier alone. */
     sourceTitles?: AtlasSourceTitleLookup;
-    /** Show what the save publishes at once instead of keeping it for the quick-answer test (the owner, 17 Nov 2026). */
+    /**
+     * Show what the save publishes at once instead of keeping it for the quick-answer test (the owner, 17 Nov 2026), but
+     * for a finding tied to a declared safety claim, which still waits (owner answer 490a with 2b).
+     */
     showOnPages?: boolean;
   }) {
     this.now = options.now ?? (() => new Date());
@@ -643,21 +659,32 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.
+        // switch: atlas-show-saved-findings
         const showing = this.options.showOnPages === true;
+        // Owner answer 490a with 2b (10 Dec 2026): even while saved findings show at once, a finding tied to a safety
+        // claim the answer declares waits for the daily quick-answer test, as every finding does with the setting off:
+        // published unreviewed and kept with the test's reason in the same transaction (keepNewUnshownFor), so it is
+        // never on a list in between. So does every finding of a card whose receipt is from before the tie was signed.
+        // Off, every finding waits, as before, kept by a separate call after the publication.
+        const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
           cardSha256: saved.record.card_sha256,
           findings: showing
-            ? plan.drafts.map((draft) => draft.state === "unreviewed" ? { ...draft, shownBy: "automatic_showing" as const } : draft)
+            ? plan.drafts.map((draft) => draft.state === "unreviewed" && tied !== undefined && !tied.has(draft.findingNumber)
+              ? { ...draft, shownBy: "automatic_showing" as const } : draft)
             : plan.drafts,
+          ...(showing ? { keepNewUnshownFor: QUICK_ANSWER_TEST_WAITING } : {}),
           publishedAt: this.now().toISOString(),
           revive: false,
         });
-        const waiting = rows.filter(({ outcome, state }) => outcome === "published" && state === "unreviewed")
-          .map(({ publicationNumber }) => publicationNumber);
-        if (waiting.length > 0 && !showing) {
-          await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
-            reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
+        if (!showing) {
+          const waiting = rows.filter(({ outcome, state }) => outcome === "published" && state === "unreviewed")
+            .map(({ publicationNumber }) => publicationNumber);
+          if (waiting.length > 0) {
+            await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
+              reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
+          }
         }
       }
     }
@@ -717,7 +744,7 @@ export async function reconcileCardPublications(input: {
   intentsOf: (publicNumbers: readonly string[]) => Promise<readonly AtlasIntentView[]>;
   at: string;
   /** The stored card, when the caller read it, so a decided finding without a publication gets one. */
-  card?: { record: FindingsRecord; setAside: boolean };
+  card?: { record: FindingsRecord; setAside: boolean; supervisorReviewRequired?: true };
 }): Promise<AtlasPublicationView[]> {
   const rows = await input.store.inspect({ cardNumbers: [input.cardNumber], limit: 100 });
   const live = rows.filter((row) => row.state !== "withdrawn" && row.cardForgottenAt === null);
@@ -735,7 +762,8 @@ export async function reconcileCardPublications(input: {
       const draft = target === undefined ? undefined
         : decidedPublicationDraft(input.card!.record, decision.itemNumber, target);
       // The owner's decision publishes it: the owner's action (Codex's re-review of 17 Nov 2026, finding 4).
-      return draft === undefined ? [] : [{ ...draft, shownBy: "owner_action" as const }];
+      return draft === undefined ? [] : [{ ...draft, shownBy: "owner_action" as const,
+        ...(input.card!.supervisorReviewRequired === true ? { reviewedDuplicate: true as const } : {}) }];
     });
     if (drafts.length > 0) {
       changed.push(...(await input.store.publish({
@@ -744,7 +772,7 @@ export async function reconcileCardPublications(input: {
         findings: drafts,
         publishedAt: input.at,
         revive: false,
-      })).filter(({ outcome }) => outcome === "published"));
+      })).filter(({ outcome }) => outcome === "published" || outcome === "reviewed_duplicate"));
     }
   }
   for (const decision of findingDecisions) {

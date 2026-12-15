@@ -1,4 +1,4 @@
-import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -6,11 +6,12 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import {
-  coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
+  coreSectionNames, loadProtocolSectionSnapshot, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements,
   protocolSections,
 } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { undoOwnerAnswer193Hrp, undoOwnerQuestion149Hrp, undoOwnerQuestion161Hrp, undoReadDepth } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Independent of the recorded edit fixture: the owner's two approved sentences of 2026-10-22, word for word (answer
 // "161a", from lesson #49), where they go, the lesson's three invented cases as stress cases, and the revision note.
@@ -171,10 +172,7 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
     await expect(undoOwnerQuestion149Hrp(current)).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(current, "hrp"))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.49", revisionDate: "2026-11-30",
-      sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee",
-    });
+    await expectCurrentProtocol("hrp", await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8"));
   });
 
   it("adds SocialMediaWholeThreadAudit as a Critical rule holding the two approved sentences word for word and nothing else", async () => {
@@ -356,7 +354,7 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
   });
 
   it("preserves this layer's exact Universal 20.5.46 bytes", async () => {
-    const universal = await undoLessonFollowThroughUniversal(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
+    const universal = await undoOrdinaryLogicUniversal(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
     expect(hash(universal)).toBe(UNIVERSAL.sha256);
     expect(universal).toContain(`<Protocol name="${UNIVERSAL.name}" version="${UNIVERSAL.version}" revisionDate="${UNIVERSAL.revisionDate}"`);
   });

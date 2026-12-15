@@ -135,7 +135,7 @@ interface Reply {
 }
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
-function harness(options: { enabled?: boolean; configured?: boolean; readRecordPage?: (url: string) => Promise<ForumPage> } = {}) {
+function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string; readRecordPage?: (url: string) => Promise<ForumPage> } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -171,6 +171,9 @@ function harness(options: { enabled?: boolean; configured?: boolean; readRecordP
   });
   const handler = createResearchContributionReviewHandler({
     allowedReviewerSubjects: new Set([OWNER]),
+    ...(options.additionalReviewer === undefined ? {} : {
+      additionalFindingsReviewerSubjects: new Set([options.additionalReviewer]),
+    }),
     resourceMetadataUrl: new URL("https://mcp.askrigor.test/.well-known/oauth-protected-resource"),
     atlas: {
       enabled: options.enabled ?? true,
@@ -636,11 +639,48 @@ describe("the findings actions' calls", () => {
     ];
     for (const input of calls) {
       expect((await h.call(input, {})).structured.error?.code).toBe("authorization_required");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("owner_reviewer_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error?.code).toBe("insufficient_scope");
     }
     expect(h.github.writes).toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("admits an explicitly configured findings reviewer without granting unrelated owner actions", async () => {
+    const additional = "auth0|synthetic-findings-reviewer";
+    const h = harness({ additionalReviewer: additional });
+    expect((await h.call({ action: "list_findings" }, owner(additional))).isError).toBe(false);
+    expect((await h.call({ action: "list_findings" }, owner(additional, ["research:use"]))).structured.error?.code)
+      .toBe("insufficient_scope");
+    expect((await h.call({ action: "list_findings" }, owner("auth0|unlisted"))).structured.error?.code)
+      .toBe("owner_reviewer_required");
+    for (const input of [
+      { action: "list_shared_answers" },
+      { action: "inspect" },
+      { action: "forget_card", card: "ARF-0042" },
+      { action: "edit_finding", atlasNumber: "F-1001", version: 2, eraseWording: true },
+      { action: "publish_cards" },
+    ]) {
+      expect((await h.call(input, owner(additional))).structured.error?.code).toBe("owner_reviewer_required");
+    }
+    expect((await h.call({ action: "list_findings" }, owner())).isError).toBe(false);
+    expect(h.github.writes).toEqual([]);
+  });
+
+  it("lets the additional reviewer make a real hash-bound acceptance, not merely read the queue", async () => {
+    await stubProviders();
+    const additional = "auth0|synthetic-findings-reviewer";
+    const h = harness({ additionalReviewer: additional });
+    await h.save(DOI_CARD);
+    const shown = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 }, owner(additional));
+    expect(shown.structured.outcome).toBe("finding_inspected");
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
+      cardSha256: shown.structured.card.cardSha256 }, owner(additional));
+    expect(accepted.structured).toMatchObject({
+      ok: true, outcome: "finding_queued", atlas: { labelAfter: "checked" },
+    });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted" }]);
   });
 
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {

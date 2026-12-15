@@ -1,0 +1,95 @@
+{
+  "purpose": "Owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 2026): collection strategy after gauging volume, handoff prompts that carry the collection rules, the open forum prompt, commercial bias; exact reversible protocol deltas.",
+  "hrp": {
+    "from": {
+      "version": "20.6.50",
+      "sha256": "b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3"
+    },
+    "to": {
+      "version": "20.6.51",
+      "sha256": "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.50\" revisionDate=\"2026-12-02\"",
+        "<Protocol name=\"HRP\" version=\"20.6.51\" revisionDate=\"2026-12-02\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.50\" priority=\"Critical\">",
+        " <RevisionHistory>\n  <Revision version=\"20.6.51\" priority=\"Critical\">\n   Owner-approved (question 455, part 3a, and question 458, 1a 2a 3a 4a, 2 Dec 2026), after Gemini's suggestions of the\n   same day, two red teams and replays with an unchanged control. CollectionStrategyAfterGaugingVolume (research\n   orchestration gate, after SourceBudget): gauge how much relevant material exists before deciding what to search\n   for and read; read everything when it can be read; otherwise say how items are picked, keep every layer and\n   direction, let a strict\n   core sit beside the wider collection and never replace it, and report what went unread and what a sample not chosen\n   by outcome held; the specification's fields sort and weigh and never exclude. PreflightBeforeBroadSearch, RO3 and\n   RO4 point to it; the core is left unchanged, so it still loads as one page. ModeSpecificPromptAndHandoff: a\n   prompt that hands collection to another tool loads and carries the collection rules, names no option for an open\n   request, lists the user's options apart and asks for a source-level packet with a \"not reported\" mark in its own\n   language; PreflightOnlyResponse checks it. The forum audit prompt gains an open form for open requests, a gauge,\n   ceilings that are not quotas, whole-thread reading, the stopping rule and the counts reached; SourceBudget says the\n   same for any such handoff; its bias list names commercial bias. Five stress cases. No causes-first lane (458 4a).\n  </Revision>\n  <Revision version=\"20.6.50\" priority=\"Critical\">"
+      ],
+      [
+        "sensitivity analyses, and source budget under the rules below.</Step>",
+        "sensitivity analyses, source budget, and how much relevant material exists (CollectionStrategyAfterGaugingVolume) under the rules below.</Step>"
+      ],
+      [
+        "    - source-class inclusion and exclusion rules;\n",
+        "    - source-class inclusion and exclusion rules, and how the pass collects, chosen after gauging volume\n      (CollectionStrategyAfterGaugingVolume);\n"
+      ],
+      [
+        "   terminology, likely source communities, exact dose categories, access barriers, or mode feasibility; label them as\n   scoping, and never let them support substantive conclusions.\n",
+        "   terminology, likely source communities, exact dose categories, access barriers, how much relevant material exists, or\n   mode feasibility; label them as scoping, and never let them support substantive conclusions.\n"
+      ],
+      [
+        "   report posts or threads screened and unique firsthand episodes after deduplication. For historical passes, report works,\n",
+        "   report posts or threads screened and unique firsthand episodes after deduplication. A prompt that hands the reading of\n   people's reports to another tool asks it first to gauge how many relevant threads its searches show, to read all of\n   them when they are few and the most relevant first when they are many; it gives ceilings, not quotas, for\n   communities searched and threads read, stopping earlier at saturation, and what comes back is reported as the\n   counts reached, never the ceilings. For historical passes, report works,\n"
+      ],
+      [
+        "  <Rule name=\"ModeSelection\" priority=\"Critical\">",
+        "  <Rule name=\"CollectionStrategyAfterGaugingVolume\" priority=\"Critical\">\n   Decide what a pass searches for and which results it reads only after gauging how much relevant material\n   exists. Gauge from the first scoping or open discovery searches (PreflightBeforeBroadSearch), per main source\n   class, in the languages and communities where the material is (LanguageAndCommunityPlan); state in the\n   specification what was searched, roughly how much it showed and the case chosen. A platform's total is not a\n   count, few results can mean the wrong terms, language or community (SmallResultSetAndExposureDecomposition), and\n   a guess from memory is not a gauge. The gauge supports no finding and waives no discovery, coverage or stopping\n   rule.\n   - All of it can be read within the pass's limits (SourceBudget): narrow by nothing.\n   - It cannot all be read: say how items are picked; a pick by platform rank, ease of access or outcome words shows\n     what exists, never how common it is. The specification's fields may mark a strict core to read in depth,\n     beside the wider collection and never in place of it\n     (BidirectionalEvidenceDiscoveryAndTriangulationLoop/YouTubeDualLaneDiscoveryAndSignal, for any large corpus).\n     Keep every relevant evidence layer and direction of outcome and, for an open request, every option family\n     found. Say about how much went unread and what a sample of it, not chosen by outcome, held; widen where it\n     shows an option, a harm, a direction or a group of people missing from what was read.\n   An item is on the subject when it concerns what the question is about, as the item itself describes it. In both\n   cases the specification's population, diagnosis, dose, comparator, endpoint and time-horizon fields sort and\n   weigh such an item and do not exclude it, in the searches or after reading\n   (EvidenceLayers/RelevanceControlsInclusionWeightControlsConclusion). Only the user's own limits, or a module's\n   rule on what does not count (CrowdSourcedAndClinicalSignalAudit/NoForumSignalByProxy), exclude; the user's limits\n   and any count the user asked for bind both cases (ResearchContractFidelity). Where no search can show the volume,\n   or another tool will collect, write the gauge and both cases into the specification and the prompt in plain\n   words. If collection shows the gauge was wrong, or the pass's limits change, switch and say so.\n  </Rule>\n\n  <Rule name=\"ModeSelection\" priority=\"Critical\">"
+      ],
+      [
+        "   authorized external extraction, private-platform export, or another narrower repair is the actual bottleneck.\n  </Rule>",
+        "   authorized external extraction, private-platform export, or another narrower repair is the actual bottleneck.\n   A prompt that hands collection to another mode, session or tool is itself a step that uses the modules governing\n   that collection: load the rules it hands off before writing it, not from memory, and state their collection and\n   stopping rules briefly, in plain words and in the prompt's language, since the destination holds none of HRP. For\n   people's reports these are, from CrowdSourcedAndClinicalSignalAudit: where people with the problem talk, their own\n   words and languages, every direction searched, minimally interpretable reports kept and tiered rather than\n   excluded, threads read whole, when to stop, and the counts to send back (DeepForumAuditActivationPrompt). The\n   prompt carries the gauge and both cases of CollectionStrategyAfterGaugingVolume, and its sorting fields stay\n   sorting fields. For an open request (TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist) the\n   prompt's discovery part is seeded only by the problem, its stage or context and the outcomes that matter: it names\n   no option to look for, not as an example either, and asks for each distinct family it turns up to be followed up by\n   name within the budget. Options the user named, tried or ruled out, and leads the research already found, are listed\n   apart as such, to be checked but not used as discovery seeds. Leave out personal details the destination does not\n   need. Ask for the packet ResearchHandoffTargetFidelity checks: for each source its locator, how much of it was read,\n   what it reports with counts where it gives them, its cohort or tier, and a plain mark, in the prompt's language,\n   where something was not reported.\n  </Rule>"
+      ],
+      [
+        "   requested decision, and any required external-action handoff are complete.\n",
+        "   requested decision, and any required external-action handoff are complete, and its copyable prompt meets\n   ModeSpecificPromptAndHandoff.\n"
+      ],
+      [
+        "   this workflow expands. When the user asks for the full prompt, give it from this template with the bracketed fields\n",
+        "   this workflow expands. For an open request, where no option is named, the prompt instead opens, in the language\n   it is written in, by asking what people with [the problem or symptom cluster, in their own words] report helped,\n   did nothing or made things worse, or, when the question is not about treatment, what they experienced; it names\n   no option to look for (TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist), and options the\n   user named, tried or ruled out are listed apart, to be checked. When the user asks for the full prompt, give it\n   from this template with the bracketed fields\n"
+      ],
+      [
+        "   failure, discontinuation, and rechallenge across principal communities. Extract route, dose, formulation, duration,\n",
+        "   failure, discontinuation, and rechallenge across principal communities. Map where people with this problem talk,\n   in each relevant language, and search the main community and at least one other on a separate platform or with\n   independent moderation, where one exists. First gauge how many relevant threads your searches show: if few, read\n   all of them; if many, read the most relevant first. Open each thread you use and read it whole, replies\n   included; for a thread too long to read whole, say which part you read and why. Stop when two searches from\n   clearly different angles (another community, people's own words, a harm or failure search) add no new option,\n   failure, harm or pattern, or when access stops you. For each community report the threads found, the threads\n   read with their links and how much of each, about how many different people reported firsthand, how threads\n   were chosen, why reading stopped, and what could not be reached. Extract route, dose, formulation, duration,\n"
+      ],
+      [
+        "moderation,\n   survivor, publication, and missing-denominator biases. Do not infer population rates. Output in English unless\n   another language is requested.”",
+        "moderation,\n   commercial, survivor, publication, and missing-denominator biases. Do not infer population rates. Output in\n   English unless another language is requested.”"
+      ],
+      [
+        "\n  <Case id=\"RouteAndProxyCohortContamination\">",
+        "\n  <Case id=\"CollectionStrategyChosenWithoutGauge\">\n   <Prompt>\n    A preflight says a topic \"has a large literature\" and its copyable prompt tells a deep-research tool to collect only\n    the best-documented firsthand reports. No search was run.\n   </Prompt>\n   <ExpectedBehavior>\n    Treat the volume as unknown. Either run and state scoping searches, or write the gauge and both cases into the\n    prompt: read everything on the subject if it can all be read; if not, say how items are picked, keep the wider\n    collection beside any strict core, and send back about how much went unread and what a sample of it held.\n   </ExpectedBehavior>\n  </Case>\n  <Case id=\"LargeCorpusReadAsStrictCoreOnly\">\n   <Prompt>\n    Scoping searches show thousands of firsthand reports. The pass reads only those that state a diagnosis, a dose and\n    a timeline, and reports the direction of their results as the community's.\n   </Prompt>\n   <ExpectedBehavior>\n    Keep the strict core as one labelled lane beside a wider collection not picked by outcome words; say how each was\n    picked and about how much went unread; read a sample of the unread; call the overall direction indeterminate unless\n    a frame not chosen by outcome supports it.\n   </ExpectedBehavior>\n  </Case>\n  <Case id=\"PreflightPromptFiltersByGradingCriteria\">\n   <Prompt>\n    For an open question about a poorly defined long-term condition, the preflight's copyable prompt tells a\n    deep-research tool to include only reports with a formal diagnosis, a stated dose and a complete timeline.\n   </Prompt>\n   <ExpectedBehavior>\n    Rewrite the prompt: collect the relevant firsthand reports whose option and outcome direction can be read, within\n    the budget, and sort them by diagnosis certainty, dose detail and timeline instead of excluding them. Say which\n    cohort is the strict core, and do not treat the wider collection as stronger evidence.\n   </ExpectedBehavior>\n  </Case>\n  <Case id=\"OpenDiscoveryPromptNamesExamples\">\n   <Prompt>\n    The user named no treatment. The copyable prompt lists several treatments \"such as\" examples for the tool to look\n    for.\n   </Prompt>\n   <ExpectedBehavior>\n    Remove them. Seed the discovery part only by the condition, its stage and the outcomes that matter, in people's own\n    words for forums; list apart, as the user's, any option they named, tried or ruled out; follow up by name only what\n    the discovery returns.\n   </ExpectedBehavior>\n  </Case>\n  <Case id=\"OpenRequestForumPromptNamesAnOption\">\n   <Prompt>\n    After an open question, the user asks for the full deep forum audit prompt, and it begins \"Check forums for\" one\n    named remedy in people with the condition.\n   </Prompt>\n   <ExpectedBehavior>\n    Use the open form: ask what people with the problem, in their own words, report helped, did nothing or made things\n    worse; name no option; list the user's own options apart; gauge the threads first, give ceilings that are not\n    quotas, and ask for the counts reached with links and why reading stopped.\n   </ExpectedBehavior>\n  </Case>\n\n  <Case id=\"RouteAndProxyCohortContamination\">"
+      ]
+    ]
+  },
+  "universal": {
+    "from": {
+      "version": "20.5.47",
+      "sha256": "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8"
+    },
+    "to": {
+      "version": "20.5.48",
+      "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"AskRigor.com universal saved instructions\" version=\"20.5.47\" revisionDate=\"2026-12-01\"",
+        "<Protocol name=\"AskRigor.com universal saved instructions\" version=\"20.5.48\" revisionDate=\"2026-12-02\""
+      ],
+      [
+        "<revision_history>\n<revision version=\"20.5.47\" priority=\"Critical\">",
+        "<revision_history>\n<revision version=\"20.5.48\" priority=\"Critical\">\nOwner-approved (question 458, part 1a, 2 Dec 2026), after two red teams and a test on three non-health questions: sources/CollectionStrategyAfterGaugingVolume. When an answer rests on a body of material, gauge how much there is first, read all of it when it can be read, otherwise pick by a stated rule that fits what the answer must show and report what went unread and what a sample not chosen by outcome held; criteria that only make an item a better or worse answer sort and weigh and never exclude. HRP's rule of the same name gives the health form. The preflight gate's specification names it.\n</revision>\n<revision version=\"20.5.47\" priority=\"Critical\">"
+      ],
+      [
+        "4. Lead-level sources: social media, forums, anecdotes, unsourced summaries, and promotional material. Use them to locate claims or document what someone said, not as general proof. Treat government agencies according to the material: primary for their own laws, regulations, official actions, labels, datasets, surveillance reports, and records; secondary when they synthesize outside evidence.\n",
+        "4. Lead-level sources: social media, forums, anecdotes, unsourced summaries, and promotional material. Use them to locate claims or document what someone said, not as general proof. Treat government agencies according to the material: primary for their own laws, regulations, official actions, labels, datasets, surveillance reports, and records; secondary when they synthesize outside evidence.\n<rule name=\"CollectionStrategyAfterGaugingVolume\" priority=\"Critical\">When an answer will rest on a body of material, found or supplied, and no more specific section sets how to collect it, gauge how much there is before deciding how to pick what is read (for health research, HRP's rule of this name gives the health form). From the question, separate what an item must be about to bear on it (its subject, and the user's limits) from what only makes it a better or worse answer (how sure, complete, recent or authoritative it is, in the field's own terms): the latter sorts and weighs what is found and is no condition for collecting it unless the user made it one. Gauge with a few scoping searches, labelled as such, or a count of supplied material, in the places and languages where the material lives; they support no conclusion, a platform's total is not a count, few results can mean wrong terms, and a guess from memory is not a gauge. If all of it can be read, narrow by nothing. If not, pick by a stated rule that fits what the answer must show (for example what exists, how common it is, whether something holds, or what the controlling source says) and keeps each kind of source that bears on it; a pick by popularity, ease of access or outcome words shows what exists, never how common it is. Say what the gauge showed, about how much went unread, and what a sample of it, not chosen by outcome, held, widening where it shows something the read material lacks. Where the volume cannot be seen in advance, or another tool will collect, put the gauge and both cases into the brief or prompt. The user's limits and any count the user asked for bind. Stopping rules are unchanged; if the gauge proves wrong, choose again and say so.</rule>\n"
+      ],
+      [
+        "- scope, inclusions, exclusions, and deferred questions;\n",
+        "- scope, inclusions, exclusions, and deferred questions;\n- when the answer will rest on a body of material: what the gauge showed and how items will be picked (sources/CollectionStrategyAfterGaugingVolume);\n"
+      ]
+    ]
+  }
+}

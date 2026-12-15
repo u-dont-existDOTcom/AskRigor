@@ -519,6 +519,8 @@ export {
   PostgresAtlasPublicationStore,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasPublicationTopicSchema,
+  atlasTopicReviewSha256,
   atlasPublishedNumberSchema,
   atlasPublishedSourceDetailSchema,
   type AtlasPublicationDecision,
@@ -741,3 +743,9 @@ export {
 export * from "./atlas-person-claims.js";
 
 export * from "./research-error-log.js";
+
+export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignInLogFacts,
+  type ResearchLogRoute } from "./research-error-log.js";
+export * from "./research-full-call-log.js";
+export * from "./research-stored-result.js";
+export * from "./research-record.js";

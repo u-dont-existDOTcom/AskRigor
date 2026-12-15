@@ -1,4 +1,4 @@
-import { Pool, type PoolClient, type PoolConfig } from "pg";
+import type { Pool, PoolClient, PoolConfig } from "pg";
 
 import {
   assertCommunityPublicationPreservesEvidence,
@@ -35,6 +35,7 @@ import {
 } from "./community-forum-service.js";
 import { SyntheticCommunityOperationsService } from "./community-forum-operations.js";
 import { deterministicUuid, sha256, stableJson } from "./hash.js";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 
 export interface CommunityPostgresOptions {
   connectionString: string;
@@ -54,10 +55,10 @@ export class PostgresSyntheticCommunityRepository {
 
   constructor(options: CommunityPostgresOptions) {
     this.schema = safeSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ssl: options.ssl,
-    });
+    }, "community");
   }
 
   async close(): Promise<void> {

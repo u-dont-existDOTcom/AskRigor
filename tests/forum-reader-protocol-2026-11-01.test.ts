@@ -1,4 +1,4 @@
-import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { coreSectionNames, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
@@ -71,7 +71,7 @@ describe("owner answers 211a and 213b: HRP 20.6.36", () => {
   });
 
   it("preserves this layer's exact Universal 20.5.46 bytes", async () => {
-    const universal = await undoLessonFollowThroughUniversal(await loadProtocol("universal"));
+    const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
     expect(universal).toContain('<Protocol name="AskRigor.com universal saved instructions" version="20.5.46" revisionDate="2026-10-21"');
     expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });

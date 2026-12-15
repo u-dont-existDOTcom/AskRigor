@@ -496,6 +496,21 @@ describe("looking a source line's quotes up", () => {
     expect(abstract).toHaveBeenCalledOnce();
   });
 
+  it("uses the abstract's quote finder after the full text expires in the same check", async () => {
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValueOnce(PAPER).mockReturnValue(undefined);
+    const abstract = vi.fn<SourceLineTexts["abstract"]>()
+      .mockResolvedValue({ kind: "abstract", blocks: [{ text: "The paper reports a comparison." }] });
+    const wanted = [request({ pmids: ["12345"] }), request({ line: 1, pmids: ["12345"] })];
+
+    const results = await lookUpSourceLines([line(), line()], wanted, { fullText, abstract });
+
+    expect(results[0]).toMatchObject({ sentence: "found", sentence_section: "Results", text: "full_text" });
+    expect(results[1]).toMatchObject({ sentence: "not_checked", conclusion: "not_checked",
+      reason: "text_expired", text: "abstract" });
+    expect(results[1]).not.toHaveProperty("sentence_section");
+    expect(abstract).toHaveBeenCalledOnce();
+  });
+
   // Only an abstract is left of a paper read in full, so a quote from its body can't be called missing.
   it("leaves a quote unchecked once a full text has expired and only the abstract is left", async () => {
     const abstract: SourceLineTexts["abstract"] = async () => ({ kind: "abstract", blocks: [{ text: SENTENCE }] });
@@ -565,7 +580,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     key_sources: [{ id: "10.1000/depth", status: "validated", read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
-    answer_draft: `[Smith 2021] [Étude](https://doi.org/10.1000/depth): "${SENTENCE}" "${CONCLUSION}"\n\n` +
+    answer_draft: `${line().claim} [Smith 2021] [Étude](https://doi.org/10.1000/depth): "${SENTENCE}" "${CONCLUSION}"\n\n` +
       communitySkipCaveat("Synthetic fixture isolates the source line."),
     ...overrides,
   } as FinalizeResearchInput;
@@ -658,6 +673,18 @@ describe("the source line in the final check", () => {
     expect(again.notes).toContain("The sentence given for [Smith 2021] isn't in the full text AskRigor looked in. " +
       `${tail}, with no further check in this turn.`);
     expect((again.notes ?? []).join("\n")).not.toContain("check the answer again");
+  });
+
+  it("advises when quotes are present but their declared claim is missing from the draft", () => {
+    const claim = "Le traitement a réduit les symptômes.";
+    const input = fixture({ source_lines: [line({ claim })] });
+    const options = { secret: SECRET, sourceLineLookups: [LOOKUP] };
+    const missing = finalizeResearch(input, options);
+    expect(missing.status).toMatch(/^ready/u);
+    expect(missing.source_lines?.[0]?.shown).toBe(true);
+    expect(missing.notes).toContainEqual(expect.stringContaining("does not state the claim declared for [Smith 2021]"));
+    const stated = finalizeResearch({ ...input, answer_draft: claim + "\n\n" + input.answer_draft }, options);
+    expect(stated.notes ?? []).not.toContainEqual(expect.stringContaining("does not state the claim declared"));
   });
 
   it("says when the answer doesn't show the quotes", () => {

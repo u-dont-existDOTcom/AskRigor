@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, protocolSections } from "@askrigor/protocol";
+import { protocolSections } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const FIXTURE = new URL("tests/fixtures/protocol-edits/2026-10-10-full-text-search.json", ROOT);
@@ -92,13 +93,8 @@ describe("owner-approved full-text search triggers, question 65: A (2026-10-10)"
     expect(sha256(prior)).toBe(fixture.from.sha256);
     expect(prior).toContain('<Protocol name="HRP" version="20.6.14" revisionDate="2026-10-09"');
     expect(fixture.edits.reduce((text, [before, after]) => replaceOnce(text, before, after), prior)).toBe(onDisk);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.49", revisionDate: "2026-11-30", sha256: sha256(current),
-    });
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-01",
-      sha256: "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d",
-    });
+    await expectCurrentProtocol("hrp", current);
+    await expectCurrentProtocol("universal", await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
   });
 
   it("places the exact rule directly after DecisionCriticalFullTextEscalationWithinSweep", async () => {

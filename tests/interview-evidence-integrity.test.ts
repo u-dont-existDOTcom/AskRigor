@@ -11,6 +11,7 @@ import {
   type PatientStoryEvidenceExtensionV020,
 } from "../packages/contracts/src/index.js";
 import { buildPatientStoryEvidenceJsonSchema } from "../scripts/generate-patient-story-evidence-v0.2-schema.mjs";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const V01_JSON_SHA = "19d83431bfebf5239e37f71d21ffed049d1b71d5d859220a76dda48a7c4af82d";
@@ -89,7 +90,7 @@ describe("interview-evidence protocol integration", () => {
   it("adds the Universal 20.5.22 gate without weakening current integrity controls", async () => {
     const text = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(XMLValidator.validate(text)).toBe(true);
-    expect(text).toMatch(/version="20\.5\.49" revisionDate="2026-12-01"/u);
+    await expectCurrentProtocol("universal", text);
     for (const required of [
       '<revision version="20.5.22" priority="Critical">',
       '<interview_evidence_information_gain_gate priority="Critical">',
@@ -123,7 +124,7 @@ describe("interview-evidence protocol integration", () => {
   it("adds the HRP 20.5.26 patient-history application and regression", async () => {
     const text = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
     expect(XMLValidator.validate(text)).toBe(true);
-    expect(text).toMatch(/version="20\.6\.49" revisionDate="2026-11-30"/u);
+    await expectCurrentProtocol("hrp", text);
     for (const required of [
       '<Revision version="20.5.26" priority="Critical">',
       '<PatientHistoryAndRecurrenceEvidenceGate priority="Critical">',

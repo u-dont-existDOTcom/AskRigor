@@ -18,6 +18,7 @@ const pageRequirements = [
       "does not treat or prescribe",
       "not a substitute for professional advice",
       "provider data may be incomplete, delayed, or unavailable",
+      '<li><a href="/atlas">Atlas</a></li>',
       '<p><a href="/support">Support AskRigor</a></p>',
       // The public user count (user-counts.ts): the research server's image, and its text page in the footer.
       '<p class="user-count"><img src="/atlas/users.svg" alt="How many people use AskRigor',

@@ -1,3 +1,4 @@
+import { textOnlyToolFailure } from "./research-error-log-attempts.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   GEMINI_VIDEO_REQUEST_TIMEOUT_MS,
@@ -283,6 +284,7 @@ async function readVideoClaims(
     if (!dependencies.geminiKeyUnbilled) return refusal("gemini_video_spend_not_authorized", false, SPEND_GUIDANCE);
     if (geminiApiKey === "") return refusal("gemini_provider_not_configured", false);
     // Owner answer 146b: only a dev account the server's settings list may name a trial arm.
+    // switch: gemini-model-trial
     if (input.model_trial !== undefined && !await (dependencies.devAccount ?? (async () => false))()) {
       return refusal("gemini_model_trial_dev_only", false,
         "model_trial is for the dev accounts AskRigor's owner lists in the server's settings; call again without it.");
@@ -671,14 +673,9 @@ function boundaryGuidance(
 
 function refusal(code: string, retryable: boolean, guidance?: string): ToolEnding {
   return {
-    result: {
-      content: [{
-        type: "text",
-        text: `extract youtube video claims could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-          (guidance === undefined ? "" : ` ${guidance}`)
-      }],
-      isError: true
-    },
+    result: textOnlyToolFailure(code,
+      `extract youtube video claims could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
+      (guidance === undefined ? "" : ` ${guidance}`)),
     code
   };
 }

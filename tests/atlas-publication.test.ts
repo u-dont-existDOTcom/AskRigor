@@ -445,7 +445,9 @@ describe("publishing at the save", () => {
     let kept = 0;
     const keep = h.store.keep.bind(h.store);
     h.store.keep = async (input) => { kept += 1; return await keep(input); };
-    await expect(h.save(VELMOR_CARD, FREE)).resolves.toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    // The receipt ties none of the card's findings to a declared safety claim (owner answer 490a with 2b: sfy, an empty
+    // list); one from before the tie was signed keeps every finding for the quick-answer test.
+    await expect(h.save(VELMOR_CARD, FREE, "1", { sfy: [] })).resolves.toMatchObject({ status: "saved", card_id: "ARF-0042" });
     await h.service.publicationsSettled();
     expect((await h.store.inspect({})).map(({ publicationNumber, state }) => [publicationNumber, state]))
       .toEqual([["P-1002", "unreviewed"], ["P-1001", "unreviewed"]]);

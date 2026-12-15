@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 import { PostgresAtlasPageSource, PostgresAtlasPersonClaimStore, type AtlasPageSource } from "@askrigor/evidence-repository";
 
 import { livingEvidenceReuseConfigFromEnv, researchContributionReviewConfigFromEnv } from "../config.js";
-import { allShown, glanceSubjectOf, markedFindings, type ShownFinding } from "./page-data.js";
+import { allShown, glanceSubjectOf, loadAtlasFinding, markedFindings, type ShownFinding } from "./page-data.js";
 import { personContextKeys, personSentencesOf } from "./person-claims.js";
 import { personMarkSinceFromEnv } from "./person-reading.js";
 
@@ -101,10 +101,17 @@ export async function runPersonClaimsAdmin(argv: readonly string[], env: NodeJS.
         const finding = (await findings(source, true)).find((item) => item.publicationNumber === publicationNumber);
         sentence = finding === undefined ? null
           : personSentencesOf(finding).find(({ key }) => key === sentenceKey)?.text ?? null;
-        if (sentence === null) { out("no such sentence on that publication's pages"); return 1; }
-        contextKeys = personContextKeys(finding!);
-        foldedNames = await source.read(async (reads) => (await reads.personClaims!.readReadings([publicationNumber]))[0]
-          ?.sentences.find(({ key }) => key === sentenceKey)?.foldedNames ?? []);
+        if (sentence === null) {
+          const publicFinding = (await loadAtlasFinding(source, publicationNumber))?.finding;
+          const callerSentence = publicFinding?.personClaims?.callerTopicSentences?.find(({ key }) => key === sentenceKey);
+          if (callerSentence === undefined) { out("no such sentence on that publication's pages"); return 1; }
+          // A caller-only topic removal applies to its exact text and leaves the paid worker's reading in place.
+          sentence = callerSentence.text;
+        } else {
+          contextKeys = personContextKeys(finding!);
+          foldedNames = await source.read(async (reads) => (await reads.personClaims!.readReadings([publicationNumber]))[0]
+            ?.sentences.find(({ key }) => key === sentenceKey)?.foldedNames ?? []);
+        }
       }
       const done = await store.decide({ publicationNumber, sentenceKey,
         action: command === "take-off" ? "take_off" : "restore", sentence, foldedNames, contextKeys, disputeNumber,

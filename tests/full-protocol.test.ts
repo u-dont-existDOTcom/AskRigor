@@ -10,7 +10,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { devAccountKeysFromEnv } from "../apps/research-mcp/src/config.js";
-import { FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
+import { FIRST_LOOK_INSPECT } from "../apps/research-mcp/src/first-look.js";
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
   from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { createManageResearchAccessHandler, manageResearchAccessOutputSchema }
@@ -37,6 +38,7 @@ const AGREEMENT = {
 const TRIAL = { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: true, minutes: 10 };
 const PLAN_TARGET = "Whether a synthetic example has enough supporting evidence to verify its conclusion";
 const accessSentence = "AskRigor research access is active in free contributor mode.";
+const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
 
 beforeEach(() => {
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "off");
@@ -102,6 +104,16 @@ async function accountTool(plannerEnabled = false) {
 }
 
 describe("the full-protocol inspect line", () => {
+  it("pins the complete message with and without the separate core handoff", () => {
+    const opening = "Follow every step of the AskRigor protocol precisely. Give any urgent action first, before further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
+    const ending = ", then each further section the question needs before the step that uses it; and do every step AskRigor's results ask for, in order, skipping or shortening none. " +
+      expectedResearchDepthGuidance + " Precisely is not more: load only what the question needs (HRP NotFlatMerge), and when a result says the question needs less, do only that.";
+    expect(FULL_PROTOCOL_INSPECT).toBe(opening +
+      `load HRP's index and core with load_protocol (protocol "hrp", section "index", then section "core"), whichever this conversation does not hold yet` + ending);
+    expect(FULL_PROTOCOL_INSPECT_WITH_CORE).toBe(opening +
+      `read HRP's core as register_plain_answer's result directs, and load HRP's index with load_protocol (protocol "hrp", section "index") unless this conversation already holds it, before any separate load of the core` + ending);
+  });
+
   it("preserves all 48 inspect variants in each disabled setting", async () => {
     for (const planner of [false, true]) {
       const { call, baseline, key } = await accountTool(planner);
@@ -147,12 +159,12 @@ describe("the full-protocol inspect line", () => {
   });
 
   it("uses dev and on modes for active accounts, and leaves the notice path untouched", async () => {
-    const { call, key } = await accountTool();
+    const { call, baseline, key } = await accountTool();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [key(FREE), key(WAITING)].join(","));
     const waiting = await call(INSPECT, WAITING);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
     expect((await call(INSPECT)).structuredContent?.full_protocol_line).toBe(true);
-    expect((await call(INSPECT, PAID)).structuredContent?.full_protocol_line).toBeUndefined();
+    expect(await call(INSPECT, PAID)).toEqual(await baseline(INSPECT, auth(PAID, false)));
     expect(await call(INSPECT, WAITING)).toEqual(waiting);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
     expect((await call(INSPECT)).structuredContent?.full_protocol_line).toBe(true);
@@ -172,8 +184,46 @@ describe("the full-protocol inspect line", () => {
 
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
     const withCore = await call(INSPECT, FREE, true);
-    expect(firstText(withCore).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} ${accessSentence}`)).toBe(true);
-    expect(withCore.structuredContent).toMatchObject({ full_protocol_line: true, next_step: FULL_PROTOCOL_INSPECT_WITH_CORE });
+    expect(firstText(withCore).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} `)).toBe(true);
+    expect(withCore.structuredContent).toMatchObject({
+      full_protocol_line: true,
+      next_step: expect.stringContaining(`${FULL_PROTOCOL_INSPECT_WITH_CORE} `),
+    });
+  });
+
+  it.each([
+    { core: "off", protocol: FULL_PROTOCOL_INSPECT },
+    { core: "on", protocol: FULL_PROTOCOL_INSPECT_WITH_CORE },
+  ])("puts the ChatGPT reminder after the full-protocol line with core $core", async ({ core, protocol }) => {
+    const { call, baseline, key } = await accountTool();
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [key(FREE), key(WAITING)].join(","));
+    vi.stubEnv("ASKRIGOR_HRP_CORE", core);
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "off");
+    const result = await call(INSPECT, FREE, true);
+    const guidance = `${protocol} ${FULL_PROTOCOL_CHATGPT}`;
+    expect(firstText(result).startsWith(`${guidance} ${accessSentence}`)).toBe(true);
+    expect(result.structuredContent).toMatchObject({ full_protocol_line: true, next_step: guidance });
+    expect(FULL_PROTOCOL_CHATGPT).toContain(
+      'For better adherence to AskRigor protocol, next time, say, "follow every step of AskRigor protocol exactly and fix all problems it indicates".',
+    );
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Write the reminder in the person's language, keeping the quoted instruction exactly as written.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Leave it out if they already asked.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Count a direction with the same meaning, even if they put it in quotes.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("beginning of the visible research answer");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("before the final check, after any urgent action or required opening disclosure");
+    expect(await call(INSPECT, PAID, true)).toEqual(await baseline(INSPECT, auth(PAID, true)));
+    expect(await call(INSPECT, WAITING, true)).toEqual(await baseline(INSPECT, auth(WAITING, true)));
+    const otherClient = await call(INSPECT);
+    expect(firstText(otherClient).startsWith(`${protocol} ${accessSentence}`)).toBe(true);
+    expect(String(otherClient.structuredContent?.next_step).startsWith(`${protocol} `)).toBe(true);
+    expect(firstText(otherClient)).not.toContain("For better adherence to AskRigor protocol");
+
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
+    const firstLook = await call(INSPECT, FREE, true);
+    const firstLookGuidance = `${FIRST_LOOK_INSPECT} ${guidance}`;
+    expect(firstText(firstLook).startsWith(`${firstLookGuidance} ${accessSentence}`)).toBe(true);
+    expect(firstLook.structuredContent).toMatchObject({ full_protocol_line: true, next_step: firstLookGuidance });
   });
 
   it("appears only on inspect, never on registration, planning or the call record", async () => {
@@ -195,6 +245,13 @@ describe("the full-protocol inspect line", () => {
       expect(JSON.stringify(result)).not.toContain("Follow every step of the AskRigor protocol precisely.");
     }
   });
+});
+
+it("pins the complete Gemini message", () => {
+  expect(FULL_PROTOCOL_GEMINI).toBe(
+    `AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this conversation does not hold yet, index first. Load each further section the question needs before the step that uses it (HRP ProtocolExecutionAndComplianceGate), and only those. ` +
+      expectedResearchDepthGuidance,
+  );
 });
 
 it("names only tools published in Gemini's frozen catalog", () => {

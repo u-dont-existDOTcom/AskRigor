@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import { laterInputShape } from "../apps/research-mcp/src/later-inputs.js";
-import { getProtocolManifest } from "../packages/protocol/src/index.js";
 import { undoSafetyLimitsDisclosure } from "./helpers/undo-safety-limits-disclosure.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Owner answer 400a (22 Nov 2026; promise P69): HRP's LimitsNote carries question 400's sentence word for word, so every
 // AI that loads HRP says when a model's or app's safety rules limited a research step and declares it to the final
@@ -30,7 +30,7 @@ describe("HRP 20.6.44: the safety-limit sentence in LimitsNote (owner answer 400
     expect(flat(rule!)).toContain(QUESTION_400);
     expect(flat(text).split(QUESTION_400)).toHaveLength(2);
     expect(text).toContain('<Revision version="20.6.44" priority="Critical">');
-    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ version: "20.6.49", revisionDate: "2026-11-30" });
+    await expectCurrentProtocol("hrp", text);
   });
 
   it("names an input finalize_research takes, and a rule HRP has", async () => {

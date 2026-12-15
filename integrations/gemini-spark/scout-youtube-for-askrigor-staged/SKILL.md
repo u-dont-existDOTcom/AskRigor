@@ -99,7 +99,7 @@ when further searches expose no additional material candidate. For each:
 - use `target_distance: exact` only when the video directly addresses the
   supplied target and relevant claimed outcome; otherwise use `adjacent` or
   `remote`;
-- assign one provisional intervention family from the closed enum;
+- assign one provisional intervention family by the rule under Treatment kind;
 - attribute and summarize the creator's claim without validation language;
 - state the actual specific program or component combination rather than an
   umbrella label;
@@ -114,6 +114,74 @@ value. A suggestion is not an audit decision. Do not pad roles or relabel
 similar implementations to manufacture diversity.
 
 List concrete gaps. Zero or weak results do not show a program does not exist.
+
+## Treatment kind
+
+`provisional_intervention_family` is the treatment kind. Read the video's
+title, description and search snippet for their meaning, in their own
+language. Give the kind of the treatment the video is about for this question,
+whatever it reports of it: benefit, no change, harm or stopping. Ignore
+equipment, background care and promotion mentioned in passing. With one main
+treatment, give its kind and name the other parts in the program description
+(`provisional_specific_program`). When several equally central parts share a
+kind, give that kind; when they are of different kinds, give `other` and name
+the parts. When the text leaves the treatment unclear, give `other`.
+
+- `medication`: A drug used as treatment, prescribed or bought over the
+  counter, by any route except a procedure's local injection: pills, inhalers,
+  a cream with a drug in it, infusions, shots that act through the whole body.
+- `regenerative_or_biologic`: A cell, tissue or blood preparation that is
+  itself the treatment, such as PRP or a cell therapy.
+- `conventional_injection`: A local or regional injection or nerve block given
+  as a procedure at the treated place.
+- `conventional_surgery`: An operation, implant, ablation or similar invasive
+  procedure.
+- `exercise_or_training`: Active practice to improve fitness, movement or a
+  particular function, such as balance, breathing or speech.
+- `behavioral_or_psychological`: A change in habits or routines, or a practice
+  aimed at thoughts, emotions, attention or coping.
+- `exposure_control`: Reducing or changing contact with a trigger or condition
+  in a person's surroundings, even when the person changes what they do to
+  achieve it.
+- `nutrition_or_elimination`: Changing what, how much or when a person eats or
+  drinks, including avoiding a food or drink.
+- `oral_supplement`: A supplement taken by mouth: vitamins, minerals, herbal
+  supplements.
+- `local_mechanical`: Passive physical support or tissue treatment by hand or
+  a simple tool: bracing, massage, manipulation, taping, suction, dry needling.
+- `topical_or_traditional`: A non-drug preparation put on the body, or a named
+  traditional procedure such as acupuncture.
+- `device_or_energy`: A powered device, or heat, cold, light, sound or
+  electrical stimulation applied on purpose.
+- `other`: A method outside this list, a program of equally central parts of
+  different kinds, or a method the text leaves unclear.
+
+Where two kinds fit:
+
+- Movement or practice of a function: `exercise_or_training`. Habits, coping,
+  attention or psychological therapy: `behavioral_or_psychological`.
+  Hands-on treatment or passive support: `local_mechanical`. A service's name
+  alone ("physio") may leave it unclear.
+- Changing contact with a trigger in the surroundings: `exposure_control`,
+  even if the person changes a habit to do it. Changing the person's own
+  habit, or practising a response to a trigger:
+  `behavioral_or_psychological`. Light, heat, cold or a device's effect as the
+  treatment itself: `device_or_energy`.
+- A change in what is eaten or drunk: `nutrition_or_elimination`. A product
+  presented as a supplement: `oral_supplement`. One the video presents as a
+  drug treatment: `medication`. A product that could be either and the text
+  doesn't say: `other`.
+- Support, pressure, suction or a simple tool as the treatment:
+  `local_mechanical`. A drug, also on the skin: `medication`. A non-drug skin
+  preparation or a named traditional procedure: `topical_or_traditional`. A
+  treatment another rule fits stays there even when called traditional.
+- A cell, tissue or blood preparation as the treatment:
+  `regenerative_or_biologic`. Otherwise a shot or block given as a procedure
+  at a local or regional site: `conventional_injection`. A drug by any other
+  route, including shots and infusions acting through the whole body:
+  `medication`.
+- The operation, implant or ablation itself: `conventional_surgery`; the later
+  use of an implanted device is filed by what it does.
 
 ## Output contract
 
@@ -139,11 +207,11 @@ Every `purpose` is `firsthand_outcome`, `radical_outcome`,
 `overlooked_intervention`, `conventional_benefit`, or
 `conventional_negative`. `target_distance` is `exact`, `adjacent`, or `remote`.
 
-Every `provisional_intervention_family` is one of
+Every `provisional_intervention_family` is one of `medication`,
+`regenerative_or_biologic`, `conventional_injection`, `conventional_surgery`,
+`exercise_or_training`, `behavioral_or_psychological`, `exposure_control`,
 `nutrition_or_elimination`, `oral_supplement`, `local_mechanical`,
-`behavioral_environmental`, `topical_or_traditional`, `device_or_energy`,
-`regenerative_or_biologic`, `conventional_injection`,
-`conventional_surgery`, or `other`.
+`topical_or_traditional`, `device_or_energy`, or `other`.
 
 Return 8–18 unique queries, 3–16 unique candidates, and 1–8 unique suggested
 IDs drawn from them. Keep the response below 32 KiB. Set `disclosures` to:

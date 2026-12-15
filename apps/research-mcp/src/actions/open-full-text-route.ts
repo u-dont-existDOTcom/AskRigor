@@ -61,9 +61,18 @@ const SEGMENT_CHARACTERS = 10_000;
 // documents with many short blocks.
 const RESPONSE_PAGE_CHARACTERS = 34_000;
 const SEGMENT_METADATA_CHARACTERS = 200;
+// The budget counts serialized UTF-8 bytes, which are never fewer than the characters, so a page stays inside both the
+// clients' character limit and the action's 60,000-byte limit. Counting characters let a page of Chinese text reach
+// 92 KB (Codex's review of #616): such a character takes three bytes.
+function serializedSize(value: unknown): number {
+  return Buffer.byteLength(JSON.stringify(value), "utf8");
+}
 const handleSchema = z.string().regex(/^aft1_[A-Za-z0-9_-]{32}$/u);
+// The published pattern takes "<" and ">" too since the research record's refresh (owner answer 484b, 10 Dec 2026), as
+// runtimeActionDoiSchema does. An app that has not refreshed keeps the older pattern, so the runtime form, the
+// percent-escaped reading and later_inputs.doi stay.
 const actionDoiSchema = z.string().trim().max(2_048).regex(
-  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:A-Za-z0-9]+$/u
+  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
 );
 export const acquireOpenFullTextActionInputSchema = z.object({
   doi: actionDoiSchema.optional(),
@@ -74,10 +83,10 @@ export const acquireOpenFullTextActionInputSchema = z.object({
   public_copy_search: publicCopySearchSchema.optional()
 }).strict();
 /**
- * The doi a call may give at runtime: the published pattern, which the tool lists keep as they froze it (owner answer
- * 189a), with "<" and ">" too, which older SICI-form DOIs carry (the owner regressions on #412's build, judged 6 Nov 2026:
- * a Wiley DOI was refused at the schema). A percent-escaped DOI ("%3C" for "<") fits the published pattern already and
- * is read as its characters. The MCP tool takes this form at the top level or in later_inputs (later-inputs.ts).
+ * The doi a call may give at runtime: the older published pattern with "<" and ">" too, which older SICI-form DOIs carry
+ * (the owner regressions on #412's build, judged 6 Nov 2026: a Wiley DOI was refused at the schema). The published
+ * pattern is the same since the research record's refresh; an app holding the older list still sends such a DOI
+ * percent-escaped ("%3C" for "<"), which is read as its characters, or in later_inputs (later-inputs.ts).
  */
 export const runtimeActionDoiSchema = z.string().trim().max(2_048).regex(
   /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
@@ -434,14 +443,14 @@ export function createOpenFullTextExecutor(
           "own methods, findings, and interpretation in the Article body blocks. Cite those blocks for supported claims. " +
           "Report missing details in the audit and distinguish cited earlier work from this paper’s findings."
         : data.access_boundary;
-      const extraMetadataCharacters = JSON.stringify({
+      const extraMetadataCharacters = serializedSize({
         source: data.document_index.source,
         discovery_attempts: data.discovery_attempts,
         candidates: data.candidates,
         public_copy_search: data.public_copy_search,
         repository_study_audit: repositoryStudyAudit?.projection,
         access_boundary: accessBoundary
-      }).length;
+      });
       const page = pageFrom(data.document_index, initialCursor(),
         Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters));
       const advertisedVersionId = repositoryStudyAudit?.projection.status === "reusable"
@@ -734,8 +743,8 @@ function pageFrom(
     const length = Math.min(SEGMENT_CHARACTERS, remaining);
     const text = block.text.slice(characterOffset, characterOffset + length);
     // Count the serialized text: JSON escaping doubles newline-heavy segments.
-    const cost = JSON.stringify(text).length + SEGMENT_METADATA_CHARACTERS +
-      JSON.stringify(block.section_path).length + block.kind.length;
+    const cost = serializedSize(text) + SEGMENT_METADATA_CHARACTERS +
+      serializedSize(block.section_path) + block.kind.length;
     if (blocks.length > 0 && usedCharacters + cost > maximumCharacters) break;
     const segmentNumber = Math.floor(characterOffset / SEGMENT_CHARACTERS) + 1;
     const segmentCount = Math.ceil(block.text.length / SEGMENT_CHARACTERS);

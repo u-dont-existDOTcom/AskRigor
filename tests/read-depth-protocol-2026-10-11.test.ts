@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const parser = new XMLParser({ parseTagValue: false });
@@ -62,12 +62,7 @@ describe("question 71: all four wordings and the read-depth check", () => {
       expect(XMLValidator.validate(prior)).toBe(true);
       expect(hash(prior)).toBe(fixture.from.sha256);
       expect(fixture.edits.reduce((text, [before, after]) => replaceOnce(text, before, after), prior)).toBe(current);
-      await expect(getProtocolManifest(protocol)).resolves.toEqual({
-        name: protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions",
-        version: protocol === "hrp" ? "20.6.49" : "20.5.49",
-        revisionDate: protocol === "hrp" ? "2026-11-30" : "2026-12-01",
-        sha256: hash(await loadCurrent(protocol)),
-      });
+      await expectCurrentProtocol(protocol, await loadCurrent(protocol));
     }
   });
   it("places the exact Universal rule after item 6 and before the completion paragraph", async () => {

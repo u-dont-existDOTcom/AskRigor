@@ -1,3 +1,4 @@
+import { lookupSsrnWorkingPaper } from "./crossref.js";
 import { createHash } from "node:crypto";
 
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
@@ -15,8 +16,10 @@ import type { UnpaywallConfig } from "./unpaywall.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
-const JATS_AUXILIARY_MATERIAL_LIMIT = "The readable article body is available. Some funding, disclosure, or " +
-  "back-matter text exceeded the indexing limit and was left out.";
+// Codex's review of #616: it named the material outside the body (boxed text was left out unnamed) and said the body was
+// readable when only material outside it was indexed.
+const JATS_AUXILIARY_MATERIAL_LIMIT = "Some text outside the article body (funding, disclosures, back matter, tables, " +
+  "figures or boxed text) exceeded the indexing limit and was left out.";
 const JATS_PUBLISHER_NOTES_LIMIT = "Some publisher notes were left out of the index. They may contain disclosures.";
 
 export interface AcquireOpenFullTextInput {
@@ -132,9 +135,16 @@ export async function acquireOpenFullText(
             ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
           const rawIndex = indexJatsStudyDocument(article);
           if (article.document_completeness === "full_text_with_body") {
+            const visuals = rawIndex.unread_visual_components;
+            const listed = (names: string[], more: number): string =>
+              names.join(", ") + (more === 0 ? "" : ` and ${more} more`);
             const coverageNotes = [
               rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
-              rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : ""
+              rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : "",
+              visuals === undefined || visuals.figures.length === 0 ? ""
+                : `Figure images outside the extracted text: ${listed(visuals.figures, visuals.more_figures)}.`,
+              visuals === undefined || visuals.tables.length === 0 ? ""
+                : `Table bodies unavailable in the extracted text: ${listed(visuals.tables, visuals.more_tables)}.`,
             ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
             return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
@@ -184,8 +194,9 @@ export async function acquireOpenFullText(
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number } | undefined;
+  const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime)),
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime, workingPaper)),
     ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
   ]);
   for (const result of results) {
