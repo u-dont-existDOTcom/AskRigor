@@ -9,7 +9,8 @@ import { leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
+import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-contracts.js";
+import { toolListVersionDescription, toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
 import { frozenSurfaceServer, frozenToolListPath, FROZEN_TOOL_LIST_SURFACES, servedToolList } from "../scripts/freeze-tool-lists.mts";
 
 const digest = "f55c77e1ea47f362";
@@ -77,6 +78,63 @@ it("freezes the candidate and changes only descriptions, preserving every displa
   }
   for (const name of ["continue_open_full_text", "audit_youtube_video_community", "manage_research_access",
     "finalize_research", "submit_lesson_candidate"]) expect(names.has(name), name).toBe(true);
+}, 30000);
+
+it("serves the three frozen current catalogs over HTTP while the lean trial is enabled", async () => {
+  vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+  vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const issuerUrl = new URL("https://issuer.example/");
+  const primaryResource = new URL("https://mcp.example/mcp");
+  const claudeResource = new URL("https://mcp.example/mcp/claude");
+  const service = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 42),
+  });
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("dev"));
+  const jwks = createLocalJWKSet({ keys: [{ ...await exportJWK(publicKey), kid: "catalogs" }] });
+  const oauth = (resourceUrl: URL) => createJwtOAuthResourceServer({
+    resourceUrl, issuerUrl, jwks, allowedClientIds: ["client"],
+  });
+  const server = createAskRigorHttpServer({
+    publicServerEnabled: true, researchContributorAccessService: service,
+    oauthResourceServer: oauth(primaryResource), claudeOAuthResourceServer: oauth(claudeResource),
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    for (const surface of FROZEN_TOOL_LIST_SURFACES) {
+      const resourceUrl = surface === "claude" ? claudeResource : primaryResource;
+      const token = await new SignJWT({
+        iss: issuerUrl.href, aud: resourceUrl.href, client_id: "client", scope: "research:use", sub: "dev",
+      }).setExpirationTime("5m").setProtectedHeader({ alg: "RS256", kid: "catalogs" }).sign(privateKey);
+      const path = surface === "mcp" ? "/mcp" : "/mcp/" + surface;
+      const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${path}`, {
+        method: "POST",
+        headers: { accept: "application/json, text/event-stream", "content-type": "application/json",
+          authorization: "Bearer " + token },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      });
+      expect(response.status, path).toBe(200);
+      const wire = await response.text();
+      const json = JSON.parse(response.headers.get("content-type")?.includes("text/event-stream")
+        ? wire.match(/^data: (.+)$/mu)![1]! : wire);
+      const expected = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
+      // The HTTP server adds the catalog digest to the three version-field descriptions.
+      // The frozen fixture omits the self-referential version. Gemini compacts this
+      // field to its unchanged short wording. Compare every value and field. HTTP may reorder object keys.
+      const version = digestCanonicalJson(expected).slice(0, 16);
+      if (surface !== "gemini") {
+        for (const tool of expected) {
+          const field = tool.inputSchema.properties?.tool_list_version;
+          if (field) field.description = toolListVersionDescription(version);
+        }
+      }
+      expect(json.result.tools, path).toStrictEqual(expected);
+    }
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
 }, 30000);
 
 it("checks the bearer and dev list on each request and retains main entitlements and stale-list warnings", async () => {
