@@ -140,7 +140,8 @@ DECLARE
   accepted_number text;
   original_number text;
   adopted record;
-  digest text := encode(sha256(convert_to('synthetic-publication-content:9003', 'UTF8')), 'hex');
+  digest text;
+  reviewed_card integer;
 BEGIN
   PERFORM * FROM living_evidence.decide_atlas_card_item(
     9012, 'finding', 1, 'rejected', repeat('a', 64), 'Rollback rehearsal.', now(), NULL, NULL, NULL, NULL);
@@ -152,20 +153,24 @@ BEGIN
     RAISE EXCEPTION 'Legacy review role could not read back its decision after rollback';
   END IF;
   -- The old service supplies just the digest as argument two, with no publicationDigest key.
-  SELECT public_number INTO STRICT accepted_number FROM living_evidence.inspect_atlas_cards(ARRAY[9003])
-    WHERE item_kind = 'finding' AND item_number = 1 AND decision = 'accepted';
-  SELECT publication_number INTO STRICT original_number FROM living_evidence.publish_atlas_findings(
-    79504, digest, '[{"findingNumber":1,"published":{},"state":"unreviewed"}]', now(), false)
-    WHERE outcome = 'published';
-  SELECT * INTO STRICT adopted FROM living_evidence.publish_atlas_findings(
-    9003, digest, jsonb_build_array(jsonb_build_object('findingNumber', 1, 'published', '{}'::jsonb,
-      'state', 'accepted', 'atlasNumber', accepted_number, 'shownBy', 'owner_action', 'reviewedDuplicate', true)),
-    now(), false);
-  IF adopted.outcome <> 'reviewed_duplicate' OR adopted.publication_number <> original_number
-     OR adopted.card_number <> 9003 OR adopted.state <> 'accepted'
-     OR adopted.atlas_number IS DISTINCT FROM accepted_number THEN
-    RAISE EXCEPTION 'Legacy publish did not adopt the existing publication';
-  END IF;
+  -- Exercise a signed decision and a legacy NULL digest (the old service only writes the latter).
+  FOREACH reviewed_card IN ARRAY ARRAY[9003, 9006] LOOP
+    digest := encode(sha256(convert_to('synthetic-publication-content:' || reviewed_card, 'UTF8')), 'hex');
+    SELECT public_number INTO STRICT accepted_number FROM living_evidence.inspect_atlas_cards(ARRAY[reviewed_card])
+      WHERE item_kind = 'finding' AND item_number = 1 AND decision = 'accepted';
+    SELECT publication_number INTO STRICT original_number FROM living_evidence.publish_atlas_findings(
+      70000 + reviewed_card, digest, '[{"findingNumber":1,"published":{},"state":"unreviewed"}]', now(), false)
+      WHERE outcome = 'published';
+    SELECT * INTO STRICT adopted FROM living_evidence.publish_atlas_findings(
+      reviewed_card, digest, jsonb_build_array(jsonb_build_object('findingNumber', 1, 'published', '{}'::jsonb,
+        'state', 'accepted', 'atlasNumber', accepted_number, 'shownBy', 'owner_action', 'reviewedDuplicate', true)),
+      now(), false);
+    IF adopted.outcome IS DISTINCT FROM 'reviewed_duplicate' OR adopted.publication_number <> original_number
+       OR adopted.card_number <> reviewed_card OR adopted.state <> 'accepted'
+       OR adopted.atlas_number IS DISTINCT FROM accepted_number THEN
+      RAISE EXCEPTION 'Legacy publish did not adopt the existing publication';
+    END IF;
+  END LOOP;
 END;
 $rollback$;
 ROLLBACK;
