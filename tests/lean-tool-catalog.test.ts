@@ -215,6 +215,12 @@ it("checks the bearer and dev list on each request and retains main entitlements
         else expect(refusal).not.toContain("Reference for " + params.name);
       }
     }
+    // Keep this authorized dev token and the digest cached by the earlier tools/list.
+    vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", undefined);
+    expect((await post(dev, manifest(digest))).status).toBe(404);
+    expect((await post(dev, manifest(main), "/mcp")).status).toBe(200);
+    vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+    expect((await post(dev, manifest(digest))).status).toBe(200);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
     expect((await post(dev, manifest(digest))).status).toBe(403);
   } finally {
