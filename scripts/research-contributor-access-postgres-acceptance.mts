@@ -4555,6 +4555,38 @@ export async function verifyAtlasPublications(context: {
     await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
     checks.push("atlas_legacy_decision_requires_matching_inspection_without_a_publication_digest");
 
+    // Keep the ordinary insert invisible until the review connection waits on its unique key.
+    const winner = await admin.connect();
+    let committed = false;
+    try {
+      await winner.query("BEGIN");
+      const inserted = await winner.query<{ publication_number: string }>(
+        `SELECT publication_number FROM ${schema}.publish_atlas_findings(79506, $1, $2::jsonb, $3, false)`,
+        [legacyDigest, JSON.stringify([draft(1)]), tick()]);
+      const pending = store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006), publishedAt: tick() });
+      // Attach the rejection handler before polling, including if the second connection fails early.
+      const result = Promise.allSettled([pending]);
+      let blocked = false;
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const waiting = await winner.query(
+          "SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))");
+        if (waiting.rowCount) { blocked = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      await winner.query("COMMIT");
+      committed = true;
+      const [settled] = await result;
+      if (settled.status === "rejected") throw settled.reason;
+      const [raced] = settled.value;
+      assert(blocked && raced?.outcome === "reviewed_duplicate" && raced.cardNumber === 9006 &&
+        raced.publicationNumber === inserted.rows[0]?.publication_number, "ATLAS_CONCURRENT_ADOPTION_FAILED");
+      checks.push("atlas_concurrent_insert_preserves_the_winning_number_and_applies_review");
+    } finally {
+      if (!committed) await winner.query("ROLLBACK").catch(() => undefined);
+      winner.release();
+    }
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
+
     // Use an actual accepted synthetic decision from verifyAtlasStorage, not a fabricated checked label.
     const reviewed = (await admin.query<{ card_number: number; item_number: number; public_number: string }>(
       `SELECT decision.card_number, decision.item_number, decision.public_number

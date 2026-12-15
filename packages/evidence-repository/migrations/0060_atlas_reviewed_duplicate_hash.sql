@@ -351,8 +351,17 @@ BEGIN
          CASE WHEN draft_shown_by = '"owner_action"'::jsonb THEN 'published' END,
          CASE WHEN draft_shown_by = '"owner_action"'::jsonb THEN publish_time END)
       ON CONFLICT (card_sha256, finding_number) WHERE card_sha256 IS NOT NULL DO NOTHING;
-      outcomes := outcomes || jsonb_build_object(draft_number::text, CASE WHEN FOUND THEN 'published' ELSE 'existing' END);
-    ELSIF draft -> 'reviewedDuplicate' = 'true'::jsonb
+      IF FOUND THEN
+        outcomes := outcomes || jsonb_build_object(draft_number::text, 'published');
+        CONTINUE;
+      END IF;
+      -- A concurrent writer won the unique key. Lock its committed row and apply
+      -- the same adoption and revival rules as for a row visible at entry.
+      SELECT * INTO STRICT existing FROM atlas_publications stored
+       WHERE stored.card_sha256 = publication_digest AND stored.finding_number = draft_number
+       FOR UPDATE;
+    END IF;
+    IF draft -> 'reviewedDuplicate' = 'true'::jsonb
           AND existing.card_number <> target_card_number
           AND existing.state IN ('unreviewed', 'held')
           AND existing.texts_erased_at IS NULL AND existing.card_forgotten_at IS NULL
