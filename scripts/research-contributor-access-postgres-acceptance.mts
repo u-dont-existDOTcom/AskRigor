@@ -4580,11 +4580,6 @@ export async function verifyAtlasPublications(context: {
     const [unrecorded] = await store.publish({ ...reviewedInput, cardNumber: 79502 });
     assert(unrecorded?.outcome === "existing" && unrecorded.state === "unreviewed" &&
       unrecorded.cardNumber === ordinaryCard, "ATLAS_UNRECORDED_REVIEW_CHANGED_DUPLICATE");
-    const [wrongHash] = await store.publish({ ...reviewedInput, inspectedCardSha256: atlasHex("another inspection") });
-    assert(wrongHash?.outcome === "existing" && wrongHash.state === "unreviewed" &&
-      wrongHash.cardNumber === ordinaryCard && wrongHash.publicationNumber === ordinary?.publicationNumber &&
-      wrongHash.atlasNumber === null, "ATLAS_MISMATCHED_INSPECTION_ADOPTED_DUPLICATE");
-    checks.push("atlas_a_different_inspection_hash_cannot_adopt_the_ordinary_publication");
     const unrelatedDigest = atlasHex("content from another card");
     await store.publish({ cardNumber: 79503, cardSha256: unrelatedDigest, findings: [draft(position)],
       publishedAt: tick(), revive: false });
@@ -4592,7 +4587,8 @@ export async function verifyAtlasPublications(context: {
     assert(otherContent?.outcome === "existing" && otherContent.cardNumber === 79503 &&
       otherContent.state === "unreviewed", "ATLAS_MISMATCHED_CONTENT_ADOPTED_DUPLICATE");
     checks.push("atlas_a_valid_inspection_cannot_adopt_different_content");
-    const [adopted] = await store.publish(reviewedInput);
+    const [adopted] = await store.publish({ ...reviewedInput, inspectedCardSha256: atlasHex("later occurrence") });
+    checks.push("atlas_signed_digest_survives_a_changed_inspection");
     assert(adopted?.outcome === "reviewed_duplicate" && adopted.state === "accepted" &&
       adopted.publicationNumber === ordinary?.publicationNumber && adopted.cardNumber === reviewed.card_number &&
       adopted.atlasNumber === reviewed.public_number && adopted.publishedAt === ordinary.publishedAt,

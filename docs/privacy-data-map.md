@@ -1708,9 +1708,10 @@ check bound them, and are kept only while its kind stays `nothing_found`.
   account reference is stored with it. It appears in owner review text only,
   never on public pages or in the finding intent. New supervisor acceptances
   and edits also keep the signed content digest (`publication_sha256`) beside
-  the inspection hash, so adopting a duplicate checks both the exact save
-  history and the matching content. It is null on older decisions and goes
-  away with the decision. These are the only rows that name a card. They are kept
+  the inspection hash. Adoption matches the signed content even when later
+  saves change the inspection hash. For older decisions without a digest,
+  the new service checks the inspection hash. Both hashes disappear with
+  the decision. These are the only rows that name a card. They are kept
   until the card is forgotten (`forget_card`, decision 7), which deletes them,
   the owner's private reasons with them. The reader role can read them, as it
   can read every table today.

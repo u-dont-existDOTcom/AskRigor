@@ -360,9 +360,10 @@ BEGIN
             SELECT 1 FROM atlas_card_decisions decision
              WHERE decision.card_number = target_card_number
                -- 0049 callers pass only the content digest, including during cutover and rollback.
-               AND (NOT (draft ? 'publicationDigest') OR (
-                 decision.card_sha256 = target_card_sha256
-                 AND (decision.publication_sha256 IS NULL OR decision.publication_sha256 = publication_digest)))
+               -- Later occurrences change the inspection, never the signed content.
+               AND CASE WHEN decision.publication_sha256 IS NOT NULL
+                        THEN decision.publication_sha256 = publication_digest
+                        ELSE NOT (draft ? 'publicationDigest') OR decision.card_sha256 = target_card_sha256 END
                AND decision.item_kind = 'finding' AND decision.item_number = draft_number
                AND decision.public_number = draft_atlas
                AND decision.decision IN ('accepted', 'accepted_as_lead', 'rechecked')

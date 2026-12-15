@@ -714,8 +714,8 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
         (existing.state === "unreviewed" || existing.state === "held") &&
         existing.textsErasedAt === null && existing.cardForgottenAt === null &&
         decisions.some((decision) => decision.cardNumber === input.cardNumber &&
-          (input.inspectedCardSha256 === undefined || (decision.cardSha256 === input.inspectedCardSha256 &&
-            (decision.publicationSha256 === null || decision.publicationSha256 === input.cardSha256))) &&
+          (decision.publicationSha256 !== null ? decision.publicationSha256 === input.cardSha256
+            : input.inspectedCardSha256 === undefined || decision.cardSha256 === input.inspectedCardSha256) &&
           decision.itemKind === "finding" && decision.itemNumber === draft.findingNumber &&
           decision.publicNumber === draft.atlasNumber && decision.decision !== "rejected")) {
         // This is the exact same card digest, not merely a similar claim. Bind the public number to the

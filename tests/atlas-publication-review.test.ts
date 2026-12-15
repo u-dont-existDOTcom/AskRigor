@@ -437,6 +437,29 @@ describe("the publications through the owner's review", () => {
     expect(await states(h)).toEqual([["P-1001", Number(dev.card_id!.slice(4)), 1, "accepted", "F-1001"]]);
   });
 
+  it("adopts by signed content after a failed sync and a later occurrence on the open card", async () => {
+    await stubProviders();
+    const h = harness({ showOnPages: true });
+    const ordinary = await h.save(DOI_CARD, FREE, { sfy: [] });
+    const account = { ...FREE, requiresSupervisorReview: true };
+    const dev = await h.save(DOI_CARD, account, { sfy: [] });
+    const hash = await cardSha256Of(h, dev.card_id!, 1);
+    const publish = h.publications.publish.bind(h.publications);
+    h.publications.publish = async () => { throw new Error("synthetic temporary outage"); };
+    h.github.failWhen = ({ method }) => method === "PATCH" ? 503 : undefined;
+    const result = await h.call({ action: "accept_finding", card: dev.card_id, finding: 1, cardSha256: hash });
+    expect(result.structured.outcome).toBe("finding_queued");
+    delete h.github.failWhen;
+    h.later(1);
+    const later = await h.save(DOI_CARD, account, { sfy: [] });
+    expect(later.card_id).toBe(dev.card_id);
+    expect(h.github.comments.get(Number(dev.card_id!.slice(4)))?.some(({ body }) => body.includes("askrigor-findings-occurrence"))).toBe(true);
+    expect(await states(h)).toEqual([["P-1001", Number(ordinary.card_id!.slice(4)), 1, "unreviewed", null]]);
+    h.publications.publish = publish;
+    expect(await cardSha256Of(h, dev.card_id!, 1)).not.toBe(hash);
+    expect(await states(h)).toEqual([["P-1001", Number(dev.card_id!.slice(4)), 1, "accepted", "F-1001"]]);
+  });
+
   it("publishes no developer finding when the reviewer rejects it", async () => {
     const h = harness({ showOnPages: true });
     const saved = await h.save(DOI_CARD, { ...FREE, requiresSupervisorReview: true });
