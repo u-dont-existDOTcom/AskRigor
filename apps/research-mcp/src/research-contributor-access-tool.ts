@@ -146,6 +146,8 @@ import {
   type ResearchSteeringInput,
 } from "./research-steering.js";
 import { discoverySearchSchema } from "./open-discovery.js";
+import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
+import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
 import {
@@ -181,6 +183,7 @@ import {
 } from "./atlas/report-door.js";
 import {
   RESEARCH_RECEIPT_MAX_CHARACTERS,
+  plainAnswerAccountBinding,
   researchReceiptSecretFromEnv,
   researchTargetDigest,
   type ResearchReceiptClaims,
@@ -397,6 +400,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     }).strict()),
     // AskRigor#527 (runtime only): the open discovery search's searches, as AskRigor's own plan wrote them.
     discovery_searches: z.array(discoverySearchSchema).optional(),
+    coverage_plan: researchCoveragePlanSchema.optional(),
+    coverage_receipt: z.string().optional(),
     recommended: z.array(z.object({ task: z.number().int(), minutes: z.number() }).strict()),
     recommended_minutes: z.tuple([z.number(), z.number()]),
     next: z.enum(["ask", "go_on"]),
@@ -578,6 +583,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     closingComparison: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
+    evidenceMatch: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
@@ -822,6 +828,8 @@ export interface ResearchContributorToolOptions {
    * account (closing-comparison.ts), which the registration's result then says. Undefined or false: it is as before.
    */
   closingComparison?: (accountKey: string, devAccount: boolean) => boolean;
+  /** Whether the caller gets the trial's claim-level evidence review instructions. */
+  evidenceMatch?: (accountKey: string, devAccount: boolean) => boolean;
   /** The switches' modes and the test windows (research-trial.ts), for set_research_trial; undefined: none offered. */
   researchTrial?: () => { modes: ResearchSwitchModes; windows: ResearchTrialWindows };
   /**
@@ -1547,7 +1555,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // Owner answer 298b: on a dev account, AskRigor's own planning call makes the plan. Any other account's
         // later_inputs.asked is read only for the YouTube videos the person named (owner answer 307b), and not kept.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
-        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, named-question
+        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, evidence-match, named-question
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         const trialArm = plannerTrialArm(options, accountKey, devAccount);
         if (parsed.own_ai_plan !== undefined && trialArm !== "own_ai") {
@@ -1627,6 +1635,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.publicDossiers === true,
           options.findingsLedger?.(devAccount) === true, isChatGptCall(extra),
           options.claimAccounting?.(accountKey, devAccount) === true,
+          options.evidenceMatch?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
@@ -2867,6 +2876,7 @@ async function planResearchAction(
   chatGpt = false,
   // Owner answer 413a: the menu accounts for the plain answer's claims on this account.
   accounting = false,
+  evidenceMatch = false,
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
@@ -2972,6 +2982,14 @@ async function planResearchAction(
       () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims, additions),
       learningNow.log);
   }
+  const coverage = result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false && digestSecret
+    ? issueResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
+    : undefined;
+  const coverageStep = coverage === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
+  const researchReview = evidenceMatch && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false
+    ? ` ${EVIDENCE_MATCH_GUIDE}` : "";
   // An allocation not used is the first thing the text and next_step say, as a stop; the structured content also
   // names it first among its problems. The result is the ask again (or the menu that goes on), not an error.
   const reportedProblems = result.person_steered_problem === undefined ? problems : [result.person_steered_problem, ...problems];
@@ -2993,7 +3011,10 @@ async function planResearchAction(
     const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
-      content: [{ type: "text", text },
+      content: [{ type: "text", text: text + coverageStep + researchReview },
+        ...(coverage === undefined ? [] : [{ type: "text" as const,
+          text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
+            `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []
@@ -3009,9 +3030,9 @@ async function planResearchAction(
         ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
-        researchMenu: result,
+        researchMenu: { ...result, ...coverage },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${coverageStep}${researchReview}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,

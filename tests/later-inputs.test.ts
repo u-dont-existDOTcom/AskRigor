@@ -275,6 +275,7 @@ describe("later_inputs (owner answer 189a)", () => {
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
+          "research_coverage", "review_reading_targets",
           // AskRigor#431: each listed video claim's status, a note only.
           "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.

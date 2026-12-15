@@ -1,4 +1,4 @@
-// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
+// W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, apart from the coverage additions, every text it changes is main's, word for
 // word (main-texts.json holds them, computed on main 578cc6fd by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
@@ -161,12 +161,19 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
 });
 
 describe("with the switch off, nothing a model sees changes", () => {
-  it("gives every changed text exactly as main does", async () => {
+  it("keeps main’s exact wording plus the approved coverage instructions", async () => {
+    const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
+      "target, why, exposure, route, duration, outcome} when those searches matter";
+    const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
+      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ")
+        : key.startsWith("framingNextStep.") ? text.replace("urgent action comes first.", "$& Add a task with " + shape + ".")
+        : text,
+    ]));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
     for (const value of [undefined, "", "off", "trial", "yes", "dev"]) {
       vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", value);
-      expect(await textCases(MODULES), String(value)).toEqual(MAIN);
+      expect(await textCases(MODULES), String(value)).toEqual(expected);
     }
   });
 
@@ -256,13 +263,14 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary.
-    for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
+    // Coverage adds 170 bytes to the text and 186 to next_step. Keep the original targets too.
+    for (const [targetLength, status] of [[369, "here"], [411, "load_it"], [725, "load_it"], [767, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
       expect(old.status).toBe(status);
       const plain = await registration("on", target);
       expect(plain.status).toBe(status);
+      expect(plain.nextStep).toContain("Add a task with coverage {kind: historical_route or regional_product");
       expect(plain.core).toEqual(old.core);
       expect(plain.claims).toEqual(old.claims);
       if (status === "here") {

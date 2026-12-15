@@ -101,6 +101,37 @@
       ]
     },
     {
+      "id": "evidence-match",
+      "setting": "ASKRIGOR_EVIDENCE_MATCH",
+      "modes": [
+        "off",
+        "trial",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "The caller’s AI reviews how each claim fits the evidence and the final check gives advisory notes on the declared passages and source identifiers.",
+      "owner_answer": "Owner answer 449, 1 Dec 2026 (docs/design-decisions/research.md#written-review-counts)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Test the claim-level review on a development account.",
+      "next_step_due": null,
+      "note": "Off by default. The on setting is treated as off.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_EVIDENCE_MATCH",
+        "apps/research-mcp/src/register-tools.ts#evidenceMatch",
+        "apps/research-mcp/src/register-tools.ts#devResearcher",
+        "apps/research-mcp/src/register-tools.ts#researchSwitchModes",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#evidenceMatch",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds",
+        "apps/research-mcp/src/research-finalization-gate.ts#evidenceMatch",
+        "apps/research-mcp/src/claim-evidence-match.ts#evidenceMatchNotes"
+      ]
+    },
+    {
       "id": "closing-comparison",
       "setting": "ASKRIGOR_CLOSING_COMPARISON",
       "modes": [

@@ -230,6 +230,32 @@ describe("comparisons with declared doses", () => {
 });
 
 describe("communities named by the user and the visible check line", () => {
+  // Pins existing behavior that predates this change.
+  it("keeps two general forums from standing in for a declared principal specialist forum", () => {
+    const specialist = { name: "経路研究会", platform: "forum" as const };
+    const address = "https://specialist.example/";
+    const input = base();
+    input.principal_communities!.unshift(specialist);
+    const searchNote = `Search ${specialist.name}, the community listed first, with your web search and record it in ` +
+      "community_searches, or the access boundary that stops you.";
+    const omitted = checked(input);
+    expect(advisoryNotes(omitted)).toContain(searchNote);
+    expect(omitted.next_steps).toEqual([]);
+
+    input.community_searches!.push({ community: specialist.name, platform: specialist.platform,
+      queries: ["投与 経験"], threads_read: [], url: address, access_boundary: "blocked" });
+    const withStopAt = (site: string) => checked({ ...input, receipts: [...input.receipts,
+      sign("forum_page_unread", { u: forumThreadDigest(site), sd: forumSiteDigest(site)!, s: "blocked" })] });
+    const blockedLimit = `A community that blocked access: ${specialist.name}. Reports there are not included.`;
+    const wrongSite = withStopAt("https://unrelated.example/");
+    expect(wrongSite.limits).toContain(`A community not read here: ${specialist.name}. Reports there are not included.`);
+    expect(wrongSite.limits).not.toContain(blockedLimit);
+
+    const rightSite = withStopAt(address);
+    expect(rightSite.limits).toContain(blockedLimit);
+    expect(advisoryNotes(rightSite)).not.toContain(searchNote);
+  });
+
   it("requires each named forum once even when the dominant and independent communities were searched", () => {
     const input = base();
     input.principal_communities!.push({ name: "Named Forum", platform: "forum", named_by_user: true },

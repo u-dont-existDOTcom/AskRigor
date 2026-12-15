@@ -1,3 +1,8 @@
+import { createHash } from "node:crypto";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService }
+  from "@askrigor/evidence-repository";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +14,10 @@ import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
   communitySkipCaveat, finalizeResearch, finalizeResearchInputSchema, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { discoveryQueryDigest, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { planResearchCoverage, type ResearchCoveragePlan } from "../apps/research-mcp/src/research-coverage.js";
+import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 
@@ -50,6 +58,201 @@ const input = (overrides: Record<string, unknown> = {}, later: Record<string, un
 });
 const check = (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}) =>
   assertNextStepsContract(finalizeResearch(input(overrides, later), { secret: SECRET }));
+
+async function researchTools(options: Partial<RegisterToolsOptions> = {}) {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  const access = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: new TextEncoder().encode("synthetic identity secret for registered coverage tests"),
+  });
+  for (const subject of ["auth0|planner", "auth0|other"]) {
+    await access.acceptFreeContributor(subject, {
+      noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      eligibleDeidentifiedResearchContributionRequired: true,
+      prohibitedPrivateAndRawContentExcluded: true,
+      proposalReviewAndNoAuthorityAcknowledged: true,
+      paidPrivateAlternativeAcknowledged: true,
+    });
+  }
+  type Handler = (args: unknown, extra: unknown) => Promise<CallToolResult>;
+  const handlers = new Map<string, Handler>();
+  registerTools({ registerTool: (name: string, _config: unknown, execute: Handler) => handlers.set(name, execute) } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp",
+    researchContributorAccessService: access, findingsLibrary: false, ...options });
+  const call = (tool: string, args: unknown, subject = "auth0|planner") => handlers.get(tool)!(args, {
+    authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } },
+  });
+  const plan = (subject?: string) => call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {
+    research_target: TARGET, steering_choice: "none", tasks: [{
+      task: "Search for the shrub's historical use", kind: "study_search", could_change: "conclusion", sources: 1,
+      coverage: { kind: "historical_route", target: "leaf infusion" },
+    }],
+  } } }, subject);
+  const finalize = async (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}, subject?: string) => {
+    const result = await call("finalize_research", input(overrides, { ai_readings: "caller", ...later }), subject);
+    expect(result.structuredContent).toBeDefined();
+    return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
+  };
+  return { access, call, plan, finalize };
+}
+
+describe("covering the source plan in the final check", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("carries a signed plan receipt through the registered tools for its account and target", async () => {
+    const { access, plan, finalize } = await researchTools();
+    const planned = await plan();
+    expect(planned.structuredContent, JSON.stringify(planned.structuredContent)).toMatchObject({ ok: true });
+    const menu = (planned.structuredContent?.researchMenu ?? {}) as {
+      coverage_plan: ResearchCoveragePlan; coverage_receipt: string;
+    };
+    expect(menu.coverage_receipt).toMatch(/^rr1~research_coverage~/u);
+    expect(planned.structuredContent?.next_step).toContain("Pass researchMenu.coverage_receipt");
+    const claims = {
+      acct: plainAnswerAccountBinding(SECRET, access.accountKeyForSubject("auth0|planner")),
+      target: researchTargetDigest(TARGET),
+      rows: createHash("sha256").update(JSON.stringify(menu.coverage_plan.rows)).digest("hex"),
+    };
+    expect(verifyResearchReceipt(menu.coverage_receipt, { secret: SECRET })).toMatchObject({
+      ok: true, kind: "research_coverage", claims,
+    });
+    const receipts = [...input().receipts, menu.coverage_receipt, menu.coverage_receipt];
+    const reminders = (result: FinalizeResearchOutput) => advisoryNotes(result)
+      .filter((note) => note.includes("issued a coverage plan"));
+    const missing = await finalize({ receipts });
+    expect(reminders(missing)).toEqual([
+      "plan_research issued a coverage plan. Pass it unchanged in later_inputs.research_coverage.plan and report the searches in later_inputs.research_coverage.results.",
+    ]);
+    expect(missing.next_steps).toEqual([]);
+    const declaration = { plan: menu.coverage_plan, results: [] };
+    const carried = await finalize({ receipts }, { research_coverage: declaration });
+    expect(reminders(carried)).toEqual([]);
+    expect(carried.limits).toContain("The plan still leaves primary books open for leaf infusion.");
+    expect(reminders(await finalize({ receipts }, {}, "auth0|other"))).toEqual([]);
+    expect(reminders(await finalize({ receipts, research_target: "Another question entirely" }))).toEqual([]);
+    const copied = await finalize({ receipts }, { research_coverage: declaration }, "auth0|other");
+    expect(copied.limits).toContain("The search coverage plan could not be matched to this research.");
+  });
+
+  it("reports open historical and regional sources beside the searches actually declared", () => {
+    const plan = planResearchCoverage([
+      { coverage: { kind: "historical_route", target: "薬の近接投与" } },
+      { coverage: { kind: "regional_product", target: "青鈴錠" } },
+    ], TARGET, "", SECRET)!;
+    const reading = "Les archives décrivent la préparation mais ne donnent aucun résultat mesuré.";
+    const query = "近接投与 薬史";
+    const draft = `${input().answer_draft}\n\n${reading}`;
+    const result = check({ answer_draft: draft, receipts: [...input().receipts, searched(query)] }, { research_coverage: {
+      plan, results: [
+        { task: 1, source: "historical_terms", state: "searched", query, answer_quote: reading },
+        { task: 1, source: "primary_books", state: "limited", reason: "The archive copy was unavailable." },
+        { task: 2, source: "trial_registrations", state: "searched", query, answer_quote: reading },
+      ],
+    } });
+    expect(result.limits.join(" ")).not.toContain("older names and terms open");
+    expect(result.limits).toContain("The plan still leaves primary books open for 薬の近接投与. The archive copy was unavailable.");
+    expect(result.limits).toContain("The plan still leaves trial registrations open for 青鈴錠.");
+    expect(result.limits).toContain("The plan still leaves official records open for 青鈴錠.");
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("keeps a general forum from closing the declared specialist forum or changing its exposure scope", () => {
+    const coverage = { kind: "principal_community", target: "近接法の会", why: "専門の掲示板", exposure: "窓への配置",
+      route: "間接", duration: "三か月", outcome: "継続使用" } as const;
+    const plan = planResearchCoverage([{ coverage }], TARGET, "", SECRET)!;
+    const sentence = "一般の掲示板で短期の報告を読みました。";
+    const query = "窓 間接 三か月";
+    const draft = `${input().answer_draft}\n\n${sentence}`;
+    const result = check({ answer_draft: draft, community_searches: [{ community: "一般", platform: "forum",
+      queries: [query], threads_read: [{ url: "https://general.example/thread" }] }] }, { research_coverage: {
+      plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
+    } });
+    expect(result.limits).toContain("The plan still leaves the principal community open for 近接法の会.");
+    expect(result.next_steps).toEqual([]);
+    const changed = check({}, { research_coverage: {
+      plan: { ...plan, rows: [{ task: 1, coverage: { ...coverage, duration: "一週間" } }] }, results: [],
+    } });
+    expect(changed.limits).toContain("The search coverage plan could not be matched to this research.");
+  });
+
+  it("matches a principal community under the gate's spelling rules and names it in a mismatch note", () => {
+    const coverage = { kind: "principal_community", target: "Longevity Forum", why: "Specialist forum",
+      exposure: "Rinse at the planned strength", route: "rinse", duration: "two weeks", outcome: "continued use" } as const;
+    const plan = planResearchCoverage([{ coverage }], TARGET, "", SECRET)!;
+    const query = "rinse two weeks";
+    const sentence = "One report described the rinse for two weeks.";
+    const report = (community: string) => check({ answer_draft: `${input().answer_draft}\n\n${sentence}`,
+      community_searches: [{ community, platform: "forum", queries: [query],
+        threads_read: [{ url: "https://forum.example/thread" }] }] }, { research_coverage: {
+      plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
+    } });
+    expect(report("longevity forum").limits).not.toContain("The plan still leaves the principal community open for Longevity Forum.");
+    expect(advisoryNotes(report("General Forum"))).toContain(
+      "For the principal community (Longevity Forum) in task 1, give the matching search and the answer's own words on what it found.");
+  });
+
+  it("offers evidence matching only to a dev account with the switch or a live trial window", async () => {
+    let now = Date.now();
+    const { access, call, plan, finalize } = await researchTools({ researchTrialWindows: createResearchTrialWindows(() => now) });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject("auth0|planner"));
+    const evidence = [{ claim_quote: "Words missing from the draft", scope_quote: "The setting", fit: "direct", layer: "human" }];
+    const assertFeature = async (enabled: boolean, subject = "auth0|planner") => {
+      const planned = await plan(subject);
+      expect(planned.structuredContent, JSON.stringify(planned.structuredContent)).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+      expect(JSON.stringify(planned).includes("later_inputs.evidence_match")).toBe(enabled);
+      const notes = advisoryNotes(await finalize({}, { evidence_match: evidence }, subject));
+      const unknown = notes.find((note) => note.includes('Unknown later input "evidence_match"'));
+      if (enabled) {
+        expect(unknown).toBeUndefined();
+        expect(notes).toContain("evidence_match[0] needs the result's exact words from the draft.");
+      } else {
+        expect(unknown).toBeDefined();
+        expect(unknown?.split("Its later inputs: ")[1]).not.toContain("evidence_match");
+        expect(notes.some((note) => note.startsWith("evidence_match["))).toBe(false);
+      }
+    };
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", undefined);
+    await assertFeature(false);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "dev");
+    await assertFeature(true);
+    await assertFeature(false, "auth0|other");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "on");
+    await assertFeature(false);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "trial");
+    await assertFeature(false);
+    const opened = await call("manage_research_access", { action: "set_research_trial", later_inputs: {
+      researchTrial: { claimAccounting: false, hrpCore: false, indirectEvidence: false, evidenceMatch: true, minutes: 1 },
+    } });
+    expect(opened.structuredContent).toMatchObject({ ok: true, researchTrial: { evidenceMatch: true } });
+    await assertFeature(true);
+    await assertFeature(false, "auth0|other");
+    now += 60_001;
+    await assertFeature(false);
+  });
+
+  it("checks declared study scope and an untreated baseline in the draft without inferring meaning", () => {
+    const checkEvidence = (overrides: Record<string, unknown>, later: Record<string, unknown>) =>
+      assertNextStepsContract(finalizeResearch(input(overrides, later), { secret: SECRET, evidenceMatch: true }));
+    const claim = "Le délai a diminué de huit jours.";
+    const scope = "L'essai comparait les deux groupes en milieu hospitalier.";
+    const difference = "La question porte sur les soins à domicile.";
+    const human = "Les effets chez l'humain restent inconnus.";
+    const chance = "Le taux de référence des personnes non traitées est inconnu.";
+    const statement = [claim, scope, difference, human, chance].join(" ");
+    const evidence = { claim_quote: claim, scope_quote: scope, source_ids: [DOI],
+      fit: "indirect", fit_quote: difference, layer: "animal", human_quote: human,
+      chance: { state: "unknown", quote: chance } };
+    const result = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${statement}` }, { evidence_match: [evidence] });
+    expect(advisoryNotes(result).filter((note) => note.startsWith("evidence_match"))).toEqual([]);
+    const bad = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${claim}\n\n${scope}` }, { evidence_match: [{
+      ...evidence, chance: { state: "matched", quote: claim, source_ids: ["10.1000/other-paper"] },
+    }] });
+    const notes = advisoryNotes(bad).filter((note) => note.startsWith("evidence_match"));
+    expect(notes).toHaveLength(4);
+    expect(notes.join(" ")).toContain("comparable untreated group");
+    expect(bad.next_steps).toEqual([]);
+  });
+});
 
 // The note and the limit, word for word.
 const FORMS_ASK = "search the key name's other spellings, older names and synonyms, each with search_pubmed or " +
@@ -114,6 +317,34 @@ describe("the searches before a not-found claim: the final check", () => {
 
   // Owner answer 283a (9 Nov 2026): a verified OpenAlex search is the source beyond PubMed and Europe PMC, with no
   // declaration needed, and the limit names it among the searches made.
+  // Pins existing behavior that predates this change.
+  it("ties a declared historical route to its own search and keeps unsearched source families visible", () => {
+    const name = "Blue sleeve tracer";
+    const historicalName = "青鈴投与";
+    const query = `${historicalName} 人 追跡`;
+    const absence = "No human study of the blue sleeve route turned up in these searches.";
+    const ask = (signedQuery: string) => check({
+      research_target: "Has blue sleeve tracer administration been studied in people?",
+      receipts: [sign("study_audit", { doi: DOI, content: "a".repeat(16) }), searched(signedQuery, "openalex")],
+      absence_claims: [{ quote: absence, state: "support_not_located" }],
+      answer_draft: `[Trial](https://doi.org/${DOI}) (${AUDITED}) tested ${name} by another route. ${absence}\n\n` +
+        communitySkipCaveat(REASON)
+    }, { key_name: name, name_forms: [{ form: historicalName, query }] });
+    const adjacent = ask(`${historicalName} 化学 屈折`);
+    expect(formNotes(adjacent)).toHaveLength(1);
+    expect(adjacent.limits).toContain("Where this answer says something was not found, it means the searches made " +
+      "here (OpenAlex (all journals)) did not find it, and they did not cover older or variant terms, citation chains " +
+      "and grey literature; that is not evidence that it does not exist.");
+
+    const matched = ask(query);
+    expect(formNotes(matched)).toEqual([]);
+    expect(sweepNotes(matched)).toEqual([]);
+    expect(matched.limits).toContain("Where this answer says something was not found, it means the searches made " +
+      "here (OpenAlex (all journals)) did not find it, and they did not cover citation chains and grey literature; " +
+      "that is not evidence that it does not exist.");
+    expect(matched.next_steps).toEqual([]);
+  });
+
   it("takes a verified all-journal search as journals outside PubMed and Europe PMC covered", () => {
     const result = check({ receipts: [...input().receipts as string[], searched(`${NAME} toxicity`, "openalex")] });
     expect(sweepNotes(result)).toEqual([sweep(FORMS_ASK)]);
