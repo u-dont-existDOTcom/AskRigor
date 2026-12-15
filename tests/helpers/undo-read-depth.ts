@@ -1,4 +1,5 @@
 import { undoDeepResearchSavingPolicy } from "./undo-deep-research-saving.js";
+import { undoOrdinaryLogicUniversal } from "./undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect } from "vitest";
@@ -109,6 +110,7 @@ export async function undoOwnerQuestions152And153Hrp(text: string): Promise<stri
 }
 
 export async function undoOwnerQuestion153Universal(text: string): Promise<string> {
+  text = await undoOrdinaryLogicUniversal(text);
   return undoRecordedEdits(text, "universal", "2026-10-21-owner-question-153-universal.json");
 }
 

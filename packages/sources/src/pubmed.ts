@@ -42,7 +42,9 @@ const searchInputSchema = z.object({
   query: z.string().trim().min(1).max(5_000),
   dateRange: dateRangeSchema.optional(),
   pageSize: z.number().int().positive().max(MAX_PAGE_SIZE).optional(),
-  cursor: z.string().min(1).max(4_096).optional()
+  cursor: z.string().min(1).max(4_096).optional(),
+  // AskRigor#527: newest publication first (ESearch's pub_date). PubMed has no order by citations.
+  sort: z.enum(["date"]).optional()
 }).strict();
 const cursorSchema = z.object({
   retstart: z.number().int().min(0).max(PUBMED_ESEARCH_LIMIT - 1)
@@ -91,6 +93,8 @@ export interface SearchPubmedInput {
   dateRange?: PubmedDateRange;
   pageSize?: number;
   cursor?: string;
+  /** date: newest publication first (ESearch's pub_date); left out, ESearch's own order (newest added first). */
+  sort?: "date";
 }
 
 export interface PubmedSearchRecord {
@@ -143,7 +147,7 @@ export const searchPubmed = async (
     throw new Error("Invalid PubMed search input");
   }
   const parsedConfig = parseConfig(config);
-  const { query, dateRange, cursor } = parsedInput.data;
+  const { query, dateRange, cursor, sort } = parsedInput.data;
   const requestedPageSize = parsedInput.data.pageSize ?? DEFAULT_PAGE_SIZE;
   const retstart = parseCursor(cursor);
   const pageSize = Math.min(requestedPageSize, PUBMED_ESEARCH_LIMIT - retstart);
@@ -164,6 +168,7 @@ export const searchPubmed = async (
     url.searchParams.set("retmode", "json");
     url.searchParams.set("retstart", String(retstart));
     url.searchParams.set("retmax", String(pageSize));
+    if (sort === "date") url.searchParams.set("sort", "pub_date");
     if (dateRange !== undefined) {
       url.searchParams.set("datetype", "pdat");
       url.searchParams.set("mindate", dateRange.start.replaceAll("-", "/"));

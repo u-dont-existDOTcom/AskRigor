@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Restart AskRigor sign-in from your app or find the correct connector address for Gemini.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Sign-in help | AskRigor</title>
+  <link rel="canonical" href="https://askrigor.com/sign-in-help">
+  <link rel="icon" href="/assets/askrigor-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header"><div class="shell masthead">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
+    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
+  </div></header>
+  <main id="content" class="shell">
+    <h1>AskRigor couldn't sign you in</h1>
+    <p id="restart-sign-in">Return to the app where you use AskRigor and start sign-in again from its connector settings. Skip bookmarks, old sign-in links and the browser’s back button.</p>
+    <p id="gemini-sign-in">Adding AskRigor to Gemini? Remove it and add it again with this address: <code>https://mcp.askrigor.com/mcp/gemini</code>. <a href="/add#gemini">Follow the Gemini setup steps</a>.</p>
+    <p>See how to <a href="/add">add AskRigor</a> to your app. If sign-in still fails, visit <a href="/support">Support</a>.</p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-row"><p>AskRigor is a product operated by Mayan Roots LLC. <a href="mailto:joel@askrigor.com">joel@askrigor.com</a></p><nav aria-label="Footer navigation"><ul class="nav-list"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support AskRigor</a></li></ul></nav></div></footer>
+  <script>
+    (() => {
+      const { search, pathname, hash } = window.location;
+      if (!search) return;
+
+      const query = new URLSearchParams(search);
+      const googleClientPrefix = "https://accountlinking.google.com/clientidmetadata/";
+      const client = query.get("client_id") ?? "";
+      const description = query.get("error_description") ?? "";
+      if (client.startsWith(googleClientPrefix) || description.startsWith("Unknown client: " + googleClientPrefix)) {
+        document.getElementById("restart-sign-in").before(document.getElementById("gemini-sign-in"));
+      }
+      window.history.replaceState(null, "", pathname + hash);
+    })();
+  </script>
+</body>
+</html>

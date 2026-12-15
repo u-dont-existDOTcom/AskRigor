@@ -1,5 +1,9 @@
+import { withoutResearchRecordInputs } from "./research-record-note.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { fullResearchWorkSchema } from "./full-research.js";
+import { communityReadingSchema } from "./community-reading.js";
+import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./connector-input-schema.js";
 import { laterUserObservationSchema, openLeadsSchema, researchPlanSchema } from "./carried-state.js";
@@ -11,9 +15,15 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
+import { reportedExecutionSchema } from "./version.js";
+import { textualAbsencesSchema } from "./textual-absence.js";
+import { materialIdentitySchema } from "./material-identities.js";
+import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
+import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
 import { placementsInputSchema } from "./atlas/placement-review.js";
 import { reportVerdictSchema } from "./atlas/report-review.js";
 import { atlasReportShareSchema, reportNumberSchema } from "./atlas/report-door.js";
@@ -24,8 +34,12 @@ import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
-import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, framingSchema, researchMenuSchema, researchSteeringInputSchema }
+import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
+import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
+  SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
+import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, claimsResearchMenuSchema, framingSchema, researchSteeringInputSchema }
   from "./research-steering.js";
+import { RESEARCH_TRIAL_MAX_MINUTES, researchTrialInputSchema } from "./research-trial.js";
 
 /**
  * list_calls' page: the calls received before a time, as a previous listing's next_before gave it (the review of 12 Nov
@@ -39,6 +53,19 @@ export const callsPageSchema = z.object({
 
 /** search_europe_pmc's later index (owner answer 283a): europe_pmc, the default, or all_journals (OpenAlex). */
 export const SEARCH_INDEXES = ["europe_pmc", "all_journals"] as const;
+
+/**
+ * AskRigor#527 (owner answer 424a, 27 Nov 2026): a literature search marked as the open discovery search, and its order.
+ * Later inputs of the three searches that can be it, so no app's tool list changes (open-discovery.ts).
+ */
+const DISCOVERY_SEARCH_INPUTS = {
+  discovery: z.boolean().optional().describe(DISCOVERY_SEARCH_DESCRIPTION),
+  sort: z.enum(SEARCH_SORTS).optional().describe(SEARCH_SORT_DESCRIPTION),
+};
+/** The owner's addition of 27 Nov 2026: a search of people's reports marked as the open discovery search. */
+const COMMUNITY_DISCOVERY_INPUT = {
+  discovery: z.boolean().optional().describe(COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION),
+};
 
 /**
  * The person's own words about the question, as the AI passes them on in later_inputs.asked (owner answer 298b): one
@@ -95,7 +122,23 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
+  submit_research_contribution: {
+    exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
+  },
   finalize_research: {
+    full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
+    community_reading: communityReadingSchema.optional(),
+    material_identity: materialIdentitySchema.optional().describe(
+      "For results where exact material identity could change the comparison, declare the links from species or product " +
+      "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
+      "result's draft quote, give its detection limit when below detection, and declare whether the numerical comparison " +
+      "matches the samples. The notes check these declarations and do not judge comparative evidence."),
+    reported_execution: reportedExecutionSchema.optional()
+      .describe("The runner version when used and the reasoning setting when the surface reports it."),
+    textual_absences: textualAbsencesSchema.optional().describe(
+      "Use for exact wording in a named text, separately from empirical and clinical absence_claims. Give its exact draft " +
+      "quote, corpus, terms and coverage_limits, and each document's identifier, edition where known and full-text " +
+      "receipt also passed in receipts. AskRigor checks authenticated extracts while held. The result is advisory."),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
@@ -146,6 +189,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "full text read), beside or in the sentence citing it, in the answer's language, copied from answer_draft. " +
         "A cited key source without an entry, or whose quote the answer doesn't show, holds the answer back under the " +
         "reading-depth check."),
+    // Owner answer 507a. Both forms use the existing later input.
+    audit_limits: auditLimitsInputSchema.optional()
+      .describe("For each area a key source's method audit in this research marked (a limit, something it could not " +
+        "establish from the paper, or a program the paper does not describe): " + AUDIT_LIMITS_GUIDANCE +
+        " Give one entry per marked area. Use the study's id from key_sources and " +
+        "the audit's area name. Give either {source, area, quote} with words copied from answer_draft or " +
+        `{source, area, reason} with your explanation. A reason can have up to ${AUDIT_LIMITS_LIMITS.reasonCharacters} characters. ` +
+        `The check keeps the first ${AUDIT_LIMITS_LIMITS.entries} usable entries. Any uncovered areas stay in a note. ` +
+        "None of it holds the answer back."),
     // The free Claude test of 5 Nov 2026 (absence-searches.ts): before saying something was not found, the key name's
     // other spellings, older names and synonyms, each searched, and a source beyond PubMed and Europe PMC.
     name_forms: nameFormsSchema.optional()
@@ -211,6 +263,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("Only for AskRigor's own news check: the news card, as the news check's instructions give its fields. " +
         "AskRigor checks it, looks its backing lines up in the texts it fetched, signs it into the receipt and, for " +
         "the owner's news run, stages it privately for the day's call."),
+    // AskRigor#527 (owner answer 424a): whether the question was open, and the families its open discovery search
+    // turned up. Read from the raw call (open-discovery.ts, reviewOpenDiscovery), so any value parses here and every
+    // problem is a note: it never holds back the answer.
+    open_discovery: z.unknown().optional().describe(OPEN_DISCOVERY_DESCRIPTION),
   },
   // Owner answer 219b: the card exactly as finalize_research checked it, its findings' declarations included.
   save_research_findings: {
@@ -219,8 +275,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "draws_on_youtube_comments as that call had it.")
   },
   // The owner regressions on #412's build (judged 6 Nov 2026): doi's newer form, which takes the "<" and ">" of older
-  // SICI-form DOIs, refused by the published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such a DOI
-  // fits the published field too.
+  // SICI-form DOIs, refused by the older published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such
+  // a DOI fits that older field too. The published pattern takes them since the research record's refresh (owner answer
+  // 484b); this form stays for apps that hold the older list.
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
@@ -232,13 +289,21 @@ const LATER_INPUT_SHAPES = Object.freeze({
     index: z.enum(SEARCH_INDEXES).optional()
       .describe("all_journals: search OpenAlex, a free index of nearly all journals, instead of Europe PMC, for papers " +
         "in journals PubMed and Europe PMC don't index, such as many plant, food, farming and regional journals. " +
-        "Only the query, date_range, page_size (up to 50) and cursor go to OpenAlex. europe_pmc, the default, " +
-        "searches Europe PMC.")
+        "Only the query, date_range, page_size (up to 50), cursor and sort go to OpenAlex. europe_pmc, the default, " +
+        "searches Europe PMC."),
+    ...DISCOVERY_SEARCH_INPUTS,
   },
+  search_pubmed: { ...DISCOVERY_SEARCH_INPUTS },
+  search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
   search_youtube: {
     channel_id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/u).optional()
-      .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel.")
+      .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel."),
+    ...COMMUNITY_DISCOVERY_INPUT,
+    // Owner answer 456 1a (2 Dec 2026): read by parseCallerCandidateList, which words its own problems.
+    candidate_list: z.unknown().optional().describe(CANDIDATE_LIST_DESCRIPTION),
   },
+  survey_youtube_community: { ...COMMUNITY_DISCOVERY_INPUT },
+  search_reddit_threads: { ...COMMUNITY_DISCOVERY_INPUT },
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
@@ -252,8 +317,13 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
         "nothing else.")
   },
-  // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
   manage_research_access: {
+    full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
+    // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
+    keepFailedSearches: z.boolean().optional(),
+    // The one-use code offered only when revoking access would delete this person's research record.
+    confirmRecordDeletion: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
+    // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
     sharedAnswer: sharedAnswerInputSchema.optional()
       .describe("With share_answer: the de-identified copy the person saw and confirmed."),
     shareCode: shareCodeSchema.optional()
@@ -267,7 +337,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
     framing: framingSchema.optional()
       .describe("With register_plain_answer: the question the person most likely means, premises that look inverted " +
         "or unclear, and questions that could redirect the research."),
-    researchMenu: researchMenuSchema.optional()
+    // Owner answer 413a: with the fields that account for the plain answer's claims, which reach this schema only on an
+    // account that has them (readResearchMenu).
+    researchMenu: claimsResearchMenuSchema.optional()
       .describe("With plan_research, after a quick screen: the research target, the next tasks with their kind and " +
         "what each could change, and the person's allocation once given."),
     // Owner answer 298b (13 Nov 2026): the person's own words, for AskRigor's own planning call on a dev account. Read
@@ -297,8 +369,24 @@ const LATER_INPUT_SHAPES = Object.freeze({
     pauseMinutes: z.number().int().min(0).max(PLANNER_PAUSE_MAX_MINUTES).optional()
       .describe(`With pause_research_planner, on a dev account for a test round only: whole minutes from now, at most ` +
         `${PLANNER_PAUSE_MAX_MINUTES}, to pause AskRigor's own planning call; 0 ends the pause.`),
+    // Owner answers 413a and 412a, and P90 (24 Nov 2026), and the full-protocol line (28 Nov 2026): a dev account's test
+    // window for the changes behind switches.
+    researchTrial: researchTrialInputSchema.optional()
+      .describe("With set_research_trial, on a dev account for a test round only: claimAccounting, hrpCore and " +
+        "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), " +
+        "for minutes whole " +
+        `minutes from now, at most ${RESEARCH_TRIAL_MAX_MINUTES}; 0 ends the window.`),
+    // Owner answer 412a (24 Nov 2026): the AI says it holds HRP's core in this conversation, so it is not sent again. Any
+    // value is accepted: one that is not the core's digest says nothing, and never refuses a registration (holdsHrpCore).
+    hrpCoreHeld: z.unknown().optional()
+      .describe("With register_plain_answer, when an earlier result of this conversation gave HRP's core: the first 16 " +
+        "characters of its scope_sha256, as that result gave them, so the core is not sent again."),
   },
   review_research_contribution: {
+    topicPrivacyReview: topicPrivacyReviewSchema.optional()
+      .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
+    integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
+      .describe("accept_finding/edit_finding: exact-source and final-wording publication-integrity audits. Status or owner confirmation alone cannot establish claim usability."),
     sharedAnswerId: sharedAnswerIdSchema.optional()
       .describe("With read_shared_answer or delete_shared_answer: the ID list_shared_answers gave."),
     // Owner answers 229a and 231a: findings kept for AskRigor's research only.
@@ -623,8 +711,14 @@ export function withLaterInputs(
     inputSchema: input,
     publishedInputSchema: publication,
     runtimeSchema,
-    execute: async (raw, extra) => {
+    execute: async (supplied, extra) => {
+      const raw = withoutResearchRecordInputs(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
+      if (tool === "manage_research_access") {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+          if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
+      }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {
         return inputError(problems.map(({ path, message }) => `${issuePath(path)}: ${message}`));
@@ -633,7 +727,8 @@ export function withLaterInputs(
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);
-      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged));
+      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged),
+        { reportInput: true });
       if (!parsed.success) return inputError(issueProblems(parsed.error.issues, [], additions));
       return execute(parsed.data, extra);
     },
@@ -645,6 +740,29 @@ function issuePath(parts: readonly PropertyKey[]): string {
     ? `${text}[${part}]` : `${text}${text ? "." : ""}${String(part)}`, "") || "(input)";
 }
 
+function correctionForIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === "invalid_value") {
+    const values = issue.values.map((value) => typeof value === "string" ? JSON.stringify(value) : String(value));
+    return `Invalid option: expected one of ${values.join(", ")}. Choose an accepted value.`;
+  }
+  if (issue.code === "invalid_type") {
+    return issue.input === undefined ? `This field is required. Supply a ${issue.expected}.`
+      : `Expected type ${issue.expected}. Supply a value of the expected type.`;
+  }
+  if (issue.code !== "too_big" && issue.code !== "too_small") return issue.message;
+
+  const lower = issue.code === "too_small";
+  const measure = issue.origin === "string" ? " characters" : issue.origin === "array" || issue.origin === "set" ? " items" : "";
+  const bound = lower ? issue.minimum : issue.maximum;
+  const relation = issue.exact ? "exactly" : lower
+    ? issue.inclusive === false ? "more than" : "at least"
+    : issue.inclusive === false ? "fewer than" : "at most";
+  const correction = issue.origin === "string" ? lower ? "Lengthen this text." : "Shorten this text."
+    : measure === " items" ? lower ? "Add items to this collection." : "Remove items from this collection."
+    : "Use a value within the indicated limit.";
+  return `Expected ${relation} ${bound}${measure}. ${correction}`;
+}
+
 function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = [], later = new Set<string>()): string[] {
   return issues.flatMap((issue) => {
     const path = [...prefix, ...issue.path];
@@ -652,7 +770,7 @@ function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[
     const paths = issue.code === "unrecognized_keys" ? issue.keys.map((key) => [...path, key]) : [path];
     return paths.map((parts) => {
       if (later.has(String(parts[0]))) parts = ["later_inputs", ...parts];
-      return `${issuePath(parts)}: ${issue.message}`;
+      return `${issuePath(parts)}: ${correctionForIssue(issue)}`;
     });
   });
 }

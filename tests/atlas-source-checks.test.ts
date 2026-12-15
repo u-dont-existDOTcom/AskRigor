@@ -184,7 +184,7 @@ describe("a DOI: its Crossref work and its update markers", () => {
     });
   });
 
-  it("asks the owner to clear an expression of concern or a correction, and keeps the source as support", async () => {
+  it("keeps an unaudited expression of concern unresolved while acknowledging a correction", async () => {
     stubProviders({
       "crossref 10.0000/synthetic-concern":
         body(workWithNotice("10.0000/synthetic-concern", "expression-of-concern", "Expression of concern")),
@@ -200,7 +200,7 @@ describe("a DOI: its Crossref work and its update markers", () => {
           notices: [{ type: "expression_of_concern", date: "2025-05-06", doi: "10.0000/synthetic-concern.notice" }]
         },
         needsConfirmation: true,
-        binding: "supports"
+        binding: "context_only"
       },
       {
         retraction: { status: "corrected_or_updated" },
@@ -353,7 +353,7 @@ describe("a PMCID: Europe PMC's record", () => {
         record: { pmcid: "PMC3333333", title: "A record with no PMID or DOI", year: "2020" },
         retraction: { status: "unknown", via: [], notices: [] },
         needsConfirmation: true,
-        binding: "supports"
+        binding: "context_only"
       }
     ]);
     expect([...requests].sort()).toEqual(["europepmc PMCID:PMC2222222", "europepmc PMCID:PMC3333333", "pubmed 52123456"]);

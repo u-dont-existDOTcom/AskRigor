@@ -125,6 +125,23 @@ describe("free InfoAccess Streamable HTTP client", () => {
     await expectRetrievalError({ isError: true, content: [{ type: "text", text: PRIVATE_MESSAGE },
       { type: "text", text: `Article request failed (not_found): ${PRIVATE_MESSAGE}` }] }, "not_found");
   });
+  it.each(["structuredContent", "text"])("downloads a PDF from %s metadata without a resource link", async (format) => {
+    const upstream = await pdfUpstream((pdf) => {
+      const link = pdf.content[0]!;
+      if (link.type !== "resource_link") throw new Error("Missing fixture link");
+      const metadata = { download_url: link.uri, bytes: link.size, sha256: link._meta?.sha256 };
+      return format === "structuredContent"
+        ? { structuredContent: metadata, content: [] }
+        : { content: [{ type: "text", text: JSON.stringify(metadata) }] };
+    });
+    try {
+      await expect(upstream.client().fetchPdf(DOI)).resolves.toEqual(upstream.pdf);
+      expect(upstream.requests).toHaveBeenCalledTimes(1);
+      expect(upstream.documentRequests).toHaveBeenCalledTimes(1);
+    } finally {
+      await upstream.close();
+    }
+  });
   it("uses a Bearer token with the actual MCP transport and only calls get_article_pdf", async () => {
     const bytes = syntheticPdf(syntheticArticleText(`Synthetic transport study DOI ${DOI}`));
     const sha256 = createHash("sha256").update(bytes).digest("hex");

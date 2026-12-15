@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 
@@ -50,7 +51,7 @@ describe("root clinical-management and patient-specific safety gates", () => {
   it("places both Critical gates before ranking and outside Functional Health Coaching", async () => {
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
     expect(XMLValidator.validate(hrp)).toBe(true);
-    expect(hrp).toMatch(/version="20\.6\.46" revisionDate="2026-11-22"/u);
+    await expectCurrentProtocol("hrp", hrp);
 
     const management = '<ClinicalManagementPreservationGate priority="Critical">';
     const safety = '<PatientSpecificInterventionSafetyReconciliationGate priority="Critical">';

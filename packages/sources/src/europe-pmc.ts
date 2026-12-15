@@ -26,7 +26,9 @@ const searchInputSchema = z.object({
   pageSize: z.number().int().min(1).max(MAX_PAGE_SIZE).optional(),
   cursor: z.string().min(1).max(4_096).optional(),
   // "core" records carry the abstract; the default "lite" records do not.
-  resultType: z.enum(["lite", "core"]).optional()
+  resultType: z.enum(["lite", "core"]).optional(),
+  // AskRigor#527: newest publication first, or most cited first; left out, Europe PMC's own relevance order.
+  sort: z.enum(["date", "citations"]).optional()
 }).strict();
 const flagSchema = z.union([z.boolean(), z.enum(["Y", "N"])]).nullable().optional();
 const providerRecordSchema = z.object({
@@ -64,7 +66,12 @@ export interface SearchEuropePmcInput {
   pageSize?: number;
   cursor?: string;
   resultType?: "lite" | "core";
+  /** date: newest publication first; citations: most cited first; left out, Europe PMC's own relevance order. */
+  sort?: "date" | "citations";
 }
+
+/** Europe PMC's own words for each order (its REST search's sort parameter). */
+const EUROPE_PMC_SORTS = { date: "P_PDATE_D desc", citations: "CITED desc" } as const;
 
 export interface EuropePmcDateRange {
   start: string;
@@ -96,7 +103,7 @@ export const searchEuropePmc = async (
     throw new Error("Invalid Europe PMC search input");
   }
 
-  const { query, dateRange, cursor, resultType } = parsedInput.data;
+  const { query, dateRange, cursor, resultType, sort } = parsedInput.data;
   const pageSize = parsedInput.data.pageSize ?? DEFAULT_PAGE_SIZE;
   const cursorMark = cursor ?? "*";
   const providerQuery = dateRange === undefined
@@ -114,6 +121,7 @@ export const searchEuropePmc = async (
     url.searchParams.set("pageSize", String(pageSize));
     url.searchParams.set("cursorMark", cursorMark);
     if (resultType !== undefined) url.searchParams.set("resultType", resultType);
+    if (sort !== undefined) url.searchParams.set("sort", EUROPE_PMC_SORTS[sort]);
 
     let response: unknown;
     try {
@@ -131,7 +139,10 @@ export const searchEuropePmc = async (
 
     const { hitCount, nextCursorMark, request, resultList } = parsedResponse.data;
     const data = resultList.result.map(normalizeRecord);
+    // A sorted search's echo names its order; an echo that names another order is not this search's answer.
+    const echoedSort = (request as { sort?: unknown }).sort;
     if (
+      (sort !== undefined && echoedSort !== undefined && echoedSort !== EUROPE_PMC_SORTS[sort]) ||
       request.queryString !== providerQuery ||
       request.cursorMark !== cursorMark ||
       request.pageSize !== pageSize ||

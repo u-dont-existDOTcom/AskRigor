@@ -17,11 +17,7 @@ import {
   loadProtocolSnapshot,
   verifyProtocolIntegrity
 } from "@askrigor/protocol";
-
-const HRP_SHA_256 =
-  "d7dd99297c422faa381ef4ecb0db1a95ed0ad27ed52a1f574fc458c47dab6e65";
-const UNIVERSAL_SHA_256 =
-  "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 describe("canonical protocol loader", () => {
   let actualReadFile: typeof import("node:fs/promises").readFile;
@@ -34,12 +30,28 @@ describe("canonical protocol loader", () => {
     readFileMock.mockImplementation(actualReadFile);
   });
 
-  it("derives the HRP manifest from its root attributes", async () => {
-    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({
-      name: "HRP",
-      version: "20.6.46",
-      revisionDate: "2026-11-22"
-    });
+  // This is the only place to update current manifests at a protocol release. Historical fixtures stay fixed.
+  it.each([
+    {
+      protocol: "hrp" as const,
+      expected: {
+        name: "HRP",
+        version: "20.6.54",
+        revisionDate: "2026-12-03",
+        sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+      }
+    },
+    {
+      protocol: "universal" as const,
+      expected: {
+        name: "AskRigor.com universal saved instructions",
+        version: "20.5.48",
+        revisionDate: "2026-12-02",
+        sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
+      }
+    }
+  ])("pins the released $protocol manifest to the canonical bytes", async ({ protocol, expected }) => {
+    await expect(getProtocolManifest(protocol)).resolves.toEqual(expected);
   });
 
   it("requires the HRP 20.5.18 premise-integrity and truth-priority gate", async () => {
@@ -253,9 +265,7 @@ describe("canonical protocol loader", () => {
       return text.slice(start, end).replace(/\s+/g, " ");
     };
 
-    expect(text).toMatch(
-      /<Protocol name="HRP" version="20\.6\.46" revisionDate="2026-11-22"/
-    );
+    await expectCurrentProtocol("hrp", text);
     for (const required of [
       '<Revision version="20.5.19" priority="Critical">',
       '<TreatmentLandscapeAndVideoSelectionGate priority="Critical">',
@@ -486,19 +496,13 @@ describe("canonical protocol loader", () => {
     ).rejects.toThrow("Protocol SHA-256 mismatch");
   });
 
-  it("accepts the published digest for the canonical HRP file", async () => {
-    await expect(verifyProtocolIntegrity("hrp", HRP_SHA_256)).resolves.toMatchObject({
-      name: "HRP",
-      sha256: HRP_SHA_256
-    });
-  });
-
-  it("derives the Universal manifest from its root attributes", async () => {
-    await expect(getProtocolManifest("universal")).resolves.toMatchObject({
-      name: "AskRigor.com universal saved instructions",
-      version: "20.5.46",
-      revisionDate: "2026-10-21"
-    });
+  it.each([
+    { protocol: "hrp" as const, file: "HRP_Full.xml" },
+    { protocol: "universal" as const, file: "Universal_Instructions.xml" }
+  ])("accepts the digest of the canonical $protocol file", async ({ protocol, file }) => {
+    const bytes = await actualReadFile(new URL(`../protocols/${file}`, import.meta.url));
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    await expect(verifyProtocolIntegrity(protocol, digest)).resolves.toEqual(await getProtocolManifest(protocol));
   });
 
   it("preserves the Universal 20.5.12 premise-integrity and truth-priority gate", async () => {
@@ -537,7 +541,7 @@ describe("canonical protocol loader", () => {
 
     expect(snapshot.text).toBe(original);
     expect(snapshot.manifest).toEqual(await getProtocolManifest("universal"));
-    expect(snapshot.manifest.sha256).toBe(UNIVERSAL_SHA_256);
+    expect(snapshot.manifest.sha256).toBe(createHash("sha256").update(original).digest("hex"));
   });
 
   it.each([
@@ -562,13 +566,6 @@ describe("canonical protocol loader", () => {
     expect(snapshot.manifest.sha256).toBe(
       createHash("sha256").update(bytes).digest("hex")
     );
-  });
-
-  it("accepts the published digest for the canonical Universal file", async () => {
-    await expect(verifyProtocolIntegrity("universal", UNIVERSAL_SHA_256)).resolves.toMatchObject({
-      name: "AskRigor.com universal saved instructions",
-      sha256: UNIVERSAL_SHA_256
-    });
   });
 
   it("preserves every Universal 20.5.11 return-artifact closure gate", async () => {

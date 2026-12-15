@@ -128,6 +128,29 @@ annoying". Released 9 November 2026:
   only a person's yes made one. A trigger clears the pair whenever a write moves `activated_at` without it (an image
   from before 0031, or the hold and restore scripts), so a stale way of acceptance never stays: `acceptedBy` then reads
   `null`, not recorded. `access.acceptance` is runtime-only; the published tool lists don't change.
+- **A yes on AskRigor's terms page at sign-in** (owner answer 419a, 26 November 2026; built, not yet released; plan
+  `docs/superpowers/plans/2026-11-25-terms-at-sign-up.md`). `/account/terms`, between Auth0's post-login Action
+  (`ops/auth0/actions/terms-at-first-sign-in.js`) and Auth0's `/continue`, shows this notice word for word. Accept
+  writes the record `accept_free_contributor` writes, through the same service method and agreement, with
+  `notice_accepted_by` `PERSON_SIGN_IN_PAGE` (migration `0044_research_notice_sign_in_page` admits it); `inspect` shows
+  it as the person's own yes, and only for the notice version the page showed (a page showing an earlier one is shown
+  again with the current one). Decline writes nothing and Auth0 ends the sign-in. Each of the Action's tokens answers
+  once: the first answer is kept by the token's SHA-256 until the token expires (`research_terms_page_answers`), so a
+  copy of the page's address records nothing and a Decline never becomes a yes. When the page can't take an answer (the
+  database, a secret or issuer that differs from the Action's, an expired or altered token) it lets the sign-in go on
+  with a signed "not recorded" answer, writing nothing. The page asks nothing of an account whose yes covers the current
+  notice, of the owner's own free login (the standing instruction still records its acceptance at its next research
+  call) or of an active paid private account, which it never switches to free use; it lets them through at once. `accept_free_contributor` stays for the sign-ins the page doesn't reach (token
+  renewals, `prompt=none`, a login from before the Action) and for apps that never sign in again, and the research
+  tools' refusal stays the backstop.
+- **A yes in Gemini's sign-in** (built 27 November 2026 for the owner's "gemini is still not working"; not yet
+  released). Gemini can't show this notice in its chat, so AskRigor's own sign-in step for Gemini shows it, after the
+  login and before "Connect Google Gemini to AskRigor?", to an account whose yes doesn't cover the current notice, and
+  decides the answer with the terms page's own code (`apps/research-mcp/src/account-terms/decision.ts`): Accept writes
+  the same record, `PERSON_SIGN_IN_PAGE`, only for the version shown; each step answers once (its form token's SHA-256
+  in `research_terms_page_answers`). Decline writes nothing, and the person can still connect Gemini; its research
+  refusal says to remove AskRigor in Gemini's settings and add it again to see the notice. Accounts the terms page asks
+  nothing of go straight to Allow.
 
 Version 4 (owner answer 171) kept every other sentence of v3 and made exactly
 these three changes:
@@ -481,7 +504,7 @@ The target is copied only through
 300 characters; longer targets use the existing placeholder. `heldVariants` still selects a result within the
 client byte limit. A handed-over research or light plan, or an aside, gets no outline.
 
-The dev planner rubric is `2026-11-22.3`: consider both sold and self-prepared forms, give the likely form its own
+The dev planner rubric is `2026-11-27.3`: consider both sold and self-prepared forms, give the likely form its own
 task when strength, content or use differs much, and name the nearest form or reading left out. Owner answer 402a
 also includes the tradition's own sources and material differences for traditional, regional or folk concepts,
 claims, remedies, diagnoses or practices, including safety questions with no system named; safety and benefit
@@ -494,9 +517,183 @@ living traditions' own accounts and benefit/harm checks matched to the actual pr
 Explicit topic/source limits are honoured, excluded source work is omitted, confined treatment, diagnostic,
 administrative and lookup requests are not widened, and the search is not added during an emergency. Overlapping
 work is combined, only distinct questions split, and serious-risk tasks and existing task limits are preserved.
+Owner answer 424a (AskRigor#527, HRP 20.6.48 OpenDiscoveryBeforeShortlist) puts first, for an open request for ways
+to address a health problem or goal, an open discovery search: a study or registry search seeded only by the
+condition, its stage and the outcomes that matter, never by an option's name. The planner marks that task
+`discovery` and gives its searches in `discovery_searches`, with a task after it that follows up by name the families
+it turns up: in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes,
+treatment or therapy) joined by AND over about the last five years, in the source's own order (`relevance`); in
+ClinicalTrials.gov the condition's names, newest first. Rubric `2026-11-27.1` gave no query form, and its plans' bags
+of words with study designs in them found 1 to 8 PubMed records or old reviews first (the plan's outcome test).
+Rubric `2026-11-27.3` adds people's reports when they could matter: the task that reads them is marked too, kept
+second, with a reddit and a youtube search in people's own words for the condition, its stage and the outcomes. Whether a request is open is the planner's judgment; code keeps only the first marked study or registry search,
+puts it first, and never adds one. The menu carries the mark and the searches, plan_research always recommends the
+task, and its go-ahead names the searches. Every account's screen and structured framing next step carry the same
+instruction after the 410b sentence. Requests confined to named options, standard care, a diagnosis or a lookup, and
+emergencies, are not widened.
 Ask-first stops remain before the screen guidance. Part B is not built:
 ordinary accounts' steering judgment and form questions, guided approval and existing time checkpoints retain their
 decisions. No live steering acceptance is claimed; nothing here says steering has been proven to work.
+
+### The menu accounts for the quick answer's claims (owner answer 413a, 24 November 2026; built, switched off, not released)
+
+Where `ASKRIGOR_CLAIM_ACCOUNTING` holds for the account (the switches, below), and nowhere else:
+
+- `inspect` asks for the claims a person would act on, decide by or repeat as fact: usually 2 or 3, one when the answer is
+  one point, at most five, the most specific sentence for each, with the verdicts on the question's premises first and
+  the sentence that answers the question always among them. The result of `register_plain_answer` lists them from 1 (0 on
+  every other account) and its receipt signs that (`first`), so the final check's message about claims
+  `plain_answer_comparison` leaves out numbers them the same way.
+- A menu's tasks may each give `claims`, the numbers of the claims they could confirm or correct (one task may cover
+  several, but only where its own result could show each of them wrong: the task that reads the study or source that
+  settles a claim covers it, the search that finds that source does not), and the menu may give `left_out`, each claim no
+  task covers, word for word, with why, in the person's language and at most 120 characters. The screen's instructions, the
+  menu's shape and `menu_outline` say so; the outline's placeholders, sent back unchanged, read as not given. On any other
+  account both fields are no part of a menu: left out and named, as any unknown field.
+- `plan_research`, with the receipt of a plain answer registered so, says where each registered claim stands, exactly and
+  only from what the menu declares: numbers, and each left-out claim's digest compared with the receipt's.
+  `researchMenu.claims` gives each
+  by number with its tasks, or its words and why, or neither. A number past the claims, or a left-out claim that was not
+  registered, is named among the result's problems; nothing refuses a menu for either. After the tasks the text lists
+  each claim no task covers: "Not on this plan, so not checked: ..."; where the tasks are ChatGPT's record for the answer,
+  it says to give those lines in the answer. `next_step` says the same to an app that reads only the structured content. A
+  claim whose words the menu did not give stands by its number, for the AI to put its words in place. A task that covers a
+  claim counts as one that could change how sure the answer is, in the recommendation and in every decision made from the
+  menu; the menu's digest, AskRigor's mark and the "you decide" call keep the tasks as given.
+- The ask's rule for the person's reply names the tasks' `claims` and `left_out`, and a go-ahead says to keep both. A call for
+  the same menu (its `menu_digest` names the same tasks) that declares no claim at all says nothing of any claim, and one
+  problem asks for both back with the next call; learn mode keeps no choice from it when a task of it is detail.
+- A menu whose claims' numbers contain 0 is counted from 0: each number is read one higher, and a problem says so. With the
+  last claim's number beside a 0 none of its numbers is used, and a problem says that they start at 1. A planning call's own
+  reply is read the same way.
+- AskRigor's own plan, on a dev account: the same rubric with one paragraph more and the same reply's shape with both
+  fields required, kept in the hour's cache under a version of its own. A kept plan's claims are found again by a SHA-256
+  of each claim's text when the registration's claims changed; a claim the plan does not know is left out without a why.
+  Where AskRigor made the plan, the registration and `inspect` say that it has accounted for the claims and is to be sent as
+  given, and nothing asks the AI for a task or a `left_out` entry of its own.
+
+Whether a task covers a claim, and whether a reason is a good one, stay the model's declarations. The screen and the
+planner give only two grounds for leaving a claim out, and none for a verdict on a premise or a claim whose being wrong
+could harm the person; AskRigor does not check that.
+
+### HRP's core handed over at registration (owner answer 412a, 24 November 2026; built, switched off, not released)
+
+Where `ASKRIGOR_HRP_CORE` holds for the account, `register_plain_answer`'s result carries HRP's core in
+`structuredContent.hrp_core` (runtime output only): `protocol`, `version`, `scope_sha256`, the core's `sections`,
+`further_sections` (the names of every other section for research), `how_to_use`, `characters` (the text's length),
+`ends_with` (its last 60 characters) and `text`, the bytes `load_protocol` serves for section "core" (one function joins
+both, so the SHA-256 is that call's `scope_sha256`). One paragraph of its text says where it is and that it is the rules the
+research and its answer are held to: to read all of them before the next call, to load the further sections the question
+needs in one `load_protocol` call before the first search (after the person's answer, when the result says to ask first), and
+not to load the core again in this conversation unless what the AI sees of it does not end with `ends_with`; `next_step` says
+the same in short. ChatGPT reads it in the structured content; every other app's text ends with the core's exact bytes, raw,
+as a protocol page's does (`tool-result.ts`).
+
+- Not for AskRigor's lane light or aside, and not when the call gives `later_inputs.hrpCoreHeld`, the first 16 characters
+  of the core's `scope_sha256`: the handover asks for it when the AI registers again in the same conversation, and the
+  result then says in one line that it already holds the core. Any other value says nothing.
+- The core does not fit the usual 40,000 bytes, so a result that carries it may be as large as the app takes: 60,000 bytes
+  for ChatGPT (text and structured content together); for every other app 49,000 characters of structured content (Claude
+  Code takes 50,000 inline) and 150,000 bytes in all.
+- What AskRigor holds for the question is kept: the registration carries the core only when it fits beside all of it. When it
+  doesn't and AskRigor planned the research, the registration says that the core comes with `plan_research`'s result, or that
+  that result says to load it, and `plan_research` carries it on the research's first menu (no `menu_digest` yet, no answer of
+  the person's and no task done), under the same limits, with a `protocol_core` receipt in its text and in `research_receipt`;
+  a light menu gets none. Otherwise a sentence says to call `load_protocol` with protocol hrp and section "core" before the
+  first search. `hrp_core_status` (runtime output only) says which in both results: `here`, `with_plan_research`, `load_it`,
+  `already_held` or `not_for_this`; `plan_research` gives it for the first menu of a research whose receipt says something of
+  the core.
+- The plain answer's receipt of a registration that hands it over signs the core's digest (`hrp`); one whose
+  `plan_research` will carry it, or whose AI says it holds it, signs that (`core`, `plan` or `held`). `load_protocol` with
+  HRP's section "core" gives a `protocol_core` receipt in its text while the switch holds for the account (or, for a call with
+  no account to ask about, whenever the switch is not off). The final check's one note is in `docs/final-check.md`.
+
+### AskRigor's own plan reaches for evidence one step away (promise P90, 24 November 2026; built, switched off, not released)
+
+Where `ASKRIGOR_PLAN_INDIRECT` holds for the account, the planning call's rubric has three changes
+(`research-planner.ts`, `INDIRECT_RUBRIC_CHANGES`): what `about` leaves out is a subject the answer will not speak to and never
+limits where evidence may come from; step 2 may say that nothing is left out; and in lane research, where the call's own
+searches showed little or no direct evidence on an outcome the person asks about, a task looks for the strongest evidence one
+step away on it and says that it is indirect. The bundle, the reply's shape and every other text are as without it. It
+combines with the claims' rule above: each combination has its own rubric version and its own key in the hour's cache, and
+the final check finds the lane of the newest kept plan under any of them.
+
+### The full-protocol line (the owner's request of 27 November 2026; built 28 November 2026, switched off, not released)
+
+The owner, Inbox, 27 November 2026: "maybe even "follow every step of AskRigor protocol precisely" would work best ... is
+there any way AskRigor can inject that in". Where `ASKRIGOR_FULL_PROTOCOL` holds, an active account's `inspect` starts
+with AskRigor's own sentence to follow every step of the AskRigor protocol precisely (`apps/research-mcp/src/full-protocol.ts`),
+after any tool-list notice, and `next_step` starts with it too. It puts any urgent action first, before further calls, and
+says when to load HRP: after the plain answer is registered and before the first search, its index and then its core,
+whichever the conversation lacks, or, with the core hand-over on, the core as the registration's result directs and the
+index before any separate load of the core; further sections only as the question needs them; and only what a result says
+when it says the question needs less. `full_protocol_line: true` marks such
+an inspect result for test rounds. On `/mcp/gemini`, which has no `inspect`, every successful result but `load_protocol`'s
+ends with a shorter text block naming the `load_protocol` calls, for a signed-in account the switch holds for; the rest of
+the result, its structured content included, is unchanged. No tool description, schema, server instruction, skill or
+protocol changes, so no app needs a refresh, and nothing is stored.
+
+### The closing comparison counts what was read and shows the paper's sentence (owner answer 416a, 27 November 2026; built, switched off, not released)
+
+Where `ASKRIGOR_CLOSING_COMPARISON` holds for the account, `register_plain_answer`'s result adds one passage after it
+says how `plain_answer_comparison` gives each claim (`CLOSING_COMPARISON_REGISTERED` in
+`apps/research-mcp/src/closing-comparison.ts`): a point may rest on a study read here, audited, read in full or read as
+its abstract, and the note says which; for such a point the comparison may give `source_sentence`, the study's own
+sentence it rests on, copied whole and exactly, with the whole comparison sent in `later_inputs.plain_answer_comparison`;
+the note shows that sentence when AskRigor finds it in the study's text it holds, and otherwise says the AI says the
+research found the point. The final check's side is in `docs/final-check.md`. Off, the result is as before.
+
+### The first look (owner answer 457, 2 December 2026; built, switched off, not released)
+
+Where `ASKRIGOR_FIRST_LOOK` is `enabled`, for the dev accounts only (any other value, or none, is off; it is not one of
+the test window's switches): AskRigor's own planning call may put a question in lane `first_look` (text A in the
+rubric's step 4, `apps/research-mcp/src/first-look.ts`), for a person who must be asked before research can help. Its
+reply then drafts one to ten danger signs (each with how soon and where), one to three questions and the pages its own
+searches returned; `researchPlanOf` keeps it only with the word none, the person's own words, those counts and only
+pages its searches returned, and `register_plain_answer` only from a call that searched the web; anything else is read
+as research. In that lane `register_plain_answer` returns a result of its own: the first look's instructions (text B,
+which opens with "AskRigor's first look, before any research: nothing below is checked yet." and says to make no other
+call and end the turn, on every research style), or only the urgent action when the person's words describe a sign
+that needs care now or today (`research_plan.urgent_now`); `research_plan` with `lane` `first_look`, the danger signs,
+questions and pages; `next_step`; and the receipt, kept for a later research. Under owner answer 466a (3 December
+2026), when the planning call was not used for the registration, the result is the same as with the first-look switch
+off. `inspect` starts with the sentence to give any urgent action first. The final check treats a first_look lane as
+research, and the call record keeps no lane for
+it. Nothing is stored; with the switch off every text, rubric and result is as before. Plan:
+`docs/superpowers/plans/2026-12-02-first-look-457.md`.
+
+### Results that read as reference, not orders (W45, the owner's request of 4 December 2026; built, switched off, not released)
+
+The owner, Inbox, 4 December 2026: "we need to fix askrigor so it doesn't look suspicious to gpt if possible". Where
+`ASKRIGOR_PLAIN_GUIDANCE` holds (off, the default and any other value; dev for the dev accounts; on for every account;
+it has no test window), AskRigor's results say what a tool does, takes, returns, refuses and records, and whose rule or
+setting applies, instead of orders in the tool's own voice (`apps/research-mcp/src/plain-guidance.ts`):
+`load_protocol`'s page names the published protocol and its version and, for Universal, says its "I" is the person;
+`register_plain_answer`'s and `plan_research`'s texts and `next_step` give HRP's reading order and distinguish the
+available sections from those the question needs. They present each ask as the person's research style and the
+protocol's rule that puts the question to them, with urgent action first as HRP's safety rule; the reminder allows the
+partial answer a stopped final check calls for; `inspect` gives the notice and the failed-searches question word for
+word with why, the active full-protocol setting and what the final check verifies, and, for a paid private account, that
+the person has not agreed to share the research with any other service; the tool-list notice says what the person can
+do; and `finalize_research` says every round, in its text and in `other_providers` (runtime only), the owner's rule of
+21 October 2026 on other providers' summaries, rankings, scores, ads and footers. The protocols' bytes and hashes, the
+tool list and every structured field but `other_providers` are the same either way; with the switch off every text is as
+before (`tests/plain-guidance.test.ts` compares each with main's).
+
+### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
+
+`ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
+any other value), trial, dev or on
+(`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
+holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
+list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
+closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
+(`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
+what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it
+is when the call is made, so a test round starts each of its parts with `inspect` and a new registration. With every switch off
+every text and result is as before; only an error that lists the known actions or later inputs names the new ones.
 
 ### AskRigor's own planning call, on dev accounts (owner answer 298b, 13 November 2026)
 
@@ -946,6 +1143,19 @@ status, next steps, receipts and findings card are the same with it as without i
   the lane of the planning call's plan, below, and nothing else of its outcome). The Atlas account page does not list
   the review.
 
+## Account-settings guidance (owner answer 472a, 5 December 2026)
+
+The account-settings tool gives its directions in results. Its runtime `settings_guidance` field carries the
+account-reference instruction and applicable settings guidance. An active account's inspect returns the same
+plain-answer request in the text and in `plain_answer_request` when plain-answer registration is available.
+
+With `ASKRIGOR_INSPECT_REMINDER=enabled` (off by default), discovery results for active accounts on `/mcp` and
+`/mcp/claude` add an opening text block and the runtime field `inspect_reminder` when the last hour of the account's
+call record contains no inspect. Public discovery tools first check the signed-in caller's access status. A failed or
+timed-out lookup leaves the result ordinary. Each extra read and inspect's wait for its write are bounded at 300 ms.
+If the write takes longer, inspect replies and the write finishes in the background. Content-only errors, including
+JSON input errors, keep their original payload.
+
 ## The call record (owner answer 280a, 9 November 2026; released the same day)
 
 So a person can tell "never called" from "called and refused" (AskRigor#434), the server keeps a content-free record of
@@ -1023,6 +1233,17 @@ but skips the card save and reports "not saved: this dev account's card saving i
 turns the setting off before a run and on after it, and the release record shows both. The setting does not change
 paid-private saves or research-map and source-analysis contributions. This adds no connector tool; the catalog
 stays at 33.
+
+Developer enrollment is separate from the research-sharing mode and from owner-review authorization. At save, the
+server derives `requiresSupervisorReview` from `ASKRIGOR_DEV_ACCOUNT_KEYS` and writes the private
+`supervisor_review_required` marker on the card and its occurrences. Such a card is not automatically published, and
+`publish_cards` refuses it even when automatic showing is enabled. Only a hash-bound `accept_finding` or `edit_finding`
+decision publishes the corresponding finding with its reviewed status; `reject_finding` publishes nothing. The marker
+is not itself a review decision. When identical content already has an unchecked publication, migration `0049` permits
+adopting its existing P number only when the database also finds the actual acceptance/edit decision for the card being
+reviewed; withdrawn, rejected, forgotten, erased and previously reviewed publications are not adopted. Ordinary
+free-contributor publication remains unchanged. Owner review separately requires both the exact configured Auth0
+subject and the `cases:review` token scope.
 
 ## Private research dossiers (AskRigor#477 stage 1; owner answer 329a, 16 November 2026; built, not yet released)
 

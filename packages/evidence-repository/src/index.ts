@@ -188,6 +188,7 @@ export {
   PostgresResearchContributorAccessStore,
   NOTICE_ACCEPTED_BY,
   RESEARCH_USE_NOTICE,
+  RESEARCH_USE_NOTICE_SENTENCES,
   RESEARCH_USE_NOTICE_CHANGES,
   RESEARCH_USE_NOTICE_VERSION,
   PAID_PRIVATE_MAP_ONLY,
@@ -219,6 +220,8 @@ export {
   type ResearchStyle,
   type ActiveResearchAccount,
   type NoticeAcceptedBy,
+  type PersonNoticeAcceptance,
+  type SignInNoticeStatus,
   type ResearchUseNoticeAcceptance,
   type ResearchUseNoticeChange,
   type ContributionPrivacyBoundary,
@@ -514,6 +517,8 @@ export {
   PostgresAtlasPublicationStore,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasPublicationTopicSchema,
+  atlasTopicReviewSha256,
   atlasPublishedNumberSchema,
   atlasPublishedSourceDetailSchema,
   type AtlasPublicationDecision,
@@ -725,4 +730,20 @@ export {
   type GeminiSignInRowStore,
   type GeminiSignInStoredRow,
 } from "./gemini-sign-in-rows.js";
+export {
+  InMemoryTermsPageAnswerStore,
+  PostgresTermsPageAnswerStore,
+  TERMS_PAGE_DECISIONS,
+  type TermsPageAnswerStore,
+  type TermsPageClaim,
+  type TermsPageDecision,
+} from "./terms-page-answers.js";
 export * from "./atlas-person-claims.js";
+
+export * from "./research-error-log.js";
+
+export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignInLogFacts,
+  type ResearchLogRoute } from "./research-error-log.js";
+export * from "./research-full-call-log.js";
+export * from "./research-stored-result.js";
+export * from "./research-record.js";

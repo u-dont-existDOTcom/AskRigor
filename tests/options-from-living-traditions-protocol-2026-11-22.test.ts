@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { loadProtocol, loadProtocolSectionSnapshot, protocolSections } from "../packages/protocol/src/index.js";
 import { OPTIONS_FROM_LIVING_TRADITIONS_CASE_IDS, undoOptionsFromLivingTraditions }
   from "./helpers/undo-options-from-living-traditions.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const PURPOSE = "Load for traditional, regional or folk medicine, named or not, and open options for health problems or goals. Retrieve traditions' own accounts and differences; check empirical claims against current evidence.";
 const LANDSCAPE_PURPOSE = "Load for treatment choices, alternatives, comparisons and first-pass study searches. Inventory relevant classes before selection; for video research, also enforce selection breadth and per-video depth.";
@@ -33,15 +34,16 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 describe("HRP 20.6.46: open options from living traditions (owner answer 410b)", () => {
   it("preserves the approved rule bytes immediately after TraditionOwnAccount", async () => {
     const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.46", revisionDate: "2026-11-22" });
+    await expectCurrentProtocol("hrp", { text, manifest });
     expect(text).toContain(`  </Rule>
 ${RULE}
   <Rule name="WhichTradition"`);
     expect(text.split(RULE)).toHaveLength(2);
     const own = text.indexOf('<Rule name="TraditionOwnAccount"');
     expect(text.indexOf(RULE)).toBe(text.indexOf("  </Rule>", own) + "  </Rule>\n".length);
-    expect(text.replace(/\s+/gu, " ")).toContain("heterodox or adjunct approaches; traditional, regional or folk options " +
-      "(TraditionalSystemAccount/OptionsFromLivingTraditions); procedures and surgery;");
+    // Since HRP 20.6.48 (owner answer 424a) the list also names emerging or investigational options before them.
+    expect(text.replace(/\s+/gu, " ")).toContain("heterodox or adjunct approaches; emerging or investigational options; " +
+      "traditional, regional or folk options (TraditionalSystemAccount/OptionsFromLivingTraditions); procedures and surgery;");
     expect(text.indexOf('<Revision version="20.6.46"')).toBeLessThan(text.indexOf('<Revision version="20.6.45"'));
   });
 

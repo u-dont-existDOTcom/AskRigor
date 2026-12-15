@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 
+import { undoLessons81And83 } from "./undo-lessons-81-83.js";
+
 /** Rewind owner answer 410b only, preserving the exact HRP 20.6.45 historical baseline. */
 export function undoOptionsFromLivingTraditions(text: string): string {
+  text = undoLessons81And83(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.46" revisionDate="2026-11-22"')) return text;
   const removeOnce = (expression: RegExp): void => {
     if ([...text.matchAll(new RegExp(expression.source, "gu"))].length !== 1)

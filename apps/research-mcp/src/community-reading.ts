@@ -1,0 +1,50 @@
+import { z } from "zod";
+import { forumPageDigest, forumThreadDigest } from "./forum-thread-links.js";
+import type { ResearchReceiptKind } from "./research-receipts.js";
+
+const count = z.number().int().min(0).max(10_000_000);
+export const communityReadingSchema = z.array(z.object({
+  source: z.string().trim().min(1).max(2048),
+  receipt_index: z.number().int().min(0).max(299),
+  records_read: count,
+  reports_used: count
+}).strict()).max(30);
+
+type Reading = z.output<typeof communityReadingSchema>[number];
+interface Receipt {
+  index: number;
+  kind: ResearchReceiptKind;
+  claims: Readonly<Record<string, string | string[]>>;
+}
+
+const signedCount = (value: string | string[] | undefined): number | undefined =>
+  typeof value === "string" && /^[0-9]{1,8}$/u.test(value) ? Number(value) : undefined;
+
+export function communityReadingNotes(readings: readonly Reading[], receipts: readonly Receipt[]): string[] {
+  const byIndex = new Map(receipts.map((receipt) => [receipt.index, receipt]));
+  const used = new Set<number>();
+  return readings.map((reading, index) => {
+    const at = `community_reading[${index}]`;
+    const receipt = byIndex.get(reading.receipt_index);
+    if (receipt === undefined) return `${at} has no verified receipt at receipt_index.`;
+    const { kind, claims } = receipt;
+    const forum = kind === "forum_thread_read";
+    const page = forum && claims.v === "page" && claims.w === forumPageDigest(reading.source);
+    const reddit = forum && claims.v === "reddit" &&
+      [claims.u, claims.ur].includes(forumThreadDigest(reading.source));
+    const video = (kind === "youtube_video_audit" || kind === "youtube_comments_read") &&
+      typeof claims.video === "string" && claims.video !== "" && reading.source === `video:${claims.video}`;
+    if (!page && !reddit && !video) return `${at} does not match the source covered by its receipt.`;
+    if (used.has(receipt.index)) return `${at} repeats a result already declared. Count it once.`;
+    const returned = signedCount(reddit ? claims.n : kind === "youtube_video_audit" ? claims.ret :
+      kind === "youtube_comments_read" ? claims.records : undefined);
+    if (reading.reports_used > reading.records_read || (returned !== undefined && reading.records_read > returned)) {
+      return `${at} counts more reports than records reviewed, or more records reviewed than this result returned.`;
+    }
+    used.add(receipt.index);
+    const fetched = page ? "one web page with no verified record count" :
+      returned === undefined ? "a result with no verified returned-record count" : `${returned} returned records`;
+    return `${at} verifies ${fetched}. The reading AI reports reviewing ${reading.records_read} records and ` +
+      `using ${reading.reports_used} eligible firsthand reports.`;
+  });
+}

@@ -307,7 +307,8 @@ describe("Phase 1b search copies through the real HTTP MCP endpoint", () => {
       claim_capabilities: [{ claim: "Generated narrow claim", capability: "can_support", reason: "Synthetic block", evidence_block_ids: [blockId] },
         { claim: "Generated broad claim", capability: "cannot_support", reason: "Synthetic limit", evidence_block_ids: [] }] };
     const result = await call(`validate_${kind}_method_audit`, { document_handle: handle, audit });
-    expect(result.isError).not.toBe(true);
+    expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
+    if (kind === "study") expect(result.structuredContent?.audit_limits_guidance).toContain("later_inputs.audit_limits");
     const receipt = (result.structuredContent as any).research_receipt;
     expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({ ok: true, kind: `${kind}_audit`,
       claims: { doi: DOI, retrieval_provider: "client_search_index", host: "www.academia.edu" } });

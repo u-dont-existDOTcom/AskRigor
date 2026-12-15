@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
   type AtlasForumSignalStudies,
@@ -274,6 +276,10 @@ function relatedLink(related: ShownRelated): SafeHtml {
 // The layout ----------------------------------------------------------------------------------------------------------
 
 export const ACCOUNT_PATH = "/atlas/account";
+export const RESEARCH_REQUESTS_PATH = "/atlas/research-requests";
+// Each HTTP handler supplies its own setting to the shared layout, including error
+// pages and pages rendered after an asynchronous read. Direct renders default to off.
+export const atlasResearchRequests = new AsyncLocalStorage<boolean>();
 /** The owner's private page (owner-pages.ts): only the signed-in owner can open it, and only the owner is shown a link. */
 export const PRIVATE_PAGES_PATH = "/atlas/account/private";
 
@@ -298,7 +304,7 @@ export interface PageFrame {
   noindex?: boolean;
   title: string;
   description: string;
-  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search";
+  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
   noReferrer?: boolean;
   body: SafeHtml;
@@ -330,7 +336,8 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 <li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
 <li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
 <li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
-${reader === undefined ? "" : reader.viewer === null
+${atlasResearchRequests.getStore() ? html`<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
+` : ""}${reader === undefined ? "" : reader.viewer === null
     ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
 ` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
       ? html` (<bdi>${reader.viewer.displayName}</bdi>)` : ""}</a></li>
@@ -349,7 +356,7 @@ ${frame.body}
 <nav aria-label="Footer navigation"><ul class="nav-list">
 <li><a href="${CANONICAL_ORIGIN}/privacy">Privacy</a></li>
 <li><a href="${CANONICAL_ORIGIN}/terms">Terms</a></li>
-<li><a href="${CANONICAL_ORIGIN}/support">Support</a></li>
+<li><a href="${CANONICAL_ORIGIN}/support">Support AskRigor</a></li>
 </ul></nav>
 </div></footer>
 </body>
@@ -1312,7 +1319,7 @@ ${entry.certainty === null ? "" : html`<p class="meta">How sure: ${CERTAINTY_WOR
 const COMMENT_RULES = "Comments in the Atlas must be about the finding. Your own experiences are welcome, and comments " +
   "are not medical advice. Don't post contact details, personal information about anyone else, advertising or harassment.";
 
-function hiddenFields(token: string, returnPath: string): SafeHtml {
+export function hiddenFields(token: string, returnPath: string): SafeHtml {
   return html`<input type="hidden" name="csrf" value="${token}"><input type="hidden" name="return" value="${returnPath}">`;
 }
 
@@ -1595,11 +1602,19 @@ export function renderAtlasUnavailable(reader?: AtlasPageReader): string {
   });
 }
 
+export const FULL_CALL_LOG_DELETION_NOTICE = "Deleting a step also deletes its matching copy in the full call log. " +
+  "If “Keep my full call log” is on, a copy AskRigor cannot match to a saved step can stay in that log for up to 30 days after the call. " +
+  "Turning off the full call log deletes that log.";
+
 export interface AtlasAccountView {
   reader: AtlasPageReader;
   tokens: null | { name: string; signOut: string; signOutEverywhere: string; forget: string };
   /** The signed-in reader's AskRigor features, or why they are not shown; null or absent shows no section. */
   features?: AtlasAccountFeatures | null;
+  failedSearches?: { enabled: boolean; csrf: string };
+  fullCallLog?: { enabled: boolean; csrf: string };
+  researchRecord?: SafeHtml;
+  forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
 
 /**
@@ -1617,9 +1632,12 @@ AskRigor reads these each time you open this page and keeps no copy.</p>
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>
-<p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>
+${row.on === null ? "" : html`<p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>`}
 <dl class="facts">
-<dt>For you</dt><dd>${row.forYou}</dd>
+<dt>For you</dt><dd>${row.forYou}${row.items === undefined ? "" : html`
+<ul>
+${row.items.map((item) => html`<li>${item}</li>
+`)}</ul>`}</dd>
 <dt>Who pays</dt><dd>${row.whoPays}</dd>
 <dt>Limit</dt><dd>${row.limit}</dd>
 </dl>
@@ -1660,6 +1678,29 @@ from your account, never your email address. Votes are shown only as totals; com
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>
+${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
+${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
+<h2 id="keep-failed-searches">Research privacy</h2>
+<p>Allow AskRigor to keep search words from failed calls for up to 30 days to diagnose faults. Search words can include health details.</p>
+<label for="keep-failed-searches-choice">Keep my failed searches</label>
+<select name="keep" id="keep-failed-searches-choice">
+${view.failedSearches.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
+    : html`<option value="on">On</option><option value="off" selected>Off</option>`}
+</select>
+<button type="submit" class="quiet">Save preference</button>
+</form>`}
+${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/account/keep-full-call-log">
+${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
+<h2 id="keep-full-call-log">Full call log</h2>
+<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.</p>
+<label for="keep-full-call-log-choice">Keep my full call log</label>
+<select name="keep" id="keep-full-call-log-choice">
+${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
+    : html`<option value="on">On</option><option value="off" selected>Off</option>`}
+</select>
+<button type="submit" class="quiet">Save preference</button>
+</form>`}
+${view.researchRecord}
 <div class="account">
 <form method="post" action="/atlas/auth/logout">
 ${hiddenFields(tokens.signOut, ACCOUNT_PATH)}
@@ -1672,7 +1713,11 @@ ${hiddenFields(tokens.signOutEverywhere, ACCOUNT_PATH)}
 <form method="post" action="/atlas/account/delete" class="forget-form">
 ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 <p><input type="checkbox" id="forget-confirm" name="confirm" value="yes" required>
-<label for="forget-confirm">Delete everything I hold in the Atlas: my votes, my comments and my reports</label></p>
+<label for="forget-confirm">Delete my votes, my comments and my reports</label></p>
+${view.forgetRecord ? html`<input type="hidden" name="recordSnapshot" value="${view.forgetRecord.snapshot}">
+<input type="hidden" name="recordCsrf" value="${view.forgetRecord.csrf}">
+<p><input type="checkbox" id="forget-record" name="includeResearchRecord" value="yes">
+<label for="forget-record">Also delete my private research record (${view.forgetRecord.summary}) and any incomplete-step notices. ${FULL_CALL_LOG_DELETION_NOTICE}</label></p>` : ""}
 <button type="submit" class="quiet">Delete them all</button>
 </form>
 </div>
@@ -2047,6 +2092,7 @@ code {
   border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
+pre.record-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .comment-body { white-space: pre-wrap; margin: 0.4rem 0; }
 .marker { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .comment-actions, .vote-form, .account { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }

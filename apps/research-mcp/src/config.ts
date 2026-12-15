@@ -1,3 +1,5 @@
+import { researchSwitchMode, type ResearchSwitchMode } from "./research-trial.js";
+
 export const SERVICE_NAME = "askrigor-research";
 export const GEMINI_COMPATIBLE_SERVICE_NAME = "askrigor_research";
 export const SERVICE_VERSION = "0.1.0";
@@ -50,6 +52,13 @@ export interface ResearchContributorAccessConfig {
   schema: string;
   ssl: false | { rejectUnauthorized: false };
   identitySecret: Uint8Array;
+}
+
+/** Keep account checks responsive even while bulk erasure or expiry occupies a writer.
+ * PostgreSQL's writer deadline fires before the driver's so an ordinary cancellation can be reported. */
+export function researchAccessPoolOptions({ connectionString, schema, ssl }: ResearchContributorAccessConfig) {
+  return { connectionString, schema, ssl, connectionTimeoutMillis: 1_500, foregroundReadTimeoutMillis: 1_500,
+    statementTimeoutMillis: 60_000, queryTimeoutMillis: 65_000 };
 }
 
 export interface ResearchContributionReviewConfig {
@@ -419,6 +428,93 @@ export function safetyLimitsFromEnv(
 }
 
 /**
+ * Owner answer 413a, its research half: ASKRIGOR_CLAIM_ACCOUNTING, off (the default, and any other value), trial, dev or
+ * on (research-trial.ts). Where it holds, the research menu accounts for the plain answer's claims (claim-accounting.ts).
+ */
+export function claimAccountingModeFromEnv(value = process.env.ASKRIGOR_CLAIM_ACCOUNTING): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/**
+ * Owner answer 412a: ASKRIGOR_HRP_CORE, off (the default, and any other value), trial, dev or on (research-trial.ts).
+ * Where it holds, registering the plain answer hands over HRP's core (hrp-core.ts).
+ */
+export function hrpCoreModeFromEnv(value = process.env.ASKRIGOR_HRP_CORE): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/**
+ * Promise P90: ASKRIGOR_PLAN_INDIRECT, off (the default, and any other value), trial, dev or on (research-trial.ts). Where
+ * it holds, AskRigor's own plan reaches for evidence one step away where it found little direct evidence
+ * (research-planner.ts, INDIRECT_RUBRIC_CHANGES); it plans for dev accounts alone, whatever the mode.
+ */
+export function planIndirectModeFromEnv(value = process.env.ASKRIGOR_PLAN_INDIRECT): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/**
+ * The owner's request of 27 November 2026 (full-protocol.ts): ASKRIGOR_FULL_PROTOCOL, off (the default, and any other
+ * value), trial, dev or on (research-trial.ts). Where it holds, an active account's inspect, and on /mcp/gemini every
+ * successful result but load_protocol's, carry the full-protocol line.
+ */
+export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOCOL): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/**
+ * W45 (plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE, off (the default, and any other value, trial included), dev or on.
+ * Where it holds, AskRigor's results say what a tool does and whose rule or setting applies instead of giving the AI
+ * bare orders; off, every text is as before. It has no test window: a window's switches are part of the tool list.
+ */
+export function plainGuidanceModeFromEnv(value = process.env.ASKRIGOR_PLAIN_GUIDANCE): "off" | "dev" | "on" {
+  const mode = value?.trim();
+  return mode === "dev" || mode === "on" ? mode : "off";
+}
+// Not a literal type alias: scripts/generate-check-report-vocabulary.mts reads those as report codes.
+export type PlainGuidanceMode = ReturnType<typeof plainGuidanceModeFromEnv>;
+/** Whether ASKRIGOR_PLAIN_GUIDANCE holds for an account: on for every account, dev for the dev accounts. */
+export function plainGuidanceHolds(mode: PlainGuidanceMode, devAccount: boolean): boolean {
+  // switch: plain-guidance
+  return mode === "on" || (mode === "dev" && devAccount);
+}
+
+/** W13: only an explicitly opened development-account test window can choose the caller's planner. */
+export function ownAiPlannerModeFromEnv(value = process.env.ASKRIGOR_OWN_AI_PLANNER): "off" | "trial" {
+  return value?.trim() === "trial" ? "trial" : "off";
+}
+
+/**
+ * Owner answer 457 (2 December 2026; first-look.ts): ASKRIGOR_FIRST_LOOK, off unless it is "enabled", and then only for
+ * the dev accounts (ASKRIGOR_DEV_ACCOUNT_KEYS). Where it holds, AskRigor's own planning call may put a question in lane
+ * first_look, the registration hands over a first look in a result of its own, a registration the call did not plan for
+ * starts with the AI's own decision on a first look, and inspect starts with the urgent-action sentence. Nothing is
+ * stored; with it off every text, rubric and result is as before.
+ */
+export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK): boolean {
+  return value?.trim() === "enabled";
+}
+
+export type GeminiFinalCheckMode = ResearchSwitchMode;
+
+export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {
+  return researchSwitchMode(value);
+}
+
+/**
+ * Owner answer 416a: ASKRIGOR_CLOSING_COMPARISON, off (the default, and any other value), trial, dev or on
+ * (research-trial.ts). Where it holds, the closing comparison with the quick answer counts what was read of each study
+ * and says how, and shows the paper's sentence AskRigor finds, or says the AI says it (closing-comparison.ts).
+ */
+export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSING_COMPARISON): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/** Owner answer 443 3a: the explorer preview is only for development accounts. */
+export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
+  return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
+/**
  * Whether the owner's findings actions for the Atlas are open on review_research_contribution (Atlas phase 2 design,
  * section 3): ASKRIGOR_ATLAS_REVIEW set to "enabled". It stays closed until the release has applied migration 0017,
  * granted the review role its functions, bound the promotion timer to the deployed image and checked the catalog;
@@ -461,6 +557,8 @@ export function atlasNewsModeFromEnv(value = process.env.ASKRIGOR_ATLAS_NEWS): A
  * "show all the findings automatically when they pass quality checks like this one, i shouldn't be reviewing everything
  * i already told u that before"): ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS set to "enabled". Off, the save path keeps each
  * finding it publishes for AskRigor's research until the quick-answer test shows it (owner answer 240a), as before.
+ * On, a finding the final check tied to a safety claim the answer declares still waits for that test, and so does
+ * every finding of a card whose tie can't be told (owner answer 490a with 2b, 10 Dec 2026; AtlasCardPublisher).
  * Either way a finding stays unreviewed, labelled "Not checked by supervisors yet"; held findings stay held, findings
  * drawn from YouTube comments and paid private cards are never published at the save, and the owner's
  * keep_for_research and unpublish work as before. On, a finding the save shows at once is stored as such (migration
@@ -486,6 +584,11 @@ export function devAccountKeysFromEnv(
   return new Set((value ?? "").split(",").map((key) => key.trim().toLowerCase())
     .filter((key) => /^(?:[a-f0-9]{12}|[a-f0-9]{64})$/u.test(key))
     .map((key) => key.slice(0, DEV_ACCOUNT_REFERENCE_CHARACTERS)));
+}
+
+/** The initial preference for accounts outside the existing developer-account list. */
+export function keepFailedSearchesDefaultFromEnv(value = process.env.ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT): boolean {
+  return value?.trim() === "enabled";
 }
 
 // RESEARCH_ACCOUNT_REFERENCE_CHARACTERS in @askrigor/evidence-repository; a test holds the two equal.

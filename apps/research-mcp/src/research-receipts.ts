@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 
 /**
  * Signed research receipts for the MCP route.
@@ -15,7 +16,9 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
  * digests of its claims, its text and its research target, a binding to the
  * account, and its issue order; owner answer 140b), and
  * submit_research_contribution for a research map it filed (a binding to the
- * account and its issue order; owner answer 143a). The
+ * account and its issue order; owner answer 143a). So may load_protocol, for
+ * HRP's core, whose SHA-256 it signs the start of (owner answer 412a), as a
+ * plain answer's receipt does when its registration handed the core over. The
  * finalize_research gate verifies the tokens, so completion is checked by the
  * server instead of taken from the model's own report. Tokens are stateless:
  * they survive restarts and need no session store.
@@ -24,7 +27,8 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
  * percent-encoded, keys are sorted, and the MAC is the first 128 bits of
  * HMAC-SHA256 over everything before the last separator, keyed by a
  * domain-separated key derived from the signing secret. The claims stay
- * readable because models copy readable text more reliably than base64.
+ * readable because models copy readable text more reliably than base64. Only an oversized study
+ * audit with signed marks uses ! followed by the deflated, base64url-encoded claim list.
  */
 
 export const RESEARCH_RECEIPT_KINDS = [
@@ -32,6 +36,10 @@ export const RESEARCH_RECEIPT_KINDS = [
   "youtube_survey",
   "youtube_search",
   "youtube_scout",
+  // Owner answer 456 1a: a caller's own YouTube candidate list, checked by search_youtube's candidate_list. Its searches
+  // are the caller's, not run or checked by AskRigor, so it is no discovery round (no angle, no saturation, no open
+  // discovery search; Codex's review of 2 Dec 2026): only the videos YouTube confirmed count as found.
+  "youtube_candidate_check",
   "youtube_video_metadata",
   "youtube_video_audit",
   "youtube_community_audit",
@@ -62,7 +70,10 @@ export const RESEARCH_RECEIPT_KINDS = [
   "treatment_coverage",
   "finalization",
   "plain_answer",
-  "research_map"
+  "research_map",
+  // Owner answer 412a, option c (24 Nov 2026): load_protocol served HRP's core whole. No research, so nothing but the note
+  // that no receipt shows the core loaded reads it.
+  "protocol_core"
 ] as const;
 export type ResearchReceiptKind = typeof RESEARCH_RECEIPT_KINDS[number];
 
@@ -221,6 +232,8 @@ const SEPARATOR = "~";
 const KEY_DOMAIN = "askrigor:research-receipt:v1";
 const MIN_SECRET_BYTES = 32;
 const MAC_BYTES = 16;
+const MAC_CHARACTERS = Math.ceil(MAC_BYTES * 8 / 6); // base64url has no padding
+const MAX_EXPANDED_AUDIT_CLAIMS = 32_768;
 const CLOCK_SKEW_SECONDS = 300;
 const CLAIM_KEY = /^[a-z][a-z0-9_]{0,31}$/u;
 const KINDS: ReadonlySet<string> = new Set(RESEARCH_RECEIPT_KINDS);
@@ -261,12 +274,19 @@ export function issueResearchReceipt(
       return `${key}=${encodeClaimValue(claims[key]!)}`;
     })
     .join(",");
-  const body = [PREFIX, kind, encodedClaims, String(issuedSeconds)].join(SEPARATOR);
-  const token = `${body}${SEPARATOR}${mac(options.secret, body)}`;
-  if (token.length > receiptLimit(kind)) {
-    throw new Error("Research receipt exceeds its size limit");
+  const header = `${PREFIX}${SEPARATOR}${kind}${SEPARATOR}`;
+  const trailer = `${SEPARATOR}${issuedSeconds}${SEPARATOR}`;
+  const budget = receiptLimit(kind) - header.length - trailer.length - MAC_CHARACTERS;
+  let payload = encodedClaims;
+  // The full-text issuer first retries without the optional page URL, as it does for every audit.
+  // Pack only the claims that still have to fit after that retry.
+  if (payload.length > budget && kind === "study_audit" && claims.url === undefined && claims.lim !== undefined &&
+      payload.length <= MAX_EXPANDED_AUDIT_CLAIMS) {
+    payload = "!" + deflateRawSync(payload).toString("base64url");
   }
-  return token;
+  if (payload.length > budget) throw new Error("Research receipt exceeds its size limit");
+  const body = `${header}${payload}${SEPARATOR}${issuedSeconds}`;
+  return `${body}${SEPARATOR}${mac(options.secret, body)}`;
 }
 
 export function verifyResearchReceipt(
@@ -294,8 +314,18 @@ export function verifyResearchReceipt(
     return { ok: false, reason: "expired" };
   }
   const claims: Record<string, string | string[]> = {};
-  if (encodedClaims.length > 0) {
-    for (const pair of encodedClaims.split(",")) {
+  let payload = encodedClaims;
+  if (kind === "study_audit" && payload.startsWith("!")) {
+    try {
+      payload = inflateRawSync(Buffer.from(payload.slice(1), "base64url"), {
+        maxOutputLength: MAX_EXPANDED_AUDIT_CLAIMS
+      }).toString("utf8");
+    } catch {
+      return { ok: false, reason: "malformed" };
+    }
+  }
+  if (payload.length > 0) {
+    for (const pair of payload.split(",")) {
       const equals = pair.indexOf("=");
       if (equals < 1) return { ok: false, reason: "malformed" };
       const key = pair.slice(0, equals);

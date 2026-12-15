@@ -377,6 +377,21 @@ export async function auditYoutubeVideoCommunity(
         .slice(0, state.records_retrieved_cumulative <= DEFAULT_ANALYSIS_LIMIT
           ? DEFAULT_ANALYSIS_LIMIT
           : state.analysis_limit);
+      const sampleIdSet = new Set(sampleIds);
+      const setSample = (records: YoutubeComment[], bounded: boolean) => {
+        const comments = chronological(records).map((comment) => ({
+          ...comment, ...unreadYoutubeCommentContent(comment.text),
+          ...(identity === undefined ? {} : { product_class: classifyProductComment(identity, productClass!, comment.text) })
+        }));
+        sampleRefetchBoundary = bounded;
+        sample = {
+          mode: state.records_retrieved_cumulative <= DEFAULT_ANALYSIS_LIMIT && !bounded
+            ? "all" : "deterministic_hash_chronological",
+          corpus_count: state.records_retrieved_cumulative,
+          sampled_count: comments.length,
+          comments
+        };
+      };
       const refetched = await dependencies.get_comments_by_ids(
         videoId,
         sampleIds,
@@ -391,36 +406,29 @@ export async function auditYoutubeVideoCommunity(
           "The bounded analysis sample could not be materialized from the retrieved partial corpus.";
       } else {
         const returnedIds = refetched.comments.map(({ comment_id }) => comment_id);
-        if (
-        refetched.access_status === "error" ||
-        new Set(returnedIds).size !== returnedIds.length ||
-        returnedIds.some((id) => !sampleIds.includes(id)) ||
-        refetched.comments.some(({ video_id }) => video_id !== videoId)
-        ) {
-          sampleFailure =
-            "The deterministic analysis sample could not be completely refetched; restart the audit from the video ID.";
-        } else if (returnedIds.length === 0) {
+        if (refetched.access_status === "error" || returnedIds.length === 0 ||
+            new Set(returnedIds).size !== returnedIds.length || returnedIds.some((id) => !sampleIdSet.has(id)) ||
+            refetched.comments.some(({ video_id }) => video_id !== videoId)) {
           sampleFailure =
             "The deterministic analysis sample could not be completely refetched; restart the audit from the video ID.";
         } else {
-          sampleRefetchBoundary =
-            refetched.access_status !== "api_visible_complete" ||
-            returnedIds.length !== sampleIds.length ||
-            sampleIds.some((id) => !returnedIds.includes(id));
           sampleRefetchLimitations = refetched.limitations;
-          const comments = chronological(refetched.comments).map((comment) => ({
-            ...comment, ...unreadYoutubeCommentContent(comment.text),
-            ...(identity === undefined ? {} : { product_class: classifyProductComment(identity, productClass!, comment.text) })
-          }));
-          sample = {
-            mode: state.records_retrieved_cumulative <= DEFAULT_ANALYSIS_LIMIT &&
-                !sampleRefetchBoundary
-              ? "all"
-              : "deterministic_hash_chronological",
-            corpus_count: state.records_retrieved_cumulative,
-            sampled_count: comments.length,
-            comments
-          };
+          setSample(refetched.comments, refetched.access_status !== "api_visible_complete" ||
+            returnedIds.length !== sampleIds.length);
+        }
+      }
+      // Pagination can use the entire time budget before the sample refetch starts. On an ongoing audit, keep the
+      // selected records already in this response usable without claiming anything about earlier or unseen records.
+      if (canAutoContinue && sampleFailure !== undefined) {
+        const retrieved = new Map<string, YoutubeComment>();
+        for (const comment of segment.comments) {
+          if (sampleIdSet.has(comment.comment_id) && !retrieved.has(comment.comment_id)) {
+            retrieved.set(comment.comment_id, comment);
+          }
+        }
+        if (retrieved.size > 0) {
+          setSample([...retrieved.values()], retrieved.size < sampleIds.length);
+          sampleFailure = undefined;
         }
       }
     }

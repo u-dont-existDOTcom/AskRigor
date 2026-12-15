@@ -1,3 +1,4 @@
+import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { readFile } from "node:fs/promises";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -126,7 +127,7 @@ interface Reply {
 }
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
-function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
+function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -158,6 +159,9 @@ function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
   });
   const handler = createResearchContributionReviewHandler({
     allowedReviewerSubjects: new Set([OWNER]),
+    ...(options.additionalReviewer === undefined ? {} : {
+      additionalFindingsReviewerSubjects: new Set([options.additionalReviewer]),
+    }),
     resourceMetadataUrl: new URL("https://mcp.askrigor.test/.well-known/oauth-protected-resource"),
     atlas: {
       enabled: options.enabled ?? true,
@@ -493,11 +497,48 @@ describe("the findings actions' calls", () => {
     ];
     for (const input of calls) {
       expect((await h.call(input, {})).structured.error?.code).toBe("authorization_required");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("owner_reviewer_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error?.code).toBe("insufficient_scope");
     }
     expect(h.github.writes).toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("admits an explicitly configured findings reviewer without granting unrelated owner actions", async () => {
+    const additional = "auth0|synthetic-findings-reviewer";
+    const h = harness({ additionalReviewer: additional });
+    expect((await h.call({ action: "list_findings" }, owner(additional))).isError).toBe(false);
+    expect((await h.call({ action: "list_findings" }, owner(additional, ["research:use"]))).structured.error?.code)
+      .toBe("insufficient_scope");
+    expect((await h.call({ action: "list_findings" }, owner("auth0|unlisted"))).structured.error?.code)
+      .toBe("owner_reviewer_required");
+    for (const input of [
+      { action: "list_shared_answers" },
+      { action: "inspect" },
+      { action: "forget_card", card: "ARF-0042" },
+      { action: "edit_finding", atlasNumber: "F-1001", version: 2, eraseWording: true },
+      { action: "publish_cards" },
+    ]) {
+      expect((await h.call(input, owner(additional))).structured.error?.code).toBe("owner_reviewer_required");
+    }
+    expect((await h.call({ action: "list_findings" }, owner())).isError).toBe(false);
+    expect(h.github.writes).toEqual([]);
+  });
+
+  it("lets the additional reviewer make a real hash-bound acceptance, not merely read the queue", async () => {
+    await stubProviders();
+    const additional = "auth0|synthetic-findings-reviewer";
+    const h = harness({ additionalReviewer: additional });
+    await h.save(DOI_CARD);
+    const shown = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 }, owner(additional));
+    expect(shown.structured.outcome).toBe("finding_inspected");
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
+      cardSha256: shown.structured.card.cardSha256 }, owner(additional));
+    expect(accepted.structured).toMatchObject({
+      ok: true, outcome: "finding_queued", atlas: { labelAfter: "checked" },
+    });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted" }]);
   });
 
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
@@ -684,8 +725,7 @@ describe("the checks before acceptance", () => {
       topicLabel: "Velmor syndrome", numbers: [LOW_DOSE] };
     const flagged = await h.call(accept);
     expect(flagged.structured).toMatchObject({ ok: false, outcome: "needs_confirmation",
-      checks: { needsConfirmation: ["10.0000/synthetic-retracted is retracted, so it would be bound as context only, " +
-        "never as support"] } });
+      checks: { needsConfirmation: [expect.stringContaining("stays unresolved context, not proven unusable")] } });
     expect(flagged.text).toContain("send the same call with confirm: true");
     expect((await h.call({ ...accept, confirm: true })).structured.outcome).toBe("finding_queued");
     expect((await h.promote()).result.status).toBe("promoted");
@@ -693,7 +733,7 @@ describe("the checks before acceptance", () => {
       [locator, polarity, capabilityCeiling]);
     expect(bindings).toEqual([
       ["doi:10.0000/synthetic-velmor-c", "supports", "can_support"],
-      ["doi:10.0000/synthetic-retracted", "context_only", "cannot_support"],
+      ["doi:10.0000/synthetic-retracted", "context_only", "uncertain"],
     ]);
     expect(h.canonical.snapshot().sourceChecks.map(({ check }) => [check.retractionStatus, check.ownerConfirmed]))
       .toEqual([["none_found", false], ["retracted", true]]);
@@ -1309,5 +1349,68 @@ describe("Atlas reuse saved on the findings card", () => {
     ]);
     expect(inspected.text).toContain("P-1001 (updates)");
     expect((await h.canonical.readAtlasState({})).links).toEqual([]);
+  });
+});
+
+describe("claim-specific retraction use through Atlas review and promotion (ARL-0107)", () => {
+  it.each([
+    ["usable_with_limits", "not_established_for_claim", "supports", "can_support"],
+    ["unresolved", "unresolved", "context_only", "uncertain"],
+    ["unusable", "confirmed_unusable_for_claim", "context_only", "cannot_support"],
+  ] as const)("binds %s without dropping the retraction record", async (claim_use, material_defect, polarity, capability) => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, sources: ["10.0000/synthetic-retracted"] }] };
+    await h.save(card);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    const review = integrityAssessment({ assessed_claim: card.findings[0]!.claim, claim_use, material_defect });
+    const reply = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE], confirm: true,
+      integrityReviews: [review] });
+    expect(reply.structured.outcome, JSON.stringify(reply.structured)).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().bindings).toMatchObject([{ polarity, capabilityCeiling: capability,
+      limitations: expect.arrayContaining(["retracted", "publication_integrity_use:" + claim_use]) }]);
+    expect(h.canonical.snapshot().sourceChecks[0]!.check.retractionStatus).toBe("retracted");
+    const [intent] = await h.review.inspectIntents(["F-1001"]);
+    expect((intent!.payload as any).sources[0].integrityAssessment).toEqual(review);
+  });
+  it("rejects assessments for another claim, source or checked status", async () => {
+    await stubProviders();
+    const h = harness();
+    await h.save({ ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, sources: ["10.0000/synthetic-retracted"] }] });
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    for (const wrong of [{ assessed_claim: "A different conclusion." }, { source_identifier: "10.0000/other" },
+      { publication_status: "corrected_or_updated" as const }]) {
+      const reply = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+        topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE], confirm: true,
+        integrityReviews: [integrityAssessment({ assessed_claim: DOI_CARD.findings[0]!.claim, ...wrong })] });
+      expect(reply.structured.outcome).toBe("checks_not_passed");
+      expect(reply.structured.checks.problems).toContainEqual(expect.objectContaining({ code: "source_conflict" }));
+    }
+    expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+  it("accepts an integrity-only revision and erases its claim-bearing review with withdrawn wording", async () => {
+    await stubProviders();
+    const h = harness();
+    const card = { ...DOI_CARD, findings: [{ ...DOI_CARD.findings[0]!, sources: ["10.0000/synthetic-retracted"] }] };
+    await h.save(card);
+    const cardSha256 = await inspected(h, "ARF-0042", 1);
+    await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256,
+      topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome", numbers: [LOW_DOSE], confirm: true });
+    await h.promote();
+    const revision = await h.call({ action: "edit_finding", atlasNumber: "F-1001", version: 1,
+      note: "The specific publication dispute has now been assessed.", confirm: true,
+      integrityReviews: [integrityAssessment({ assessed_claim: card.findings[0]!.claim })] });
+    expect(revision.structured.outcome, JSON.stringify(revision.structured)).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const withdrawn = await h.call({ action: "withdraw_finding", atlasNumber: "F-1001", version: 2,
+      note: "Remove claim-bearing wording.", eraseWording: true });
+    expect(withdrawn.isError).toBe(false);
+    await h.promote();
+    // Erasure is a separate queued intent after the withdrawal.
+    await h.promote();
+    const intents = await h.review.inspectIntents(["F-1001"]);
+    expect(JSON.stringify(intents)).not.toContain('"integrityAssessment"');
   });
 });

@@ -365,6 +365,33 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(JSON.stringify(item)).not.toContain("Skip to main content");
   });
 
+  it("finds the paper's closing-comparison sentence in the same call that rereads the official notice", async () => {
+    vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "on");
+    try {
+      const { reader, call, receipts, finalize } = await setUp(async (url) => page(NOTICE_TEXT, { url }));
+      const claim = "The invented medicine may have an effect on the eye.";
+      const registered = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: {
+        researchTarget: "What an invented agency's label change says", text: claim, claims: [claim],
+      } });
+      expect(registered.research_receipt).toBeTypeOf("string");
+      const [notice] = await receipts();
+      const audit = issueResearchReceipt("study_audit", { id: "PMC10518852", doi: PAPER, handle: HANDLE,
+        status: "complete_no_unresolved_fields", t: Date.now() + 1_000 }, { secret: SECRET });
+      const given = [registered.research_receipt as string, notice, audit];
+      const structured = await finalize(given, { news_card: NOTICE_CARD, findings_save: "off",
+        plain_answer_comparison: [{ claim, outcome: "confirmed", sources: ["PMC10518852"], answer_quote: STUDY,
+          source_sentence: STUDY }],
+      });
+      expect(claims(structured).nl).toEqual(["1:f:web_page", "2:f:web_page", "3:f:web_page", "4:f:full_text"]);
+      expect(structured.news).toMatchObject({ status: "staged" });
+      expect(structured.plain_answer).toMatchObject({ status: "registered", claims: 1 });
+      expect(structured.plain_answer_note).toContain(`AskRigor found: “${STUDY}”`);
+      expect(reader.mock.calls.map(([url]) => url)).toEqual([NOTICE]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("reads the page by any link that names it as the gate compares links, https always", async () => {
     const { reader, receipts, finalize } = await setUp(async (url) => page(NOTICE_TEXT, { url }));
     const given = await receipts();

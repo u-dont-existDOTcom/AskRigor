@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -19,6 +20,9 @@ import {
   researchFrontierContributionSchema,
   type ContributionProblem,
 } from "../packages/evidence-repository/src/index.js";
+
+import { exactIdentifierSearchProofs } from "../apps/research-mcp/src/exact-identifier-search.js";
+import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 
 // Owner question 127 (answer 127a, 2026-10-20; AskRigor-lessons#43): a rejected
 // contribution names every problem with its path, what was expected and an
@@ -523,5 +527,51 @@ describe("the example records the problems draw on", () => {
     walk(json("RESEARCH_FRONTIER"));
     expect([...patterns].filter((pattern) => !CONTRIBUTION_PATTERN_DESCRIPTIONS.has(pattern))).toEqual([]);
     expect(patterns.size).toBeGreaterThan(0);
+  });
+});
+
+
+describe("a proof for an exact public identifier search", () => {
+  const secret = "invented-exact-identifier-search-test-key";
+  const identifier = "10.1000/(212)555-0123";
+  const supplied = (query = identifier) => {
+    const payload = frontier();
+    const pass = payload.frontier.passes[0];
+    pass.deidentifiedQuery = query;
+    pass.declaredQuerySha256 = createHash("sha256").update(query).digest("hex");
+    return { proposalKind: "RESEARCH_FRONTIER", privacyBoundary: boundary(), payload, pass_id: pass.passId };
+  };
+  const receipt = issueResearchReceipt("doi_resolution", { doi: identifier, url: "https://publisher.example/invented" }, { secret });
+
+  it("files only the exact proved public query and preserves the query as searched", async () => {
+    const { pass_id, ...input } = supplied();
+    const proofs = [{ pass_id, identifier, lookup_receipt: receipt }];
+    expect(checkResearchContributionProposal(input).problems).toEqual([
+      expect.objectContaining({ rule: "contact_pattern", path: "payload.frontier.passes[0].deidentifiedQuery" }),
+    ]);
+    const verified = exactIdentifierSearchProofs(proofs, input.payload, secret);
+    expect(verified).toEqual(new Map([[pass_id, identifier]]));
+    const { store, service } = await fixture();
+    await expect(service.submitProposal(SUBJECT, input, { publicIdentifierQueries: verified })).resolves.toMatchObject({
+      status: "inserted", record: { payload: { frontier: { passes: [expect.objectContaining({ deidentifiedQuery: identifier })] } } },
+    });
+    expect(JSON.stringify(store.allProposals())).not.toContain(receipt);
+  });
+
+  it("rejects a substituted pass, altered search, unsigned proof, or extra private text", async () => {
+    const { pass_id, ...input } = supplied();
+    const offered = { pass_id, identifier, lookup_receipt: receipt };
+    expect(exactIdentifierSearchProofs([{ ...offered, lookup_receipt: receipt + "different" }], input.payload, secret)).toBeNull();
+    expect(exactIdentifierSearchProofs([{ ...offered, pass_id: "bbbbbbbb-bbbb-4bbb-abbb-bbbbbbbbbbbb" }], input.payload, secret)).toBeNull();
+    expect(exactIdentifierSearchProofs([offered], supplied(identifier + " and contact@example.test").payload, secret)).toBeNull();
+
+    input.payload.topic.label = "Leave contact@example.test out of storage";
+    const verified = exactIdentifierSearchProofs([offered], input.payload, secret);
+    const { store, service } = await fixture();
+    await expect(service.submitProposal(SUBJECT, input, { publicIdentifierQueries: verified }))
+      .rejects.toMatchObject({ code: "CONTRIBUTION_PRIVACY_REJECTED" });
+    await expect(service.submitProposal(SUBJECT, input, { publicIdentifierQueries: null }))
+      .rejects.toMatchObject({ code: "INVALID_REQUEST" });
+    expect(store.allProposals()).toHaveLength(0);
   });
 });

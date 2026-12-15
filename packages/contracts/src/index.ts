@@ -201,3 +201,5 @@ export * from "./patient-story.js";
 export * from "./patient-story-evidence-v0.2.js";
 export * from "./patient-story-evidence-v0.3.js";
 export * from "./community-forum.js";
+
+export { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "./publication-integrity-assessment.js";

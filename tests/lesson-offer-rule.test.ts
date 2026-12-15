@@ -2,6 +2,7 @@ import { undoCorrectionReport } from "./helpers/undo-read-depth.js";
 import { XMLParser } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { coreSectionNames, loadProtocolSnapshot } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Owner report (2026-09-30): a connector chat found a recurring AskRigor failure
 // and went straight to an engineering report without saying the lesson was
@@ -11,7 +12,7 @@ import { coreSectionNames, loadProtocolSnapshot } from "@askrigor/protocol";
 describe("lesson offer after a validated correction", () => {
   it("is part of corrections_and_calibration and always loaded", async () => {
     const { text, manifest } = await loadProtocolSnapshot("universal");
-    expect(manifest).toMatchObject({ version: "20.5.46", revisionDate: "2026-10-21" });
+    await expectCurrentProtocol("universal", { text, manifest });
     const section = new XMLParser().parse(await undoCorrectionReport(text)).Protocol.corrections_and_calibration as string;
     for (const obligation of [
       "rechecked and found valid",

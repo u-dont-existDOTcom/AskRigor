@@ -12,6 +12,34 @@ const entry = (receivedAt = now, accountKey = "synthetic-account-a"): ResearchCa
 });
 
 describe("content-free call record store", () => {
+  it("checks only this account's inspect calls in the last hour", async () => {
+    const store = new InMemoryResearchCallRecordStore();
+    const account = "synthetic-account-a";
+    const oneHourAgo = now.getTime() - 3_600_000;
+    await store.record(entry(new Date(oneHourAgo)));
+    await store.record(entry(new Date(now.getTime() + 1)));
+    await store.record(entry(now, "synthetic-account-b"));
+    await store.record({ ...entry(), action: "plan_research" });
+    expect(await store.hasRecentInspect(account, now)).toBe(false);
+    await store.record(entry(new Date(oneHourAgo + 1)));
+    expect(await store.hasRecentInspect(account, now)).toBe(true);
+  });
+
+  it("asks PostgreSQL for a Boolean with the same account and one-hour time bounds", async () => {
+    const statements: Array<{ sql: string; values: unknown[] }> = [];
+    const pool = { query: async (sql: string, values: unknown[]) => {
+      statements.push({ sql: sql.replace(/\s+/gu, " ").trim(), values });
+      return { rows: [{ found: true }] };
+    } };
+    const store = new PostgresResearchCallRecordStore(pool as never, "living_evidence");
+    expect(await store.hasRecentInspect("synthetic-account-a", now)).toBe(true);
+    expect(statements).toEqual([{
+      sql: "SELECT EXISTS (SELECT 1 FROM living_evidence.research_call_record WHERE account_key = $1 AND " +
+        "received_at > $2 AND received_at <= $3 AND tool = 'manage_research_access' AND action = 'inspect') AS found",
+      values: ["synthetic-account-a", new Date(now.getTime() - 3_600_000), now],
+    }]);
+  });
+
   it("records only its fields, returns copies, and isolates accounts", async () => {
     const store = new InMemoryResearchCallRecordStore();
     const original = { ...entry(), extra: "argument-marker-not-to-retain" };
@@ -78,6 +106,7 @@ describe("content-free call record store", () => {
     expect(inserts.map(({ values }) => values.slice(9))).toEqual([[null, "aside"], [null, null]]);
     const rows = await store.list("synthetic-account-a", now);
     expect(statements.at(-1)!.sql).toContain("duration_ms, plan_next, plan_lane FROM living_evidence.research_call_record");
+    expect(statements.at(-1)!.sql).toContain("ORDER BY received_at DESC, insertion_id DESC LIMIT 500");
     expect(rows[0]).toMatchObject({ action: "register_plain_answer", planLane: "light" });
     expect(rows[0]).not.toHaveProperty("planNext");
     expect(rows[1]).toMatchObject({ action: "plan_research", planNext: "ask" });
@@ -122,6 +151,21 @@ describe("content-free call record store", () => {
     expect(rows).toHaveLength(500);
     expect(rows.map((row) => row.receivedAt.getTime()))
       .toEqual(Array.from({ length: 500 }, (_, index) => now.getTime() - index));
+  });
+
+  it("keeps the newest insertions when the 500-call limit cuts through identical timestamps", async () => {
+    const store = new InMemoryResearchCallRecordStore();
+    const sameTime = entry();
+    for (let durationMs = 0; durationMs <= 500; durationMs++) await store.record({ ...sameTime, durationMs });
+    // Inserting an older call last must not put it ahead of a more recently received one.
+    const earlier = { ...entry(new Date(now.getTime() - 1)), durationMs: 999 };
+    await store.record(earlier);
+    const expected = Array.from({ length: 500 }, (_, index) => 500 - index);
+    for (let read = 0; read < 2; read++) {
+      const rows = await store.list(sameTime.accountKey, now);
+      expect(rows.map(row => row.durationMs)).toEqual(expected);
+    }
+    expect(await store.list(sameTime.accountKey, now, now)).toEqual([earlier]);
   });
 
   // The server builds the production record from the research-access store, on its pool and schema (no second pool);

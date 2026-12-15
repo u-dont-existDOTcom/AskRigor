@@ -3,10 +3,14 @@ import type { ProtocolName } from "@askrigor/protocol";
 import type {
   ResearchCallRecordEntry, ResearchCallRecordStore, ResearchPlanDecision, ResearchPlanLane,
 } from "@askrigor/evidence-repository";
+import { withinDeadline } from "./deadline.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
+
+export const INSPECT_REMINDER_WAIT_MS = 300;
 
 export interface CallRecordingOptions {
   store: ResearchCallRecordStore;
+  awaitInspectWrite?: boolean;
   accountKeyForCall: (extra: unknown) => string | undefined;
   actionForCall: (tool: string, input: unknown) => string | null;
   route: ResearchCallRecordEntry["route"];
@@ -20,7 +24,7 @@ export async function waitForPendingCallRecords(store: ResearchCallRecordStore):
   while (pending !== undefined && pending.size > 0) await Promise.all([...pending]);
 }
 
-function enqueueCallRecord(store: ResearchCallRecordStore, entry: ResearchCallRecordEntry): void {
+function enqueueCallRecord(store: ResearchCallRecordStore, entry: ResearchCallRecordEntry): Promise<void> {
   let pending = pendingCallWrites.get(store);
   if (pending === undefined) {
     pending = new Set();
@@ -30,6 +34,7 @@ function enqueueCallRecord(store: ResearchCallRecordStore, entry: ResearchCallRe
   const write = Promise.resolve().then(() => store.record(entry)).catch(() => undefined);
   pending.add(write);
   void write.then(() => pending.delete(write));
+  return write;
 }
 
 /** plan_research's decision in its own result (researchMenu.next), when it is one of the two fixed values. */
@@ -86,9 +91,11 @@ function startCallRecord(tool: string, input: unknown, extra: unknown, recording
         // And its twin: an answered register_plain_answer call keeps the lane AskRigor's own plan gave it, when it made one.
         const planLane = outcome === "answered" && tool === "manage_research_access" &&
           action === "register_plain_answer" ? planLaneOf(result!.structuredContent) : undefined;
-        enqueueCallRecord(recording.store, { ...base, outcome, code,
+        const write = enqueueCallRecord(recording.store, { ...base, outcome, code,
           durationMs: Math.min(86_400_000, Math.max(0, Math.round(performance.now() - started))),
           ...(planNext === undefined ? {} : { planNext }), ...(planLane === undefined ? {} : { planLane }) });
+        // Give the pending inspect record a head start before the next call looks for it.
+        if (recording.awaitInspectWrite && tool === "manage_research_access" && action === "inspect") return write;
       } catch { /* A call record must never affect a tool result or emit a log. */ }
     };
   } catch { return undefined; }
@@ -108,6 +115,9 @@ const CHATGPT_META_KEY_PREFIX = "openai/";
 const CHATGPT_USER_AGENT_PREFIX = "openai-mcp/";
 /** The tool whose page result carries the protocol's exact bytes, which go in the text raw rather than as JSON. */
 const PROTOCOL_PAGE_TOOL = "load_protocol";
+
+/** The tool whose register_plain_answer result may carry HRP's core (owner answer 412a, hrp-core.ts). */
+const HRP_CORE_TOOL = "manage_research_access";
 
 /** load_protocol's page summary, where the client reads text: says where the bytes are. */
 export const PROTOCOL_PAGE_IN_TEXT = " This page's exact canonical bytes are the last text block of this result, " +
@@ -139,8 +149,9 @@ export function isChatGptCall(extra: unknown): boolean {
  * The result as this client receives it. For ChatGPT, the result as the tool built it, with one sentence added to a
  * protocol page's summary saying the bytes are in structuredContent. For every other client, the same content blocks
  * first, then the payload as text: for a protocol page, the result's other fields as JSON and then the page's exact
- * canonical bytes, raw, so a client that reads only text can hash them against scope_sha256; for every other result
- * with structured content, error results included, its JSON. structuredContent itself is never changed.
+ * canonical bytes, raw, so a client that reads only text can hash them against scope_sha256; for a registration that
+ * hands over HRP's core (owner answer 412a), the same with the core's bytes; for every other result with structured
+ * content, error results included, its JSON. structuredContent itself is never changed.
  */
 export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
   const structured = result.structuredContent;
@@ -150,6 +161,13 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
   if (chatGpt) {
     return protocolPage ? { ...result, content: withSummarySentence(result.content, PROTOCOL_PAGE_IN_STRUCTURED_CONTENT) }
       : result;
+  }
+  const core = tool === HRP_CORE_TOOL && result.isError !== true ? structured.hrp_core : undefined;
+  if (core !== null && typeof core === "object" && typeof (core as Record<string, unknown>).text === "string") {
+    // Owner answer 412a: the core's exact canonical bytes last, raw, as the result's own text says.
+    const { text, ...fields } = core as { text: string } & Record<string, unknown>;
+    return { ...result, content: [...result.content, { type: "text", text: JSON.stringify({ ...structured, hrp_core: fields }) },
+      { type: "text", text }] };
   }
   if (!protocolPage) {
     return { ...result, content: [...result.content, { type: "text", text: JSON.stringify(structured) }] };
@@ -198,7 +216,8 @@ export function forTextClients<Input, Extra>(
       finish?.(undefined);
       throw error;
     }
-    finish?.(result);
+    const inspectWrite = finish?.(result);
+    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, INSPECT_REMINDER_WAIT_MS, undefined);
     return resultForClient(tool, result, isChatGptCall(extra));
   };
 }

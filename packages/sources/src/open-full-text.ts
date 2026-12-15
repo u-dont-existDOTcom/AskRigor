@@ -1,3 +1,4 @@
+import { lookupSsrnWorkingPaper } from "./crossref.js";
 import { createHash } from "node:crypto";
 
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
@@ -15,6 +16,11 @@ import type { UnpaywallConfig } from "./unpaywall.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
+// Codex's review of #616: it named the material outside the body (boxed text was left out unnamed) and said the body was
+// readable when only material outside it was indexed.
+const JATS_AUXILIARY_MATERIAL_LIMIT = "Some text outside the article body (funding, disclosures, back matter, tables, " +
+  "figures or boxed text) exceeded the indexing limit and was left out.";
+const JATS_PUBLISHER_NOTES_LIMIT = "Some publisher notes were left out of the index. They may contain disclosures.";
 
 export interface AcquireOpenFullTextInput {
   doi?: string;
@@ -107,9 +113,10 @@ export async function acquireOpenFullText(
         : pmcid !== undefined ? record.pmcid?.toUpperCase() === pmcid || record.source === "PMC" && record.id.toUpperCase() === pmcid
           : record.pmid === pmid || record.source === "MED" && record.id === pmid);
       if (records.length === 1) {
-        identity = { ...identity, ...identityFromRecord(records[0]!, doi ?? records[0]!.doi) };
-        abstractText = records[0]!.abstractText;
-        resolvedPmcid ??= records[0]!.pmcid?.toUpperCase();
+        const record = records[0]!;
+        identity = { ...identity, ...identityFromRecord(record, doi ?? record.doi) };
+        abstractText = record.abstractText;
+        resolvedPmcid ??= record.pmcid?.toUpperCase();
       }
       if (resolvedPmcid === undefined) attempts.push({ route: "europe_pmc", result: "not_found" });
     } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status),
@@ -127,12 +134,29 @@ export async function acquireOpenFullText(
           identity = { ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), article.title), ...(identity.title === undefined && article.title !== undefined ? { title: article.title } : {}),
             ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
           const rawIndex = indexJatsStudyDocument(article);
-          const admission = admitFullText(rawIndex.blocks);
           if (article.document_completeness === "full_text_with_body") {
+            const visuals = rawIndex.unread_visual_components;
+            const listed = (names: string[], more: number): string =>
+              names.join(", ") + (more === 0 ? "" : ` and ${more} more`);
+            const coverageNotes = [
+              rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
+              rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : "",
+              visuals === undefined || visuals.figures.length === 0 ? ""
+                : `Figure images outside the extracted text: ${listed(visuals.figures, visuals.more_figures)}.`,
+              visuals === undefined || visuals.tables.length === 0 ? ""
+                : `Table bodies unavailable in the extracted text: ${listed(visuals.tables, visuals.more_tables)}.`,
+            ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
-            return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined, checkPublicCopySearch(identity, search));
+            return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
+              checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined);
           }
-          attempts.push({ route: "europe_pmc", result: admission.state === "ABSTRACT_ONLY" ? "abstract_only" : "partial_text", identifier: resolvedPmcid });
+          // An abstract keeps its label when the publisher marks the other text as article metadata.
+          const metadataBlockIds = new Set(rawIndex.article_metadata_block_ids);
+          const blocksForAdmission = rawIndex.blocks.some(({ kind }) => kind === "abstract")
+            ? rawIndex.blocks.filter(({ block_id }) => !metadataBlockIds.has(block_id))
+            : rawIndex.blocks;
+          const abstractOnly = admitFullText(blocksForAdmission).state === "ABSTRACT_ONLY";
+          attempts.push({ route: "europe_pmc", result: abstractOnly ? "abstract_only" : "partial_text", identifier: resolvedPmcid });
         }
       } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status), identifier: resolvedPmcid,
         ...responseFailureDetails(result.error),
@@ -170,8 +194,9 @@ export async function acquireOpenFullText(
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number } | undefined;
+  const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime)),
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime, workingPaper)),
     ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
   ]);
   for (const result of results) {
@@ -209,10 +234,10 @@ export async function acquireOpenFullText(
         const index = await (runtime.candidateRuntime?.extractPdf ?? extractAuditablePdf)({
           doi, title: frozenIdentity.title, identity: frozenIdentity,
           canonicalUrl: runtime.ownerLibrary.access === "public_only" ? publicBasis!.url : doiUrl(doi),
-          bytes: pdf.bytes, onInspection: (value) => { inspection = value; }
+          bytes: pdf.bytes, allowVerifiedPdfBody: true, onInspection: (value) => { inspection = value; }
         });
         const admission = index === undefined ? inspection : admitFullText(index.blocks);
-        if (index !== undefined && admission?.state === "FULL_TEXT_READABLE") {
+        if (index !== undefined && (index.pdf_body_review === true || admission?.state === "FULL_TEXT_READABLE")) {
           attempts.push({ route: "owner_library", result: "indexed", identifier: doi });
           return indexed(requested, attempts, { ...index, source: { ...index.source,
             provider: "owner_library", retrieval_provider: "owner_library",
@@ -222,6 +247,9 @@ export async function acquireOpenFullText(
         }
         attempts.push({ route: "owner_library", identifier: doi,
           result: admission === undefined ? "identity_mismatch" : admission.state === "ABSTRACT_ONLY" ? "abstract_only" : "partial_text" });
+        if (admission?.state === "PARTIAL_TEXT_READABLE") {
+          libraryBoundary = " The owner library supplied a PDF whose article identity was verified. Its extracted text falls short of the full-text audit requirements.";
+        }
       } catch (error) {
         const code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
         // The library answered that it cannot use what it found: the search there ended, so a lead is not held back for
@@ -264,15 +292,17 @@ export async function acquireOpenFullText(
       discovery_attempts: attempts, acquisition_state: state, public_copy_search: publicCopySearch, ...(candidates.length === 0 ? {} : { candidates }), access_boundary: boundary }
   }) as ProvenanceEnvelope<OpenFullTextAcquisitionData>;
 }
-function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
+function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult, accessBoundary?: string): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
   return okEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: requested.requested_doi ?? requested.requested_pmcid ?? requested.requested_pmid,
     sourceIdentity: { canonical_url: index.source.canonical_url, ...(index.source.title === undefined ? {} : { title: index.source.title }) },
     pagination: { exhausted: true }, returned: 1, accessStatus: "complete",
     limitations: ["The admitted document is available for a source-linked method audit; retrieval and identity verification do not establish study validity.",
-      "Claims remain limited to the exact study version, program, population, comparator, outcomes, horizon, and methods actually audited."],
+      "Claims remain limited to the exact study version, program, population, comparator, outcomes, horizon, and methods actually audited.",
+      ...(accessBoundary === undefined ? [] : [accessBoundary])],
     rawMetadata: { selected_route: index.source.provider, format: index.source.format, content_sha256: index.source.content_sha256, block_count: index.blocks.length },
     data: { ...requested, outcome: "full_text_indexed",
-      discovery_attempts: attempts, document_index: index, public_copy_search: publicCopySearch, acquisition_state: "FULL_TEXT_READABLE", ...(candidates === undefined ? {} : { candidates }) }
+      discovery_attempts: attempts, document_index: index, public_copy_search: publicCopySearch, acquisition_state: "FULL_TEXT_READABLE",
+      ...(candidates === undefined ? {} : { candidates }), ...(accessBoundary === undefined ? {} : { access_boundary: accessBoundary }) }
   });
 }
 function identityFromRecord(record: EuropePmcRecord, doi: string | undefined): FrozenArticleIdentity {

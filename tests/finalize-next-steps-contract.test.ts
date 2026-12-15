@@ -388,6 +388,8 @@ describe.each(["gate", "MCP endpoint"] as const)("finalizer contract, links and 
     const result = await complete(base({ community_evidence: "researched", treatment_choice: "compared",
       commercial_review_applicability: { status: "required", products: ["Clinoptilolite"] }, shopping: { status: "not_requested" },
       option_classes: [researchedClass], answer_draft: CLASS_DRAFT,
+      // AskRigor#527: the fixture isolates the access boundaries, so it declares no open request.
+      open_discovery: { open: false },
       receipts: [atlasLookupFixture(TARGET, { secret: SECRET }), study(), classSearch(), sign("treatment_coverage", { target: researchTargetDigest(TARGET), broad: true, boundary: "bounded_nonranking_only" })],
       principal_communities: [{ name: "Reviews", platform: "review_site" }, { name: "Forum", platform: "forum" }],
       community_searches: [

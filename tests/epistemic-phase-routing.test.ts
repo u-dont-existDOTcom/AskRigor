@@ -1,5 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 
@@ -22,9 +23,7 @@ describe("canonical epistemic phase and heuristic-attractor routing", () => {
       "utf8",
     );
 
-    expect(universal).toMatch(
-      /version="20\.5\.46" revisionDate="2026-10-21"/u,
-    );
+    await expectCurrentProtocol("universal", universal);
     for (const singleton of [
       '<revision version="20.5.15" priority="Critical">',
       '<heuristic_attractor_check priority="Critical">',
@@ -56,7 +55,7 @@ describe("canonical epistemic phase and heuristic-attractor routing", () => {
   it("prevents HRP precedence from erasing the Universal phase distinction", async () => {
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
 
-    expect(hrp).toMatch(/version="20\.6\.46" revisionDate="2026-11-22"/u);
+    await expectCurrentProtocol("hrp", hrp);
     for (const required of [
       '<Revision version="20.5.23" priority="Critical">',
       '<HeuristicAttractorCheck priority="Critical">',

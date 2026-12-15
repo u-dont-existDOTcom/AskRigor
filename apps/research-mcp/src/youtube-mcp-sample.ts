@@ -87,7 +87,8 @@ const MID_CHAIN_SAMPLE_LIMITATION =
 export function compactYoutubeAuditForMcp(
   output: YoutubeVideoCommunityAuditOutput,
   maximumBytes: number,
-  boundedSampleLimitation: string
+  boundedSampleLimitation: string,
+  bytes: (candidate: McpYoutubeVideoCommunityAuditOutput) => number = jsonBytes
 ): McpYoutubeVideoCommunityAuditOutput {
   const { sample, receipt, ...fields } = output;
   const { completion_state: state, synthesis_lock: lock, ...checks } = receipt;
@@ -104,8 +105,7 @@ export function compactYoutubeAuditForMcp(
       `This MCP view lists ${MCP_REPLY_MISMATCHES_SHOWN} of ${mismatches} reply-count mismatches.`
     ]
   };
-  const fits = (candidate: McpYoutubeVideoCommunityAuditOutput) =>
-    Buffer.byteLength(JSON.stringify(candidate), "utf8") <= maximumBytes;
+  const fits = (candidate: McpYoutubeVideoCommunityAuditOutput) => bytes(candidate) <= maximumBytes;
   // Never an oversized result: the client would cut it and lose the
   // continuation token or the receipt.
   if (sample === undefined) {
@@ -222,7 +222,8 @@ const SHORTENED_ECHO_LIMITATION =
 export function compactYoutubeCommunityAuditForMcp(
   output: YoutubeCommunityAuditOutput,
   maximumBytes: number,
-  boundedSampleLimitation: string
+  boundedSampleLimitation: string,
+  bytes: (candidate: McpYoutubeCommunityAuditOutput) => number = jsonBytes
 ): McpYoutubeCommunityAuditOutput {
   const ranked = output.videos.map((video) => [...(video.sample?.comments ?? [])].sort((left, right) =>
     rankYoutubeCommentIdentifier(left.comment_id).localeCompare(rankYoutubeCommentIdentifier(right.comment_id)) ||
@@ -290,8 +291,7 @@ export function compactYoutubeCommunityAuditForMcp(
       videos
     };
   };
-  const fits = (candidate: McpYoutubeCommunityAuditOutput) =>
-    Buffer.byteLength(JSON.stringify(candidate), "utf8") <= maximumBytes;
+  const fits = (candidate: McpYoutubeCommunityAuditOutput) => bytes(candidate) <= maximumBytes;
 
   const largest = Math.max(0, ...ranked.map((comments) => comments.length));
   const full = build(largest);
@@ -311,6 +311,10 @@ export function compactYoutubeCommunityAuditForMcp(
     }
   }
   return mcpYoutubeCommunityAuditOutputSchema.parse(best);
+}
+
+function jsonBytes(value: object): number {
+  return Buffer.byteLength(JSON.stringify(value), "utf8");
 }
 
 function compactComment(

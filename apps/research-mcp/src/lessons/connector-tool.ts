@@ -88,6 +88,9 @@ export const ONE_REPORT_PER_INCIDENT = "One report per incident: a defect that c
   "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
   "feedback gets one lesson, never both, so send nothing more about this incident.";
 
+export const CORRECTION_REPORT_RECEIPT_GUIDANCE = "Tell the person what the submission returned: saved for review, " +
+  "already in review, or not saved and why. Include the candidate ID when the receipt gives one.";
+
 /** The lesson Action's public receipt: no issue number, URL, lesson text or fingerprint. */
 export const connectorLessonOutputSchema = z.object({
   status: z.enum([
@@ -158,6 +161,14 @@ export function connectorLessonToolResult(raw: ConnectorLessonSubmissionResult):
         true,
       );
     default:
+      if (result.reason_code === "report_readback_unverified") {
+        return receipt("AskRigor could not verify that GitHub stored the approved report exactly. Filing is unconfirmed.",
+          result, true);
+      }
+      if (result.reason_code === "github_auth_unavailable") {
+        return receipt("The submission was not saved because AskRigor's GitHub connection could not authorize it.",
+          result, true);
+      }
       return receipt("Not saved: the lesson queue is unavailable right now.", result, true);
   }
 }

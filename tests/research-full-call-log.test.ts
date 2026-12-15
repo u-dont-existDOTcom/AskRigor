@@ -1,0 +1,536 @@
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import type { Pool } from "pg";
+import {
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore,
+  RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
+  type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
+} from "@askrigor/evidence-repository";
+import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { fullCallLogPayload, fullCallLogPreference } from "../apps/research-mcp/src/research-full-call-log.js";
+import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { errorLogReaderWindow, printResearchLogs } from "../scripts/read-research-error-log.mts";
+
+const resource = new URL("https://mcp.synthetic.invalid/mcp");
+const issuer = new URL("https://identity.synthetic.invalid/");
+const subject = "auth0|synthetic-full-log-user";
+const clientId = "synthetic-log-client";
+const servers: Server[] = [];
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
+});
+
+async function setup(toolChallenge = true, afterVerification?: () => void, record?: ResearchRecordStore,
+  serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void, configureFullLog = record === undefined) {
+  const signing = await generateKeyPair("RS256");
+  const other = await generateKeyPair("RS256");
+  const jwk = { ...await exportJWK(signing.publicKey), kid: "log-fixture" };
+  const jwks = createLocalJWKSet({ keys: [jwk] });
+  const signedIn = createJwtOAuthResourceServer({
+    resourceUrl: resource, issuerUrl: issuer, allowedClientIds: [clientId], allowedSubjects: [subject],
+    jwks: async (header, flattened) => {
+      if (header.kid === "unreachable") throw new Error("synthetic key-provider outage");
+      return jwks(header, flattened);
+    },
+  });
+  const service = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 37),
+  });
+  await service.acceptFreeContributor(subject, {
+    noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
+    prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true,
+    paidPrivateAlternativeAcknowledged: true,
+  });
+  const key = service.accountKeyForSubject(subject);
+  const errorRows: ResearchErrorLogEntry[] = [];
+  const fullRows: ResearchFullCallLogEntry[] = [];
+  const fullWrites = vi.fn(async (entry: ResearchFullCallLogEntry) => { fullRows.push(structuredClone(entry)); return true; });
+  const http = createAskRigorHttpServer({
+    publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
+    claudeOAuthResourceServer: signedIn,
+    ...(toolChallenge && !serverCreated ? {} : { createMcpServer: (_profile, signIn) => {
+      afterVerification?.();
+      const server = createAskRigorServer("standard", { researchContributorAccessService: service, signIn, researchAccessRequired: true });
+      serverCreated?.(server);
+      return server;
+    } }),
+    ...(record ? { researchRecord: record } : {}),
+    ...(configureFullLog ? {
+      researchErrorLog: { async record(entry: ResearchErrorLogEntry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
+      researchFullCallLog: { record: fullWrites, async sweep() { return 0; } },
+    } : {}),
+  });
+  servers.push(http);
+  await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
+  const endpoint = "http://127.0.0.1:" + (http.address() as AddressInfo).port + "/mcp";
+  const tokenFor = async (reason?: typeof SIGN_IN_REFUSALS[number] | "insufficient_scope") => {
+    if (reason === "not_a_signed_token") return "synthetic-opaque-access-token";
+    const now = Math.floor(Date.now() / 1000);
+    const token = new SignJWT({
+      iss: reason === "wrong_issuer" ? "https://other.synthetic.invalid/" : issuer.href,
+      aud: reason === "wrong_audience" ? "https://wrong.synthetic.invalid/mcp" : resource.href,
+      sub: reason === "subject_not_allowed" ? "auth0|synthetic-refused-account" : subject,
+      client_id: reason === "client_not_allowed" ? "synthetic-wrong-client" : clientId,
+      scope: reason === "insufficient_scope" ? "offline_access" : "research:use offline_access",
+      ...(reason === "invalid_claims" ? {} : { exp: reason === "expired" ? now - 135 : now + 300 }),
+    }).setProtectedHeader({ alg: "RS256", kid: reason === "unverifiable" ? "unreachable" : "log-fixture" });
+    return token.sign(reason === "bad_signature" ? other.privateKey : signing.privateKey);
+  };
+  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }, signal?: AbortSignal) => {
+    const response = await fetch(endpoint, {
+      method: "POST", signal,
+      headers: {
+        "content-type": "application/json", accept: "application/json, text/event-stream",
+        "user-agent": "openai-mcp/synthetic-private-agent",
+        ...(bearer === undefined ? {} : { authorization: "Bearer " + bearer }),
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+    });
+    return await response.text();
+  };
+  return { http, service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
+}
+
+function privateRecordFixture(enabled = true) {
+  const rows: ResearchRecordEntry[] = [];
+  const preference = vi.fn(async () => enabled);
+  const append = vi.fn(async (entry: ResearchRecordEntry) => { rows.push(structuredClone(entry)); return true; });
+  const noteFailure = vi.fn<ResearchRecordStore["noteFailure"]>(async () => {});
+  const store: ResearchRecordStore = {
+    preference, append, noteFailure, async setPreference() { return false; },
+    async list() { return { groups: [], notices: [] }; }, async steps() { return []; },
+    async exportIds() { return []; }, async stepsById() { return []; },
+    async deleteGroup() {}, async deleteAll() {},
+  };
+  return { store, rows, preference, append, noteFailure };
+}
+
+it("captures a finished signed-in call when only the private research record is configured", async () => {
+  const { rows, store } = privateRecordFixture();
+  const { call, tokenFor, key } = await setup(true, undefined, store);
+  await call(await tokenFor());
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({
+    accountKey: key, tool: "manage_research_access", arguments: { action: "inspect" }, route: "/mcp",
+    app: "chatgpt", outcome: "answered", result: { structuredContent: { ok: true } },
+  });
+});
+
+it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
+  const { rows, store } = privateRecordFixture();
+  const { call, fullRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);
+  await service.setKeepFullCallLog(key, true);
+  const bearer = await tokenFor();
+  const responses = await Promise.all(["hrp", "universal"].map((protocol) =>
+    call(bearer, "get_protocol_manifest", { protocol })));
+  await vi.waitFor(() => expect(fullRows).toHaveLength(2));
+  expect(rows).toHaveLength(2);
+  expect(new Set(fullRows.map(row => row.call_id)).size).toBe(2);
+  for (const row of fullRows) {
+    expect(row.call_id).toMatch(/^[0-9a-f-]{36}$/u);
+    const step = rows.find(entry => entry.callId === row.call_id);
+    expect(step).toMatchObject({ accountKey: row.account_key, arguments: JSON.parse(row.payload).arguments });
+    for (const response of responses) expect(response).not.toContain(row.call_id!);
+  }
+});
+
+it("passes the event UUID to the linked full-log append and preserves the earlier 12-argument call", async () => {
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  const entry: ResearchFullCallLogEntry = { account_key: "a".repeat(64), received_at: "2026-12-09T04:00:00Z",
+    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: "{}" };
+  const id = "18535281-9ba3-4ced-9df3-b3c41cf86183";
+  await store.record({ ...entry, call_id: id }, true);
+  await store.record(entry, true);
+  const args = [entry.account_key, true, entry.received_at, 4, "/mcp", "chatgpt", "search_pubmed",
+    "answered", null, null, "{}", 2000];
+  expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining("$12,$13::uuid)"), [...args, id]);
+  expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("$11,$12)"), args);
+});
+
+describe("private research record when a reply cannot be delivered", () => {
+  async function slowInspect(store: ResearchRecordStore, serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void) {
+    const { service, key, call, tokenFor } = await setup(true, undefined, store, serverCreated);
+    const entered = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    const inspect = service.inspect.bind(service);
+    vi.spyOn(service, "inspect").mockImplementationOnce(async (account) => {
+      entered.resolve();
+      await resume.promise;
+      return inspect(account);
+    });
+    const token = await tokenFor();
+    const controller = new AbortController();
+    const note = "Continue from the previous result.";
+    const response = call(token, "manage_research_access", {
+      action: "inspect", later_inputs: { research_note: note + " " + subject },
+    }, controller.signal).catch((error: unknown) => {
+      if (!controller.signal.aborted) throw error;
+      return "";
+    });
+    await Promise.race([entered.promise, response.then((body) => { throw new Error("Tool returned before inspect: " + body); })]);
+    return { controller, resume, response, key, token, note };
+  }
+
+  it.each(["client disconnects", "per-request MCP server closes"])("keeps the open step and its eventual result when the %s", async (ending) => {
+    const { rows, store, noteFailure } = privateRecordFixture();
+    let server: ReturnType<typeof createAskRigorServer> | undefined;
+    const blocked = await slowInspect(store, ending === "client disconnects" ? undefined : (created) => { server = created; });
+    try {
+      if (ending === "client disconnects") blocked.controller.abort();
+      else await server!.close();
+      await vi.waitFor(() => expect(rows).toHaveLength(1));
+      const open = rows[0]!;
+      expect(open).toMatchObject({
+        accountKey: blocked.key, tool: "manage_research_access", app: "chatgpt", route: "/mcp",
+        arguments: { action: "inspect", later_inputs: { research_note: blocked.note + " [auth omitted]" } },
+        grouping: { replyState: "disconnected" }, result: null,
+      });
+      blocked.resume.resolve();
+      await vi.waitFor(() => expect(rows).toHaveLength(2));
+      expect(rows[1]).toMatchObject({
+        accountKey: open.accountKey, receivedAt: open.receivedAt, callId: open.callId, arguments: open.arguments,
+        grouping: { replyState: "completed_after_disconnect" }, outcome: "answered",
+        result: { content: expect.any(Array), structuredContent: { ok: true } },
+      });
+      const stored = JSON.stringify(rows);
+      for (const credential of [subject, clientId, blocked.token]) expect(stored).not.toContain(credential);
+      expect(noteFailure).not.toHaveBeenCalled();
+    } finally {
+      blocked.resume.resolve();
+      blocked.controller.abort();
+      await blocked.response;
+    }
+  });
+
+  it("marks a finished result undelivered when the connection closes during the record write", async () => {
+    const { rows, store, append } = privateRecordFixture();
+    const writing = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    append.mockImplementationOnce(async (entry) => {
+      writing.resolve();
+      await resume.promise;
+      rows.push(structuredClone(entry));
+      return true;
+    });
+    const { http, call, tokenFor } = await setup(true, undefined, store);
+    const closed = Promise.withResolvers<void>();
+    http.prependOnceListener("request", (_request, response) => response.once("close", closed.resolve));
+    const controller = new AbortController();
+    const request = call(await tokenFor(), "manage_research_access", { action: "inspect" }, controller.signal);
+    const abandoned = expect(request).rejects.toMatchObject({ name: "AbortError" });
+    try {
+      await writing.promise;
+      controller.abort();
+      await closed.promise;
+      resume.resolve();
+      await abandoned;
+      await vi.waitFor(() => expect(rows.some((row) => row.grouping?.replyState)).toBe(true));
+      expect(new Set(rows.map((row) => row.callId)).size).toBe(1);
+      expect(rows).toContainEqual(expect.objectContaining({ result: expect.objectContaining({
+        structuredContent: expect.objectContaining({ ok: true }),
+      }) }));
+    } finally {
+      controller.abort();
+      resume.resolve();
+    }
+  });
+
+  it.each([true, false])("counts an unwritable open step only when recording is on (on = %s)", async (enabled) => {
+    const { store, append, preference, noteFailure } = privateRecordFixture(enabled);
+    append.mockRejectedValue(new Error("synthetic record outage"));
+    const blocked = await slowInspect(store);
+    try {
+      blocked.controller.abort();
+      if (enabled) {
+        await vi.waitFor(() => expect(noteFailure).toHaveBeenCalled());
+        const entry = append.mock.calls[0]![0];
+        expect(noteFailure.mock.calls[0]?.slice(0, 4)).toEqual([blocked.key, false, entry.receivedAt, entry.callId]);
+      } else {
+        await vi.waitFor(() => expect(preference).toHaveBeenCalled());
+        expect(append).not.toHaveBeenCalled();
+        expect(noteFailure).not.toHaveBeenCalled();
+      }
+    } finally {
+      blocked.resume.resolve();
+      await blocked.response;
+    }
+  });
+});
+
+describe("sign-in facts", () => {
+  it("keeps every reason in the stored anonymous row and distinguishes signature verification", async () => {
+    const fixture = await setup();
+    for (const [index, reason] of [...SIGN_IN_REFUSALS, "absent", "insufficient_scope"].entries()) {
+      const token = reason === "absent" ? undefined : await fixture.tokenFor(
+        reason as typeof SIGN_IN_REFUSALS[number] | "insufficient_scope");
+      const wire = await fixture.call(token);
+      await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(index + 1));
+      const stored = fixture.errorRows[index]!;
+      expect(stored).toMatchObject({ route: "/mcp", app: "chatgpt", kind: "auth_refused", sign_in: {
+        reason: reason === "insufficient_scope" ? "scope_missing" : reason,
+        challenge: reason === "insufficient_scope" ? "insufficient_scope" : "invalid_token",
+      } });
+      const encoded = JSON.stringify(stored);
+      for (const privateValue of [token, subject, clientId, resource.hostname, "synthetic-private-agent",
+        "auth0|synthetic-refused-account", "synthetic-wrong-client"]) {
+        if (privateValue !== undefined) expect(encoded).not.toContain(privateValue);
+      }
+      if (reason === "expired") {
+        expect(stored.sign_in?.verified).toEqual({ expired: true, expiredMinutes: 2, researchUse: true, offlineAccess: true });
+      }
+      if (reason === "insufficient_scope") {
+        expect(wire).toContain("insufficient_scope");
+        expect(wire).not.toContain("scope_missing");
+        expect(stored.sign_in?.verified).toEqual({ expired: false, researchUse: false, offlineAccess: true });
+      }
+      if (["absent", "not_a_signed_token", "unverifiable", "bad_signature"].includes(reason)) {
+        expect(stored.sign_in?.verified).toBeUndefined();
+      }
+      if (["wrong_audience", "wrong_issuer", "client_not_allowed", "subject_not_allowed"].includes(reason)) {
+        expect(stored.sign_in?.verified).toEqual({ expired: false, researchUse: true, offlineAccess: true });
+      }
+    }
+    expect(fixture.fullWrites).not.toHaveBeenCalled();
+  });
+
+  it("records a sign-in refusal even when the tool cannot advertise a challenge", async () => {
+    const fixture = await setup(false);
+    await fixture.call(undefined, "search_pubmed", { query: "synthetic" });
+    await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(1));
+    expect(fixture.errorRows[0]?.sign_in).toEqual({ reason: "absent" });
+  });
+
+  it("logs expiry at the tool even when the transport already accepted the token", async () => {
+    const realNow = Date.now.bind(Date);
+    const clock = vi.spyOn(Date, "now");
+    try {
+      const fixture = await setup(false, () => clock.mockImplementation(() => realNow() + 301_000));
+      const wire = await fixture.call(await fixture.tokenFor());
+      expect(wire).toContain("This call carried no AskRigor sign-in.");
+      await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(1));
+      expect(fixture.errorRows[0]?.sign_in).toEqual({
+        reason: "expired", verified: { expired: true, expiredMinutes: 0, researchUse: true, offlineAccess: true },
+      });
+    } finally { clock.mockRestore(); }
+  });
+
+  it("labels a sign-in refusal for an unknown tool", async () => {
+    const fixture = await setup();
+    // Claude's transport challenges the signed-out request before the tool catalog is consulted.
+    const { endpoint } = fixture;
+    const response = await fetch(endpoint + "/claude", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "synthetic_unknown_tool" } }),
+    });
+    expect(response.status).toBe(401);
+    await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(1));
+    expect(fixture.errorRows[0]).toMatchObject({ route: "/mcp/claude", tool: "unknown_tool",
+      sign_in: { reason: "absent", challenge: "invalid_token" } });
+  });
+
+  it("removes the bearer, subject and client ID from the stored accepted and refused rows", async () => {
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", "synthetic-full-call-log-receipt-signing-secret");
+    const { service, key, call, tokenFor, fullRows } = await setup();
+    expect(await service.setKeepFullCallLog(key, true)).toBe(true);
+    for (const [index, reason] of [undefined, "expired" as const].entries()) {
+      const token = await tokenFor(reason);
+      const text = `The synthetic client is ${clientId}.`;
+      const plainAnswer = { researchTarget: `${subject} ${token}`, text, claims: [text] };
+      await call(token, "manage_research_access", { action: "register_plain_answer", plainAnswer });
+      await vi.waitFor(() => expect(fullRows).toHaveLength(index + 1));
+      const stored = fullRows[index]!;
+      expect(stored.outcome).toBe(reason === "expired" ? "refused" : "answered");
+      const encoded = JSON.stringify(stored);
+      for (const secret of [subject, clientId, token]) expect(encoded).not.toContain(secret);
+      expect(JSON.parse(stored.payload).arguments.plainAnswer).toEqual({
+        researchTarget: "[auth omitted] [auth omitted]", text: "The synthetic client is [auth omitted].",
+        claims: ["The synthetic client is [auth omitted]."],
+      });
+    }
+  });
+
+  it("persists a completed tool call before its reply, with a scrubbed title, and records a trusted HTTP refusal", async () => {
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", "synthetic-full-call-log-receipt-signing-secret");
+    let enabled = true;
+    const entries: ResearchRecordEntry[] = [];
+    const store: ResearchRecordStore = {
+      preference: async () => enabled, append: async (entry) => { entries.push(entry); return true; }, noteFailure: async () => {},
+      setPreference: vi.fn(), deleteAll: vi.fn(), deleteGroup: vi.fn(), list: vi.fn(), steps: vi.fn(),
+      exportIds: vi.fn(), stepsById: vi.fn(),
+    };
+    const { call, tokenFor, endpoint } = await setup(true, undefined, store);
+    const bearer = await tokenFor();
+    const plainAnswer = { researchTarget: subject + " " + clientId, text: "A synthetic claim.", claims: ["A synthetic claim."] };
+    const register = () => call(bearer, "manage_research_access", { action: "register_plain_answer", plainAnswer });
+    const on = await register();
+    expect(on).toMatch(/record is on/i);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ tool: "manage_research_access", outcome: "answered",
+      grouping: { question: "[auth omitted] [auth omitted]" }, arguments: { plainAnswer: { researchTarget: "[auth omitted] [auth omitted]" } } });
+    const expired = await tokenFor("expired");
+    const refusal = await fetch(endpoint + "/claude", {
+      method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream",
+        authorization: "Bearer " + expired },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_pubmed",
+        arguments: { query: [subject, clientId, expired].join(" ") } } }),
+    });
+    expect(refusal.status).toBe(401);
+    expect(entries[1]).toMatchObject({ route: "/mcp/claude", tool: "search_pubmed", outcome: "refused",
+      arguments: { query: "[auth omitted] [auth omitted] [auth omitted]" }, result: { error: "invalid_token" } });
+    expect(refusal.headers.get("x-askrigor-research-record")).toMatch(/kept|saved/i);
+    const id = on.match(/ar-r1\.[a-f0-9]{64}\.[A-Za-z0-9_-]{43}/u)?.[0];
+    expect(id).toBeDefined();
+    await call(bearer, "get_protocol_manifest", { protocol: "hrp", later_inputs: { research_id: id } });
+    expect(entries[2]).toMatchObject({ tool: "get_protocol_manifest", outcome: "answered",
+      grouping: { registration: id!.split(".")[1] } });
+    expect(entries[0]!.grouping?.receipts).toEqual(expect.arrayContaining([entries[0]!.grouping?.registration, id!.split(".")[1]]));
+    const again = await register();
+    const secondId = again.match(/ar-r1\.[a-f0-9]{64}\.[A-Za-z0-9_-]{43}/u)?.[0];
+    expect(secondId).toBeDefined();
+    expect(secondId).not.toBe(id);
+    await call(bearer, "get_protocol_manifest", { protocol: "hrp", later_inputs: { research_id: secondId } });
+    expect(entries[4]?.grouping?.registration).toBe(secondId!.split(".")[1]);
+    expect(entries[3]?.grouping?.receipts).toContain(secondId!.split(".")[1]);
+    expect(entries[0]?.grouping?.receipts).not.toContain(secondId!.split(".")[1]);
+    enabled = false;
+    expect(await register()).toMatch(/record is off/i);
+    expect(entries).toHaveLength(5);
+    for (const secret of [subject, clientId, bearer, expired]) expect(JSON.stringify(entries)).not.toContain(secret);
+  });
+
+  it("keeps opted-in content including expired trusted JWTs, and an explicit off overrides a dev default", async () => {
+    const { service, key, call, tokenFor, fullRows, fullWrites } = await setup();
+    expect(await fullCallLogPreference(service, key)).toBe(false);
+    const token = await tokenFor();
+    await call(token);
+    expect(fullWrites).not.toHaveBeenCalled();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key.slice(0, 12));
+    expect(await fullCallLogPreference(service, key)).toBe(true);
+    await call(token, "get_protocol_manifest", { protocol: "hrp" });
+    await vi.waitFor(() => expect(fullRows).toHaveLength(1));
+    const first = JSON.parse(fullRows[0]!.payload);
+    expect(first.arguments).toEqual({ protocol: "hrp" });
+    expect(first.result).toMatchObject({ content: expect.any(Array), structuredContent: expect.any(Object) });
+    expect(fullRows[0]!.account_key).toBe(key);
+
+    expect(await service.setKeepFullCallLog(key, false)).toBe(true);
+    expect(await fullCallLogPreference(service, key)).toBe(false);
+    await call(await tokenFor("expired"));
+    expect(fullRows).toHaveLength(1);
+    expect(await service.setKeepFullCallLog(key, true)).toBe(true);
+    const expired = await tokenFor("expired");
+    await call(expired);
+    await vi.waitFor(() => expect(fullRows).toHaveLength(2));
+    expect(fullRows[1]).toMatchObject({ account_key: key, outcome: "refused", error_code: "invalid_token",
+      sign_in: { reason: "expired", challenge: "invalid_token" } });
+    expect(JSON.stringify(fullRows[1])).not.toContain(expired);
+    await call(await tokenFor("wrong_issuer"));
+    expect(fullRows).toHaveLength(2);
+  });
+});
+
+it("clips a multibyte payload at the byte cap and visibly marks the cut", () => {
+  const secret = "synthetic-known-access-token";
+  expect(fullCallLogPayload({ input: secret }, { content: ["plain"] }, [secret], { tool: "get_protocol_manifest" })).toBe(
+    JSON.stringify({ arguments: { input: "[auth omitted]" }, result: { content: ["plain"] } }));
+  const clipped = fullCallLogPayload({ input: "📖".repeat(FULL_CALL_LOG_PAYLOAD_BYTES) }, null, [], { tool: "get_protocol_manifest" });
+  expect(Buffer.byteLength(clipped)).toBeLessThanOrEqual(FULL_CALL_LOG_PAYLOAD_BYTES);
+  expect(clipped).toContain(FULL_CALL_LOG_TRUNCATED);
+  expect(clipped).not.toContain("\uFFFD");
+});
+
+it("keeps structured content once when the final text block is its exact JSON copy", () => {
+  const structuredContent = { words: "x".repeat(150 * 1024) };
+  const summary = { type: "text", text: "Summary." };
+  const copy = { type: "text", text: JSON.stringify(structuredContent) };
+  const image = { type: "image", data: "Zml4dHVyZQ==", mimeType: "image/png" };
+  const compact = fullCallLogPayload({}, { content: [summary, copy, image], structuredContent }, [], { tool: "get_protocol_manifest" });
+  expect(JSON.parse(compact).result).toEqual({
+    structuredContent, content: [summary, { ...copy, text: "[same as structuredContent]" }, image],
+  });
+  const other = { ...copy, text: "Different text." };
+  expect(JSON.parse(fullCallLogPayload({}, { content: [other], structuredContent }, [], { tool: "get_protocol_manifest" })).result.content).toEqual([other]);
+});
+
+describe("operator reader", () => {
+  const stamps = ["2026-12-05T00:00:00Z", "2026-12-06T00:00:00Z"];
+  it("counts anonymous facts by UTC day, route and app", async () => {
+    const query = vi.fn().mockResolvedValueOnce({ rows: [{ day: "2026-12-05", route: "/mcp", app: "chatgpt",
+      reason: "expired", challenge: "invalid_token", expired: true, researchUse: true, offlineAccess: false,
+      calls: "2", expired_minutes_min: 2, expired_minutes_median: 5, expired_minutes_max: 8 }] })
+      .mockResolvedValueOnce({ rows: [{ challenge_sent: true }] });
+    const print = vi.fn();
+    await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(stamps, false), print);
+    expect(query.mock.calls[0]?.[0]).toContain("GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12");
+    expect(JSON.parse(print.mock.calls[0]![0])).toMatchObject({
+      counts: [{ route: "/mcp", app: "chatgpt", reason: "expired", calls: "2",
+        expired_minutes_min: 2, expired_minutes_median: 5, expired_minutes_max: 8 }],
+      entries: [{ challenge_sent: true }],
+    });
+  });
+
+  it("prints the omission and excludes the mixed legacy fragment for a cut YouTube call", async () => {
+    const planted = "invented-utterance-of-the-lilac-orchard";
+    const payload = '{"arguments":{"query":"What about the orchard?"},"result":{"text":"' + planted + FULL_CALL_LOG_TRUNCATED;
+    const query = vi.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [
+      { tool: "search_youtube", payload, id: "1", cursor_time: stamps[0], utc_day: stamps[0]!.slice(0, 10) },
+    ] }).mockResolvedValueOnce({ rows: [] });
+    const print = vi.fn();
+    await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(["full", "a".repeat(64), ...stamps], true), print);
+    const output = print.mock.calls[0]![0];
+    expect(output).toContain("What YouTube returned for this step is not kept.");
+    expect(output).not.toContain(planted);
+  });
+
+  it("renders the omitted result for the person reading the full call log", async () => {
+    const entry = { tool: "search_youtube_comments", error_code: "invented_refusal",
+      payload: JSON.stringify({ arguments: { query: "Invented orchard" }, result: { omitted: "youtube_result" } }) };
+    const query = vi.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [
+      { ...entry, id: "1", cursor_time: stamps[0], utc_day: stamps[0]!.slice(0, 10) },
+    ] }).mockResolvedValueOnce({ rows: [] });
+    const print = vi.fn();
+    await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(["full", "a".repeat(64), ...stamps], true), print);
+    const printed = JSON.parse(print.mock.calls[0]![0]);
+    expect(printed.error_code).toBe("invented_refusal");
+    expect(JSON.parse(printed.payload)).toEqual({ arguments: { query: "Invented orchard" },
+      result: "What YouTube returned for this step is not kept." });
+  });
+
+  it("scopes full output to one account and requires a terminal", async () => {
+    const ref = "f123e456d789";
+    const key = ref.padEnd(64, "a");
+    expect(() => errorLogReaderWindow(["full", ref, ...stamps], false)).toThrow("interactive terminal");
+    const cappedDay = "2026-12-05";
+    const query = vi.fn().mockResolvedValueOnce({ rows: [{ account_key: key }] })
+      .mockResolvedValueOnce({ rows: [{ day: cappedDay }] }).mockResolvedValueOnce({
+        rows: [{ id: "12", cursor_time: stamps[0], utc_day: cappedDay, payload: "synthetic row" }],
+      }).mockResolvedValueOnce({
+        rows: [{ id: "13", cursor_time: stamps[0], utc_day: cappedDay, payload: "synthetic row 2" }],
+      }).mockResolvedValueOnce({ rows: [] });
+    const print = vi.fn();
+    await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(["full", ref, ...stamps], true), print);
+    expect(query.mock.calls[1]?.[1][2]).toBe(key);
+    expect(query.mock.calls[3]?.[1].slice(3)).toEqual([stamps[0], "12"]);
+    expect(print.mock.calls.map(([line]) => line)).toEqual([
+      "This day reached the daily cap; later calls were not kept.",
+      '{"payload":"synthetic row"}',
+      '{"payload":"synthetic row 2"}',
+    ]);
+  });
+});
+
+it("also omits a raw classified reply passed directly to the PostgreSQL full-log adapter", async () => {
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  const payload = JSON.stringify({ arguments: { query: "synthetic iris" }, result: { text: "synthetic-iris-private" } });
+  await store.record({ account_key: "a".repeat(64), received_at: "2026-12-08T00:00:00Z", duration_ms: 0,
+    route: "/mcp", app: "chatgpt", tool: "search_youtube", outcome: "answered", payload }, false);
+  expect(JSON.stringify(query.mock.calls)).not.toContain("synthetic-iris-private");
+  expect(JSON.parse(query.mock.calls[0]![1][10])).toMatchObject({ result: { omitted: "youtube_result" },
+    arguments: { query: "synthetic iris" } });
+});

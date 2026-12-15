@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { publicBasisSchema } from "./full-text-admission.js";
+import { doiFromInput, DOI_PATTERN } from "./doi.js";
 
 import {
   jatsStudyIndexSchema,
@@ -8,6 +9,8 @@ import {
 } from "./jats-study-index.js";
 
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
+
+export const PDF_ARTICLE_BODY_SECTION = "Article body";
 
 export const auditableDocumentBlockSchema = z.object({
   block_id: z.string().regex(/^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$/u),
@@ -36,18 +39,31 @@ export const auditableDocumentIndexSchema = z.object({
     pmid: z.string().optional(),
     doi: z.string().optional(),
     title: z.string().optional(),
-    version: z.string().optional(),
+    version: z.string().optional(), // The manuscript version, for example the label supplied by Unpaywall.
+    edition: z.string().optional(), // An edition identified by the held copy, when available.
     format: z.enum(["jats_xml", "pdf_text", "html_text", "plain_text"]),
     content_sha256: sha256Schema,
     document_completeness: z.literal("full_text_with_body"),
     identity_verification: z.enum(["pmcid_exact", "doi_exact", "pii_exact", "title_match"])
   }).strict(),
   section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
-  blocks: z.array(auditableDocumentBlockSchema).min(1).max(100_000)
+  blocks: z.array(auditableDocumentBlockSchema).min(1).max(100_000),
+  pdf_body_review: z.literal(true).optional()
 }).strict();
 
 export type AuditableDocumentBlock = z.output<typeof auditableDocumentBlockSchema>;
 export type AuditableDocumentIndex = z.output<typeof auditableDocumentIndexSchema>;
+
+// Source wrappers can replace the public provenance fields while retaining the same indexed blocks.
+const documentDoiByBlocks = new WeakMap<AuditableDocumentIndex["blocks"], string>();
+
+export function rememberDocumentDeclaredDoi(index: AuditableDocumentIndex, doi: string | undefined): void {
+  if (doi !== undefined) documentDoiByBlocks.set(index.blocks, doi);
+}
+
+export function documentDeclaredDoi(index: AuditableDocumentIndex): string | undefined {
+  return documentDoiByBlocks.get(index.blocks);
+}
 
 export function toAuditableDocumentIndex(
   rawIndex: JatsStudyIndex
@@ -56,7 +72,7 @@ export function toAuditableDocumentIndex(
   if (index.source.document_completeness !== "full_text_with_body") {
     throw new Error("Auditable document requires complete full text");
   }
-  return auditableDocumentIndexSchema.parse({
+  const document = auditableDocumentIndexSchema.parse({
     source: {
       provider: "europe_pmc",
       primary_identifier: index.source.pmcid,
@@ -73,4 +89,9 @@ export function toAuditableDocumentIndex(
     section_paths: index.section_paths,
     blocks: index.blocks
   });
+  if (index.source.doi !== undefined) {
+    const doi = doiFromInput(index.source.doi);
+    if (DOI_PATTERN.test(doi)) rememberDocumentDeclaredDoi(document, doi);
+  }
+  return document;
 }

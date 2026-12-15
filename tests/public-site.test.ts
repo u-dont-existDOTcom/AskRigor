@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { describe, expect, it } from "vitest";
+import { runInNewContext } from "node:vm";
+import { describe, expect, it, vi } from "vitest";
 import { validatePublicSite, validateRobots, validateWhatsNew } from "../scripts/validate-public-site.mts";
 
 const rootFile = (file: string) =>
@@ -12,16 +13,17 @@ const pages = [
   ["site/privacy/index.html", "Privacy | AskRigor", "https://askrigor.com/privacy"],
   ["site/terms/index.html", "Terms | AskRigor", "https://askrigor.com/terms"],
   ["site/support/index.html", "Support | AskRigor", "https://askrigor.com/support"],
+  ["site/sign-in-help/index.html", "Sign-in help | AskRigor", "https://askrigor.com/sign-in-help"],
   ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"]
 ] as const;
 
 const pageHtml = async (file: string) => readFile(rootFile(file), "utf8");
 
 describe("AskRigor public site", () => {
-  it("ships exactly nine complete public pages", async () => {
+  it("ships exactly ten complete public pages", async () => {
     const result = await validatePublicSite(rootFile("site/"));
     expect(result.errors).toEqual([]);
-    expect(result.pages).toBe(9);
+    expect(result.pages).toBe(10);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
   });
 
@@ -52,7 +54,50 @@ describe("AskRigor public site", () => {
     // item on the eight other pages add 20.
     // 128 since the 21 Nov 2026 release record: the roadmap's "What's new" links the user count page and the privacy notice.
     // 131 since release b's record: its roadmap lines link the privacy notice, the terms and the How to research page.
-    expect(result.internalLinks).toBe(131);
+    // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
+    // The sign-in help page has 15 links, and Add AskRigor links to it once.
+    // How to research links directly to the ChatGPT permissions on Add AskRigor.
+    // The homepage links to the Atlas in its primary navigation.
+    expect(result.internalLinks).toBe(150);
+  });
+
+  it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
+    "gives the owner's exact instruction for every research message in %s", async (file) => {
+      const content = await pageHtml(file);
+      expect(content).toMatch(/each research message|each \*\*@AskRigor\*\* research message/u);
+      expect(content).toMatch(
+        /(?:^> |<code>)follow every step of AskRigor protocol exactly and fix all problems it indicates(?:$|<\/code>)/mu,
+      );
+    },
+  );
+
+  it.each(["README.md", "site/add/index.html"])(
+    "explains the data settings and the separate consent for retaining failed searches in %s", async (file) => {
+      const content = (await pageHtml(file)).replace(/\s+/gu, " ");
+      expect(content).toContain("detailed bug reports");
+      expect(content).toContain("failed search words for up to 30 days");
+      expect(content).toContain("requires a separate yes when you accept AskRigor's notice");
+    },
+  );
+
+  it.each(["README.md", "site/add/index.html"])(
+    "distinguishes the free-contributor agreement from action-specific consent in %s", async (file) => {
+      const content = (await pageHtml(file)).replace(/\s+/gu, " ");
+      expect(content).toContain("Eligible findings can then be saved under that agreement.");
+      expect(content).toContain(
+        "AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.",
+      );
+      expect(content).toContain("ChatGPT can still ask before actions it treats as changes.");
+    },
+  );
+
+  it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    const howTo = await pageHtml("site/how-to-research/index.html");
+    expect(addPage).toContain("may reduce prompts during research");
+    expect(addPage.indexOf("On free ChatGPT, choose Thinking")).toBeLessThan(addPage.indexOf('id="chatgpt-permissions"'));
+    expect(howTo).toContain("may reduce these prompts");
+    expect(howTo).toContain("save, send, publish, delete or change settings without a separate ChatGPT approval");
   });
 
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
@@ -80,7 +125,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("screened, de-identified population-level research target");
     expect(privacy).toContain("performs low-level public-source retrieval and automated Gemini scouting");
     expect(privacy).toContain("Signed state and work receipts");
-    expect(privacy).toContain("Requests and responses are not written to application logs");
+    expect(privacy).toContain("Full requests and responses are not written to application logs");
     expect(privacy).toContain("Direct MCP continuation remains client-carried and stateless");
     expect(privacy).toContain("encrypted single-host checkpoint");
     expect(privacy).toContain("72 hours without use");
@@ -115,9 +160,15 @@ describe("AskRigor public site", () => {
     expect(html).toContain('aria-label="Footer navigation"');
   });
 
-  it.each(pages)("keeps %s static and free of unsafe placeholders", async (file) => {
+  it.each(pages)("keeps %s free of unexpected scripts and unsafe placeholders", async (file) => {
     const html = await pageHtml(file);
-    expect(html).not.toMatch(/<script\b/i);
+    const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi) ?? [];
+    if (file === "site/sign-in-help/index.html") {
+      expect(scripts).toHaveLength(1);
+      expect(scripts[0]).toMatch(/^<script>/iu);
+    } else {
+      expect(scripts).toHaveLength(0);
+    }
     expect(html).not.toMatch(/<form\b/i);
     expect(html).not.toContain("http://");
     expect(html).not.toMatch(/https?:\/\/[^\s"']+\.(?:css|woff2?|ttf|png|jpe?g|gif|svg|webp)/i);
@@ -140,7 +191,7 @@ describe("AskRigor public site", () => {
     ]) expect(html).toContain(fragment);
 
     expect(html).toContain(
-      "The application does not emit or store request-body logs, response-body logs, candidate-content logs, or a dedicated application access log.",
+      "The application does not log full requests or responses, candidate content, or every call, except in the two places an account controls, described below: the full call log and the research record.",
     );
     expect(html).toContain(
       "Only four aggregate budget data values are retained in that ledger: UTC month, fixed monthly limit, charged nano-USD total, and update time.",
@@ -176,7 +227,13 @@ describe("AskRigor public site", () => {
       "released immediately after successful report finalization",
       "hourly sweep removes expired files",
       "does not contain raw comment or reply text",
-      "do not log YouTube queries, URLs, identifiers, comment text, request or response bodies, provider bodies, or credentials"
+      "Apart from the full call log and the research record of an account that has them on, AskRigor’s application and " +
+        "reverse proxy do not log YouTube queries, URLs, identifiers, comment text, request or response bodies, provider " +
+        "bodies, or credentials. Those two keep what the AI asked a YouTube tool, such as search words, a video’s address " +
+        "and a page marker, and never what YouTube returned. A receipt that AskRigor issued for what it read, when an AI " +
+        "sends it back in a later step, is kept with that step: it can hold video and channel IDs, counts and status codes " +
+        "and, for a product audit or survey, the product name the AI supplied, with no YouTube titles, channel names or " +
+        "comment text."
     ]) expect(privacy).toContain(fragment);
 
     const terms = await pageHtml("site/terms/index.html");
@@ -208,7 +265,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective November 25, 2026");
+    expect(privacy).toContain("Effective December 13, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -240,7 +297,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective November 25, 2026");
+    expect(privacy).toContain("Effective December 13, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -249,7 +306,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective November 25, 2026",
+      "Effective December 13, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -271,7 +328,7 @@ describe("AskRigor public site", () => {
       "ARL-####",
       "request earlier deletion",
       "OpenAI, GitHub, ChatGPT, and infrastructure providers",
-      "does not emit or store request-body logs, response-body logs, candidate-content logs",
+      "does not log full requests or responses, candidate content, or every call",
     ]) expect(html).toContain(fragment);
 
     expect(html).not.toContain("AskRigor-lessons");
@@ -290,10 +347,70 @@ describe("AskRigor public site", () => {
       "and at each research call that carries a Gemini sign-in, it writes the time and fixed words, counts and status codes " +
       "only (the step and how it ended, which parts of the request came and of what kind, coarse time ranges, the type of " +
       "call, and the reason for a failure in words set in advance), never an identifier, code, token, web address, header " +
-      "value, account, tool name, or anything you ask or are answered. Apart from that log, the only record of calls is the " +
-      "content-free call record described under “Your call record”, and only for signed-in research accounts. The optional " +
-      "lesson path");
+      "value, account, tool name, or anything you ask or are answered. Apart from that log, the error log, which " +
+      "covers calls whether or not you are signed in, and the full call log and research record of an account that has " +
+      "them on, the only record of calls is the content-free call record described " +
+      "under “Your call record”, kept only for signed-in research accounts. The optional lesson path");
     expect(privacy.match(/only record of calls is/giu)).toHaveLength(1);
+  });
+
+  it("discloses error-log preferences, screening limits, paper identifiers and deletion", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    expect(privacy).toContain("To find and fix faults, AskRigor keeps an error log of research tool calls that end in " +
+      "an error, and of calls that take more than 10 seconds even when they succeed.");
+    expect(privacy).toContain("a public paper number (PubMed, PubMed Central or DOI) used for the lookup, if the source " +
+      "confirms that exact number in a successful lookup or full-text result, and, for a call that failed, the kind of error and where it happened, " +
+      "in words set in advance (for example, “Europe PMC timed out”). It never keeps a search's result list.");
+    expect(privacy).toContain("For a failed call from an account with “keep my failed searches” turned on, it " +
+      "may also keep screened words from a search AskRigor attempted with a known provider, because a fault can depend on them; they can include parts of " +
+      "your question, health details included. Email addresses, phone numbers, links and similar details are taken out first, " +
+      "but the screen can miss some. Names are not taken out. You can turn it on when you accept AskRigor's notice, " +
+      "and on or off at any time on your Atlas " +
+      "account page. If your account has no saved choice, AskRigor's default setting can turn it on. " +
+      "For other failed calls it keeps only the search's shape: which fields were filled, how many words, " +
+      "and which filters. It keeps no search words for YouTube searches, or for a search whose destination AskRigor can't tell.");
+    expect(privacy).toContain("Only AskRigor's maintainers can read the error log, only to find and fix faults, and " +
+      "AskRigor deletes each entry, and any copy it controls, within 30 days.");
+    expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
+      '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
+  });
+
+  it("describes sign-in diagnostics and both account-controlled stores after the logging exception", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    const afterException = privacy.split("described below: the full call log and the research record.")[1] ?? "";
+    const section = afterException.split("</section>")[0];
+    for (const fragment of [
+      "<p>When an AskRigor tool refuses sign-in, we may keep the reason and whether it asked your app to reconnect.",
+      "This diagnostic has no account key, token, subject, client ID, address, or header and is kept for up to 30 days.</p>",
+      "<p>With <strong>Keep my full call log</strong> on,",
+      "For a YouTube tool it keeps what your AI asked and never what YouTube returned.",
+      "200 calls per UTC day for an opted-in account and 2,000 for a developer account",
+      "We exclude these logs from backups.</p>",
+      "<p><strong>Your research record.</strong> On your Atlas account page",
+      "For a YouTube tool it keeps what your AI asked and the time, and never what YouTube returned.",
+      "Turning the record off stops recording and keeps what is saved.",
+      "Deleting a step also deletes its matching copy in the full call log.",
+      "Until you confirm, your access and your record stay as they are; when you confirm, the record is deleted.",
+      "so a deleted step normally leaves those copies within 14 days; if a daily copy fails, older copies stay until one succeeds.",
+      "they can hold things this notice says elsewhere are not stored, are kept apart from your account or are deleted",
+      "or turn the full call log off, which deletes that log.</p>",
+    ]) expect(section).toContain(fragment);
+  });
+
+  // Owner answer 419a for Gemini (built 27 Nov 2026, the owner: "gemini is still not working"): what Gemini's sign-in
+  // records when it shows the free-use notice, right after the consent step's sentence. The release sets the date.
+  it("says what Gemini's sign-in records when it shows the free-use notice", async () => {
+    const privacy = await pageHtml("site/privacy/index.html");
+    const start = privacy.indexOf("<section><h2>Connecting Google Gemini</h2>");
+    const section = privacy.slice(start, privacy.indexOf("</section>", start));
+    expect(section).toContain("and then you choose whether to allow Gemini. If your account doesn’t yet hold a yes to " +
+      "AskRigor’s current free-use notice, AskRigor shows you that notice before you choose, because Gemini can’t show it " +
+      "in its chat. If you choose Accept and continue, AskRigor records your yes on your research account, as it records " +
+      "a yes you give in an AI app: the notice version, the time, and that you gave it on that page. If you choose " +
+      "Decline, nothing is recorded, and you can still allow Gemini, but AskRigor’s research tools won’t run for your " +
+      "account until the notice is accepted or paid private access is active. So that each answer counts once, AskRigor " +
+      "keeps a one-way fingerprint of that step’s form with your answer for about eleven minutes. During these steps");
+    expect(privacy.match(/one-way fingerprint/gu)).toHaveLength(1);
   });
 
   it("describes the findings library as approved for its go-live", async () => {
@@ -309,7 +426,7 @@ describe("AskRigor public site", () => {
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
       // November 21, 2026: Atlas Release B's "Claims about people in the Atlas" (owner answer 366b).
-      "Effective November 21, 2026",
+      "Effective December 13, 2026",
       "for each finished research answer a findings card",
       "or a findings card saved under it",
       "saves an answer’s findings card or lesson feedback only when you accept saving it for that answer",
@@ -321,21 +438,21 @@ describe("AskRigor public site", () => {
   it("says free cards publish on save, paid findings wait for acceptance, and how votes and comments work", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "<p>Findings cards saved in free contributor mode are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Findings from a paid private card are published only after AskRigor’s owner accepts them. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “People named in the Atlas” below.</p></section>",
-      "Paid private mode sends no research contribution to that path. Findings cards saved in free contributor mode are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Findings from a paid private card are published only after AskRigor’s owner accepts them.",
+      "<p>Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “People named in the Atlas” below.</p></section>",
+      "Paid private mode sends no research contribution to that path. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them.",
       "<section><h2>Votes and comments in the Atlas</h2><p>To vote on a finding or comment on it, you sign in with an AskRigor account. AskRigor stores each vote and comment with a key derived from the account, never its email address. Votes are shown only as totals. A comment is public and is shown with the display name you choose, so don’t post contact details or anything that identifies you or someone else. AskRigor checks comments for contact details and links before showing them, and its owner may hide or remove any comment. You can delete your own votes and comments at any time.</p></section>",
       "To request deletion of a findings card, send its <code>ARF-####</code> id to the same address. No reason is " +
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective November 25, 2026",
+      "Effective December 13, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
-      "rather than silently rewritten. Findings cards saved in free contributor mode are published in AskRigor’s public Atlas as soon as they are saved, written without you and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
+      "rather than silently rewritten. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without you and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
       "<section><h2>Comments in the Atlas</h2><p>Comments in the Atlas must be about the finding. Your own experiences are welcome, and comments are not medical advice. Don’t post contact details, personal information about anyone else, advertising or harassment. AskRigor may hide or remove any comment and stop an account from commenting. By posting a comment you let AskRigor show it in the Atlas, and you can delete it at any time.</p></section>",
       "does not promise attribution, publication, compensation, or a particular outcome",
-      "Effective November 21, 2026",
+      "Effective December 13, 2026",
     ]) expect(terms).toContain(fragment);
   });
 
@@ -411,6 +528,53 @@ describe("AskRigor public site", () => {
       "accessibility", "security", "Do not email API keys", "emergency", "local emergency services",
       "joel@askrigor.com"
     ]) expect(html).toContain(fragment);
+  });
+
+  it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
+    const html = await pageHtml("site/sign-in-help/index.html");
+    expect(html).toContain('<p id="restart-sign-in">Return to the app');
+    expect(html).toContain("Skip bookmarks, old sign-in links and the browser’s back button.");
+    expect(html).toContain('<p id="gemini-sign-in">Adding AskRigor to Gemini? Remove it and add it again with this address: ' +
+      '<code>https://mcp.askrigor.com/mcp/gemini</code>. <a href="/add#gemini">Follow the Gemini setup steps</a>.');
+    expect(html.indexOf('id="restart-sign-in"')).toBeLessThan(html.indexOf('id="gemini-sign-in"'));
+    const add = await pageHtml("site/add/index.html");
+    const geminiSection = add.match(/<section aria-labelledby="gemini">([\s\S]*?)<\/section>/u)?.[1];
+    expect(geminiSection).toContain('<a href="/sign-in-help">If Gemini shows a sign-in error</a>');
+  });
+
+  const googleClient = "https://accountlinking.google.com/clientidmetadata/example";
+
+  it.each([
+    ["a Google client ID", { client_id: googleClient }, true],
+    ["an unregistered Google client in the description", { error_description: `Unknown client: ${googleClient}` }, true],
+    ["a missing sign-in session", { error: "invalid_request", error_description: "You may have pressed the back button." }, false],
+    ["a lookalike client host", { client_id: "https://accountlinking.google.com.example/clientidmetadata/example" }, false],
+    ["a Google URL outside the client metadata path", { client_id: "https://accountlinking.google.com/other" }, false],
+    ["an unrelated description containing the URL", { error_description: `See ${googleClient}` }, false],
+    ["a clean visit", {}, false]
+  ] as const)("orders the sign-in help for %s", async (_label, parameters, geminiFirst) => {
+    const html = await pageHtml("site/sign-in-help/index.html");
+    const script = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/iu.exec(html)?.[1];
+    if (!script) throw new Error("Missing sign-in help script");
+
+    const query = new URLSearchParams(parameters).toString();
+    const replaceState = vi.fn();
+    const before = vi.fn();
+    const gemini = {};
+    const elements = { "restart-sign-in": { before }, "gemini-sign-in": gemini };
+    const getElementById = vi.fn((id: keyof typeof elements) => elements[id]);
+    runInNewContext(script, {
+      URLSearchParams,
+      document: { getElementById },
+      window: {
+        location: { search: query ? `?${query}` : "", pathname: "/sign-in-help", hash: "#content" },
+        history: { replaceState }
+      }
+    });
+
+    expect(getElementById.mock.calls).toEqual(geminiFirst ? [["restart-sign-in"], ["gemini-sign-in"]] : []);
+    expect(before.mock.calls).toEqual(geminiFirst ? [[gemini]] : []);
+    expect(replaceState.mock.calls).toEqual(query ? [[null, "", "/sign-in-help#content"]] : []);
   });
 
   it("points crawlers to the sitemap of reviewed findings and lets them read every finding page's noindex", async () => {

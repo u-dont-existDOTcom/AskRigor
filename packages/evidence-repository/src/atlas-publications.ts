@@ -1,4 +1,5 @@
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
+import { sha256 } from "./hash.js";
 import { z } from "zod";
 
 import {
@@ -155,12 +156,21 @@ export type AtlasPublishedForumSignal = z.infer<typeof atlasPublishedForumSignal
  * public record gave them. Never the ARF number, the account or contributor, the thread key, the answer quote, the
  * surface or the reported model: the schema is strict and has no field for them.
  */
+export const atlasPublicationTopicSchema = z.object({
+  key: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,199}$/u),
+  label: publishedText(200),
+}).strict();
+export type AtlasPublicationTopic = z.infer<typeof atlasPublicationTopicSchema>;
+type CallerReviewedTopic = AtlasPublicationTopic & { sha256: string };
+
+/** Also checked in migration 0048. Publication numbers and topic keys cannot contain newlines. */
+export function atlasTopicReviewSha256(publication: string, topic: AtlasPublicationTopic): string {
+  return sha256(`askrigor.atlas.topic.v1\n${publication}\n${topic.key}\n${topic.label}`);
+}
+
 export const atlasPublishedFindingSchema = z.object({
   schema: z.enum([ATLAS_PUBLICATION_SCHEMA, ATLAS_PUBLICATION_SCHEMA_V2, ATLAS_PUBLICATION_SCHEMA_V3]),
-  topic: z.object({
-    key: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,199}$/u),
-    label: publishedText(200),
-  }).strict().nullable(),
+  topic: atlasPublicationTopicSchema.nullable(),
   claim: publishedText(500),
   certainty: z.enum(ATLAS_CERTAINTIES),
   applies_to: publishedText(300),
@@ -263,6 +273,8 @@ export interface AtlasPublicationDraft {
    * Left out, as for every draft before it, nothing is recorded: kept, it reaches the pages once a showing says how.
    */
   shownBy?: AtlasPublicationRoute;
+  /** Only the recorded developer-card acceptance/edit path may upgrade an exact-content duplicate. */
+  reviewedDuplicate?: true;
 }
 
 /**
@@ -304,6 +316,8 @@ export interface AtlasPublishInput {
   /** The digest finalize_research signed of the card: with each finding's place, what makes publishing idempotent. */
   cardSha256: string;
   findings: AtlasPublicationDraft[];
+  /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
+  keepNewUnshownFor?: string;
   publishedAt: string;
   /**
    * The owner's choice of a card (publish_cards): a finding withdrawn because its card was set aside or replaced, or
@@ -334,8 +348,8 @@ export interface AtlasPublicationView {
 }
 
 export interface AtlasPublishedRow extends AtlasPublicationView {
-  /** published: a new row; existing: it was published before and is as it was; revived: published again. */
-  outcome: "published" | "existing" | "revived";
+  /** published: a new row; existing: unchanged; revived: published again; reviewed_duplicate: adopted by a review. */
+  outcome: "published" | "existing" | "revived" | "reviewed_duplicate";
 }
 
 export interface AtlasPublicationQuery {
@@ -367,6 +381,10 @@ export interface AtlasPublicationStore {
   /** Publishes a card's findings, idempotently by the card's digest and each finding's place. */
   publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]>;
   inspect(query: AtlasPublicationQuery): Promise<AtlasPublicationView[]>;
+  /** Sets or clears editorial placement. Returns false for a missing or unavailable publication. */
+  setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean>;
+  /** Sets or clears the caller's placement, leaving the underlying screened topic alone. */
+  setCallerReviewedTopic(publicationNumber: string, topic: CallerReviewedTopic | null): Promise<boolean>;
   /** The owner's decision on a card's finding: its publications not withdrawn become accepted, edited or rejected. */
   decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]>;
   /** An edit after acceptance: the publications naming the F number move from accepted to edited. */
@@ -504,6 +522,9 @@ export interface AtlasKeptView {
 /** The most numbers one keep takes, as migration 0024 does. */
 export const ATLAS_KEEP_NUMBERS_PER_CALL = 100;
 
+const validKeepReason = (reason: unknown): reason is string =>
+  typeof reason === "string" && reason === reason.trim() && reason.length >= 1 && reason.length <= 2_000;
+
 function validateKeep(change: AtlasKeepChange): void {
   const route = change.route as { by?: unknown; verdict?: unknown } | undefined;
   if (route !== undefined && (change.keep || typeof route !== "object" || route === null ||
@@ -513,8 +534,7 @@ function validateKeep(change: AtlasKeepChange): void {
   }
   const count = change.publicationNumbers.length + change.atlasNumbers.length;
   const reasonOk = change.keep
-    ? typeof change.reason === "string" && change.reason === change.reason.trim() && change.reason.length >= 1 &&
-      change.reason.length <= 2_000
+    ? validKeepReason(change.reason)
     : change.reason === null;
   if (count < 1 || count > ATLAS_KEEP_NUMBERS_PER_CALL || !reasonOk || !validInstant(change.at) ||
     !change.publicationNumbers.every((number) => PUBLICATION_NUMBER.test(number)) ||
@@ -550,6 +570,7 @@ function validHeldReasons(reasons: readonly string[] | null): boolean {
  */
 function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[] {
   if (!validCard(input.cardNumber) || !SHA256_HEX.test(input.cardSha256) || !validInstant(input.publishedAt) ||
+    (input.keepNewUnshownFor !== undefined && !validKeepReason(input.keepNewUnshownFor)) ||
     typeof input.revive !== "boolean" || !Array.isArray(input.findings) || input.findings.length < 1 ||
     input.findings.length > 5 || new Set(input.findings.map(({ findingNumber }) => findingNumber)).size !== input.findings.length) {
     throw invalid();
@@ -560,6 +581,8 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
       !["unreviewed", "held", "accepted", "edited"].includes(draft.state) ||
       accepted !== (draft.atlasNumber !== null) || (draft.atlasNumber !== null && !ATLAS_NUMBER.test(draft.atlasNumber)) ||
       (draft.state === "held") !== (draft.heldBecause !== null) || !validHeldReasons(draft.heldBecause) ||
+      (draft.reviewedDuplicate !== undefined &&
+        (draft.reviewedDuplicate !== true || !accepted || draft.shownBy !== "owner_action")) ||
       (draft.shownBy !== undefined && !((draft.shownBy === "automatic_showing" && draft.state === "unreviewed") ||
         (draft.shownBy === "owner_action" && draft.state !== "held")))) {
       throw invalid();
@@ -628,6 +651,8 @@ const iso = (value: string) => new Date(value).toISOString();
  */
 export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
   private readonly rows: AtlasPublicationView[] = [];
+  private readonly displayTopics = new Map<string, AtlasPublicationTopic>();
+  private readonly callerTopics = new Map<string, CallerReviewedTopic>();
   private nextNumber = 1_001;
   // How each publication reached the pages, when its draft or the showing said (migration 0041's shown_by), and the
   // quick-answer test's verdict with its route (shown_test_verdict).
@@ -662,7 +687,24 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
           cardForgottenAt: null,
           textsErasedAt: null,
         });
+        if (input.keepNewUnshownFor !== undefined && draft.state === "unreviewed" && draft.shownBy === undefined) {
+          this.kept.set(publicationNumber, { reason: input.keepNewUnshownFor, at });
+        }
         outcomes.set(draft.findingNumber, "published");
+      } else if (draft.reviewedDuplicate === true && existing.cardNumber !== input.cardNumber &&
+        (existing.state === "unreviewed" || existing.state === "held") &&
+        existing.textsErasedAt === null && existing.cardForgottenAt === null) {
+        // This is the exact same card digest, not merely a similar claim. Bind the public number to the
+        // card whose decision was actually recorded. Preserve explicit keeps, comments, and the public number.
+        Object.assign(existing, {
+          cardNumber: input.cardNumber, state: draft.state, atlasNumber: draft.atlasNumber,
+          heldBecause: null, published: structuredClone(draft.published),
+          stateChangedAt: later(at, existing.stateChangedAt),
+        });
+        this.routes.set(existing.publicationNumber, "owner_action");
+        this.testVerdicts.delete(existing.publicationNumber);
+        this.ownerDecisions.set(existing.publicationNumber, { decision: "published", decidedAt: at });
+        outcomes.set(draft.findingNumber, "reviewed_duplicate");
       } else if (input.revive && existing.state === "withdrawn" && existing.withdrawnBecause !== null &&
         existing.withdrawnBecause !== "card_forgotten" && existing.textsErasedAt === null &&
         existing.cardForgottenAt === null) {
@@ -709,6 +751,43 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
       .sort((left, right) => atlasPublicationOrder(right.publicationNumber) - atlasPublicationOrder(left.publicationNumber))
       .slice(0, query.limit)
       .map((row) => structuredClone(row));
+  }
+
+  async setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean> {
+    const parsed = atlasPublicationTopicSchema.nullable().parse(topic);
+    if (!this.canMove(publicationNumber)) return false;
+    if (parsed === null) this.displayTopics.delete(publicationNumber);
+    else this.displayTopics.set(publicationNumber, parsed);
+    return true;
+  }
+
+  async setCallerReviewedTopic(publicationNumber: string, topic: CallerReviewedTopic | null): Promise<boolean> {
+    if (!this.canMove(publicationNumber)) return false;
+    if (topic === null) {
+      this.callerTopics.delete(publicationNumber);
+    } else {
+      const { sha256, ...fields } = topic;
+      const parsed = atlasPublicationTopicSchema.parse(fields);
+      if (atlasTopicReviewSha256(publicationNumber, parsed) !== sha256) {
+        throw new Error("The caller privacy reading does not match the publication and topic");
+      }
+      this.callerTopics.set(publicationNumber, { ...parsed, sha256 });
+    }
+    return true;
+  }
+
+  private canMove(publicationNumber: string): boolean {
+    const row = this.rows.find((entry) => entry.publicationNumber === publicationNumber);
+    return row !== undefined && (row.state === "accepted" || row.state === "edited" ||
+      (row.state === "unreviewed" && row.published !== null));
+  }
+
+  displayTopicOf(publicationNumber: string): AtlasPublicationTopic | null {
+    return structuredClone(this.displayTopics.get(publicationNumber) ?? null);
+  }
+
+  callerTopicOf(publicationNumber: string): CallerReviewedTopic | null {
+    return structuredClone(this.callerTopics.get(publicationNumber) ?? null);
   }
 
   async decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]> {
@@ -910,6 +989,9 @@ const PUBLICATION_COLUMNS = "publication_number, card_number, card_sha256, findi
   "atlas_number, held_because, withdrawn_because, owner_reason, published_at, state_changed_at, card_forgotten_at, " +
   "texts_erased_at";
 
+const keepPublicationsSql = (schema: string) =>
+  `SELECT * FROM ${schema}.keep_atlas_publications($1::text[], $2::text[], $3::boolean, $4::text, $5::timestamptz)`;
+
 /** The publication store through the review role's six SECURITY DEFINER functions; it reads no table directly. */
 export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
   readonly schema: string;
@@ -922,13 +1004,42 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
 
   async publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]> {
     const drafts = validatePublishInput(input);
-    const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
-      `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
-         $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
-       )`,
-      [input.cardNumber, input.cardSha256, JSON.stringify(drafts), input.publishedAt, input.revive],
-    );
-    return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
+    const insert = async (client?: PoolClient) => {
+      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
+        `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
+           $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
+         )`,
+        [input.cardNumber, input.cardSha256, JSON.stringify(drafts), input.publishedAt, input.revive], client,
+      );
+      return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
+    };
+    const reason = input.keepNewUnshownFor;
+    const unshown = drafts.filter((draft) => draft.state === "unreviewed" && draft.shownBy === undefined)
+      .map((draft) => draft.findingNumber);
+    if (reason === undefined || unshown.length === 0) return insert();
+
+    const client = await this.pool.connect();
+    let discardClient = false;
+    try {
+      await client.query("BEGIN");
+      const rows = await insert(client);
+      const waiting = rows.filter((row) => row.outcome === "published" && unshown.includes(row.findingNumber))
+        .map((row) => row.publicationNumber);
+      if (waiting.length > 0) {
+        await this.call(keepPublicationsSql(this.schema), [waiting, [], true, reason, input.publishedAt], client);
+      }
+      await client.query("COMMIT");
+      return rows;
+    } catch (error) {
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        discardClient = true;
+      }
+      throw error;
+    } finally {
+      client.release(discardClient);
+    }
   }
 
   async inspect(raw: AtlasPublicationQuery): Promise<AtlasPublicationView[]> {
@@ -947,6 +1058,24 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
       ],
     );
     return result.rows.map(publicationFromRow);
+  }
+
+  async setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean> {
+    const parsed = atlasPublicationTopicSchema.nullable().parse(topic);
+    const result = await this.call<{ changed: boolean }>(
+      `SELECT ${this.schema}.set_atlas_publication_topic($1::text, $2::text, $3::text) AS changed`,
+      [publicationNumber, parsed?.key ?? null, parsed?.label ?? null],
+    );
+    return result.rows[0]?.changed === true;
+  }
+
+  async setCallerReviewedTopic(publicationNumber: string, topic: CallerReviewedTopic | null): Promise<boolean> {
+    const parsed = topic === null ? null : atlasPublicationTopicSchema.parse({ key: topic.key, label: topic.label });
+    const result = await this.call<{ changed: boolean }>(
+      `SELECT ${this.schema}.set_atlas_caller_reviewed_topic($1::text, $2::text, $3::text, $4::text) AS changed`,
+      [publicationNumber, parsed?.key ?? null, parsed?.label ?? null, topic?.sha256 ?? null],
+    );
+    return result.rows[0]?.changed === true;
   }
 
   async decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]> {
@@ -1006,7 +1135,7 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const route = change.route;
     const result = await this.call<{ kept_publication_number: string; kept_state: AtlasPublicationState;
       kept_atlas_number: string | null; kept: boolean }>(route === undefined
-      ? `SELECT * FROM ${this.schema}.keep_atlas_publications($1::text[], $2::text[], $3::boolean, $4::text, $5::timestamptz)`
+      ? keepPublicationsSql(this.schema)
       : `SELECT * FROM ${this.schema}.show_atlas_publications($1::text[], $2::text[], $3::text, $4::text, $5::timestamptz)`,
     route === undefined
       ? [[...change.publicationNumbers], [...change.atlasNumbers], change.keep, change.reason, change.at]
@@ -1040,9 +1169,9 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     return result.rows.map(challengeFromRow);
   }
 
-  private async call<Row extends object>(sql: string, values: unknown[]): Promise<{ rows: Row[] }> {
+  private async call<Row extends object>(sql: string, values: unknown[], client: Pool | PoolClient = this.pool): Promise<{ rows: Row[] }> {
     try {
-      return await this.pool.query(sql, values) as unknown as { rows: Row[] };
+      return await client.query(sql, values) as unknown as { rows: Row[] };
     } catch (error) {
       if (error instanceof Error && error.message.includes("ATLAS_PUBLICATION_INPUT_INVALID")) throw invalid();
       if (error instanceof Error && error.message.includes("ATLAS_PUBLICATION_NOT_KEEPABLE")) {

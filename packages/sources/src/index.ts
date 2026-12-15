@@ -5,6 +5,7 @@ export {
   type DiscoveredDocumentFetchRuntime,
   fetchJson,
   fetchText,
+  withUpstreamRequestObserver,
   type UpstreamFetchOptions,
 } from "./http.js";
 export { decodeCursor, encodeCursor } from "./cursor.js";
@@ -72,6 +73,8 @@ export {
 export {
   auditableDocumentBlockSchema,
   auditableDocumentIndexSchema,
+  documentDeclaredDoi,
+  PDF_ARTICLE_BODY_SECTION,
   toAuditableDocumentIndex,
   type AuditableDocumentBlock,
   type AuditableDocumentIndex
@@ -219,12 +222,18 @@ export {
   geminiYoutubeCandidateValidationReceiptSchema,
   geminiYoutubeDiscoveryPurposeSchema,
   geminiYoutubeInterventionFamilySchema,
+  GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS,
+  GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE,
   geminiYoutubeSummaryBasisSchema,
   parseGeminiYoutubeCandidateHandoff,
   deriveGeminiYoutubeCandidateFrontier,
   validateGeminiYoutubeCandidateHandoff,
+  checkYoutubeCandidateIdentities,
   youtubeChannelsEqual,
+  youtubeTitleLookupKey,
   youtubeTitlesEqual,
+  type DeclaredYoutubeCandidate,
+  type YoutubeCandidateIdentityCheck,
   type GeminiYoutubeCandidateHandoffErrorCode,
   type GeminiYoutubeCandidateHandoffIssue,
   type GeminiYoutubeCandidatePacket,

@@ -93,7 +93,6 @@ const GEMINI_TOOL_NAMES = TOOL_NAMES.filter((name) =>
     "scout_gemini_youtube_candidates",
     "extract_youtube_video_claims",
     "finalize_research",
-    "submit_lesson_candidate",
     "save_research_findings",
     "read_forum_thread",
     "search_reddit_threads",
@@ -113,6 +112,8 @@ const MUTATING_ANNOTATIONS = {
 };
 // The owner's review withdraws findings and, with decision 7, forgets cards (Atlas phase 2, owner choice 6a).
 const OWNER_REVIEW_ANNOTATIONS = { ...MUTATING_ANNOTATIONS, destructiveHint: true };
+// Bug report ARL-0131: the version tool's title and safe-to-repeat mark, in annotations of its own.
+const PROTOCOL_MANIFEST_ANNOTATIONS = { ...READ_ONLY_ANNOTATIONS, idempotentHint: true, title: "AskRigor protocol versions" };
 
 const clients: Client[] = [];
 const clinicalFixture = (name: string) =>
@@ -148,6 +149,7 @@ describe("AskRigor MCP tools", () => {
       expect(tools.map(({ annotations }) => annotations)).toEqual(
         TOOL_NAMES.map((name) => name === "review_research_contribution"
           ? OWNER_REVIEW_ANNOTATIONS
+          : name === "get_protocol_manifest" ? PROTOCOL_MANIFEST_ANNOTATIONS
           : [
             "manage_research_access",
             "submit_research_contribution",
@@ -231,19 +233,14 @@ describe("AskRigor MCP tools", () => {
     }
   });
 
-  it("says paid private mode saves findings or lessons only after the user accepts, per answer", async () => {
-    // Owner correction to Q11 (2026-09-30): paid users' findings and lessons "are saved when saving is
-    // accepted per turn", not never saved.
+  it("describes the account tool without directing the assistant", async () => {
     const { client, server } = await createInMemoryClient();
-
     try {
       const { tools } = await client.listTools();
       const description = tools.find(({ name }) => name === "manage_research_access")?.description ?? "";
-
-      expect(description).toContain(
-        "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only when the user accepts that for that answer"
-      );
-      expect(description).not.toContain("saves nothing");
+      expect(description).toMatch(/^Shows or changes this account's AskRigor research settings\. Action inspect returns/);
+      expect(description).toContain("activate_paid_private switches on an existing verified paid entitlement");
+      expect(description).not.toMatch(/first step of research|give it only when the user asks|before any research call/i);
     } finally {
       await server.close();
     }
@@ -3212,6 +3209,7 @@ describe("AskRigor MCP tools", () => {
 
   it("returns the complete canonical protocol losslessly in bounded pages", async () => {
     const { client, server } = await createInMemoryClient();
+    const hrp = await getProtocolManifest("hrp");
     const canonicalText = await readFile(
       new URL("../protocols/HRP_Full.xml", import.meta.url),
       "utf8"
@@ -3227,17 +3225,12 @@ describe("AskRigor MCP tools", () => {
       expect(first.structuredContent).toMatchObject({
         ok: true,
         protocol: "hrp",
-        manifest: {
-          name: "HRP",
-          version: "20.6.46",
-          revisionDate: "2026-11-22",
-          sha256: "d7dd99297c422faa381ef4ecb0db1a95ed0ad27ed52a1f574fc458c47dab6e65"
-        },
+        manifest: hrp,
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "d7dd99297c422faa381ef4ecb0db1a95ed0ad27ed52a1f574fc458c47dab6e65"
+        scope_sha256: hrp.sha256
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([
@@ -3283,10 +3276,7 @@ describe("AskRigor MCP tools", () => {
         index: Array<{ name: string; core: boolean; runtime: boolean; sha256: string }>;
         core_sections: string[];
       };
-      expect(indexContent.manifest).toMatchObject({
-        version: "20.5.46",
-        sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
-      });
+      expect(indexContent.manifest).toMatchObject(await getProtocolManifest("universal"));
       expect(indexContent.index).toHaveLength(40);
       expect(indexContent.core_sections).toContain("epistemics");
       expect(indexContent.index.find(({ name }) => name === "revision_history")?.runtime).toBe(false);
@@ -3413,6 +3403,40 @@ describe("AskRigor MCP tools", () => {
         `Loaded ${manifest.name} ${sections.map(({ name }) => name).join(", ")}, page 1 of 1 ` +
           "(exact canonical bytes of each, in this order, a blank line between two)."
       );
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("delivers the sign-and-diagnosis rule with the answer-formatting section", async () => {
+    const { client, server } = await createInMemoryClient();
+    const canonicalBytes = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
+    const canonicalText = canonicalBytes.toString("utf8");
+    const section = "OutputFormatting";
+
+    try {
+      const rule = protocolNamedElements(canonicalText, "SignIsNotADiagnosis");
+      expect(rule).toMatchObject([{ tag: "Rule", section }]);
+      const { byte_start, byte_end_exclusive } = rule[0]!;
+      const exactRule = canonicalBytes.subarray(byte_start, byte_end_exclusive).toString("utf8");
+
+      const formatting = protocolSections("hrp", canonicalText).find(({ name }) => name === section);
+      expect(formatting).toBeDefined();
+      const pages: string[] = [];
+      for (let page = 1; page <= formatting!.pages; page += 1) {
+        const result = await client.callTool({
+          name: "load_protocol",
+          arguments: { protocol: "hrp", section, page }
+        });
+        expect(result.isError).not.toBe(true);
+        expect(result.structuredContent).toMatchObject({
+          section, page, complete: page === formatting!.pages, text: expect.any(String)
+        });
+        pages.push(result.structuredContent?.text as string);
+        // This also checks that text-only clients receive the same protocol bytes.
+        builtContent(result, "load_protocol");
+      }
+      expect(pages.join("")).toContain(exactRule);
     } finally {
       await server.close();
     }
@@ -3568,9 +3592,8 @@ describe("AskRigor Streamable HTTP server", () => {
     }
   });
 
-  it("shows running versions in the handshake and manifest result, with a fixed tool description", async () => {
-    // Owner, 2026-10-03: "make sure the version number is in the plugin info panel so i don't have to ask it what
-    // version it is". The build is read when the server starts, so it is set first.
+  it("uses AskRigor as the display title and reports running versions in version metadata", async () => {
+    // The build is read when the server starts, so it is set first.
     const [hrp, universal] = await Promise.all([getProtocolManifest("hrp"), getProtocolManifest("universal")]);
     const versions = `HRP ${hrp.version}, Universal ${universal.version}, build 5640e6d2cfef`;
     vi.stubEnv("ASKRIGOR_BUILD_COMMIT", "5640e6d2cfef");
@@ -3581,7 +3604,7 @@ describe("AskRigor Streamable HTTP server", () => {
           await client.connect(new StreamableHTTPClientTransport(new URL("/mcp", baseUrl)));
           expect(client.getServerVersion()).toMatchObject({
             name: "askrigor-research",
-            title: `AskRigor (${versions})`,
+            title: "AskRigor",
             version: `0.1.0+hrp.${hrp.version}.universal.${universal.version}.build.5640e6d2cfef`,
           });
           const { tools } = await client.listTools();
@@ -3662,12 +3685,7 @@ describe("AskRigor Streamable HTTP server", () => {
         expect(manifest.structuredContent).toMatchObject({
           ok: true,
           protocol: "universal",
-          manifest: {
-            name: "AskRigor.com universal saved instructions",
-            version: "20.5.46",
-            revisionDate: "2026-10-21",
-            sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
-          }
+          manifest: await getProtocolManifest("universal")
         });
       } finally {
         await client.close();
@@ -3697,13 +3715,22 @@ describe("AskRigor Streamable HTTP server", () => {
         });
 
         expect(tools.map(({ name }) => name)).toEqual(GEMINI_TOOL_NAMES);
-        expect(client.getServerVersion()?.name).toBe("askrigor_research");
+        const [hrp, universal] = await Promise.all([getProtocolManifest("hrp"), getProtocolManifest("universal")]);
+        expect(client.getServerVersion()).toMatchObject({
+          name: "askrigor_research",
+          title: "AskRigor",
+          version: expect.stringContaining(`0.1.0+hrp.${hrp.version}.universal.${universal.version}.build.`),
+        });
         expect(tools.every((tool) => !("outputSchema" in tool))).toBe(true);
         expect(tools.every((tool) => !("execution" in tool))).toBe(true);
         expect(unsupportedGeminiSchemaKeys(tools)).toEqual([]);
         const catalogBytes = Buffer.byteLength(JSON.stringify({ tools }), "utf8");
         console.info(`Gemini compact catalog bytes: ${catalogBytes}`);
-        expect(catalogBytes).toBeLessThan(25_000);
+        expect(catalogBytes).toBeLessThan(24_500);
+        expect(tools.find(({ name }) => name === "submit_lesson_candidate")).toMatchObject({
+          description: expect.stringContaining("submit only after the user agrees"),
+          annotations: MUTATING_ANNOTATIONS,
+        });
         const searchSchema = tools.find(({ name }) => name === "search_youtube")!.inputSchema;
         expect(searchSchema.properties).toHaveProperty("product_identity");
         const identity = searchSchema.properties!.product_identity as { properties: Record<string, { items?: { description?: string }; description?: string }> };
@@ -3716,10 +3743,7 @@ describe("AskRigor Streamable HTTP server", () => {
         expect(manifest.structuredContent).toMatchObject({
           ok: true,
           protocol: "universal",
-          manifest: {
-            version: "20.5.46",
-            sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
-          }
+          manifest: await getProtocolManifest("universal")
         });
       } finally {
         await client.close();

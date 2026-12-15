@@ -9,6 +9,7 @@ import {
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
+  ResearchAccessError,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -167,6 +168,8 @@ describe("free contributor notice v6 on both connector surfaces", () => {
       expect(store.allAccounts()).toEqual([
         expect.objectContaining({ status: "ACTIVE", mode: "FREE_CONTRIBUTOR", noticeVersion: V6, agreement: agreement(V6) }),
       ]);
+      await expect(service.failedSearchPreference(service.accountKeyForSubject(subject)))
+        .resolves.toEqual({ enabled: undefined });
       const permitted = await client.callTool(research);
       expect(permitted.isError).not.toBe(true);
     },
@@ -209,11 +212,17 @@ describe("free contributor notice v6 on both connector surfaces", () => {
 // The owner's report, 6 Nov 2026: with their login not yet on the new notice, ChatGPT only told them they couldn't use
 // AskRigor; it never showed the notice or asked them to agree. inspect now gives such an account its next step.
 describe("inspect's next step for an account whose research waits on the notice", () => {
-  const NEXT_STEP = "Show the user this notice, word for word, and ask whether they accept it for free research (or use " +
-    "paid private access if they have it). Only after their yes, call manage_research_access with action " +
+  const OPT_IN_LABEL = "Help fix AskRigor: keep my failed searches for 30 days";
+  const QUESTION = "Do you accept the terms so I can use AskRigor? Here are the terms:";
+  const NEXT_STEP = `Show the user this notice word for word with the direct question "${QUESTION}" ` +
+    "Mention paid private access if they have an entitlement. Only after their yes, call manage_research_access with action " +
     `accept_free_contributor and agreement {noticeVersion: "${V6}", eligibleDeidentifiedResearchContributionRequired: ` +
     "true, prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, " +
-    "paidPrivateAlternativeAcknowledged: true}. Never accept for them.";
+    "paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
+    "When you show the notice, also ask the person once and give the warning in these exact words.\n" +
+    `${OPT_IN_LABEL}\nNames in your searches are not taken out.\n` +
+    "Treat their answer to this optional question as no unless they explicitly say yes to it. " +
+    "Include later_inputs: { keepFailedSearches: true } only if they say yes to this question.";
   const inspect = async (client: Client) =>
     await client.callTool({ name: "manage_research_access", arguments: { action: "inspect" } });
   const textOf = (result: Awaited<ReturnType<typeof inspect>>) => (result.content as Array<{ text: string }>)[0]!.text;
@@ -227,17 +236,23 @@ describe("inspect's next step for an account whose research waits on the notice"
     // The text the model reads holds the step and the notice itself, word for word.
     expect(textOf(result)).toContain(NEXT_STEP);
     expect(textOf(result)).toContain(`The notice, ${V6}: ${RESEARCH_USE_NOTICE}`);
+    expect(textOf(result)).not.toContain("notice has changed");
     // Inspecting accepts nothing.
     expect(store.allAccounts()).toEqual([]);
   });
 
-  it.each(SURFACES)("on %s, an account on the v5 notice gets the same step, and none once it accepts v6", async (surface) => {
+  it.each(SURFACES)("on %s, inspect explains the version change and gives the new notice and direct question until acceptance", async (surface) => {
     const { store, service, connect } = await start();
     const subject = `v5-next-step-on-${surface}`;
     await seedEarlierAccount(store, service, subject, V5);
     const client = await connect(surface, subject);
     const before = await inspect(client);
-    expect(before.structuredContent).toMatchObject({ access: { status: "UNENROLLED" }, next_step: NEXT_STEP });
+    const reason = `AskRigor's free contributor notice has changed from ${V5} to ${V6}. ` +
+      "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+    expect(before.structuredContent).toMatchObject({ access: { status: "UNENROLLED" }, next_step: reason + NEXT_STEP });
+    expect(before.structuredContent?.access).not.toHaveProperty("outdatedNoticeVersion");
+    expect(textOf(before)).toContain(`${reason}${NEXT_STEP} The notice, ${V6}: ${RESEARCH_USE_NOTICE}`);
+    expect(textOf(before)).not.toContain("Choose free contributor mode");
     expect(textOf(before)).not.toContain("If this inspect starts research on a question of theirs");
     expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V5 })]);
     await client.callTool({ name: "manage_research_access",
@@ -245,7 +260,89 @@ describe("inspect's next step for an account whose research waits on the notice"
     const after = await inspect(client);
     expect(after.structuredContent).toMatchObject({ access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR" } });
     expect(after.structuredContent).toHaveProperty("next_step", "If this inspect starts research on a question of theirs, then before your next call, tell the person in one line, in their language: you are taking a first look to build the research plan, a few minutes; then you will show it and say whether you are waiting for their choice or starting, and how they can change it.");
-    expect(textOf(after)).not.toContain("Show the user this notice");
+    expect(textOf(after)).not.toContain(QUESTION);
+    expect(textOf(after)).not.toContain(RESEARCH_USE_NOTICE);
+    expect(JSON.stringify(after)).not.toContain(OPT_IN_LABEL);
+  });
+
+  it.each(SURFACES)("on %s, only a boolean true in later_inputs opts in on acceptance", async (surface) => {
+    const { store, service, connect } = await start();
+    const subject = `failed-search-opt-in-on-${surface}`;
+    const accountKey = service.accountKeyForSubject(subject);
+    await seedEarlierAccount(store, service, subject, V5);
+    await service.setKeepFailedSearches(accountKey, false);
+    const client = await connect(surface, subject);
+    const call = (args: Record<string, unknown>) => client.callTool({ name: "manage_research_access", arguments: args });
+    const accept = { action: "accept_free_contributor", agreement: agreement(V6) };
+
+    for (const args of [
+      { ...accept, keepFailedSearches: true },
+      { ...accept, later_inputs: { keepFailedSearches: "true" } },
+      { ...accept, agreement: agreement(V5), later_inputs: { keepFailedSearches: true } },
+      { action: "revoke", later_inputs: { keepFailedSearches: true } },
+    ]) {
+      const result = await call(args);
+      expect(result.isError).toBe(true);
+      expect(JSON.stringify(result)).not.toContain(OPT_IN_LABEL);
+    }
+    expect(store.allAccounts()).toMatchObject([{ status: "ACTIVE", noticeVersion: V5, keepFailedSearches: false }]);
+
+    for (const [args, enabled] of [
+      [accept, false],
+      [{ ...accept, later_inputs: { keepFailedSearches: true } }, true],
+      [{ ...accept, later_inputs: { keepFailedSearches: false } }, true],
+      [accept, true],
+    ] as const) {
+      const result = await call(args);
+      expect(result.isError).not.toBe(true);
+      expect(JSON.stringify(result)).not.toContain(OPT_IN_LABEL);
+      await expect(service.failedSearchPreference(accountKey)).resolves.toEqual({ enabled });
+    }
+  });
+
+  it.each(SURFACES)("on %s, offers a download before an ordinary revoke erases research, even after pausing", async (surface) => {
+    const { service, connect } = await start();
+    const firstSubject = "paused-research";
+    const secondSubject = "other-research";
+    const connectActive = async (subject: string) => {
+      await service.acceptFreeContributor(subject, agreement(V6), "PERSON");
+      return connect(surface, subject);
+    };
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("developer-research"));
+    // Stand in for the SQL trigger that checks retained steps / the saved preference under the account lock.
+    // The PostgreSQL acceptance exercises that check and deletion against real rows.
+    const revoke = service.revoke.bind(service);
+    const requests = vi.spyOn(service, "revoke").mockImplementation(async (subject, options) => {
+      if (!options?.developer && !options?.confirmRecordDeletion) {
+        throw new ResearchAccessError("RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED", "Confirmation required.");
+      }
+      return revoke(subject, options);
+    });
+    const [first, second, developer] = await Promise.all([
+      connectActive(firstSubject), connectActive(secondSubject), connectActive("developer-research"),
+    ]);
+    const call = (client: Client, args: Record<string, unknown>) =>
+      client.callTool({ name: "manage_research_access", arguments: args });
+    const warning = await call(first, { action: "revoke" });
+    expect(warning.structuredContent).toMatchObject({ ok: false, error: {
+      message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
+    } });
+    const words = textOf(warning);
+    expect(words).toContain("Ask the person whether they want to revoke access and delete the record.");
+    const code = words.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    expect(code).toBeDefined();
+    expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
+    const confirm = { action: "revoke", later_inputs: { confirmRecordDeletion: code } };
+    expect((await call(first, { action: "revoke", confirmRecordDeletion: code })).isError).toBe(true);
+    expect((await call(first, { ...confirm, action: "inspect" })).isError).toBe(true);
+    expect((await call(second, confirm)).isError).toBe(true);
+    expect(await service.inspect(secondSubject)).toMatchObject({ status: "ACTIVE" });
+    expect((await call(first, confirm)).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    await service.acceptFreeContributor(firstSubject, agreement(V6), "PERSON");
+    expect((await call(first, confirm)).isError).toBe(true);
+    expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
+    expect((await call(developer, { action: "revoke" })).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    expect(requests).toHaveBeenCalledWith("developer-research", { developer: true, confirmRecordDeletion: false });
   });
 
   it("gives a revoked account the step too, and none to the revoke itself", async () => {
@@ -256,6 +353,7 @@ describe("inspect's next step for an account whose research waits on the notice"
     const revoked = await client.callTool({ name: "manage_research_access", arguments: { action: "revoke" } });
     expect(revoked.structuredContent).toMatchObject({ access: { status: "REVOKED" } });
     expect(revoked.structuredContent).not.toHaveProperty("next_step");
+    expect(JSON.stringify(revoked)).not.toContain(OPT_IN_LABEL);
     expect((await inspect(client)).structuredContent).toMatchObject({ access: { status: "REVOKED" }, next_step: NEXT_STEP });
   });
 });

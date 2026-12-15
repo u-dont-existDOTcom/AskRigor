@@ -6,7 +6,7 @@ import {
   ATLAS_LOGIN_COOKIE, ATLAS_SESSION_COOKIE, csrfToken, openSession, participantKeyFor,
 } from "../apps/research-mcp/src/atlas/participation.js";
 import {
-  CLIENT_ID, ISSUER, SUBJECT, closeAtlasServers, cookiePart, expectPageHeaders, fixture, tokenFor,
+  CLIENT_ID, ISSUER, SUBJECT, OTHER_SUBJECT, closeAtlasServers, cookiePart, expectPageHeaders, fixture, tokenFor,
 } from "./helpers/atlas-participation-fixture.js";
 
 afterEach(closeAtlasServers);
@@ -221,6 +221,29 @@ describe("Your account", () => {
     expect(finding).not.toMatch(/action="\/atlas\/(?:account|auth)\//u);
   });
 
+  it("keeps the full-call preference on the signed-in account form with its own CSRF token", async () => {
+    let enabled = false;
+    const f = await fixture({ fullCallLog: {
+      async read() { return enabled; },
+      async write(_key, value) { enabled = value; return true; },
+    } });
+    const session = await f.signIn();
+    const action = "/atlas/account/keep-full-call-log";
+    const signedOut = await f.get("/atlas/account");
+    expect(signedOut.body).not.toContain("Keep my full call log");
+    for (const keep of ["on", "off"]) {
+      const { body } = await f.get("/atlas/account", session);
+      expect(body).toContain("Keep my full call log");
+      expect(body).toContain("<h2 id=\"keep-full-call-log\">Full call log</h2>");
+      expect(body).toContain("AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, " +
+        "for up to 30 days, so that AskRigor's maintainer can find faults. Results of YouTube tools are not kept. Turning this off deletes it.");
+      expect((await f.post(action, { keep, csrf: "bad", return: "/atlas/account" }, { cookie: session })).status).toBe(403);
+      expect((await f.post(action, { keep, csrf: tokenFor(body, action), return: "/atlas/account" },
+        { cookie: session })).status).toBe(303);
+      expect(enabled).toBe(keep === "on");
+    }
+  });
+
   it.each([
     ["/atlas/account/name", { displayName: "Ana Maria" }, "renamed", "Your display name is saved."],
     ["/atlas/auth/logout", {}, "signed-out", "You are signed out."],
@@ -286,4 +309,27 @@ describe("the Atlas's refusals cost nothing more", () => {
     expect(header(body)).not.toContain("Sign in");
     expect(response.headers.get("cache-control")).toContain("private");
   });
+});
+
+it("sets the failed-search switch for the signed-in research account with its own CSRF token", async () => {
+  const preferences = new Map<string, boolean>();
+  const f = await fixture({ failedSearches: {
+    async read(accountKey) { return preferences.get(accountKey) ?? false; },
+    async write(accountKey, enabled) { preferences.set(accountKey, enabled); return true; },
+  } });
+  const path = "/atlas/account/keep-failed-searches";
+  expect((await f.get("/atlas/account")).body).not.toContain(path);
+  const cookie = await f.signIn();
+  const other = await f.signIn(OTHER_SUBJECT);
+  const before = await f.get("/atlas/account", cookie);
+  expect(before.response.status).toBe(200);
+  const csrf = tokenFor(before.body, path);
+  expect(before.body).toContain('<option value="off" selected>Off</option>');
+  expect((await f.post(path, { csrf, keep: "on" }, { cookie: other })).status).toBe(403);
+  expect(preferences.size).toBe(0);
+  const saved = await f.post(path, { csrf, keep: "on" }, { cookie });
+  expect(saved.status).toBe(303);
+  expect(saved.headers.get("location")).toBe("/atlas/account?done=failed-searches-saved#keep-failed-searches");
+  expect((await f.get("/atlas/account", cookie)).body).toContain('<option value="on" selected>On</option>');
+  expect((await f.get("/atlas/account", other)).body).toContain('<option value="off" selected>Off</option>');
 });

@@ -398,7 +398,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
     expect(asks).toHaveLength(1);
   });
 
-  it("reviews as before for research, aside or no lane, and when the planner throws, rejects or has no lane to give",
+  it("reviews as before for research, aside, first_look or no lane, and when the planner throws, rejects or has none",
     async () => {
       const service = await accounts();
       const baseline = await tool("finalize_research", { researchContributorAccessService: service,
@@ -406,6 +406,8 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
       for (const [label, planner] of [
         ["research", lanePlanner(async () => "research")],
         ["aside", lanePlanner(async () => "aside")],
+        // Owner answer 457: a first look's research target checked anyway is reviewed as research.
+        ["first_look", lanePlanner(async () => "first_look")],
         ["no lane", lanePlanner(async () => undefined)],
         ["throws", lanePlanner(() => { throw new Error("broken at once"); })],
         ["rejects", lanePlanner(async () => { throw new Error("broken"); })],

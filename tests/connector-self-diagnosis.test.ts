@@ -1,5 +1,8 @@
 import type { IncomingMessage, Server as HttpServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -17,7 +20,7 @@ import {
   generateKeyPair,
   type JWTVerifyGetKey,
 } from "jose";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CASE_REVIEW_SCOPE,
@@ -99,14 +102,16 @@ describe("sign-in refusal classes", () => {
 });
 
 describe("connection status through /mcp", () => {
-  async function start() {
+  async function start(database?: { failureDirectory: string }) {
     const { jwks, sign } = await keys();
     const server = createAskRigorHttpServer({
       publicServerEnabled: true,
       oauthResourceServer: config(jwks),
-      researchContributorAccessService: new ResearchContributorAccessService({
-        store: new InMemoryResearchContributorAccessStore(),
-        identitySecret: Buffer.alloc(32, 7),
+      ...(database ? { researchRecordFailureDirectory: database.failureDirectory } : {
+        researchContributorAccessService: new ResearchContributorAccessService({
+          store: new InMemoryResearchContributorAccessStore(),
+          identitySecret: Buffer.alloc(32, 7),
+        }),
       }),
     });
     servers.push(server);
@@ -142,6 +147,53 @@ describe("connection status through /mcp", () => {
     const refused = await research(client);
     expect(refused.isError).toBe(true);
     expect(text(refused)).toContain("This call carried no AskRigor sign-in");
+  });
+
+  it("answers signed-in tools when the access database accepts connections but never responds", async () => {
+    const sockets = new Set<Socket>();
+    let startupPackets = 0;
+    const database = createTcpServer((socket) => {
+      sockets.add(socket);
+      socket.once("data", () => { startupPackets += 1; });
+      socket.once("close", () => sockets.delete(socket));
+    });
+    const failureDirectory = await mkdtemp(join(tmpdir(), "askrigor-stalled-access-"));
+    await new Promise<void>((resolve) => database.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = (database.address() as AddressInfo).port;
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_ENABLED", "true");
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL", `postgres://fixture@127.0.0.1:${port}/fixture`);
+      vi.stubEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_SSLMODE", "disable");
+      vi.stubEnv("ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL", Buffer.alloc(32, 7).toString("base64url"));
+
+      const { connect, sign } = await start({ failureDirectory });
+      const client = await connect(await sign({}));
+      // Three serial pool waits (access, recording preference and failure count) at 1.5 s each.
+      // The client deadline also bounds this test if the first account lookup ever hangs again.
+      const deadline = { timeout: 7_500 };
+      const [publicResult, guardedResult] = await Promise.all([
+        client.callTool({ name: "get_protocol_manifest", arguments: { protocol: "hrp" } }, undefined, deadline),
+        client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } }, undefined, deadline),
+      ]);
+      expect(startupPackets).toBeGreaterThan(0);
+      expect(publicResult.structuredContent).toMatchObject({
+        ok: true, protocol: "hrp", connection: { sign_in: "accepted", research_access: "unavailable" },
+      });
+      expect(text(publicResult)).toContain("could not read this account's research mode");
+      expect(guardedResult.isError).toBe(true);
+      expect(guardedResult.structuredContent ?? {}).not.toHaveProperty("index");
+      for (const reply of [publicResult, guardedResult]) {
+        expect(text(reply)).toContain("could not confirm that this step was saved");
+      }
+      // The database also failed to count either call; both notices are queued for later reconciliation.
+      expect(await readdir(failureDirectory)).toHaveLength(2);
+    } finally {
+      vi.unstubAllEnvs();
+      const closed = new Promise<void>((resolve) => database.close(() => resolve()));
+      for (const socket of sockets) socket.destroy();
+      await closed;
+      await rm(failureDirectory, { recursive: true, force: true });
+    }
   });
 
   it("names why a sent sign-in was refused", async () => {

@@ -10,6 +10,7 @@ import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { upstreamFailureDetails, fetchJson, UpstreamHttpError } from "./http.js";
 
 const UNPAYWALL_API_ROOT = "https://api.unpaywall.org/v2";
+
 const doiSchema = z.string().trim().max(2_048).transform((value) => doiFromInput(value))
   .refine((value) => DOI_PATTERN.test(value), "must be a valid DOI");
 const configSchema = z.object({
@@ -108,7 +109,8 @@ export async function resolveUnpaywallOpenAccess(
       headers: { Accept: "application/json" }
     });
     const parsed = doiRecordSchema.safeParse(raw);
-    if (!parsed.success || normalizeDoi(parsed.data.doi) !== parsedDoi.data) {
+    const confirmedDoi = parsed.success ? normalizeDoi(parsed.data.doi) : undefined;
+    if (!parsed.success || confirmedDoi !== parsedDoi.data) {
       return unpaywallErrorEnvelope(parsedDoi.data, {
         accessStatus: "error",
         code: "unpaywall_response_invalid",
@@ -116,7 +118,6 @@ export async function resolveUnpaywallOpenAccess(
         retryable: false
       });
     }
-
     const locations = parsed.data.oa_locations.map(toOpenLocation);
     const bestLocation = parsed.data.best_oa_location === null
       ? undefined

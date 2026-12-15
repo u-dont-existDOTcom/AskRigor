@@ -99,6 +99,19 @@ describe("Phase 1 full-text route recovery", () => {
     const output = await acquire(syntheticPdf(syntheticArticleText(`${title}\n${identity.first_author}`)), { type: "application/pdf", identity });
     expect(output).toMatchObject({ status: "full_text_available", candidates: [{ identity_verification: "title_match" }] });
   });
+  it.each(["Results & Discussion", "R E S U L T S & D I S C U S S I O N"])(
+    "admits a PDF with the exact combined heading %s", async (heading) => {
+      const text = `${FRONT}\nAbstract\nSynthetic summary.\n1. Materials  and  Methods\n` +
+        `${syntheticBody("methods")}\n2. ${heading}\n${syntheticBody("results").repeat(2)}`;
+      const output = await acquire(syntheticPdf(text), { type: "application/pdf" });
+      expect(output).toMatchObject({ status: "full_text_available", acquisition_state: "FULL_TEXT_READABLE",
+        candidates: [{ identity_verification: "doi_exact", sections_observed: ["methods", "results", "discussion"] }] });
+
+      const teaser = `${FRONT}\nAbstract\nThe ${heading} can be found in the full article.`;
+      const partial = await acquire(syntheticPdf(teaser), { type: "application/pdf" });
+      expect(partial.acquisition_state).not.toBe("FULL_TEXT_READABLE");
+      expect(partial).not.toHaveProperty("coverage_receipt");
+    });
   it.each(["footer", "second page"])("verifies a PDF DOI in the %s after the abstract", async (area) => {
     const prefix = area === "second page" ? Array(65).fill("Synthetic cover page line").join("\n") + "\n" : "";
     const text = `${prefix}Synthetic front matter\nAbstract\nSynthetic abstract.\nDOI ${IDENTITY.doi}\nMethods\n${syntheticBody("methods")}\nResults\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;
@@ -423,5 +436,71 @@ describe("candidate transport reuses SSRF boundaries", () => {
   it("enforces the byte cap on candidate HTML", async () => {
     await expect(fetchCandidateDocument(URL, { resolveAddresses: async () => ["93.184.216.34"], maximumBytes: 10,
       fetch: vi.fn(async () => new Response("synthetic oversized body", { headers: { "content-type": "text/html" } })) as typeof fetch })).rejects.toThrow("byte limit");
+  });
+});
+
+describe("dated SSRN working-paper identity", () => {
+  const paper = { doi: "10.2139/ssrn.9401701", title: "Brief trial notes", first_author: "Sample", year: "2020" };
+  const recordUrl = "https://ssrn.com/abstract=9401701";
+  const footer = "Electronic copy available at: " + recordUrl;
+  const front = paper.title + "\nAlex Sample, Robin Fixture\nJuly 31, 2020\n" + footer;
+  const metadata = {
+    DOI: paper.doi,
+    title: [paper.title],
+    author: [{ family: "Sample" }, { family: "Fixture" }],
+    posted: { "date-parts": [[2020, 7, 31]] },
+    resource: { primary: { URL: recordUrl } }
+  };
+  async function acquirePaper(text: string, requested = paper, work = metadata) {
+    const fetchRecord = vi.fn(async (_request: URL) => Response.json({ status: "ok", "message-type": "work", message: work }));
+    vi.stubGlobal("fetch", fetchRecord);
+    try {
+      const output = await acquire(syntheticPdf(text), { identity: requested, type: "application/pdf" });
+      if (requested.doi === paper.doi) {
+        expect(fetchRecord).toHaveBeenCalledOnce();
+        expect(String(fetchRecord.mock.calls[0]?.[0] ?? "")).toBe("https://api.crossref.org/works/" + encodeURIComponent(paper.doi));
+      } else {
+        expect(fetchRecord).not.toHaveBeenCalled();
+      }
+      return output;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+  it("indexes the short-titled dated working paper under its own DOI", async () => {
+    const output = await acquirePaper(syntheticArticleText(front));
+    expect(output).toMatchObject({ status: "full_text_available",
+      source: { doi: paper.doi, title: paper.title, version: "SSRN working paper (2020-07-31)", identity_verification: "title_match" } });
+    expect(output).toHaveProperty("coverage_receipt.document_handle");
+  });
+  it.each([
+    ["different repository record", front.replace("9401701", "9401702"), "exact SSRN record"],
+    ["different manuscript date", front.replace("July 31, 2020", "July 21, 2020"), "date on the PDF"],
+    ["same date accompanied by another revision date", front.replace(footer, "August 2, 2020\n" + footer), "date on the PDF"],
+    ["different author", front.replace("Robin Fixture", "Robin Other"), "byline"],
+    ["publisher DOI on the PDF", front + "\nDOI 10.1234/synthetic.journal", "different DOI"],
+    ["title in references only", "An unrelated paper", "own front pages"]
+  ])("does not index a copy with %s", async (name, header, reason) => {
+    const body = name.startsWith("title in references") ? header + "\nAbstract\nUnrelated abstract.\nReferences\n" + front
+      : syntheticArticleText(header);
+    const output = await acquirePaper(body);
+    expect(output).toMatchObject({ acquisition_state: "IDENTITY_MISMATCH",
+      candidates: [{ limitations: [expect.stringContaining(reason)] }] });
+    expect(output).not.toHaveProperty("coverage_receipt");
+  });
+  it("keeps an SSRN working paper distinct from a requested journal DOI", async () => {
+    const output = await acquirePaper(syntheticArticleText(front), { ...paper, doi: "10.1234/synthetic.journal" });
+    expect(output).toMatchObject({ acquisition_state: "IDENTITY_MISMATCH" });
+    expect(output).not.toHaveProperty("coverage_receipt");
+  });
+  it("does not certify a candidate with an unrelated DOI registry response", async () => {
+    const output = await acquirePaper(syntheticArticleText(front), paper, { ...metadata, DOI: "10.2139/ssrn.9401702" });
+    expect(output).toMatchObject({ acquisition_state: "IDENTITY_MISMATCH",
+      candidates: [{ limitations: [expect.stringContaining("did not confirm the exact SSRN working-paper record")] }] });
+  });
+  it("still refuses full-text audit of an abstract-only copy", async () => {
+    const output = await acquirePaper(front + "\nAbstract\nSynthetic abstract only.");
+    expect(output).toMatchObject({ acquisition_state: "ABSTRACT_ONLY" });
+    expect(output).not.toHaveProperty("coverage_receipt");
   });
 });

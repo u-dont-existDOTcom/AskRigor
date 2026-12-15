@@ -14,7 +14,7 @@
     rests on work a quick answer can't do; a free answer ends with its card's id; paid private and dev accounts
     register a plain answer before research, and the checked answer ends with a note comparing the two; one yes saves
     the card and files the paid private research map; the account reference.
-  - **Scout and Gemini (145a, 146b):** a background scout settles its real cost; the Gemini model and thinking level
+  - <a id="scout-and-gemini"></a>**Scout and Gemini (145a, 146b):** a background scout settles its real cost; the Gemini model and thinking level
     are a server setting; a trial only dev accounts can run.
   - **Leads and other tools (147a, 148a):** a lead's other connected full-text tools; other providers' research text
     is not evidence or answer text.

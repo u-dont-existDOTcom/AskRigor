@@ -1,0 +1,27 @@
+{
+  "purpose": "Owner answer 462a (3 Dec 2026): likely follow-up questions in the output-writing guidance.",
+  "hrp": {
+    "from": {
+      "version": "20.6.51",
+      "sha256": "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463"
+    },
+    "to": {
+      "version": "20.6.52",
+      "sha256": "54578c7d29b2c6c7aa766d10233eb7cef2c3a3ae16398a6fa9f91a9941b0625b"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.51\" revisionDate=\"2026-12-02\"",
+        "<Protocol name=\"HRP\" version=\"20.6.52\" revisionDate=\"2026-12-03\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.51\" priority=\"Critical\">",
+        " <RevisionHistory>\n  <Revision version=\"20.6.52\" priority=\"High\">\n   Owner-approved W18 (2026-11-30): answer useful likely follow-up questions within the current research when they\n   can be settled quickly. Owner answer 462a (2026-12-03) places QuestionsTheReaderWouldAskNext in\n   OutputFormatting beside ComplexAnswerFooter.\n  </Revision>\n  <Revision version=\"20.6.51\" priority=\"Critical\">"
+      ],
+      [
+        "  </ComplexAnswerFooter>\n </OutputFormatting>",
+        "  </ComplexAnswerFooter>\n\n  <Rule name=\"QuestionsTheReaderWouldAskNext\" priority=\"High\">\n   Before finishing a complex research answer, identify up to three questions the reader would likely ask next because\n   the answer leaves something that could change what they believe or do. If a question can be settled from the evidence\n   already read or by a few minutes of checking within the task's scope, answer it now under “Questions you would likely\n   ask next”, in the reader's language. Omit the section when none would add value. For a longer or inaccessible check,\n   say what to examine next and what it could change in the limits note. Ask the reader only for information they alone\n   can provide when it materially changes the answer. Preserve urgent safety, source and scope requirements.\n  </Rule>\n </OutputFormatting>"
+      ]
+    ]
+  }
+}

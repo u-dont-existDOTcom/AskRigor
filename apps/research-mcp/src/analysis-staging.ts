@@ -141,9 +141,9 @@ export interface BuildStagedAnalysisInput {
 
 /**
  * Builds the contribution for one validated analysis. Its freshness record
- * needs a current integrity check, so the server asks Crossref first. Only a
- * source with a DOI (as the admin import requires) and with no retraction,
- * correction or concern record is held. Never throws.
+ * needs a current integrity check, so the server asks Crossref first. A flagged
+ * record requires an explicit source-bound claim assessment, including negative or
+ * unresolved findings; publication status alone is not an exclusion. Never throws.
  */
 export async function buildStagedAnalysis(input: BuildStagedAnalysisInput): Promise<StagedAnalysis> {
   const doi = input.index.source.doi;
@@ -151,7 +151,18 @@ export async function buildStagedAnalysis(input: BuildStagedAnalysisInput): Prom
   try {
     const integrity = await (input.checkIntegrity ?? checkRetractionStatus)(doi, input.crossref);
     if (integrity.error !== undefined) return { ready: false, reason: "integrity_check_unavailable" };
-    if (integrity.data.status !== "no_retraction_record_found") return { ready: false, reason: "integrity_not_current" };
+    if (integrity.data.status !== "no_retraction_record_found") {
+      const audit = input.kind === "study" ? input.auditReceipt as StudyMethodAuditReceipt : undefined;
+      const reviews = audit?.publication_integrity_assessments ?? [];
+      const reviewed = reviews.length > 0 && reviews.every((review) =>
+        review.publication_status === integrity.data.status &&
+        review.source_identifier === audit!.source_primary_identifier &&
+        review.source_content_sha256 === input.index.source.content_sha256) &&
+        audit!.claim_capabilities.every(({ claim, capability }) => capability === "cannot_support" ||
+          reviews.some(({ assessed_claim }) => assessed_claim === claim));
+      // Unknown provider state is not a current integrity check, even when the reviewer recorded that access limit.
+      if (!reviewed || integrity.data.status === "unknown") return { ready: false, reason: "integrity_not_current" };
+    }
     const checked = (input.now ?? (() => new Date()))();
     const checkedAt = checked.toISOString();
     const freshness = {

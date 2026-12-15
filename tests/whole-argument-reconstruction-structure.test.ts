@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { undoCollectionRules455Hrp } from "./helpers/undo-collection-rules-455.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 const HRP_URL = new URL("../protocols/HRP_Full.xml", import.meta.url);
@@ -13,9 +15,7 @@ describe("Universal whole-argument reconstruction integration", () => {
   it("requires the complete Universal 20.5.13 reconstruction gate", async () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
-    expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.46" revisionDate="2026-10-21"/
-    );
+    await expectCurrentProtocol("universal", text);
 
     for (const required of [
       '<revision version="20.5.13" priority="Critical">',
@@ -47,8 +47,8 @@ describe("Universal whole-argument reconstruction integration", () => {
       '<premise_integrity_and_truth_priority_gate priority="Critical">'
     );
     expect(universal).toContain("Accuracy outranks agreement");
-    expect(sha256(hrp)).toBe(
-      "d7dd99297c422faa381ef4ecb0db1a95ed0ad27ed52a1f574fc458c47dab6e65"
+    expect(sha256(undoCollectionRules455Hrp(hrp))).toBe(
+      "b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3"
     );
   });
 });

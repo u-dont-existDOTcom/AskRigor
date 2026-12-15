@@ -1,3 +1,4 @@
+import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
   type IncomingMessage,
@@ -5,12 +6,15 @@ import {
   type ServerResponse
 } from "node:http";
 import type { SharedAnswers } from "./shared-answers.js";
-import { startResearchCallRecordSweep } from "./research-call-recording.js";
+import { ResearchRecordCapture } from "./research-record-capture.js";
+import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-error-log-transport.js";
+import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { FINAL_CHECK_PANEL_URI, finalCheckPanelHtml, finalCheckPanelWidgetDomain } from "./final-check-panel.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { isJsonContentType } from "@modelcontextprotocol/sdk/shared/mediaType.js";
 import type { PublicEvidenceGapIntakeService } from
   "@askrigor/evidence-repository";
@@ -20,8 +24,12 @@ import {
   ResearchContributionReviewService,
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
+  type ResearchErrorLogStore,
+  type ResearchFullCallLogStore,
+  type ResearchRecordStore,
   type ResearchDossierPublisher,
   type ResearchDossierStore,
+  type TermsPageAnswerStore,
 } from "@askrigor/evidence-repository";
 
 import {
@@ -29,6 +37,9 @@ import {
   actionsAreEnabled,
   atlasReviewEnabledFromEnv,
   CLAUDE_MCP_PATH,
+  devAccountKeysFromEnv,
+  geminiFinalCheckModeFromEnv,
+  type GeminiFinalCheckMode,
   GEMINI_COMPATIBLE_MCP_PATH,
   GEMINI_COMPATIBLE_SERVICE_NAME,
   HEALTH_PAYLOAD,
@@ -45,6 +56,7 @@ import {
   publicServerIsEnabled,
   researchFinalizationSigningConfigFromEnv,
   researchContributorAccessConfigFromEnv,
+  researchAccessPoolOptions,
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
@@ -87,7 +99,6 @@ import {
   type RunningVersions,
   VERSION_PATH,
   runningVersionsOf,
-  runningVersionsText,
   versionPayload,
 } from "./version.js";
 import { installGeminiCompatibleToolCatalog } from "./gemini-tool-catalog.js";
@@ -110,6 +121,7 @@ import {
 } from "./public-evidence-gap-http.js";
 import {
   attachOptionalOAuthIdentity,
+  verifiedSignInFor,
   attachRequiredOAuthIdentity,
   claudeOAuthResourceServerFromEnv,
   oauthResourceServerFromEnv,
@@ -138,10 +150,16 @@ import { announcingDossierPublisher } from "./atlas/change-signal.js";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
 import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
+import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
+import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
+import { authorizedSubject, isDevAccount } from "./research-contributor-access-tool.js";
+import { geminiFinalCheckForAccount } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  /** The HTTP route resolves account-scoped modes before creating a request's server. */
+  geminiFinalCheckMode?: GeminiFinalCheckMode;
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
   researchDossiers?: ResearchDossierStore;
@@ -153,6 +171,7 @@ export interface AskRigorMcpServerOptions {
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
   allowedReviewerSubjects?: ReadonlySet<string>;
+  additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
   researchContributionReviewService?: ResearchContributionReviewService;
   /** The owner's findings actions for the Atlas; made once per process, from the environment by default. */
@@ -170,7 +189,7 @@ export interface AskRigorMcpServerOptions {
   sharedAnswers?: SharedAnswers | null;
   /** The endpoint this server answers on; saved findings cards record it. */
   mcpSurface?: McpSurface;
-  /** The versions this server runs: its title and version, and the manifest tool's result. */
+  /** The versions this server runs, for MCP version metadata and the manifest result. */
   runningVersions?: RunningVersions;
   /** This surface's tool list version (toolListVersionOf), which a call's tool_list_version is compared with. */
   toolListVersion?: string;
@@ -188,14 +207,15 @@ export function createAskRigorServer(
   const server = new McpServer(
     {
       name: profile === "gemini" ? GEMINI_COMPATIBLE_SERVICE_NAME : SERVICE_NAME,
-      // Where a client shows the server's name and version, they carry the
-      // protocol versions; the build metadata keeps the version valid semver.
+      // Protocol and build identifiers belong in the semver version field.
       version: running === undefined ? SERVICE_VERSION : `${SERVICE_VERSION}+${semverBuildMetadata(running)}`,
-      ...(running === undefined ? {} : { title: `AskRigor (${runningVersionsText(running)})` })
+      ...(running === undefined ? {} : { title: "AskRigor" })
     },
     { instructions: SERVER_INSTRUCTIONS }
   );
-  registerTools(server, profile === "gemini" ? { ...options, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
+  registerTools(server, profile === "gemini"
+    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -218,9 +238,21 @@ export function createAskRigorServer(
     }));
   }
   if (profile === "gemini") {
-    installGeminiCompatibleToolCatalog(server);
+    installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
   }
   return server;
+}
+
+function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchContributorAccessService | undefined): boolean {
+  const mode = geminiFinalCheckModeFromEnv();
+  if (mode === "on" || mode === "off") return mode === "on";
+  const authInfo = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+  if (authInfo === undefined || service === undefined) return false;
+  const auth = authorizedSubject({ authInfo }, undefined);
+  if ("error" in auth) return false;
+  const accountKey = service.accountKeyForSubject(auth.subject);
+  // switch: gemini-final-check
+  return geminiFinalCheckForAccount(mode, accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /** "hrp.20.6.10.universal.20.5.34.build.5640e6d": semver build identifiers only. */
@@ -231,6 +263,11 @@ function semverBuildMetadata(running: RunningVersions): string {
 }
 
 export interface AskRigorHttpServerOptions {
+  researchErrorLog?: ResearchErrorLogStore;
+  researchFullCallLog?: ResearchFullCallLogStore;
+  researchRecord?: ResearchRecordStore;
+  /** Isolate failed-save notices when running a listener against a test database. */
+  researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
   researchCallRecord?: ResearchCallRecordStore;
@@ -276,6 +313,16 @@ export interface AskRigorHttpServerOptions {
   atlasReviewEnabled?: boolean;
   /** The public Atlas pages under /atlas (decision 171, section 4C); from the environment by default. */
   atlasPagesHandler?: AtlasPagesHandler;
+  /**
+   * AskRigor's terms page at sign-in, /account/terms (owner answer 419a); by default from ASKRIGOR_AUTH0_TERMS_SECRET,
+   * the connector's research accounts and the research-access database, answering 503 while one is missing.
+   */
+  accountTermsRoutes?: AccountTermsRoutes;
+  /**
+   * Replaces the answers the free-use notice takes at sign-in (migration 0044), on the terms page and in Gemini's sign-in,
+   * for tests; otherwise the research-access database's.
+   */
+  termsPageAnswers?: TermsPageAnswerStore;
   /** Shared questions and answers (owner answer 200a); null turns them off; defaults to the server's settings. */
   sharedAnswers?: SharedAnswers | null;
 }
@@ -469,19 +516,15 @@ export function createAskRigorHttpServer(
       : undefined;
   const researchAccessStore = researchContributorAccessConfig === undefined
     ? undefined
-    : new PostgresResearchContributorAccessStore({
-        connectionString: researchContributorAccessConfig.connectionString,
-        schema: researchContributorAccessConfig.schema,
-        ssl: researchContributorAccessConfig.ssl,
-      });
+    : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
-  // Owner answer 386b: AskRigor's own authorization server for Google's Gemini app, on the same database and pool. It
-  // exists only beside the primary OAuth resource (its settings refuse to load without it).
-  const geminiSignIn = options.geminiSignIn === null
-    ? undefined
-    : options.geminiSignIn ?? geminiSignInFromEnv(researchAccessStore?.geminiSignInRows());
-  const geminiLinks = geminiSignIn?.links;
+  const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
+  const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
+  const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
+  const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
+    failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
+  });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??
     (researchDossiersEnabledFromEnv() ? researchAccessStore?.dossierStore() : undefined);
@@ -502,6 +545,20 @@ export function createAskRigorHttpServer(
           // owner's standing instruction of 6 November 2026; no other account does.
           ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
         }));
+  // The answers the free-use notice takes at sign-in, each token once (owner answer 419a, migration 0044): AskRigor's
+  // terms page and Gemini's sign-in keep them in the same table.
+  const termsPageAnswers = options.termsPageAnswers ?? researchAccessStore?.termsPageAnswers();
+  // Owner answer 386b: AskRigor's own authorization server for Google's Gemini app, on the same database and pool. It
+  // exists only beside the primary OAuth resource (its settings refuse to load without it). Gemini can't show the
+  // free-use notice in its chat, so its sign-in shows it on AskRigor's own page to an account whose yes doesn't cover
+  // the current notice, recording a yes as the terms page does (owner answer 419a; the owner, 27 Nov 2026).
+  const geminiSignIn = options.geminiSignIn === null
+    ? undefined
+    : options.geminiSignIn ?? geminiSignInFromEnv(researchAccessStore?.geminiSignInRows(), process.env,
+      researchContributorAccessService === undefined || termsPageAnswers === undefined
+        ? {}
+        : { notice: { access: researchContributorAccessService, answers: termsPageAnswers } });
+  const geminiLinks = geminiSignIn?.links;
   const researchContributionReviewConfig =
     options.researchContributionReviewService === undefined
       ? researchContributionReviewConfigFromEnv()
@@ -528,9 +585,20 @@ export function createAskRigorHttpServer(
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
   const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
+    ...(researchRecord === undefined ? {} : { researchRecord }),
+    ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
+  });
+  // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
+  // Auth0's /continue. It records a yes on the connector's research accounts, keeps each token's one answer on the same
+  // database, and answers 503 without them or while ASKRIGOR_AUTH0_TERMS_SECRET is unset.
+  const accountTermsRoutes = options.accountTermsRoutes ?? createAccountTermsRoutes({
+    settings: accountTermsSettingsFromEnv(),
+    access: researchContributorAccessService,
+    answers: termsPageAnswers,
+    rateLimiter: createTokenBucketLimiter(PUBLIC_RATE_LIMIT),
   });
   const researchAccessRequired = oauthResourceServer !== undefined;
   const effectiveActionRoutes = researchAccessRequired
@@ -562,6 +630,8 @@ export function createAskRigorHttpServer(
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl,
     allowedReviewerSubjects: oauthResourceServer?.reviewerSubjects,
+    // This delegated review grant is for the primary connector only, not other owner features or Gemini.
+    additionalFindingsReviewerSubjects: profile === "gemini" ? undefined : oauthResourceServer?.additionalFindingsReviewerSubjects,
     researchContributorAccessService,
     researchContributionReviewService,
     atlasReview,
@@ -596,27 +666,21 @@ export function createAskRigorHttpServer(
     ...(geminiLinks === undefined ? {} : { geminiLinks }),
     ...(options.sharedAnswers === undefined ? {} : { sharedAnswers: options.sharedAnswers }),
   });
-  // Each surface's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
-  // without the running versions, so a release that changes no tool keeps it; after a failure the surface gives none.
-  const toolListVersions = new Map<McpSurface | undefined, Promise<string | undefined>>();
+  // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
+  // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
+  const toolListVersions = new Map<McpSurface | "gemini-final-check" | undefined, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
-    let version = toolListVersions.get(serverOptions.mcpSurface);
+    const catalog = profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
+      ? "gemini-final-check" : serverOptions.mcpSurface;
+    let version = toolListVersions.get(catalog);
     if (version === undefined) {
       version = Promise.resolve()
-        .then(() => toolListVersionOf(createAskRigorServer(profile, serverOptions)))
+        .then(() => toolListVersionOf(createAskRigorServer(profile, { ...serverOptions, signIn: undefined })))
         .catch(() => undefined);
-      toolListVersions.set(serverOptions.mcpSurface, version);
+      toolListVersions.set(catalog, version);
     }
     return version;
   };
-  const createMcpServer: (profile?: McpToolCatalogProfile, signIn?: SignInState, toolListVersion?: string) => McpServer =
-    options.createMcpServer ?? ((profile, signIn, toolListVersion) => createAskRigorServer(profile, {
-      ...mcpServerOptions(profile, signIn), runningVersions, toolListVersion,
-    }));
-  const createClaudeMcpServer = (signIn?: SignInState, toolListVersion?: string) => options.createMcpServer !== undefined
-    ? options.createMcpServer("standard", signIn)
-    : createAskRigorServer("standard", { ...claudeMcpServerOptions(signIn), runningVersions, toolListVersion });
-
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
@@ -649,6 +713,15 @@ export function createAskRigorHttpServer(
         response.writeHead(503, { "content-type": "application/json", "cache-control": "no-store" });
         response.end(JSON.stringify({ status: "unavailable" }));
       }
+      return;
+    }
+
+    if (
+      await accountTermsRoutes.dispatch(request, response, {
+        pathname,
+        clientIp: resolveClientIp(request, trustedClientIpHeader),
+      })
+    ) {
       return;
     }
 
@@ -808,6 +881,8 @@ export function createAskRigorHttpServer(
     }
 
     try {
+      const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined || recordCapture !== undefined;
+      const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
       let parsedBody: unknown;
       if (request.method === "POST" && sdkAcceptsPostBody(request)) {
         try {
@@ -830,46 +905,76 @@ export function createAskRigorHttpServer(
         }
       }
 
-      if (
-        claudeSurface &&
-        !(await attachRequiredOAuthIdentity(request, claudeOAuthResourceServer!))
-      ) {
-        writeOAuthChallenge(response, claudeOAuthResourceServer!);
-        return;
-      }
-
       let server: McpServer | undefined;
+      let logTransport: ResearchErrorLogTransport | undefined;
+      let dispatchStarted = false;
+      const recordRefusal = async (kind?: "internal_error") => {
+        const warning = await logTransport?.refuse(parsedBody, kind);
+        if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning.replaceAll("\n", " "));
+      };
       try {
-        // /mcp/claude refused the request above unless its sign-in was valid.
         const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
         const signIn: SignInState | undefined = claudeSurface
-          ? { state: "accepted" }
+          ? await attachOptionalOAuthIdentity(request, claudeOAuthResourceServer)
           : geminiSurface && geminiSignIn !== undefined
             ? await attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
             : await attachOptionalOAuthIdentity(request, oauthResourceServer);
+        if (logCalls) {
+          const identity: CallLogIdentity = { signIn, chatgpt: isChatGptCall({ requestInfo: { headers: request.headers } }) };
+          const proof = verifiedSignInFor(request);
+          identity.verified = proof?.facts;
+          const auth = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+          const claim = auth?.extra?.subject ?? proof?.trustedSubject;
+          if (typeof claim === "string" && (researchFullCallLog !== undefined || recordCapture !== undefined)) {
+            try {
+              identity.accountKey = researchContributorAccessService?.accountKeyForSubject(claim);
+            } catch { /* Keep the anonymous diagnostic for a subject that cannot identify an account. */ }
+          }
+          if (identity.accountKey !== undefined) {
+            identity.scrub = [claim, auth?.clientId ?? proof?.clientId, auth?.token, request.headers.authorization,
+              request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : undefined]
+              .filter((value): value is string => typeof value === "string");
+          }
+          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
+            httpTiming, researchFullCallLog, identity, recordCapture);
+          logTransport.watchResponse(parsedBody, response);
+        }
+        if (response.destroyed) return;
+        if (claudeSurface && signIn?.state !== "accepted") {
+          await recordRefusal();
+          writeOAuthChallenge(response, claudeOAuthResourceServer!);
+          return;
+        }
         if (geminiSurface && geminiSignIn !== undefined) geminiSignIn.noteResourceCheck(signIn, parsedBody);
-        // A token that was sent and refused gets the transport challenge on /mcp/gemini, so Gemini refreshes it or signs
-        // in again; a request without a token stays open, as before.
         if (geminiSurface && geminiSignIn !== undefined && signIn?.state === "refused") {
+          await recordRefusal();
           writeGeminiChallenge(response, geminiSignIn.routes.resourceMetadataUrl);
           return;
         }
-        const profile = pathname === GEMINI_COMPATIBLE_MCP_PATH
-          ? "gemini"
-          : "standard";
+        const profile = geminiSurface ? "gemini" : "standard";
         await runningVersionsRead;
-        const toolListVersion = options.createMcpServer !== undefined ? undefined : await (claudeSurface
-          ? toolListVersionFor("standard", claudeMcpServerOptions())
-          : toolListVersionFor(profile, mcpServerOptions(profile)));
-        server = claudeSurface
-          ? createClaudeMcpServer(signIn, toolListVersion)
-          : createMcpServer(profile, signIn, toolListVersion);
-        const transport = new StreamableHTTPServerTransport({
+        const createMcpServer = options.createMcpServer;
+        if (createMcpServer !== undefined) {
+          server = createMcpServer(profile, signIn);
+        } else {
+          const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
+          // Each stateless Gemini request selects its catalog after bearer verification, including tools/list.
+          if (geminiSurface) {
+            serverOptions.geminiFinalCheckMode = geminiFinalCheckForRequest(request, researchContributorAccessService)
+              ? "on" : "off";
+          }
+          const toolListVersion = await toolListVersionFor(profile, serverOptions);
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+        }
+        const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined
         });
         await server.connect(transport);
+        if (response.destroyed) return;
+        dispatchStarted = true;
         await transport.handleRequest(request, response, parsedBody);
       } catch {
+        if (!dispatchStarted) await recordRefusal("internal_error");
         if (!response.headersSent) {
           writeJsonRpcError(response, 500, -32603, "Internal server error");
         }
@@ -883,6 +988,23 @@ export function createAskRigorHttpServer(
   if (researchCallRecord !== undefined) {
     const sweepTimer = startResearchCallRecordSweep(researchCallRecord);
     httpServer.once("close", () => clearInterval(sweepTimer));
+  }
+  if (researchErrorLog !== undefined) {
+    // An hourly sweep needs one interval of headroom to meet the 30-day limit in routine operation.
+    const expiry = {
+      sweep: (now: Date) => researchErrorLog.sweep(new Date(now.getTime() + RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS)),
+    };
+    const sweepTimer = startResearchCallRecordSweep(expiry, { runOnStart: true, name: "error_log" });
+    httpServer.once("close", () => clearInterval(sweepTimer));
+  }
+  if (researchFullCallLog !== undefined) {
+    const timer = startResearchCallRecordSweep(researchFullCallLog, { runOnStart: true, name: "full_call_log" });
+    httpServer.once("close", () => clearInterval(timer));
+  }
+  if (recordCapture !== undefined) {
+    const replay = async () => { await recordCapture.flushFailures(); return 0; };
+    const timer = startResearchCallRecordSweep({ sweep: replay }, { runOnStart: true, name: "research_record_notices" });
+    httpServer.once("close", () => clearInterval(timer));
   }
   if (geminiSignIn !== undefined && options.geminiSignIn === undefined) {
     httpServer.once("close", () => geminiSignIn.stop());

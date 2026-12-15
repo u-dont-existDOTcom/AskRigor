@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { isDeidentifiedResearchTarget, researchTargetScreenRefusal } from "./actions/gemini-scout-route.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
+import { COMMUNITY_DISCOVERY_SEARCH_NOTE } from "./open-discovery.js";
 import { CONTINUATION_NOT_VALID, CONTINUATION_OTHER_THREAD, redditReaderFromEnv } from "./reddit-reader-client.js";
 import {
   comparableUrl, forumLinkDigest, forumPageDigest, forumReadLink, forumSiteDigest, forumTextDigest, forumThreadDigest,
@@ -269,6 +270,7 @@ export function registerForumTools(
         v: reddit ? "reddit" : "page",
         ...(subreddit === undefined ? {} : { c: subreddit }),
         ...(reddit && more !== undefined ? { m: digest(more) } : {}),
+        ...(reddit && data.more !== undefined ? { nm: digest(data.more) } : {}),
         ...(reddit ? {} : { w: forumPageDigest(data.url) }),
         // The digest of a forum page's text as returned, so a news card's quote from it is looked up only in that text
         // when AskRigor's server reads the page again (the 24 Nov 2026 news audit).
@@ -283,6 +285,7 @@ export function registerForumTools(
         // it, by any rel="next" tag, followable or not, is part-way too (the review of #421), and so is one whose links
         // to later pages the reader couldn't all list, none of them this thread's (Greptile's review of 12 Nov 2026).
         e: unfinished ? "0" : "1",
+        ...(!reddit && wayOn && data.next_page !== undefined ? { nx: forumPageDigest(data.next_page) } : {}),
         // Whether a forum page has a page before it (pv), by any rel="prev" tag, followable or not, or the page its link
         // picks (start=30, page=2, /page-2): the final check reads a forum thread in full only from one read of a page
         // with nothing before it and nothing after it, a whole thread on one page; a thread of several pages is part
@@ -298,7 +301,7 @@ export function registerForumTools(
       const site = reddit ? undefined : forumSiteDigest(url);
       const stoppedAs = login ? "login_required" : data.access_state;
       const unread = data.access_state !== "read" && site !== undefined && UNREAD_PAGE_STATES.has(stoppedAs)
-        ? receipt("forum_page_unread", { u: requestedThread, s: stoppedAs, sd: site }) : undefined;
+        ? receipt("forum_page_unread", { u: requestedThread, w: forumPageDigest(url), s: stoppedAs, sd: site }) : undefined;
       // 5 Nov 2026: the loop from people's reports to studies is asked for where reports were read (community-leads.ts),
       // and only there: a page the reader couldn't read raised no lead.
       return result("forum_thread", data, READ_GUIDANCE + (data.access_state === "read" ? ` ${COMMUNITY_LEADS_GUIDANCE}` : "") +
@@ -312,7 +315,11 @@ export function registerForumTools(
   registrar.registerTool("search_reddit_threads", {
     description: "First choice for finding Reddit threads: searches them with deidentified research words, with explicit pagination and access state. Results give thread links, subreddits and titles for reading with read_forum_thread.",
     inputSchema: searchInput, outputSchema: envelope(searchData), annotations
-  }, async (input, extra) => {
+  }, async (given, extra) => {
+    // AskRigor#527 (the owner's addition of 27 Nov 2026): a search marked as the open discovery search of people's
+    // reports (later_inputs.discovery), signed dv; the reader gets the search alone.
+    const { discovery: marked, ...input } = given as typeof given & { discovery?: unknown };
+    const discovery = marked === true;
     const empty = { threads: [], returned: 0 };
     if (await researchUseAccount(extra as ResearchOperationExtra, options.researchContributorAccessService) === undefined) {
       return result("forum_search", { ...empty, access_state: "needs_research_access" }, SEARCH_GUIDANCE, ACCESS_GUIDANCE);
@@ -338,8 +345,10 @@ export function registerForumTools(
       // (h). The final check reads it only as a search AskRigor tried and couldn't make (its recheck), never as nothing
       // found, and counts it nowhere else.
       const formatChanged = answer.host_code === "WEBSITE_FORMAT_CHANGED";
-      return result("forum_search", data, SEARCH_GUIDANCE, searched.note,
+      return result("forum_search", data, SEARCH_GUIDANCE + (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
+        searched.note,
         (data.access_state === "read" || data.access_state === "searched") ? receipt("forum_search", {
+        ...(discovery ? { dv: "1" } : {}),
         q: discoveryQueryDigest([input.query]), u: data.threads.slice(0, 25).map(({ url }) => forumThreadDigest(url)),
         ...(input.subreddit === undefined ? {} : { sr: input.subreddit.toLowerCase() }),
         ...(more === undefined ? {} : { more })

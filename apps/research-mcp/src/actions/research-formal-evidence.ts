@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import type { ProvenanceEnvelope } from "@askrigor/contracts";
 import {
@@ -359,7 +360,8 @@ const externalEvidenceStateSchema = z.object({
     "potentially_conclusion_changing",
     "unknown"
   ]),
-  effect_claims_excluded: z.boolean()
+  effect_claims_excluded: z.boolean(),
+  claim_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional()
 }).strict().superRefine((record, context) => {
   const coverageProviders = record.provider_coverage.map(({ provider }) => provider);
   const coverageHashes = record.provider_coverage.map(({ attempt_sha256 }) =>
@@ -396,11 +398,10 @@ const externalEvidenceStateSchema = z.object({
   ) {
     context.addIssue({ code: "custom", message: "Publication-integrity event identities must be unique" });
   }
-  if (
-    record.publication_integrity?.record_state === "active_retraction_or_withdrawal" &&
-    !record.effect_claims_excluded
-  ) {
-    context.addIssue({ code: "custom", message: "Active retraction or withdrawal must exclude ordinary effect claims" });
+  if (record.claim_integrity_assessments !== undefined && record.effect_claims_excluded &&
+      !(record.claim_integrity_assessments.length > 0 &&
+        record.claim_integrity_assessments.every(({ claim_use }) => claim_use === "unusable"))) {
+    context.addIssue({ code: "custom", message: "Source-wide exclusion must match explicit claim-specific unusability; publication status alone is not a verdict" });
   }
 });
 
@@ -1420,9 +1421,8 @@ export function ingestResearchSourceExternalEvidence(
     throw new Error("External evidence requires unique Crossref and FORRT attempts");
   }
   const linkedWork = deriveLinkedWork(output);
-  const excluded = output.bundle.controller_directives.some(({ directive }) =>
-    directive === "exclude_source_from_effect_claims"
-  );
+  // Publication markers create audit work, not a scientific exclusion. A later source-bound claim audit decides use.
+  const excluded = false;
   const providerAttemptHashes = output.bundle.provider_attempts.map((attempt) =>
     sha256(canonicalJson(attempt))
   );
@@ -1642,6 +1642,8 @@ export async function recalculateResearchSourceClaimCapability(
     throw new Error("Recalculated claim capability is bound to stale or mismatched source/external evidence");
   }
   const capabilityDigest = sha256(JSON.stringify(receipt.claim_capabilities));
+  const integrityReviews = receipt.publication_integrity_assessments ?? [];
+  const { allUnusable, boundedIntegrity } = publicationIntegrityDisposition(receipt);
   return replaceSource(state, source.source_id, {
     ...source,
     method_audit: methodAuditStateSchema.parse({
@@ -1650,13 +1652,18 @@ export async function recalculateResearchSourceClaimCapability(
         receipt.external_evidence_binding.external_receipt_payload_sha256,
       external_bound_audit_sha256: receipt.audit_sha256
     }),
+    external_evidence: externalEvidenceStateSchema.parse({
+      ...source.external_evidence,
+      effect_claims_excluded: allUnusable,
+      claim_integrity_assessments: integrityReviews,
+    }),
     claim_capability: claimCapabilityStateSchema.parse({
-      status: "CURRENT",
+      status: allUnusable ? "EFFECT_CLAIMS_EXCLUDED" : boundedIntegrity ? "BOUNDED_ONLY" : "CURRENT",
       capability_digest: capabilityDigest,
       method_audit_sha256: receipt.audit_sha256,
       external_receipt_payload_sha256:
         receipt.external_evidence_binding.external_receipt_payload_sha256,
-      unrestricted_decision_use: true
+      unrestricted_decision_use: !boundedIntegrity
     })
   });
 }
@@ -2736,9 +2743,6 @@ function derivePostExternalClaimCapability(
     external_receipt_payload_sha256: output.receipt.receipt_payload_sha256,
     unrestricted_decision_use: false
   };
-  if (output.bundle.controller_directives.some(({ directive }) =>
-    directive === "exclude_source_from_effect_claims"
-  )) return { ...base, status: "EFFECT_CLAIMS_EXCLUDED" };
   if (output.status !== "complete") return { ...base, status: "BOUNDED_ONLY" };
   if (linkedWork.some(({ status }) => status === "NOT_STARTED" || status === "IN_PROGRESS" ||
     status === "BLOCKED_RETRYABLE")) {
@@ -2871,4 +2875,15 @@ function canonicalJson(value: unknown): string {
 
 function unique<T>(values: T[]): T[] {
   return [...new Set(values)];
+}
+
+/** A defective outcome does not exclude an unaffected audited claim from the same paper. */
+export function publicationIntegrityDisposition(audit: Pick<StudyMethodAuditExternalSubmission,
+  "publication_integrity_assessments" | "claim_capabilities">): { allUnusable: boolean; boundedIntegrity: boolean } {
+  const reviews = audit.publication_integrity_assessments ?? [];
+  return {
+    allUnusable: reviews.length > 0 && reviews.every(({ claim_use }) => claim_use === "unusable") &&
+      audit.claim_capabilities.every(({ capability }) => capability === "cannot_support"),
+    boundedIntegrity: reviews.some(({ claim_use }) => claim_use !== "usable_with_limits"),
+  };
 }

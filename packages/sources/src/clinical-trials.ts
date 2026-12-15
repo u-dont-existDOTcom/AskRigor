@@ -20,7 +20,9 @@ const nctIdSchema = z.string().regex(/^NCT\d{8}$/);
 const searchInputSchema = z.object({
   query: z.string().trim().min(1).max(5_000),
   pageSize: z.number().int().min(1).max(MAX_PAGE_SIZE).optional(),
-  pageToken: z.string().min(1).max(4_096).optional()
+  pageToken: z.string().min(1).max(4_096).optional(),
+  // AskRigor#527: the newest registrations first (StudyFirstPostDate, descending). The registry has no citations.
+  sort: z.enum(["date"]).optional()
 }).strict();
 const dateStructSchema = z.object({ date: z.string().min(1) }).passthrough();
 const sponsorSchema = z.object({ name: z.string().min(1) }).passthrough();
@@ -77,6 +79,8 @@ export interface SearchClinicalTrialsInput {
   query: string;
   pageSize?: number;
   pageToken?: string;
+  /** date: the newest registrations first, by when each was first posted; left out, the registry's own order. */
+  sort?: "date";
 }
 
 export interface ClinicalTrialIntervention {
@@ -171,7 +175,7 @@ export const searchClinicalTrials = async (
     throw new Error("Invalid ClinicalTrials.gov search input");
   }
 
-  const { query, pageToken } = parsedInput.data;
+  const { query, pageToken, sort } = parsedInput.data;
   const pageSize = parsedInput.data.pageSize ?? DEFAULT_PAGE_SIZE;
   const queryEnvelope = { query };
   const pagination = {
@@ -183,6 +187,7 @@ export const searchClinicalTrials = async (
     const url = new URL(STUDIES_URL);
     url.searchParams.set("query.term", query);
     url.searchParams.set("pageSize", String(pageSize));
+    if (sort === "date") url.searchParams.set("sort", "StudyFirstPostDate:desc");
     if (pageToken !== undefined) {
       url.searchParams.set("pageToken", pageToken);
     }

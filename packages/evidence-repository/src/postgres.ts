@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
-import { Pool, type PoolClient, type PoolConfig } from "pg";
+import type { Pool, PoolClient, PoolConfig } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 
 import {
   frontierCandidateIdentityHash,
@@ -15,6 +16,7 @@ import type {
   TopicLinkContribution,
 } from "./contracts.js";
 import { deterministicUuid, sha256, stableJson } from "./hash.js";
+import { backfillResearchRecord, prepareResearchRecordBackfill, type ResearchRecordBackfillOptions } from "./research-record-backfill.js";
 import {
   prepareContribution,
   prepareFrontierContribution,
@@ -23,7 +25,7 @@ import {
   type PreparedFrontierContribution,
 } from "./prepare.js";
 
-export interface EvidenceRepositoryOptions {
+export interface EvidenceRepositoryOptions extends ResearchRecordBackfillOptions {
   connectionString: string;
   schema?: string;
   ssl?: PoolConfig["ssl"];
@@ -198,15 +200,16 @@ export class PostgresEvidenceRepository {
   readonly schema: string;
   private readonly pool: Pool;
 
-  constructor(options: EvidenceRepositoryOptions) {
+  constructor(private readonly options: EvidenceRepositoryOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool(evidencePoolConfig(options));
+    this.pool = createRuntimePostgresPool(evidencePoolConfig(options), "evidence");
   }
 
   async migrate(): Promise<void> {
     // 0043 (Atlas news, stage 1) is numbered after the open branches' 0039 to 0042 (Gemini's sign-in, the write-ups,
     // Releases A and B), which may land before or after it: each migration runs on every start, in this list's order,
-    // and none of those reads the news tables.
+    // and none of those reads the news tables. 0044 (owner answer 419a) widens 0031's check for a yes given on AskRigor's
+    // terms page at sign-in, so it runs after 0031.
     const migrations = await Promise.all([
       "0001_living_evidence",
       "0002_research_frontier",
@@ -251,12 +254,26 @@ export class PostgresEvidenceRepository {
       "0041_atlas_show_saved_findings",
       "0042_atlas_person_readings",
       "0043_atlas_news_items",
+      "0044_research_notice_sign_in_page",
+      "0045_research_error_log",
+      "0046_research_review_identity_index",
+      "0047_atlas_publication_topics",
+      "0048_atlas_caller_topic_review",
+      "0049_atlas_reviewed_duplicate",
+      "0053_research_sign_in_diagnostics",
+      "0054_research_full_call_log",
+      "0055_research_record",
+      "0056_research_call_record_insertion_order",
+      "0057_research_save_lock_wait",
+      "0058_research_record_pending_marker",
     ].map(async (migrationId) => ({
       migrationId,
       sql: await readFile(new URL(`../migrations/${migrationId}.sql`, import.meta.url), "utf8"),
     })));
     const client = await this.pool.connect();
     try {
+      // Keep concurrent migrators out across the independently committed import pages.
+      await client.query("SELECT pg_advisory_lock(hashtextextended($1,0))", ["askrigor:migrate:" + this.schema]);
       await client.query("BEGIN");
       for (const migration of migrations) {
         const migrationSha256 = sha256(migration.sql);
@@ -266,6 +283,12 @@ export class PostgresEvidenceRepository {
           [migration.migrationId],
         );
         if (prior.rowCount === 0) {
+          if (migration.migrationId === "0055_research_record") {
+            await prepareResearchRecordBackfill(client, migrationSha256, this.options);
+            await client.query("COMMIT"); // Release the exclusive ALTER TABLE lock before reading historical payloads.
+            await backfillResearchRecord(client, this.options);
+            // The final page leaves its transaction open for the ledger entry below.
+          }
           await client.query(
             "INSERT INTO schema_migrations (migration_id, migration_sha256) VALUES ($1, $2)",
             [migration.migrationId, migrationSha256],
@@ -279,7 +302,8 @@ export class PostgresEvidenceRepository {
       await client.query("ROLLBACK");
       throw error;
     } finally {
-      client.release();
+      // Closing this migration-only session also releases its advisory lock after connection/rollback failures.
+      client.release(true);
     }
   }
 

@@ -12,7 +12,8 @@ import {
 } from "@askrigor/contracts";
 import { z } from "zod";
 
-import { fetchJson } from "./http.js";
+import { fetchJson, type UpstreamFetchOptions } from "./http.js";
+import { ssrnRecordFromDoi, ssrnRecordFromUrl, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { doiUrl, normalizeDoiIdentifier } from "./doi.js";
 
 const WORKS_URL = "https://api.crossref.org/works";
@@ -132,15 +133,15 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
 
   if (input.kind === "doi") {
     try {
-      const work = await fetchWork(input.doi, parsedConfig.data);
+      const { work, doi } = await fetchWork(input.doi, parsedConfig.data);
       return okEnvelope({
         provider: "crossref", recordType: "doi_resolution", primaryIdentifier: input.doi,
         sourceIdentity: sourceIdentity(work, input.doi), accessStatus: "metadata_only",
         pagination: { exhausted: true }, returned: 1,
-        data: { resolved_doi: input.doi, candidates: [candidateFromMessage(work)] }
+        data: { resolved_doi: doi, candidates: [candidateFromMessage(work)] }
       });
     } catch (error) {
-      return resolveErrorEnvelope(crossrefFailure(error), input.doi);
+      return resolveErrorEnvelope(crossrefFailure(error), input.doi, httpStatus(error));
     }
   }
 
@@ -170,7 +171,7 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
       data: { resolved_doi: !partial && matches.length === 1 ? matches[0]!.doi : null, candidates }
     });
   } catch (error) {
-    return resolveErrorEnvelope(crossrefFailure(error));
+    return resolveErrorEnvelope(crossrefFailure(error), undefined, httpStatus(error));
   }
 }
 
@@ -202,7 +203,7 @@ export async function checkCrossrefPublicationIntegrity(
   const parsedConfig = configSchema.safeParse(config);
   if (!parsedConfig.success) return integrityErrorEnvelope("crossref_configuration_invalid", normalized);
   try {
-    const work = await fetchWork(normalized, parsedConfig.data);
+    const { work, doi } = await fetchWork(normalized, parsedConfig.data);
     const events = collectPublicationIntegrityEvents(work, normalized);
     const recordState = derivePublicationRecordState(events, normalized);
     const hasOutboundOnlyMarkers =
@@ -217,24 +218,58 @@ export async function checkCrossrefPublicationIntegrity(
         ? [hasOutboundOnlyMarkers ? OUTBOUND_MARKER_LIMITATION : NO_MARKER_LIMITATION]
         : [],
       pagination: { exhausted: true }, returned: 1,
-      data: { doi: normalized, record_state: recordState, events, sources_checked: ["crossref"] }
+      data: { doi, record_state: recordState, events, sources_checked: ["crossref"] }
     });
   } catch (error) {
     return integrityErrorEnvelope(crossrefFailure(error), normalized);
   }
 }
 
-const fetchWork = async (doi: string, config: CrossrefConfig): Promise<Message> => {
+/** Check only the public DOI. The supplied PDF and research question stay local. */
+export async function lookupSsrnWorkingPaper(doi: string): Promise<SsrnWorkingPaperLookup | undefined> {
+  const record = ssrnRecordFromDoi(doi);
+  if (record === undefined) return undefined;
+  try {
+    const { work } = await fetchWork(doi, undefined, { timeoutMs: 3_000, maxRetries: 0 });
+    const title = work.title?.find((value) => value.trim().length > 0)?.trim();
+    const authors = work.author?.map(({ family }) => family?.trim() ?? "") ?? [];
+    const posted = datePartsSchema.safeParse(work.posted);
+    const parts = [posted.data, work["published-online"], work.issued]
+      .map((value) => value?.["date-parts"][0] ?? []).find((value) => value.length === 3);
+    const date = parts?.map((value, i) => String(value).padStart(i === 0 ? 4 : 2, "0")).join("-") ?? "";
+    const parsed = new Date(date + "T00:00:00Z");
+    const resource = landingUrlFromResource(work.resource);
+    const registeredRecord = resource === undefined ? undefined : ssrnRecordFromUrl(resource);
+    if (registeredRecord !== undefined && registeredRecord !== record) {
+      return { limitation: "Crossref's repository link did not agree with the requested SSRN record." };
+    }
+    if (title === undefined || authors.length === 0 || authors.some((author) => author.length === 0) ||
+        !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      return { limitation: "Crossref did not confirm a title, author list and full version date for this SSRN record." };
+    }
+    return { paper: { doi, record, title, authors, date } };
+  } catch {
+    return { limitation: "Crossref did not confirm the exact SSRN working-paper record. Try the DOI's repository page to verify the version." };
+  }
+}
+
+type CrossrefRequestOptions = Pick<UpstreamFetchOptions, "timeoutMs" | "maxRetries">;
+
+const fetchWork = async (doi: string, config?: CrossrefConfig, options?: CrossrefRequestOptions): Promise<{ work: Message; doi: string }> => {
   const url = new URL(`${WORKS_URL}/${encodeURIComponent(doi)}`);
-  url.searchParams.set("mailto", config.mailto);
-  const response = workResponseSchema.safeParse(await crossrefFetchJson(url.toString(), config));
-  if (!response.success || normalizeDoi(response.data.message.DOI) !== doi) throw new CrossrefResponseError();
-  validateMarkerContainers(response.data.message);
-  return response.data.message;
+  if (config !== undefined) url.searchParams.set("mailto", config.mailto);
+  const response = workResponseSchema.safeParse(await crossrefFetchJson(url.toString(), config, options));
+  if (!response.success) throw new CrossrefResponseError();
+  const work = response.data.message;
+  const confirmedDoi = normalizeDoi(work.DOI);
+  if (confirmedDoi !== doi) throw new CrossrefResponseError();
+  validateMarkerContainers(work);
+  return { work, doi: confirmedDoi };
 };
 
-const crossrefFetchJson = <T = unknown>(url: string, config: CrossrefConfig): Promise<T> =>
-  fetchJson<T>(url, { headers: { "User-Agent": `askrigor-research/0.1.0 (mailto:${config.mailto})` } });
+const crossrefFetchJson = <T = unknown>(url: string, config?: CrossrefConfig, options?: CrossrefRequestOptions): Promise<T> =>
+  fetchJson<T>(url, { ...options, headers: { "User-Agent": config === undefined
+    ? "askrigor-research/0.1.0" : `askrigor-research/0.1.0 (mailto:${config.mailto})` } });
 
 const validateMarkerContainers = (message: Message): void => {
   for (const key of ["update-to", "updated-by"] as const) {
@@ -642,9 +677,10 @@ const failureDetails = (code: CrossrefFailureCode): { accessStatus: AccessStatus
   if (code === "crossref_identifier_invalid") return { accessStatus: "error", message: "Crossref DOI identifier is invalid", retryable: false };
   return { accessStatus: "error", message: "Crossref request failed", retryable: false };
 };
-const resolveErrorEnvelope = (code: CrossrefFailureCode, doi?: string): ProvenanceEnvelope<ResolveDoiData> => {
+const resolveErrorEnvelope = (code: CrossrefFailureCode, doi?: string, status?: number): ProvenanceEnvelope<ResolveDoiData> => {
   const details = failureDetails(code);
-  return errorEnvelope({ provider: "crossref", recordType: "doi_resolution", ...(doi === undefined ? {} : { primaryIdentifier: doi }), pagination: { exhausted: false }, returned: 0, accessStatus: details.accessStatus, limitations: [UNKNOWN_LIMITATION], code, message: details.message, ...(details.httpStatus === undefined ? {} : { httpStatus: details.httpStatus }), retryable: details.retryable, data: { resolved_doi: null, candidates: [] } }) as ProvenanceEnvelope<ResolveDoiData>;
+  const upstreamStatus = status ?? details.httpStatus;
+  return errorEnvelope({ provider: "crossref", recordType: "doi_resolution", ...(doi === undefined ? {} : { primaryIdentifier: doi }), pagination: { exhausted: false }, returned: 0, accessStatus: details.accessStatus, limitations: [UNKNOWN_LIMITATION], code, message: details.message, ...(upstreamStatus === undefined ? {} : { httpStatus: upstreamStatus }), retryable: details.retryable, data: { resolved_doi: null, candidates: [] } }) as ProvenanceEnvelope<ResolveDoiData>;
 };
 const integrityErrorEnvelope = (
   code: CrossrefFailureCode,

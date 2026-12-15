@@ -9,7 +9,7 @@ import {
 } from "@askrigor/sources";
 import { z } from "zod";
 
-import { verifyAuditSource } from "./audit-source.js";
+import { verifyAuditSource, verifyPdfBodySupport } from "./audit-source.js";
 
 export const REVIEW_METHOD_AUDIT_DOMAINS = [
   "source_identity_protocol_and_registration",
@@ -148,6 +148,7 @@ export function validateReviewMethodAudit(
   const index = normalizeDocumentIndex(rawIndex);
   const submission = reviewMethodAuditSubmissionSchema.parse(rawSubmission);
   verifyAuditSource("Review audit", index.source, submission);
+  verifyPdfBodySupport("Review audit", index, submission.claim_capabilities);
 
   const knownBlockIds = new Set(index.blocks.map(({ block_id }) => block_id));
   const citedBlockIds = new Set<string>();
@@ -189,6 +190,14 @@ function normalizeDocumentIndex(
   return toAuditableDocumentIndex(jatsStudyIndexSchema.parse(rawIndex));
 }
 
+/** A known, repairable source-link refusal, not an unexpected runtime exception. */
+export class ReviewAuditSourceLinkError extends Error {
+  constructor() {
+    super("Review audit cited an unknown source block");
+    this.name = "ReviewAuditSourceLinkError";
+  }
+}
+
 function verifyBlocks(
   blockIds: string[],
   knownBlockIds: ReadonlySet<string>,
@@ -196,7 +205,7 @@ function verifyBlocks(
 ): void {
   for (const blockId of blockIds) {
     if (!knownBlockIds.has(blockId)) {
-      throw new Error("Review audit cited an unknown source block");
+      throw new ReviewAuditSourceLinkError();
     }
     citedBlockIds.add(blockId);
   }

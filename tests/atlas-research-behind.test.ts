@@ -501,9 +501,13 @@ describe("the final check signs the research behind each finding", () => {
     expect(byAsked.findings_card).toMatchObject({ status: "checked", beyond_quick_answer: 1, problems: [] });
     expect(signedClaims(byAsked.finalization_receipt).bases).toEqual(["forum_read"]);
     expect(byAsked.caveats.join(" ")).toContain("These findings rest on 2 forum threads read in full");
-    // The research's own count: two threads read, not three links.
-    const reminded = finalizeResearch(fixture({ receipts }),
-      { ...OPTIONS, researchMap: { mode: "remind" as const, account: "acct0123456789ab" } });
+    // A web page of unknown kind does not count until declared as a discussion. The two aliases count once.
+    const researchMap = { mode: "remind" as const, account: "acct0123456789ab" };
+    const unknown = finalizeResearch(fixture({ receipts }), { ...OPTIONS, researchMap });
+    expect(unknown.research_map?.note).toContain(" 1 forum thread read in full");
+    const community_searches = [{ community: "Longecity", platform: "forum" as const, queries: ["knee squats"],
+      threads_read: [{ url: asked }, { url: landed }] }];
+    const reminded = finalizeResearch(fixture({ receipts, community_searches }), { ...OPTIONS, researchMap });
     expect(reminded.research_map?.note).toContain(" 2 forum threads read in full");
     const both = finalizeResearch(fixture({ receipts, findings_card: forumOnly([THREAD, asked, landed]) }), OPTIONS);
     expect(both.findings_card?.status).toBe("rejected");
