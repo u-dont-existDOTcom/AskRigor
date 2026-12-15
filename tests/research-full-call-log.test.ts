@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import type { Pool } from "pg";
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
@@ -45,11 +45,12 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     paidPrivateAlternativeAcknowledged: true,
   });
   const key = service.accountKeyForSubject(subject);
+  const calls = new InMemoryResearchCallRecordStore();
   const errorRows: ResearchErrorLogEntry[] = [];
   const fullRows: ResearchFullCallLogEntry[] = [];
   const fullWrites = vi.fn(async (entry: ResearchFullCallLogEntry) => { fullRows.push(structuredClone(entry)); return true; });
   const http = createAskRigorHttpServer({
-    publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
+    publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn, researchCallRecord: calls,
     claudeOAuthResourceServer: signedIn,
     ...(toolChallenge && !serverCreated ? {} : { createMcpServer: (_profile, signIn) => {
       afterVerification?.();
@@ -79,8 +80,8 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     }).setProtectedHeader({ alg: "RS256", kid: reason === "unverifiable" ? "unreachable" : "log-fixture" });
     return token.sign(reason === "bad_signature" ? other.privateKey : signing.privateKey);
   };
-  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }, signal?: AbortSignal) => {
-    const response = await fetch(endpoint, {
+  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }, signal?: AbortSignal, route = "/mcp") => {
+    const response = await fetch(new URL(route, endpoint), {
       method: "POST", signal,
       headers: {
         "content-type": "application/json", accept: "application/json, text/event-stream",
@@ -91,7 +92,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     });
     return await response.text();
   };
-  return { http, service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
+  return { http, service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites, calls };
 }
 
 function privateRecordFixture(enabled = true) {
@@ -135,6 +136,29 @@ it("assigns each concurrent call one private ID shared by its research step and 
     expect(step).toMatchObject({ accountKey: row.account_key, arguments: JSON.parse(row.payload).arguments });
     for (const response of responses) expect(response).not.toContain(row.call_id!);
   }
+});
+
+it("distinguishes lean from standard calls in every stored route and in list_calls", async () => {
+  const { rows, store } = privateRecordFixture();
+  const { call, calls, fullRows, errorRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);
+  await service.setKeepFullCallLog(key, true);
+  vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+  const bearer = await tokenFor();
+  for (const route of ["/mcp", "/mcp/lean"]) {
+    const result = await call(bearer, "get_protocol_manifest", { protocol: "invalid" }, undefined, route);
+    expect(result).toContain('"isError":true');
+  }
+  await vi.waitFor(async () => {
+    const routes = ["/mcp", "/mcp/lean"];
+    expect(errorRows.map(row => row.route)).toEqual(routes);
+    expect(fullRows.map(row => row.route)).toEqual(routes);
+    expect(rows.map(row => row.route)).toEqual(routes);
+    expect((await calls.list(key, new Date())).map(row => row.route).sort()).toEqual(routes);
+  });
+  const listed = await call(bearer, "manage_research_access", { action: "list_calls" });
+  expect(listed).toContain('"/mcp/lean"');
+  expect(listed).toContain('"/mcp"');
 });
 
 it("passes the event UUID to the linked full-log append and preserves the earlier 12-argument call", async () => {

@@ -93,6 +93,6 @@ Not done: calling a case fixed after one good run (it needs two passing runs in 
 
 **Lean ChatGPT descriptions (W40, 15 Dec 2026) • trial, not released.**
 
-The owner wants to compare the same 35 operations with shorter descriptions. Only `ASKRIGOR_LEAN_CHATGPT=dev` enables `/mcp/lean`, using the main OAuth resource and a verified research:use subject on the existing dev list. Every request, including discovery, checks membership. Keep the main access checks, call recording, receipt identity and review permissions. No other switch value exposes the route.
+The owner wants to compare the same 35 operations with shorter descriptions. Only `ASKRIGOR_LEAN_CHATGPT=dev` enables `/mcp/lean`, using the main OAuth resource and a verified research:use subject on the existing dev list. Every request, including discovery, checks membership. Keep the main access checks, receipt identity and review permissions. Record the actual trial route in the call record, error log, full call log and durable research record; apply migration 0061 before enabling the trial. No other switch value exposes the route.
 
 The candidate uses a separate version cache and fixture. Each result carries the original operation and displaced field instructions as reference text. Count that extra text and any first-call errors in the client comparison. Compare the same cases blind before considering release. Removing the setting closes the URL even to clients with cached lists.

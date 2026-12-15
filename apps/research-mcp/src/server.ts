@@ -951,7 +951,7 @@ export function createAskRigorHttpServer(
               request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : undefined]
               .filter((value): value is string => typeof value === "string");
           }
-          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname === LEAN_PATH ? "/mcp" : pathname, researchContributorAccessService,
+          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
             httpTiming, researchFullCallLog, identity, recordCapture);
           logTransport.watchResponse(parsedBody, response);
         }

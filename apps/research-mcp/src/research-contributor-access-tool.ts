@@ -346,7 +346,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   geminiLinksEnded: z.number().int().nonnegative().optional(),
   calls: z.array(z.object({
     received_at: z.iso.datetime(), tool: z.string(), action: z.string().nullable(),
-    route: z.enum(["/mcp", "/mcp/claude", "/mcp/gemini"]), chatgpt: z.boolean(),
+    route: z.enum(["/mcp", "/mcp/claude", "/mcp/gemini", "/mcp/lean"]), chatgpt: z.boolean(),
     outcome: z.enum(["answered", "refused", "failed"]), code: z.string().nullable(),
     duration_ms: z.number().int().min(0).max(86_400_000),
     // Owner answer 289a: plan_research's decision, from AskRigor's own result, on its rows only.

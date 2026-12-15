@@ -5672,7 +5672,8 @@ export function registerTools(
     }
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
       ? undefined : researchCallRecordingOptions(options.researchCallRecord, options.researchContributorAccessService,
-        options.mcpSurface ?? "/mcp", inspectReminderEnabled(options.mcpSurface));
+        options.leanCatalog && (options.mcpSurface ?? "/mcp") === "/mcp" ? "/mcp/lean" : options.mcpSurface ?? "/mcp",
+        inspectReminderEnabled(options.mcpSurface));
     const handler = geminiCheck && isGeminiRunTool(operation.name)
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const execute = forTextClients(operation.name, handler, recording);
