@@ -362,7 +362,7 @@ BEGIN
                -- 0049 callers pass only the content digest, including during cutover and rollback.
                AND (NOT (draft ? 'publicationDigest') OR (
                  decision.card_sha256 = target_card_sha256
-                 AND coalesce(decision.publication_sha256, decision.card_sha256::text) = publication_digest))
+                 AND (decision.publication_sha256 IS NULL OR decision.publication_sha256 = publication_digest)))
                AND decision.item_kind = 'finding' AND decision.item_number = draft_number
                AND decision.public_number = draft_atlas
                AND decision.decision IN ('accepted', 'accepted_as_lead', 'rechecked')

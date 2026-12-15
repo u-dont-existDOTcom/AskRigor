@@ -419,12 +419,14 @@ describe("the publications through the owner's review", () => {
     }
   });
 
-  it("does not adopt a duplicate on a stale inspection, even with the right card, finding and F number", async () => {
+  it("requires the matching inspection for a pre-0060 decision without a signed digest", async () => {
     await stubProviders();
     const h = harness({ showOnPages: true });
     const ordinary = await h.save(DOI_CARD, FREE, { sfy: [] });
     const dev = await h.save(DOI_CARD, { ...FREE, requiresSupervisorReview: true }, { sfy: [] });
     const hash = await cardSha256Of(h, dev.card_id!, 1);
+    const decide = h.review.decide.bind(h.review);
+    h.review.decide = ({ publicationSha256: _legacy, ...input }) => decide(input);
     const publish = h.publications.publish.bind(h.publications);
     h.publications.publish = (input) => publish({ ...input, inspectedCardSha256: "0".repeat(64) });
     const result = await h.call({ action: "accept_finding", card: dev.card_id, finding: 1, cardSha256: hash });

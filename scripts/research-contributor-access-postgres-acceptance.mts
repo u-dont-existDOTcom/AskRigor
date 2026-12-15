@@ -4535,6 +4535,26 @@ export async function verifyAtlasPublications(context: {
     )));
     checks.push("atlas_publications_reach_the_review_role_only_through_its_functions_and_the_reader_reads_them");
 
+    const legacy = (await admin.query<{ public_number: string }>(
+      `SELECT public_number FROM ${schema}.atlas_card_decisions
+       WHERE card_number = 9006 AND item_kind = 'finding' AND item_number = 1
+         AND decision = 'accepted' AND publication_sha256 IS NULL`,
+    )).rows[0];
+    assert(legacy !== undefined, "ATLAS_LEGACY_DECISION_MISSING");
+    const legacyDigest = atlasHex("synthetic-publication-content:9006");
+    const [prior] = await store.publish({ cardNumber: 79506, cardSha256: legacyDigest,
+      findings: [draft(1)], publishedAt: tick(), revive: false });
+    const legacyInput = { cardNumber: 9006, cardSha256: legacyDigest, revive: false, publishedAt: tick(),
+      findings: [draft(1, { state: "accepted", atlasNumber: legacy.public_number,
+        shownBy: "owner_action", reviewedDuplicate: true })] };
+    const [stale] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasHex("wrong inspection") });
+    assert(stale?.outcome === "existing" && stale.state === "unreviewed", "ATLAS_LEGACY_STALE_ADOPTION");
+    const [matched] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006) });
+    assert(matched?.outcome === "reviewed_duplicate" && matched.publicationNumber === prior?.publicationNumber &&
+      matched.cardNumber === 9006, "ATLAS_LEGACY_ADOPTION_FAILED");
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
+    checks.push("atlas_legacy_decision_requires_matching_inspection_without_a_publication_digest");
+
     // Use an actual accepted synthetic decision from verifyAtlasStorage, not a fabricated checked label.
     const reviewed = (await admin.query<{ card_number: number; item_number: number; public_number: string }>(
       `SELECT decision.card_number, decision.item_number, decision.public_number
@@ -5585,7 +5605,8 @@ export async function verifyAtlasStorage(context: {
       itemNumber,
       decision,
       cardSha256: atlasCardSha256(card),
-      ...(decision === "accepted" ? { publicationSha256: atlasHex(`synthetic-publication-content:${card}`) } : {}),
+      // Card 9006 models a decision stored before 0060 added the nullable digest.
+      ...(decision === "accepted" && card !== 9006 ? { publicationSha256: atlasHex(`synthetic-publication-content:${card}`) } : {}),
       ownerReason: options.reason ?? null,
       decidedAt: tick(),
       intent: prepared === null ? null : { intentId: nextIntentId(), ...prepared },
