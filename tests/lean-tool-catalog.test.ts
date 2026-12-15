@@ -12,7 +12,7 @@ import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research
 import { toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
 import { frozenSurfaceServer, frozenToolListPath, FROZEN_TOOL_LIST_SURFACES, servedToolList } from "../scripts/freeze-tool-lists.mts";
 
-const digest = "e5afb93e6714ff93";
+const digest = "f55c77e1ea47f362";
 const candidate = () => createAskRigorServer("standard", { leanCatalog: true, mcpSurface: "/mcp" });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -26,6 +26,12 @@ it("freezes the candidate and changes only descriptions, preserving every displa
   const tools = await servedToolList(candidate());
   const main = await servedToolList(frozenSurfaceServer("mcp"));
   expect(tools).toHaveLength(35);
+  const access = (list: typeof tools) => list.find(tool => tool.name === "manage_research_access")!;
+  const agreement = (list: typeof tools) => access(list).inputSchema.properties?.agreement;
+  expect(agreement(tools)).toEqual(agreement(main));
+  expect(agreement(tools)).toMatchObject({ properties: { noticeVersion: {
+    description: "The notice version the user accepted, exactly as inspect returns it.",
+  } } });
   expect(JSON.stringify(tools, null, 2) + "\n").toBe(await readFile(
     new URL("./fixtures/frozen-tool-lists/lean.json", import.meta.url), "utf8"));
   expect(await toolListVersionOf(candidate())).toBe(digest);

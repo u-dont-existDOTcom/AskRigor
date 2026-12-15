@@ -50,7 +50,11 @@ export function leanPublication(operation: RegisteredResearchOperation, execute:
   const schema = structuredClone(strictConnectorInputSchema(publishedInputSchema));
   function compact(node: ConnectorJsonSchema, path: string) {
     // Keep shape instructions for untyped inputs, and the exact app version for currency checks.
-    if (node.description && node.type && !/^(tool_list_version|userConsent|user_consent|privacyBoundary|consent_scope|agreement)$/u.test(path) && node.description.length > 48) {
+    const segments = path.split(".");
+    // Agreement instructions must be available before the consent-bearing call, including nested noticeVersion.
+    const keep = segments.includes("agreement") ||
+      /^(tool_list_version|userConsent|user_consent|privacyBoundary|consent_scope)$/u.test(segments.at(-1) ?? "");
+    if (node.description && node.type && !keep && node.description.length > 48) {
       guidance.push(`${path}: ${node.description}`);
       if (path === "later_inputs") node.description = "Only as directed by results or protocol.";
       else delete node.description;
