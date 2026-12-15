@@ -37,7 +37,7 @@ RETURNS TABLE (
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = __SCHEMA__, pg_catalog
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
   SELECT decision.card_number,
          decision.item_kind,
@@ -105,7 +105,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = __SCHEMA__, pg_catalog
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
 #variable_conflict use_column
 DECLARE
@@ -244,7 +244,7 @@ RETURNS TABLE (card_sha256 text, finding_number smallint)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = __SCHEMA__, pg_catalog
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
   SELECT p.card_sha256, p.finding_number
     FROM atlas_publications p

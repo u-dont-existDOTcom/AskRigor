@@ -669,6 +669,10 @@ describe("production living-evidence deployment", () => {
       expect(migration).toMatch(new RegExp(`REVOKE ALL ON FUNCTION ${name}\\([^;]*\\) FROM PUBLIC;`, "u"));
     }
     const roles = await read("packages/evidence-repository/migrations/0060_atlas_reviewed_duplicate_hash.sql");
+    for (const name of ["inspect_atlas_cards_with_role", "decide_atlas_card_item_with_role", "atlas_published_positions"]) {
+      const definition = roles.split(`CREATE OR REPLACE FUNCTION ${name}(`)[1]?.split("AS $function$")[0];
+      expect(definition).toContain("SECURITY DEFINER\nSET search_path = __SCHEMA__, pg_catalog, pg_temp");
+    }
     const current = ATLAS_REVIEW_FUNCTIONS.map((name) =>
       name === "inspect_atlas_cards" || name === "decide_atlas_card_item" ? name + "_with_role" : name);
     const granted = [...provision.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\(/gu)].map(([, name]) => name);
