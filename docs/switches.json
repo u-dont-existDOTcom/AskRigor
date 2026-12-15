@@ -1204,7 +1204,7 @@
       "gates": "Discovery results for an active account on /mcp and /mcp/claude open with a reminder to call inspect when the account's call record holds no inspect in the last hour.",
       "owner_answer": "Owner answer 472a, 5 Dec 2026 (docs/design-decisions/releases.md#tool-description-safety-review)",
       "since": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#deployed-settings",
-      "finished": "yes",
+      "finished": "untested",
       "paid": "no",
       "next_step": "Check that the reminder opens a search result in a real ChatGPT research run that skips inspect (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#follow-ups).",
       "next_step_due": null,
