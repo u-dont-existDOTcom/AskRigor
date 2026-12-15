@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 
-/** Rebuild Universal 20.5.46 exactly before testing a historical protocol layer. */
-export async function undoLessonFollowThroughUniversal(text: string): Promise<string> {
-  if (!text.includes('version="20.5.49" revisionDate="2026-12-01"')) return text;
-  const recorded = JSON.parse(await readFile(new URL(
+/** Rebuild Universal 20.5.48 exactly before testing a historical protocol layer. */
+export function undoLessonFollowThroughUniversal(text: string): string {
+  if (!text.includes('version="20.5.49" revisionDate="2026-12-09"')) return text;
+  const recorded = JSON.parse(readFileSync(new URL(
     "../fixtures/protocol-edits/2026-12-01-lesson-follow-through-universal.json", import.meta.url,
   ), "utf8")).universal as {
     from: { sha256: string }; to: { sha256: string }; edits: Array<[string, string]>;

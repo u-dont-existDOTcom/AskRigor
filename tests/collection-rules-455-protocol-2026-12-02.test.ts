@@ -1,3 +1,4 @@
+import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
@@ -21,7 +22,8 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
     const { hrp, universal } = await recorded();
     const runningHrp = await loadProtocol("hrp");
     const currentHrp = undoAnswerQuality(undoW14EvidenceAndContact(undoApprovedLessonRules(runningHrp)));
-    const currentUniversal = await loadProtocol("universal");
+    const runningUniversal = await loadProtocol("universal");
+    const currentUniversal = undoLessonFollowThroughUniversal(runningUniversal);
     expect(XMLValidator.validate(currentHrp)).toBe(true);
     expect(XMLValidator.validate(currentUniversal)).toBe(true);
     expect(hash(undoCollectionRules455Hrp(currentHrp))).toBe("b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3");
@@ -32,7 +34,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
     await expectCurrentProtocol("hrp", runningHrp);
-    await expectCurrentProtocol("universal", currentUniversal);
+    await expectCurrentProtocol("universal", runningUniversal);
   });
 
   it("adds the gauge-first rule once in HRP, after SourceBudget, with the strict core only beside the wider collection", async () => {

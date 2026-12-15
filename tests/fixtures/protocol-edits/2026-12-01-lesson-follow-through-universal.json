@@ -2,19 +2,19 @@
   "purpose": "Owner-approved use of exact wording in Universal core. Reversible for historical protocol tests.",
   "universal": {
     "from": {
-      "version": "20.5.46",
-      "revisionDate": "2026-10-21",
-      "sha256": "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
+      "version": "20.5.48",
+      "revisionDate": "2026-12-02",
+      "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
     },
     "to": {
       "version": "20.5.49",
-      "revisionDate": "2026-12-01",
-      "sha256": "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d"
+      "revisionDate": "2026-12-09",
+      "sha256": "58bd4d47c03d0d4347be4e7141b028a28210b9253c03a5701f0f5332626c60c5"
     },
     "edits": [
       [
-        "version=\"20.5.46\" revisionDate=\"2026-10-21\"",
-        "version=\"20.5.49\" revisionDate=\"2026-12-01\""
+        "version=\"20.5.48\" revisionDate=\"2026-12-02\"",
+        "version=\"20.5.49\" revisionDate=\"2026-12-09\""
       ],
       [
         "<revision_history>",

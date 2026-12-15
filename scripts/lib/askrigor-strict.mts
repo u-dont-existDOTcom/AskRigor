@@ -366,7 +366,7 @@ function inspectCarriedState(finalizations: readonly FinalizeCall[], expected?: 
   let latestPassing: string | undefined;
   for (const call of finalizations) {
     lastMatches = call.carriedState === expected;
-    if (!lastMatches || call.failed || call.carryForward === undefined) continue;
+    if (!lastMatches || call.failed || call.researchNext !== undefined || call.carryForward === undefined) continue;
     const passed = call.status === "ready" || call.status === "ready_with_limits";
     if (passed) latestPassing = call.carryForward;
     // An unfinished check can carry state into the next attempt, but only a passing one replaces the saved token.
