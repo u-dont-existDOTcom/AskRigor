@@ -108,3 +108,34 @@ ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL="$reader_url" \
 DATABASE_URL="$admin_url" \
 ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
   npx tsx scripts/research-listener-postgres-acceptance.mts
+
+# Rehearse an image rollback last, leaving migration 0060 in place. The fixture is
+# the unmodified script from 6ad38dd8, also available in shallow CI checkouts.
+docker exec -i \
+  --env POSTGRES_USER=askrigor_migrator \
+  --env POSTGRES_DB=askrigor_living_evidence \
+  --env POSTGRES_PASSWORD_FILE=/tmp/migrator-password \
+  --env ASKRIGOR_RESEARCH_REVIEW_PASSWORD_FILE=/tmp/review-password \
+  "$container_name" sh -s < tests/fixtures/provision-research-review-role-pre-0060.sh
+
+docker exec -i "$container_name" sh -c '
+  PGPASSWORD="$(cat /tmp/review-password)" exec psql -X -v ON_ERROR_STOP=1 \
+    -h 127.0.0.1 -U askrigor_research_review -d askrigor_living_evidence
+' <<'SQL'
+BEGIN;
+DO $rollback$
+BEGIN
+  PERFORM * FROM living_evidence.decide_atlas_card_item(
+    9012, 'finding', 1, 'rejected', repeat('a', 64), 'Rollback rehearsal.', now(), NULL, NULL, NULL, NULL);
+  IF NOT EXISTS (
+    SELECT 1 FROM living_evidence.inspect_atlas_cards(ARRAY[9012])
+    WHERE card_number = 9012 AND item_kind = 'finding' AND item_number = 1
+      AND decision = 'rejected' AND owner_reason = 'Rollback rehearsal.'
+  ) THEN
+    RAISE EXCEPTION 'Legacy review role could not read back its decision after rollback';
+  END IF;
+END;
+$rollback$;
+ROLLBACK;
+SQL
+echo "PASS: pre-0060 review provisioning restores legacy decision and inspection on the migrated schema"
