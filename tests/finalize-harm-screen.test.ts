@@ -712,7 +712,7 @@ describe("finalize_research publishes harm_screen on both surfaces (owner answer
         "(recommendations) the serious harms plausible for the exposure, apart " +
         "from its common side effects, each screened by name (harm_screen: label_warning or reported_signal with the " +
         "answer's sentence reporting it, not_found with the exact query of a PubMed, Europe PMC or ClinicalTrials.gov " +
-        `search passed here, or not_checked, which the answer states in the caveat "${HARM_NOT_CHECKED_CAVEAT_START} ` +
+        `search passed here, or not_checked, for which the check requires the caveat "${HARM_NOT_CHECKED_CAVEAT_START} ` +
         "[harm].\"), visible links");
       expect(screen.description).toContain("when safety_claims lists a sentence, safety_question is true or " +
         "recommendations lists one for long-term use");
