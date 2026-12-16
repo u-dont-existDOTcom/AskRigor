@@ -561,8 +561,9 @@ describe("AskRigor public site", () => {
     for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
       expect(pledge).toContain(example);
     }
-    expect(pledge).toContain("Our rough estimate, not yet measured: a bug fix costs about <strong>$10 on average</strong>, " +
+    expect(pledge).toContain("Our rough estimate, not yet measured: a bug fix costs about $10 on average, " +
       "including the maintainer's time to review it. The cost varies with the complexity of the bug.");
+    expect(pledge).not.toContain("<strong>$10 on average</strong>");
     expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
     expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
     expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
