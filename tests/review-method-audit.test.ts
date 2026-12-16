@@ -1,8 +1,10 @@
+import { createHash as mapHash } from "node:crypto";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
-import { decisionMapResultNote } from "../apps/research-mcp/src/decision-map-note.js";
+import { compactDecisionMapResult, decisionMapResultNote } from "../apps/research-mcp/src/decision-map-note.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { reviewMethodAuditPublishedActionInputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 
@@ -312,6 +314,28 @@ describe("review-method audit receipts", () => {
 
 
 describe("optional review decision map", () => {
+  it("returns the validated review map hash and counts without echoing a map at the size limits", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const map = reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id);
+    map.universe_coverage.omitted_or_unresolved_alternatives = Array.from({length: 100}, (_, i) =>
+      ("invented alternative " + i + " ").padEnd(500, "x"));
+    audit.review_decision_map = map;
+    const receipt = validateReviewMethodAudit(index, audit);
+    const result = { content: [{ type: "text" as const, text: "validated" }],
+      structuredContent: { status: "source_linked_review_audit_validated", audit_receipt: receipt } };
+    expect(JSON.stringify(result.structuredContent).length).toBeGreaterThan(50_000);
+    const compact = compactDecisionMapResult(result);
+    expect(compact.structuredContent?.decision_map_summary).toMatchObject({
+      scope: "review_synthesis", sha256: mapHash("sha256").update(JSON.stringify(receipt.review_decision_map)).digest("hex"),
+      targets: map.targets.length, decision_nodes: map.decision_nodes.length, constraints: map.constraints.length,
+      pipelines: map.pipelines.length, results_matrix: map.results_matrix.length,
+    });
+    expect(compact.structuredContent?.audit_receipt).not.toHaveProperty("review_decision_map");
+    expect(receipt.review_decision_map).toBeDefined();
+    expect(clientResultBytes(resultForClient("validate_review_method_audit", compact, false))).toBeLessThan(40_000);
+  });
+
   it("accepts a complete review audit and map through the later input", async () => {
     const index = await sourceIndex();
     const audit = await submission();

@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
 import type { AnalysisDecisionMap, ReviewDecisionMap } from "@askrigor/contracts";
 
 interface ValidatedMapReceipt {
@@ -40,4 +43,36 @@ export function decisionMapResultNote(audit?: ValidatedMapReceipt): string {
       "their provenance and uncertainty. These rows alone establish neither independent replication nor significance.";
   }
   return "";
+}
+
+
+// The complete validated map remains in the internal audit receipt (and any
+// consented staged analysis). Only this bounded summary leaves in the MCP result.
+export const decisionMapSummarySchema = z.object({
+  map_version: z.literal("1.0"),
+  scope: z.enum(["individual_study", "review_synthesis"]),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  targets: z.number().int().nonnegative(),
+  decision_nodes: z.number().int().nonnegative(),
+  constraints: z.number().int().nonnegative(),
+  pipelines: z.number().int().nonnegative(),
+  results_matrix: z.number().int().nonnegative(),
+}).strict();
+
+export function compactDecisionMapResult(result: CallToolResult): CallToolResult {
+  const body = result.structuredContent;
+  if (result.isError || (body?.status !== "source_linked_study_audit_validated" &&
+    body?.status !== "source_linked_review_audit_validated")) return result;
+  const receipt = body.audit_receipt as (ValidatedMapReceipt & Record<string, unknown>) | undefined;
+  if (!receipt) return result;
+  const { analysis_decision_map, review_decision_map, ...ordinary } = receipt;
+  const map = analysis_decision_map ?? review_decision_map;
+  if (map === undefined) return result;
+  const summary = decisionMapSummarySchema.parse({
+    map_version: map.map_version, scope: map.scope,
+    sha256: createHash("sha256").update(JSON.stringify(map), "utf8").digest("hex"),
+    targets: map.targets.length, decision_nodes: map.decision_nodes.length,
+    constraints: map.constraints.length, pipelines: map.pipelines.length, results_matrix: map.results_matrix.length,
+  });
+  return { ...result, structuredContent: { ...body, audit_receipt: ordinary, decision_map_summary: summary } };
 }

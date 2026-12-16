@@ -15,7 +15,7 @@ import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, s
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
-import { decisionMapResultNote } from "./decision-map-note.js";
+import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -5077,6 +5077,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   audit_limits_guidance: z.string().optional(),
   decision_map_guidance: z.string().optional(),
   decision_map_hint: z.string().optional(),
+  decision_map_summary: decisionMapSummarySchema.optional(),
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -5102,12 +5103,15 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
   if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
   }
-  if (decisionGuidance !== undefined && !value.audit_receipt?.analysis_decision_map) {
+  if (decisionGuidance !== undefined && decisionSummary === undefined) {
     context.addIssue({ code: "custom", path: ["decision_map_guidance"], message: "decision guidance requires a validated map" });
+  }
+  if (decisionSummary !== undefined && (value.status !== "source_linked_study_audit_validated" || decisionSummary.scope !== "individual_study")) {
+    context.addIssue({ code: "custom", path: ["decision_map_summary"], message: "only a validated study audit gives a study map summary" });
   }
   if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
@@ -5251,9 +5255,9 @@ function registerOpenFullTextMcpTools(
     async (input, extra) => {
       // The recheck of 5 Nov 2026: a test run's audit, marked findings_save, is never held for the review inbox.
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
-      return stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
+      return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
         options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
-        extra, options, findingsSaveOff({ findings_save: marker }));
+        extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
   registrar.registerTool(
@@ -5266,9 +5270,9 @@ function registerOpenFullTextMcpTools(
     },
     async (input, extra) => {
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
-      return stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
+      return compactDecisionMapResult(await stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
         undefined, options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
-        extra, options, findingsSaveOff({ findings_save: marker }));
+        extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
 }
@@ -5870,7 +5874,7 @@ function collectResearchOperations(
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
-            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional()
+            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional(), decision_map_summary: decisionMapSummarySchema.optional()
           })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
             : publishedOutputSchema;
