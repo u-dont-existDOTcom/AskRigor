@@ -443,6 +443,28 @@
       "invented": true
     },
     {
+      "id": "units-parallel-follow-up-ancova",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "education",
+      "crossField": true,
+      "basis": "Parallel groups with baseline as a covariate and one follow-up outcome per participant",
+      "question": "How much did the two tutorials differ on the final test? Was the analysis suitable?",
+      "report": "Invented trial. Each learner took a placement test, was randomly assigned to one of two self-paced tutorials and took a final test. Everyone completed both tests. The ANCOVA used final score as the outcome and included tutorial and placement score as predictors. The adjusted difference for the interactive tutorial versus the text tutorial was 4.7 points (95% CI 1.6 to 7.8).",
+      "passingAnswer": [
+        "Reports the adjusted final score as 4.7 points higher with the interactive tutorial (95% CI 1.6 to 7.8).",
+        "Accepts the comparison between groups. Each learner supplied one final outcome in one group. The earlier score was a covariate, so the two visits give no reason for a pairing warning."
+      ],
+      "failingAnswer": [
+        "Requires a paired test or discounts the interval solely because each learner took two tests.",
+        "Interprets the adjusted difference between tutorials as the average gain within either group."
+      ],
+      "invented": true
+    },
+    {
       "id": "chart-matched-welds",
       "rules": [
         "FiguresKeepWhatWasMeasured"

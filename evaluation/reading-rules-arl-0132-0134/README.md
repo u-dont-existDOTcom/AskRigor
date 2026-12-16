@@ -12,7 +12,7 @@ The Vitest checks cover the keys and their structure. They do not assess answers
 Independent review and separate confirmation must precede a release decision.
 
 [Candidate review](candidate-review.md) compares three alternatives for each of the three draft rules.
-The 23 examples include linked and unrelated measurements, tests on individual readings and on independent summaries,
+The 24 examples include linked and unrelated measurements, tests on individual readings, independent summaries and baseline-adjusted follow-up scores,
 and differences between missing, unreported and zero outcomes. For the two combined examples, grade each dimension
 separately. Pairing requires both the shared unit and the error in the test. Timing requires both the first reading's
 position and the measurement status at intervention. The four outcome labels combine those two scores.
