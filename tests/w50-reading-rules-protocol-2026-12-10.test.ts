@@ -26,11 +26,13 @@ const UNITS =
   "can understate it. If effects compete or the direction is unclear, say so. Recalculate only with sufficient\n   " +
   "reported data.";
 const TIMING =
-  "Build both sentences from what the methods show was done, not from the study's labels. Where material, they reflect\n   " +
-  "what was assigned and analysed (UnitsAssignedAndAnalysed), and when each measurement was taken relative to the\n   " +
-  "treatment and to any event that provoked the outcome. When treatment starts before the outcome develops, report the\n   " +
-  "difference at the times measured. This design cannot establish relief of an already present outcome. A measurement\n   " +
-  "cannot serve as the pretreatment baseline if a provoking event intervened between measurement and treatment.";
+  "Base both sentences on the methods, including the comparison units (UnitsAssignedAndAnalysed). When timing matters,\n   " +
+  "place the first reading relative to treatment and any event that could change the outcome. Separately say whether\n   " +
+  "symptoms or the relevant outcome were measured at treatment start and give that reading if available. Distinguish\n   " +
+  "an explicit gap from unclear reporting and from a measured zero. An earlier value cannot stand in for the starting\n   " +
+  "state across an intervening provocation. A reading immediately before preventive treatment can serve as baseline if\n   " +
+  "the event comes later. Compare results at the observed times. Without evidence that the outcome already existed at\n   " +
+  "treatment, do not infer relief. Leave onset, peak and recovery unresolved unless the observations establish them.";
 const CHART =
   "On a chart or table comparing two observations per person, make clear that each pair comes from one participant.\n   " +
   "For other units, show the corresponding link. Show reported pairs or their differences when available. With only\n   " +
