@@ -1,6 +1,6 @@
 # Interpreting the six research methods
 
-Use the setup alone as input. Keep the scoring criteria, kind, provenance and rule identifier out of the answering model’s prompt. The coordinator compares responses to all 37 cases with the current rules as control before asking for a release decision. The F cases are prepared in advance of its placement decision. No model ran any of these cases in this change.
+Use the setup alone as input. Keep the scoring criteria, kind, provenance and rule identifier out of the answering model’s prompt. The coordinator compares responses to all 37 cases with the current rules as control before asking for a release decision. F1 through F5 exercise the paragraph at the end of HRP’s `RiskAdjectiveRequiresReferenceClass`. No model ran any of these cases in this change.
 
 ## Checks on the invented figures
 

@@ -1,6 +1,6 @@
 # Six research methods
 
-The draft starts from the verified trial-interpretation draft at `e36bd6dc78be4ad7e66c68e60029b3a555649b01`. Decision 525.7a approves five new rules in HRP and a sixth passage within existing base-rate guidance. The coordinator still needs to identify the exact placement of the sixth passage.
+The draft starts from the verified trial-interpretation draft at `2153cd6399070f15ff62f7417c8ad0c4a9e9c8e3`. Decision 525.7a approves five new rules in HRP and a sixth passage within existing base-rate guidance. F follows the five existing sentences in the Critical rule `RiskAdjectiveRequiresReferenceClass`.
 
 ## Exact passages
 
@@ -36,7 +36,7 @@ These SHA-256 digests cover each UTF-8 paragraph with single spaces and no trail
 
 > When a significant benefit or effect rests on low power (a small study of a modest effect, few events, or a trial stopped early for benefit with few events), say its size is likely overstated and, at very low power, that even its direction may be wrong; prefer larger or completed studies of equal or stronger design; otherwise say the true effect is likely closer to zero, without inventing a correction. This never discounts a harm signal or a measured exceedance.
 
-### F · Reference classes, awaiting an existing host
+### F · Reference classes in RiskAdjectiveRequiresReferenceClass
 
 `a8714d447d7236c560c9fd11618f5c64e9093d3f45ed48f94454df0cead9b0b8`
 
@@ -53,23 +53,12 @@ These SHA-256 digests cover each UTF-8 paragraph with single spaces and no trail
 
 ## Placement of F
 
-Where should F go? The placement in 525.7a is “folded into the existing base-rate sentences.” I recommend appending the approved paragraph verbatim inside HRP `RiskAdjectiveRequiresReferenceClass`, immediately before its closing tag. This keeps the existing population and rate instructions together, covers a missing probability estimate and avoids duplicating the rule. It adds 500 bytes including HRP wrapping and indentation, excluding revision metadata. The core is unchanged.
+On 16 December 2026 the coordinator confirmed the placement in HRP’s `ResearchQuestionAndEstimandGate`. The host already names the reference population and asks for numbers or ranges. F adds how to estimate an uncertain outcome and when to explain why no estimate is possible. Appending it verbatim adds 500 bytes with indentation and wrapping, excluding the revision entry. It leaves the core unchanged.
 
-| Candidate | Where | What it says now |
-|---|---|---|
-| HRP `RiskAdjectiveRequiresReferenceClass` | main line 2514, `ResearchQuestionAndEstimandGate` (not core) | name the reference population; "Prefer numbers and ranges. When no reliable number exists, say that the rate is not well quantified." |
-| HRP `PrecautionaryAdviceTradeoff` | line 4060, `QuantitativeRiskAndResearchAudit` (not core) | bug report 78's remedy: how many out of 100 who act would lack the condition |
-| HRP `RiskContextualization` | line 4045, same section (not core) | absolute risk beside adjacent risks and doing nothing |
-| HRP `FunctionalMedicineHypothesisRanking` | line 4949, `<Dimension>Base rate.</Dimension>` (not core) | the only HRP line that says "base rate" |
-| Universal `normality_base_rate_gate` | lines 805 to 824 (not core) | Universal's base-rate gate, for questions of how common or normal something is |
-| Universal `reasoning_selection` | line 278 (not core) | "assess source quality, base rates, effect sizes" |
-| Universal `point_of_generation_checks` | line 1052 (not core) | the "Normality/base-rate check" question an answer asks itself |
-| Universal health section | line 1369 (core: may not change) | "Rank hypotheses by base rate ... separate population-average incidence from conditional risk" |
-
-The other two original candidates, Universal `normality_base_rate_gate` and `reasoning_selection`, would each add 486 bytes as a separate paragraph (484 plus two line breaks). The former targets commonness and the latter is a compact list. Either also requires a new Universal version and history. Both together add 972 bytes and repeat the same passage. The other rows serve different, narrower purposes or are ineligible. I will hold F until the coordinator confirms a location.
+For the release question, F inherits the host’s Critical priority. A through E are High. The narrower precaution and risk-comparison rules would restrict F’s scope. Adding it to Universal would duplicate guidance or require changing a different protocol.
 
 ## Integration and verification
 
 This branch follows #700. Drafts #575, #577, #631, #635, #656, #667 and #680 also touch HRP. The later integration must take the next available number, preserving both histories and refreshing pins and vocabulary. None of those drafts is a source for these edits.
 
-Record the exact edit pairs and reverse them to the base hash. Compare every core section in each protocol. Test rule placement, wording and the shape of the 37 invented cases. The coordinator will run them against today's rules as control before the owner considers a release. No live model run, tool, account or release change belongs to this draft.
+Record the exact edit pairs and reverse them to the base hash. Compare every HRP core section to its previous bytes. Test rule placement, wording and the shape of the 37 invented cases. The coordinator will run them against today's rules as control before the owner considers a release. No live model run, tool, account or release change belongs to this draft.

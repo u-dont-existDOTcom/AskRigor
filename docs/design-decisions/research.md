@@ -4,7 +4,7 @@
 
 **Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**
 
-The owner chose A through E as new rules in `StatisticalAndClinicalInterpretation` and F as an addition to existing base-rate guidance. The K6 verdict supplies the wording. The placement of F awaits confirmation, so the current draft contains A through E.
+The owner chose A through E as new rules in `StatisticalAndClinicalInterpretation` and F as an addition to existing base-rate guidance. The K6 verdict supplies the wording. On 16 December 2026 the coordinator confirmed that F follows all five original sentences in `RiskAdjectiveRequiresReferenceClass`. F inherits Critical priority there. A through E have High priority.
 
 Each method addresses a previous case where it could have changed the answer. Each also has a case where it should stay quiet. The examples need a comparison with the current rules before a release decision.
 
