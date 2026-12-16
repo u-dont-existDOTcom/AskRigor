@@ -29,8 +29,12 @@ const keys = [{ id: doi }, { id: other }];
 
 describe("the development reading comparison", () => {
   it("does not change an ordinary result when disabled, even for a malformed declaration", () => {
-    const before = JSON.stringify(finalizeResearch(call(undefined), options));
-    for (const value of [declaration, null, false]) expect(JSON.stringify(finalizeResearch(call(value), options))).toBe(before);
+    // The first call creates a random turn ID. Replay the same previous round so the signed results can match.
+    const round_token = finalizeResearch(call(undefined), options).round_token;
+    expect(round_token).toBeTruthy();
+    const rerun = (value: unknown) => JSON.stringify(finalizeResearch({ ...call(value), round_token }, options));
+    const before = rerun(undefined);
+    for (const value of [declaration, null, false]) expect(rerun(value)).toBe(before);
   });
 
   it("leaves all stopping checks and the round alone, including when the receipt is missing", () => {

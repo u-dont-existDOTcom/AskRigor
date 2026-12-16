@@ -213,8 +213,7 @@ function renderFinalCheck(doc, structuredContent) {
     }
     const sources = result.sources && typeof result.sources === "object" ? result.sources : {};
     const community = result.community && typeof result.community === "object" ? result.community : {};
-    // Owner answer 525.6a. Only the server's count line comes out of the list.
-    // Keep it and the checked figures visible together above the remaining folded limits.
+    /* Owner answer 525.6a. Keep the server's count and the checked figures above the remaining folded limits. */
     const countLine = strings(result.limits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
     const figuresText = () => {
       const figures = answerFigures(result.checked_answer);
