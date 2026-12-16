@@ -157,6 +157,7 @@ import {
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
+  decisionMapModeFromEnv,
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
@@ -5075,6 +5076,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   ...RESEARCH_RECEIPT_OUTPUT_SHAPE,
   audit_limits_guidance: z.string().optional(),
   decision_map_guidance: z.string().optional(),
+  decision_map_hint: z.string().optional(),
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -5100,7 +5102,10 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, decision_map_guidance: decisionGuidance, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+  if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
+  }
   if (decisionGuidance !== undefined && !value.audit_receipt?.analysis_decision_map) {
     context.addIssue({ code: "custom", path: ["decision_map_guidance"], message: "decision guidance requires a validated map" });
   }
@@ -5247,7 +5252,8 @@ function registerOpenFullTextMcpTools(
       // The recheck of 5 Nov 2026: a test run's audit, marked findings_save, is never held for the review inbox.
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
       return stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
-        options.mcpSurface === "/mcp/gemini"), extra, options, findingsSaveOff({ findings_save: marker }));
+        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
+        extra, options, findingsSaveOff({ findings_save: marker }));
     }
   );
   registrar.registerTool(
@@ -5261,7 +5267,8 @@ function registerOpenFullTextMcpTools(
     async (input, extra) => {
       const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
       return stageValidatedAnalysis("review", await invokeOpenFullTextMcp("validate_review_method_audit", audit,
-        undefined, options.mcpSurface === "/mcp/gemini"), extra, options, findingsSaveOff({ findings_save: marker }));
+        undefined, options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
+        extra, options, findingsSaveOff({ findings_save: marker }));
     }
   );
 }
@@ -5346,12 +5353,20 @@ function configuredLivingEvidenceRepository(): PostgresEvidenceRepository | unde
   });
 }
 
+function decisionMapForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  if (options.mcpSurface === "/mcp/gemini" || decisionMapModeFromEnv() !== "dev") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  // switch: decision-map
+  return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
 async function invokeOpenFullTextMcp(
   operationId: string,
   body: unknown,
   runtime?: AcquireOpenFullTextRuntime,
   // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
-  gemini = false
+  gemini = false,
+  decisionMap = false
 ): Promise<CallToolResult> {
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
     ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
@@ -5461,6 +5476,13 @@ async function invokeOpenFullTextMcp(
   const auditOutput = result.body as { status?: string; audit_receipt?: Parameters<typeof decisionMapResultNote>[0] };
   const decisionGuidance = auditOutput.status === "source_linked_study_audit_validated" ||
     auditOutput.status === "source_linked_review_audit_validated" ? decisionMapResultNote(auditOutput.audit_receipt) : "";
+  const mapName = auditOutput.status === "source_linked_study_audit_validated" ? "analysis_decision_map"
+    : auditOutput.status === "source_linked_review_audit_validated" ? "review_decision_map" : undefined;
+  const decisionHint = decisionMap && mapName !== undefined && !auditOutput.audit_receipt?.[mapName]
+    ? `For material analysis choices, the audit can include ${mapName} in a complete later_inputs.audit: ` +
+      "map_version 1.0, scope, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, " +
+      "validation_manifest and universe_coverage, with analyst provenance and evidence blocks from the document. Omit it for routine audits."
+    : "";
   return withResearchReceipt({
     content: [{
       type: "text",
@@ -5468,12 +5490,13 @@ async function invokeOpenFullTextMcp(
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
         ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
         studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
-        (decisionGuidance === "" ? "" : ` ${decisionGuidance}`)
+        (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)
     }],
     structuredContent: {
       ...result.body as Record<string, unknown>,
       ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance }),
-      ...(decisionGuidance === "" ? {} : { decision_map_guidance: decisionGuidance })
+      ...(decisionGuidance === "" ? {} : { decision_map_guidance: decisionGuidance }),
+      ...(decisionHint === "" ? {} : { decision_map_hint: decisionHint })
     }
   }, receipt);
 }
@@ -5845,7 +5868,7 @@ function collectResearchOperations(
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
-            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, decision_map_guidance: z.string().optional()
+            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional()
           })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
             : publishedOutputSchema;

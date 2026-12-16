@@ -509,6 +509,11 @@ export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSIN
   return researchSwitchMode(value);
 }
 
+/** Optional decision-map invitation, only for development accounts during the paired trial. */
+export function decisionMapModeFromEnv(value = process.env.ASKRIGOR_DECISION_MAP): "off" | "dev" {
+  return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
 /** Owner answer 443 3a: the explorer preview is only for development accounts. */
 export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
