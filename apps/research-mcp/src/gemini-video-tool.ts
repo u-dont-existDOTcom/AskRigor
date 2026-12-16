@@ -499,7 +499,7 @@ function completedResult(
       report.mode === "moment"
         ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
           `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.`
-        : empty !== undefined ? emptyReadingText(empty, output, duration) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE)
+        : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + VIDEO_OTHER_DOMAIN_GUIDANCE : "")
         : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
