@@ -336,7 +336,7 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">, 
     return undefined;
   }
   if (reviewing.reason === "interrupted") {
-    return "AskRigor’s review of the long draft did not finish before the service restarted. A new check may start it again.";
+    return "AskRigor’s review of the long draft may not have finished before the service restarted. A new check may start it again.";
   }
   if (reviewing.unreviewedParts?.length) {
     return "AskRigor's own review of this draft did not run; the check's result stands. Parts not reviewed: " +

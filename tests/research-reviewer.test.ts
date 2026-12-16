@@ -779,7 +779,7 @@ describe("background long-review lifecycle", () => {
     const replacement = reviewer({ reply: never });
     const round = { previousTicket: ticket!, onLongReview: vi.fn() };
     const lost = await replacement.reviewer.review(source, "a", round);
-    expect(answerReviewNote(lost)).toContain("did not finish before the service restarted");
+    expect(answerReviewNote(lost)).toContain("may not have finished before the service restarted");
     expect(replacement.bodies).toHaveLength(0);
     expect(round.onLongReview).toHaveBeenCalledWith({ pendingAtEntry: true });
     expect((await replacement.reviewer.review(source, "a", round)).reviewing.status).toBe("running");

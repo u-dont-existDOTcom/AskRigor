@@ -562,22 +562,25 @@ describe("collecting a long review at the final check", () => {
     const last = await again(collected, { answer_draft: input.answer_draft + " revised" });
     expect(last.structuredContent?.turn_already_passed).toBe(true);
   });
-  it("recognizes a lost job from the verified round after a restart and reports it once", async () => {
-    const { first, input, service, finish } = await fixture(true);
+  it.each([false, true])("reports restart uncertainty once, including after delivery (%s)", async delivered => {
+    const { first, input, service, finish, again } = await fixture(true);
+    if (delivered) await finish();
+    const beforeRestart = delivered ? await again(first) : first;
+    if (delivered) expect(notesOf(beforeRestart).at(-1)).toContain("sectioned review");
     const replacement = createResearchReviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER: "on",
       ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/synthetic/key" }, readFile: () => "sk-ant-api03-synthetic-only-0123456789abcdef",
       client: () => ({ beta: { messages: { create: async () => { throw new Error("synthetic"); } } } }),
       log: () => undefined });
     const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: replacement });
-    const restartInput = { ...input, round_token: first.structuredContent?.round_token,
-      carried_state: first.structuredContent?.carried_state };
+    const restartInput = { ...input, round_token: beforeRestart.structuredContent?.round_token,
+      carried_state: beforeRestart.structuredContent?.carried_state };
     const lost = await finalize(restartInput);
-    expect(notesOf(lost).at(-1)).toContain("did not finish");
+    expect(notesOf(lost).at(-1)).toContain("may not have finished before the service restarted");
     expect(lost.structuredContent?.round_token).toBe(first.structuredContent?.round_token);
     const retry = await finalize(restartInput);
     expect(retry.structuredContent).toMatchObject({ round: { number: 2 } });
     expect(notesOf(retry).at(-1)).toContain("is running");
-    await finish();
+    if (!delivered) await finish();
   });
   it("delivers an existing review when changed receipts establish that more research is pending", async () => {
     const { first, again, finish, service } = await fixture(false);
