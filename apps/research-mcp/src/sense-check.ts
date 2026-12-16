@@ -139,7 +139,7 @@ const CALLER_LINE = "The sense check uses readers you run. Start either reader o
   "If the usable candidates are unclear, submit the same passing draft with mode prepare_second and first alone " +
   "(with the binding fields below). No initial attempt is consumed. Copy sense_check.second_candidates exactly " +
   "as candidates into the first reader's literal JSON object, keeping its question, question_source and answer " +
-  "unchanged. If the list is empty, no second reader is needed. A mismatched second-reader input returns the " +
+  "unchanged. If the list is empty, no second reader is needed: send mode caller with first alone. A mismatched second-reader input returns the " +
   "same candidate list without consuming the attempt; correct the packet before getting and submitting a verdict. " +
   "Use an installed claude, codex or gemini CLI as a reader only if the person has authorized that provider to see " +
   "these words and you have checked that the run uses the person's subscription. Check as follows: for claude, " +

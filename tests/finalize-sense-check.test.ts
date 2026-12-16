@@ -170,6 +170,7 @@ describe("sense check at the ordinary final-check entry points", () => {
       instruction: expect.stringContaining("Fix each confirmed item or dispute it with a reason."),
     });
     const text = rendered(active);
+    expect(text).toContain("If the list is empty, no second reader is needed: send mode caller with first alone.");
     for (const part of ["prepare_repair", "repair_input", "later_inputs.asked", "The sense check uses readers you run"]) {
       expect(text).toContain(part);
     }
@@ -191,11 +192,21 @@ describe("sense check at the ordinary final-check entry points", () => {
       ...withDeclaration(declaration), round_token: baseline.structuredContent!.round_token,
       carried_state: baseline.structuredContent!.carry_forward,
     });
+    const empty = await finalize({ mode: "prepare_second", first: { ...readings, findings: [readings.findings[0]!] } });
+    expect(empty.structuredContent?.sense_check).toMatchObject({
+      status: "unavailable", reason_code: "second_input_ready", second_candidates: [],
+      readers: [], fix: [], notes: [], limits: expect.arrayContaining([
+        "The first reading has no usable candidates, so no second reader is needed. No initial attempt was consumed; send mode caller with first alone to record the initial reading.",
+      ]),
+    });
+    expect(senseCheckHistory.size()).toBe(0);
     const prepare = await finalize({ mode: "prepare_second", first: readings });
     expect(prepare.structuredContent).toMatchObject({
       status: baseline.structuredContent?.status, round: baseline.structuredContent?.round,
       sense_check: { status: "unavailable", reason_code: "second_input_ready",
-        second_candidates: [candidate], readers: [], fix: [], notes: [] },
+        second_candidates: [candidate], readers: [], fix: [], notes: [], limits: expect.arrayContaining([
+          "The exact second-reader candidates are ready; no initial attempt was consumed. Add second_candidates as candidates to the unchanged first-reader input.",
+        ]) },
     });
     expect(senseCheckHistory.size()).toBe(0);
     const wrong = await finalize({ mode: "caller", first: readings, second: request.second });
