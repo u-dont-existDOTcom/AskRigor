@@ -1308,9 +1308,16 @@ offer, with or without the map below, so the user hears it before saying yes
 waiting for the owner's word-for-word approval). With no basis there is no offer line; the receipt still signs the
 card, so the user can still ask for the save. For a free contributor account,
 once the server's save confirms, the result gives the line the answer ends
-with, just before the check line: "Saved to AskRigor's findings library for
-review as ARF-0042.", with the card's real id (an occurrence save names the
-open card it joined). An unconfirmed or failed save gives no id and no line.
+with, just before the check line: "Saved to AskRigor's findings library as
+ARF-0042.", with the card's real id (an occurrence save names the open card it
+joined), the known visibility and review status, and the public page link
+beside the id only when the same page snapshot confirms it is readable. A repeat save
+on the original card’s research thread reads its exact existing publication rows
+for that report, without publishing again; a save joining another thread’s card
+reports that visibility is not confirmed and reads none of that card’s rows.
+Listing and direct-page visibility are distinct; findings awaiting their
+privacy reading or held get no link. An unconfirmed or failed save gives no
+id and no line.
 The id is the one a deletion request names.
 
 This research's map (owner answer 143a, 2026-10-21), on the MCP connector only
@@ -1332,10 +1339,10 @@ files one map. A paid-private account files nothing else. A filed map, in
 either mode, returns a `research_map` receipt holding only the account binding
 and its issue order; `finalize_research` counts a map filed after the research
 began as this research's, and a free contributor's answer then ends with the
-line naming what was saved, for example "Saved to AskRigor's findings library
-for review as ARF-0042; this research's map (the searches, the studies found and
-the leads left open, never this chat) was filed to AskRigor's shared research
-repository for review." Free contributors are not asked: when their research
+line naming what was saved. The card id and its known publication and review
+status (and public page link if confirmed) come first, followed by "This
+research's map (the searches, the studies found and the leads left open, never
+this chat) was filed to AskRigor's shared research repository for review." Free contributors are not asked: when their research
 did work a quick answer cannot do and no map of it was filed, the final check
 reminds the model to file it under the agreement they accepted.
 

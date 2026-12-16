@@ -65,6 +65,8 @@ export interface GitHubFindingsQueueResult {
   kind: "created" | "existing";
   issueNumber: number;
   occurrenceCount: number;
+  /** A repeated save on the original card’s own research thread, not a later occurrence’s thread. */
+  ownExistingCard?: true;
   /** How many of the thread's earlier open cards this save replaced. */
   replaced: number;
   /** The issue numbers of the cards this save replaced, ascending. */
@@ -333,6 +335,7 @@ export class GitHubFindingsQueue {
     replacedCards.sort((left, right) => left - right);
     return {
       ...saved,
+      ...(saved.kind === "existing" && same?.metadata.thread === input.thread ? { ownExistingCard: true as const } : {}),
       replaced: replacedCards.length,
       replacedCards,
       setAside: same?.setAside === true && same.number === saved.issueNumber,

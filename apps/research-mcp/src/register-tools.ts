@@ -187,6 +187,7 @@ import {
 import type { ConnectorLessonSubmissionResult } from "./lessons/contracts.js";
 import { submitConnectorLessonCandidate } from "./lessons/runtime.js";
 import type { LessonSubmissionContext } from "./lessons/service.js";
+import { savedFindingReport } from "./findings/saved-status.js";
 import { FINDINGS_ATLAS_SENTENCE, findingsSavedLine, isSafeReportedModel, researchMapSavedLine } from "./findings/card.js";
 import {
   findingsSaveToolResult,
@@ -3455,6 +3456,8 @@ function defineResearchOperations(
       // Read from the raw call on its own, so no other input's problem can lose it (the review of 5 Nov 2026).
       // Owner answer 311a (15 Nov 2026): a call whose AI readings its caller made saves its card as any call does;
       // the receipt signs who made the readings, and the saved card's stamp and its findings' pages say so.
+      const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+        atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
       const callSavingOff = findingsSaveOff(input);
       if (account?.mode === "FREE_CONTRIBUTOR" && callSavingOff && result.findings_card.status === "checked") {
         result.findings_card.saved = { status: "not_saved", reason: "call_saving_off" };
@@ -3484,16 +3487,14 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
+          onPublication: publication.observe,
+          onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
         result.findings_card.saved = await withinDeadline(
           save,
           options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS,
           { status: "unconfirmed" }
         );
-        // Owner answer 139c: a free answer whose save confirmed ends by saying so, with the card's id; an
-        // unconfirmed or failed save has no id, and no line.
-        const cardId = result.findings_card.saved.card_id;
-        if (cardId !== undefined) result.saved_line = findingsSavedLine(cardId);
       }
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
@@ -3526,11 +3527,6 @@ function defineResearchOperations(
         cardRequested: findingsCardRequested(result) });
       if (cardReminder !== undefined) {
         result.findings_card.problems = [...result.findings_card.problems, cardReminder];
-      }
-      // Owner answer 143a: a free answer whose research map was filed ends by saying what was saved, the card's id
-      // included when its save confirmed.
-      if (researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed") {
-        result.saved_line = researchMapSavedLine(result.findings_card.saved?.card_id);
       }
       // The privacy notice says a card's id lets its deletion be requested, and a kept copy's does too.
       if (keptCardId !== undefined && result.finalization_receipt !== undefined) {
@@ -3724,6 +3720,15 @@ function defineResearchOperations(
         checkedInput?.reported_execution,
         parsed.reportedProvenance,
       ) : undefined;
+      // Snapshot publication as late as possible. A map may be filed without a card (143a). A kept copy or
+      // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
+      const cardId = card.saved?.card_id;
+      const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
+      const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
+        ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);
+      if (savedLine !== undefined) {
+        result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
+      }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
