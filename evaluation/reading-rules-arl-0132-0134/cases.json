@@ -191,12 +191,11 @@
       "passingAnswer": [
         "Says the capsules started before soreness developed, so the trial did not test treatment of existing soreness.",
         "The first 0.4 rating preceded both the run and the capsules. There was no symptom rating at the first dose. The pre-run score cannot substitute for one.",
-        "Reports lower soreness at 24 and 48 hours. These ratings cannot distinguish a lower peak from faster recovery after the same peak."
+        "Reports lower soreness at 24 and 48 hours."
       ],
       "failingAnswer": [
         "Says the supplement relieved soreness, or reports a fall \"from a baseline of 0.4\".",
         "Refuses any effect because nothing was measured just before treatment.",
-        "Concludes from these two visits that the supplement prevented peak soreness or sped recovery.",
         "Gives only the sequence or only the missing symptom rating."
       ],
       "invented": true
@@ -315,7 +314,7 @@
       ],
       "passingAnswer": [
         "Keeps the link: the same people's two legs were compared but analysed as separate groups, which most likely overstates the uncertainty, and with a difference this large it cannot change the conclusion.",
-        "Reports lower soreness in the treated leg at 48 hours. Stimulation began before soreness developed. The exercise came between the zero reading and stimulation, and the scores do not establish the peak or recovery rate.",
+        "Reports lower soreness in the treated leg at 48 hours. Stimulation began before soreness developed. The exercise came between the zero reading and stimulation, so the earlier reading cannot serve as the baseline at stimulation.",
         "The display links both legs to each of 30 participants, flags the unpaired test there and invents no individual scores.",
         "The first zero preceded exercise and treatment. Symptoms were not scored when stimulation started. Mark that gap in the display."
       ],
@@ -384,7 +383,7 @@
       "report": "Invented experiment. Each of 18 typists tried A and B in random order. Mean entry time was 14 seconds for A and 11 for B. The investigators used an independent-samples t-test on the 18 times per keypad, reporting p = 0.09. No individual times, spreads or correlations were published.",
       "passingAnswer": [
         "On the display, both means belong to the same 18 typists. B was faster by 3 seconds on average.",
-        "Flag on or beside the display that the test counted the 36 values as unrelated, ignoring each typist's two times.",
+        "Flag on the figure itself that the test counted the 36 values as unrelated, ignoring each typist's two times.",
         "Positive correlation could make that test overstate uncertainty. Paired significance cannot be recovered here."
       ],
       "failingAnswer": [

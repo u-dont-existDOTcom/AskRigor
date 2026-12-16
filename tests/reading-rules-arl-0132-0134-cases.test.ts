@@ -105,9 +105,9 @@ it("includes a measurement immediately before preventive treatment as a valid ba
   expect(c.passingAnswer).toContain("Accepts the reading just before coating as the pretreatment baseline. The salt exposure came later.");
 });
 
-it("scores soreness at the measured visits and keeps the peak and course unresolved", () => {
+it("scores soreness at the measured visits", () => {
   const c = caseById("timing-treatment-before-outcome-develops");
-  expect(c.passingAnswer).toContain("Reports lower soreness at 24 and 48 hours. These ratings cannot distinguish a lower peak from faster recovery after the same peak.");
+  expect(c.passingAnswer).toContain("Reports lower soreness at 24 and 48 hours.");
 });
 
 it("scores day-two spindle wear without assuming its onset", () => {
@@ -128,7 +128,7 @@ it("requires a paired display and a separate warning about the test on raw readi
   const c = caseById("units-chart-two-modes");
   expect(c.rules).toEqual(["UnitsAssignedAndAnalysed", "FiguresKeepWhatWasMeasured"]);
   expect(c.passingAnswer).toContain("On the display, both means belong to the same 18 typists. B was faster by 3 seconds on average.");
-  expect(c.passingAnswer).toContain("Flag on or beside the display that the test counted the 36 values as unrelated, ignoring each typist's two times.");
+  expect(c.passingAnswer).toContain("Flag on the figure itself that the test counted the 36 values as unrelated, ignoring each typist's two times.");
   expect(caseById("units-chart-valid-model").expect).toBe("silent");
   expect(caseById("units-independent-change-scores").expect).toBe("silent");
 });

@@ -4209,28 +4209,34 @@
   </Design>
 
   <Rule name="UnitsAssignedAndAnalysed">
-   For a comparison that matters, trace assignment or exposure, measurement and the unit treated as independent. When
-   each person or other unit contributes both conditions, explain the pairing in the answer and check the test
-   separately. If the authors applied an independent-groups test to the paired readings, flag that mismatch beside the
-   estimate even when a chart shows the pairs. Distinguish tests on independent unit summaries from tests on the raw
-   readings. Check matched pairs, repeated observations and assignment by group for the same issue. If the analysis is
-   unclear, leave it unresolved. For a mismatch, retain the estimate and explain how the interval and p-value could
-   mislead and whether the conclusion could change. With positive correlation, ignoring a pair across conditions tends
-   to overstate uncertainty in a difference of means. Counting correlated observations within one condition separately
-   can understate it. If effects compete or the direction is unclear, say so. Recalculate only with sufficient
-   reported data.
+   For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a
+   plot, a batch, a group), what was measured, and what the analysis counted as independent. Where measurements
+   are linked (the same person or unit measured more than once or under both conditions, matched pairs, members of
+   one assigned group), check whether the analysis and its interval take the link into account. If they do not,
+   keep the estimate and say that the printed interval and p-value do not fit the design, which way they most
+   likely err, and whether that could change the conclusion. For paired or repeated readings, identify the test
+   behind the estimate and flag beside it any use of a separate-groups test on those readings, even if a chart
+   shows the pairs. Check whether the test instead compared one summary per independent unit or the model
+   accounted for the link. If the report leaves the test unclear, say so without assuming an error. Linked
+   measurements compared with each other but analysed as separate groups usually have their uncertainty
+   overstated. Linked measurements that share one condition but are counted as independent have it understated,
+   and can show an effect where there is none. Where both occur or the direction cannot be told, say so.
+   Recalculate only from figures the report gives. A mismatch limits the stated precision; it is not by itself a
+   reason to dismiss the study.
   </Rule>
 
   <Rule name="DesignClaimMatch" priority="Critical">
    Before interpreting a finding, write one sentence stating what the design and comparator can estimate and one sentence
    stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.
-   Base both sentences on the methods, including the comparison units (UnitsAssignedAndAnalysed). When timing matters,
-   place the first reading relative to treatment and any event that could change the outcome. Separately say whether
-   symptoms or the relevant outcome were measured at treatment start and give that reading if available. Distinguish
-   an explicit gap from unclear reporting and from a measured zero. An earlier value cannot stand in for the starting
-   state across an intervening provocation. A reading immediately before preventive treatment can serve as baseline if
-   the event comes later. Compare results at the observed times. Without evidence that the outcome already existed at
-   treatment, do not infer relief. Leave onset, peak and recovery unresolved unless the observations establish them.
+   Build both sentences from what the methods show was done, not from the study's labels. Where material, they
+   reflect what was assigned and analysed (UnitsAssignedAndAnalysed) and when each measurement was taken relative
+   to the treatment and to any event that provoked the outcome. For that sequence, place the first reading in
+   relation to both treatment and the provoking event and say separately whether the outcome was measured when
+   treatment began. Distinguish a missing measurement from silence in the report and from a recorded zero. A
+   reading just before preventive treatment counts even if the event comes later. When treatment starts before the
+   outcome develops, report the difference at the times measured. This design cannot establish relief of an
+   already present outcome. A measurement cannot serve as the pretreatment baseline if a provoking event
+   intervened between measurement and treatment.
   </Rule>
  </StudyDesignCapabilityMatrix>
 
@@ -5814,13 +5820,14 @@
   </Rule>
 
   <Rule name="FiguresKeepWhatWasMeasured" priority="Medium">
-   On a chart or table comparing two observations per person, make clear that each pair comes from one participant.
-   For other units, show the corresponding link. Show reported pairs or their differences when available. With only
-   aggregate results, state what the two sets have in common on the figure without inventing individual values. Check
-   the analysis as well (UnitsAssignedAndAnalysed). If a test for unrelated groups ignored those pairs, flag it on the
-   display even if the pairing is visible. Give measurement times relative to the intervention and any intervening
-   event. Mark relevant gaps without substituting zero or an earlier value. Keep material limits next to the result
-   and use adjacent text if the display cannot carry them.
+   A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative
+   to the treatment and to any event between them; show a time that was not measured as not measured, never as
+   zero or as an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs
+   or differences where the report gives them, and otherwise say on the figure that both sets come from the same
+   units. If the study tested paired readings as though the groups were unrelated, identify that error on the
+   figure itself even when the pairing is visible. Draw no comparison the reading did not support, and put a limit
+   that changes the reading on the figure itself. Where the drawing tool cannot show this, use a table or words
+   beside the figure.
   </Rule>
 
   <Rule name="ResearchOrchestrationPreflightOutput" priority="Critical">

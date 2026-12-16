@@ -15,32 +15,39 @@ import { undoW50ReadingRules } from "./helpers/undo-w50-reading-rules.js";
 
 // W50, revised in W46 under 529a. Pin exact text, placement, manifest and reversibility.
 const UNITS =
-  "For a comparison that matters, trace assignment or exposure, measurement and the unit treated as independent. When\n   " +
-  "each person or other unit contributes both conditions, explain the pairing in the answer and check the test\n   " +
-  "separately. If the authors applied an independent-groups test to the paired readings, flag that mismatch beside the\n   " +
-  "estimate even when a chart shows the pairs. Distinguish tests on independent unit summaries from tests on the raw\n   " +
-  "readings. Check matched pairs, repeated observations and assignment by group for the same issue. If the analysis is\n   " +
-  "unclear, leave it unresolved. For a mismatch, retain the estimate and explain how the interval and p-value could\n   " +
-  "mislead and whether the conclusion could change. With positive correlation, ignoring a pair across conditions tends\n   " +
-  "to overstate uncertainty in a difference of means. Counting correlated observations within one condition separately\n   " +
-  "can understate it. If effects compete or the direction is unclear, say so. Recalculate only with sufficient\n   " +
-  "reported data.";
+  "For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a\n" +
+  "   plot, a batch, a group), what was measured, and what the analysis counted as independent. Where measurements\n" +
+  "   are linked (the same person or unit measured more than once or under both conditions, matched pairs, members of\n" +
+  "   one assigned group), check whether the analysis and its interval take the link into account. If they do not,\n" +
+  "   keep the estimate and say that the printed interval and p-value do not fit the design, which way they most\n" +
+  "   likely err, and whether that could change the conclusion. For paired or repeated readings, identify the test\n" +
+  "   behind the estimate and flag beside it any use of a separate-groups test on those readings, even if a chart\n" +
+  "   shows the pairs. Check whether the test instead compared one summary per independent unit or the model\n" +
+  "   accounted for the link. If the report leaves the test unclear, say so without assuming an error. Linked\n" +
+  "   measurements compared with each other but analysed as separate groups usually have their uncertainty\n" +
+  "   overstated. Linked measurements that share one condition but are counted as independent have it understated,\n" +
+  "   and can show an effect where there is none. Where both occur or the direction cannot be told, say so.\n" +
+  "   Recalculate only from figures the report gives. A mismatch limits the stated precision; it is not by itself a\n" +
+  "   reason to dismiss the study.";
 const TIMING =
-  "Base both sentences on the methods, including the comparison units (UnitsAssignedAndAnalysed). When timing matters,\n   " +
-  "place the first reading relative to treatment and any event that could change the outcome. Separately say whether\n   " +
-  "symptoms or the relevant outcome were measured at treatment start and give that reading if available. Distinguish\n   " +
-  "an explicit gap from unclear reporting and from a measured zero. An earlier value cannot stand in for the starting\n   " +
-  "state across an intervening provocation. A reading immediately before preventive treatment can serve as baseline if\n   " +
-  "the event comes later. Compare results at the observed times. Without evidence that the outcome already existed at\n   " +
-  "treatment, do not infer relief. Leave onset, peak and recovery unresolved unless the observations establish them.";
+  "Build both sentences from what the methods show was done, not from the study's labels. Where material, they\n" +
+  "   reflect what was assigned and analysed (UnitsAssignedAndAnalysed) and when each measurement was taken relative\n" +
+  "   to the treatment and to any event that provoked the outcome. For that sequence, place the first reading in\n" +
+  "   relation to both treatment and the provoking event and say separately whether the outcome was measured when\n" +
+  "   treatment began. Distinguish a missing measurement from silence in the report and from a recorded zero. A\n" +
+  "   reading just before preventive treatment counts even if the event comes later. When treatment starts before the\n" +
+  "   outcome develops, report the difference at the times measured. This design cannot establish relief of an\n" +
+  "   already present outcome. A measurement cannot serve as the pretreatment baseline if a provoking event\n" +
+  "   intervened between measurement and treatment.";
 const CHART =
-  "On a chart or table comparing two observations per person, make clear that each pair comes from one participant.\n   " +
-  "For other units, show the corresponding link. Show reported pairs or their differences when available. With only\n   " +
-  "aggregate results, state what the two sets have in common on the figure without inventing individual values. Check\n   " +
-  "the analysis as well (UnitsAssignedAndAnalysed). If a test for unrelated groups ignored those pairs, flag it on the\n   " +
-  "display even if the pairing is visible. Give measurement times relative to the intervention and any intervening\n   " +
-  "event. Mark relevant gaps without substituting zero or an earlier value. Keep material limits next to the result\n   " +
-  "and use adjacent text if the display cannot carry them.";
+  "A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative\n" +
+  "   to the treatment and to any event between them; show a time that was not measured as not measured, never as\n" +
+  "   zero or as an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs\n" +
+  "   or differences where the report gives them, and otherwise say on the figure that both sets come from the same\n" +
+  "   units. If the study tested paired readings as though the groups were unrelated, identify that error on the\n" +
+  "   figure itself even when the pairing is visible. Draw no comparison the reading did not support, and put a limit\n" +
+  "   that changes the reading on the figure itself. Where the drawing tool cannot show this, use a table or words\n" +
+  "   beside the figure.";
 
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const record = JSON.parse(readFileSync(new URL(
