@@ -160,7 +160,12 @@ describe("checked-in review previews", () => {
     expect(ash.checks.funding.status).toBe("Falls short");
     expect(who.checks.funding.status).toBe("Falls short");
     expect(ash.sources.payer?.quote).toContain("approved by the ASH Guideline Oversight Subcommittee");
-    expect(who.checks.funding.refs).toContain("hrp-department");
+    expect(who.checks.funding.refs).toEqual(expect.arrayContaining(["hrp-department", "maker-role", "maker-draft"]));
+    expect(who.sources["maker-role"]?.quote).toContain("Work on the guideline was initiated by the WHO Department of Sexual and Reproductive Health and Research");
+    expect(who.sources["maker-role"]?.quote).toContain("Doris Chou of the WHO Department of Sexual and Reproductive Health and Research managed the guideline development process");
+    expect(who.sources["maker-draft"]?.quote).toContain("final guideline document with substantial input from Doris Chou");
+    expect(who.sources["hrp-department"]?.quote).toContain("Including the Human Reproduction Special Programme (HRP)");
+    expect(renderMarkdown(who)).toContain("7 are true and 2 are not true. For 3");
     expect(renderMarkdown(ash)).toContain("8 are true and 2 are not true. For 2");
   });
 
