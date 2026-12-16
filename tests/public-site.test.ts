@@ -539,9 +539,10 @@ describe("AskRigor public site", () => {
       expect(help).toContain(`href="/add#${app}"`);
     }
     expect(help).toContain("Report this as a bug to AskRigor.");
-    expect(help).toContain("shows you the report first and sends it only if you say yes");
+    expect(help).toContain("Your AI shows you the report first and sends it only if you say yes. Reports go to AskRigor for private review.");
     expect(help).toContain('href="mailto:joel@askrigor.com?subject=AskRigor%20bug%20report"');
-    expect(help).toMatch(/<time datetime="2026-11-30">November 30, 2026<\/time>, we counted <strong>43 open bug reports<\/strong> among 65 open public issues/u);
+    expect(help).toMatch(/<time datetime="2026-12-16">December 16, 2026<\/time>, we counted <strong>35 open bug reports<\/strong> among 68 open public issues/u);
+    expect(help).toContain("This counts public issues only. Reports sent from the apps are reviewed privately and are not counted here.");
     expect(help).toContain("includes problems in research answers");
     expect(help).toContain("still need a fix or a check that the fix worked");
     expect(help).toContain("excludes feature requests, questions, duplicates and issues already classified as fixed");
