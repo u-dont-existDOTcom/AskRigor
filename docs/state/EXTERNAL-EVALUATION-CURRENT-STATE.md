@@ -145,9 +145,9 @@ Full external identities and discrepancies are in `evaluation/governance/source-
 
 Complete protected review of the zero-spend NOHARM pilot/freeze plan. Terminal-Bench issue #172 remains open for a clean source-layer author and independent clinical-method reviewer. Any MAST execution requires a separate owner-approved nonzero-spend manifest and clean private artifact root; no frontier or judge inference is currently authorized.
 
-## Recovery order
+## Historical recovery order
 
-1. `tasks/ACTIVE-TASK.json`
+1. `docs/archive/ACTIVE-TASK.json` (closed task)
 2. `docs/superpowers/plans/2026-09-01-external-evaluation-and-scientific-contribution.md`
 3. `tasks/2026-09-external-evaluation-and-contribution.md`
 4. this file

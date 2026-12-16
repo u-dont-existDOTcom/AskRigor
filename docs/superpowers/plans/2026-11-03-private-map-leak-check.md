@@ -102,5 +102,5 @@ another look; the replay and the shape trials are repeatable with `npm run check
 - Mechanism change: an exact comparison at the push boundary, replacing vigilance. Not another local exception.
 - Disposition: `project-specific`. A universal pattern ("compare outgoing diffs with the private source of truth") would
   need its transfer rationale and limits first; not promoted.
-- Canonical state: this plan and `docs/private-map-leak-check.md`. `project/CODEX-CURRENT-STATE.md` is a recovery
-  checkpoint and was not touched.
+- Canonical state: this plan and `docs/private-map-leak-check.md`. The recovery checkpoint now in
+  `docs/archive/CODEX-CURRENT-STATE.md` was untouched.

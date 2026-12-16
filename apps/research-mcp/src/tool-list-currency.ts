@@ -68,19 +68,28 @@ export async function toolListVersionOf(server: McpServer): Promise<string> {
  * tool list for the field, which every copy from before this field lacks. Nothing while the surface's version is
  * unknown.
  */
-export function toolListNotice(declared: string | undefined, current: string | undefined): string | undefined {
-  return toolListNoticeRule(declared, current)?.text;
+export function toolListNotice(declared: string | undefined, current: string | undefined, plain = false):
+  string | undefined {
+  return toolListNoticeRule(declared, current, plain)?.text;
 }
 
-/** The same notice with its server-authored wording retained for a masked check report. */
-export function toolListNoticeRule(declared: string | undefined, current: string | undefined): CheckRule | undefined {
+/**
+ * The same notice with its server-authored wording retained for a masked check report. W45 (plain-guidance.ts): where
+ * ASKRIGOR_PLAIN_GUIDANCE holds (plain), a call that sent its version is told what its copy is and what the person can
+ * do, without "Before anything else"; otherwise the notice is as before.
+ */
+export function toolListNoticeRule(declared: string | undefined, current: string | undefined, plain = false):
+  CheckRule | undefined {
   if (current === undefined || !VERSION_PATTERN.test(current)) return undefined;
   const version = toolListVersionOrUndefined(declared);
   if (version !== undefined) {
     return version === current
       ? undefined
-      : joinRules("This app's copy of AskRigor's tools is older than the tools AskRigor now serves. Before anything else, tell ",
-        rule`the user, in their language: "${joinRules(TOOL_LIST_REFRESH_SENTENCE)}"`);
+      : plain
+        ? joinRules("This app's copy of AskRigor's tools is older than the tools AskRigor now serves, so the person can ",
+          rule`refresh it: "${joinRules(TOOL_LIST_REFRESH_SENTENCE)}"`)
+        : joinRules("This app's copy of AskRigor's tools is older than the tools AskRigor now serves. Before anything else, tell ",
+          rule`the user, in their language: "${joinRules(TOOL_LIST_REFRESH_SENTENCE)}"`);
   }
   return joinRules("If get_protocol_manifest in this app's tool list has no tool_list_version field, this app's copy of ",
     rule`AskRigor's tools is out of date: tell the user, in their language: "${joinRules(TOOL_LIST_REFRESH_SENTENCE)}" If it has `,
