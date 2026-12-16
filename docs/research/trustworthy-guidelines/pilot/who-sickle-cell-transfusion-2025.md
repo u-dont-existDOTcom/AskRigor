@@ -47,7 +47,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">Overview</a></li></ul></details></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
 <li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>True</em>. Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-review">PDF p. 28</a></li></ul></details></li>
 <li><strong>It gives a plan for keeping the advice up to date.</strong> <em>True</em>. The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -183,7 +183,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">Overview</a></li></ul></details></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
 <li>WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
 <li>United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -205,7 +205,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
-<li><a href="#src-hrp-department">Overview</a></li></ul></details></li>
+<li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
 <li>Payments in the three years before publication — Incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul>
 
@@ -286,4 +286,4 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li id="src-member-pollock"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable</q></details></li>
 <li id="src-maker-role"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=6">PDF p. 6, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Work on the guideline was initiated by the WHO Department of Sexual and Reproductive Health and Research. … Doris Chou of the WHO Department of Sexual and Reproductive Health and Research managed the guideline development process.</q></details></li>
 <li id="src-maker-draft"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7">PDF p. 7, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>drafted the Evidence-to-Decision frameworks and the final guideline document with substantial input from Doris Chou</q></details></li>
-<li id="src-hrp-department"><a href="https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us">Overview</a> · Listed in the publisher’s index · Read part of the text · checked 16 December 2026<details><summary>Read quotation</summary>The source says: <q>Including the Human Reproduction Special Programme (HRP)</q></details></li></ul>
+<li id="src-hrp-department"><a href="https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us">WHO SRH department overview</a> · AskRigor opened the source · Read part of the text · checked 16 December 2026<details><summary>Read quotation</summary>The source says: <q>Including the Human Reproduction Special Programme (HRP)</q></details></li></ul>

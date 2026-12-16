@@ -344,11 +344,11 @@
     },
     "hrp-department": {
       "url": "https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us",
-      "page": "Overview",
+      "page": "WHO SRH department overview",
       "quote": "Including the Human Reproduction Special Programme (HRP)",
       "depth": "extract",
       "date": "2026-12-16",
-      "access": "official index"
+      "access": "opened"
     }
   },
   "checks": {
