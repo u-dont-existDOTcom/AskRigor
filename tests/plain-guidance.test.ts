@@ -479,7 +479,7 @@ describe("where the switch holds", () => {
           second_reader: expect.any(String), repair_reader: expect.any(String),
         });
         expect((chatGpt ? structured : text).split(start)).toHaveLength(2);
-        expect(texts(result)[0]).toContain("Sense-check reader guidance is in sense_check");
+        expect(texts(result)[0]).toContain("Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.");
         expect(Buffer.byteLength(text, "utf8")).toBeLessThan(40_000);
         if (subject === PAID) {
           expect(texts(result)[0]).toContain(PAID_PRIVATE_W45);

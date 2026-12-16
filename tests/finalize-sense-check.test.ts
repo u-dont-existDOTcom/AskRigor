@@ -98,6 +98,7 @@ describe("the sense-check switch", () => {
       for (const [subject, expected] of [[DEV, dev], [OTHER, other]] as const) {
         const inspect = await call("manage_research_access", { action: "inspect" }, subject);
         expect(inspect.structuredContent?.sense_check !== undefined).toBe(expected);
+        expect(rendered(inspect).includes("Sense-check reader guidance is in sense_check")).toBe(expected);
         const finalized = await call("finalize_research", withDeclaration(caller), subject);
         expect(finalized.structuredContent?.sense_check !== undefined).toBe(expected);
         if (!expected) expect(rendered(finalized)).not.toContain("Sense check");

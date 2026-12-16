@@ -1819,7 +1819,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // The complete instruction lives once under sense_check. Text-only clients receive that structured
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
-        : "Sense-check reader guidance is in sense_check; this guidance does not give permission to share the person's words.";
+        : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
