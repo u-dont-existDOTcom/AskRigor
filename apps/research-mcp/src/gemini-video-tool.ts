@@ -458,7 +458,7 @@ async function lookUpVideo(
   };
 }
 
-export const VIDEO_OTHER_DOMAIN_GUIDANCE = 'For claims on any subject, call extract_youtube_video_claims with later_inputs.claim_domain: "other".';
+export const VIDEO_OTHER_DOMAIN_GUIDANCE = 'For a question outside health, call extract_youtube_video_claims with the video and later_inputs.claim_domain: "other"; each reading counts the whole video against the shared daily limit.';
 
 const OTHER_READING = "Gemini looked for claims of any kind, not health claims only. ";
 
