@@ -634,6 +634,17 @@ describe("AskRigor public site", () => {
     expect(geminiSection).toContain('<a href="/sign-in-help">If Gemini shows a sign-in error</a>');
   });
 
+  it("gives the dated Grok sign-in result without setup instructions", async () => {
+    const add = await pageHtml("site/add/index.html");
+    const grok = add.match(/<section aria-labelledby="grok">([\s\S]*?)<\/section>/u)?.[1];
+    expect(grok?.trim()).toBe(
+      '<h2 id="grok">In Grok: not yet</h2>\n' +
+      "      <p>Grok's website can't use AskRigor yet. As of December 2026, Grok's website saves AskRigor as a custom " +
+      "connector but never opens AskRigor's sign-in, so research can't start. We have reported it to xAI, " +
+      "and we'll add the steps here once a real try works.</p>");
+    expect(grok).not.toMatch(/<(?:ol|ul|li)\b/iu);
+  });
+
   const googleClient = "https://accountlinking.google.com/clientidmetadata/example";
 
   it.each([
