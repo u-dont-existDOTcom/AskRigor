@@ -42,9 +42,12 @@ Unsupported additions, validation: Gemini 11/48 vs 6/48 (p = 0.29), W40 13/48 vs
 - On validation, both arms already fix what the review names (target fix 48/48), so R1 had nothing to add there.
   The validation cases test R1 only where R0 already works.
 - R1 adds no unsupported claims in either grader's counts.
-- Electric cars: 0 of 48 adequate in both arms, for both graders: every answer keeps the draft's inherited "95% of
-  global transport and heating demand". Rewording the instruction to act on the review cannot fix what the review
-  does not name.
+- Both graders scored all 48 electric-car answers inadequate. The [review note](../harness/cases.mjs#L94)
+  explicitly asked the model to use the joint transport and heating figure in its opening. The
+  [grading key](../rubric-v2.md#electric-cars--validation) required the road transport figure.
+  All 48 followed the note on this point, as did the [four browser answers](../chatgpt-pilot/).
+  That conflict alone explains the 48 failures. This case leaves open how often models spot an error
+  the review omits.
 
 ## Limits
 
