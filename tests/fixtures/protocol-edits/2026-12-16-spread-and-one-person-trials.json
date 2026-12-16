@@ -1,0 +1,34 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.54",
+      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+    },
+    "to": {
+      "version": "20.6.55",
+      "sha256": "d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353"
+    },
+    "edits": [
+      [
+        "version=\"20.6.54\" revisionDate=\"2026-12-03\"",
+        "version=\"20.6.55\" revisionDate=\"2026-12-16\""
+      ],
+      [
+        " <RevisionHistory>\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Owner answers 491a and 496a of 10 December 2026, in the words approved by 525.4a and 525.5a on 15 December 2026.\n   Replaced SpreadOfIndividualResults, added n_of_1_trial to StudyDesignCapabilityMatrix and added one sentence to\n   RechallengeWeight. All changes are outside the core, which is unchanged.\n  </Revision>\n"
+      ],
+      [
+        "  <Rule name=\"SpreadOfIndividualResults\" priority=\"High\">\n   When a trial reports how much individual results varied in each arm, such as the standard deviation of each arm's\n   change or individual results in a table, compare the arms. A clearly wider spread in the treated arm suggests people\n   respond differently, some much and some little or not at all; a similar spread suggests the average fits most people.\n   Say which, with the arms' sizes, and that chance and ordinary variation, which the control arm also shows, can make a\n   small trial look split. When individual results appear only in a figure the research could not read, say so rather\n   than infer a split.\n  </Rule>",
+        "  <Rule name=\"SpreadOfIndividualResults\" priority=\"High\">\n   When a randomized trial reports how much results varied in each arm, such as the standard deviation of each arm's\n   outcome or change, or individual results in a table, give both spreads with the arms' sizes. A spread that differs\n   between the arms by more than chance would explain, wider or narrower, shows the treatment did not change everyone\n   by the same amount on the scale measured; when the spreads are standard deviations, the gap between them is the\n   least by which its effect must vary between people. A similar spread shows neither that people respond alike nor\n   that they differ; the trial cannot tell. Neither case shows who responds, or how many: that needs a comparison of\n   named groups inside the trial or repeated treatment periods in the same people; individual results from a trial\n   where each person had only one arm cannot show it. Say that chance and a few extreme results can make spreads\n   differ, more easily than averages and even in a trial of moderate size, and when individual results appear only in\n   a figure the research could not read, say so rather than infer a split.\n  </Rule>"
+      ],
+      [
+        "  <Design id=\"self_controlled_design\">\n   CanSupport: within-person or within-unit rate contrasts over prespecified risk and control windows.\n   CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.\n  </Design>",
+        "  <Design id=\"self_controlled_design\">\n   CanSupport: within-person or within-unit rate contrasts over prespecified risk and control windows.\n   CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.\n  </Design>\n\n  <Design id=\"n_of_1_trial\">\n   A planned trial in one person, with repeated switches set by chance, each period long enough for the effect to\n   start and wear off, and ideally blinded, can show whether a treatment changes a measured result in that person\n   under the tested conditions, and a planned series analysed together can show an average and how much the people in\n   it differ; it can't show slow, preventive or lasting effects, effects in other people from one trial, or, when\n   unblinded, a cause beyond expectation for a result that expectation can move.\n  </Design>"
+      ],
+      [
+        "  <Rule name=\"RechallengeWeight\" priority=\"High\">\n   Repeated withdrawal and rechallenge with temporal specificity increases signal strength but does not eliminate\n   confounding.\n  </Rule>",
+        "  <Rule name=\"RechallengeWeight\" priority=\"High\">\n   Repeated withdrawal and rechallenge with temporal specificity increases signal strength but does not eliminate\n   confounding.\n   When the person knew what they were taking, the timing of starting and stopping can follow expectation, so, if\n   nothing else changed at the same times, it counts as strong only when the person couldn't tell (blinded, or unaware\n   of the exposure), or when the change is large and visible to others in something expectation or effort cannot\n   easily move (a rash, a lab value), not a vague feeling alone; a quick change adds weight, and so does a specific\n   reaction the person had no reason to expect.\n  </Rule>"
+      ]
+    ]
+  }
+}
