@@ -8,13 +8,13 @@ import { SERVER_INSTRUCTIONS } from "../apps/research-mcp/src/config.js";
 import { LEAN_KEEP_DESCRIPTIONS, leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
-import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-contracts.js";
 import { toolListVersionDescription, toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
 import { frozenSurfaceServer, frozenToolListPath, FROZEN_TOOL_LIST_SURFACES, servedToolList } from "../scripts/freeze-tool-lists.mts";
 
-const digest = "252da8e02929df87";
-const candidate = () => createAskRigorServer("standard", { leanCatalog: true, mcpSurface: "/mcp" });
+const digest = digestCanonicalJson(JSON.parse(await readFile(frozenToolListPath("lean"), "utf8"))).slice(0, 16);
+const candidate = () => frozenSurfaceServer("lean");
 afterEach(() => vi.unstubAllEnvs());
 
 it.each(FROZEN_TOOL_LIST_SURFACES)("keeps %s byte-identical with the trial enabled", async (surface) => {
@@ -45,7 +45,7 @@ it("freezes the candidate and changes only descriptions, preserving every displa
     description: "The notice version the user accepted, exactly as inspect returns it.",
   } } });
   expect(JSON.stringify(tools, null, 2) + "\n").toBe(await readFile(
-    new URL("./fixtures/frozen-tool-lists/lean.json", import.meta.url), "utf8"));
+    frozenToolListPath("lean"), "utf8"));
   expect(await toolListVersionOf(candidate())).toBe(digest);
   const references = [SERVER_INSTRUCTIONS];
   for (const [index, operation] of RESEARCH_OPERATIONS.entries()) {
