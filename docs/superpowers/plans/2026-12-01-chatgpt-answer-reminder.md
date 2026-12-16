@@ -1,6 +1,6 @@
 # ChatGPT reminder to type the AskRigor instruction
 
-The [published ChatGPT guide](../../design-decisions.md#the-site-and-support) already recommends that people type a full instruction in each research message. The earlier server change added longer instructions for the AI on the existing full-protocol switch. This change gives ChatGPT a reader-facing reminder at the beginning of the research answer when the person has not given that instruction themselves.
+The [published ChatGPT guide](../../design-decisions/site.md#the-site-and-support) already recommends that people type a full instruction in each research message. The earlier server change added longer instructions for the AI on the existing full-protocol switch. This change gives ChatGPT a reader-facing reminder at the beginning of the research answer when the person has not given that instruction themselves.
 
 ## Where the instruction goes
 

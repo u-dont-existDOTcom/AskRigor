@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
+import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
-import { undoTenMethodsUniversal } from "./helpers/undo-ten-methods.js";
 import { undoCollectionRules455Hrp, undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const element = (text: string, name: string) => protocolNamedElements(text, name)
@@ -21,8 +21,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
     const { hrp, universal } = await recorded();
     const runningHrp = await loadProtocol("hrp");
     const currentHrp = undoAnswerQuality(undoW14EvidenceAndContact(undoApprovedLessonRules(runningHrp)));
-    const runningUniversal = await loadProtocol("universal");
-    const currentUniversal = undoTenMethodsUniversal(runningUniversal);
+    const currentUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(currentHrp)).toBe(true);
     expect(XMLValidator.validate(currentUniversal)).toBe(true);
     expect(hash(undoCollectionRules455Hrp(currentHrp))).toBe("b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3");
@@ -32,10 +31,8 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-09",
-      sha256: hash(runningHrp) });
-    expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
-      version: "20.5.49", revisionDate: "2026-12-09", sha256: hash(runningUniversal) });
+    await expectCurrentProtocol("hrp", runningHrp);
+    await expectCurrentProtocol("universal", currentUniversal);
   });
 
   it("adds the gauge-first rule once in HRP, after SourceBudget, with the strict core only beside the wider collection", async () => {

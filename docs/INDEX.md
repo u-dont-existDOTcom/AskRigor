@@ -13,8 +13,6 @@
    `../apps/research-mcp/`: source-access truth model, adapters, and public MCP
    behavior, verified by current tests.
 7. The release, review, and privacy records below.
-8. `../project/CODEX-CURRENT-STATE.md`: recovery checkpoint, not protocol or
-   release authority.
 
 `../README.md` is the repository entry point and command/source map. Manifests,
 hashes, status records, release notes, plans, generated excerpts, and lesson
@@ -25,11 +23,34 @@ complete XML protocol.
 chosen, why, what wasn't, and when. Read it before redesigning anything. It
 records decisions and their sources; it adds no authority to the list above.
 
+For repository maintenance, follow [the agent map](../AGENTS.md) and
+[development inheritance](../project/DEVELOPMENT_INHERITANCE.md). Only Codex
+and ChatGPT Work read the [GPT worker rules](../project/GPT_WORKER_RULES.md).
+Claude sessions skip them.
+
+The [state archive](archive/README.md) holds superseded task and recovery records
+for historical checks only.
+
 ## Active research records
 
 - `research/users-guides-methodology-audit/`: ongoing critical comparison of the Users' Guides (2015), including a recovery note documenting that the earlier review had no verifiable GitHub artifact and is being reconstructed here; Borenstein's Introduction to Meta-Analysis (2nd ed.), Cochrane Handbook, GRADE Book, Causal Inference: What If, and current HRP/Universal. Includes source/version inventory, ROBINS-I/GRADE dispute, chapter-level crosswalk, treatment-response heterogeneity rule audit, random-effects/I² disagreements, and Hernán/Robins causal-inference crosswalk; detailed ROBINS-I/Core GRADE/pragmatic adaptation register, noninferiority/estimand appraisal gap analysis, a design-specific ROBINS-I/ROBINS-E/QUADAS tool map, a dependent-effect-size/unit-of-analysis gap audit, a synthetic regression test suite for individual-effect heterogeneity, noninferiority and meta-analysis dependence, an updated current-edition What If causal-identification crosswalk, an effect-size metric/conversion/precision review, a fixed-effect/fixed-effects/common-effect terminology clarification, an effect-size synthesis/Simpson's paradox/further-methods review, and a reporting/cumulative-analysis/criticism/software-COI review; the [multiverse analysis and analytic flexibility synthesis](research/users-guides-methodology-audit/17-multiverse-analysis-and-analytic-flexibility.md) separates target/estimand, analysis/specification, causal-assumption, DGP, analyst-discovery and corpus-selection spaces, and maps current AskRigor coverage and remaining gaps. Research branch only; no canonical protocol changes.
 
 ## Validation and release
+
+After a successful deploy, use the released checkout and copy only public receipts into a
+repository-local JSON file (see the [example inputs](../tests/release-record.test.ts)).
+Run `npx tsx scripts/release-record.mts --inputs .artifacts/release.json` once. Write the
+decisions, changes, quiet window, rollback, migrations, boundaries, other checks and follow-ups
+by hand at the markers. Add the roadmap entry or quiet date, then run
+`npx tsx scripts/release-record.mts --check <record>` on the printed path.
+
+The [PostgreSQL workflow](../.github/workflows/postgres-acceptance.yml) runs contributor access and
+dossier publications when a pull request or a push to `main` changes a listed path, including the
+workflow itself. To run both checks on any pull request, add the `postgres-acceptance` label.
+The coordinator must create that label in the repository before it can be used.
+
+- [Developer-account Atlas publication and owner-review authorization](superpowers/plans/2026-12-12-developer-account-atlas-review.md): PR #684, private developer-card review, separate OAuth gates, migration 0049, production verification and the pending Auth0 admin check.
+
 
 - [Retraction and author-dispute audit](superpowers/plans/2026-11-30-retraction-dispute-audit.md): claim-specific publication-integrity judgment, current-version history, author rebuttal assessment, regression tests and the ARL-0107 release boundary.
 - [Forum reader build](superpowers/plans/2026-11-01-forum-reader.md): public-page and Reddit readers, signed thread/search receipts, privacy boundaries and release preparation; two added tools require one app refresh at release

@@ -67,7 +67,7 @@ async function readJson<T>(path: string): Promise<T> {
 
 async function main(): Promise<void> {
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
-  const task = taskSchema.parse(await readJson(join(root, "tasks", "ACTIVE-TASK.json")));
+  const task = taskSchema.parse(await readJson(join(root, "docs", "archive", "ACTIVE-TASK.json")));
   const branch = git(root, ["branch", "--show-current"]);
   if (branch !== task.requiredBranch) {
     throw new Error(`ACTIVE_TASK_BRANCH_MISMATCH expected=${task.requiredBranch} actual=${branch || "detached"}`);
