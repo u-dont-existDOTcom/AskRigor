@@ -47,7 +47,8 @@ import { devFeatureEnabled, ownAiPlannerTrial, researchTrialWindows, switchHolds
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
 import {
-  answerReviewNote, researchReviewerFromEnv, type LongReviewRound, type ResearchReviewer, type ResearchReviewerCall,
+  answerReviewNote, RESEARCH_REVIEWER_LIMITS, researchReviewerFromEnv, type LongReviewRound, type ResearchReviewer,
+  type ResearchReviewerCall,
 } from "./research-reviewer.js";
 import {
   abstractDocument, lookUpSourceLines, quoteCache, SOURCE_LINE_CONFIRMED, sourceLineConfirmed, sourceLineDocument,
@@ -3208,9 +3209,14 @@ function defineResearchOperations(
         const source = { asked, researchTarget: checkedInput!.research_target, answer: draft! };
         const accountKey = researcher!.accountKey;
         // A provisional check can collect work it already started, but never admits a new paid review.
-        if (collectOnly && !reviewer!.hasPending?.(source, accountKey)) return undefined;
+        const pending = reviewer!.hasPending?.(source, accountKey) === true;
+        if (collectOnly && !pending) return undefined;
         let longReview: LongReviewRound | undefined;
+        // Keep the two-argument short review call stable across ordinary retries.
+        const ordinary = !pending && previousRound?.reviewTicket === undefined &&
+          source.answer.length <= RESEARCH_REVIEWER_LIMITS.answer;
         const outcome = lane === "light" ? Promise.resolve(LIGHT_LANE_NOT_REVIEWED)
+          : ordinary ? reviewer!.review(source, accountKey).catch(() => REVIEW_FAILED)
           : reviewer!.review(source, accountKey, {
               collectOnly,
               ...(previousRound?.reviewTicket === undefined ? {} : { previousTicket: previousRound.reviewTicket }),
