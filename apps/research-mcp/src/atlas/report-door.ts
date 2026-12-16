@@ -8,7 +8,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
-import { researchContributorAccessConfigFromEnv } from "../config.js";
+import { researchAccessPoolOptions, researchContributorAccessConfigFromEnv } from "../config.js";
 import { displayNameProblem, participantKeyFor, publicOriginFrom, secretFromBase64Url } from "./participation.js";
 import { REPORT_FIELDS, reportPath, reportResearchProblems, reportResearchSchema, reportTextProblem } from "./report-pages.js";
 
@@ -66,7 +66,7 @@ export function atlasReportDoorFromEnv(env: NodeJS.ProcessEnv = process.env): At
     }
     const settings = { publicOrigin, sessionKey, participantSecret, identitySecret: access.identitySecret };
     return {
-      store: new PostgresAtlasReportStore({ connectionString: access.connectionString, schema: access.schema, ssl: access.ssl }),
+      store: new PostgresAtlasReportStore(researchAccessPoolOptions(access)),
       participantKeyFor: (subject) => participantKeyFor(settings, subject),
       publicOrigin,
     };

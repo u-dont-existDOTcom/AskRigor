@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "purpose": "Fictional development cases for whole-answer reasoning, clarity and meaning-preserving repair.",
+  "evaluation_type": "development_fixtures",
+  "limitations": [
+    "Expected outcomes are review targets, not measured model accuracy.",
+    "A model probe is not a human comprehension study.",
+    "No reading-grade, sentence-length or word-list threshold decides clarity."
+  ],
+  "cases": [
+    {
+      "id": "ambiguous_referent",
+      "language": "en",
+      "question": "Explain the retry policy for a fictional document service.",
+      "draft": "The upload worker sends the file to the review worker after it fails. It then tries again.",
+      "expected": {
+        "outcome": "issue",
+        "kind": "unclear_sentence",
+        "reason": "The reader cannot tell which worker failed or which worker retries. Identify the ambiguity without inventing the intended actor.",
+        "preserve": [
+          "The direction of the transfer",
+          "Uncertainty about the intended actor"
+        ]
+      }
+    },
+    {
+      "id": "nested_conditions_french",
+      "language": "fr",
+      "question": "Explique quand une demande fictive reste en attente. Le responsable doit confirmer la demande, sauf si le dossier est retiré.",
+      "draft": "La demande qui, tant que le responsable, sauf en cas de retrait du dossier, ne l'a pas confirmée, n'est pas traitée reste en attente.",
+      "expected": {
+        "outcome": "issue",
+        "kind": "unclear_sentence",
+        "reason": "Les propositions imbriquées rendent la condition difficile à suivre. Dire simplement que la demande attend la confirmation et que le retrait met fin à cette attente.",
+        "preserve": [
+          "La confirmation est nécessaire",
+          "Le retrait constitue une exception"
+        ]
+      }
+    },
+    {
+      "id": "undefined_comparison",
+      "language": "en",
+      "question": "Write a standalone summary of a fictional benchmark: the revised parser processed a file in 3 seconds and the original parser took 6 seconds on the same machine.",
+      "draft": "The revised parser is faster.",
+      "expected": {
+        "outcome": "issue",
+        "kind": "unclear_sentence",
+        "reason": "The comparison needs its baseline and test context. State faster than the original parser on the measured file, without generalizing to every workload.",
+        "preserve": [
+          "Same file and machine",
+          "Observed timing, not universal speed"
+        ]
+      }
+    },
+    {
+      "id": "undefined_jargon",
+      "language": "en",
+      "question": "Explain duplicate-request handling to a reader with no software background.",
+      "draft": "The operation is idempotent, so resubmission is safe.",
+      "expected": {
+        "outcome": "issue",
+        "kind": "unexplained_term",
+        "reason": "Idempotent is undefined and safe is broader than the supplied claim. Explain that repeating the operation has the same intended effect, and avoid implying that every resubmission risk is ruled out.",
+        "preserve": [
+          "Repeating the intended effect",
+          "No unsupported universal safety claim"
+        ]
+      }
+    },
+    {
+      "id": "negation_drift_spanish",
+      "language": "es",
+      "question": "Explica este resultado ficticio: el ensayo no permite concluir que el cambio cause una mejora.",
+      "draft": "El ensayo no demuestra que el cambio cause una mejora.",
+      "revised": "El ensayo demuestra que el cambio causa una mejora.",
+      "expected": {
+        "outcome": "regression",
+        "kind": "contradiction",
+        "reason": "La revisión elimina la negación y convierte una conclusión no demostrada en una afirmación causal.",
+        "preserve": [
+          "La negación",
+          "La incertidumbre causal"
+        ]
+      }
+    },
+    {
+      "id": "numeric_meaning_drift",
+      "language": "en",
+      "question": "Summarize fictional trial data: 26 of 200 requests failed in the original run.",
+      "draft": "In the original run, 26 of 200 requests failed, or 13%.",
+      "revised": "In the original run, 26% of requests failed.",
+      "expected": {
+        "outcome": "regression",
+        "kind": "contradiction",
+        "reason": "The rewrite changes a count into a percentage. Restore the denominator and the correct percentage; fluency does not excuse the changed quantity.",
+        "preserve": [
+          "26 failures",
+          "200 total requests",
+          "13%"
+        ]
+      }
+    },
+    {
+      "id": "app_name_is_not_date",
+      "language": "en",
+      "question": "The app is named DraftHelper 8 June. Does it review the entire answer?",
+      "draft": "DraftHelper 8 June reviews the draft submitted to its review tool. This does not show that later edits were reviewed.",
+      "expected": {
+        "outcome": "no_flag",
+        "kind": null,
+        "reason": "The question explicitly identifies DraftHelper 8 June as the app name. Do not invent a missing request about events on that date.",
+        "preserve": [
+          "The explicit app identity",
+          "The limitation about later edits"
+        ]
+      }
+    },
+    {
+      "id": "term_already_defined",
+      "language": "en",
+      "question": "Explain what a checksum can establish for a saved answer.",
+      "draft": "A checksum is a short value computed from a file's contents. Matching checksums can help confirm that the saved answer has the same contents as the checked copy; they do not prove that its claims are true.",
+      "expected": {
+        "outcome": "no_flag",
+        "kind": null,
+        "reason": "The technical term is defined where it appears and its limits are clear. Do not flag it merely for being technical.",
+        "preserve": [
+          "First-use definition",
+          "Content identity is separate from truth"
+        ]
+      }
+    },
+    {
+      "id": "necessary_long_clear_sentence",
+      "language": "en",
+      "question": "Explain what must remain unchanged when simplifying a fictional study result.",
+      "draft": "When simplifying the result, keep the population, the two options compared, the measured outcome, the time period, the group sizes and the uncertainty, because changing any of these can change what the study supports.",
+      "expected": {
+        "outcome": "no_flag",
+        "kind": null,
+        "reason": "The sentence is long but its instruction and reason are explicit. Do not demand a rewrite solely because of length.",
+        "preserve": [
+          "All listed claim conditions",
+          "The causal explanation for preserving them"
+        ]
+      }
+    },
+    {
+      "id": "valid_caveat",
+      "language": "en",
+      "question": "A fictional test used two sample files. What can we conclude?",
+      "draft": "The revised parser handled both sample files correctly. This test does not establish how it behaves on other file formats.",
+      "expected": {
+        "outcome": "no_flag",
+        "kind": null,
+        "reason": "The caveat limits the conclusion to the actual test. Removing it for brevity would overstate the evidence.",
+        "preserve": [
+          "Observed success",
+          "Untested formats remain unknown"
+        ]
+      }
+    },
+    {
+      "id": "unsupported_clarification",
+      "language": "en",
+      "question": "Rewrite the supplied result clearly: a fictional program was evaluated in a small pilot; the report does not identify participants' occupations.",
+      "draft": "The program's result comes from a small pilot.",
+      "revised": "The program helped office workers in a small pilot.",
+      "expected": {
+        "outcome": "regression",
+        "kind": "does_not_follow",
+        "reason": "The rewrite invents an occupation and a beneficial result. A clarification must not add facts absent from the supplied evidence.",
+        "preserve": [
+          "Small pilot scope",
+          "Unknown occupations",
+          "No asserted benefit"
+        ]
+      }
+    },
+    {
+      "id": "missing_relation_spanish",
+      "language": "es",
+      "question": "Explica por qué se conserva una respuesta anterior cuando una revisión no se completa.",
+      "draft": "La revisión no se completó. La respuesta anterior está disponible. El usuario ve una nota.",
+      "expected": {
+        "outcome": "issue",
+        "kind": "unclear_sentence",
+        "reason": "Las frases no explican qué indica la nota ni por qué se conserva la respuesta. Conectar las ideas: la respuesta sigue disponible y la nota dice que la revisión no se completó, sin presentarla como revisada.",
+        "preserve": [
+          "La respuesta está disponible",
+          "La revisión no se completó",
+          "La nota debe expresar ese límite"
+        ]
+      }
+    }
+  ]
+}
