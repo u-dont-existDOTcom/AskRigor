@@ -160,6 +160,10 @@ describe("checked-in review previews", () => {
     expect(ash.checks.funding.status).toBe("Falls short");
     expect(who.checks.funding.status).toBe("Falls short");
     expect(ash.sources.payer?.quote).toContain("approved by the ASH Guideline Oversight Subcommittee");
+    expect(ash.sources["original-funding"]?.quote).toContain("wholly funded by ASH, a nonprofit medical specialty society that represents hematologists");
+    expect(ash.checks.funding.refs).toEqual(expect.arrayContaining(["original-funding", "original-panel", "payer"]));
+    expect(ash.coverage.funders.complete).toBe(true);
+    expect(ash.payers[0]).toMatchObject({ direct: "no", control: expect.stringContaining("nonprofit medical specialty society") });
     expect(who.checks.funding.refs).toEqual(expect.arrayContaining(["hrp-department", "maker-role", "maker-draft"]));
     expect(who.sources["maker-role"]?.quote).toContain("Work on the guideline was initiated by the WHO Department of Sexual and Reproductive Health and Research");
     expect(who.sources["maker-role"]?.quote).toContain("Doris Chou of the WHO Department of Sexual and Reproductive Health and Research managed the guideline development process");

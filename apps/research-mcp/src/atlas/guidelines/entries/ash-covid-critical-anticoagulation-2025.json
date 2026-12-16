@@ -93,7 +93,7 @@
     "original-funding": {
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6",
       "page": "Original guideline, PDF p. 6, funding",
-      "quote": "wholly funded by ASH",
+      "quote": "wholly funded by ASH, a nonprofit medical specialty society that represents hematologists",
       "depth": "extract",
       "date": "2026-12-12",
       "access": "official index"
@@ -5999,7 +5999,7 @@
   "payers": [
     {
       "name": "American Society of Hematology",
-      "control": "ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
+      "control": "ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
       "direct": "no",
       "refs": [
         "original-funding",
