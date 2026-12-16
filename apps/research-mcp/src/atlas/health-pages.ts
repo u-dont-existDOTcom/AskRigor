@@ -191,7 +191,7 @@ export async function loadAtlasHealth(source: AtlasPageSource, readerLayout = fa
 /** A category with nothing in it yet still has a page. */
 export async function loadAtlasSubcategory(source: AtlasPageSource, subcategoryKey: string, readerLayout = false,
   category = readerLayout ? READER_HEALTH : HEALTH): Promise<AtlasSubcategoryModel | undefined> {
-  const subcategory = category === SOCIETY_AND_HISTORY ? { key: category.key, label: category.label }
+  const subcategory: AtlasSubcategory | undefined = category === SOCIETY_AND_HISTORY ? { key: category.key, label: category.label }
     : category.subcategories.find(({ key }) => key === subcategoryKey);
   if (subcategory === undefined) return undefined;
   const order = (left: ShownFinding, right: ShownFinding) =>
@@ -203,10 +203,17 @@ export async function loadAtlasSubcategory(source: AtlasPageSource, subcategoryK
     placed.findings.filter(({ places }) => matches(places)).map(({ finding }) => finding).sort(order);
   const reportsFor = (matches: (places: ItemPlaces) => boolean) =>
     placed.reports.filter(({ places }) => matches(places)).map(({ report }) => report);
-  const home = (places: ItemPlaces) => places.home === subcategoryKey;
-  const elsewhere = (places: ItemPlaces) => places.alsoIn.includes(subcategoryKey);
-  const findings = findingsFor(home);
-  const reports = reportsFor(home);
+  // First place in each group, preserving home then slot order. Society is a group of its own.
+  const sameGroup = new Set(readerLayout && category !== SOCIETY_AND_HISTORY
+    ? category.subcategories.filter(({ group }) => group === subcategory.group).map(({ key }) => key)
+    : [subcategoryKey]);
+  const own = ({ home, alsoIn }: ItemPlaces) => {
+    if (!readerLayout || (home !== undefined && sameGroup.has(home))) return home === subcategoryKey;
+    return alsoIn.find((key) => sameGroup.has(key)) === subcategoryKey;
+  };
+  const elsewhere = (places: ItemPlaces) => places.alsoIn.includes(subcategoryKey) && !own(places);
+  const findings = findingsFor(own);
+  const reports = reportsFor(own);
   return { category: { key: category.key, label: category.label }, subcategory, findings, reports,
     ...(readerLayout ? { filedElsewhere: { findings: findingsFor(elsewhere), reports: reportsFor(elsewhere) } } : {}),
     glance: glanceOf(findings, reports, placed.glanceRows.filter((row) => row.subcategoryKey === subcategoryKey)) };

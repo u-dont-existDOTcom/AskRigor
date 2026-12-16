@@ -2278,17 +2278,15 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(other).toContain('href="/atlas/society-and-history">Society and history</a>');
 
     const lungPage = (await text(enabled, "/atlas/health/lungs-breathing-and-allergies")).body;
-    expect(lungPage).toContain("<h2>Also about this, filed elsewhere</h2>");
-    const [lungHome, lungElsewhere] = lungPage.split("<h2>Also about this, filed elsewhere</h2>");
-    expect(lungHome).toContain(`href="/atlas/findings/${shown.hip}"`);
-    expect(lungHome).not.toContain(`href="/atlas/findings/${shown.effect}"`);
-    expect(lungElsewhere).toContain(`href="/atlas/findings/${shown.effect}"`);
+    expect(lungPage).not.toContain("<h2>Also about this, filed elsewhere</h2>");
+    expect(lungPage).toContain(`href="/atlas/findings/${shown.hip}"`);
+    expect(lungPage).toContain(`href="/atlas/findings/${shown.effect}"`);
     const society = await text(enabled, "/atlas/society-and-history");
     expect(society.response.status).toBe(200);
     expect(society.body).toContain('<p class="meta"><a href="/atlas">Atlas</a></p>');
-    const [societyHome, societyElsewhere] = society.body.split("<h2>Also about this, filed elsewhere</h2>");
-    expect(societyHome).toContain(`href="/atlas/findings/${shown.nothingFound}"`);
-    expect(societyElsewhere).toContain(`href="/atlas/findings/${shown.effect}"`);
+    expect(society.body).not.toContain("<h2>Also about this, filed elsewhere</h2>");
+    expect(society.body).toContain(`href="/atlas/findings/${shown.nothingFound}"`);
+    expect(society.body).toContain(`href="/atlas/findings/${shown.effect}"`);
     expect((await text(enabled, "/atlas/health/society-and-history")).response.status).toBe(404);
 
     const finding = (await text(enabled, `/atlas/findings/${shown.effect}`)).body;
@@ -2302,6 +2300,36 @@ describe("the Health pages (owner answer 229a)", () => {
     expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toHaveLength(2);
     await review.run({ action: "place_items", placements: [{ item: shown.effect, subcategory: "vaccines", also_in: [] }] });
     expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toBeUndefined();
+  });
+
+  it("lists the first place per group as its own and keeps the home trail", async () => {
+    const { source, shown, placements } = await placed();
+    await placements.setPlacements([
+      { itemNumber: shown.effect, categoryKey: "health", subcategoryKey: "lungs-breathing-and-allergies",
+        alsoIn: [{ categoryKey: "health", subcategoryKey: "vaccines" }] },
+      { itemNumber: shown.hip, categoryKey: "health", subcategoryKey: "gut-health",
+        alsoIn: [{ categoryKey: "health", subcategoryKey: "supplements" }] },
+      { itemNumber: shown.nothingFound, categoryKey: "health", subcategoryKey: "gut-health",
+        alsoIn: [{ categoryKey: "health", subcategoryKey: "bladder-and-kidneys" }] },
+    ], at);
+    const reader = await serve(pages(source, { readerPages: true }));
+    const health = (await text(reader, "/atlas/health")).body;
+    const vaccines = (await text(reader, "/atlas/health/vaccines")).body;
+    const finding = (await text(reader, `/atlas/findings/${shown.effect}`)).body;
+    const homeLinks = (await text(reader, "/atlas")).body;
+    expect(health).toContain('href="/atlas/health/vaccines">Vaccines</a> <span class="meta">(1 item)');
+    expect(vaccines).toContain(`href="/atlas/findings/${shown.effect}"`);
+    expect(vaccines).not.toContain("Also about this, filed elsewhere");
+    expect(finding).toContain('href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a>');
+    expect(finding).toContain('Also in: <a href="/atlas/health/vaccines">Vaccines</a>');
+    expect(homeLinks).toContain("See the findings about society and history");
+    const supplements = (await text(reader, "/atlas/health/supplements")).body;
+    expect(supplements).toContain(`href="/atlas/findings/${shown.hip}"`);
+    expect(supplements).not.toContain("Also about this, filed elsewhere");
+    const bladder = (await text(reader, "/atlas/health/bladder-and-kidneys")).body;
+    const [own, elsewhere] = bladder.split("<h2>Also about this, filed elsewhere</h2>");
+    expect(own).not.toContain(`href="/atlas/findings/${shown.nothingFound}"`);
+    expect(elsewhere).toContain(`href="/atlas/findings/${shown.nothingFound}"`);
   });
 
   it("links Society from the Atlas home only while reader pages are enabled", async () => {
@@ -2358,7 +2386,7 @@ describe("the Health pages (owner answer 229a)", () => {
     expect((await loadAtlasSubcategory(source, "sleep", true))?.findings.map(({ publicationNumber }) => publicationNumber))
       .not.toContain(shown.lowDose);
     expect((await loadAtlasSubcategory(source, "eyes", true))?.filedElsewhere?.findings).toEqual([]);
-    expect((await loadAtlasSubcategory(source, "cancer", true))?.filedElsewhere?.findings)
+    expect((await loadAtlasSubcategory(source, "cancer", true))?.findings)
       .toMatchObject([{ publicationNumber: shown.lowDose }]);
   });
 
@@ -2371,7 +2399,7 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(await reports.decideReport({ publicId, verdict: "publish", aiWarning: null, reason: null, research: null,
       categoryKey: "health", subcategoryKey: "toxins-and-detox", at })).toBe("published");
     await placements.setPlacements([{ itemNumber: publicId, categoryKey: "health", subcategoryKey: "toxins-and-detox",
-      alsoIn: [{ categoryKey: "health", subcategoryKey: "sleep" }] }], at);
+      alsoIn: [{ categoryKey: "health", subcategoryKey: "diet-and-weight" }, { categoryKey: "health", subcategoryKey: "sleep" }] }], at);
     const source = new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore(), placements, reports });
     const reader = await serve(pages(source, { readerPages: true }));
     const health = (await text(reader, "/atlas/health")).body;
@@ -2381,6 +2409,9 @@ describe("the Health pages (owner answer 229a)", () => {
     const sleep = (await text(reader, "/atlas/health/sleep")).body;
     const [home, elsewhere] = sleep.split("<h2>Also about this, filed elsewhere</h2>");
     const reportLink = `href="/atlas/reports/${publicId}"`;
+    const weight = (await text(reader, "/atlas/health/diet-and-weight")).body;
+    expect(weight).toContain(reportLink);
+    expect(weight).not.toContain("Also about this, filed elsewhere");
     expect(home).not.toContain(reportLink);
     expect(elsewhere).toContain(reportLink);
     expect(elsewhere).toContain("<h3>People’s reports</h3>");
