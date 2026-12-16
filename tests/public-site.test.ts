@@ -160,6 +160,7 @@ describe("AskRigor public site", () => {
     expect(trust).toContain('href="/how-to-research"');
 
     const page = await pageHtml("site/how-well-it-works/index.html");
+    expect(page).toContain("AskRigor doesn't read, such as supplements and figure images.");
     const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
     expect(october).toContain("Each invented report with an error was short and carried one clear error.");
     expect(october).toContain("of the 51 problems the answers reported, none was found false.");
