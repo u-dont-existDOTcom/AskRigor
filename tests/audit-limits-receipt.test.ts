@@ -54,8 +54,15 @@ afterAll(() => {
 function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude") {
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({
-    registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
-      handlers.set(name, execute);
+    registerTool: (name: string, config: { outputSchema?: { parse: (value: unknown) => unknown } }, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
+      handlers.set(name, async (input, extra) => {
+        const result = await execute(input, extra);
+        // Match the server's strict runtime check (the published tool list stays frozen).
+        if (result.structuredContent?.full_text_guidance !== undefined) {
+          expect(config.outputSchema?.parse(result.structuredContent)).toHaveProperty("full_text_guidance", result.structuredContent.full_text_guidance);
+        }
+        return result;
+      });
     },
   } as unknown as McpServer, { findingsLibrary: false, mcpSurface: surface });
   return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, {});
@@ -212,8 +219,12 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
         { claim: "An invented broad claim", capability: "cannot_support", reason: "Invented limit", evidence_block_ids: [] }],
     } });
     expect(review.isError).not.toBe(true);
-    const { verified } = receiptOf(review);
+    const { verified, token } = receiptOf(review);
     expect(verified.kind).toBe("review_audit");
+    const guidance = receiptReadingNote(token, SECRET);
+    expect(guidance).not.toBe("");
+    expect(review).toHaveProperty("structuredContent.full_text_guidance", guidance);
+    expect((review.content as Array<{ text: string }>)[0]!.text).toContain(guidance);
     for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
   });
 
@@ -329,6 +340,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     const limits = auditLimitsResultNote(token, SECRET, finalCheck);
     expect(limits).not.toBe("");
     expect(validated.structuredContent?.audit_limits_guidance).toBe(limits);
+    expect(validated.structuredContent?.full_text_guidance).toBe(reading);
     expect(textOf(validated)).toBe(`validate study method audit completed. ${reading} ` +
       `${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI} ${limits}`);
     expect(textOf(validated).split(limits)).toHaveLength(2);

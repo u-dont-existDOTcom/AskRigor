@@ -212,20 +212,25 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
       "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
       "that cites this study as a key source without saying how it was read.";
-    const text = async (name: string, input: Record<string, unknown>) =>
-      ((await client.callTool({ name, arguments: input })).content as Array<{ text: string }>)[0]!.text;
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
-    expect(await text("acquire_open_full_text", { doi: DOI })).toContain(sentence);
+    const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
+    expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);
+    expect(whole).toHaveProperty("structuredContent.full_text_guidance", sentence);
     const index = documentIndex("Synthetic method-rich source paragraph. ".repeat(4_000));
     acquire.mockResolvedValueOnce(acquisition(index));
     const first = await call("acquire_open_full_text", { doi: DOI });
     expect(first.coverage_receipt.exhausted).toBe(false);
+    expect(first).not.toHaveProperty("full_text_guidance");
     const handle = first.coverage_receipt.document_handle;
     let last = "";
     for (let page = 0; page < 100; page += 1) {
       const response = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: handle } });
       last = (response.content as Array<{ text: string }>)[0]!.text;
-      if ((response.structuredContent as { coverage_receipt: { exhausted: boolean } }).coverage_receipt.exhausted) break;
+      if ((response.structuredContent as { coverage_receipt: { exhausted: boolean } }).coverage_receipt.exhausted) {
+        expect(response).toHaveProperty("structuredContent.full_text_guidance", sentence);
+        break;
+      }
+      expect(response).not.toHaveProperty("structuredContent.full_text_guidance");
       expect(last).not.toContain(sentence);
     }
     expect(last).toContain(sentence);
