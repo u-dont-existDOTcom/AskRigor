@@ -141,7 +141,7 @@ describe("AskRigor public site", () => {
 
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
-    const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass.";
+    const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
     const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     for (const figure of [
       "so we test it and publish what we find:",
@@ -151,6 +151,7 @@ describe("AskRigor public site", () => {
       "We didn't test the same AI without AskRigor to compare.",
       "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh)",
       "30 faults in six long answers",
+      "checklist, which runs only on our own accounts while we test it,",
       "caught 7 to 13 of them in either of two tries, depending on how it read them and who scored it",
       oneTry,
       "December 2026, Claude Opus 5.5 at medium effort, run in Claude Code"
