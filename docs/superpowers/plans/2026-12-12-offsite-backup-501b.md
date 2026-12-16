@@ -108,8 +108,11 @@ left open; see "Decided by the owner" below.
 - [ ] age identity made offline. The public key and the upload key go on the server (root, 0600).
 - [ ] Before any copy: the final words of the privacy-page sentence approved. The sentence and the activation step's
   statements are published in the installing release before its first copy.
-- [ ] Operator rehearsal with invented data: the opt-in PostgreSQL test with real `age`, `tar` and the target `curl`,
-  secrets file included (owner decision 510a).
+- [x] Operator rehearsal with invented data: the opt-in PostgreSQL test with real `age`, `tar` and the target `curl`,
+  secrets file included (owner decision 510a). [Rehearsal record](https://github.com/u-dont-existDOTcom/owner-pages/blob/6228fe405bb0b4b2cf4c1e386a698f7c1f09c15b/askrigor/gpt-work/2026-12-15/GPT-ACTIVE-2026-12-16.md#locked-backup-rehearsal): passed at review head
+  `f40c76ba22b75a81b49910e186253c8fdf92841d` with the original six-file list. Before installing, rerun the
+  acceptance on the reviewed seven-file release candidate (including #556), as install step 1 requires; no
+  actual provider or production data was involved in the earlier rehearsal.
 - [ ] Release installs the scripts and units and runs one copy. The owner's first restore test passes, with the
   secrets file unlocked and its listed names checked. A fresh copy is made just before the timers are enabled.
 - [ ] On day 15 after the first copy, list the versions overdue for deletion and any older than 14 days (runbook owner
