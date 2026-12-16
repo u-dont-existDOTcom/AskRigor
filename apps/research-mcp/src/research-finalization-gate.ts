@@ -3391,6 +3391,9 @@ export function finalizeResearch(
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
   // to it or by its identifier in the prose a reader sees (the owner, 5 Nov 2026; source-reading.ts).
   const readings: Array<AnswerReading | undefined> = [];
+  // A paper read elsewhere still needs an accepted lead. Wait for the matching lead, retry and open-copy
+  // checks below before requiring a lower depth. Use the source's index so one declaration cannot clear another.
+  const outsideDepthChecks = new Map<number, CheckRule>();
   // What each key source's receipts show of it, a forum thread's read among them.
   const shownReadings: Array<ReadonlySet<ShownReading>> = [];
   const citedSources = new Set<number>();
@@ -3443,7 +3446,15 @@ export function finalizeResearch(
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
     } else if ((source.read_depth === "full_text_audited" && !audited) ||
                (source.read_depth === "full_text_read" && !read)) {
-      addBlockingStep("read_depth", "declaration", joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`));
+      const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
+          source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
+        outsideDepthChecks.set(index, joinRules(
+          rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts. `,
+          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`));
+      } else {
+        addBlockingStep("read_depth", "declaration", step);
+      }
     }
     readings[index] = threadReading ?? verifiedAnswerReading(source.read_depth,
       { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
@@ -3559,6 +3570,9 @@ export function finalizeResearch(
     }
     const target = isDoi(id) ? source.id : knownDoi;
     addStep("research", source.status === "validated" ? joinRules(joinRules(rule`For ${source.id}: acquire_open_full_text${target === source.id ? rule`` : rule` (DOI ${target})`}, continue_open_full_text until exhausted, `, "then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, "), rule`the acquisition receipt lets you list it as lead_only. ${LEAD_RECEIPT_SEARCH_RULE}`) : joinRules(rule`Try acquire_open_full_text for ${source.id}${target === source.id ? rule`` : rule` (DOI ${target})`} `, rule`before treating it as lead_only; pass the research_receipt it returns. ${LEAD_RECEIPT_SEARCH_RULE}`));
+  }
+  for (const [index, step] of outsideDepthChecks) {
+    if (readings[index] !== "other_tool") addBlockingStep("read_depth", "declaration", step);
   }
   for (const caveat of unreadStudiesCaveats(unreadStudies)) requireLimit(caveat, caveat);
   // How each cited key source was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing
@@ -5572,7 +5586,11 @@ export function finalizeResearch(
     if (fullReads.length > 0) return withFigures("search_copy_read");
     const linked = new Set(links.linkIds.map(normalizeIdentifier));
     const declared = input.key_sources.find((key) => linked.has(normalizeIdentifier(key.id)))?.read_depth;
-    return withFigures(declared === "full_text_audited" || declared === "full_text_read" || declared === "partial_text" ||
+    // A full reading through another tool belongs to the answer. Sign only what AskRigor read on the card.
+    if (declared === "full_text_read") {
+      return withFigures(receiptReadings(receipts, false).has("abstract_only") ? "abstract_only" : "not_read");
+    }
+    return withFigures(declared === "full_text_audited" || declared === "partial_text" ||
       declared === "atlas_checked" || declared === "secondary_only" ? declared
       : declared === "abstract_only" || declared === "conference_abstract" ? "abstract_only" : "not_read");
   };
