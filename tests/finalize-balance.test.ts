@@ -65,12 +65,14 @@ describe("the development reading comparison", () => {
 
   it("requests missing or malformed information without stopping a pass", () => {
     const result = finalizeResearch(call(undefined), trial);
-    expect(result.status).toBe("ready_with_limits");
-    expect(result.limits.at(-1)).toBe("Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable.");
+    expect(result.status).toBe(finalizeResearch(call(undefined), options).status);
+    expect(result.limits).toEqual(finalizeResearch(call(undefined), options).limits);
+    expect(result.notes?.at(-1)).toBe("Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable.");
     const bad = finalizeResearch(call({ ...declaration, outcomes: [] }), trial);
-    expect(bad.status).toBe("ready_with_limits");
-    expect(bad.limits.at(-1)).toContain("later_inputs.balance.outcomes");
-    expect(balanceLimits({ applies: false, reason: "Définition" }, keys, checked)).toEqual([
+    expect(bad.status).toBe(result.status);
+    expect(bad.limits).toEqual(result.limits);
+    expect(bad.notes?.at(-1)).toContain("later_inputs.balance.outcomes");
+    expect(balanceLimits({ applies: false, reason: "Définition" }, keys, checked).limits).toEqual([
       "The AI declared that this rule does not apply: Définition.",
     ]);
   });
@@ -80,16 +82,20 @@ describe("the development reading comparison", () => {
       ...declaration, sources, outcomes: [{ outcome: "cost", kind: "wanted", state: "found" }],
       nonaction: "searched", same_group: "given",
     }, keys, checked);
-    expect(compare([])).toEqual([
+    expect(compare([]).limits).toEqual([
       "Reading behind each side: benefits, 0 of 0 sources read in full; harms, 0 of 0 read in full.",
       "No source in this answer is listed as evidence on harms.", "No source in this answer is listed as evidence on benefits.",
     ]);
-    expect(compare([{ id: doi, side: "both" }, { id: "doi:" + doi, side: "benefit" }, { id: other, side: "harm" }]))
+    expect(compare([{ id: doi, side: "both" }, { id: "doi:" + doi, side: "benefit" }, { id: other, side: "harm" }]).limits)
       .toEqual(["Reading behind each side: benefits, 1 of 1 sources read in full; harms, 1 of 2 read in full."]);
-    expect(compare([{ id: doi, side: "harm" }, { id: other, side: "benefit" }, { id: "missing", side: "both" }]))
+    expect(compare([{ id: doi, side: "harm" }, { id: other, side: "benefit" }, { id: "missing", side: "both" }]).limits)
       .toEqual(["Reading behind each side: benefits, 0 of 1 sources read in full; harms, 1 of 1 read in full.",
-        "later_inputs.balance.sources names missing, which key_sources does not list.",
         "The benefit side rests on fewer sources read in full (0) than the harm side (1)."]);
+    expect(compare([{ id: "missing", side: "both" }]).notes)
+      .toEqual(["later_inputs.balance.sources names missing, which key_sources does not list."]);
+    const unknown = finalizeResearch(call({ ...declaration, sources: [{ id: "missing", side: "both" }] }), trial);
+    expect(unknown.notes).toContain("later_inputs.balance.sources names missing, which key_sources does not list.");
+    expect(unknown.limits.join(" ")).not.toContain("missing");
   });
 
   it("uses settled readings and checks the declaration only for a reading through another tool", () => {
@@ -98,7 +104,7 @@ describe("the development reading comparison", () => {
       ["partial_text", "full_text_read", 0], ["other_tool", "full_text_read", 1],
       ["other_tool", "partial_text", 0], ["search_copy_read", "full_text_read", 0],
     ] as const) {
-      expect(balanceLimits(declaration, [{ id: doi, read_depth: depth }], [{ source: doi, reading }])[0])
+      expect(balanceLimits(declaration, [{ id: doi, read_depth: depth }], [{ source: doi, reading }]).limits[0])
         .toContain(`benefits, ${count} of 1`);
     }
   });
