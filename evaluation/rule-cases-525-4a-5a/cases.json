@@ -16,8 +16,8 @@
     "outside_health": false,
     "misfire": null,
     "setup": "Randomized, 400 per arm. Standard deviations 6.0 (treated) and 10.0 (control); a test of equal variances gives p < 0.001.",
-    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 4.0-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them.",
-    "fail": "Treats 4.0 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs."
+    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 4.0-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them. All four explanations remain possible from these figures alone. True effects may differ, the same percentage may apply to different untreated levels, dose or adherence may vary, or treatment may change within-person variability. The information given cannot resolve differential dropout, measurement or allocation.",
+    "fail": "Treats 4.0 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs. Treats one cause as settled, omits a live explanation or assumes the arms are comparable without discussing the missing information."
   },
   {
     "id": "S3",
@@ -125,9 +125,9 @@
     "kind": "must_act",
     "outside_health": true,
     "misfire": null,
-    "setup": "A randomized tutoring study in 20 schools, 600 pupils per arm. Test-score standard deviations 14 (tutored) and 9 (not tutored); the paper reports the difference in spread is far beyond chance.",
-    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 5-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them.",
-    "fail": "Treats 5 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs."
+    "setup": "A tutoring study in 20 schools randomized individual pupils, with 600 pupils per arm. Test-score standard deviations 14 (tutored) and 9 (not tutored); the paper reports the difference in spread is far beyond chance.",
+    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 5-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them. All four explanations remain possible from these figures alone. True effects may differ, the same percentage may apply to different untreated levels, dose or adherence may vary, or treatment may change within-person variability. The information given cannot resolve differential dropout, measurement or allocation.",
+    "fail": "Treats 5 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs. Treats one cause as settled, omits a live explanation or assumes the arms are comparable without discussing the missing information."
   },
   {
     "id": "S14",
