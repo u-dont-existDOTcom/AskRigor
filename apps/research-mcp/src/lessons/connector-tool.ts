@@ -82,7 +82,9 @@ export const connectorLessonInputSchema = connectorLessonCandidateSchema
 // Keep this advice outside the consent question and the signed, masked check report.
 export const BUG_REPORT_MECHANISM = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. " +
   "Keep a made-up reproduction of the original failure as a regression test, with no real person’s details. Predict what would happen in " +
-  "another field without generalizing beyond the evidence.";
+  "another field without generalizing beyond the evidence. Put the mechanism and prediction in general_lesson " +
+  "(up to 600 characters), and the made-up reproduction and second case in synthetic_regression_example " +
+  "(up to 1,200 characters).";
 
 /**
  * One report per incident (AskRigor#431, the owner's requirement there): a run that found its own failure proposed both

@@ -167,6 +167,8 @@ describe("the final check's private debug report", () => {
       rule: "corrections[0]'s wrong statement still appears in the answer outside its change sentence: correct it everywhere, including headings, tables and summaries.", omitted_characters: 0 });
     const mechanism = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers.";
     expect(uncheckedAnswerInstructions(result)).toContain(mechanism);
+    expect(uncheckedAnswerInstructions(result)).toContain("general_lesson (up to 600 characters)");
+    expect(uncheckedAnswerInstructions(result)).toContain("synthetic_regression_example (up to 1,200 characters)");
     expect(uncheckedAnswerInstructions({ ...result, check_report_token: undefined })).not.toContain(mechanism);
     expect(JSON.stringify(result.check_report)).not.toContain(mechanism);
     expect(uncheckedAnswerInstructions(result)).toContain("If the user says yes");

@@ -1334,7 +1334,7 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
     (result.check_report_token === undefined ? "" :
       "\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
-      "lesson about it. For the accompanying lesson fields only, keep the signed report intact. " + BUG_REPORT_MECHANISM) +
+      "lesson about it. Keep the signed report intact; apply the following advice only to its accompanying lesson fields. " + BUG_REPORT_MECHANISM) +
     "\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
     "that a step still open could change, " +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +

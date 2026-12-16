@@ -788,6 +788,8 @@ describe("detailed lesson reports on the connector", () => {
     const mechanism = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers.";
     for (const instructions of [inspected.structuredContent?.next_step, textOnly(inspected)[0]]) {
       expect(instructions).toContain(mechanism);
+      expect(instructions).toContain("general_lesson (up to 600 characters)");
+      expect(instructions).toContain("synthetic_regression_example (up to 1,200 characters)");
       expect(instructions).toContain(`show the deidentified report and its details in your reply and ask them directly: "${question}"`);
       expect(instructions).toContain("Wait for their yes to that report before calling submit_lesson_candidate with it.");
       expect(instructions).toContain("Tell the person what the submission returned");
@@ -817,6 +819,8 @@ describe("detailed lesson reports on the connector", () => {
     const notes = (finalized.structuredContent?.notes as string[] | undefined) ?? [];
     const followUp = notes.find((note) => note.startsWith("When the user agrees to send the correction report"));
     expect(followUp).toContain(mechanism);
+    expect(followUp).toContain("general_lesson (up to 600 characters)");
+    expect(followUp).toContain("synthetic_regression_example (up to 1,200 characters)");
     expect(JSON.stringify(finalized.structuredContent?.caveats)).not.toContain(mechanism);
     expect(followUp).toContain("pass its preventing_rule and any missing_rule exactly as shown to submit_lesson_candidate");
     expect(followUp).toContain("Include the candidate ID when the receipt gives one.");
