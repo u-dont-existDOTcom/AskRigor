@@ -144,6 +144,8 @@ describe("AskRigor public site", () => {
     const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass.";
     const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     for (const figure of [
+      "so we test it and publish what we find:",
+      "checks its sources, numbers and retractions",
       "16 study reports and papers holding 14 known errors",
       "caught all 14 and raised no false alarm",
       "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh)",
