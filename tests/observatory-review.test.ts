@@ -48,6 +48,12 @@ describe("local Observatory review", () => {
     expect(report.pairs[0].effects.map(e => e.labels).flat().sort()).toEqual(["failure", "success"]);
     expect(report.records.map(r => r.action)).toEqual(["inspect", "inspect"]);
     expect(JSON.stringify(report)).not.toMatch(/quality_score|receipt_name|publication_status|replication_verified/);
+    const link = result.data.relationships[0];
+    const conflict = { ...link, provider_reported_outcome: "mixed" };
+    expect(review({ observations: [lead], forrt: [link, link] }).pairs[0].forrt).toHaveLength(1);
+    for (const forrt of [[link, conflict], [conflict, link]]) {
+      expect(() => review({ observations: [lead], forrt })).toThrow();
+    }
     const reversed = review({ observations: [{ ...lead, original: comparison, comparison: original }],
       forrt: result.data.relationships });
     expect(reversed.pairs[0].forrt).toEqual([]);
@@ -113,6 +119,33 @@ describe("local Observatory review", () => {
       expect(report.pairs).toEqual([]);
       expect(() => batch({ ...event, label: "success" })).toThrow();
     }
+  });
+
+  it("does not reapply a copied check after a change or silently drop an earlier hold", () => {
+    const first = { ...lead, check };
+    const revision = { ...first, label: "success", observed: "2026-12-12" };
+    const pending = batch(first, revision);
+    expect(pending.records[0].action).toBe("recheck");
+    expect(pending.records[0].check).toBeUndefined();
+    expect(pending.records[0].history[0].snapshot).toMatchObject({ label: "failure", check });
+    expect(pending.pairs[0].effects[0].recheck).toBe(true);
+    const held = { ...first, check: { ...check, identity: "mismatch" } };
+    expect(batch(held, revision).pairs).toEqual([]);
+    const fresh = { ...revision, check: { ...check, forDigest: pending.records[0].digest } };
+    expect(batch(held, fresh).records[0].action).toBe("review_recorded");
+    expect(batch(held, fresh).pairs).toHaveLength(1);
+    expect(batch(first, { ...revision, check: { ...check, forDigest: "a".repeat(64) } }).records[0].action)
+      .toBe("recheck");
+  });
+
+  it("flags a source effect ID assigned to incompatible claims, even across pairs", () => {
+    const other = { ...second, upstream: lead.upstream };
+    const changedPair = { ...lead, comparison: "10.5555/other", key: "other" };
+    expect(batch(lead, other, changedPair).upstreamConflicts).toEqual([
+      { upstream: lead.upstream, keys: ["drug", "association", "other"] },
+    ]);
+    expect(batch(lead, { ...lead, key: "copy" }).upstreamConflicts).toEqual([]);
+    expect(batch(lead, second).upstreamConflicts).toEqual([]);
   });
 
   it("rejects malformed data without echoing input or accepting arbitrary pages", () => {

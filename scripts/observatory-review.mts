@@ -16,6 +16,7 @@ const count = z.strictObject({
   name: text, part: z.int().nonnegative(), total: z.int().positive(),
 }).refine(({ part, total }) => part <= total);
 const check = z.strictObject({
+  forDigest: z.string().regex(/^[0-9a-f]{64}$/u).optional(),
   identity: z.enum(["matched", "mismatch", "unknown"]),
   scope: z.enum(["matched", "different", "unknown"]),
   location: text, finding: text, impact: text, reply: text,
@@ -75,6 +76,7 @@ function reviewHistory(rows: Row[]) {
   let previous: string | null = null;
   let lastAvailable: Available | null = null;
   let currentCheck: Check | undefined;
+  let held = false;
   let changed = false;
   const history = rows.map(row => {
     if (prior && (row.observed < prior.observed || row.kind !== prior.kind ||
@@ -87,16 +89,22 @@ function reviewHistory(rows: Row[]) {
         changed = true;
         currentCheck = undefined;
       }
-      if (row.check) {
+      // Once revised, a copied note must not vouch for the new bytes.
+      // A prior mismatch stays quarantined until a new check explicitly clears it.
+      if (row.check && (row.check.forDigest === hash || (!changed && !row.check.forDigest))) {
         currentCheck = row.check;
+        held = row.check.identity !== "matched" || row.check.scope !== "matched";
         changed = false;
+      } else if (row.check) {
+        currentCheck = undefined;
+        changed = true;
       }
       lastAvailable = row;
     } else if (row.status === "withdrawn") {
       currentCheck = undefined;
       changed = true;
     }
-    const entry = { observed: row.observed, status: row.status, digest: hash, previous };
+    const entry = { snapshot: row, digest: hash, previous };
     prior = row;
     previous = hash;
     return entry;
@@ -105,14 +113,15 @@ function reviewHistory(rows: Row[]) {
   function action() {
     if (latest.status === "withdrawn") return "recheck";
     if (latest.status !== "available") return "unknown";
+    if (held) return "hold";
     if (changed) return "recheck";
     if (!currentCheck) return "inspect";
-    if (currentCheck.identity !== "matched" || currentCheck.scope !== "matched") return "hold";
     return "review_recorded";
   }
   const active = latest.status === "available" ? currentCheck : undefined;
   return {
-    latest, lastAvailable, history, ...history.at(-1)!, action: action(), check: active,
+    latest, lastAvailable, history, digest: history.at(-1)!.digest, previous: history.at(-1)!.previous,
+    action: action(), check: active,
     percentages: active?.counts?.map(percentage) ?? [],
   };
 }
@@ -125,6 +134,13 @@ const pairKey = (original: string, comparison: string) => JSON.stringify([origin
 export function review(raw: unknown) {
   const { observations, forrt } = input.parse(raw);
   const records = Array.from(Map.groupBy(observations, row => row.key).values(), reviewHistory);
+  const identified = records.map(r => r.latest).filter((row): row is Available =>
+    row.status === "available" && !!row.upstream);
+  const upstreamConflicts = [];
+  for (const [upstream, rows] of Map.groupBy(identified, r => r.upstream!)) {
+    const identities = new Set(rows.map(r => JSON.stringify([r.kind, r.original, r.comparison, r.claim])));
+    if (identities.size > 1) upstreamConflicts.push({ upstream, keys: rows.map(r => r.key) });
+  }
   const pairs = new Map<string, {
     original: string; comparison: string; effects: Map<string, Effect>; forrt: Relationship[];
   }>();
@@ -143,15 +159,21 @@ export function review(raw: unknown) {
     effects.set(effectId, effect);
   }
   const unmatched: Relationship[] = [];
+  const seen = new Map<string, string>();
   for (const relation of forrt ?? []) {
+    const prior = seen.get(relation.relationship_hash);
+    const serialized = JSON.stringify(relation);
+    if (prior && prior !== serialized) throw new Error("Conflicting FORRT records for one hash");
+    if (prior) continue;
+    seen.set(relation.relationship_hash, serialized);
     const a = relation.original_identity.doi;
     const b = relation.repetition_identity.doi;
     const pair = a && b && relation.relationship_kind === "replication" ? pairs.get(pairKey(a, b)) : undefined;
     if (!pair) unmatched.push(relation);
-    else if (!pair.forrt.some(r => r.relationship_hash === relation.relationship_hash)) pair.forrt.push(relation);
+    else pair.forrt.push(relation);
   }
   return {
-    purpose: "local_review_only", records,
+    purpose: "local_review_only", records, upstreamConflicts,
     pairs: Array.from(pairs.values(), p => ({ ...p, effects: [...p.effects.values()] })),
     forrtProvided: forrt !== undefined, unmatched,
   };
