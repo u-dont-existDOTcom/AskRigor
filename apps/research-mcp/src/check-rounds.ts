@@ -240,6 +240,14 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
       const id = digestOf(step.kind, step.text);
       (wasStuck.has(id) ? stuck : open).push({ ...step, consecutive: counts.get(id) ?? 1 });
     }
+    // A lookup can finish during collection, leaving only steps we already gave up on.
+    if (stuck.length > 0 && open.length === 0) {
+      return {
+        status: "stopped", round: previous.n, reason: "stuck",
+        couldNot: stuck.filter((step) => step.kind !== "tool_list"),
+        nextTurn: stuck.filter((step) => step.kind === "tool_list")
+      };
+    }
     return { status: "open", round: previous.n, open, stuck, token: issueRoundToken(previous, options.secret) };
   }
   const round = Math.min(Math.max(1, (previous?.n ?? 0) + (options.countRound === false ? 0 : 1)), CHECK_ROUND_LIMIT);
