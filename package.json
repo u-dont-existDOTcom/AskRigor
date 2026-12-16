@@ -15,6 +15,7 @@
     "typecheck": "tsc -b --pretty false packages/contracts packages/protocol packages/sources packages/evidence-repository apps/research-mcp",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:explorer-parity": "ASKRIGOR_EXPLORER_BASE=${ASKRIGOR_EXPLORER_BASE:-origin/main} vitest run tests/final-check-panel.test.ts",
     "test:site": "tsx scripts/validate-public-site.mts",
     "test:site-deploy": "vitest run tests/public-site-deployment.test.ts",
     "test:live": "NO_COLOR=1 ASKRIGOR_LIVE_TESTS=1 vitest run tests/live-smoke.test.ts",
@@ -71,21 +72,23 @@
     "start:mcp": "node apps/research-mcp/dist/index.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.8.0",
+    "@anthropic-ai/sdk": "1.18.0",
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "fast-xml-parser": "5.12.0",
-    "jose": "6.2.17",
-    "oauth4webapi": "3.8.8",
-    "oidc-provider": "9.15.0",
+    "fast-xml-parser": "5.12.1",
+    "jose": "6.3.1",
+    "oauth4webapi": "3.8.9",
+    "oidc-provider": "9.16.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "markdown-it": "15.0.3",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }

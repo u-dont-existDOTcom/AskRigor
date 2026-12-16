@@ -3,7 +3,7 @@
 - **Owner decisions:** "177a 178a" (read at 20:52 UTC on 25 Oct, owner questions page). 177a: the Atlas app's client
   secret goes to the server from a file the owner saved, moved by a script without anyone seeing it, and votes and
   comments switch on. 178a: release the security updates now, before the owner refreshes the ChatGPT app.
-- **Votes and comments (177a, 20:53 UTC, on the image of #367):** the owner's file held one value of 64 URL-safe
+- <a id="votes-and-comments"></a>**Votes and comments (177a, 20:53 UTC, on the image of #367):** the owner's file held one value of 64 URL-safe
   characters; `participation-on.sh` sent it over SSH's standard input to a host script that wrote it into
   `runtime.env` with `ASKRIGOR_ATLAS_PARTICIPATION=enabled` (73 names; rollback copy
   `runtime.env.before-participation` in `/opt/askrigor/rollbacks/pre-0da58528d5f2cd77764d3dd7f6900cd05c16c4b9/`), and

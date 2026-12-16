@@ -1,6 +1,7 @@
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { coreSectionNames, getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
+import { coreSectionNames, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { undoCardRuleWordingHrp, undoForumReaderHrp, undoWhatPeopleWantHrp } from "./helpers/undo-read-depth.js";
@@ -90,10 +91,9 @@ describe("owner answer 237a: HRP 20.6.37", () => {
     expect(await undoForumReaderHrp(text)).toBe(await undoForumReaderHrp(prior));
   });
 
-  it("keeps Universal at 20.5.46 with its exact existing bytes", async () => {
-    expect(await getProtocolManifest("universal")).toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.46", revisionDate: "2026-10-21",
-      sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
-    });
+  it("preserves this layer's exact Universal 20.5.46 bytes", async () => {
+    const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
+    expect(universal).toContain('<Protocol name="AskRigor.com universal saved instructions" version="20.5.46" revisionDate="2026-10-21"');
+    expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });
 });

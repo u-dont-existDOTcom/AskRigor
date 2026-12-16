@@ -137,6 +137,31 @@ describe("AskRigor Chat/Work authority policy", () => {
     }
   });
 
+  it("records owner answer 497b for the planner's additions under the planning call's ceiling, raising none", () => {
+    const decisions = policy.paidModelInferenceDecisions ?? [];
+    const planning = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_298B")!;
+    const additions = decisions.find(({ decisionId }) => decisionId === "OWNER_ANSWER_497B")!;
+    expect(additions.date).toBe("2026-12-10");
+    expect(additions.scopes).toEqual(["RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS"]);
+    expect(additions.ownerWords).toEqual(["497 497b"]);
+    expect(additions.funding).toBe(planning.funding);
+    // The addition call is counted against the planning call's own caps: the same basis and the same monthly maximum.
+    expect(additions.ceiling.basis).toBe(planning.ceiling.basis);
+    expect(additions.ceiling.maximumModelApiSpendUsdPerMonth).toBe(planning.ceiling.maximumModelApiSpendUsdPerMonth);
+    expect(additions.ceiling.spendBeyondCreditsPermitted).toBe(false);
+    expect(additions.codexOrWorkMayAuthorPaidProposal).toBe(false);
+    expect(evaluateGateRequest(policy, request({
+      actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null, modelApiSpendUsd: 2,
+      modelApiSpendScope: "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
+    }))).toEqual([]);
+    expect(evaluateGateRequest(policy, request({
+      actor: "CLAUDE_SESSION", action: "DESIGN_METHODOLOGY", sourceReceipt: null,
+      modelApiSpendUsd: additions.ceiling.maximumModelApiSpendUsdPerMonth + 1,
+      modelApiSpendScope: "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
+    }))).toEqual([`model API spend ${additions.ceiling.maximumModelApiSpendUsdPerMonth + 1} exceeds the ceiling ` +
+      `${additions.ceiling.maximumModelApiSpendUsdPerMonth} of owner decision OWNER_ANSWER_497B`]);
+  });
+
   it("still refuses a Codex- or Work-authored paid proposal inside owner answer 221's scope", () => {
     for (const actor of ["CODEX", "WORK"]) {
       const errors = evaluateGateRequest(policy, request({

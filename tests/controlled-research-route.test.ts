@@ -55,7 +55,7 @@ function expectReasoningSelectionDelivery(policyContext: any): void {
     universal.indexOf(selectorEnd)
   );
   expect(routeHash(selector)).toBe(
-    "79472d0c5ecc6326d1fa6bbb7d79d49515c26b0a2d44e78ca953f3ddb3855c54"
+    "d2c7c23156f617cc1aa59ca96d04a21e4a735838ce332c60f847441a934600c7"
   );
 
   const project = policyContext.documents.find(

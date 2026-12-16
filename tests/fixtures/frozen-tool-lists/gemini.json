@@ -126,6 +126,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -196,6 +199,9 @@
           "type": "string"
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },
@@ -292,6 +298,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       }
     },
@@ -311,6 +320,9 @@
           "type": "string"
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },
@@ -580,6 +592,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -793,6 +808,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -919,8 +937,7 @@
             "names": {
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               },
               "description": "Label names, documented aliases/scripts. Items: 1–6."
             },
@@ -928,16 +945,14 @@
               "description": "Brands/makers distinguishing variants. Default: []. Items: ≤6.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             },
             "other_variant_names": {
               "description": "Sibling and other makers' variants. Default: []. Items: ≤12.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             }
           },
@@ -960,6 +975,52 @@
         },
         "run": {
           "type": "string"
+        },
+        "candidate_list": {
+          "type": "object",
+          "properties": {
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "video_id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "video_id",
+                  "title"
+                ]
+              }
+            },
+            "title_only_candidates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "channel": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            },
+            "discovery_queries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
       "required": [
@@ -1077,8 +1138,7 @@
             "names": {
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               },
               "description": "Label names, documented aliases/scripts. Items: 1–6."
             },
@@ -1086,16 +1146,14 @@
               "description": "Brands/makers distinguishing variants. Default: []. Items: ≤6.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             },
             "other_variant_names": {
               "description": "Sibling and other makers' variants. Default: []. Items: ≤12.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             }
           },
@@ -1168,8 +1226,7 @@
             "names": {
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               },
               "description": "Label names, documented aliases/scripts. Items: 1–6."
             },
@@ -1177,16 +1234,14 @@
               "description": "Brands/makers distinguishing variants. Default: []. Items: ≤6.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             },
             "other_variant_names": {
               "description": "Sibling and other makers' variants. Default: []. Items: ≤12.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             }
           },
@@ -1258,8 +1313,7 @@
             "names": {
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               },
               "description": "Label names, documented aliases/scripts. Items: 1–6."
             },
@@ -1267,16 +1321,14 @@
               "description": "Brands/makers distinguishing variants. Default: []. Items: ≤6.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             },
             "other_variant_names": {
               "description": "Sibling and other makers' variants. Default: []. Items: ≤12.",
               "type": "array",
               "items": {
-                "type": "string",
-                "description": "Length: 1–500."
+                "type": "string"
               }
             }
           },

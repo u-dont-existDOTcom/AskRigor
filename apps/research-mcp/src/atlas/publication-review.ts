@@ -6,6 +6,7 @@ import {
   ATLAS_PUBLICATION_WITHDRAWN_REASONS,
   atlasPublicationOrder,
   atlasPublicationTopicSchema,
+  atlasTopicReviewSha256,
   type AtlasDecisionView,
   type AtlasIntentView,
   type AtlasPublicationDraft,
@@ -71,6 +72,16 @@ const publicationNumberSchema = z.string().regex(/^P-[1-9][0-9]{3,}$/u);
 const atlasNumberSchema = z.string().regex(/^F-[1-9][0-9]{3,}$/u);
 const cardIdSchema = z.string().regex(/^ARF-[0-9]{4,}$/u);
 const daySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+const topicSha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
+export const topicPrivacyReviewSchema = z.object({
+  sha256: topicSha256Schema,
+  assessment: z.literal("no_identifiable_person_or_sensitive_claim"),
+}).strict();
+export const topicPrivacyPreviewSchema = z.object({
+  publication: publicationNumberSchema,
+  topic: atlasPublicationTopicSchema,
+  sha256: topicSha256Schema,
+}).strict();
 
 /** One publication as the owner's actions show it: its numbers, its state and why, and its claim, clipped. */
 export const atlasPublicationItemSchema = z.object({
@@ -127,6 +138,7 @@ export interface AtlasPublicationRequest {
   cardsTo?: string;
   topicKey?: string;
   topicLabel?: string;
+  topicPrivacyReview?: z.infer<typeof topicPrivacyReviewSchema>;
   /**
    * publish_cards: who publishes them, from later_inputs.shown_by, which it needs: only owner, AskRigor's owner, may
    * (Codex's fifth review of 17 Nov 2026). Nothing is assumed of who acts.
@@ -140,6 +152,7 @@ export interface AtlasPublicationResult {
   outcome?: AtlasPublicationOutcome;
   error?: { code: typeof ATLAS_PUBLICATION_ERROR_CODES[number] | "invalid_request"; message: string };
   publications?: AtlasPublications;
+  topicPrivacyPreview?: z.infer<typeof topicPrivacyPreviewSchema>;
 }
 
 export interface AtlasPublicationReviewDependencies {
@@ -182,6 +195,8 @@ const WITHDRAWN_WORDS: Record<typeof ATLAS_PUBLICATION_WITHDRAWN_REASONS[number]
 const PROBLEM_WORDS: Record<CardPublicationProblem, string> = {
   not_free_contributor: "it was saved in paid private mode, so its findings wait for your acceptance",
   notice_not_current: "its account had not accepted the current notice",
+  supervisor_review_required: "the developer's findings wait for a recorded supervisor acceptance or edit; " +
+    "use inspect_finding and the actual review decision, not publish_cards",
   set_aside: "it is set aside",
   not_public: "it does not declare its findings public",
 };
@@ -204,7 +219,7 @@ export class AtlasPublicationReview {
     }
   }
 
-  private async movePublication({ publication, topicKey, topicLabel }: AtlasPublicationRequest):
+  private async movePublication({ publication, topicKey, topicLabel, topicPrivacyReview }: AtlasPublicationRequest):
   Promise<AtlasPublicationResult> {
     if (publication === undefined || !publicationNumberSchema.safeParse(publication).success) {
       return invalid("move_publication needs a publication number, such as P-1003.");
@@ -220,15 +235,46 @@ export class AtlasPublicationReview {
       .some((text) => textHoldReasons(text).length > 0 || !passesPageGuard(text))) {
       return invalid("The topic contains text that cannot be shown on an Atlas page.");
     }
-    if (!await this.deps.publications.setDisplayTopic(publication, topic.data)) {
-      return { ok: false, text: "No available publication has that number.",
-        error: { code: "publication_not_found", message: "No available publication has that number." } };
+    let callerTopic: (typeof topic.data & { sha256: string }) | null = null;
+    if (topic.data === null) {
+      if (topicPrivacyReview !== undefined) return invalid("Resetting a topic takes no topic privacy reading.");
+    } else {
+      const sha256 = atlasTopicReviewSha256(publication, topic.data);
+      if (topicPrivacyReview === undefined) {
+        const [existing] = await this.deps.publications.inspect({
+          publicationNumbers: [publication], states: ["unreviewed", "accepted", "edited"], limit: 1,
+        });
+        if (existing === undefined || (existing.state === "unreviewed" && existing.published === null)) {
+          return this.publicationNotFound();
+        }
+        return {
+          ok: false,
+          topicPrivacyPreview: { publication, topic: topic.data, sha256 },
+          text: `Check the exact proposed Atlas topic for ${publication}: ${topic.data.label} (${topic.data.key}). ` +
+            "Read the label and human-readable key in the context of the finding. Only continue if they are a " +
+            "general topic, identify no person and make no sensitive claim. If they pass, repeat move_publication " +
+            "with the same fields and later_inputs.topicPrivacyReview set to " +
+            JSON.stringify({ sha256, assessment: "no_identifiable_person_or_sensitive_claim" }) +
+            ". The calling AI makes this reading without a paid AskRigor model call. This preview saved nothing.",
+        };
+      }
+      if (!topicPrivacyReviewSchema.safeParse(topicPrivacyReview).success || topicPrivacyReview.sha256 !== sha256) {
+        return invalid("The privacy reading must match this publication and exact topic. Request a new preview.");
+      }
+      callerTopic = { ...topic.data, sha256 };
+    }
+    if (!await this.deps.publications.setCallerReviewedTopic(publication, callerTopic)) {
+      return this.publicationNotFound();
     }
     return { ok: true, outcome: "publication_topic_set",
-      text: (topic.data === null ? `Display topic reset for ${publication}.`
-        : `Display topic saved for ${publication}: ${topic.data.label}.`) +
-        " Where Atlas privacy screening is active, it applies before the topic appears. The supervisor review status " +
-        "and the public listing setting were kept." };
+      text: (topic.data === null ? `Caller-reviewed display topic cleared for ${publication}.`
+        : `Display topic saved for ${publication}: ${topic.data.label}. Privacy reading: caller.`) +
+        " The finding's privacy rules, supervisor review status and listing setting still apply." };
+  }
+
+  private publicationNotFound(): AtlasPublicationResult {
+    const message = "No available publication has that number.";
+    return { ok: false, text: message, error: { code: "publication_not_found", message } };
   }
 
   // list_publications -------------------------------------------------------------------------------------------------
@@ -272,7 +318,8 @@ export class AtlasPublicationReview {
     } catch {
       return null;
     }
-    const marked = open.filter((card) => card.marks?.atlasPublish === true && !isSetAside(card.labels))
+    const marked = open.filter((card) => card.marks?.atlasPublish === true &&
+      card.marks.supervisorReviewRequired !== true && !isSetAside(card.labels))
       .map(({ number }) => number);
     if (marked.length === 0) return [];
     const published = new Set<number>();
@@ -366,7 +413,8 @@ export class AtlasPublicationReview {
       const plan = planCardPublication({
         record: card.record,
         setAside: isSetAside(card.labels),
-        route: { route: "owner", paidPrivate: card.marks.paidPrivate },
+        route: { route: "owner", paidPrivate: card.marks.paidPrivate,
+          supervisorReviewRequired: card.marks.supervisorReviewRequired },
         decided,
         ...(ownerTopic === undefined ? {} : { ownerTopic }),
         sourceTitles: titles,
