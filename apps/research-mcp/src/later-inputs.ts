@@ -729,7 +729,10 @@ export function withLaterInputs(
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);
       const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged),
         { reportInput: true });
-      if (!parsed.success) return inputError(issueProblems(parsed.error.issues, [], additions));
+      if (!parsed.success) {
+        const issues = parsed.error.issues;
+        return inputError(issueProblems(issues, [], additions), inputCorrection(tool, runtimeSchema, issues));
+      }
       return execute(parsed.data, extra);
     },
   };
@@ -775,12 +778,43 @@ function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[
   });
 }
 
-function inputError(problems: string[]): CallToolResult {
+/**
+ * Only these two refusals fit their retained output schemas with an honest status and no receipt. Select by the
+ * validator's path components, never by a message or a submitted key. Do not serialize an issue: it includes input.
+ */
+function inputCorrection(tool: string, runtime: z.ZodObject, issues: readonly z.core.$ZodIssue[]) {
+  if (tool === "submit_lesson_candidate") {
+    const category = issues.find((issue) => issue.path.length === 1 && issue.path[0] === "category");
+    if (category?.code === "invalid_value") {
+      return { status: "invalid_input", ok: false, retryable: false,
+        error: { code: "invalid_input", field: "category", allowed_values: category.values,
+          message: "category: " + correctionForIssue(category) } };
+    }
+  }
+  if (tool !== "acquire_open_full_text") return undefined;
+  const query = issues.find(({ code, path }) => path[0] === "public_copy_search" &&
+    (code === "invalid_type" || code === "too_small" || code === "too_big") &&
+    (path.length === 1 || (path[1] === "queries" && (path.length === 2 || (path.length === 3 && typeof path[2] === "number")))));
+  if (query === undefined) return undefined;
+  // A validator issue gives just the bound that failed. Read both from the runtime contract, before any surface
+  // omits limits from its declaration. A text item can fail even when the collection has an acceptable size.
+  const schema = z.toJSONSchema(runtime, { target: "draft-7", io: "input" }) as ConnectorJsonSchema;
+  const limits = schema.properties?.public_copy_search?.properties?.queries;
+  if (!limits?.items) return undefined;
+  return { status: "invalid_input", ok: false, discovery_attempts: [],
+    error: { code: "invalid_input", field: "public_copy_search.queries",
+      min_items: limits.minItems, max_items: limits.maxItems,
+      item_min_length: limits.items.minLength, item_max_length: limits.items.maxLength,
+      message: issuePath(query.path) + ": " + correctionForIssue(query) } };
+}
+
+function inputError(problems: string[], correction?: ReturnType<typeof inputCorrection>): CallToolResult {
   const message = problems.join("\n");
   return {
     isError: true,
     _meta: { "askrigor/errorCode": "invalid_input" },
-    // SDK clients validate any structuredContent against the success schema, even for isError results.
+    // SDK clients check even error results against the published output schema.
+    ...(correction === undefined ? {} : { structuredContent: correction }),
     content: [{ type: "text", text: JSON.stringify({ ok: false, error: { code: "invalid_input", message }, problems }) }],
   };
 }

@@ -5722,7 +5722,9 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
       } });
     const body = result.structuredContent;
-    if (body === undefined) return result;
+    // An input correction names the query limits before any discovery route runs. It proves no search attempt.
+    if (body === undefined || (tool === "acquire_open_full_text" && result.isError === true &&
+        body.status === "invalid_input")) return result;
     const issued = Date.now();
     const freshToken = startsRun && result.isError !== true && body.ok === true && Array.isArray(body.index)
       ? issueGeminiRun(binding, issued) : undefined;
