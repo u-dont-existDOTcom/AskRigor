@@ -229,7 +229,6 @@ function reviewDecisionMap(methodsBlock: string, resultsBlock: string): ReviewDe
     },
     validation_manifest: {
       epistemic_phase: "DEVELOPMENT" as const,
-      phase_router_reference: "HRP EpistemicPhaseRouter",
       analysis_plan_status: "unclear" as const,
       validation_data_independence: "not_applicable" as const,
       validation_used_for_retuning: "not_applicable" as const,
@@ -320,11 +319,17 @@ describe("optional review decision map", () => {
     expect(reviewDecisionMapSchema.safeParse(map).success).toBe(true);
     expect(map.targets[0]!.target_id).not.toBe(map.targets[1]!.target_id);
     expect(map.results_matrix[0]!.target_id).not.toBe(map.results_matrix[1]!.target_id);
+    const baseline = validateReviewMethodAudit(index, audit);
+    const extra = index.blocks.find(({ block_id }) => block_id !== methodsBlock && block_id !== resultsBlock)!;
+    map.targets[0]!.evidence_block_ids = [extra.block_id];
     audit.review_decision_map = map;
 
     const receipt = validateReviewMethodAudit(index, audit);
 
     expect(receipt.review_decision_map).toEqual(map);
+    expect(receipt.source_block_count).toBe(baseline.source_block_count);
+    expect(receipt.cited_source_block_count).toBe(baseline.cited_source_block_count);
+    expect(receipt.audit_status).toBe(baseline.audit_status);
     expect(receipt.cited_source_block_count).toBe(2);
     const changed = {
       ...audit,

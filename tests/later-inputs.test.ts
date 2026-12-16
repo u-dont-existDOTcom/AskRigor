@@ -34,6 +34,20 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
+it("requires decision maps in a complete later audit even on the direct execution path", async () => {
+  for (const [tool, key] of [
+    ["validate_study_method_audit", "analysis_decision_map"],
+    ["validate_review_method_audit", "review_decision_map"],
+  ] as const) {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const wrapped = withLaterInputs(tool, z.object({ audit: z.unknown() }), execute);
+    const result = await wrapped.execute({ audit: { [key]: {} } });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain("later_inputs.audit");
+    expect(execute).not.toHaveBeenCalled();
+  }
+});
+
 it("keeps record-only notes and research IDs out of the tool, its provider and the final check on all three handler paths", async () => {
   for (const handler of [undefined, "validates", "merges"] as const) {
     const execute = vi.fn(async () => ({ content: [] }));

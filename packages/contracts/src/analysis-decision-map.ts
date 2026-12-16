@@ -122,7 +122,7 @@ const pipelineSchema = z.object({
     "auditor_reconstruction",
     "hypothetical",
     "unknown",
-  ]).default("unknown"),
+  ]),
   analyst_group_id: identifierSchema.optional(),
   run_manifest: runManifestSchema.optional(),
   evidence_block_ids: evidenceBlockIdsSchema,
@@ -209,7 +209,6 @@ const dependenceAssessmentSchema = z.object({
 
 const validationManifestSchema = z.object({
   epistemic_phase: epistemicPhaseSchema,
-  phase_router_reference: nonEmptyText(500),
   analysis_plan_status: z.enum([
     "frozen_before_validation",
     "not_frozen",
@@ -518,6 +517,12 @@ function createDecisionMapSchema<
       });
 
       const unresolvedSet = new Set(pipeline.unresolved_decision_ids);
+      if (pipeline.defensibility === "core_defensible" && unresolvedSet.size > 0) {
+        issue(
+          ["pipelines", pipelineIndex, "unresolved_decision_ids"],
+          "A core-defensible pipeline must resolve all decisions for its target.",
+        );
+      }
       pipeline.unresolved_decision_ids.forEach((decisionId, unresolvedIndex) => {
         const node = nodeById.get(decisionId);
         if (!node) {
@@ -911,6 +916,13 @@ function createDecisionMapSchema<
   });
 }
 
+const decisionMapGuide =
+  " For a published paper, DEVELOPMENT covers exploration or tuning. VALIDATION tests a previously frozen plan " +
+  "on independent data without retuning. Use MIXED for both and UNCLEAR when the paper does not establish the phase. " +
+  "Defensibility is the auditor's judgment. A named authority is unverified free text. Core pipelines resolve all decisions. " +
+  "Give analyst_provenance explicitly, including hypothetical for an unrun hypothetical pipeline. " +
+  "Both excludes and incompatible_with forbid a pair. compatible_with records a judgment and imposes no constraint.";
+
 export const analysisDecisionMapSchema = createDecisionMapSchema(
   "individual_study",
   [
@@ -927,7 +939,7 @@ export const analysisDecisionMapSchema = createDecisionMapSchema(
     "other",
   ] as const,
 ).describe(
-  "Optional, descriptive, non-scoring record of material analytical choices in an individual study. Include explicit targets/estimands, defensible and excluded options with reasons, dependencies, timing relative to outcome visibility, only named pipelines, and a separate results matrix for each target. Record what was reported, reconstructed, rerun, hypothetical or unavailable. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit for routine studies where this decision space is not material.",
+  "Optional, descriptive, non-scoring record of material analytical choices in an individual study. Include explicit targets/estimands, defensible and excluded options with reasons, dependencies, timing relative to outcome visibility, only named pipelines, and a separate results matrix for each target. Record what was reported, reconstructed, rerun, hypothetical or unavailable. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit for routine studies where this decision space is not material." + decisionMapGuide,
 );
 
 export const reviewDecisionMapSchema = createDecisionMapSchema(
@@ -945,7 +957,7 @@ export const reviewDecisionMapSchema = createDecisionMapSchema(
     "other",
   ] as const,
 ).describe(
-  "Optional, descriptive, non-scoring record of material evidence-selection and synthesis choices in a systematic review or meta-analysis. Keep target/estimand panels separate, record only explicit pipelines and their result rows, and distinguish evidence selection from synthesis choices. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit when material synthesis choices are absent.",
+  "Optional, descriptive, non-scoring record of material evidence-selection and synthesis choices in a systematic review or meta-analysis. Keep target/estimand panels separate, record only explicit pipelines and their result rows, and distinguish evidence selection from synthesis choices. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit when material synthesis choices are absent." + decisionMapGuide,
 );
 
 export type AnalysisDecisionMap = z.output<typeof analysisDecisionMapSchema>;

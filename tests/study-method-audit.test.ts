@@ -313,7 +313,6 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
     },
     validation_manifest: {
       epistemic_phase: "DEVELOPMENT" as const,
-      phase_router_reference: "HRP EpistemicPhaseRouter",
       analysis_plan_status: "not_frozen" as const,
       validation_data_independence: "not_applicable" as const,
       validation_used_for_retuning: "not_applicable" as const,
@@ -727,11 +726,17 @@ describe("optional analysis decision map", () => {
     const map = analysisDecisionMap(methodsBlock, resultsBlock);
 
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+    const baseline = validateStudyMethodAudit(index, audit);
+    const extra = index.blocks.find(({ block_id }) => block_id !== methodsBlock && block_id !== resultsBlock)!;
+    map.targets[0]!.evidence_block_ids = [extra.block_id];
     audit.analysis_decision_map = map;
 
     const receipt = validateStudyMethodAudit(index, audit);
 
     expect(receipt.analysis_decision_map).toEqual(map);
+    expect(receipt.source_block_count).toBe(baseline.source_block_count);
+    expect(receipt.cited_source_block_count).toBe(baseline.cited_source_block_count);
+    expect(receipt.audit_status).toBe(baseline.audit_status);
     expect(receipt.cited_source_block_count).toBe(2);
     const changed = {
       ...audit,
@@ -769,6 +774,21 @@ describe("optional analysis decision map", () => {
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
   });
 
+
+  it("requires explicit provenance and all decisions for a core-defensible pipeline", () => {
+    const map = analysisDecisionMap("jats_000001_aaaaaaaaaaaa", "jats_000002_bbbbbbbbbbbb");
+    const pipeline = map.pipelines[1]!;
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+    expect(analysisDecisionMapSchema.safeParse({
+      ...map, pipelines: [map.pipelines[0], { ...pipeline, analyst_provenance: undefined }],
+    }).success).toBe(false);
+    pipeline.option_ids = ["baseline-covariates"];
+    pipeline.unresolved_decision_ids = ["missing-data"];
+    expect(analysisDecisionMapSchema.safeParse(map).error?.issues.map(({ message }) => message))
+      .toContain("A core-defensible pipeline must resolve all decisions for its target.");
+    pipeline.defensibility = "unknown";
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+  });
 
   it("does not classify a pipeline as core-defensible when a selected option is contested", async () => {
     const index = await sourceIndex();

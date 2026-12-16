@@ -420,11 +420,8 @@ export function validateStudyMethodAudit(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
-  verifyBlocks(
-    decisionMapEvidenceBlockIds(submission.analysis_decision_map),
-    knownBlockIds,
-    citedBlockIds,
-  );
+  // Check the map's sources without counting them as method-audit coverage.
+  verifyBlocks(decisionMapEvidenceBlockIds(submission.analysis_decision_map), knownBlockIds);
   const figuresCheck = checkReportedFigures(index, submission, knownBlockIds, citedBlockIds);
 
   const unresolved = submission.domain_findings.some((finding) =>
@@ -519,11 +516,8 @@ export function validateStudyMethodAuditWithExternalEvidence(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
-  verifyBlocks(
-    decisionMapEvidenceBlockIds(submission.analysis_decision_map),
-    knownBlockIds,
-    citedBlockIds,
-  );
+  // Check the map's sources without counting them as method-audit coverage.
+  verifyBlocks(decisionMapEvidenceBlockIds(submission.analysis_decision_map), knownBlockIds);
   const figuresCheck = checkReportedFigures(index, submission, knownBlockIds, citedBlockIds);
   if (citedExternalItems.size === 0) {
     throw new Error("External-evidence-bound study audit requires a verified external reference");
@@ -782,13 +776,13 @@ function shownValue(value: number): number {
 function verifyBlocks(
   blockIds: string[],
   knownBlockIds: ReadonlySet<string>,
-  citedBlockIds: Set<string>
+  citedBlockIds?: Set<string>
 ): void {
   for (const blockId of blockIds) {
     if (!knownBlockIds.has(blockId)) {
       throw new Error("Study audit cited an unknown source block");
     }
-    citedBlockIds.add(blockId);
+    citedBlockIds?.add(blockId);
   }
 }
 

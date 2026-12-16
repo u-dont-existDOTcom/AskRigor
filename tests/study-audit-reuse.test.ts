@@ -474,7 +474,6 @@ function singlePipelineDecisionMap(blockId: string) {
     },
     validation_manifest: {
       epistemic_phase: "DEVELOPMENT",
-      phase_router_reference: "HRP EpistemicPhaseRouter",
       analysis_plan_status: "unclear",
       validation_data_independence: "not_applicable",
       validation_used_for_retuning: "not_applicable",
