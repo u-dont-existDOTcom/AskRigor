@@ -194,12 +194,14 @@ describe("AskRigor public site", () => {
           "one rebuilt answer with three planted faults", "Claude Opus 5.5 at medium effort",
           "each way read each answer twice", "two AI scorers: the Claude Opus 5.5 helper that ran the test, which knew each point's way, and Gemini 4 Neon (High), which didn't.",
           "A fault found in both tries counted once.", oneTry,
-          "caught 7 or 8 of the 30 faults in either of two tries",
-          "caught 11 to 13 of the 30 faults in either of two tries",
-          "between 1 in 7 and 1 in 4 of its points were false alarms",
+          "caught 8 (first scorer) or 7 (Gemini) of the 30 faults in either of two tries",
+          "0 or 1 false alarm in 36 points",
+          "caught 13 (first scorer) or 11 (Gemini) of the 30 faults in either of two tries",
+          "1 in 7 (first scorer) or 1 in 4 (Gemini) of its points were false alarms",
+          "What we're changing:",
           "Most false alarms came from one section not seeing what another said.",
           "a check meant to remove most of them. This test did not include that check.",
-          "17 of the 30 faults, in every run (first scorer)", "two of its three planted faults every time"
+          "17 (first scorer) or 19 (Gemini) of the 30 faults, in every run", "two of its three planted faults in both tries; the whole answer, two in one try and one in the other."
         ],
         label: "The full record",
         file: "docs/audits/2026-12-09-long-draft-review-test.md"
