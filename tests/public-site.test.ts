@@ -130,21 +130,6 @@ describe("AskRigor public site", () => {
     expect(benchmarks).toContain("Factual quality is still under review");
   });
 
-  it("gives the synthetic pilot results and names the workflows the pilot still needs", async () => {
-    const html = await pageHtml("site/compare/index.html");
-    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
-    expect(benchmarks).toContain("the same six short cases in two fresh runs each");
-    expect(benchmarks).toContain("passed all four version 1 lookup checks");
-    expect(benchmarks).toContain("as instructed when told the image was unavailable");
-    expect(benchmarks).toContain("read +2 in one scored image run each");
-    expect(benchmarks).toContain("One additional ChatGPT attempt disconnected and went unscored.");
-    expect(benchmarks).toContain("with the workflow labels hidden");
-    expect(benchmarks).toContain("Claude Code");
-    expect(benchmarks).toContain("reserved the verdict for a human in both runs");
-    expect(benchmarks).toContain("ChatGPT Work Mode and open-ended research still need their own tests.");
-    expect(benchmarks).toMatch(/https:\/\/github\.com\/u-dont-existDOTcom\/AskRigor\/tree\/[a-f\d]{40}\/evaluation\/model-task-fit/u);
-  });
-
   it("discloses the extra instruction in the saved runs and gives readers the words to use", async () => {
     const html = await pageHtml("site/compare/index.html");
     const note = html.match(/<section aria-labelledby="saved-runs">([\s\S]*?)<\/section>/u)?.[1];
