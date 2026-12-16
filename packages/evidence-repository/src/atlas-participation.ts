@@ -1,3 +1,4 @@
+import { createAccountPostgresPools } from "./runtime-postgres-pool.js";
 import { createHash, randomBytes } from "node:crypto";
 
 import type { Pool } from "pg";
@@ -673,15 +674,18 @@ async function callFunction<Row extends object>(pool: Pool, sql: string, values:
 export class PostgresAtlasParticipationStore implements AtlasParticipationStore {
   readonly schema: string;
   private readonly pool: Pool;
+  private readonly foregroundPool?: Pool;
 
   constructor(options: PostgresAtlasStoreOptions) {
     this.schema = assertSafeAtlasSchema(options.schema ?? "living_evidence");
-    this.pool = atlasPool(options);
+    const pools = createAccountPostgresPools(options, "atlas");
+    this.pool = pools.pool;
+    this.foregroundPool = pools.foregroundPool;
   }
 
   async inspectParticipant(participantKey: string): Promise<AtlasParticipantView | null> {
     checkParticipant(participantKey);
-    const [row] = await callFunction<{ participant_display_name: string | null; participant_stopped: boolean }>(this.pool,
+    const [row] = await callFunction<{ participant_display_name: string | null; participant_stopped: boolean }>(this.foregroundPool ?? this.pool,
       `SELECT participant_display_name, participant_stopped FROM ${this.schema}.inspect_atlas_participant($1::text)`,
       [participantKey]);
     return row === undefined ? null : { displayName: row.participant_display_name, stopped: row.participant_stopped };
@@ -764,14 +768,14 @@ export class PostgresAtlasParticipationStore implements AtlasParticipationStore 
   async sessionCurrent(participantKey: string, signedInAt: string, _at: string): Promise<boolean> {
     checkParticipant(participantKey);
     checkAt(signedInAt);
-    const [row] = await callFunction<{ session_current: boolean }>(this.pool,
+    const [row] = await callFunction<{ session_current: boolean }>(this.foregroundPool ?? this.pool,
       `SELECT session_current FROM ${this.schema}.atlas_session_current($1::text, $2::timestamptz)`,
       [participantKey, signedInAt]);
     return row?.session_current === true;
   }
 
   async close(): Promise<void> {
-    await this.pool.end();
+    await Promise.all([this.pool.end(), this.foregroundPool?.end()]);
   }
 }
 

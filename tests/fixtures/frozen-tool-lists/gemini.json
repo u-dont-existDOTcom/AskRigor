@@ -1,7 +1,7 @@
 [
   {
     "name": "get_protocol_manifest",
-    "description": "Lists canonical protocol identity.",
+    "description": "Lists canonical protocol identity, SHA-256 metadata, running.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -30,7 +30,7 @@
   },
   {
     "name": "load_protocol",
-    "description": "Canonical protocol text, 40,000-byte.",
+    "description": "Canonical protocol text, 40,000-byte pages. section: \"index\".",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -63,7 +63,7 @@
   },
   {
     "name": "verify_protocol_integrity",
-    "description": "Validate canonical protocol structure.",
+    "description": "Validate canonical protocol structure and optionally match its.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -92,7 +92,7 @@
   },
   {
     "name": "search_pubmed",
-    "description": "Search PubMed citations and return.",
+    "description": "Search PubMed citations and return stable PMIDs with titles.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -126,6 +126,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -140,7 +143,7 @@
   },
   {
     "name": "fetch_pubmed_record",
-    "description": "Retrieve one PubMed citation by PMID.",
+    "description": "Retrieve one PubMed citation by PMID, preserving only metadata.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -163,7 +166,7 @@
   },
   {
     "name": "search_europe_pmc",
-    "description": "Search Europe PMC records while.",
+    "description": "Search Europe PMC records while preserving provider source.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -197,6 +200,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -211,7 +217,7 @@
   },
   {
     "name": "acquire_open_full_text",
-    "description": "Acquires one paper identified by at.",
+    "description": "Acquires one paper identified by at least one of doi, pmcid or.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -292,6 +298,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       }
     },
@@ -303,7 +312,7 @@
   },
   {
     "name": "continue_open_full_text",
-    "description": "Retrieves the next contiguous page of.",
+    "description": "Retrieves the next contiguous page of an existing.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -311,6 +320,9 @@
           "type": "string"
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },
@@ -326,7 +338,7 @@
   },
   {
     "name": "validate_study_method_audit",
-    "description": "Study map.",
+    "description": "Validates a full-text, source-linked individual-study audit on.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -559,10 +571,6 @@
                   "evidence_block_ids"
                 ]
               }
-            },
-            "analysis_decision_map": {
-              "type": "object",
-              "description": "scope=individual_study; required: map_version=1.0, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest, universe_coverage. Keep estimands separate; source-linked choices and results."
             }
           },
           "required": [
@@ -584,6 +592,9 @@
         },
         "run": {
           "type": "string"
+        },
+        "research_note": {
+          "type": "string"
         }
       },
       "required": [
@@ -598,7 +609,7 @@
   },
   {
     "name": "validate_review_method_audit",
-    "description": "Review map.",
+    "description": "Validates a full-text, source-linked review or guideline audit.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -782,10 +793,6 @@
                   "evidence_block_ids"
                 ]
               }
-            },
-            "review_decision_map": {
-              "type": "object",
-              "description": "scope=review_synthesis; required: map_version=1.0, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest, universe_coverage. Keep estimands separate; distinguish evidence selection from synthesis."
             }
           },
           "required": [
@@ -800,6 +807,9 @@
           ]
         },
         "run": {
+          "type": "string"
+        },
+        "research_note": {
           "type": "string"
         }
       },
@@ -816,7 +826,7 @@
   },
   {
     "name": "search_clinical_trials",
-    "description": "Search ClinicalTrials.gov studies with.",
+    "description": "Search ClinicalTrials.gov studies with provider pagination and.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -848,7 +858,7 @@
   },
   {
     "name": "fetch_clinical_trial",
-    "description": "Retrieve one ClinicalTrials.gov study.",
+    "description": "Retrieve one ClinicalTrials.gov study by NCT ID, preserving.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -871,7 +881,7 @@
   },
   {
     "name": "resolve_doi",
-    "description": "Resolve a DOI or bibliographic.",
+    "description": "Resolve a DOI or bibliographic citation through Crossref.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -895,7 +905,7 @@
   },
   {
     "name": "check_retraction_status",
-    "description": "Check traceable Crossref update.",
+    "description": "Check traceable Crossref update metadata for a DOI without.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -917,7 +927,7 @@
   },
   {
     "name": "search_youtube",
-    "description": "Searches YouTube videos and returns.",
+    "description": "Searches YouTube videos and returns API-visible metadata with.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1025,7 +1035,7 @@
   },
   {
     "name": "get_youtube_video",
-    "description": "Retrieve one API-visible YouTube video.",
+    "description": "Retrieve one API-visible YouTube video by supported ID or URL.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1049,7 +1059,7 @@
   },
   {
     "name": "get_youtube_comments",
-    "description": "Retrieve all API-visible YouTube.",
+    "description": "Retrieve all API-visible YouTube top-level comments and, by.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1081,7 +1091,7 @@
   },
   {
     "name": "search_youtube_comments",
-    "description": "Retrieve a query-bounded API-visible.",
+    "description": "Retrieve a query-bounded API-visible YouTube comment-thread.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1118,7 +1128,7 @@
   },
   {
     "name": "audit_youtube_community",
-    "description": "Retrieves YouTube community evidence.",
+    "description": "Retrieves YouTube community evidence in one read-only call.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1206,7 +1216,7 @@
   },
   {
     "name": "survey_youtube_community",
-    "description": "Surveys bounded YouTube video.",
+    "description": "Surveys bounded YouTube video candidates for a.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1293,7 +1303,7 @@
   },
   {
     "name": "audit_youtube_video_community",
-    "description": "Retrieves one material YouTube video's.",
+    "description": "Retrieves one material YouTube video's unfiltered API-visible.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1350,7 +1360,7 @@
   },
   {
     "name": "get_research_frontier",
-    "description": "Retrieve an exact stored formal.",
+    "description": "Retrieve an exact stored formal research frontier by frontier.",
     "inputSchema": {
       "type": "object",
       "properties": {

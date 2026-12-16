@@ -1604,7 +1604,8 @@ export class AtlasReview {
         decisions,
         intentsOf: (numbers) => this.deps.store.inspectIntents(numbers),
         at: this.now().toISOString(),
-        ...(card === undefined ? {} : { card: { record: card.record, setAside: isSetAside(card.labels) } }),
+        ...(card === undefined ? {} : { card: { record: card.record, setAside: isSetAside(card.labels),
+          ...(card.marks.supervisorReviewRequired === true ? { supervisorReviewRequired: true as const } : {}) } }),
       });
     } catch {
       return [];

@@ -268,14 +268,14 @@ const submissionShape = {
   domain_findings: z.array(domainFindingSchema).length(STUDY_METHOD_AUDIT_DOMAINS.length),
   claim_capabilities: z.array(claimCapabilitySchema).min(2).max(50),
   reported_figures: z.array(reportedFigureSchema).max(30).optional(),
-  reported_figures_none_reason: boundedPlainText(500).optional(),
-  analysis_decision_map: analysisDecisionMapSchema.optional()
+  reported_figures_none_reason: boundedPlainText(500).optional()
 } as const;
 
 export const studyMethodAuditPublishedSubmissionSchema = z.object(submissionShape).strict().superRefine((audit, context) => {
   validateSubmissionCoverage(audit, context);
 });
 export const studyMethodAuditSubmissionSchema = studyMethodAuditPublishedSubmissionSchema.safeExtend({
+  analysis_decision_map: analysisDecisionMapSchema.optional(),
   publication_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional(),
   reported_figures: z.array(reportedFigureRuntimeSchema).max(30).optional()
 });
@@ -291,6 +291,7 @@ export const studyMethodAuditExternalSubmissionSchema = z.object({
   reported_figures: z.array(reportedFigureRuntimeSchema).max(30).optional(),
   domain_findings: z.array(externalDomainFindingSchema).length(STUDY_METHOD_AUDIT_DOMAINS.length),
   external_evidence_binding: studyMethodAuditExternalBindingSchema,
+  analysis_decision_map: analysisDecisionMapSchema.optional(),
   publication_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional()
 }).strict().superRefine((audit, context) => {
   validateSubmissionCoverage(audit, context);

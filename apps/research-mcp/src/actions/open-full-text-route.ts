@@ -18,6 +18,7 @@ import { RESEARCH_ACTION_RESPONSE_MAX_BYTES } from "../config.js";
 import { noteAdmittedDocument } from "../research-error-log-attempts.js";
 import {
   reviewMethodAuditReceiptSchema,
+  reviewMethodAuditPublishedSubmissionSchema,
   reviewMethodAuditSubmissionSchema,
   validateReviewMethodAudit
 } from "./review-method-audit.js";
@@ -68,8 +69,11 @@ function serializedSize(value: unknown): number {
   return Buffer.byteLength(JSON.stringify(value), "utf8");
 }
 const handleSchema = z.string().regex(/^aft1_[A-Za-z0-9_-]{32}$/u);
+// The published pattern takes "<" and ">" too since the research record's refresh (owner answer 484b, 10 Dec 2026), as
+// runtimeActionDoiSchema does. An app that has not refreshed keeps the older pattern, so the runtime form, the
+// percent-escaped reading and later_inputs.doi stay.
 const actionDoiSchema = z.string().trim().max(2_048).regex(
-  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:A-Za-z0-9]+$/u
+  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
 );
 export const acquireOpenFullTextActionInputSchema = z.object({
   doi: actionDoiSchema.optional(),
@@ -80,10 +84,10 @@ export const acquireOpenFullTextActionInputSchema = z.object({
   public_copy_search: publicCopySearchSchema.optional()
 }).strict();
 /**
- * The doi a call may give at runtime: the published pattern, which the tool lists keep as they froze it (owner answer
- * 189a), with "<" and ">" too, which older SICI-form DOIs carry (the owner regressions on #412's build, judged 6 Nov 2026:
- * a Wiley DOI was refused at the schema). A percent-escaped DOI ("%3C" for "<") fits the published pattern already and
- * is read as its characters. The MCP tool takes this form at the top level or in later_inputs (later-inputs.ts).
+ * The doi a call may give at runtime: the older published pattern with "<" and ">" too, which older SICI-form DOIs carry
+ * (the owner regressions on #412's build, judged 6 Nov 2026: a Wiley DOI was refused at the schema). The published
+ * pattern is the same since the research record's refresh; an app holding the older list still sends such a DOI
+ * percent-escaped ("%3C" for "<"), which is read as its characters, or in later_inputs (later-inputs.ts).
  */
 export const runtimeActionDoiSchema = z.string().trim().max(2_048).regex(
   /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
@@ -318,7 +322,8 @@ export const studyMethodAuditRouteOutputSchema = z.object({
     context.addIssue({ code: "custom", message: "a fresh-audit boundary requires its reason and next capability" });
   }
 });
-const { publication_integrity_assessments: _runtimeIntegrityAssessments, ...publishedAuditReceiptShape } =
+const { publication_integrity_assessments: _runtimeIntegrityAssessments, analysis_decision_map: _runtimeMap,
+  ...publishedAuditReceiptShape } =
   studyMethodAuditReceiptSchema.shape;
 export const studyMethodAuditPublishedRouteOutputSchema = studyMethodAuditRouteOutputSchema.safeExtend({
   audit_receipt: z.object(publishedAuditReceiptShape).strict().extend({
@@ -330,6 +335,15 @@ export const reviewMethodAuditActionOutputSchema = z.object({
   audit_receipt: reviewMethodAuditReceiptSchema,
   coverage_receipt: auditCoverageSchema
 }).strict();
+// Keep map fields out of the wire catalog, including nested receipt schemas.
+export const reviewMethodAuditPublishedActionInputSchema = z.object({
+  document_handle: handleSchema,
+  audit: reviewMethodAuditPublishedSubmissionSchema
+}).strict();
+const { review_decision_map: _reviewMap, ...publishedReviewReceiptShape } = reviewMethodAuditReceiptSchema.shape;
+export const reviewMethodAuditPublishedActionOutputSchema = reviewMethodAuditActionOutputSchema.extend({
+  audit_receipt: z.object(publishedReviewReceiptShape).strict()
+});
 export const openFullTextActionErrorSchema = z.object({
   error: z.object({
     code: z.enum([
@@ -683,7 +697,7 @@ export function createOpenFullTextActionRoutes(
   function studyAuditRoute(): ActionRoute {
     return route({
       operationId: "validate_study_method_audit",
-      description: "Validates a source-linked study-method audit only after the exact full text was read to exhaustion. Optional analysis_decision_map records source-linked choices, timing, defensibility/compatibility, explicit pipelines, analyst/pipeline/dataset dependence and separate estimand results; its evidence blocks are checked against the acquired document and the map enters the existing hash-bound receipt. Omission preserves existing behavior. Randomization and publication labels are not reliability verdicts.",
+      description: "Validates a source-linked study-method audit only after the exact full text was read to exhaustion. Randomization or publication labels are not reliability verdicts.",
       inputSchema: studyMethodAuditActionInputSchema,
       outputSchema: studyMethodAuditRouteOutputSchema,
       async handle(input) {
@@ -703,7 +717,7 @@ export function createOpenFullTextActionRoutes(
   function reviewAuditRoute(): ActionRoute {
     return route({
       operationId: "validate_review_method_audit",
-      description: "Validates a source-linked systematic-review, meta-analysis or guideline audit only after the exact full text was read to exhaustion. Optional review_decision_map records source-linked evidence-selection/synthesis choices, timing, defensibility/compatibility, explicit pipelines, analyst/pipeline/dataset dependence and separate estimand results; its evidence blocks are checked against the acquired document and the map enters the existing hash-bound receipt. Omission preserves existing behavior. Review labels and pooled estimates are not authority verdicts.",
+      description: "Validates a source-linked systematic-review, meta-analysis, or guideline-method audit only after the exact full text was read to exhaustion. Review labels and pooled estimates are not authority verdicts.",
       inputSchema: reviewMethodAuditActionInputSchema,
       outputSchema: reviewMethodAuditActionOutputSchema,
       async handle(input) {

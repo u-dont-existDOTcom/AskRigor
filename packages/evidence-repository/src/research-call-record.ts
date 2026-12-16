@@ -32,6 +32,8 @@ export interface ResearchCallRecordEntry {
   planLane?: ResearchPlanLane;
 }
 
+const RECENT_INSPECT_MS = 60 * 60 * 1_000;
+
 export interface ResearchCallRecordStore {
   record(entry: ResearchCallRecordEntry): Promise<void>;
   /**
@@ -39,6 +41,7 @@ export interface ResearchCallRecordStore {
    * listing can page by time while new calls, the listing's own included, are recorded (the review of 12 Nov 2026).
    */
   list(accountKey: string, now: Date, before?: Date): Promise<ResearchCallRecordEntry[]>;
+  hasRecentInspect(accountKey: string, now: Date): Promise<boolean>;
   sweep(now: Date): Promise<number>;
 }
 
@@ -77,7 +80,8 @@ export class InMemoryResearchCallRecordStore implements ResearchCallRecordStore 
   async record(entry: ResearchCallRecordEntry): Promise<void> {
     const before = cutoff(entry.receivedAt);
     this.entries = this.entries.filter((row) => row.accountKey !== entry.accountKey || row.receivedAt >= before);
-    this.entries.push(copy(entry));
+    // Stable sorting by receivedAt then leaves equal timestamps in newest insertion order.
+    this.entries.unshift(copy(entry));
   }
 
   async list(accountKey: string, now: Date, before?: Date): Promise<ResearchCallRecordEntry[]> {
@@ -85,6 +89,12 @@ export class InMemoryResearchCallRecordStore implements ResearchCallRecordStore 
     return this.entries.filter((row) => row.accountKey === accountKey && row.receivedAt > oldest &&
       (before === undefined || row.receivedAt < before))
       .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime()).slice(0, 500).map(copy);
+  }
+
+  async hasRecentInspect(accountKey: string, now: Date): Promise<boolean> {
+    const since = new Date(now.getTime() - RECENT_INSPECT_MS);
+    return this.entries.some((row) => row.accountKey === accountKey && row.receivedAt > since &&
+      row.receivedAt <= now && row.tool === "manage_research_access" && row.action === "inspect");
   }
 
   async sweep(now: Date): Promise<number> {
@@ -99,7 +109,8 @@ export class InMemoryResearchCallRecordStore implements ResearchCallRecordStore 
 export class PostgresResearchCallRecordStore implements ResearchCallRecordStore {
   private readonly table: string;
 
-  constructor(private readonly pool: Pool, schema = "living_evidence") {
+  constructor(private readonly pool: Pool, schema = "living_evidence",
+    private readonly reads: Pool = pool) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
     this.table = `${schema}.research_call_record`;
   }
@@ -115,19 +126,27 @@ export class PostgresResearchCallRecordStore implements ResearchCallRecordStore 
   }
 
   async list(accountKey: string, now: Date, before?: Date): Promise<ResearchCallRecordEntry[]> {
-    const result = await this.pool.query<{
+    const result = await this.reads.query<{
       account_key: string; received_at: Date; tool: string; action: string | null;
       route: ResearchCallRecordEntry["route"]; chatgpt: boolean; outcome: ResearchCallRecordEntry["outcome"];
       code: string | null; duration_ms: number; plan_next: ResearchPlanDecision | null;
       plan_lane: ResearchPlanLane | null;
     }>(`SELECT account_key, received_at, tool, action, route, chatgpt, outcome, code, duration_ms, plan_next, plan_lane
       FROM ${this.table} WHERE account_key = $1 AND received_at > $2 AND ($3::timestamptz IS NULL OR received_at < $3)
-      ORDER BY received_at DESC LIMIT 500`,
+      ORDER BY received_at DESC, insertion_id DESC LIMIT 500`,
     [accountKey, cutoff(now), before ?? null]);
     return result.rows.map((row) => ({ accountKey: row.account_key, receivedAt: row.received_at,
       tool: row.tool, action: row.action, route: row.route, chatgpt: row.chatgpt, outcome: row.outcome,
       code: row.code, durationMs: row.duration_ms, ...(row.plan_next === null ? {} : { planNext: row.plan_next }),
       ...(row.plan_lane === null ? {} : { planLane: row.plan_lane }) }));
+  }
+
+  async hasRecentInspect(accountKey: string, now: Date): Promise<boolean> {
+    const since = new Date(now.getTime() - RECENT_INSPECT_MS);
+    const result = await this.reads.query<{ found: boolean }>(`SELECT EXISTS (SELECT 1 FROM ${this.table}
+      WHERE account_key = $1 AND received_at > $2 AND received_at <= $3
+        AND tool = 'manage_research_access' AND action = 'inspect') AS found`, [accountKey, since, now]);
+    return result.rows[0]!.found;
   }
 
   async sweep(now: Date): Promise<number> {

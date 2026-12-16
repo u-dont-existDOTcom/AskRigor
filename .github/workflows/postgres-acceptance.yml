@@ -1,0 +1,135 @@
+name: PostgreSQL acceptances
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: askrigor-postgres-acceptance-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      # Push payloads omit file lists. The PR files API stops at 3,000 files.
+      - name: Get history for main pushes and oversized pull requests
+        if: github.event_name == 'push' || github.event.pull_request.changed_files > 3000
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the label and changed paths
+        id: changes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if jq -e 'any(.pull_request.labels[]?; .name == "postgres-acceptance")' "$GITHUB_EVENT_PATH" >/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Keep paths NUL-delimited, including both sides of renames. A failed
+          # API call or diff must fail the step, not report an empty change set.
+          files="$RUNNER_TEMP/postgres-changed-files"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            before=$(jq -r .before "$GITHUB_EVENT_PATH")
+            if [[ "$before" == 0000000000000000000000000000000000000000 ]]; then
+              git ls-tree -r --name-only -z "$GITHUB_SHA" > "$files"
+            else
+              git diff --name-only --no-renames -z "$before" "$GITHUB_SHA" > "$files"
+            fi
+          elif jq -e '.pull_request.changed_files > 3000' "$GITHUB_EVENT_PATH" >/dev/null; then
+            base=$(jq -r .pull_request.base.sha "$GITHUB_EVENT_PATH")
+            head=$(jq -r .pull_request.head.sha "$GITHUB_EVENT_PATH")
+            git diff --name-only --no-renames -z "$base...$head" > "$files"
+          else
+            number=$(jq -r .number "$GITHUB_EVENT_PATH")
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$number/files?per_page=100" |
+              jq -j '.[] | (.filename, .previous_filename) | strings | ., "\u0000"' > "$files"
+          fi
+
+          # Traced from both npm scripts through their shell wrappers, migrations,
+          # role setup, export/restore, TypeScript imports, fixtures and replay corpus.
+          paths=(
+            '.github/workflows/postgres-acceptance.yml'
+            '.nvmrc' 'package.json' 'package-lock.json' 'tsconfig.base.json'
+            'packages/*/package.json' 'packages/*/tsconfig.json'
+            'packages/evidence-repository/migrations/**'
+            'packages/evidence-repository/src/**'
+            'packages/contracts/src/**' 'packages/protocol/src/**' 'packages/sources/src/**'
+            'protocols/*.xml'
+            'apps/research-mcp/package.json' 'apps/research-mcp/tsconfig.json' 'apps/research-mcp/src/**'
+            'infra/living-evidence-production/provision-*.sh'
+            'infra/living-evidence-production/init-reader.sh'
+            'infra/living-evidence-production/export-research-record.sh'
+            'infra/living-evidence-production/restore-research-record.sh'
+            'scripts/run-research-contributor-access-postgres-acceptance.sh'
+            'scripts/research-contributor-access-postgres-acceptance.mts'
+            'scripts/run-research-dossier-publications-postgres-acceptance.sh'
+            'scripts/research-dossier-publications-postgres-acceptance.mts'
+            'scripts/check-research-record-export.sh'
+            'scripts/gemini-sign-in-postgres-acceptance.mts'
+            'scripts/research-listener-postgres-acceptance.mts'
+            'scripts/living-evidence-task-acceptance.mts'
+            'scripts/research-record-*-acceptance.mts'
+            'scripts/read-research-error-log.mts' 'scripts/read-research-record.mts'
+            'scripts/reconstruct-research-record.mts' 'scripts/lib/signed-research-clients.mts'
+            'tests/helpers/atlas-scenario.ts' 'tests/helpers/atlas-participation-fixture.ts'
+            'tests/helpers/fake-github-findings.ts' 'tests/helpers/gemini-sign-in-fixture.ts'
+            'tests/fixtures/crossref/work-no-marker.json' 'tests/fixtures/pubmed/efetch-record.xml'
+            'docs/external-study-evidence-sources.md' 'docs/optional-external-study-evidence-adapters.md'
+            'docs/treatment-landscape-workflow.md' 'docs/forum-outlier-and-reddit-retrieval-playbook.md'
+            'docs/public-review-checklist.md' 'docs/public-evidence-gap-intake.md'
+            'docs/synthetic-evidence-gap-lab.md' 'docs/retraction-watch-snapshot.md'
+          )
+          while IFS= read -r -d '' file; do
+            for pattern in "${paths[@]}"; do
+              if [[ "$file" == $pattern ]]; then
+                echo "run=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            done
+          done < "$files"
+          echo "run=false" >> "$GITHUB_OUTPUT"
+
+  acceptance:
+    name: PostgreSQL acceptances (contributor access, dossier publications)
+    needs: decide
+    if: needs.decide.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up exact Node runtime
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build the workspace packages
+        run: npm run build
+
+      - name: Run the contributor access PostgreSQL acceptance
+        run: npm run contributor-access:postgres-acceptance
+
+      - name: Run the dossier publications PostgreSQL acceptance
+        run: npm run dossier-publications:postgres-acceptance

@@ -85,7 +85,7 @@ const reviewCapabilitySchema = z.object({
   }
 });
 
-export const reviewMethodAuditSubmissionSchema = z.object({
+export const reviewMethodAuditPublishedSubmissionSchema = z.object({
   source_primary_identifier: boundedText(2_048),
   source_content_sha256: z.string().regex(/^[a-f0-9]{64}$/u),
   review_type: z.enum(["systematic_review", "meta_analysis", "guideline", "other_review"]),
@@ -93,8 +93,7 @@ export const reviewMethodAuditSubmissionSchema = z.object({
   included_source_families: z.array(boundedText(500)).min(1).max(50),
   program_fingerprints: z.array(programFingerprintSchema).min(1).max(100),
   domain_findings: z.array(reviewDomainSchema).length(REVIEW_METHOD_AUDIT_DOMAINS.length),
-  claim_capabilities: z.array(reviewCapabilitySchema).min(2).max(50),
-  review_decision_map: reviewDecisionMapSchema.optional()
+  claim_capabilities: z.array(reviewCapabilitySchema).min(2).max(50)
 }).strict().superRefine((audit, context) => {
   const domainCounts = new Map<string, number>();
   for (const finding of audit.domain_findings) {
@@ -123,6 +122,10 @@ export const reviewMethodAuditSubmissionSchema = z.object({
       message: "must state at least one explicit review non-capability"
     });
   }
+});
+
+export const reviewMethodAuditSubmissionSchema = reviewMethodAuditPublishedSubmissionSchema.safeExtend({
+  review_decision_map: reviewDecisionMapSchema.optional()
 });
 
 export type ReviewMethodAuditSubmission = z.output<

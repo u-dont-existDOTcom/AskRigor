@@ -1,12 +1,14 @@
+import { getProtocolManifest } from "@askrigor/protocol";
 import { describe, expect, it } from "vitest";
 
 import { checkedAnswerProvenance, reportedExecutionSchema } from "../apps/research-mcp/src/version.js";
 
 describe("checked answer and comparison provenance", () => {
-  it("shows server versions independently from the surface's reported model, setting and runner", () => {
-    const versions = { hrp: "20.6.54", universal: "20.5.46", build: "a".repeat(40) };
+  it("shows server versions independently from the surface's reported model, setting and runner", async () => {
+    const [hrp, universal] = await Promise.all([getProtocolManifest("hrp"), getProtocolManifest("universal")]);
+    const versions = { hrp: hrp.version, universal: universal.version, build: "a".repeat(40) };
     expect(checkedAnswerProvenance(versions, "Synthetic Model", { runner_version: "1.2.3", reasoning: "high" }))
-      .toBe("HRP 20.6.54, Universal 20.5.46, server build " + versions.build +
+      .toBe(`HRP ${hrp.version}, Universal ${universal.version}, server build ${versions.build}` +
         ". The surface reported model Synthetic Model, reasoning high and runner 1.2.3.");
   });
 
