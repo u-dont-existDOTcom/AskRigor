@@ -82,6 +82,7 @@ const CONTRIBUTION_PRIVACY_BOUNDARY = {
 const IDENTITY_SECRET = new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes");
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   acquire.mockReset();
   integrity.mockReset();
   delete process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET;
@@ -523,6 +524,43 @@ describe("the server sends a free contributor's validated analyses when the fina
     });
     return Object.assign(call, { outputs });
   }
+
+  it.each(["study", "review"] as const)("invites a %s map on the dev switch, but not when one was provided", async (kind) => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_DECISION_MAP", "dev");
+    const { service, store } = await accessService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
+    const review = kind === "review" ? await reviewIndexAndAudit() : undefined;
+    const index = review?.index ?? studyIndex();
+    const audit = review?.audit ?? studyAudit(index);
+    const doi = index.source.doi!;
+    acquire.mockResolvedValue({ access_status: "complete",
+      data: { requested_doi: doi, discovery_attempts: [], document_index: index } });
+    integrity.mockResolvedValue({ ...NO_RECORD, data: { ...NO_RECORD.data, doi } });
+    const call = tools(service);
+    const block = index.blocks[0]!.block_id;
+    const map = review ? reviewDecisionMap(block, index.blocks[1]!.block_id) : analysisDecisionMap(block, block);
+    for (const supplied of [false, true]) {
+      const acquired = await call("acquire_open_full_text", { doi }, "auth0|free");
+      const handle = (acquired.structuredContent as { coverage_receipt: { document_handle: string } }).coverage_receipt.document_handle;
+      const result = await call(`validate_${kind}_method_audit`, {
+        document_handle: handle,
+        ...(supplied && !review
+          ? { later_inputs: { audit: { ...audit, analysis_decision_map: map }, findings_save: "off" } }
+          : { audit, later_inputs: { findings_save: "off", ...(supplied ? { review_decision_map: map } : {}) } }),
+      }, "auth0|free");
+      expect(result.isError).not.toBe(true);
+      const invitation = kind === "review" ? "later_inputs.review_decision_map" : "later_inputs.audit:";
+      expect(JSON.stringify(result.content).includes(invitation)).toBe(!supplied);
+      if (supplied) {
+        expect(result.structuredContent).not.toHaveProperty("decision_map_hint");
+        expect(result.structuredContent).toHaveProperty("decision_map_summary");
+      } else {
+        expect(result.structuredContent?.decision_map_hint).toContain(invitation);
+      }
+    }
+    expect(store.inserted).toHaveLength(0);
+  });
 
   it.each(["unusable", "unresolved"] as const)("returns a %s audit through the registered tool's later_inputs path", async (claim_use) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
