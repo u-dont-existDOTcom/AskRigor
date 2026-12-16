@@ -23,6 +23,11 @@ const check = z.strictObject({
   correction: text.optional(), independence: text.optional(),
   counts: z.array(count).max(50).optional(),
 });
+// Preserve displayed precision and the source's measure. Do not infer one statistic from another.
+const figure = z.strictObject({
+  metric: text, value: text.optional(), n: z.int().positive().optional(),
+  normalizedR: z.string().max(64).regex(/^[+-]?(?:0?(?:\.\d+)|0|1(?:\.0+)?)$/u).optional(),
+});
 const common = {
   key: text, kind: z.enum(["replication", "finding"]), original: doi, comparison: doi.optional(),
   observed: z.iso.date(), version: text, source: text,
@@ -31,7 +36,8 @@ const observation = z.discriminatedUnion("status", [
   z.strictObject({
     ...common, status: z.literal("available"), upstream: text.nullable().optional(),
     stage: z.enum(["provisional", "human_reviewed", "responded", "unknown"]),
-    label: text.nullable(), claim, check: check.optional(),
+    label: text.nullable(), claim, check: check.optional(), response: text.optional(),
+    figures: z.strictObject({ original: figure, comparison: figure }).optional(),
   }),
   z.strictObject({ ...common, status: z.enum(["not_run", "no_match", "unavailable", "withdrawn"]) }),
 ]).refine(row => {
@@ -41,7 +47,7 @@ const observation = z.discriminatedUnion("status", [
       && row.comparison !== row.original;
   }
   const prefix = site + "scaling-forensic-metascience/findings/papers/";
-  return row.comparison === undefined && row.source.startsWith(prefix)
+  return row.comparison === undefined && !(row.status === "available" && row.figures) && row.source.startsWith(prefix)
     && !/[?#]/u.test(row.source)
     && row.source.slice(prefix.length).toLowerCase() === row.original.replaceAll("/", "--");
 });

@@ -148,6 +148,21 @@ describe("local Observatory review", () => {
     expect(batch(lead, second).upstreamConflicts).toEqual([]);
   });
 
+  it("reopens the affected claim when numbers or provider responses change under a stable label", () => {
+    const figures = { original: { metric: "d", normalizedR: "0.1748", n: 135 },
+      comparison: { metric: "r", normalizedR: "0.117", n: 740 } };
+    const first = { ...lead, label: "success", figures, check };
+    const revised = { ...first, figures: { ...figures, comparison: { ...figures.comparison, normalizedR: "0.1686" } } };
+    const result = batch(first, revised);
+    expect(result.records[0].action).toBe("recheck");
+    expect(result.records[0].history[0].snapshot).toMatchObject({ figures });
+    expect(result.records[0].latest).toMatchObject({ figures: revised.figures });
+    expect(batch({ ...alert, check }, { ...alert, response: "A clarification was posted" })
+      .records[0].action).toBe("recheck");
+    expect(() => batch({ ...first, figures: { ...figures, comparison: { metric: "r", n: -1 } } })).toThrow();
+    expect(() => batch({ ...first, figures: { ...figures, comparison: { metric: "r", normalizedR: "1.2" } } })).toThrow();
+  });
+
   it("finds a paper on either side of a local pair and distinguishes an empty local result", () => {
     const observations = [lead, { ...lead, original: "10.5555/other", comparison: "10.5555/new", key: "other" }];
     const result = review({ observations, focus: "DOI:10.5555/REPLICATION.STUDY" });

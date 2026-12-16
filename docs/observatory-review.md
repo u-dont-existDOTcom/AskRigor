@@ -49,6 +49,19 @@ Read the [replication database](https://metascienceobservatory.org/replications-
 - To compare an existing AskRigor FORRT lookup, supply the normalized `data.relationships` array as top-level `forrt`. Include no envelope or session data. This is a shape check only. Relationships with no matching ordered DOI pair and reproductions go into `unmatched`. A repeated hash with inconsistent contents is rejected.
 - Input limits are 4 MiB, 5,000 observations and 2,000 FORRT links. Bad input exits with a generic error. The command does not echo the malformed document.
 
+### Preserve the displayed statistics
+
+A replication can include this optional `figures` object. Use strings for displayed values and normalized correlations so the precision survives. Omit unknown quantities. A normalized correlation and a standardized mean difference can refer to different contrasts or samples. Compare the methods before interpreting a difference.
+
+```json
+{
+  "original": { "metric": "d", "value": "0.40", "normalizedR": "0.1961", "n": 120 },
+  "comparison": { "metric": "r", "normalizedR": "0.18", "n": 140 }
+}
+```
+
+Use the optional `response` field for a short public response locator or update on either kind of record. A change to the supplied figures or response reopens that claim even if the label and version stay the same. Keep the reviewer's assessment of a reply in the separate check.
+
 ## Record the independent read
 
 Look up both titles, authors and dates, then read the methods, results, notices and any replies. Check the exact population, contrast, outcome, time and analysis. A shared dataset can underlie several reports. An extension in a new population can test a different question.
