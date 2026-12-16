@@ -578,9 +578,9 @@ function designReadingAid(
   if (!design || !ranges.some(([, end]) => end === design.byte_end_exclusive)) return "";
   return "\nAskRigor study design note. When a claim depends on what participants noticed or knew, the design " +
     "can show what was checked and what remains unknown. A conspicuous cue can make recognition likely even " +
-    "when the purpose was hidden. That inference differs from measured awareness. Testing whether awareness " +
-    "explains an effect or changes what people report first requires independent evidence of the effect from " +
-    "a comparison that holds other conditions constant.";
+    "when the purpose was hidden. That inference differs from measured awareness. A claim that awareness " +
+    "explains or changes an exposure's effect needs evidence that the effect exists, from a comparison that " +
+    "holds other conditions constant, in the same study or another.";
 }
 
 /** A receipt for one page requires that page to contain every core section in full. */
