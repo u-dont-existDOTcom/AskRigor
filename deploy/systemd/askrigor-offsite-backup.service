@@ -28,7 +28,7 @@ PrivateDevices=yes
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
-# The service reads the six secret files the script lists. No path restriction is added, because this service needs
+# The service reads the listed secret files the script lists. No path restriction is added, because this service needs
 # the Docker socket, which already gives it the whole host.
 ProtectKernelTunables=yes
 ProtectKernelModules=yes

@@ -68,7 +68,9 @@ const SECRET_FILES = [
   "/opt/askrigor/secrets/evidence-gap-intake-password",
   "/opt/askrigor/secrets/research-access-password",
   "/opt/askrigor/secrets/research-review-password",
+  "/opt/askrigor/secrets/research-error-log-maintainer-password",
 ];
+const SECRET_COUNT = SECRET_FILES.length;
 const SECRET_CONTENT: Record<string, string> = {
   "/opt/askrigor/runtime.env": "ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=plantedIdentityHmacQx7Kp2Lm\n"
     + "ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_BASE64URL=plantedGapNarrativeKeyWm4Rt9\n"
@@ -78,6 +80,7 @@ const SECRET_CONTENT: Record<string, string> = {
   "/opt/askrigor/secrets/evidence-gap-intake-password": "plantedIntakePasswordGd3Vf\n",
   "/opt/askrigor/secrets/research-access-password": "plantedAccessPasswordPk6Xw\n",
   "/opt/askrigor/secrets/research-review-password": "plantedReviewPasswordLe2Qz\n",
+  "/opt/askrigor/secrets/research-error-log-maintainer-password": "plantedMaintainerPasswordQm4Xs\n",
 };
 // Files beside them that are not on the list, whose values must never leave: the backup's own storage key, another
 // file in the secrets directory, the migrator's connection file and the Claude API key.
@@ -214,11 +217,11 @@ if [ "$1" = --decrypt ]; then
   if [ "\${FAIL:-}" = age-decrypt ]; then echo "age: error: no identity matched any of the recipients" >&2; exit 1; fi
   tail -n +2 "$5" | tr 'N-ZA-Mn-za-m' 'A-Za-z'
   # A file whose end does not authenticate: the whole archive comes out first, then age fails. With LOCK_AFTER, it
-  # first waits (up to 10 s) until the reader has written the six files there, then makes that directory read-only.
+  # first waits (up to 10 s) until the reader has written the listed files there, then makes that directory read-only.
   if [ "\${FAIL:-}" = age-decrypt-late ]; then
     if [ -n "\${LOCK_AFTER:-}" ]; then
       tries=0
-      while [ "$(ls -A -- "$LOCK_AFTER" 2> /dev/null | wc -l)" -lt 6 ] && [ "$tries" -lt 200 ]; do
+      while [ "$(ls -A -- "$LOCK_AFTER" 2> /dev/null | wc -l)" -lt ${SECRET_COUNT} ] && [ "$tries" -lt 200 ]; do
         command -p sleep 0.05; tries=$((tries + 1))
       done
       chmod 500 -- "$LOCK_AFTER"
@@ -545,13 +548,13 @@ describe("the daily locked copy", () => {
       ]);
       // The journal line gives the copy's size and how many secret files went with it.
       expect(result.stdout).toBe(`Off-server locked copy ${run} uploaded: 1 database file(s) of ${locked.length} bytes, `
-        + "the server's secrets (6 files) and the manifest.\n");
+        + `the server's secrets (${SECRET_COUNT} files) and the manifest.\n`);
       expect(locked.toString("utf8")).toBe("age-encryption.org/v1 synthetic stub\n" + rot13(plain));
       expect(locked.toString("utf8")).not.toContain(SENTINEL);
       expect(manifestOf(run)).toBe([
         "askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-13T03:10:02Z", "pg_dump 17.6", `recipient ${RECIPIENT}`,
         ...EXCLUDED.map((table) => `excluded-table-data ${table}`), ...MANIFEST_FACTS,
-        `secrets ${SECRETS} ${secrets.length} ${sha256(secrets)} 6`,
+        `secrets ${SECRETS} ${secrets.length} ${sha256(secrets)} ${SECRET_COUNT}`,
         `file askrigor_living_evidence askrigor_living_evidence.pgdump.age ${locked.length} ${sha256(locked)}`, "",
       ].join("\n"));
       // tar is given the listed paths, relative to the root, one by one: never a directory or a pattern.
@@ -690,7 +693,7 @@ describe("the daily locked copy", () => {
       // The next run copies the secrets again, and its outcome says so.
       const next = await backup({ FAKE_EPOCH: "1797217802" });
       expect(next).toMatchObject({ status: 0, stderr: "" });
-      expect(manifestOf("2026-12-14T031002Z")).toMatch(/^secrets server-secrets\.tar\.age \d+ [0-9a-f]{64} 6$/mu);
+      expect(manifestOf("2026-12-14T031002Z")).toMatch(new RegExp(String.raw`^secrets server-secrets\.tar\.age \d+ [0-9a-f]{64} ${SECRET_COUNT}$`, "mu"));
       expect(outcome()).toBe(`${started()} 0 - -\n`);
     });
 
@@ -968,7 +971,7 @@ describe("the daily locked copy", () => {
     expect(first.status).toBe(3);
     expect(first.stderr).toBe(half);
     expect(first.stdout).toBe("Off-server locked copy 2026-12-13T031002Z uploaded: 1 database file(s) of 2500000001 "
-      + "bytes, the server's secrets (6 files) and the manifest.\n");
+      + `bytes, the server's secrets (${SECRET_COUNT} files) and the manifest.\n`);
     expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131402\n2026-12-13T031002Z\n");
     // The active warnings, and the run's outcome, which says it raised a new one.
     expect(warnings()).toBe("size\n");
@@ -1981,7 +1984,7 @@ describe("unlocking the server's secrets on a trusted machine", () => {
     ["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run, directory];
   // What restore-secrets prints, ending with its warning about a server that may have been broken into.
   const unlockedText = (run: string, directory: string) => [
-    `Unlocked the server's secrets from copy ${run} into ${directory}: 6 files, readable only by you.`,
+    `Unlocked the server's secrets from copy ${run} into ${directory}: ${SECRET_COUNT} files, readable only by you.`,
     ...SECRET_FILES.map((file) => `  ${file.split("/").at(-1)} (on the server: ${file})`),
     "These files hold the server's secrets in plain text. Delete the directory as soon as you no longer need it.",
     "If the server may have been broken into, these files may not be the owner's: use restore-secrets-version with a "
@@ -2158,11 +2161,11 @@ describe("unlocking the server's secrets on a trusted machine", () => {
           s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(/^secrets .*\n/mu, "")));
         }, notCopied(RUN)],
         ["another count of files", () => {
-          s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(/^(secrets .*) 6$/mu, "$1 5")));
-        }, "The manifest says the locked file of the server's secrets holds 5 files, and this script expects 6. The "
+          s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(new RegExp(`^(secrets .*) ${SECRET_COUNT}$`, "mu"), (_, line: string) => `${line} ${SECRET_COUNT - 1}`)));
+        }, `The manifest says the locked file of the server's secrets holds ${SECRET_COUNT - 1} files, and this script expects ${SECRET_COUNT}. The `
           + "restore refuses such a copy.\n"],
         ["an identity that does not open it", () => ({ FAIL: "age-decrypt" }), unlockFailed],
-        // age gives out the whole archive and only then fails: the reader has written all six files by then.
+        // age gives out the whole archive and only then fails: the reader has written all listed files by then.
         ["a file whose end does not authenticate", () => ({ FAIL: "age-decrypt-late" }), unlockFailed],
       ];
       for (const [name, change, message] of cases) {
@@ -2189,7 +2192,7 @@ describe("unlocking the server's secrets on a trusted machine", () => {
   it.skipIf(process.getuid?.() === 0)("says plainly, naming the directory, when it cannot remove what it unlocked",
     { timeout: 60_000 }, async () => {
       await made();
-      // age fails late, after making the directory read-only once the reader has written the six files into it.
+      // age fails late, after making the directory read-only once the reader has written the listed files into it.
       const result = await restore(args(), { FAIL: "age-decrypt-late", LOCK_AFTER: target() });
       try {
         expect(result.status).toBe(1);
@@ -2197,7 +2200,7 @@ describe("unlocking the server's secrets on a trusted machine", () => {
           + `identity\\. Some of what it wrote could not be removed: delete the directory ${target()} yourself, as it `
           + "may hold the server's secrets in plain text\\.\\n$", "u"));
         expect(result.stderr).not.toContain("Nothing from it was kept");
-        expect(readdirSync(target())).toHaveLength(6);
+        expect(readdirSync(target())).toHaveLength(SECRET_COUNT);
       } finally {
         chmodSync(target(), 0o700);
       }
@@ -2212,8 +2215,8 @@ describe("unlocking the server's secrets on a trusted machine", () => {
         let stderr = "";
         child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
         const closed = new Promise<number | null>((resolve) => { child.on("close", (code) => resolve(code)); });
-        // age has given out the whole archive and hangs; the reader has written the six files.
-        await until(() => existsSync(target()) && readdirSync(target()).length === 6);
+        // age has given out the whole archive and hangs; the reader has written the listed files.
+        await until(() => existsSync(target()) && readdirSync(target()).length === SECRET_COUNT);
         process.kill(-child.pid!, signal);
         expect(await closed, signal).toBe(signal === "SIGTERM" ? 143 : 130);
         expect(stderr, signal).toMatch(/The unlock of the server's secrets was stopped\. Nothing from it was kept\.\n$/u);
@@ -2238,24 +2241,24 @@ describe("unlocking the server's secrets on a trusted machine", () => {
       const genuine = s3.objects.get(manifestKey)!.toString("utf8");
       const listed = SECRET_FILES.map((file): [string, string] => [file.slice(1), "forged synthetic value\n"]);
       const cases: Array<[string, Buffer, string]> = [
-        // Last, so the six listed files are written before the refusal, and must be removed again.
+        // Last, so the listed files are written before the refusal, and must be removed again.
         ["a file not on the list", lockedArchive([...listed, ["opt/askrigor/secrets/claude-api-key", "forged\n"]]),
           "holds a file that is not on this script's list"],
         ["a link in place of a listed file", lockedArchive([[listed[0]![0], { link: "/etc/hostname" }], ...listed.slice(1)]),
           "holds an entry that is not a regular file"],
-        ["a hard-link entry in place of a listed file", lockedArchive([...listed.slice(0, 5),
-          [listed[5]![0], { hardLink: listed[0]![0] }]]), "holds an entry that is not a regular file"],
+        ["a hard-link entry in place of a listed file", lockedArchive([...listed.slice(0, -1),
+          [listed.at(-1)![0], { hardLink: listed[0]![0] }]]), "holds an entry that is not a regular file"],
         ["a listed file twice", lockedArchive(listed, [listed[0]![0]]), "holds a file twice"],
-        ["five of the six files", lockedArchive(listed.slice(0, 5)), "holds 5 of the 6 files on this script's list"],
-        ["a file one byte over the limit", lockedArchive([...listed.slice(0, 5), [listed[5]![0], "z".repeat(1048577)]]),
+        ["one listed file missing", lockedArchive(listed.slice(0, -1)), `holds ${SECRET_COUNT - 1} of the ${SECRET_COUNT} files on this script's list`],
+        ["a file one byte over the limit", lockedArchive([...listed.slice(0, -1), [listed.at(-1)![0], "z".repeat(1048577)]]),
           "holds a file larger than 1048576 bytes"],
         ["no archive at all", Buffer.from(STUB_HEADER + rot13("not an archive of any kind\n")),
           "is not a complete archive of the kind the backup writes"],
       ];
       for (const [index, [name, body, reason]] of cases.entries()) {
         s3.objects.set(`daily/${RUN}/${SECRETS}`, body);
-        s3.objects.set(manifestKey, Buffer.from(genuine.replace(/^secrets (\S+) \d+ [0-9a-f]{64} 6$/mu,
-          `secrets $1 ${body.length} ${sha256(body)} 6`)));
+        s3.objects.set(manifestKey, Buffer.from(genuine.replace(new RegExp(String.raw`^secrets (\S+) \d+ [0-9a-f]{64} ${SECRET_COUNT}$`, "mu"),
+          `secrets $1 ${body.length} ${sha256(body)} ${SECRET_COUNT}`)));
         // The first into an empty directory of the user's own, which stays, emptied; the others into one the script makes
         // and removes.
         const given = index === 0;
@@ -2443,12 +2446,12 @@ describe("recovering after a break-in on the server", () => {
     expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
     const key = `daily/${R1}/manifest.txt`;
     const genuine = s3.objects.get(key)!.toString("utf8");
-    const line = /^secrets (\S+) (\d+) ([0-9a-f]{64}) 6$/mu.exec(genuine)!;
+    const line = new RegExp(String.raw`^secrets (\S+) (\d+) ([0-9a-f]{64}) ${SECRET_COUNT}$`, "mu").exec(genuine)!;
     // Manifest versions inside the run's window naming another SHA-256, and another size.
     at(1797131402 + 60);
     s3.objects.set(key, Buffer.from(genuine.replace(line[3]!, "0".repeat(64))));
     at(1797131402 + 61);
-    s3.objects.set(key, Buffer.from(genuine.replace(line[0], `secrets ${line[1]} ${Number(line[2]) + 1} ${line[3]} 6`)));
+    s3.objects.set(key, Buffer.from(genuine.replace(line[0], `secrets ${line[1]} ${Number(line[2]) + 1} ${line[3]} ${SECRET_COUNT}`)));
     for (const [nth, fetches] of [[1, 1], [2, 0]] as const) {
       s3.requests.length = 0;
       const result = await restore(["restore-secrets-version", LATER, read(), identity(), R1, version(key, nth),

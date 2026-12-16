@@ -42,7 +42,7 @@ excluded_table_data=(
   living_evidence.gemini_oauth_store
 )
 # The server's secret files a rebuild needs and the database copy does not hold (owner decision 508, 3c): runtime.env
-# and the five database passwords that the runbook and compose.yaml name. An explicit list, never a directory, so
+# and the database passwords that the runbook and compose.yaml name. An explicit list, never a directory, so
 # nothing else is copied: never the backup's own storage key, nothing under /etc/askrigor, no TLS key.
 # restore-offsite-backup.sh carries the same list; tests/offsite-backup.test.ts fails if the lists and the paths the
 # runbook and compose.yaml name drift apart.
@@ -53,6 +53,7 @@ secret_files=(
   /opt/askrigor/secrets/evidence-gap-intake-password
   /opt/askrigor/secrets/research-access-password
   /opt/askrigor/secrets/research-review-password
+  /opt/askrigor/secrets/research-error-log-maintainer-password
 )
 secrets_name=server-secrets.tar.age
 # The most one secret file may hold, in bytes: the same number restore-offsite-backup.sh refuses a file over (the tests

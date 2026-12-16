@@ -44,6 +44,7 @@ const SECRET_CONTENT: Record<string, string> = {
   "/opt/askrigor/secrets/evidence-gap-intake-password": "plantedRealRunIntakeQs9\n",
   "/opt/askrigor/secrets/research-access-password": "plantedRealRunAccessMf3\n",
   "/opt/askrigor/secrets/research-review-password": "plantedRealRunReviewYk6\n",
+  "/opt/askrigor/secrets/research-error-log-maintainer-password": "plantedRealRunMaintainerQm4\n",
 };
 const FIXTURE = `
 INSERT INTO living_evidence.research_use_accounts (account_key,status,mode,activated_at,created_at,updated_at)
@@ -183,7 +184,7 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
         ["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", join(work, "unlocked")], env);
       expect(unlocked.stderr).toBe("");
       expect(unlocked.status).toBe(0);
-      expect(unlocked.stdout).toMatch(/^Unlocked the server's secrets from copy \d{4}-\d{2}-\d{2}T\d{6}Z into .*: 6 files, readable only by you\.\n/u);
+      expect(unlocked.stdout).toMatch(new RegExp(String.raw`^Unlocked the server's secrets from copy \d{4}-\d{2}-\d{2}T\d{6}Z into .*: ${Object.keys(SECRET_CONTENT).length} files, readable only by you\.\n`, "u"));
       for (const value of Object.values(SECRET_CONTENT)) expect(unlocked.stdout).not.toContain(value.trim().split("=").at(-1)!);
       expectUnlocked(join(work, "unlocked"));
 

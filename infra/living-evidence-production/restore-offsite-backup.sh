@@ -121,6 +121,7 @@ secret_files=(
   /opt/askrigor/secrets/evidence-gap-intake-password
   /opt/askrigor/secrets/research-access-password
   /opt/askrigor/secrets/research-review-password
+  /opt/askrigor/secrets/research-error-log-maintainer-password
 )
 version_pattern='^[A-Za-z0-9._+/=-]{1,1024}$'
 # The core tables whose rows the manifest counts, the same list as restore-offsite-backup.sh's (the tests compare them).

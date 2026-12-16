@@ -57,7 +57,7 @@ left open; see "Decided by the owner" below.
   loads it into a separate, empty database in a throwaway PostgreSQL 17.6 container. It checks that the left-out tables
   came back empty. `restore-secrets` downloads a run's secrets file, checks it against the manifest and unlocks it into
   a new or empty directory of the owner's (0700, files 0600), in a directory only the owner or root can change,
-  printing file names only. It refuses an archive that holds anything but the six listed files, each once, each a
+  printing file names only. It refuses an archive that holds anything but the listed files, each once, each a
   regular file of at most 1 MiB as Python's tar reader sees it: that reader counts a sparse file as regular, and does
   not check what follows the archive's end. A failed or stopped unlock removes what it wrote, and says so when it
   cannot. After a suspected break-in, `versions` lists every object version and hide marker (ListObjectVersions, all
@@ -111,7 +111,7 @@ left open; see "Decided by the owner" below.
 - [ ] Operator rehearsal with invented data: the opt-in PostgreSQL test with real `age`, `tar` and the target `curl`,
   secrets file included (owner decision 510a).
 - [ ] Release installs the scripts and units and runs one copy. The owner's first restore test passes, with the
-  secrets file unlocked and its six names checked. A fresh copy is made just before the timers are enabled.
+  secrets file unlocked and its listed names checked. A fresh copy is made just before the timers are enabled.
 - [ ] On day 15 after the first copy, list the versions overdue for deletion and any older than 14 days (runbook owner
   step 11) and report how late any is.
 
