@@ -25,6 +25,7 @@ import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipt
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 const SECRET = "video-claims-test-secret-0123456789abcdef";
+const OUTSIDE_HEALTH_GUIDANCE = 'For a question outside health, call extract_youtube_video_claims with the video and later_inputs.claim_domain: "other"; each reading counts the whole video against the shared daily limit.';
 const VIDEO = "dQw4w9WgXcQ";
 const REPORT = {
   spoken_language: "en",
@@ -326,6 +327,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output).not.toHaveProperty("caveats");
     expect(output.source_note).toMatch(/^Gemini's transcription and description of the video, not checked by AskRigor/u);
     expect(output.source_note).toContain("read its description with get_youtube_video for affiliate links");
+    expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 2 });
   });
 
@@ -358,6 +360,7 @@ describe("extract_youtube_video_claims", () => {
     }));
     const done = await extractYoutubeVideoClaims({ continuation_token: token }, deps);
     expect(text(done)).toContain("claims of any kind, not health claims only");
+    expect(text(done)).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
     expect(text(done)).toContain(`listed (${VIDEO}:other#1)`);
     expect(done.result.structuredContent).toMatchObject({
       status: "complete", claim_domain: "other", spoken_language: "fr", coverage: "whole_video",
@@ -377,6 +380,7 @@ describe("extract_youtube_video_claims", () => {
       expect(done.result.structuredContent).toMatchObject({ status: "empty", claim_domain: "other", empty_reason: empty });
       expect(text(done)).toContain(empty === "no_speech" ? "heard nobody speak" : "may have missed claims");
       expect(text(done)).toContain("claims of any kind");
+      expect(text(done)).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
     }
   });
 
@@ -426,7 +430,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output).not.toHaveProperty("speech");
     expect(text(done)).toMatch(/^Gemini read the whole video \(00:00 to 03:36\) and listed no health claim \(status empty: an empty reading, not a reading of what the video says\)/u);
     expect(text(done)).toContain("never say the video makes no claim, or what it says, from this result");
-    expect(text(done)).toContain('later_inputs.claim_domain: "other"');
+    expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
     // Test 7: its receipt keeps n=0 and says why; the reading ran, so the daily limit counted it.
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_claims_listed" });
     expect(charge).toHaveBeenCalledWith(216);
@@ -444,6 +448,7 @@ describe("extract_youtube_video_claims", () => {
       expect(done.result.structuredContent, language).toMatchObject({ status: "empty", coverage: "whole_video",
         empty_reason: "no_speech", speech: "none", claims: [] });
       expect(text(done), language).toMatch(/^Gemini read the whole video \(00:00 to 15:00\) and heard nobody speak/u);
+      expect(text(done), language).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
       expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_speech" });
     }
   });
