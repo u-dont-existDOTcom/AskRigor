@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -26,6 +27,24 @@ describe("AskRigor public site", () => {
     expect(result.errors).toEqual([]);
     expect(result.pages).toBe(11);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
+  });
+
+  it("rejects trailing content after the closing HTML tag on any public page", async () => {
+    const scratch = await mkdtemp(resolve(tmpdir(), "askrigor-site-"));
+    try {
+      const site = resolve(scratch, "site");
+      await cp(rootFile("site/"), site, { recursive: true });
+      const page = resolve(site, "support/index.html");
+      const html = await readFile(page, "utf8");
+      await writeFile(page, html + " \n\t");
+      expect((await validatePublicSite(pathToFileURL(site))).errors).toEqual([]);
+      await writeFile(page, html + "FILE_END");
+      expect((await validatePublicSite(pathToFileURL(site))).errors).toContain(
+        "support/index.html: must end with </html> followed only by whitespace"
+      );
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
   });
 
   it("needs a What's new fold for every production release record (the owner, 6 Nov 2026)", () => {

@@ -296,6 +296,10 @@ function validateHtml(path: string, html: string, requirement: (typeof pageRequi
   const errors: string[] = [];
   const add = (message: string) => errors.push(pathError(path, message));
 
+  const closingHtml = /<\/html>/iu.exec(html);
+  if (closingHtml === null || html.slice(closingHtml.index + closingHtml[0].length).trim() !== "") {
+    add("must end with </html> followed only by whitespace");
+  }
   if (!/<html\s+lang="en">/i.test(html)) add('must set lang="en"');
   if (!html.includes('<meta name="viewport" content="width=device-width, initial-scale=1">')) add("must include viewport metadata");
   if (!/<meta name="description" content="[^"\n]+">/i.test(html)) add("must include a nonempty description");
