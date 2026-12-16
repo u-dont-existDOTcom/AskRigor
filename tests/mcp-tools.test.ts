@@ -1828,7 +1828,8 @@ describe("AskRigor MCP tools", () => {
         type: "text",
         text: "YouTube video retrieval finished with access status api_visible_complete. These are the video's details " +
           "from YouTube (title, description, channel, duration, tags and counts), not what is said or shown in it; for " +
-          "its health claims, extract_youtube_video_claims reads the video itself."
+          "its health claims, extract_youtube_video_claims reads the video itself. " +
+          'For claims on any subject, call extract_youtube_video_claims with later_inputs.claim_domain: "other".'
       }]);
       expect(video.structuredContent).toMatchObject({
         provider: "youtube",

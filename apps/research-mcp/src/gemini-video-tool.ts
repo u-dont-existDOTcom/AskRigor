@@ -458,6 +458,8 @@ async function lookUpVideo(
   };
 }
 
+export const VIDEO_OTHER_DOMAIN_GUIDANCE = 'For claims on any subject, call extract_youtube_video_claims with later_inputs.claim_domain: "other".';
+
 const OTHER_READING = "Gemini looked for claims of any kind, not health claims only. ";
 
 function completedResult(
@@ -497,12 +499,12 @@ function completedResult(
       report.mode === "moment"
         ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
           `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.`
-        : empty !== undefined ? emptyReadingText(empty, output, duration)
+        : empty !== undefined ? emptyReadingText(empty, output, duration) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE)
         : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain),
+          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE),
       output
     ),
     receipt: { video: videoId, mode: report.mode, n: claims, ...(broad ? { claim_domain: "other" as const } : {}),

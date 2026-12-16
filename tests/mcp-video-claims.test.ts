@@ -426,6 +426,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output).not.toHaveProperty("speech");
     expect(text(done)).toMatch(/^Gemini read the whole video \(00:00 to 03:36\) and listed no health claim \(status empty: an empty reading, not a reading of what the video says\)/u);
     expect(text(done)).toContain("never say the video makes no claim, or what it says, from this result");
+    expect(text(done)).toContain('later_inputs.claim_domain: "other"');
     // Test 7: its receipt keeps n=0 and says why; the reading ran, so the daily limit counted it.
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_claims_listed" });
     expect(charge).toHaveBeenCalledWith(216);
