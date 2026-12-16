@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   coreSectionNames, loadProtocol, protocolNamedElements, protocolSections, protocolTextPage,
 } from "@askrigor/protocol";
+import { undoSixMethodRules } from "./helpers/undo-six-method-rules.js";
 import { undoSpreadAndOnePersonTrials } from "./helpers/undo-spread-and-one-person-trials.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
-const hrp = await loadProtocol("hrp");
+const current = await loadProtocol("hrp");
+const hrp = undoSixMethodRules(current);
 
 function element(name: string, section: string, tag = "Rule"): string {
   const found = protocolNamedElements(hrp, name);
@@ -61,7 +63,7 @@ describe("individual results and tests in one person (525.4a, 525.5a)", () => {
   });
 
   it("binds the first revision and manifest to the new bytes and restores the prior release", async () => {
-    await expectCurrentProtocol("hrp", hrp);
+    await expectCurrentProtocol("hrp", current);
     expect(hrp).toContain('<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-16"');
     expect(hrp).toMatch(/<RevisionHistory>\s*<Revision version="20\.6\.55" priority="High">\s*Owner answers 491a and 496a/u);
     expect(sha(hrp)).toBe("d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353");
