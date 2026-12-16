@@ -83,6 +83,13 @@ describe("Phase 1 full-text route recovery", () => {
     expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", candidates: [{ state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }] });
     expect(result.data.access_boundary!.includes("AskRigor did not run these queries")).toBe(declared);
   });
+  it.each([403, 503])("gives no search guidance when a declared search's copy answers HTTP %i", async (status) => {
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi, candidate_urls: [{ url: URL }], public_copy_search: SEARCH },
+      CONFIG, runtime("", { failure: status }));
+    expect(result.data).toMatchObject({ public_copy_search: { status: "declared" },
+      acquisition_state: status === 403 ? "CANDIDATE_FOUND_FETCH_BLOCKED" : "PROVIDER_UNAVAILABLE" });
+    expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
+  });
   it.each(["doi", "title"] as const)("reports a declaration missing the exact %s without echoing queries", async (missing) => {
     const queries = SEARCH.queries.map((query, n) => n === (missing === "doi" ? 0 : 1) ? "synthetic query lacking identifier" : query);
     const result = await acquireOpenFullText({ doi: IDENTITY.doi, public_copy_search: { queries } }, CONFIG, closedRuntime());
