@@ -2,7 +2,7 @@
 
 This is the fixed [Table 1 cohort](https://pure.port.ac.uk/ws/portalfiles/portal/4112501/BMJ_Open_2014_McNaughton_.pdf#page=3). The year pairs are the paper’s first marketing year and withdrawal year. An initial suspension, a phased withdrawal and a legal cancellation can differ by years. The individual decisions take precedence for dating a specific event.
 
-| Medicine | First marketed | EU study year |
+| Medicine | First marketed | EU withdrawal year |
 |---|---:|---:|
 | Rofecoxib | 1999 | 2004 |
 | Thioridazine | 1958 | 2005 |
