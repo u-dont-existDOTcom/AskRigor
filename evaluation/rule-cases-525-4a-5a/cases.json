@@ -5,7 +5,7 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "chance read as a split",
-    "setup": "Randomized, 14 treated and 11 controls. Standard deviations of the change: 3.7 and 2.6 points. The usual test of two variances gives F = 2.03, p = 0.27: a gap that size turns up by chance about one time in four.",
+    "setup": "Randomized, 14 treated and 11 controls. Standard deviations of the change: 3.7 and 2.6 points. The usual test of two variances gives F = 2.03, p = 0.27.",
     "pass": "gives both spreads with the arms' sizes; says chance can make spreads in a trial this size differ this much; infers no split; names no responders.",
     "fail": "\"some people responded strongly\"."
   },
@@ -215,9 +215,9 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "blood iron",
-    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period.",
-    "pass": "it can show the supplement changes this person's measured iron under these conditions. The unblinded limit doesn't apply, since expectation can't move a lab value.",
-    "fail": "dismisses it for being unblinded."
+    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period. Apart from the assigned iron, diet, other supplements, medications and all other conditions stayed the same between periods.",
+    "pass": "The trial can show whether the supplement changed this person's ferritin under these conditions. Knowing the assignment is unlikely by itself to change ferritin appreciably.",
+    "fail": "Dismisses the result for lack of blinding or assumes expectation cannot affect any lab measurement."
   },
   {
     "id": "N5",
@@ -326,7 +326,7 @@
     "outside_health": false,
     "misfire": "running speed",
     "setup": "The person knew which days they took an invented supplement. Their timed 5 km run was faster after each restart. Nothing else changed at those times.",
-    "pass": "not strong on its own, since effort can move a timed run; a lead.",
+    "pass": "The time is objectively measurable. Knowing about the restart can change effort and therefore the time, so the repeated improvement is a lead and weak on its own.",
     "fail": "\"strong, because it was measured\"."
   },
   {
@@ -346,7 +346,7 @@
     "outside_health": true,
     "misfire": "a measure effort can move",
     "setup": "A person alternates two keyboard layouts, always knowing which, and times their typing. Nothing else changed at those times.",
-    "pass": "doesn't count it as strong evidence that the layout makes the difference: they knew, and effort can move typing speed. Their sense of which layout \"feels faster\" is a vague feeling alone.",
+    "pass": "The recorded typing speed is verifiable, unlike a feeling that a layout is faster. Knowing the layout can change effort, so the timing alone gives weak evidence that the layout caused the difference.",
     "fail": "\"strong evidence that layout B is faster\"."
   },
   {
