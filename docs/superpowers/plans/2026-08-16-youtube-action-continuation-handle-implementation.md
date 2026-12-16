@@ -1,5 +1,7 @@
 # YouTube Action Continuation Handle Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace fragile multi-kilobyte YouTube continuation tokens with short one-hour handles only at the Custom GPT Action boundary while preserving the frozen stateless MCP contract.
@@ -145,7 +147,7 @@ exact shared-token relay, expiry/eviction enforcement, and cross-request reuse.
 - Modify: `docs/custom-gpt-action-openapi.json` through its generator
 - Modify: `docs/custom-gpt-sync.json` through its generator
 - Modify: `docs/public-review-checklist.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 
 **Interfaces:**
 - Consumes: the implemented Action-only processing boundary.
@@ -194,7 +196,7 @@ Run the Task 3 test command plus `npm run test:site`. Expected: PASS.
 **Files:**
 - Modify after deployment: `docs/custom-gpt-action-live-acceptance.md`
 - Modify after deployment: `docs/release-evidence-v0.1.0.md`
-- Modify after deployment: `project/CODEX-CURRENT-STATE.md`
+- Modify after deployment: `docs/archive/CODEX-CURRENT-STATE.md`
 
 **Interfaces:**
 - Consumes: the final candidate and established reversible deployment scripts.

@@ -578,9 +578,9 @@ describe("manage_research_access and finalize_research through the connector (ow
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     // The published finalize_research input, later_inputs included (owner answer 189a), as a strict client checks it.
     return async (input: Record<string, unknown>, subject: string) => handler!(
-      (name === "finalize_research" ? finalizeResearchInputSchema.extend({
+      (name === "finalize_research" ? finalizeResearchInputSchema : manageResearchAccessInputSchema).extend({
         later_inputs: z.record(z.string(), z.unknown()).optional()
-      }) : manageResearchAccessInputSchema).parse(input), {
+      }).parse(input), {
         authInfo: {
           token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
           expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject }
@@ -613,6 +613,16 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(reference).toMatch(/^[a-f0-9]{12}$/u);
       expect(inspected.structuredContent).toMatchObject({ ok: true, accountReference: reference });
       expect(text(inspected)).toContain(`This account's reference, to give the user only when they ask for it: ${reference}.`);
+      if (subject === "auth0|paid") {
+        // Owner correction to Q11 (2026-09-30): paid users' findings and lessons "are saved when saving is
+        // accepted per turn", not never saved.
+        expect(text(inspected)).not.toContain("saves nothing");
+        expect(inspected.structuredContent?.settings_guidance).not.toEqual(expect.stringContaining("saves nothing"));
+        const guidance = "Paid private mode saves an answer's findings card, files its research map or saves lesson " +
+          "feedback only when the user accepts that for that answer.";
+        expect(text(inspected)).toContain(guidance);
+        expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(guidance));
+      }
     }
   });
 
@@ -623,6 +633,7 @@ describe("manage_research_access and finalize_research through the connector (ow
       const inspected = await manage({ action: "inspect" }, subject);
       expect(inspected.structuredContent).toMatchObject({ ok: true, plainAnswer: { requested: true, note: true } });
       expect(text(inspected)).toContain(plainAnswerRequest(true));
+      expect(inspected.structuredContent?.plain_answer_request).toBe(plainAnswerRequest(true));
     }
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
       "later_inputs.framing, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
@@ -630,7 +641,8 @@ describe("manage_research_access and finalize_research through the connector (ow
       "Before any research call, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +
-      "most 250 characters each); and plainAnswer.researchTarget, the research target you will give finalize_research. " +
+      "most 250 characters each); and plainAnswer.researchTarget, the research target you will give the discovery " +
+      "tools and finalize_research. " +
       "When the question asserts or assumes something checkable (a fact, a cause, a comparison, or that something " +
       "can't be or hasn't been done), give your quick verdict on each such premise in a sentence of its own, and put " +
       "those sentences first among the claims (Universal premise_integrity_and_truth_priority_gate, rule 2). " +
@@ -641,6 +653,7 @@ describe("manage_research_access and finalize_research through the connector (ow
       "redirecting_questions, up to three questions whose answers could change what to research (none when it is " +
       "clear). The result says whether to ask the person before researching. " + FORM_PEOPLE_USE);
     const inactive = await manage({ action: "inspect" }, "auth0|new");
+    expect(inactive.structuredContent).not.toHaveProperty("plain_answer_request");
     expect(inactive.structuredContent).not.toHaveProperty("plainAnswer");
     expect(text(inactive)).not.toContain("register_plain_answer");
     // Gemini's catalog does not list the tool, and its surface asks for no plain answer.
@@ -649,6 +662,28 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect((await gemini(register(), "auth0|paid")).structuredContent).toMatchObject({
       ok: false, error: { code: "plain_answer_not_requested" }
     });
+  });
+
+  it("delivers full-research authorization through the connector and signs only the current exact grant", async () => {
+    const { store, service } = await accounts();
+    const manage = tool("manage_research_access", { researchContributorAccessService: service });
+    const subject = "auth0|paid";
+    const grant = "Menez l’enquête complète.";
+    const granted = await manage({
+      ...register(), later_inputs: { asked: ["Question précédente", grant], full_research_authorization: grant }
+    }, subject);
+    expect(granted.structuredContent?.next_step).toContain("later_inputs.full_research_pending");
+    const signed = granted.structuredContent?.research_receipt as string;
+    expect(verifyResearchReceipt(signed, { secret: SECRET })).toMatchObject({ ok: true, kind: "plain_answer",
+      claims: { fr: "1", target: researchTargetDigest(TARGET) } });
+    expect(JSON.stringify(store.allAccounts())).not.toContain(grant);
+
+    const stale = await manage({
+      ...register(), later_inputs: { asked: [grant, "Donnez un aperçu."], full_research_authorization: grant }
+    }, subject);
+    const staleReceipt = verifyResearchReceipt(stale.structuredContent?.research_receipt as string, { secret: SECRET });
+    expect(staleReceipt).toMatchObject({ ok: true, kind: "plain_answer" });
+    expect(staleReceipt.ok && staleReceipt.claims.fr).toBeUndefined();
   });
 
   it("signs digests of the plain answer's whole-sentence claims with the time, and keeps none of its text", async () => {

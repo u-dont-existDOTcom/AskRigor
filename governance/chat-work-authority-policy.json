@@ -158,6 +158,30 @@
         "the API workspace ID"
       ],
       "codexOrWorkMayAuthorPaidProposal": false
+    },
+    {
+      "decisionId": "OWNER_ANSWER_497B",
+      "date": "2026-12-10",
+      "provider": "ANTHROPIC_CLAUDE_API",
+      "scopes": [
+        "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS"
+      ],
+      "funding": "OWNER_MONTHLY_CLAUDE_API_CREDITS",
+      "ceiling": {
+        "basis": "OWNER_DAILY_CAP_OF_USD_3_SHARED_WITH_THE_MEANING_JUDGE",
+        "maximumModelApiSpendUsdPerMonth": 93,
+        "spendBeyondCreditsPermitted": false,
+        "note": "No cap is raised. The addition call is counted against the research planner's own daily cap and its calls per account (OWNER_ANSWER_298B), so the planner's plans and its additions together stay beneath the cap that decision names. The question put the whole comparison's extra cost at about USD 0.60 to 1.35."
+      },
+      "question": "497. Your AI plans first, then AskRigor's paid planner improves it: add that to the comparison? It also spends more of your Claude credit, which is yours to say yes to. In your AI's way, after your AI's plan is registered, AskRigor sends that plan with the same planning rules to the paid planner and asks only for what is missing or wrong. The additions are kept apart from your AI's plan, so it is clear what came from where. The cost per question should be like a plan's (4 to 9 cents in past runs), but that is not yet measured for this use. b: A full third way now: your AI plans, the paid planner adds to it, and the research runs on the improved plan, graded blind with the other two. Costs: 15 more research chats (45 in all); about USD 0.60 to 1.35 more of your Claude credit; the small build first; the whole run waits for it.",
+      "ownerWords": [
+        "497 497b"
+      ],
+      "notRecorded": [
+        "the key file's path",
+        "the API workspace ID"
+      ],
+      "codexOrWorkMayAuthorPaidProposal": false
     }
   ],
   "completion": {

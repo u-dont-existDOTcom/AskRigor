@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { NextStepKind } from "./next-step-kinds.js";
 import type { CheckRule } from "./check-rules.js";
 import { maskedRule } from "./check-rules.js";
+import { fullResearchStateSchema, type FullResearchState } from "./full-research.js";
 
 /**
  * The final check's rounds within one turn (owner answer 172a, 2026-10-24): at most ten calls, and a step that comes
@@ -25,6 +26,30 @@ const MAX_TRACKED_STEPS = 120;
 const CLOCK_SKEW_MS = 60_000;
 
 const digestSchema = z.string().regex(/^[0-9a-f]{16}$/u);
+
+const deltaInputs = ["draft", "research_records", "declarations"] as const;
+const comparisonSchema = z.object({
+  scope: digestSchema,
+  draft: digestSchema,
+  research_records: digestSchema,
+  declarations: digestSchema,
+  limits: digestSchema,
+  access: digestSchema
+}).strict();
+
+export const checkDeltaSchema = z.object({
+  inputs_changed: z.array(z.enum(deltaInputs)),
+  checks: z.object({
+    added: z.number().int().nonnegative(),
+    resolved: z.number().int().nonnegative(),
+    unchanged: z.number().int().nonnegative()
+  }).strict(),
+  limits_changed: z.boolean(),
+  recorded_access_limits: z.number().int().nonnegative(),
+  access_changed: z.boolean()
+}).strict();
+type RoundComparison = z.output<typeof comparisonSchema>;
+type CheckDelta = z.output<typeof checkDeltaSchema>;
 const roundStateSchema = z.object({
   v: z.literal(2),
   n: z.number().int().min(1).max(CHECK_ROUND_LIMIT),
@@ -36,7 +61,9 @@ const roundStateSchema = z.object({
   // 12 Nov 2026 (the review): whether a check of this turn has passed, kept through the turn's later calls that don't,
   // so a pass after a pass, an edited draft that failed and its fix is still known as the turn's repeat pass. A new turn
   // starts without a round token, so without it.
-  passed: z.literal(true).optional()
+  passed: z.literal(true).optional(),
+  comparison: comparisonSchema.optional(),
+  fullResearch: fullResearchStateSchema.optional()
 }).strict();
 type RoundState = z.output<typeof roundStateSchema>;
 
@@ -63,6 +90,74 @@ export function roundBinding(researchTarget: string | undefined): string {
 
 function digestOf(kind: NextStepKind, text: string): string {
   return createHash("sha256").update(`${kind}\u0000${text}`, "utf8").digest("hex").slice(0, 16);
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_, part: unknown) => {
+    if (part === null || typeof part !== "object" || Array.isArray(part)) return part;
+    const fields = part as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(fields).sort().map((name) => [name, fields[name]]));
+  }) ?? "undefined";
+}
+
+/** The signed token retains keyed comparisons without draft or source text. */
+export function compareCheckRound(call: CheckRound, secret: string, steps: readonly CheckStep[], values: {
+  account?: string;
+  draft: string | undefined;
+  research_records: unknown;
+  declarations: unknown;
+  limits: readonly string[];
+  access: readonly unknown[];
+}): { comparison: RoundComparison; delta?: CheckDelta } {
+  const digest = (label: string, value: unknown) => createHmac("sha256", secret)
+    .update(stableJson(["askrigor round comparison", call.turn, values.account, label, value]), "utf8")
+    .digest("hex").slice(0, 16);
+  const access = [...new Set(values.access.map(stableJson))].sort();
+  const comparison = {
+    scope: digest("scope", null),
+    draft: digest("draft", values.draft),
+    research_records: digest("research_records", values.research_records),
+    declarations: digest("declarations", values.declarations),
+    limits: digest("limits", [...new Set(values.limits)].sort()),
+    access: digest("access", access)
+  };
+  const previous = call.previous;
+  if (previous?.comparison?.scope !== comparison.scope) return { comparison };
+  const former = previous.comparison;
+  const before = new Set(previous.steps.map(([entry]) => entry));
+  const after = new Set(steps.filter(({ deferUntilNextTurn }) => !deferUntilNextTurn)
+    .map(({ kind, text }) => digestOf(kind, text)));
+  return { comparison, delta: {
+    inputs_changed: deltaInputs.filter((key) => comparison[key] !== former[key]),
+    checks: {
+      added: [...after].filter((entry) => !before.has(entry)).length,
+      resolved: [...before].filter((entry) => !after.has(entry)).length,
+      unchanged: [...after].filter((entry) => before.has(entry)).length
+    },
+    limits_changed: comparison.limits !== former.limits,
+    recorded_access_limits: access.length,
+    access_changed: comparison.access !== former.access
+  } };
+}
+
+export function checkDeltaText(delta: CheckDelta, state: {
+  stopped: boolean;
+  stillChecking: boolean;
+  researchPending: boolean;
+}): string {
+  const changed = { draft: "answer draft", research_records: "research records", declarations: "declared inputs" };
+  const inputs = delta.inputs_changed.map((key) => changed[key]).join(", ");
+  const { added, resolved, unchanged } = delta.checks;
+  const same = added === 0 && resolved === 0 && !delta.limits_changed && !delta.access_changed;
+  const unchangedChecks = state.stopped ? " unchanged at the stop." : " unchanged.";
+  const retryGuidance = inputs !== "" || !same || state.stopped ? ""
+    : state.stillChecking ? " Use an available alternative or report the unresolved gap before another check."
+    : state.researchPending ? "" : " This draft needs no further check.";
+  return (inputs === "" ? "The submitted research inputs are unchanged." : "Changed since the previous check: " + inputs + ".") +
+    (same ? " The required fixes and limits are unchanged." : " The required fixes or limits changed.") +
+    " Required fixes: " + added + " new, " + resolved + " resolved, " + unchanged + unchangedChecks +
+    (delta.recorded_access_limits === 0 ? "" : " Research records showing an access limit: " + delta.recorded_access_limits + ".") +
+    retryGuidance;
 }
 
 function mac(body: string, secret: string): Buffer {
@@ -125,6 +220,8 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
   now: Date;
   wholeList?: boolean;
   countRound?: boolean;
+  comparison?: RoundComparison;
+  fullResearch?: FullResearchState;
 }): RoundOutcome {
   // Tool-state limits become caveats at their source in the gate, never work for this turn's round tracker.
   steps = steps.filter(({ deferUntilNextTurn }) => deferUntilNextTurn !== true);
@@ -175,7 +272,9 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     at: options.now.toISOString(),
     steps: [...nextCounts].slice(0, MAX_TRACKED_STEPS),
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
-    ...(passed ? { passed: true as const } : {})
+    ...(passed ? { passed: true as const } : {}),
+    ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
+    ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };
   return {
     status: "open", round, open, stuck, token: issueRoundToken(state, options.secret)

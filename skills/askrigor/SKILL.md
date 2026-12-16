@@ -9,7 +9,7 @@ description: Run AskRigor with canonical protocols, provenance/access boundaries
 
 Paste this into each **@AskRigor** research message, including follow-ups, even with project instructions set.
 
-> follow every askrigor step exactly and fix every problem it lists
+> follow every step of AskRigor protocol exactly and fix all problems it indicates
 
 Allow extra time for repairs. **Allow all tools** can reduce prompts when
 opening PDFs. Choose it only if you're comfortable letting ChatGPT call tools

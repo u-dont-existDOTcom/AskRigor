@@ -50,7 +50,7 @@ the SHA of the commit that contains it.
 - `.github/codex-repository.json` — record only successfully executed canonical
   commands, the canonical state path, dated hosted evidence, and the separately
   authorized live command as explicitly optional rather than ordinary CI.
-- `CURRENT-STATE.md`, `project/CODEX-CURRENT-STATE.md` — provide one obvious
+- `CURRENT-STATE.md`, `docs/archive/CODEX-CURRENT-STATE.md` — provide one obvious
   canonical recovery checkpoint and preserve the exact blocker/evidence state.
 - `tests/project-router.test.ts` — repair the recovered failing exact-package
   regression while continuing to enumerate all expected Project files.
@@ -100,7 +100,7 @@ Recovered baseline:
   failure.
 - `npm run verify` — baseline exposed one real failure: the copy-ready Project
   assertion rejected already-committed `project/AGENTS.md` and
-  `project/CODEX-CURRENT-STATE.md`. Fourteen localhost transport tests also
+  `docs/archive/CODEX-CURRENT-STATE.md`. Fourteen localhost transport tests also
   failed only under the socket-restricted sandbox with `listen EPERM`.
 - `npx vitest run tests/project-router.test.ts --reporter=verbose` — RED, one
   exact-package failure before the repair; GREEN, 12/12 after the merged
@@ -220,6 +220,6 @@ after the final PR head/checks are recorded there.
 - `no-new-lesson`: the CodeQL prototype-pollution repair is standard defensive
   object construction and does not add a new universal architecture rule.
 
-Canonical current state: `project/CODEX-CURRENT-STATE.md`.
+The recovery checkpoint used in this audit is now in `docs/archive/CODEX-CURRENT-STATE.md`.
 
 `COMPLIANT`

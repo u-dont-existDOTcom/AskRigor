@@ -190,6 +190,14 @@ function normalizeDocumentIndex(
   return toAuditableDocumentIndex(jatsStudyIndexSchema.parse(rawIndex));
 }
 
+/** A known, repairable source-link refusal, not an unexpected runtime exception. */
+export class ReviewAuditSourceLinkError extends Error {
+  constructor() {
+    super("Review audit cited an unknown source block");
+    this.name = "ReviewAuditSourceLinkError";
+  }
+}
+
 function verifyBlocks(
   blockIds: string[],
   knownBlockIds: ReadonlySet<string>,
@@ -197,7 +205,7 @@ function verifyBlocks(
 ): void {
   for (const blockId of blockIds) {
     if (!knownBlockIds.has(blockId)) {
-      throw new Error("Review audit cited an unknown source block");
+      throw new ReviewAuditSourceLinkError();
     }
     citedBlockIds.add(blockId);
   }

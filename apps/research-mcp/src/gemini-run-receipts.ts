@@ -51,6 +51,8 @@ export type ResultEvidence = {
   fullText?: FullTextEvidence;
   commentAudit?: CommentAuditEvidence;
   failed?: boolean;
+  /** search_youtube's result for a caller's own candidate list, not a search AskRigor ran (owner answer 456 1a). */
+  callerList?: boolean;
 };
 export type RunReceipt = ResultEvidence & { tool: GeminiRunTool; started: number; issued: number };
 export type GeminiRun = { token: string; started: number; expires: number };

@@ -54,6 +54,13 @@ export interface ResearchContributorAccessConfig {
   identitySecret: Uint8Array;
 }
 
+/** Keep account checks responsive even while bulk erasure or expiry occupies a writer.
+ * PostgreSQL's writer deadline fires before the driver's so an ordinary cancellation can be reported. */
+export function researchAccessPoolOptions({ connectionString, schema, ssl }: ResearchContributorAccessConfig) {
+  return { connectionString, schema, ssl, connectionTimeoutMillis: 1_500, foregroundReadTimeoutMillis: 1_500,
+    statementTimeoutMillis: 60_000, queryTimeoutMillis: 65_000 };
+}
+
 export interface ResearchContributionReviewConfig {
   connectionString: string;
   schema: string;
@@ -454,6 +461,39 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
+/**
+ * W45 (plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE, off (the default, and any other value, trial included), dev or on.
+ * Where it holds, AskRigor's results say what a tool does and whose rule or setting applies instead of giving the AI
+ * bare orders; off, every text is as before. It has no test window: a window's switches are part of the tool list.
+ */
+export function plainGuidanceModeFromEnv(value = process.env.ASKRIGOR_PLAIN_GUIDANCE): "off" | "dev" | "on" {
+  const mode = value?.trim();
+  return mode === "dev" || mode === "on" ? mode : "off";
+}
+// Not a literal type alias: scripts/generate-check-report-vocabulary.mts reads those as report codes.
+export type PlainGuidanceMode = ReturnType<typeof plainGuidanceModeFromEnv>;
+/** Whether ASKRIGOR_PLAIN_GUIDANCE holds for an account: on for every account, dev for the dev accounts. */
+export function plainGuidanceHolds(mode: PlainGuidanceMode, devAccount: boolean): boolean {
+  // switch: plain-guidance
+  return mode === "on" || (mode === "dev" && devAccount);
+}
+
+/** W13: only an explicitly opened development-account test window can choose the caller's planner. */
+export function ownAiPlannerModeFromEnv(value = process.env.ASKRIGOR_OWN_AI_PLANNER): "off" | "trial" {
+  return value?.trim() === "trial" ? "trial" : "off";
+}
+
+/**
+ * Owner answer 457 (2 December 2026; first-look.ts): ASKRIGOR_FIRST_LOOK, off unless it is "enabled", and then only for
+ * the dev accounts (ASKRIGOR_DEV_ACCOUNT_KEYS). Where it holds, AskRigor's own planning call may put a question in lane
+ * first_look, the registration hands over a first look in a result of its own, a registration the call did not plan for
+ * starts with the AI's own decision on a first look, and inspect starts with the urgent-action sentence. Nothing is
+ * stored; with it off every text, rubric and result is as before.
+ */
+export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK): boolean {
+  return value?.trim() === "enabled";
+}
+
 export type GeminiFinalCheckMode = ResearchSwitchMode;
 
 export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {
@@ -467,6 +507,11 @@ export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_
  */
 export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSING_COMPARISON): ResearchSwitchMode {
   return researchSwitchMode(value);
+}
+
+/** Owner answer 443 3a: the explorer preview is only for development accounts. */
+export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
+  return researchSwitchMode(value) === "dev" ? "dev" : "off";
 }
 
 /**
@@ -512,6 +557,8 @@ export function atlasNewsModeFromEnv(value = process.env.ASKRIGOR_ATLAS_NEWS): A
  * "show all the findings automatically when they pass quality checks like this one, i shouldn't be reviewing everything
  * i already told u that before"): ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS set to "enabled". Off, the save path keeps each
  * finding it publishes for AskRigor's research until the quick-answer test shows it (owner answer 240a), as before.
+ * On, a finding the final check tied to a safety claim the answer declares still waits for that test, and so does
+ * every finding of a card whose tie can't be told (owner answer 490a with 2b, 10 Dec 2026; AtlasCardPublisher).
  * Either way a finding stays unreviewed, labelled "Not checked by supervisors yet"; held findings stay held, findings
  * drawn from YouTube comments and paid private cards are never published at the save, and the owner's
  * keep_for_research and unpublish work as before. On, a finding the save shows at once is stored as such (migration

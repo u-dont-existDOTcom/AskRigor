@@ -108,7 +108,7 @@ PR #164 merged the following additive artifacts:
 - `contributions/terminal-bench-science/proposal-draft.md`
 - this queue.
 
-That registration preserved `tasks/ACTIVE-TASK.json` and the exact copy-ready files under `project/` until the scheduler release closed.
+That registration preserved `docs/archive/ACTIVE-TASK.json` and the exact copy-ready files under `project/` until the scheduler release closed.
 
 ## Completed bounded child slice A — Terminal-Bench source family and verifier proof
 
@@ -183,9 +183,7 @@ The controlling plan is:
 
 `docs/superpowers/plans/2026-09-01-external-evaluation-and-scientific-contribution.md`
 
-The exclusive active task is:
-
-`tasks/ACTIVE-TASK.json`
+The task record for this work is archived at `docs/archive/ACTIVE-TASK.json`.
 
 The active program checkpoint is:
 

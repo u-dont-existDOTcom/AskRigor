@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { undoCollectionRules455Universal } from "./undo-collection-rules-455.js";
 
 /** Rebuild Universal 20.5.46 exactly before testing a historical protocol layer. */
 export async function undoOrdinaryLogicUniversal(text: string): Promise<string> {
+  text = undoCollectionRules455Universal(text);
   if (!text.includes('version="20.5.47" revisionDate="2026-12-01"')) return text;
   const recorded = JSON.parse(await readFile(new URL(
     "../fixtures/protocol-edits/2026-12-01-ordinary-logic-universal.json", import.meta.url,

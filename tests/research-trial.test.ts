@@ -326,13 +326,19 @@ describe("a switch in mode trial", () => {
   it("holds for a dev account only while its window has it on, and inspect says nothing of the window", async () => {
     let at = START;
     const { call, set } = await tool({ claims: "trial", core: "trial" }, createResearchTrialWindows(() => at));
-    const before = words(await call({ action: "inspect" }));
-    expect(before).toContain(plainAnswerRequest(true));
+    const before = await call({ action: "inspect" });
+    const ordinaryRequest = plainAnswerRequest(true);
+    const claimAccountingRequest = plainAnswerRequest(true, true);
+    expect(said(before)).toContain(ordinaryRequest);
+    expect(before.structuredContent?.plain_answer_request).toBe(ordinaryRequest);
     await set({ claimAccounting: true, hrpCore: false, indirectEvidence: false, minutes: 20 });
     const during = await call({ action: "inspect" });
-    expect(words(during)).toContain(plainAnswerRequest(true, true));
+    expect(said(during)).toContain(claimAccountingRequest);
     // Besides the words the switch itself brings, inspect is as it was: no word of a window or a trial.
-    expect(words(during).replace(plainAnswerRequest(true, true), plainAnswerRequest(true))).toBe(before);
+    expect(said(during).replace(claimAccountingRequest, ordinaryRequest)).toBe(said(before));
+    expect(during.structuredContent?.plain_answer_request).toBe(claimAccountingRequest);
+    expect({ ...during.structuredContent, plain_answer_request: ordinaryRequest }).toEqual(before.structuredContent);
+    expect(during.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(during.structuredContent) });
     expect(JSON.stringify(during.structuredContent)).not.toMatch(/trial|window/iu);
     expect(await asks(call, "auth0|dev2")).toBe(false);
     expect(await asks(call, "auth0|person")).toBe(false);

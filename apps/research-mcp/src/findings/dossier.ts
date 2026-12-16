@@ -1185,15 +1185,12 @@ export function researchOrigin(surface: string | undefined, run: "runner" | unde
  */
 export function researchDossierLine(disposition: ResearchDossierDisposition): string {
   switch (disposition.status) {
-    case "saved": {
-      const published = dossierPublicationSentence(disposition.publication);
-      return `Research dossier ${disposition.dossier_id} was saved privately for AskRigor's owner to review ` +
-        `(version ${disposition.version})${published === undefined ? "; it is not public." : `. ${published}`}`;
-    }
+    case "saved":
     case "duplicate": {
       const published = dossierPublicationSentence(disposition.publication);
-      return `Research dossier ${disposition.dossier_id} was already saved privately for AskRigor's owner to review ` +
-        `(version ${disposition.version}).${published === undefined ? "" : ` ${published}`}`;
+      const saved = disposition.status === "duplicate" ? "already saved" : "saved";
+      return `Research dossier ${disposition.dossier_id} was ${saved} privately for AskRigor's owner to review ` +
+        `(version ${disposition.version})${published === undefined ? "; it is not public." : `. ${published}`}`;
     }
     case "insufficient":
       return disposition.reason === "final_check_not_passed"

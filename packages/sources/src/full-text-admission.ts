@@ -77,7 +77,7 @@ const FORMS = {
   results: ["results", "result", "résultats", "resultados", "ergebnisse", "risultati"],
   discussion: ["discussion", "discussions", "conclusion", "conclusions", "discussion and conclusions", "discussion and conclusion", "discussion et conclusion", "discussion et conclusions", "discusión", "discusión y conclusiones", "conclusiones", "discussão", "conclusão", "conclusões", "diskussion", "schlussfolgerung", "schlussfolgerungen", "fazit", "discussione", "conclusioni"]
 } as const;
-const COMBINED_RESULTS_DISCUSSION = ["results and discussion", "résultats et discussion", "resultados y discusión", "resultados e discussão", "ergebnisse und diskussion", "risultati e discussione"];
+const COMBINED_RESULTS_DISCUSSION = ["results and discussion", "results & discussion", "résultats et discussion", "resultados y discusión", "resultados e discussão", "ergebnisse und diskussion", "risultati e discussione"];
 const CASE_REPORTS = ["case report", "case presentation", "case description", "case history", "présentation du cas", "observation", "cas clinique", "caso clínico", "presentación del caso", "relato de caso", "fallbericht", "kasuistik", "caso clinico", "presentazione del caso"];
 const ABSTRACT = ["abstract", "summary", "résumé", "resumen", "resumo", "zusammenfassung", "riassunto"];
 const IDENTITY_BODY_BOUNDARIES = ["introduction", "background", "introducción", "introdução", "einleitung", "introduzione", "contexte"];
@@ -87,10 +87,18 @@ export const INLINE_SECTION_HEADINGS: readonly string[] = [...new Set([
   ...Object.values(FORMS).flat(), ...COMBINED_RESULTS_DISCUSSION, ...CASE_REPORTS,
   ...ABSTRACT, ...REFERENCES
 ])].sort((a, b) => b.length - a.length);
+const SPACED_HEADINGS = new Map([...INLINE_SECTION_HEADINGS, ...IDENTITY_BODY_BOUNDARIES]
+  .map((heading) => [heading.replaceAll(" ", ""), heading]));
 export const FULL_TEXT_BODY_MIN_CHARACTERS = 6_000;
 export function normalizedHeading(value: string): string {
-  return withoutClosingMarks(value.normalize("NFKC").toLowerCase().trim()
+  const heading = withoutClosingMarks(value.normalize("NFKC").toLowerCase().trim()
+    .replace(/\s+/gu, " ")
     .replace(/^(?:\d+(?:\.\d+)*[.)]?|[ivx]+[.)])\s+/u, ""));
+  // Some PDFs extract letter-spaced display headings with spaces between the glyphs.
+  if (/(?:^| )\p{L}(?: \p{L}){2}(?: |$)/u.test(heading)) {
+    return SPACED_HEADINGS.get(heading.replaceAll(" ", "")) ?? heading;
+  }
+  return heading;
 }
 /**
  * A heading without the colons, full stops and white space at its end: what replacing /[:.\s]+$/u with nothing gives,
