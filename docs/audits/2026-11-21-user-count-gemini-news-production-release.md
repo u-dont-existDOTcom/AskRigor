@@ -11,13 +11,13 @@
   build since 19 Nov, and `05972b29`, the checked head; the merge's tree equals the head's). It merges #498
   (`e9b865b0`), #499 (`1db9689e`) and #500 (`59476285`) onto main, then holds back the Add page (`c2e97957`) and dates the
   privacy notice (`05972b29`); 26 commits and 67 files against `263048eb`.
-  - The public user count (#498, 393b): `ASKRIGOR_PUBLIC_USER_COUNTS=on`; the home page shows the research server's
+  - <a id="public-user-counts"></a>The public user count (#498, 393b): `ASKRIGOR_PUBLIC_USER_COUNTS=on`; the home page shows the research server's
     image (`/atlas/users.svg`) and links the text page `/atlas/users`; numbers under 10 read "fewer than 10".
-  - Gemini's sign-in (#499, 394a): AskRigor's own authorization server for Google's Gemini app at
+  - <a id="gemini-sign-in"></a>Gemini's sign-in (#499, 394a): AskRigor's own authorization server for Google's Gemini app at
     `https://mcp.askrigor.com/oauth/gemini`, for `/mcp/gemini`; migration `0039_gemini_oauth_store` (one table, sealed
     rows); the access role's SELECT, INSERT, UPDATE and DELETE on it; `ASKRIGOR_GEMINI_OAUTH=enabled` and
     `ASKRIGOR_GEMINI_OAUTH_SECRET`, made on the host and never shown. Its login uses the Atlas's Auth0 application.
-  - Atlas news, stage 1 (#500, 397a): migration `0043_atlas_news_items` (two tables, a sequence, four SECURITY DEFINER
+  - <a id="atlas-news"></a>Atlas news, stage 1 (#500, 397a): migration `0043_atlas_news_items` (two tables, a sequence, four SECURITY DEFINER
     functions; no role holds a table right); the access role runs `stage_atlas_news_card`, the review role
     `commit_atlas_news_day`, `withdraw_atlas_news_items` and `inspect_atlas_news`; `ASKRIGOR_ATLAS_NEWS=shadow`.
     Nothing shows publicly; the news check's own part is on the laptop.
@@ -41,7 +41,7 @@
   containers with no network; the disposable candidate answered `/healthz` and `/version` (HRP 20.6.43, Universal
   20.5.46) with one log line and none naming a credential class, and was removed; image archive 123,193,898 bytes,
   SHA-256 `f6477463ac9b865fc501b3a1a2ebf35c64f9c112e9fd5106b0bff9760c392b6f`.
-- **Prior state (stage A, 15:28:13 UTC):** research-mcp on `263048eb`, healthy; compose `15d3cc3a` and the role scripts
+- <a id="prior-state"></a>**Prior state (stage A, 15:28:13 UTC):** research-mcp on `263048eb`, healthy; compose `15d3cc3a` and the role scripts
   `1649203c` and `3292cbcf`; `runtime.env` 94 names, with `ASKRIGOR_OAUTH_ENABLED=true` and the Atlas Auth0 client id
   and secret (one line each), none of the four new names and no Gemini sign-in line; the service's own reading: research
   access and review configured; the promotion timer enabled; the site on `bc71b90e`'s release; 61 GB free. Stage A's

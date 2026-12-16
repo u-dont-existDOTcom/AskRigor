@@ -98,6 +98,25 @@ describe("open-full-text Actions", () => {
     }
   });
 
+  // Codex's review of #616: pages were cut by characters, but the action limit is 60,000 bytes, and a character of
+  // Chinese, Japanese or Korean text takes three. A page of a 32,000-character table was refused as too large.
+  it("keeps every page of non-Latin text within the byte limit", async () => {
+    const routes = createOpenFullTextActionRoutes({
+      acquire: async () => acquisition(documentIndex("结果显示两组之间存在差异。".repeat(3_000))),
+      unpaywallConfig: { email: "research@example.org" }
+    });
+
+    let page = await action(routes, "acquire_open_full_text", { doi: DOI });
+    const handle = (page.body as { coverage_receipt: { document_handle: string } })
+      .coverage_receipt.document_handle;
+    for (;;) {
+      expect(page.status).toBe(200);
+      expect(Buffer.byteLength(JSON.stringify(page.body), "utf8")).toBeLessThanOrEqual(40_000);
+      if ((page.body as { coverage_receipt: { exhausted: boolean } }).coverage_receipt.exhausted) break;
+      page = await action(routes, "continue_open_full_text", { document_handle: handle });
+    }
+  });
+
   it("forces contiguous full-text reading before accepting a method audit", async () => {
     const index = documentIndex("A method-rich source paragraph. ".repeat(1_500));
     const routes = createOpenFullTextActionRoutes({

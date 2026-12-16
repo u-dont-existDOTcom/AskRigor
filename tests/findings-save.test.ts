@@ -684,7 +684,7 @@ describe("finalize_research, save_research_findings and the findings library", (
         if (registered === name) handler = execute;
       },
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
-    return async (input: Record<string, unknown>, subject?: string) => {
+    return async (input: Record<string, unknown>, subject?: string, scopes = ["research:use"]) => {
       const { finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
       // The contribution tool accepts any call and checks it itself; the access tool's input is plain.
       const parsed = name === "finalize_research" && !("later_inputs" in input)
@@ -696,7 +696,7 @@ describe("finalize_research, save_research_findings and the findings library", (
         authInfo: {
           token: "synthetic-token",
           clientId: "synthetic-client",
-          scopes: ["research:use"],
+          scopes,
           expiresAt: Math.floor(Date.now() / 1_000) + 60,
           extra: { subject },
         },
@@ -923,7 +923,26 @@ describe("finalize_research, save_research_findings and the findings library", (
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
     const manage = connectorTool("manage_research_access", { researchContributorAccessService: service });
     const inspected = await manage({ action: "inspect" }, "auth0|free");
-    expect(inspected.structuredContent).toMatchObject({ ok: true, findingsSave: true });
+    expect(inspected.structuredContent).toMatchObject({ ok: true, findingsSave: true, developerAccount: true,
+      ownerReview: { hasScope: false, subjectAllowed: false, authorized: false } });
+    expect(JSON.stringify(inspected.content)).toContain("Reconnecting the same login cannot fix the allowlist");
+    const allowlisted = connectorTool("manage_research_access", {
+      researchContributorAccessService: service, allowedReviewerSubjects: new Set(["auth0|free"]),
+    });
+    expect((await allowlisted({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({
+      developerAccount: true, ownerReview: { hasScope: false, subjectAllowed: true, authorized: false },
+    });
+    const additionalReviewer = connectorTool("manage_research_access", {
+      researchContributorAccessService: service, mcpSurface: "/mcp", additionalFindingsReviewerSubjects: new Set(["auth0|free"]),
+    });
+    expect((await additionalReviewer({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({
+      developerAccount: true, ownerReview: { hasScope: false, subjectAllowed: true, authorized: false, findingsOnly: true },
+    });
+    const authorized = await additionalReviewer({ action: "inspect" }, "auth0|free", ["research:use", "cases:review"]);
+    expect(authorized.structuredContent).toMatchObject({
+      ownerReview: { hasScope: true, subjectAllowed: true, authorized: true, findingsOnly: true },
+    });
+    expect(JSON.stringify(authorized.content)).toContain("other owner-only actions remain unavailable");
     expect(JSON.stringify(inspected.content)).toContain("Findings-card saving is on for this dev account.");
     const off = await manage({ action: "set_findings_save", findingsSave: false }, "auth0|free");
     expect(off.structuredContent).toEqual({ ok: true, findingsSave: false });
@@ -995,8 +1014,9 @@ describe("finalize_research, save_research_findings and the findings library", (
     const on = await finalize(request(), "auth0|free");
     expect(calls).toHaveLength(1);
     expect(on.structuredContent).toMatchObject({ findings_card: { saved: { status: "saved", card_id: "ARF-0042" } } });
-    // Owner answer 196a: a dev account's saved card publishes like everyone's.
-    expect(accountPublicationProblems(calls[0]![1].account)).toEqual([]);
+    // Developer identity is distinct from sharing mode and must follow the supervisor-review policy.
+    expect(calls[0]![1].account).toMatchObject({ mode: "FREE_CONTRIBUTOR", requiresSupervisorReview: true });
+    expect(accountPublicationProblems(calls[0]![1].account)).toContain("supervisor_review_required");
   });
 
   it("needs a card from a free contributor's answer, and saves nothing until it has one", async () => {
@@ -1306,6 +1326,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       research_map: { status: "not_filed", note: reminder },
       saved_line: findingsSavedLine("ARF-0042"),
     });
+    expect(resultText(first)).toContain("The findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed.");
     expect(reminder).toContain("the free contributor agreement covers it, so the user is not asked");
     // 11 Nov 2026: filing asks for no new check of its own; the filing's result says how the answer shows it.
     expect(reminder).not.toContain("call finalize_research again");

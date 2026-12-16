@@ -1,6 +1,6 @@
 # Production release, 2026-11-22 (release E2: Gemini's sign-in Allow behind the proxy, #514 on #511), with the sign-in step log on
 
-- **Owner decision:** typed in the coordinator session's chat on 22 Nov 2026 at 16:51:20 UTC:
+- <a id="gemini-diagnostics"></a>**Owner decision:** typed in the coordinator session's chat on 22 Nov 2026 at 16:51:20 UTC:
   "402a 403 1b 2a 404a 406 1a 2a 407b 408a 409 1a 2a". This release is 408a: question 408 (owner-pages
   `askrigor/OWNER-QUESTIONS.md#q408`), option a: "Release the second fix, with the sign-in step log on for your next
   try." Covered: merging #514, deploying main's merge of it (with #511, merged earlier the same day, which production had

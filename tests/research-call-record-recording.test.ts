@@ -4,7 +4,7 @@ import { InMemoryResearchCallRecordStore, InMemoryResearchContributorAccessStore
 import { describe, expect, it, vi } from "vitest";
 import { forTextClients, waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { RESEARCH_USE_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
-import { researchCallRecordingOptions, startResearchCallRecordSweep } from "../apps/research-mcp/src/research-call-recording.js";
+import { INSPECT_REMINDER, researchCallRecordingOptions, startResearchCallRecordSweep, withInspectReminder } from "../apps/research-mcp/src/research-call-recording.js";
 
 const subject = "synthetic-private-subject-not-to-retain";
 const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
@@ -18,20 +18,85 @@ const setup = () => {
   return { store, recording: researchCallRecordingOptions(store, service, "/mcp") };
 };
 
+describe("the optional inspect reminder", () => {
+  it("keeps JSON byte-for-byte and leaves content-only errors alone", async () => {
+    const { store } = setup();
+    const json = { type: "text" as const, text: '{"ok":true}' };
+    const result = { ...answered, content: [json] };
+    const marked = await withInspectReminder(result, store, accountKey);
+    expect(marked.content).toEqual([{ type: "text", text: INSPECT_REMINDER }, json]);
+    expect(marked.structuredContent?.inspect_reminder).toBe(INSPECT_REMINDER);
+    const error = { isError: true, content: [{ ...json, text: '{"ok":false}' }] };
+    expect(await withInspectReminder(error, store, accountKey)).toBe(error);
+  });
+
+  it("leaves the result alone when the call record throws", async () => {
+    const { store } = setup();
+    vi.spyOn(store, "hasRecentInspect").mockImplementation(() => { throw new Error("unavailable"); });
+    expect(await withInspectReminder(answered, store, accountKey)).toBe(answered);
+  });
+
+  it("stops waiting for a lookup that never resolves after 300 ms", async () => {
+    vi.useFakeTimers();
+    try {
+      const { store } = setup();
+      vi.spyOn(store, "hasRecentInspect").mockImplementation(() => new Promise(() => {}));
+      const reply = vi.fn();
+      const lookup = withInspectReminder(answered, store, accountKey).then(reply);
+      await vi.advanceTimersByTimeAsync(299);
+      expect(reply).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await lookup;
+      expect(reply).toHaveBeenCalledExactlyOnceWith(answered);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it.each([false, true])("waits for the inspect write up to the deadline (times out: %s)", async (late) => {
+    vi.useFakeTimers();
+    try {
+      const { store, recording } = setup();
+      const pending = Promise.withResolvers<void>();
+      const save = store.record.bind(store);
+      vi.spyOn(store, "record").mockImplementation(async (entry) => {
+        await pending.promise;
+        await save(entry);
+      });
+      const inspect = forTextClients("manage_research_access", async () => answered,
+        { ...recording, awaitInspectWrite: true });
+      const replied = vi.fn(async () => store.hasRecentInspect(accountKey, new Date()));
+      const result = inspect({ action: "inspect" }, extra()).then(replied);
+      await vi.advanceTimersByTimeAsync(299);
+      expect(replied).not.toHaveBeenCalled();
+      if (late) await vi.advanceTimersByTimeAsync(1);
+      else pending.resolve();
+      expect(await result).toBe(!late);
+      pending.resolve();
+      await waitForPendingCallRecords(store);
+      expect(await store.hasRecentInspect(accountKey, new Date())).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe("background call recording", () => {
-  it("sweeps hourly on an unref'd timer and silently handles a sweep error", async () => {
+  it("reports each failed expiry without private details and runs again the next hour", async () => {
     vi.useFakeTimers();
     const store = new InMemoryResearchCallRecordStore();
-    const sweep = vi.spyOn(store, "sweep").mockRejectedValueOnce(new Error("private sweep failure"));
-    const timer = startResearchCallRecordSweep(store);
+    const failure = new Error("private database and research details");
+    const sweep = vi.spyOn(store, "sweep").mockRejectedValueOnce(failure).mockRejectedValueOnce(failure);
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const timer = startResearchCallRecordSweep(store, { name: "full_call_log", runOnStart: true });
     try {
       expect(timer.hasRef()).toBe(false);
-      await vi.advanceTimersByTimeAsync(3_599_999);
-      expect(sweep).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(0);
       expect(sweep).toHaveBeenCalledExactlyOnceWith(expect.any(Date));
-      await vi.advanceTimersByTimeAsync(3_600_000);
+      await vi.advanceTimersByTimeAsync(3_599_999);
+      expect(sweep).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
       expect(sweep).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      expect(sweep).toHaveBeenCalledTimes(3);
+      const fixed = JSON.stringify({ event: "askrigor_research_sweep_failed", sweep: "full_call_log" });
+      expect(warning.mock.calls).toEqual([[fixed], [fixed]]);
     } finally { clearInterval(timer); vi.useRealTimers(); vi.restoreAllMocks(); }
   });
   it.each([
@@ -83,6 +148,73 @@ describe("background call recording", () => {
     const encoded = JSON.stringify(rows);
     for (const marker of [subject, "private-token", "private-client", "private-meta", "private-agent", "private-header",
       "distinctive-call-argument-marker", "private result"]) expect(encoded).not.toContain(marker);
+  });
+
+  it("keeps raw sense-check repair inputs and results out of answered, refused and failed call records", async () => {
+    const sent = {
+      answer: "synthetic-private-current-answer-marker",
+      prior_answer: "synthetic-private-prior-answer-marker",
+      prior_result: "synthetic-private-prior-result-marker",
+      reader_input: "synthetic-private-reader-input-marker",
+      repair_input: "synthetic-private-repair-input-marker",
+    };
+    const returned = {
+      answer: "synthetic-private-returned-answer-marker",
+      prior_answer: "synthetic-private-returned-prior-answer-marker",
+      prior_result: "synthetic-private-returned-prior-result-marker",
+      reader_input: "synthetic-private-returned-reader-input-marker",
+      repair_input: "synthetic-private-returned-repair-input-marker",
+    };
+    const payload = (words: typeof sent) => ({
+      mode: "repair", prior_answer: words.prior_answer,
+      prior_result: { fix: [{ reason: words.prior_result, quotes: [{ text: words.prior_answer }] }] },
+      review: { reader_input: JSON.stringify({ answer: words.answer, context: words.reader_input }) },
+      repair_input: JSON.stringify({ prior_answer: words.prior_answer, context: words.repair_input }),
+    });
+    const input = { answer_draft: sent.answer, later_inputs: { sense_check: payload(sent) } };
+
+    for (const outcome of ["answered", "refused", "failed"] as const) {
+      for (const chatgpt of [false, true]) {
+        const { store, recording } = setup();
+        const result: CallToolResult = {
+          content: [{ type: "text", text: returned.answer }],
+          structuredContent: { status: "ready_with_limits", sense_check: payload(returned),
+            ...(outcome === "refused" ? { error: { code: "invalid_declaration", message: returned.reader_input } } : {}) },
+          ...(outcome === "refused" ? { isError: true } : {}),
+        };
+        const failure = new Error(JSON.stringify(result));
+        let received: unknown;
+        const handler = forTextClients("finalize_research", async (value) => {
+          received = value;
+          if (outcome === "failed") throw failure;
+          return result;
+        }, recording);
+        const request = { ...extra(), ...(chatgpt ? { _meta: { "openai/locale": "en" } } : {}) };
+        if (outcome === "failed") await expect(handler(input, request)).rejects.toBe(failure);
+        else {
+          const delivered = await handler(input, request);
+          expect(delivered.structuredContent).toBe(result.structuredContent);
+          if (chatgpt) expect(delivered).toBe(result);
+          else {
+            const last = delivered.content.at(-1)!;
+            expect(last.type).toBe("text");
+            if (last.type === "text") expect(JSON.parse(last.text)).toEqual(result.structuredContent);
+          }
+        }
+        expect(received).toBe(input);
+        await waitForPendingCallRecords(store);
+        const rows = await store.list(accountKey, new Date());
+        expect(rows).toEqual([{
+          accountKey, receivedAt: expect.any(Date), tool: "finalize_research", action: null, route: "/mcp",
+          chatgpt, outcome, code: outcome === "refused" ? "invalid_declaration" : null, durationMs: expect.any(Number),
+        }]);
+        const persisted = JSON.stringify(rows);
+        for (const marker of [...Object.values(sent), ...Object.values(returned)]) expect(persisted).not.toContain(marker);
+        for (const field of ["sense_check", "prior_answer", "prior_result", "reader_input", "repair_input"]) {
+          expect(persisted).not.toContain(field);
+        }
+      }
+    }
   });
 
   it.each([undefined, {}, { authInfo: { ...extra().authInfo, expiresAt: undefined } },
@@ -193,6 +325,8 @@ describe("background call recording", () => {
         ["manage_research_access", { action: "register_plain_answer" }, { ...plan(own), isError: true }],
         ["manage_research_access", { action: "register_plain_answer" }, plan({ ...own, source: "other" })],
         ["manage_research_access", { action: "register_plain_answer" }, plan({ ...own, lane: "heavy" })],
+        // Owner answer 457: a first look's lane is not one the call record keeps (migration 0035 allows three).
+        ["manage_research_access", { action: "register_plain_answer" }, plan({ ...own, lane: "first_look" })],
         ["manage_research_access", { action: "register_plain_answer" }, plan("light")],
         ["manage_research_access", { action: "register_plain_answer", research_plan: own }, answered],
       ];

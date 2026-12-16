@@ -11,11 +11,39 @@ export const RESEARCH_ERROR_LOG_SOURCES = [
   "unpaywall", "infoaccess", "publisher", "youtube", "gemini", "reddit", "atlas", "server",
 ] as const;
 
+export const SIGN_IN_REFUSALS = [
+  "expired", "wrong_audience", "wrong_issuer", "not_a_signed_token", "bad_signature",
+  "client_not_allowed", "subject_not_allowed", "invalid_claims", "unverifiable",
+] as const;
+export type SignInRefusal = typeof SIGN_IN_REFUSALS[number];
+export type SignInChallenge = "invalid_token" | "insufficient_scope";
+export type SignInLogReason = "absent" | "scope_missing" | SignInRefusal;
+export interface SignInLogFacts {
+  reason?: SignInLogReason;
+  challenge?: SignInChallenge;
+  verified?: {
+    expired?: boolean;
+    expiredMinutes?: number;
+    researchUse: boolean;
+    offlineAccess: boolean;
+  };
+}
+export type ResearchLogRoute = "/mcp" | "/mcp/claude" | "/mcp/gemini";
+
 export type ResearchErrorLogApp = typeof RESEARCH_ERROR_LOG_APPS[number];
 export type ResearchErrorLogKind = typeof RESEARCH_ERROR_LOG_KINDS[number];
 export type ResearchErrorLogSource = typeof RESEARCH_ERROR_LOG_SOURCES[number];
 export type ResearchPaperIdentifier = { type: "pmid" | "pmcid" | "doi"; value: string };
+/** Fixed server-generated categories only; never a raw error, input, or source identifier. */
+export const RESEARCH_ERROR_LOG_FAILURE_REASONS = [
+  "invalid_input", "action_input_invalid", "audit_source_mismatch", "audit_not_source_linked",
+  "open_full_text_handle_invalid_or_expired", "open_full_text_not_fully_read",
+  "invalid_run", "check_unavailable", "output_schema_invalid",
+] as const;
+export type ResearchErrorLogFailureReason = typeof RESEARCH_ERROR_LOG_FAILURE_REASONS[number];
+
 export interface ResearchErrorLogShape {
+  failure_reason?: ResearchErrorLogFailureReason;
   fields: string[];
   word_counts: Record<string, number>;
   options: Record<string, string | number | boolean>;
@@ -27,6 +55,8 @@ interface ResearchErrorLogBase {
   tool: string;
   app: ResearchErrorLogApp;
   paper_identifiers: ResearchPaperIdentifier[];
+  route?: ResearchLogRoute;
+  sign_in?: SignInLogFacts;
 }
 
 export type ResearchErrorLogEntry = ResearchErrorLogBase & (
@@ -99,13 +129,14 @@ export class PostgresResearchErrorLogStore implements ResearchErrorLogStore {
     words?: Record<string, string>): Promise<void> {
     const error = entry.outcome === "error" ? entry : undefined;
     await db.query(`INSERT INTO ${this.table}
-      (received_at, duration_ms, tool, outcome, app, paper_identifiers, kind, source, http_status_class, shape, search_words)
+      (received_at, duration_ms, tool, outcome, app, paper_identifiers, kind, source, http_status_class, shape, search_words,
+       route, sign_in)
       SELECT $1::timestamptz, $2::integer, $3::text, $4::text, $5::text, $6::jsonb,
-        $7::text, $8::text, $9::text, $10::jsonb, $11::jsonb
+        $7::text, $8::text, $9::text, $10::jsonb, $11::jsonb, $12::text, $13::jsonb
       WHERE $1::timestamptz > clock_timestamp() - interval '720 hours'`, [
       entry.received_at, entry.duration_ms, entry.tool, entry.outcome, entry.app, JSON.stringify(entry.paper_identifiers),
       error?.kind ?? null, error?.source ?? null, error?.http_status_class ?? null,
-      error?.shape ?? null, words ?? null,
+      error?.shape ?? null, words ?? null, entry.route ?? null, entry.sign_in ?? null,
     ]);
   }
 

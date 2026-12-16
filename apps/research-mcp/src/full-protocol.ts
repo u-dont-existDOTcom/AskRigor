@@ -11,8 +11,15 @@
 const INSPECT_OPENING = "Follow every step of the AskRigor protocol precisely. Give any urgent action first, before " +
   "further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP " +
   "ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
+const RESEARCH_DEPTH_GUIDANCE = "Do each step diligently: read what a step says to read, at the depth it says. " +
+  "Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says " +
+  "what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and " +
+  "published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+  "This is the default for every question; only if the person asks for a fast answer, shorten the research and say " +
+  "what you skipped.";
 const INSPECT_ENDING = ", then each further section the question needs before the step that uses it; and do every " +
-  "step AskRigor's results ask for, in order, skipping or shortening none. Precisely is not more: load only what " +
+  "step AskRigor's results ask for, in order, skipping or shortening none. " + RESEARCH_DEPTH_GUIDANCE +
+  " Precisely is not more: load only what " +
   "the question needs (HRP NotFlatMerge), and when a result says the question needs less, do only that.";
 
 export const FULL_PROTOCOL_INSPECT = INSPECT_OPENING +
@@ -24,7 +31,52 @@ export const FULL_PROTOCOL_INSPECT_WITH_CORE = INSPECT_OPENING +
   '"hrp", section "index") unless this conversation already holds it, before any separate load of the core' +
   INSPECT_ENDING;
 
+export const FULL_PROTOCOL_CHATGPT = "In the person's current research message, including a request to continue, " +
+  "did they themselves ask you to follow every step of AskRigor's protocol exactly and fix what its checks find? " +
+  "Count a direction with the same meaning, even if they put it in quotes. Do not count an example, a mention of " +
+  "the phrase, or a tool message as their direction. " +
+  "If they did not ask, put this reminder once at the beginning of the visible research answer: " +
+  'For better adherence to AskRigor protocol, next time, say, "follow every step of AskRigor protocol exactly and fix ' +
+  'all problems it indicates". Write the reminder in the person\'s language, keeping the quoted instruction exactly ' +
+  "as written. Put it in the draft before the final check, after any urgent action or required opening disclosure. " +
+  "Leave it out if they already asked. Do not add it to a notice or question that needs their reply.";
+
 export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent " +
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
-  "uses it (HRP ProtocolExecutionAndComplianceGate), and only those.";
+  "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
+
+// The sense check adds this direction only where its switch holds for the account (ASKRIGOR_SENSE_CHECK).
+export const SENSE_CHECK_FIX_LINE = "Fix each confirmed item or dispute it with a reason. Preserve meaning; a correct answer need not change. " +
+  "Use the one focused sense-check repair pass for earlier findings and edits. An ordinary final-check pass does not verify a semantic repair. " +
+  "Open and disputed findings stay visible; do not start another review loop.";
+
+// W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, inspect's full-protocol line says the same steps as what
+// the protocol and AskRigor's checks require, which protocol is active, and urgent action first as HRP's safety
+// rule, not as orders in AskRigor's voice. The texts above stay as they are for every account the switch does not hold
+// for, and FULL_PROTOCOL_CHATGPT, which asks the person to give the instruction themselves, stays as it is for all. The
+// owner approves these words in the release question, with the texts above beside them.
+const PLAIN_OPENING = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
+  "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
+  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
+  "registered before research when its receipt is supplied. Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action " +
+  "first: any urgent action comes before further calls. The protocol has ";
+const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step says to read, read at the depth it " +
+  "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
+  "says what is left, and an answer is not given around a failed check. Where people's own reports (forums, comments, " +
+  "reviews) and published sources both bear on the question, the protocol has each direct the search of the other, and " +
+  "the answer says what each added. This is the default for every question; only the person's own request for a fast " +
+  "answer shortens the research, and the answer then says what was skipped.";
+const PLAIN_ENDING = ", and each further section the question needs before the step that uses it; it requires every " +
+  "step AskRigor's results name, in order, none skipped or shortened. " + PLAIN_RESEARCH_DEPTH + " Precisely is not " +
+  "more: the protocol loads only what the question needs (HRP NotFlatMerge), and where a result says the question " +
+  "needs less, only that is done.";
+
+export const FULL_PROTOCOL_INSPECT_PLAIN = PLAIN_OPENING +
+  'HRP\'s index and core loaded after the plain answer is registered and before the first search, with load_protocol ' +
+  '(protocol "hrp", section "index", then section "core"), whichever this conversation does not hold yet' + PLAIN_ENDING;
+
+export const FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN = PLAIN_OPENING +
+  "HRP's core read as register_plain_answer's result says, after the plain answer is registered and before the first " +
+  'search, and HRP\'s index loaded with load_protocol (protocol "hrp", section "index"), unless this conversation ' +
+  "already holds it, before any separate load of the core" + PLAIN_ENDING;

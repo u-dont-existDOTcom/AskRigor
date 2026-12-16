@@ -95,6 +95,10 @@ GRANT EXECUTE ON FUNCTION living_evidence.withdraw_atlas_publications(integer[],
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.erase_atlas_publication_texts(text, timestamptz)
   TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_publication_topic(text, text, text)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_caller_reviewed_topic(text, text, text, text)
+  TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_comments(boolean, bigint, integer)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.moderate_atlas_comment(text, text, timestamptz)

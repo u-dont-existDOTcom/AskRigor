@@ -27,9 +27,14 @@ const MAX_WHAT = 2_000;
 export function disputableSentences(finding: ShownFinding): PersonViewSentence[] {
   const order = (sentence: PersonViewSentence) =>
     sentence.verdict === "unverified" ? 0 : sentence.verdict === "sourced" ? 1 : 2;
-  return (finding.personClaims?.sentences ?? [])
-    .filter(({ verdict }) => verdict === "unverified" || verdict === "sourced" || verdict === "plain")
-    .sort((left, right) => order(left) - order(right));
+  const shown = (finding.personClaims?.sentences ?? [])
+    .filter(({ verdict }) => verdict === "unverified" || verdict === "sourced" || verdict === "plain");
+  const keyed = new Map(shown.map((sentence) => [sentence.key, sentence]));
+  for (const { key, text } of finding.personClaims?.callerTopicSentences ?? []) {
+    if (!keyed.has(key)) keyed.set(key, { key, text, verdict: "plain", label: null, favourable: false,
+      foldedNames: [], disputed: false });
+  }
+  return [...keyed.values()].sort((left, right) => order(left) - order(right));
 }
 
 const optionText = (sentence: PersonViewSentence) => {
@@ -105,7 +110,9 @@ export function personDisputeOf(form: URLSearchParams, finding: ShownFinding, ad
   if (rawEmail !== "" && (rawEmail.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(rawEmail))) {
     return { ok: false, problem: "email" };
   }
-  const { kind, wanted } = personDisputeWanted(sentence);
+  const isCallerTopic = finding.personClaims?.callerTopicSentences?.some(({ key }) => key === sentence.key) === true &&
+    !finding.personClaims.sentences.some(({ key }) => key === sentence.key);
+  const { kind, wanted } = isCallerTopic ? { kind: "wrong", wanted: "queued" } as const : personDisputeWanted(sentence);
   const day = now.toISOString().slice(0, 10);
   return { ok: true, input: {
     idempotencyKey: token, publicationNumber: finding.publicationNumber, sentenceKey: sentence.key, kind, wanted,

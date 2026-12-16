@@ -873,6 +873,80 @@ describe("search engines and the AI label (owner answer 224a)", () => {
 });
 
 describe("the routes", () => {
+  it.each([undefined, "disabled", "true", "ENABLED", " enabled "])(
+    "keeps research requests off when the environment switch is %s", async (setting) => {
+      const base = await serve(createAtlasPagesHandlerFromEnv({
+        ASKRIGOR_ATLAS_PAGES: "enabled",
+        ASKRIGOR_ATLAS_RESEARCH_REQUESTS: setting,
+      }));
+      const path = "/atlas/research-requests";
+      const missing = await text(base, "/atlas/unknown-page");
+      expect(missing.response.status).toBe(404);
+      for (const method of ["GET", "HEAD", "POST"]) {
+        const hidden = await text(base, path, { method });
+        expect(hidden.response.status).toBe(404);
+        expect(hidden.body).toBe(method === "HEAD" ? "" : missing.body);
+      }
+      const search = await text(base, "/atlas/search");
+      expect(search.response.status).toBe(200);
+      expect(search.body).not.toContain(path);
+      expect(missing.body).not.toContain(path);
+      expect(atlasRouteOf(path)).toBeUndefined();
+    });
+
+  it("enables the route and shared navigation from the environment", async () => {
+    const base = await serve(createAtlasPagesHandlerFromEnv({
+      ASKRIGOR_ATLAS_PAGES: "enabled",
+      ASKRIGOR_ATLAS_RESEARCH_REQUESTS: "enabled",
+      // A configured reader is required. Neither this fixed page nor the empty search reads it.
+      ASKRIGOR_LIVING_EVIDENCE_REUSE_ENABLED: "true",
+      ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL: "postgres://reader@127.0.0.1:1/askrigor",
+    }));
+    const path = "/atlas/research-requests";
+    const [request, search] = await Promise.all([text(base, path), text(base, "/atlas/search")]);
+    expect(request.response.status).toBe(200);
+    expect(request.body).toContain(`href="${path}" aria-current="page"`);
+    expect(search.response.status).toBe(200);
+    expect(search.body).toContain(`href="${path}">Research requests`);
+  });
+
+  it("lists proposed research separately from findings and accepts no web submissions", async () => {
+    const { source } = await fixture();
+    const base = await serve(pages(source, { researchRequests: true }));
+    const off = await serve(pages(source));
+    const path = "/atlas/research-requests";
+    const [home, homeOff] = await Promise.all([text(base, "/atlas"), text(off, "/atlas")]);
+    const nav = `<li><a href="${path}">Research requests</a></li>\n`;
+    expect(home.body).toContain(nav);
+    expect(homeOff.body).toBe(home.body.replace(nav, ""));
+    const { response, body } = await text(base, path + "?question=PRIVATE_REQUEST_SENTINEL");
+    expect(response.status).toBe(200);
+    expectPageHeaders(response);
+    expect(body).toContain("<h1>Research requests</h1>");
+    expect(body).toContain("RR-0001");
+    expect(body).toContain("Proposed");
+    expect(body).toContain("not established findings");
+    expect(body).toContain("A listing does not mean a study has been approved, funded or started. " +
+      "AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>");
+    expect(body).not.toMatch(/mailto:/iu);
+    expect(body).not.toMatch(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/iu);
+    expect(body).toContain("New research requests will be proposed from checked AskRigor research; that route isn't open yet.");
+    expect(body).toContain("This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.");
+    expect(body).toContain("researchidea.org/share");
+    expect(body).not.toContain("PRIVATE_REQUEST_SENTINEL");
+    expect(body).not.toContain("<form action=\"/atlas/research-requests");
+    expect(atlasPageProblems(body)).toEqual([]);
+    const head = await fetch(base + path, { method: "HEAD" });
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
+    const post = await fetch(base + path, { method: "POST", body: "private question" });
+    expect(post.status).toBe(405);
+    expect(post.headers.get("allow")).toBe("GET, HEAD");
+    const atlasOff = await serve(pages(source, { enabled: false, researchRequests: true }));
+    expect((await text(atlasOff, path)).response.status).toBe(404);
+    expect(atlasRouteOf(path, false, true)).toEqual({ kind: "research-requests" });
+  });
+
   it("answer each page and the stylesheet, and 404 every other path under /atlas", async () => {
     const { source, shown } = await fixture();
     const base = await serve(pages(source));
@@ -1184,15 +1258,15 @@ describe("the pages' PostgreSQL reads", () => {
     // kept (owner answers 229a and 231a): whether it is kept for research, never the owner's reason for it; a
     // challenge mark's usual view, source and verdict (the owner, 6 Nov 2026), never who marked it; and how it reached
     // the pages (migration 0041).
-    expect(select.sql).toMatch(/^SELECT listed\.publication_number, listed\.state, listed\.atlas_number, listed\.published_json, listed\.published_at, listed\.state_changed_at, listed\.kept_for_research_at IS NOT NULL AS kept, listed\.challenge_usual_view, listed\.challenge_source_url, listed\.challenge_source_label, listed\.challenge_verdict, listed\.shown_by, listed\.shown_test_verdict FROM atlas_publications listed WHERE/u);
+    expect(select.sql).toMatch(/^SELECT listed\.publication_number, listed\.state, listed\.atlas_number, listed\.published_json, listed\.published_at, listed\.state_changed_at, listed\.kept_for_research_at IS NOT NULL AS kept, listed\.challenge_usual_view, listed\.challenge_source_url, listed\.challenge_source_label, listed\.challenge_verdict, listed\.shown_by, listed\.shown_test_verdict, listed\.display_topic_key, listed\.display_topic_label, listed\.caller_topic_key, listed\.caller_topic_label, listed\.caller_topic_review_sha256 FROM atlas_publications listed WHERE/u);
     expect(select.sql).not.toContain("challenge_marked_by");
     expect(select.sql).toContain("ORDER BY listed.state_changed_at DESC");
-    expect(select.values).toEqual([null, null, null, "velmor-syndrome", 20, null, false, false]);
+    expect(select.values).toEqual([null, null, null, "velmor-syndrome", 20, null, false, false, false]);
     await source.read((reads) => reads.listPublications({ before: "P-1001", limit: 20 }));
     const cursorRead = calls.filter(({ sql }) => sql.includes("FROM atlas_publications")).at(-1)!;
     expect(cursorRead.sql).toContain("listed.published_at");
     expect(cursorRead.sql).toContain("substring(anchor.publication_number FROM 3)::bigint");
-    expect(cursorRead.values).toEqual([null, null, null, null, 20, "P-1001", false, false]);
+    expect(cursorRead.values).toEqual([null, null, null, null, 20, "P-1001", false, false, false]);
     for (const { sql } of calls) {
       expect(sql).not.toMatch(/card_number|card_sha256|owner_reason|kept_reason|held_because|withdrawn_because|finding_number|card_forgotten_at|texts_erased_at|'held'|'rejected'|'withdrawn'/u);
       expect(sql).not.toMatch(/\b(?:INSERT|UPDATE|DELETE|nextval)\b|inspect_atlas_publications|atlas_card_decisions|atlas_finding_intents/u);
@@ -2381,8 +2455,11 @@ describe("findings that challenge the usual view", () => {
   it("reads how a finding reached the pages from its publication, so its page stays true when the setting is off", async () => {
     const { store, source, shown } = await fixture();
     const record = recordOf(oneFindingCard("SHOWNATONCE zentarine 20 mg cut relapse from 30 of 120 to 18 of 120 in one invented trial."));
+    // Saved with a receipt that ties none of its findings to a declared safety claim (owner answer 490a with 2b), so it
+    // shows at once; a receipt from before the tie was signed would keep it for the quick-answer test.
     await new AtlasCardPublisher({ store: store.publications, now: () => new Date(store.tick()), showOnPages: true })
-      .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE });
+      .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE,
+        safetyClaimFindings: [] });
     const [atOnce] = await store.publications.inspect({ cardNumbers: [4400] });
     expect(atOnce).toMatchObject({ state: "unreviewed" });
     // The pages run with the setting off: nothing in their options says saved findings show at once.
@@ -2563,6 +2640,6 @@ describe("findings that challenge the usual view", () => {
     const select = calls.find(({ sql }) => sql.includes("FROM atlas_publications"))!;
     expect(select.sql).toContain("AND (NOT $8::boolean OR listed.challenge_marked_at IS NOT NULL)");
     expect(select.sql).not.toContain("challenge_marked_by");
-    expect(select.values).toEqual([null, null, null, null, 20, null, false, true]);
+    expect(select.values).toEqual([null, null, null, null, 20, null, false, true, false]);
   });
 });

@@ -6,7 +6,8 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { Pool, type PoolClient, type PoolConfig } from "pg";
+import type { Pool, PoolClient, PoolConfig } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
 import { sha256 } from "./hash.js";
@@ -670,10 +671,10 @@ export class PostgresPublicGapIntakeStore implements PublicGapIntakeStore {
 
   constructor(options: PostgresPublicGapIntakeStoreOptions) {
     this.schema = validateSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ssl: options.ssl,
-    });
+    }, "public_gap_intake");
   }
 
   async close(): Promise<void> {
