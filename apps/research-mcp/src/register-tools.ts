@@ -173,6 +173,7 @@ import {
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createConcurrencyLimiter } from "./rate-limit.js";
 import {
+  BUG_REPORT_MECHANISM,
   CORRECTION_REPORT_RECEIPT_GUIDANCE,
   DETAILED_REPORT_RULE,
   EXISTING_RULES_RULE,
@@ -1333,7 +1334,7 @@ export function uncheckedAnswerInstructions(result: FinalizeResearchOutput): str
     (result.check_report_token === undefined ? "" :
       "\nIf the user says yes to sending this bug report, pass check_report_token exactly as returned to " +
       "submit_lesson_candidate; do not rewrite the server report. It is this incident's one report: send no separate " +
-      "lesson about it.") +
+      "lesson about it. For the accompanying lesson fields only, keep the signed report intact. " + BUG_REPORT_MECHANISM) +
     "\nAn answer given before this check passes says at its start that it is partial, gives no ranking or verdict " +
     "that a step still open could change, " +
     (reasons.length === 0 ? "" : `says before its last line, in plain words, ${reasons.join("; and ")}; `) +
@@ -3662,7 +3663,7 @@ function defineResearchOperations(
         result.notes = [...(result.notes ?? []),
           "When the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
           "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
-          "It is this correction's one report: send no separate lesson about it."];
+          "It is this correction's one report: send no separate lesson about it. " + BUG_REPORT_MECHANISM];
       }
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       let senseText = "";

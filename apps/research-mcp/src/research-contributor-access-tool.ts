@@ -59,7 +59,7 @@ import {
   sameQuote,
   sentencesOf,
 } from "./research-finalization-gate.js";
-import { CORRECTION_REPORT_RECEIPT_GUIDANCE } from "./lessons/connector-tool.js";
+import { BUG_REPORT_MECHANISM, CORRECTION_REPORT_RECEIPT_GUIDANCE } from "./lessons/connector-tool.js";
 import { NAMED_VIDEOS_SIGNED, namedVideoIdsIn, researchMapSavedLine } from "./findings/card.js";
 import {
   RESEARCH_DOSSIER_GUARDS,
@@ -891,7 +891,7 @@ export const DETAILED_REPORTS_OFF = "Detailed lesson reports are off for this ac
 const DETAILED_CORRECTION_REPORT_GUIDANCE = "When a recheck confirms an AskRigor bug the person pointed out, " +
   `show the deidentified report and its details in your reply and ask them directly: "${CORRECTION_REPORT_OFFER}" ` +
   "Wait for their yes to that report before calling submit_lesson_candidate with it. " +
-  CORRECTION_REPORT_RECEIPT_GUIDANCE;
+  CORRECTION_REPORT_RECEIPT_GUIDANCE + " " + BUG_REPORT_MECHANISM;
 
 export const FINDINGS_SAVE_ON = "Findings-card saving is on for this dev account.";
 export const FINDINGS_SAVE_OFF = "Findings-card saving is off for this dev account; its final check still checks " +

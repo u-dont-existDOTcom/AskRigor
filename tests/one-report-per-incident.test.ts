@@ -8,7 +8,10 @@ describe("one report per incident (AskRigor#431)", () => {
   it("is said with every saved lesson, new or already in review", () => {
     expect(ONE_REPORT_PER_INCIDENT).toBe("One report per incident: a defect that can be debugged (a failed or wrong " +
       "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
-      "feedback gets one lesson, never both, so send nothing more about this incident.");
+      "feedback gets one lesson, never both, so send nothing more about this incident. For future incidents only. " +
+      "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. " +
+      "Keep a deidentified version of the original case as a regression test. Predict what would happen in " +
+      "another field without generalizing beyond the evidence.");
     const saved = connectorLessonToolResult({ status: "submitted", retryable: false, candidate_id: "ARL-0042", occurrence_count: 1 });
     expect(saved.content).toEqual([{ type: "text", text: `Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}` }]);
     const matched = connectorLessonToolResult({
@@ -18,6 +21,6 @@ describe("one report per incident (AskRigor#431)", () => {
       `review; it has now been reported 3 time(s). ${ONE_REPORT_PER_INCIDENT}`);
     // A refusal saved nothing, so it asks for no restraint.
     const refused = connectorLessonToolResult({ status: "rate_limited", retryable: true, retry_after_seconds: 30 });
-    expect(JSON.stringify(refused.content)).not.toContain("One report per incident");
+    expect(refused.content).toEqual([{ type: "text", text: "Not saved: the lesson queue's limit is reached; try again in about 30 seconds." }]);
   });
 });

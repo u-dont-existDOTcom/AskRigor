@@ -79,6 +79,11 @@ export const connectorLessonInputSchema = connectorLessonCandidateSchema
     ),
   });
 
+// Keep this advice outside the consent question and the signed, masked check report.
+export const BUG_REPORT_MECHANISM = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. " +
+  "Keep a deidentified version of the original case as a regression test. Predict what would happen in " +
+  "another field without generalizing beyond the evidence.";
+
 /**
  * One report per incident (AskRigor#431, the owner's requirement there): a run that found its own failure proposed both
  * a bug report and a lesson for it. A defect that can be debugged gets one detailed bug report; a preference, feature
@@ -86,7 +91,8 @@ export const connectorLessonInputSchema = connectorLessonCandidateSchema
  */
 export const ONE_REPORT_PER_INCIDENT = "One report per incident: a defect that can be debugged (a failed or wrong " +
   "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
-  "feedback gets one lesson, never both, so send nothing more about this incident.";
+  "feedback gets one lesson, never both, so send nothing more about this incident. For future incidents only. " +
+  BUG_REPORT_MECHANISM;
 
 export const CORRECTION_REPORT_RECEIPT_GUIDANCE = "Tell the person what the submission returned: saved for review, " +
   "already in review, or not saved and why. Include the candidate ID when the receipt gives one.";

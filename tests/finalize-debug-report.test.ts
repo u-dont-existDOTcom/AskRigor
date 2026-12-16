@@ -165,6 +165,10 @@ describe("the final check's private debug report", () => {
     expect(verifyCheckReportToken(result.check_report_token!, SECRET)).toEqual(result.check_report);
     expect(result.check_report!.could_not[0]).toEqual({ kind: "answer_draft", consecutive_rounds: 3,
       rule: "corrections[0]'s wrong statement still appears in the answer outside its change sentence: correct it everywhere, including headings, tables and summaries.", omitted_characters: 0 });
+    const mechanism = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers.";
+    expect(uncheckedAnswerInstructions(result)).toContain(mechanism);
+    expect(uncheckedAnswerInstructions({ ...result, check_report_token: undefined })).not.toContain(mechanism);
+    expect(JSON.stringify(result.check_report)).not.toContain(mechanism);
     expect(uncheckedAnswerInstructions(result)).toContain("If the user says yes");
     expect(uncheckedAnswerInstructions(result)).toContain("pass check_report_token exactly as returned");
     // AskRigor#431: one report per incident, so the bug report is not doubled by a lesson.
