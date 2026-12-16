@@ -590,21 +590,18 @@ export async function checkSense(raw: unknown, answer: string, question: string 
   const mismatch = secondReply !== undefined &&
     !bound(secondReply, senseCheckInput(question, answer, source, candidates));
   if (caller.mode === "prepare_second" || mismatch) {
-    // Do not reserve an attempt for transport preparation or an unbound second packet.
-    // Return only the exact additional field, not a second copy of the draft or first diagnosis.
-    questionLimit(result);
-    declaredReader(result, "first", caller.first);
-    assess(result, caller.first, grounded);
+    // Do not reserve an attempt for transport preparation or an unbound second packet. No reading is recorded,
+    // so return only the exact candidate array: no readers, notes, first diagnosis or copy of the draft.
     result.second_candidates = secondCandidates(candidates);
     if (caller.mode === "prepare_second") {
-      result.status = "unavailable";
       result.reason_code = "second_input_ready";
-      result.limits.push("The exact second-reader candidates are ready; no initial attempt was consumed. Add second_candidates as candidates to the unchanged first-reader input.");
+      result.limits.push(candidates.length === 0
+        ? "The first reading has no usable candidates, so no second reader is needed. No initial attempt was consumed; send mode caller with first alone to record the initial reading."
+        : "The exact second-reader candidates are ready; no initial attempt was consumed. Add second_candidates as candidates to the unchanged first-reader input.");
     } else {
-      result.status = "partial";
       result.reason_code = "unbound_input";
       result.limits.push("The second reader's declared input or rubric does not match this draft and candidate quotations.");
-      result.limits.push("No initial attempt was consumed; use the returned second_candidates to correct the packet.");
+      result.limits.push("No initial attempt was consumed. Get a verdict on the corrected packet (second_candidates as candidates), or send mode caller with first alone to record a first-only reading.");
     }
     return result;
   }

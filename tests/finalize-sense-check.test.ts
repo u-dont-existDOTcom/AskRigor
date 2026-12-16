@@ -195,13 +195,13 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect(prepare.structuredContent).toMatchObject({
       status: baseline.structuredContent?.status, round: baseline.structuredContent?.round,
       sense_check: { status: "unavailable", reason_code: "second_input_ready",
-        second_candidates: [candidate], fix: [] },
+        second_candidates: [candidate], readers: [], fix: [], notes: [] },
     });
     expect(senseCheckHistory.size()).toBe(0);
     const wrong = await finalize({ mode: "caller", first: readings, second: request.second });
     expect(wrong.structuredContent?.sense_check).toMatchObject({
-      status: "partial", reason_code: "unbound_input", second_candidates: [candidate],
-      fix: [], notes: [{ id: "f1", status: "open" }, { id: "f2", status: "open" }],
+      status: "unavailable", reason_code: "unbound_input", second_candidates: [candidate],
+      readers: [], fix: [], notes: [],
     });
     expect(senseCheckHistory.size()).toBe(0);
     const prepared = prepare.structuredContent!.sense_check as senseCheck.SenseCheckResult;

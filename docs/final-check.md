@@ -940,8 +940,9 @@ If the caller is unsure which findings are usable, it may first submit the passi
 `later_inputs.sense_check: {mode: "prepare_second", first: ...}`. The result is `unavailable` with
 `reason_code: "second_input_ready"` and `second_candidates`, the exact neutral candidate array. Add that array
 as `candidates` to the same first-reader JSON object without changing its question, source or answer. An empty
-array needs no second reader. Returning only this extra field avoids echoing the entire draft again. A supplied
-second reply bound to the wrong candidate packet returns a partial `unbound_input` with the same array.
+array needs no second reader. The result holds only that array: no reading, notes or copy of the draft.
+A second reply bound to the wrong candidate packet or rubric returns `unavailable` with `reason_code: "unbound_input"`
+and the same array; get a verdict on the corrected packet, or send `caller` with the first reply alone.
 Neither preparation nor a mismatched binding reserves the initial attempt; an already attempted check does not
 prepare a new packet. Send a bound second reply with the first in `caller` mode. If no independent verdict is
 available, `caller` with only the first reply still records the initial reading, with any unconfirmed flags open.
