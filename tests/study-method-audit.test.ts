@@ -1,4 +1,4 @@
-import { analysisDecisionMap } from "./helpers/audit-limits-fixtures.js";
+import { analysisDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
 import { createHash as mapHash } from "node:crypto";
 import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { publicationIntegrityDisposition } from "../apps/research-mcp/src/actions/research-formal-evidence.js";
@@ -532,14 +532,12 @@ describe("optional analysis decision map", () => {
   it("returns the validated study map hash and counts without echoing a map at the size limits", async () => {
     const index = await sourceIndex();
     const audit = await submission();
-    const map = analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id);
-    map.universe_coverage.omitted_or_unresolved_alternatives = Array.from({length: 100}, (_, i) =>
-      ("invented alternative " + i + " ").padEnd(500, "x"));
+    const map = mapAtByteLimit(analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id));
     audit.analysis_decision_map = map;
     const receipt = validateStudyMethodAudit(index, audit);
     const result = { content: [{ type: "text" as const, text: "validated" }],
       structuredContent: { status: "source_linked_study_audit_validated", audit_receipt: receipt } };
-    expect(JSON.stringify(result.structuredContent).length).toBeGreaterThan(50_000);
+    expect(Buffer.byteLength(JSON.stringify(map), "utf8")).toBe(9_500);
     const compact = compactDecisionMapResult(result);
     expect(compact.structuredContent?.decision_map_summary).toMatchObject({
       scope: "individual_study", sha256: mapHash("sha256").update(JSON.stringify(receipt.analysis_decision_map)).digest("hex"),

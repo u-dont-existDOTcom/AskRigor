@@ -1,4 +1,6 @@
-import { analysisDecisionMap, reviewDecisionMap } from "./helpers/audit-limits-fixtures.js";
+import { DECISION_MAP_MAX_BYTES } from "@askrigor/contracts";
+import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
@@ -12,6 +14,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // The same package specifier as the code under test, so its error class matches.
 import {
   InMemoryResearchContributorAccessStore,
+  InMemoryResearchContributionReviewStore,
+  ResearchContributionReviewService,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchAccessError,
   ResearchContributorAccessService,
@@ -51,6 +55,7 @@ const {
   validateReviewMethodAudit,
   validateStudyMethodAudit,
 } = await import("../apps/research-mcp/src/index.js");
+const { createResearchContributionReviewHandler } = await import("../apps/research-mcp/src/research-contribution-review-tool.js");
 const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
 const { communitySkipCaveat, finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
 const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
@@ -630,10 +635,7 @@ describe("the server sends a free contributor's validated analyses when the fina
     const map = scenario === "ordinary study" ? undefined : review
       ? reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id)
       : analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[0]!.block_id);
-    if (map) {
-      map.universe_coverage.omitted_or_unresolved_alternatives = Array.from({ length: 100 }, (_, i) => `invented omitted alternative ${i}`);
-      map.results_matrix[0]!.diagnostics = Array.from({ length: 30 }, (_, i) => `invented diagnostic ${i}`);
-    }
+    if (map) mapAtByteLimit(map);
     acquire.mockResolvedValue({
       access_status: "complete",
       data: { requested_doi: doi, discovery_attempts: [], document_index: index },
@@ -645,12 +647,23 @@ describe("the server sends a free contributor's validated analyses when the fina
     const acquired = await call("acquire_open_full_text", { doi }, "auth0|free");
     const handle = (acquired.structuredContent as { coverage_receipt: { document_handle: string } })
       .coverage_receipt.document_handle;
-    const validated = await call(tool, {
+    const submit = (submitted = map) => call(tool, {
       document_handle: handle,
-      ...(review ? { audit: review.audit, later_inputs: { review_decision_map: map } }
-        : map ? { later_inputs: { audit: { ...studyAudit(index), analysis_decision_map: map } } }
+      ...(review ? { audit: review.audit, later_inputs: { review_decision_map: submitted } }
+        : submitted ? { later_inputs: { audit: { ...studyAudit(index), analysis_decision_map: submitted } } }
         : { audit: studyAudit(index) }),
     }, "auth0|free");
+    if (map) {
+      expect(Buffer.byteLength(JSON.stringify(map), "utf8")).toBe(DECISION_MAP_MAX_BYTES);
+      const over = structuredClone(map);
+      over.universe_coverage.omitted_or_unresolved_alternatives[99] += "x";
+      expect(Buffer.byteLength(JSON.stringify(over), "utf8")).toBe(DECISION_MAP_MAX_BYTES + 1);
+      const refused = await submit(over);
+      expect(refused.isError).toBe(true);
+      expect(JSON.stringify(refused.content)).toContain(`Keep the decision map within ${DECISION_MAP_MAX_BYTES} UTF-8 JSON bytes.`);
+      expect(store.inserted).toHaveLength(0);
+    }
+    const validated = await submit();
     expect(validated.isError).not.toBe(true);
     // The check's own result is unchanged, and nothing is filed before the final check.
     expect(validated.structuredContent).toMatchObject({ status: review ? "source_linked_review_audit_validated" : "source_linked_study_audit_validated" });
@@ -665,8 +678,8 @@ describe("the server sends a free contributor's validated analyses when the fina
       expect(validated.structuredContent?.audit_receipt).not.toHaveProperty("review_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("analysis_decision_map");
       expect(JSON.stringify(validated.content)).not.toContain("review_decision_map");
-      expect(JSON.stringify(validated.content)).not.toContain("invented omitted alternative");
-      expect(JSON.stringify(validated.content)).not.toContain("invented diagnostic");
+      expect(JSON.stringify(validated.content)).not.toContain("omit99");
+      expect(JSON.stringify(validated.content)).not.toContain("diag29");
       expect(Buffer.byteLength(JSON.stringify(validated), "utf8")).toBeLessThan(MCP_RESULT_MAX_BYTES);
     }
     expect(store.inserted).toHaveLength(0);
@@ -734,6 +747,21 @@ describe("the server sends a free contributor's validated analyses when the fina
       expect(validated.structuredContent?.decision_map_summary).toMatchObject({
         sha256: createHash("sha256").update(JSON.stringify(persisted), "utf8").digest("hex"),
       });
+
+      // The owner gets the actual filed proposal, including the unabridged map, through the ordinary owner review.
+      const ownerStore = new InMemoryResearchContributionReviewStore([store.inserted[0]!]);
+      const ownerReview = createResearchContributionReviewHandler({
+        service: new ResearchContributionReviewService(ownerStore), allowedReviewerSubjects: new Set(["auth0|owner"]),
+      });
+      const inspected = await ownerReview({ action: "inspect", proposalId: store.inserted[0]!.proposalId }, {
+        authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["cases:review"],
+          expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|owner" } },
+      });
+      expect(inspected.isError).not.toBe(true);
+      expect(inspected.structuredContent?.proposal).toMatchObject({ payload: store.inserted[0]!.payload });
+      // The structured owner view fits this fixture. A text-only client also gets a second copy of the
+      // unbounded ordinary proposal, so this is deliberately not a guarantee for every owner result.
+      expect(clientResultBytes(inspected)).toBeLessThan(MCP_RESULT_MAX_BYTES);
     }
 
     // Sent analyses are no longer held: a second final check files nothing.

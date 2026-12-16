@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Bound the normalized UTF-8 JSON in addition to the individual item limits. The full map is
+// retained inside a JSON-encoded audit section, not sent back by the validation tool.
+export const DECISION_MAP_MAX_BYTES = 9_500;
+
 const nonEmptyText = (maximum: number) => z.string().trim().min(1).max(maximum);
 const identifierSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/);
 const evidenceBlockIdSchema = z.string().regex(/^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$/);
@@ -264,6 +268,10 @@ function createDecisionMapSchema<
     validation_manifest: validationManifestSchema,
     universe_coverage: universeCoverageSchema,
   }).strict().superRefine((map, context) => {
+    if (new TextEncoder().encode(JSON.stringify(map)).byteLength > DECISION_MAP_MAX_BYTES) {
+      context.addIssue({ code: "custom", message: `Keep the decision map within ${DECISION_MAP_MAX_BYTES} UTF-8 JSON bytes. Shorten the map or omit it for a routine audit.` });
+      return;
+    }
     const issue = (path: (string | number)[], message: string) => {
       context.addIssue({ code: "custom", path, message });
     };
