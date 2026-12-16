@@ -33,7 +33,7 @@ export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): bo
 
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 
@@ -47,6 +47,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   sameDepth: "the comparison of reading depth for benefits and harms",
   geminiFinalCheck: "Gemini's final check",
   tableFacts: "checking printed percentages and calculating figures from AI-selected table cells",
+  healthDeclaration: "the health-and-safety declaration with the planner's opening for any field",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<Exclude<ResearchTrialSwitch, "sameDepth">, ResearchSwitchMode> & {
@@ -70,6 +71,8 @@ export const researchTrialInputSchema = z.object({
   closingComparison: z.boolean().optional(),
   sameDepth: z.boolean().optional(),
   geminiFinalCheck: z.boolean().default(false),
+  // Owner answer 482c: optional, so a window set without it still opens; left out, it is off.
+  healthDeclaration: z.boolean().optional(),
   ownAiPlanner: z.boolean().optional(),
   // W48: optional, so a window set as before it still opens; left out, the table facts are off in the window.
   tableFacts: z.boolean().optional(),
@@ -179,7 +182,7 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
     : (name !== "geminiFinalCheck" || modes[name] === "trial") &&
       (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
     const on = switchHolds(modes[name] ?? "off", true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -211,7 +214,7 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
   const { sameDepth, geminiFinalCheck, tableFacts, ...switches } =
-    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
     eachSwitch((name) => switchHolds(modes[name] ?? "off", true, window?.[name] === true));
   return {
     ...switches,

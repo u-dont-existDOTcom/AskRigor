@@ -236,6 +236,36 @@ The registration result does not say whether the plain answer came before the re
 their order from the signed receipts the app sends. It compares the plain answer only if it was registered before
 research began.
 
+Research outside health and safety (owner answer 482c, 9 December 2026; built behind `ASKRIGOR_HEALTH_DECLARATION`, off,
+not released). In a theoretical-physics research the final check asked for biomedical declarations, among them which
+product each study tested and how a lab prepared samples (lesson 128). Where the switch holds for the account, `inspect`
+asks the AI to declare with `register_plain_answer`, and again with `finalize_research`, whether the research target
+touches health or safety (`later_inputs.health_question`: `touches_health_or_safety`, true or false, and, with false, a
+one-line `reason` in the AI's own words). The server reads only the true or false and whether a reason is there, never
+the question or the reason's words, so it works in any language; the registration's receipt signs the true or false
+(`hq`), never the reason. The check goes only by the declaration given with its own call; without one, it asks for
+everything. The one signed with the plain answer it would compare (the latest registered for the research target before
+the research) is used only to show a change, and to ask for a declaration when it was false and this call gives none.
+Declared false, the check does not ask for `lab_preparation`, `mechanism_claims` or `recommendations`, nor for
+`full_text_search` or `intervention_identity` unless a key source has a PMID or PMCID or was listed by a PubMed, Europe
+PMC or ClinicalTrials.gov receipt passed here. A declaration given anyway is checked as before, and `option_classes` is
+still asked when the call declares `treatment_choice` compared. The six blocking checks, `safety_question`,
+`safety_claims`, `key_terms`, the community evidence and the plain-answer comparison are asked as before.
+The harm screen still triggers on safety statements and a true safety question. The long-term-medicine trigger
+depends on supplied `recommendations`; with that declaration no longer requested outside health, the trigger is
+absent if recommendations are omitted, but supplied long-term recommendations still trigger it.
+The declaration adds no limit. Four notes, none blocking, ask the AI to look again:
+when the answer makes safety statements, the question is declared to be about safety or the answer puts forward a
+long-term medicine; when a PubMed, Europe PMC or ClinicalTrials.gov receipt was passed; when the registration declared
+true and this check false; and when the registration declared false and this check gives no declaration. The result's
+runtime-only `health_scope` says what the check went by. Above its fold, the panel says that the AI declared the
+research outside health and safety and that the check left out the questions it asks only of health research, with the
+AI's reason, marked as not checked by AskRigor; a change from outside at registration to inside at the check shows in
+the fold of what was checked. An app without the panel shows neither. A declaration that can't be read is not used, with
+a note, and never refuses a registration. Nothing asks for it on Gemini's surface, whose catalog has no
+`manage_research_access`. Off, every text, rubric and result is as before. Plan:
+`docs/superpowers/plans/2026-12-09-health-declaration-482c.md`.
+
 Owner answer 416a (24 November 2026, "both changes"; built behind `ASKRIGOR_CLOSING_COMPARISON`, off, not released) changes
 the note in two ways and adds no blocking rule, step or required field (`apps/research-mcp/src/closing-comparison.ts`). The
 owner's saved answers showed two faults: a "confirmed" whose only proof was the answer's own sentence (a magnesium note

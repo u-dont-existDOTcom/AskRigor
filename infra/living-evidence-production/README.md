@@ -562,6 +562,13 @@ up to 300 ms. A failed or timed-out lookup gives the ordinary discovery result. 
 record to be written, then can reply while the write finishes. To roll back, remove the setting or set it to `off`
 and recreate `research-mcp`. The switch requires no migration or tool-list refresh.
 
+Owner answer 482c (9 December 2026; built, not released): `ASKRIGOR_HEALTH_DECLARATION` in `runtime.env`, `off` (the
+default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. Where it holds, `inspect` asks the
+AI whether the research target touches health or safety, the registration's receipt signs the answer, and the final
+check leaves the health-only declarations out of research declared outside health and safety (`docs/final-check.md`);
+AskRigor's own planning call opens its rubric for questions in any field. Nothing is stored and no tool list changes;
+setting it to `off` (or removing it) and recreating the service is the rollback.
+
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key

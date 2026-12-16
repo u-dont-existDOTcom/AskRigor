@@ -101,6 +101,32 @@
       ]
     },
     {
+      "id": "health-declaration",
+      "setting": "ASKRIGOR_HEALTH_DECLARATION",
+      "modes": [
+        "off",
+        "trial",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "The AI declares whether this research target touches health or physical safety. A usable outside declaration at the final check omits health-only requests and keeps the six blocking checks.",
+      "owner_answer": "Owner answer 482c, 9 Dec 2026 (docs/design-decisions/final-check.md#health-declaration)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no additional call",
+      "next_step": "Await owner approval for a development-account trial. The switch defaults to off.",
+      "next_step_due": "awaiting owner date",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_HEALTH_DECLARATION",
+        "apps/research-mcp/src/register-tools.ts#healthDeclaration",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#healthRequest",
+        "apps/research-mcp/src/research-finalization-gate.ts#outsideHealth",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
+      ]
+    },
+    {
       "id": "closing-comparison",
       "setting": "ASKRIGOR_CLOSING_COMPARISON",
       "modes": [
