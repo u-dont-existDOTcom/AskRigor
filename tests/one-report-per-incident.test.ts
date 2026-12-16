@@ -8,10 +8,7 @@ describe("one report per incident (AskRigor#431)", () => {
   it("is said with every saved lesson, new or already in review", () => {
     expect(ONE_REPORT_PER_INCIDENT).toBe("One report per incident: a defect that can be debugged (a failed or wrong " +
       "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
-      "feedback gets one lesson, never both, so send nothing more about this incident. For future incidents only. " +
-      "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. " +
-      "Keep a made-up reproduction of the original failure as a regression test, with no real person’s details. Predict what would happen in " +
-      "another field without generalizing beyond the evidence.");
+      "feedback gets one lesson, never both, so send nothing more about this incident.");
     const saved = connectorLessonToolResult({ status: "submitted", retryable: false, candidate_id: "ARL-0042", occurrence_count: 1 });
     expect(saved.content).toEqual([{ type: "text", text: `Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}` }]);
     const matched = connectorLessonToolResult({

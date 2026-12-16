@@ -91,8 +91,7 @@ export const BUG_REPORT_MECHANISM = "In a bug report, name the demonstrated mech
  */
 export const ONE_REPORT_PER_INCIDENT = "One report per incident: a defect that can be debugged (a failed or wrong " +
   "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
-  "feedback gets one lesson, never both, so send nothing more about this incident. For future incidents only. " +
-  BUG_REPORT_MECHANISM;
+  "feedback gets one lesson, never both, so send nothing more about this incident.";
 
 export const CORRECTION_REPORT_RECEIPT_GUIDANCE = "Tell the person what the submission returned: saved for review, " +
   "already in review, or not saved and why. Include the candidate ID when the receipt gives one.";
