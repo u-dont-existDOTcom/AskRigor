@@ -557,3 +557,15 @@ Keep the current search-word screen and disclose on the privacy page and beside 
 **Let the reading model audit a verified library PDF when its body uses unconventional section headings.**
 
 The server verifies the PDF transfer, exact DOI and readable article body. When the ordinary heading check misses an article with a separate body and references, AskRigor returns page-linked text for the existing method audit. The reading model identifies the paper's own methods, findings and interpretation, and reports missing details. Supported claims need evidence from the marked article body. This path uses the existing account and source-access checks and makes no additional model API call. · Decided 30 Nov 2026.
+
+## How readers find Atlas items
+
+**Let readers browse Health by problem or by kind.** Someone looking for a vaccine should find it under Vaccines, even when the finding’s home is a health problem. An item has one home and up to two more places. Keep the home in the trail. The first place in each group lists the item with its own findings or reports. Further places in that group list it under “Also about this, filed elsewhere”. Society and history stands on its own outside Health.
+
+The owner chose the two ways in on 2 December 2026 (453 1a). The new places include Vaccines, Lungs, breathing and allergies, Cancer, and a place for findings outside Health. Vaccines follows the same rules as other categories (4c). Use pictures of people only at moderate or high certainty (2a). The research AI will record each study’s results for every finding in a later release (3b).
+
+On 8 December 2026 at 19:54 UTC the owner approved the reader wording with three changes (475 1b). The Health description reads “Health findings and people’s own reports in the AskRigor Atlas, by problem or by kind of treatment, test or exposure.” The Atlas home links to “See the findings about society and history”. “Also in:” separates places with a middle dot so commas can remain in their names. Keep reports and findings under separate headings, including when filed elsewhere.
+
+Keep Home and environment and Hospital care under By problem (2a). Show Weight at the existing Diet and weight address (3b). Sort the problems A to Z in English. Keep the kinds in the chosen order of Vaccines, Supplements, Medicines, Herbs and plants, Food and diet, Practices and therapies, Tests and screening, then Toxins and exposures (4c). These changes apply only with `ASKRIGOR_ATLAS_READER_PAGES` enabled.
+
+Placing items waits for the protocol the owner requested on 8 December. He asked for a coherent rule to choose the best categories whenever someone saves an item, without asking him each time. This draft covers browsing. Automatic placement remains separate.
