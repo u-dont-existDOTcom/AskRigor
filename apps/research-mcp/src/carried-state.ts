@@ -57,13 +57,13 @@ export const carriedStateSchema = z.object({
   // 5 Nov 2026. The places in observations of those a check of turn first declared, which a later check of that turn
   // may reword or drop; the others came from earlier turns. Absent: all came from earlier turns.
   turn_observations: z.array(z.number().int().min(0).max(29)).max(30).optional(),
-  // 5 Nov 2026. A digest of each note the checks of turn gave, so a later check of that turn gives each only once.
-  // Development trial only. The signed state carries fingerprints, never the findings or their words.
+  // Development trial only: scoped keyed fingerprints and normalized quote lengths, never findings or words.
   work_findings: z.object({
     scope: z.string().regex(/^[0-9a-f]{24}$/u),
     prior: z.array(z.string().regex(/^(?:[0-9a-f]{24}|[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24},[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24})$/u)).max(20),
     current: z.array(z.string().regex(/^(?:[0-9a-f]{24}|[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24},[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24})$/u)).max(5)
   }).strict().optional(),
+  // 5 Nov 2026. A digest of each note the checks of turn gave, so a later check of that turn gives each only once.
   turn_notes: z.array(z.string().regex(/^[0-9a-f]{12}$/u)).max(TURN_NOTES_KEPT).optional()
 }).strict();
 /**

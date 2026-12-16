@@ -100,7 +100,7 @@ export function unconfirmedTasks(plan: readonly string[], verified: readonly Rec
   });
 }
 
-// Keep only keyed fingerprints of quotations from a checked card, never the card or its words.
+// Keep only scoped keyed fingerprints and normalized quote lengths from a checked card, never the card or its words.
 // A new check in this turn replaces this turn's draft. Earlier turns' quotations survive a missing card.
 type Marks = NonNullable<CarriedState["work_findings"]>;
 type QuoteForms = (quote: string) => [string, string];
