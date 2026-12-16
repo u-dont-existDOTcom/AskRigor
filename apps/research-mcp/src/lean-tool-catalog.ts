@@ -41,6 +41,19 @@ const hints: Record<string, string> = {
   search_reddit_threads: "Find Reddit threads first with deidentified terms. Read with read_forum_thread.",
 };
 
+// Explicitly preserve what the caller must know before a currency check or consent-bearing call.
+export const LEAN_KEEP_DESCRIPTIONS = [
+  ["get_protocol_manifest", "tool_list_version"],
+  ["manage_research_access", "agreement.noticeVersion"],
+  ["manage_research_access", "tool_list_version"],
+  ["submit_research_contribution", "privacyBoundary"],
+  ["submit_research_contribution", "userConsent"],
+  ["review_research_contribution", "confirm"],
+  ["finalize_research", "tool_list_version"],
+  ["submit_lesson_candidate", "consent_scope"],
+  ["save_research_findings", "user_consent"],
+] as const;
+
 export function leanPublication(operation: RegisteredResearchOperation, execute: ResearchOperationHandler) {
   const { name, publishedInputSchema } = operation;
   const config = operation.mcpConfig as { description: string };
@@ -49,11 +62,8 @@ export function leanPublication(operation: RegisteredResearchOperation, execute:
   const guidance = [config.description];
   const schema = structuredClone(strictConnectorInputSchema(publishedInputSchema));
   function compact(node: ConnectorJsonSchema, path: string) {
-    // Keep shape instructions for untyped inputs, and the exact app version for currency checks.
-    const segments = path.split(".");
-    // Agreement instructions must be available before the consent-bearing call, including nested noticeVersion.
-    const keep = segments.includes("agreement") ||
-      /^(tool_list_version|userConsent|user_consent|privacyBoundary|consent_scope)$/u.test(segments.at(-1) ?? "");
+    // Keep shape instructions for untyped inputs and the explicit currency/consent descriptions.
+    const keep = LEAN_KEEP_DESCRIPTIONS.some(([tool, field]) => tool === name && field === path);
     if (node.description && node.type && !keep && node.description.length > 48) {
       guidance.push(`${path}: ${node.description}`);
       if (path === "later_inputs") node.description = "Only as directed by results or protocol.";

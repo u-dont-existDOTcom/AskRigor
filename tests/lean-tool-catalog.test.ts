@@ -5,7 +5,7 @@ import { InMemoryResearchContributorAccessStore, ResearchContributorAccessServic
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { afterEach, expect, it, vi } from "vitest";
 import { SERVER_INSTRUCTIONS } from "../apps/research-mcp/src/config.js";
-import { leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
+import { LEAN_KEEP_DESCRIPTIONS, leanPublication } from "../apps/research-mcp/src/lean-tool-catalog.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -13,7 +13,7 @@ import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-c
 import { toolListVersionDescription, toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
 import { frozenSurfaceServer, frozenToolListPath, FROZEN_TOOL_LIST_SURFACES, servedToolList } from "../scripts/freeze-tool-lists.mts";
 
-const digest = "e7266e2be2fb6c6f";
+const digest = "252da8e02929df87";
 const candidate = () => createAskRigorServer("standard", { leanCatalog: true, mcpSurface: "/mcp" });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -30,6 +30,17 @@ it("freezes the candidate and changes only descriptions, preserving every displa
   const access = (list: typeof tools) => list.find(tool => tool.name === "manage_research_access")!;
   const agreement = (list: typeof tools) => access(list).inputSchema.properties?.agreement;
   expect(agreement(tools)).toEqual(agreement(main));
+  const field = (list: typeof tools, name: string, path: string): unknown => {
+    let node: any = list.find((tool) => tool.name === name)!.inputSchema;
+    for (const segment of path.split(".")) node = node.properties?.[segment];
+    return node?.description;
+  };
+  for (const [name, path] of LEAN_KEEP_DESCRIPTIONS) {
+    expect(field(main, name, path), name + "." + path).toBeTypeOf("string");
+    expect(field(tools, name, path), name + "." + path).toBe(field(main, name, path));
+  }
+  expect(field(tools, "review_research_contribution", "confirm")).toBe(
+    field(main, "review_research_contribution", "confirm"));
   expect(agreement(tools)).toMatchObject({ properties: { noticeVersion: {
     description: "The notice version the user accepted, exactly as inspect returns it.",
   } } });

@@ -10813,6 +10813,7 @@
           "type": "boolean"
         },
         "confirm": {
+          "description": "accept_finding, edit_finding: true only after the owner said to accept anyway what the checks flagged. forget_card: true only after the owner read why the call asked for it. delete_all_youtube_findings: true only after the owner said to delete every held YouTube finding, as when YouTube asks.",
           "type": "boolean"
         },
         "relation": {
