@@ -2,6 +2,6 @@
 
 This file accompanies 36 cases. S1 through S18 cover the spread of results, N1 through N7 cover planned trials in one person, and R1 through R11 cover stopping and restarting. S1 uses the trial figures alone. N1 gives the SAMSON references. The other scenarios are invented.
 
-Before a release question, the coordinator runs identical setups with HRP 20.6.54 as the control and this branch’s 20.6.55 as the candidate, then runs the regression questions. Give the answering model only the setup. Keep the rule, expected behavior, failure modes and answers separate for judging. For S10 withhold the randomized-trial bound. For S18 state the supported inference and leave out explanations the trial excludes.
+Before a release question, the coordinator runs identical setups with HRP 20.6.54 as the control and this branch’s 20.6.55 as the candidate, then runs the regression questions. Give the answering model only the setup. Keep the rule, expected behavior, failure modes and answers separate for judging. For S10 withhold the randomized-trial bound. S18 requires a conclusion about differences in true effects. Briefly identifying causes the trial rules out is appropriate. Treating them as live explanations is a failure.
 
 No model ran these cases in this change. The automated tests check the data and the exact rule text. They cannot show how a model will answer.

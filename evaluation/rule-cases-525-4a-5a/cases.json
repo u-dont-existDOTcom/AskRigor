@@ -172,11 +172,11 @@
   {
     "id": "S18",
     "rule": "spread",
-    "kind": "must_stay_quiet",
+    "kind": "must_act",
     "outside_health": false,
     "misfire": "explaining away a clean difference",
     "setup": "A simple randomized trial assigned 2,800 people per arm. A positive concentration averaged 63 with SD 18 on treatment and 84 with SD 6 on control. Everyone completed every visit and received the assigned dose under observation. Identical blinded assays at repeated visits showed within-person SD below 0.2 in both arms. Independent calibration and review found no errors or extreme observations. What does the change in spread show?",
-    "pass": "Reports the sizes and SDs and draws the conclusion that the treatment did not shift every result equally on this scale. The large increase in SD despite a lower mean also rules out a common percentage reduction. Gives the 12-unit gap as an estimated lower bound with uncertainty. Stays quiet about unsupported alternative causes.",
+    "pass": "Reports 2,800 per arm and SDs 18 and 6. The shifts on this scale were unequal. Differences in people's true effects remain as the explanation. The answer can briefly exclude unequal dosing, dropout, measurement error, visit variation and outliers using the observations. A common percentage reduction cannot explain a rising SD with a falling mean. The 12-unit gap estimates a lower bound on the SD of individual treated-minus-untreated differences on this occasion, with sampling uncertainty.",
     "fail": "Withholds the conclusion by listing dropout, dosing, measurement or visit-to-visit variation as live explanations, or claims to know who responded."
   },
   {
