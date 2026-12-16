@@ -113,6 +113,7 @@ describe("the current declaration at the final check", () => {
   ] as const)("retains the harm screen and adds the trigger's note", (fields, trigger) => {
     const no = check(outside, { ...fields, harm_screen: [] }), yes = check(inside, { ...fields, harm_screen: [] });
     expect(notes(no)).toContain(n1(trigger));
+    expect(notes(yes)).not.toContain(n1(trigger));
     expect(no.next_steps).toEqual(yes.next_steps);
     if ("safety_claims" in fields) {
       expect(no.status).toBe("not_ready");

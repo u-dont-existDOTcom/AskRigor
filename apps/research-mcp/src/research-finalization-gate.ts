@@ -2601,8 +2601,8 @@ export function finalizeResearch(
   // used, and without one this check asks for everything, as without the switch. The registration of the plain answer
   // it would compare only shows a change, or asks again after a false one. Declared outside health and safety, the
   // five health-only declarations below are not asked for (full_text_search and intervention_identity still are for
-  // a biomedical key source); one given anyway is checked as before, and nothing here changes a blocking check,
-  // safety_question, safety_claims or the harm screen.
+  // a biomedical key source); one given anyway is checked as before. The harm screen remains checked,
+  // with an additional outside-health note when triggered; the blocking checks, safety_question and safety_claims are unchanged.
   const healthGiven = options.healthDeclaration === true && input.health_question !== undefined;
   const declaredHealth = healthGiven ? usableHealthQuestion(input.health_question) : undefined;
   if (healthGiven && declaredHealth === undefined) addStep("declaration", joinRules(HEALTH_QUESTION_NOT_USED));
