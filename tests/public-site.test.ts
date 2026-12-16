@@ -547,7 +547,7 @@ describe("AskRigor public site", () => {
     const grok = add.match(/<section aria-labelledby="grok">([\s\S]*?)<\/section>/u)?.[1];
     expect(grok?.trim()).toBe(
       '<h2 id="grok">In Grok: not yet</h2>\n' +
-      "      <p>Grok can't use AskRigor yet. As of December 2026, Grok's website saves AskRigor as a custom " +
+      "      <p>Grok's website can't use AskRigor yet. As of December 2026, Grok's website saves AskRigor as a custom " +
       "connector but never opens AskRigor's sign-in, so research can't start. We have reported it to xAI, " +
       "and we'll add the steps here once a real try works.</p>");
     expect(grok).not.toMatch(/<(?:ol|ul|li)\b/iu);
