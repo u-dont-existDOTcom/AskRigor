@@ -1,0 +1,54 @@
+## The site and support
+
+<a id="fairness-first"></a>
+
+**The site leads with fairness, not price: better health information shouldn't depend on what you pay.**\
+Why: the owner, 5 Nov: "Why should people with money have better information, especially about health? AskRigor narrows the gap, with the help of people like you."\
+Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
+
+<a id="add-askrigor-guide"></a>
+
+**"Add AskRigor" gives Claude's steps today, says AskRigor is coming to ChatGPT's app directory, and suggests "Always allow" for AskRigor's tools.**\
+Why: free ChatGPT can't add an app by its address while Claude's free plan can add one custom connector, and one piece of research makes dozens of tool calls.\
+Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
+
+<a id="gemini-connection-guide"></a>
+
+**"Add AskRigor" also gives Gemini's connection steps.**\
+Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
+
+<a id="chatgpt-guide-permissions"></a>
+
+**The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
+In four checks on 30 Nov 2026, ChatGPT left required fixes undone in every answer when relying on AskRigor's own full-protocol line. The guides originally asked users to type “follow every askrigor step exactly and fix every problem it lists” in each research message, including requests to continue. The owner replaced that sentence with [the 1 Dec wording](#chatgpt-answer-reminder-2026-12-01). The app permission can reduce interruptions when reading papers and can allow actions without a separate ChatGPT approval. The guides name those actions and explain that retaining failed search words for up to 30 days requires a separate yes when accepting AskRigor's notice. Requested 30 Nov 2026.
+
+<a id="chatgpt-answer-reminder-2026-12-01"></a>
+
+**When the full-protocol switch applies in ChatGPT, remind the person at the start of the research answer if they did not give the instruction in their message.**\
+On 1 Dec 2026, AskRigor's owner asked for the reminder “at the beginning of the answer” in the ChatGPT chat “Task W7: everything that is switched on only for the owner, each with a test and a question about everyone”. The owner gave the words “follow every step of AskRigor protocol exactly and fix all problems it indicates”, which the guides now use. The access check gives ChatGPT AskRigor's full-protocol instruction followed by the reminder. An equivalent direction in the person's current message counts. ChatGPT puts the reminder in the draft before the final check, after any urgent action or required opening disclosure. It writes the reminder in the person's language and keeps the quoted instruction exactly as written. The reminder is about their next message. Test a shorter phrase against the full sentence before offering it. [Reminder and comparison plan](../superpowers/plans/2026-12-01-chatgpt-answer-reminder.md).
+
+<a id="development-support"></a>
+
+**Money for AskRigor is support for its development, through GitHub Sponsors, a Stripe payment link and a Bitcoin address, not a donation.**\
+Why: it goes to Mayan Roots LLC, which builds AskRigor, and isn't tax-deductible.\
+Not done: calling it a donation; CoinPayments for any coin, which needs the owner's own merchant account first. · Decided: 6 Nov 2026 (owner answer 264a); the Bitcoin address, 6 Nov (the owner).
+
+The home page and site and Atlas footers link to the page as "Support AskRigor." The addresses `/donate`, `/donations`, `/donation`, and `/sponsor` redirect to `/support` so people can find it by the names they try. · Owner follow-up, 27 Nov 2026.
+
+<a id="research-quotes"></a>
+
+**Bigger research jobs: people ask for a quote by email from the Support page, the owner quotes each job by hand, and nothing is charged unless the quote is accepted.**\
+Why: the owner, 7 Nov: "just a request form for now then and i'll do custom quotes by hand". Site pages run no scripts or forms, so the request is an email with four questions filled in, and the site stores nothing. A quote says how the job will be done, which AI services will read the question and whether anything from it may be published.\
+Not done, for now: automatic prices, and paid alerts, which people can set up as an alert job on their own AI with AskRigor (the owner: "prob no point on that, idk"). · Decided: 7 Nov 2026 (the owner).
+
+<a id="public-roadmap"></a>
+
+**The roadmap is public and open to comments; AskRigor's AI reads each one into the plan, and a person reviews anything that isn't clearly good.**\
+Why: the owner asked for a public roadmap of the short- and long-range plans that people can comment on.\
+Decided: 5 Nov 2026 (the owner); comments open with the Atlas, email until then.
+
+<a id="site-content-security"></a>
+
+**Site and Atlas pages run no scripts and no inline styles, under a strict content security policy.**\
+Why: not recorded.\
+Decided: by 25 Oct 2026 (the Atlas pages' security headers); topic maps drawn without scripts, 26 Oct (183b).

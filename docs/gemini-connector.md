@@ -31,6 +31,12 @@ every plan. So Gemini signs in through AskRigor's own authorization server, buil
   (Gemini sends `resource`); without it, or with another, it is refused before any login.
 - **Research notice:** Gemini's tool list has no `manage_research_access`, so a person accepts AskRigor's research
   notice once in Claude or ChatGPT; a Gemini research call on an account without it says so.
+- **Research note:** with the final check on, Gemini's tool list offers `research_note`, the AI's own short note for
+  the person's research record, on six literature tools only: `search_pubmed`, `search_europe_pmc`,
+  `acquire_open_full_text`, `continue_open_full_text`, `validate_study_method_audit` and
+  `validate_review_method_audit` (owner answer 499a, 11 Dec 2026). A person's research record, when on, keeps it; no
+  tool sees it. That list is 24,688 bytes against a 24,700-byte budget; adding the field costs one remove-and-add of
+  AskRigor in Gemini.
 
 ## Settings
 

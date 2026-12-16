@@ -1,5 +1,7 @@
 # AskRigor Public Submission Packet Repair Design
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 Date: 2026-08-16
 Status: approved by the owner as Approach A
 
@@ -142,7 +144,7 @@ Use test-driven development for machine-readable behavior:
 ## Documentation and recovery updates
 
 Reconcile README, `docs/INDEX.md`, `docs/public-review-checklist.md`, relevant
-release evidence, and `project/CODEX-CURRENT-STATE.md` so they distinguish:
+release evidence, and `docs/archive/CODEX-CURRENT-STATE.md` so they distinguish:
 
 - the distributable package;
 - the portal packet;

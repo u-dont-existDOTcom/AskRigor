@@ -13,8 +13,7 @@ For repository maintenance and internal supervision, first follow `project/DEVEL
 5. `project/FORUM_SIGNAL_MODULE.md` when that module is required
 6. Current source-access contracts, adapters, public MCP behavior, and tests
 7. `docs/INDEX.md` for validation, privacy, public-review, and release evidence
-8. `project/CODEX-CURRENT-STATE.md` for recovery only
-9. Relevant current patterns from `u-dont-existDOTcom/universal-dev-architecture`
+8. Relevant current patterns from `u-dont-existDOTcom/universal-dev-architecture`
 
 Never reconstruct a missing current protocol from chat memory. A manifest, hash,
 router, module, status file, release record, generated excerpt, or lesson summary
@@ -58,6 +57,8 @@ authority from selecting a reasoning method.
 
 ## Chat-to-Work authority gate
 
+GPT workers (Codex, ChatGPT Work) read `project/GPT_WORKER_RULES.md` before any work. Claude sessions skip it.
+
 This gate governs OpenAI surfaces, where ChatGPT reasons and Codex/Work
 executes. A Claude session (Claude Code, the Claude app or claude.ai) both
 reasons and executes (owner, 2026-10-01; UDA
@@ -76,11 +77,7 @@ Apply the shared Chat/Work actor, provenance, and pre-action rules through
 npx tsx scripts/validate-chat-work-authority-policy.mts
 ```
 
-Pass a new action's machine-readable request with `--request`. Exact source
-message identity and body SHA-256 are required for reasoning-reserved actions.
-Worker summaries or asserted Chat origin are not receipts. This local validator
-cannot substitute for an authenticated Mission Control runtime admission when
-the active workflow requires it.
+Pass a new action's machine-readable request with `--request`.
 
 The active AskRigor policy is `governance/chat-work-authority-policy.json`.
 Its zero-spend owner decision stays current on every path that a newer
@@ -108,18 +105,10 @@ path is a gate failure.
 
 ## Internal supervisor routing
 
-This routing is for GPT workers supervised through Mission Control. A Claude
-session reports to the owner directly, in its replies and on the owner
-questions page, and queues nothing for a ChatGPT supervisor.
+GPT workers (Codex, ChatGPT Work) read `project/GPT_WORKER_RULES.md` before any work. Claude sessions skip it.
 
-Apply the shared internal-routing and delivery-truth rule activated by
-`project/DEVELOPMENT_INHERITANCE.md`. Bind the exact packet/digest, configured
-AskRigor Project Manager or specialist destination, and provider receipt. A
-queued packet is not delivery; delivery is not acceptance of its conclusions.
-The standing internal-route permission does not cover third parties, external
-publication, purchases, or account changes. Attempt an authorized configured
-route before recording a precise transport blocker; continue independent safe
-work without converting the owner into a courier.
+A Claude session reports to the owner directly, in its replies and on the
+owner questions page, and queues nothing for a ChatGPT supervisor.
 
 ## Completion and continuation
 
@@ -165,12 +154,18 @@ separate from live checks. Run the complete applicable gate, inspect results,
 review the final diff, update release/privacy documentation when affected, and
 complete lesson closeout before reporting completion.
 
+On 8 Dec 2026 the owner said, “we have to make sure it saves every step it does in github as it goes”. For owner-assigned draft work, save each completed point to its task branch on GitHub before starting another. An intermediate commit awaiting the full gate starts with `WIP`. Keep a checklist on the task's pull request. After each push, tick the point and post its commit and next step. Before pausing, push the current work and post the blocker or question on that pull request first. Keep design findings, measurements and verification results there as well. Use synthetic examples for checkpoints that would otherwise expose private material. The owner's merge and release instructions still apply.
+
 Before redesigning anything, read `docs/design-decisions.md`: what was chosen,
 why, what wasn't, and when. When the owner decides something a later change
 could undo, add or edit its entry. Every production release record in
 `docs/audits/` gets its line in the roadmap's "What's new"
 (`site/roadmap/index.html`), or its date in the comment for releases people
 wouldn't notice; `npm run test:run` checks it.
+Each release record also pastes `npx tsx scripts/switches-report.mts`'s output.
+First give the record a `## Deployed settings` section: one `` - `NAME=value` ``
+line for each setting whose production value was verified, one after another;
+the report reads only those, and without them it says every setting is unknown.
 
 ### Release completion and plugin synchronization
 

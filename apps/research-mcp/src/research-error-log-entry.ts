@@ -275,6 +275,19 @@ function isPermanentClientRefusal(status: number | undefined): boolean {
     !transientClientHttpStatuses.has(status);
 }
 
+export function sdkValidationFailure(tool: string, content: Record<string, unknown>, sdkText: unknown) {
+  const sdkValidationPrefix = "MCP error " + ErrorCode.InvalidParams + ": Input validation error: Invalid arguments for tool ";
+  const sdkValidation = Object.keys(content).length === 0 && typeof sdkText === "string" &&
+    sdkText.startsWith(sdkValidationPrefix + tool + ":");
+  // The SDK returns these server-side validation errors as text without a structured code.
+  // Recognize only its fixed, tool-specific envelope; never store the error text or rejected fields.
+  const sdkOutputPrefix = "MCP error " + ErrorCode.InvalidParams + ": Output validation error: ";
+  const sdkOutputValidation = Object.keys(content).length === 0 && typeof sdkText === "string" &&
+    (sdkText.startsWith(sdkOutputPrefix + "Invalid structured content for tool " + tool + ":") ||
+      sdkText === sdkOutputPrefix + "Tool " + tool + " has an output schema but no structured content was provided");
+  return sdkValidation ? "input" : sdkOutputValidation ? "output" : undefined;
+}
+
 function failureFor(
   tool: string,
   result: Record<string, unknown>,
@@ -293,15 +306,9 @@ function failureFor(
   const status = typeof httpStatus === "number" && Number.isInteger(httpStatus) ? httpStatus : 0;
   const http_status_class: "4xx" | "5xx" | undefined = status >= 400 && status < 500 ? "4xx" : status >= 500 && status < 600 ? "5xx" : undefined;
   const sdkText = object(Array.isArray(result.content) ? result.content[0] : undefined).text;
-  const sdkValidationPrefix = "MCP error " + ErrorCode.InvalidParams + ": Input validation error: Invalid arguments for tool ";
-  const sdkValidation = Object.keys(content).length === 0 && typeof sdkText === "string" &&
-    sdkText.startsWith(sdkValidationPrefix + tool + ":");
-  // The SDK returns these server-side validation errors as text without a structured code.
-  // Recognize only its fixed, tool-specific envelope; never store the error text or rejected fields.
-  const sdkOutputPrefix = "MCP error " + ErrorCode.InvalidParams + ": Output validation error: ";
-  const sdkOutputValidation = Object.keys(content).length === 0 && typeof sdkText === "string" &&
-    (sdkText.startsWith(sdkOutputPrefix + "Invalid structured content for tool " + tool + ":") ||
-      sdkText === sdkOutputPrefix + "Tool " + tool + " has an output schema but no structured content was provided");
+  const sdkFailure = sdkValidationFailure(tool, content, sdkText);
+  const sdkValidation = sdkFailure === "input";
+  const sdkOutputValidation = sdkFailure === "output";
   const reason = sdkOutputValidation && kindHint === undefined ? "output_schema_invalid" as const : fixedReason;
   let kind: ResearchErrorLogKind;
   if (kindHint !== undefined) kind = kindHint;
