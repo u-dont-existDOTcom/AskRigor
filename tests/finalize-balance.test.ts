@@ -84,9 +84,9 @@ describe("the development reading comparison", () => {
     const valid = finalizeResearch(readyCall(declaration), trial);
     expect(valid.status).toBe("ready_with_limits");
     expect(valid.limits.length).toBeGreaterThan(0);
-    expect(balanceLimits({ applies: false, reason: "Définition" }, keys, checked).limits).toEqual([
-      "The AI declared that this rule does not apply: Définition.",
-    ]);
+    expect(balanceLimits({ applies: false, reason: "Définition" }, keys, checked)).toEqual({
+      limits: ["The AI declared that this rule does not apply: Définition."], notes: [],
+    });
   });
 
   it("counts distinct keys, including a shared source on each side and no unknown source", () => {
@@ -94,12 +94,14 @@ describe("the development reading comparison", () => {
       ...declaration, sources, outcomes: [{ outcome: "cost", kind: "wanted", state: "found" }],
       nonaction: "searched", same_group: "given",
     }, keys, checked);
-    expect(compare([]).limits).toEqual([
-      "Reading behind each side: benefits, 0 of 0 sources read in full; harms, 0 of 0 read in full.",
-      "No source in this answer is listed as evidence on harms.", "No source in this answer is listed as evidence on benefits.",
-    ]);
-    expect(compare([{ id: doi, side: "both" }, { id: "doi:" + doi, side: "benefit" }, { id: other, side: "harm" }]).limits)
-      .toEqual(["Reading behind each side: benefits, 1 of 1 sources read in full; harms, 1 of 2 read in full."]);
+    expect(compare([])).toEqual({
+      limits: [
+        "Reading behind each side: benefits, 0 of 0 sources read in full; harms, 0 of 0 read in full.",
+        "No source in this answer is listed as evidence on harms.", "No source in this answer is listed as evidence on benefits.",
+      ], notes: [],
+    });
+    expect(compare([{ id: doi, side: "both" }, { id: "doi:" + doi, side: "benefit" }, { id: other, side: "harm" }]))
+      .toEqual({ limits: ["Reading behind each side: benefits, 1 of 1 sources read in full; harms, 1 of 2 read in full."], notes: [] });
     expect(compare([{ id: doi, side: "harm" }, { id: other, side: "benefit" }, { id: "missing", side: "both" }]).limits)
       .toEqual(["Reading behind each side: benefits, 0 of 1 sources read in full; harms, 1 of 1 read in full.",
         "The benefit side rests on fewer sources read in full (0) than the harm side (1)."]);
