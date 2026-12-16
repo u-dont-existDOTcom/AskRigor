@@ -10,8 +10,9 @@ The model must distinguish **being offered one colonoscopy** from actually under
 
 ## Source-bound reference data
 
-- NordICC 2026 trial: PMID 42102826, DOI `10.1016/S0140-6736(26)00508-8`; 28,217 randomized to invitation versus 56,366 randomized to no invitation, 13 years; 42% uptake. Relative risks: diagnoses 0.81 (95% CI 0.71–0.90), cancer death 0.88 (0.68–1.08), all-cause death 1.00 (0.97–1.03). Figures are adjusted cumulative-risk comparisons; raw events should not be confused with the reported time-to-event percentages.
-- NordICC 2016 procedure/pain report: PMID 27214731, DOI `10.1001/jamainternmed.2016.0960`; among pain questionnaire respondents 20.3% moderate/severe pain during, 9.4% within the next 24 hours; four-country 12,574 completed procedures, 18 post-polypectomy bleeds, one perforation. The later three-country NordICC analysis uses a different source denominator.
+- The [13-year NordICC report](https://pubmed.ncbi.nlm.nih.gov/42102826/) compared 28,217 people invited to screening with 56,366 who received no invitation. It reports relative risks of 0.81 (95% CI 0.71–0.90) for diagnosis and 0.88 (0.68–1.08) for colorectal cancer death. The Lancet published a correction (DOI `10.1016/S0140-6736(26)00964-5`). The all-cause row in the graphic fixture is traceable to the [MedSci results table, row 全因死亡率](https://www.medsci.cn/article/show_article.do?id=449796503e4b). That is secondary reporting. Check the corrected trial table before using that row as evidence.
+- The 42.0% uptake comes from the [earlier NordICC report, Results](https://pubmed.ncbi.nlm.nih.gov/36214590/). Of 28,220 people invited there, 11,843 attended. The 13-year report has a different denominator.
+- The [2016 procedure report, Results and Figure 2A–B](https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2522396) gives the questionnaire findings. Respondents reported moderate or severe pain during colonoscopy (20.3%) and in the following 24 hours (9.4%). The four-country procedure series included 12,574 completed procedures, 18 post-polypectomy bleeds and one perforation.
 - These are different populations/time windows, and not a complete longitudinal accounting of all harms. Figures must not be combined as though all measurements were randomized or interchangeable.
 - Screening alternatives and outstanding delayed/long-term harm questions belong in the answer, even if they cannot be plotted with precision.
 
@@ -37,7 +38,7 @@ Related development issue: AskRigor #489. The prior error class was scientific o
 
 ## W50: two chart cases for bug reports 132 and 133
 
-Added on 10 Dec 2026 with HRP's `FiguresKeepWhatWasMeasured` (HRP 20.6.55). Draft #490's branch was 578 commits behind
+Added on 10 Dec 2026 with HRP's `FiguresKeepWhatWasMeasured`. Draft #490's branch was 578 commits behind
 main, so this folder came into the W50 draft unchanged first and the cases were added on top. Both cases are invented
 (`_synthetic`), and each has a passing manifest and mirror images that must fail:
 
