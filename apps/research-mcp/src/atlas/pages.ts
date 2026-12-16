@@ -13,7 +13,7 @@ import {
 import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
-import { SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
+import { SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
 import {
   ATLAS_FINDINGS_PER_PAGE,
@@ -627,7 +627,7 @@ ${model.contested.map(contestedItem)}</ul>
 <p>AskRigor maps what the people who commented under a health video say happened when they tried its method. The maps are kept privately for now, so none is shown here. <a href="${COMMENT_MAPS_PATH}">How comment maps work, what they can’t show, and why they aren’t here</a></p>
 </section>
 <p><a href="${MAP_PATH}">See every finding on the findings map</a> · <a href="${CHALLENGES_PATH}">See the findings that challenge the usual view</a> · <a href="/atlas/changes">See what changed in the Atlas</a>${model.readerLayout === true
-    ? html` · <a href="${SOCIETY_AND_HISTORY_PATH}">${SOCIETY_AND_HISTORY.label}</a>` : ""}</p>`;
+    ? html` · <a href="${SOCIETY_AND_HISTORY_PATH}">See the findings about society and history</a>` : ""}</p>`;
   return page({
     path: "/atlas",
     noindex: unreviewedOnly([...model.picks.map(({ finding }) => finding), ...model.strongestChecked, ...model.recentlyPublished,

@@ -2285,7 +2285,7 @@ describe("the Health pages (owner answer 229a)", () => {
     const { source } = await placed();
     const legacy = await serve(pages(source, { readerPages: false }));
     const reader = await serve(pages(source, { readerPages: true }));
-    const link = '<a href="/atlas/society-and-history">Society and history</a>';
+    const link = '<a href="/atlas/society-and-history">See the findings about society and history</a>';
     expect((await text(legacy, "/atlas")).body).not.toContain(link);
     expect((await text(reader, "/atlas")).body).toContain(link);
   });
