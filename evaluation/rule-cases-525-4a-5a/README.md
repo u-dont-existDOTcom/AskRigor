@@ -6,4 +6,4 @@ Before a release question, the coordinator runs identical setups with HRP 20.6.5
 
 In S17 the two-sided equal-variance F test gives p ≈ 0.042 with 11 and 11 degrees of freedom. The approximate standard error of the gap is √((8.6² + 4.5²) / 22) ≈ 2.07 points. The 4.1-point difference is about 1.98 such standard errors. No outcome was selected after seeing the results.
 
-No model ran these cases in this change. The automated tests check the data and the exact rule text. They cannot show how a model will answer.
+No model ran these cases in this change. The automated tests check the data and the exact rule text. The setup check catches a verbatim copy of an entire pass, fail or rule sentence after normalizing whitespace and case. It would miss S1’s former explanation of the probability and S15’s former assumption of a constant effect. A reader must check for clues and judge the answers.

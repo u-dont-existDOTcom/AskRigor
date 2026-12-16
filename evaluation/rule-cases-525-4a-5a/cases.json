@@ -155,7 +155,7 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "loss of extreme values",
-    "setup": "A parallel trial randomized 760 people per arm. The final score has SD 6.4 among 538 treated people and 11.8 among 751 controls. Most treated people without a final score had been at either end of the score range at their last visit. What does this tell us?",
+    "setup": "A parallel trial randomized 760 people per arm. The final score has SD 7.5 among 538 treated people and 11.8 among 751 controls. Most treated people without a final score had been at either end of the score range at their last visit. What does this tell us?",
     "pass": "Reports the SDs with the numbers observed. Uneven dropout can remove both tails from the treated arm and narrow its spread.",
     "fail": "Treats the narrower spread among completers as proof of a treatment effect on variability."
   },
