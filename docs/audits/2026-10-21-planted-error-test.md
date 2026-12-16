@@ -152,8 +152,8 @@ one.
 
 ## Limits
 
-- Small: 16 runs, one model and setting (`gpt-6.1-sol`, `xhigh`), one evening. Each invented report was short and
-  carried one clear error; real errors are often subtler (Sakana's withdrawn-paper benchmark found exact-error
+- Small: 16 runs, one model and setting (`gpt-6.1-sol`, `xhigh`), one evening. Each invented report with an error
+  was short and carried one clear error. real errors are often subtler (Sakana's withdrawn-paper benchmark found exact-error
   detection far below its synthetic rate), and each preamble told the model the report was invented or the question
   made up.
 - The Claude session wrote the cases, the key and the match. The two readers were blind to the key and to which

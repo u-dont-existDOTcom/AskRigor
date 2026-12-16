@@ -137,11 +137,14 @@ describe("AskRigor public site", () => {
     expect(trust).toContain('href="/how-to-research"');
 
     const page = await pageHtml("site/how-well-it-works/index.html");
+    const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
+    expect(october).toContain("Each invented report with an error was short and carried one clear error.");
     const cases = [
       {
         heading: "Errors in studies (21 October 2026)",
         figures: [
           "11 invented study reports. Nine had one planted error and two had none.",
+          "Each invented report with an error was short and carried one clear error.",
           "two more invented reports", "three real open-access papers",
           "GPT-6.1 Sol in Codex, at reasoning effort xhigh", "Two readers who did not know the answer key",
           "all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.",
