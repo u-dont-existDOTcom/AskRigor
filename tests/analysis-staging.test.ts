@@ -759,8 +759,8 @@ describe("the server sends a free contributor's validated analyses when the fina
       });
       expect(inspected.isError).not.toBe(true);
       expect(inspected.structuredContent?.proposal).toMatchObject({ payload: store.inserted[0]!.payload });
-      // The structured owner view fits this fixture. A text-only client also gets a second copy of the
-      // unbounded ordinary proposal, so this is deliberately not a guarantee for every owner result.
+      // clientResultBytes measures the result before client shaping, including the JSON copy for text clients once.
+      // Both at-cap fixtures fit the limit; ordinary proposals are unbounded, so this is not a universal guarantee.
       expect(clientResultBytes(inspected)).toBeLessThan(MCP_RESULT_MAX_BYTES);
     }
 
