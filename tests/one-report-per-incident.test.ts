@@ -20,7 +20,10 @@ describe("one report per incident (AskRigor#431)", () => {
     expect((matched.content as Array<{ text: string }>)[0]!.text).toBe("This lesson matches ARL-0042, already in " +
       `review; it has now been reported 3 time(s). ${ONE_REPORT_PER_INCIDENT}`);
     // A refusal saved nothing, so it asks for no restraint.
-    const refused = connectorLessonToolResult({ status: "rate_limited", retryable: true, retry_after_seconds: 30 });
+    const refused = connectorLessonToolResult({ status: "rate_limited", retryable: true, retry_after_seconds: 30, reason_code: "hourly_limit" });
     expect(refused.content).toEqual([{ type: "text", text: "Not saved: the lesson queue's limit is reached; try again in about 30 seconds." }]);
+    // A malformed refusal remains the generic unavailable response.
+    const invalid = connectorLessonToolResult({ status: "rate_limited", retryable: true, retry_after_seconds: 30 });
+    expect(invalid.content).toEqual([{ type: "text", text: "Not saved: the lesson queue is unavailable right now." }]);
   });
 });
