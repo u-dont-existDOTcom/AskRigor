@@ -1,18 +1,22 @@
 # Who moved first in 19 European withdrawals?
 
+**In two cases, the maker’s own study was decisive and the maker initiated withdrawal.** Rofecoxib and ximelagatran both fit. In both, the public decision came before the journal article. Neither shows that a published paper forced a company off the market. In another two cases a maker study triggered action, but the maker acted on regulatory advice or the order of events is unclear.
+
 ## Scope and method
 
-This draft follows the 19 medicines in [McNaughton, Huet and Shakir, Table 1, 15 January 2014](https://researchportal.port.ac.uk/files/4112501/BMJ_Open_2014_McNaughton_.pdf#page=3). The authors counted decisions “throughout the European Union” and reported randomized trials among the evidence for 12 of 19. Their [article](https://bmjopen.bmj.com/content/4/1/e004221) concerns *evidence cited*. That classification alone cannot identify who funded a trial, who acted first or what would have happened without the result. I read the methods, tables, results and discussion.
+This draft follows the 19 medicines in [McNaughton, Huet and Shakir, Table 1, 15 January 2014](https://pure.port.ac.uk/ws/portalfiles/portal/4112501/BMJ_Open_2014_McNaughton_.pdf#page=3). The authors counted decisions “throughout the European Union” and reported randomised trials among the evidence for 12 of 19. Their [article](https://bmjopen.bmj.com/content/4/1/e004221) concerns *evidence cited*. That classification alone cannot identify who funded a trial, who acted first or what would have happened without the result. I read the methods, tables, results and discussion.
 
 The [case records](cases.md) separate three questions.
 
-1. Did a study run or funded by the maker materially cause a market exit? A study published later can qualify only if the result was available before the decision. A report of cases alone is different from a trial.
-2. Was a maker the first documented party to initiate suspension or withdrawal? Warning, investigation, recommendation, removal from sale and legal cancellation are different dates. I count a request separately from an independent decision.
-3. Did an authority require the trial? Silence about a requirement leaves this unresolved.
+1. Did a study run or funded by the maker materially cause a market exit? A study published later can qualify only if the result was available before the decision. A report of individual cases alone does not establish that a maker ran a study.
+2. Was a maker the first documented party to initiate suspension or withdrawal? Warning, investigation, recommendation, removal from sale and legal cancellation are different dates. I count an explicit request, or documented compliance with regulatory advice, separately. A national regulator’s own suspension counts as regulator first. I follow the first documented safety removal, then track the common EU decision.
+3. Did an authority require the trial? I count a documented regulatory request or post-approval commitment to run a study as yes. Advice on study design is insufficient. A commitment does not show that every outcome was compulsory.
 
 The historical comparisons use calendar years where finer timing is unavailable. A warning found in this search dates the signal no later than that record. Establishing the first warning or first withdrawal in the world requires broader coverage. Missing records are marked explicitly.
 
 ## Checking the list
+
+The European Medicines Agency (EMA, formerly EMEA) convenes the Committee for Medicinal Products for Human Use (CHMP). The committee gives an opinion. A European Commission decision can follow. An agency referral is a formal review of a concern. The paper includes Norway, Iceland and Liechtenstein in its search. A national stop could cover every market in which a particular medicine was authorised.
 
 I checked the [EMA referral register](https://www.ema.europa.eu/en/medicines/download-medicine-data) against the paper’s [methods, page 2](https://pure.port.ac.uk/ws/portalfiles/portal/4112501/BMJ_Open_2014_McNaughton_.pdf#page=2). The entire [data file](https://www.ema.europa.eu/en/documents/report/referrals-output-json-report_en.json) dated 15 December 2026 at 18:21:57 UTC contained 593 rows, including 462 human procedures. For 225 human procedures at least one start, opinion or Commission date fell in 2002–2011. One human row lacked all three dates. Of the 225, 48 carried the safety flag, 14 under the old Article 107 and 34 under Article 31. These are two routes to a common European decision. I screened the other names as well. A referral register cannot capture every voluntary or national exit.
 
@@ -21,3 +25,41 @@ One possible omission is **Antiadiposo**, iodocasein with thiamine. The [Septemb
 A second candidate is **propacetamol**. The [September 2009 committee report, page 6](https://www.ema.europa.eu/en/documents/committee-report/committee-medicinal-products-human-use-chmp-september-2009-plenary-meeting-monthly-report_en.pdf#page=6) describes the injectable as “approved only in France” and records a “decision to withdraw the product” after hypersensitivity, blood clots and injection-site reactions. The [July 2009 French minutes](https://archive.ansm.sante.fr/var/ansm_site/storage/original/application/799b3a20f22471df5f3bbce039a97d8b.pdf#page=8) say “à l’unanimité pour le retrait des AMM des spécialités de PROPACETAMOL MYLAN®” (my translation, unanimous support for withdrawing the licences of the Propacetamol Mylan products). The records establish withdrawal of those products. Whether any other formulation remained authorised is uncertain.
 
 [**Cerivastatin**](https://www.ema.europa.eu/en/medicines/human/referrals/cerivastatin) stopped selling in 2001, before the 21 March 2002 opinion and 22 August decision. Using the legal decision date changes eligibility. The paper excludes biological medicines, diagnostics and losses confined to a dose, form or use. [Cisapride](https://www.ema.europa.eu/en/medicines/human/referrals/cisapride) remained with restrictions. The [modified-release opioid procedure](https://www.ema.europa.eu/en/medicines/human/referrals/modified-released-oral-opioids) concerned a release system, [aprotinin](https://www.ema.europa.eu/en/medicines/human/referrals/aprotinin) concerned systemic use, and the [meprobamate](https://www.ema.europa.eu/en/medicines/human/referrals/meprobamate) recommendation came in 2012. These are readings of the relevant decision sections. None of the candidates changes the denominator below.
+
+## Results
+
+The numbers in parentheses identify the [case records](cases.md). Every row totals 19. A dash means the category does not apply.
+
+| Question | Yes | Partly | No | At a regulator’s request | Unclear |
+|---|---|---|---|---|---|
+| Maker study decisive | **4** (1, 5, 8, 16) | **3** (4, 7, 11) | **7** (3, 9, 13, 14, 15, 17, 19) | — | **5** (2, 6, 10, 12, 18) |
+| Maker first | **3** (1, 16, 18) | — | **9** (4, 7, 9, 10, 13, 14, 15, 17, 19) | **5** (3, 5, 6, 11, 12) | **2** (2, 8) |
+| Required trial | **3** (4, 5, 7) | — | **0** | — | **16** (1, 2, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19) |
+
+I count a maker study as decisive when a company or regulator identifies the pre-decision study result as the trigger. “Partly” means the decision explicitly drew on industry results alongside other evidence, with no separate trigger established. “No” means an identified different basis for the action, such as a pattern in national death records. It does not exclude a background contribution. “Unclear” means the link between the study, sponsor and decision could not be resolved. The trial requirement question uses at least one relevant study per medicine. Its 16 unclear entries include cases with no identifiable trial. They are not evidence that a maker started a trial on its own.
+
+### How much turns on the definition?
+
+- **A maker study triggered the removal.** Four documented cases. Three more contributed alongside other evidence. The [paper’s Table 2, page 4](https://pure.port.ac.uk/ws/portalfiles/portal/4112501/BMJ_Open_2014_McNaughton_.pdf#page=4) marks a randomised trial in cases 1–8, 11, 12, 16 and 18. That is 12 decisions with trial evidence of any sponsor.
+- **A maker decided first.** Three cases. Only two overlap with the four decisive studies. In the third, sitaxentan, the maker announced the stop first but the particular trials remain unnamed.
+- **The journal paper itself prompted a maker-led withdrawal.** No verified example here. In cases 1 and 16 the studies tested another use or a longer course. Their results triggered withdrawal before the trial papers appeared.
+- **The maker paid for the research.** The sponsor is the organisation responsible for a study. The payer supplies the money. In cases 1 and 5 the decisive trials have explicit funding statements. Cases 8 and 16 establish that the manufacturer ran or sponsored the trial, with separate payment evidence unresolved. Requiring a direct funding quote would leave two of the four confirmed and two unresolved under that narrower standard.
+- **The regulator legally compelled the trial.** Three records document requests or commitments, including a request for the study in case 7 without proof that the valve measurement was compulsory. A tally of enforceable orders alone cannot be given from these documents.
+
+### The strongest evidence for each reading
+
+**Regulators often had to act.** Nine decisions began with authorities and five followed documented requests or recommendations. The US regulator’s 6 April 2005 assessment in [case 3](cases.md#3-valdecoxib-bextra) proposed a withdrawal request. The next day’s filing described European action “at the request of European regulators”. Voluntary compliance can follow a regulator’s initiative. In [case 5](cases.md#5-sibutramine), a required company trial supplied the information that led to the regulator’s intervention. Some delays were long. The fatal poisoning report in [case 14](cases.md#14-dextropropoxyphene-including-combinations) preceded national action by about 41 years. A case report does not date the point when a balance of harms and benefits became sufficiently clear to withdraw.
+
+**Companies sometimes produced and acted on damaging evidence.** The [30 September 2004 announcement](https://www.sec.gov/Archives/edgar/data/64978/000129993304000969/exhibit1.htm) described “voluntary worldwide withdrawal” after APPROVe. On [14 February 2006](https://www.sec.gov/Archives/edgar/data/901832/000095010306000502/dp02211_6k.htm) the EXTEND announcement said the decision “has been triggered by new patient safety data”. These decisions affected existing sales even though the trials were exploring broader uses. A method restricted to papers published before withdrawal would miss both. Earlier harm signals already existed in both cases.
+
+**My reading.** I have high confidence that maker studies can trigger removal and that the first published paper about the decisive trial can follow the decision. I have moderate confidence in the predominance of regulatory initiative in these 19 records. Private correspondence could change attributions. The Swedish reassessment in case 2 and same-day actions in case 8 do not establish who first proposed withdrawal. Confidence is low about how common either behaviour is across medicines. Only withdrawals enter this sample. There is no count of all industry studies, label changes without withdrawal, harmful drugs never removed or trials whose results never became public. A previously favourable main result may concern a different outcome or patient group.
+
+### Would the proposed record rule misjudge these cases?
+
+I read the paragraph beginning “A party's record counts too” in the [reviewed protocol revision, line 3801](https://github.com/u-dont-existDOTcom/AskRigor/blob/2df9c07f94b4b940fcf66364ecd726759022d20b/protocols/HRP_Full.xml#L3801). Its test includes having “withdrawn its own product or advice on finding harm”. Read alone, that could give [case 11](cases.md#11-rimonabant) credit for an independent decision. Its 23 October 2008 filing says the suspension was “in compliance with a recommendation from the EMEA”. The later licence surrender was voluntary. The same error is possible in cases 3, 5, 6 and 12. In case 5, reporting an adverse finding is distinct from initiating removal.
+
+The instruction to “Weigh the whole record” makes a difference. Read together, the clauses do not require that mistake. Cases 1 and 16 show why an adverse result and a prompt action deserve separate examination, alongside earlier warnings. The record here cannot establish that later favourable results were more reliable, that any party’s entire record was examined or that a delay proves suppression. No company scores follow.
+
+## Limits of the record
+
+The companion file identifies the evidence, words and dates used, including passages in the original languages with my translations. This remains a partial reconstruction. The earliest warning found may be a physiological sign that preceded a clinical event. Dates of internal concerns and dates of publication can differ. The actual last sale and the first stop anywhere are rarely both available. A company can hold different licences in different countries. Several decisions pool studies or leave them unnamed, so an exhaustive trial list, individual funding quotes, registry entries and sponsor receipt dates cannot be supplied for all 19. Registry pages that presented challenges, unavailable attachments and abstracts without accessible full papers remain identified or limited to the material actually read. No nonpublic records were requested.
