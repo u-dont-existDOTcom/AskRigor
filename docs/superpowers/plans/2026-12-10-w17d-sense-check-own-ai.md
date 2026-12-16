@@ -50,11 +50,11 @@ takes draft 591's caller route by removal: AskRigor reads no draft itself.
     `caller` declaration with first alone remains the existing fallback when no independent verdict is available.
     The registered-tool regression checks preparation, mismatched binding, retry and the one-attempt boundary.
     Reader rubric, company independence, verdict criteria and ordinary final-check gates are unchanged.
-  - Finding 8: where `ASKRIGOR_PLAIN_GUIDANCE` also holds, inspect's text still opens with this instruction's
-    orders, and a paid private account's also says the person has not agreed to share the research with any other
-    service. With the switch on, inspect's text for a text client grew from about 6,300 to about 36,500 characters
-    at the fix round (a fixture on the Claude surface), and the instruction, now about 5,400 characters, is in it
-    three times.
+  - [x] Finding 8: inspect sends the full instruction only under `sense_check.instruction`. The brief reference
+    in the text summary gives no sharing permission. The structured payload reaches ChatGPT directly and
+    text-only clients as JSON, without repeating the instruction in the summary or `next_step`. Paid-private
+    consent wording is unchanged. Registered-tool tests check both client views on free and paid-private fixtures,
+    one copy of the instruction, and the 40,000-byte text budget.
   - The skill line returns with the change that sets the switch (above).
 
 The development evidence and earlier review dispositions are kept in the

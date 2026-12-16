@@ -900,7 +900,9 @@ representativeness of a public report.
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` takes `off` (the default, also for any other value),
 `dev` (active development accounts) or `on` (every active account). No deployment sets it. Where it holds for an
 active account, `manage_research_access` action `inspect` returns the three reader prompts and an instruction
-under `sense_check`. The compact Gemini final check takes no declaration, so a connection with that check gets no
+under `sense_check`. The full instruction appears only in that structured field (copied as JSON for text-only
+clients); the inspect summary points to it without repeating it or granting permission to share the person's
+words. Paid-private consent wording is unchanged. The compact Gemini final check takes no declaration, so a connection with that check gets no
 prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`. Where the switch does not
 hold for the account, or through that adapter, a `later_inputs.sense_check` sent anyway stays in the call, and the
 ordinary check answers it as any unknown later input: "later_inputs.sense_check: dropped. Unknown later input ...",

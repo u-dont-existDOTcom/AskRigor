@@ -461,6 +461,37 @@ describe("where the switch holds", () => {
     }
   });
 
+  it("delivers sense-check guidance once in either client view without obscuring paid-private consent", async () => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    const { call } = await server();
+    const start = "The sense check uses readers you run.";
+    const request = { action: "inspect", tool_list_version: CURRENT };
+    for (const subject of [PERSON, PAID]) {
+      for (const chatGpt of [false, true]) {
+        const result = await call("manage_research_access", request, subject, chatGpt);
+        const text = texts(result).join("\n");
+        const structured = JSON.stringify(result.structuredContent);
+        expect(texts(result)[0]).not.toContain(start);
+        expect(result.structuredContent?.next_step ?? "").not.toContain(start);
+        expect(result.structuredContent?.sense_check).toMatchObject({
+          instruction: expect.stringContaining(start), first_reader: expect.any(String),
+          second_reader: expect.any(String), repair_reader: expect.any(String),
+        });
+        expect((chatGpt ? structured : text).split(start)).toHaveLength(2);
+        expect(texts(result)[0]).toContain("Sense-check reader guidance is in sense_check");
+        expect(Buffer.byteLength(text, "utf8")).toBeLessThan(40_000);
+        if (subject === PAID) {
+          expect(texts(result)[0]).toContain(PAID_PRIVATE_W45);
+          expect(result.structuredContent?.next_step).toContain(PAID_PRIVATE_W45);
+          expect(structured).toContain("only if the person has authorized that provider");
+        } else {
+          expect(text).not.toContain(PAID_PRIVATE_W45);
+        }
+      }
+    }
+  });
+
   it("(g) the final check says the owner's rule on other providers every round; a paid private inspect says it shares nothing", async () => {
     expect(OTHER_PROVIDERS_RULE).toBe(OTHER_PROVIDERS_W45);
     expect(PAID_PRIVATE_NOT_SHARED).toBe(PAID_PRIVATE_W45);
