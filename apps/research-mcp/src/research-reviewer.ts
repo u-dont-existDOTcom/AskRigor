@@ -556,6 +556,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     let costUsd = 0;
     let remaining = LONG_RESERVED_USD;
     let uncertainCost = false;
+    let fallbackReplies = 0;
     let sent = 0;
     // Each reply consumes the hold at its actual model, token and search prices. An overrun raises the day's spend
     // immediately, so concurrent admissions see it. A new UTC day's budget never inherits the old day's settlement.
@@ -569,7 +570,11 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     try {
       const { runSectionedReview, sectionCaller } = await import("./sectioned-review.js");
       const call = sectionCaller({ client, model, effort, timeoutMs, signal: controller.signal,
-        recordReply, keepReservation: () => { uncertainCost = true; } });
+        recordReply, keepReservation: () => { uncertainCost = true; },
+        log: event => {
+          if (event === "fallback_answered" || event === "fallback_refused") fallbackReplies++;
+          log(event);
+        } });
       const stopped = new Promise<void>(resolve => controller.signal.addEventListener("abort", () => resolve(), { once: true }));
       const result = await runSectionedReview(source, reservedOn, async request => {
         while (!controller.signal.aborted && active.size >= 3) await Promise.race([...active, stopped]);
@@ -582,7 +587,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       }, apiKey);
       const milliseconds = now() - job.started;
       job.result = { reviewing: result.reviewing, costUsd, milliseconds };
-      log(JSON.stringify({ parts: result.parts, calls: sent, costUsd, milliseconds,
+      log(JSON.stringify({ parts: result.parts, calls: sent, fallbackReplies, costUsd, milliseconds,
         partGaps: result.partGaps, crossGaps: result.crossGaps, covered: result.covered }));
     } catch {
       job.result = skipped("error");

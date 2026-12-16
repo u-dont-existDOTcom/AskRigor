@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { plainLine, replyCost, replyTextOf } from "./research-planner.js";
+import { fallbackModelOf, plainLine, refusalCategoryOf, replyCost, replyTextOf } from "./research-planner.js";
 import {
   answerReviewOf, RESEARCH_REVIEWER_LIMITS, RESEARCH_REVIEWER_OUTPUT_SCHEMA, RESEARCH_REVIEWER_RUBRIC,
   type AnswerGap, type AnswerReview, type ResearchReviewing, type ResearchReviewerClient, type ResearchReviewerSource,
@@ -18,7 +18,7 @@ interface StageRequest {
   searches: number;
   effort?: "low";
 }
-type StageReply = { json: unknown; searches: number } | undefined;
+type StageReply = { json: unknown; searches: number; unreadable?: () => void } | undefined;
 export type SectionCall = (request: StageRequest) => Promise<StageReply>;
 
 /** A timeout or cancellation must finish a stage even when its client never answers. */
@@ -26,6 +26,7 @@ export function sectionCaller(settings: {
   client: ResearchReviewerClient; model: string; effort: string; timeoutMs: number; signal: AbortSignal;
   recordReply: (costUsd: number) => void;
   keepReservation: () => void;
+  log: (event: string) => void;
 }): SectionCall {
   return async (request) => {
     if (settings.signal.aborted) return undefined;
@@ -43,16 +44,28 @@ export function sectionCaller(settings: {
       const message = await Promise.race([settings.client.beta.messages.create(body, {
         signal: controller.signal, timeout: timeoutMs, maxRetries: 0,
       }), stopped]);
-      if (!message) { settings.keepReservation(); return undefined; }
+      if (!message) { settings.keepReservation(); settings.log("timeout"); return undefined; }
       awaitingReply = false;
       const { costUsd, searches } = replyCost(message);
       settings.recordReply(costUsd);
+      if (fallbackModelOf(message) !== undefined) {
+        settings.log(message.stop_reason === "refusal" ? "fallback_refused" : "fallback_answered");
+      }
+      if (message.stop_reason === "refusal") {
+        const category = refusalCategoryOf(message);
+        if (category !== undefined) settings.log(`refusal_category_${category}`);
+        settings.log("refusal");
+        return undefined;
+      }
       const text = replyTextOf(message);
-      if (message.stop_reason !== "end_turn" || text === undefined) return undefined;
-      return { json: JSON.parse(text), searches };
+      const unreadable = () => settings.log("unreadable");
+      if (message.stop_reason !== "end_turn" || text === undefined) { unreadable(); return undefined; }
+      try { return { json: JSON.parse(text), searches, unreadable }; }
+      catch { unreadable(); return undefined; }
     } catch (error) {
       const rejected = error instanceof Anthropic.APIError && typeof error.status === "number";
       if (awaitingReply && (controller.signal.aborted || !rejected)) settings.keepReservation();
+      settings.log(controller.signal.aborted ? "timeout" : "error");
       return undefined;
     } finally {
       clearTimeout(timer);
@@ -91,7 +104,9 @@ export async function reviewParts(source: ResearchReviewerSource, today: string,
       bundle: { today, asked: source.asked ?? null, research_target: source.researchTarget, answer: part.text,
         part: i + 1, total_parts: parts.length, outline },
     });
-    return response && answerReviewOf(response.json, response.searches, key);
+    const review = response && answerReviewOf(response.json, response.searches, key);
+    if (!review) response?.unreadable?.();
+    return review;
   });
 }
 
@@ -150,14 +165,14 @@ export async function reviewAcrossParts(source: ResearchReviewerSource, parts: R
       outline: outlineOf(parts), part_reviews: readings, first_cross_index: firstCross } });
   const parsed = z.object({ gaps: z.array(z.unknown()), duplicates: z.array(z.unknown()) }).safeParse(response?.json);
   const result: CrossReading = { partGaps, crossGaps: [], duplicates: [], reviewed: false };
-  if (!parsed.success) return result;
+  if (!parsed.success) { response?.unreadable?.(); return result; }
   // Preserve the declared index even when an individual malformed gap is omitted by the ordinary review's parser.
   for (const [i, entry] of parsed.data.gaps.entries()) {
     const gap = answerReviewOf({ gaps: [entry] }, 0, key)?.gaps[0];
     if (gap) result.crossGaps.push({ index: firstCross + i, part: 0, gap });
     if (result.crossGaps.length === RESEARCH_REVIEWER_LIMITS.gaps) break;
   }
-  if (parsed.data.gaps.length && !result.crossGaps.length) return result;
+  if (parsed.data.gaps.length && !result.crossGaps.length) { response?.unreadable?.(); return result; }
   result.reviewed = true;
   for (const pair of parsed.data.duplicates) {
     const parsedPair = duplicate.safeParse(pair);
@@ -216,7 +231,7 @@ export async function checkPresence(parts: ReviewPart[], reading: CrossReading, 
       bundle: { part: part.text, missing: eligible.map(({ index, gap }) => ({ index, ...gap })) },
     });
     const parsed = z.object({ checks: z.array(z.unknown()) }).safeParse(response?.json);
-    if (!parsed.success) return [];
+    if (!parsed.success) { response?.unreadable?.(); return []; }
     const ids = new Set(eligible.map(point => point.index));
     const confirmed: CoveredGap[] = [];
     for (const entry of parsed.data.checks) {

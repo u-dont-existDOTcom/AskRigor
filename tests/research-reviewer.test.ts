@@ -666,7 +666,7 @@ describe("one reservation for a long review", () => {
     release.resolve();
     await vi.waitFor(() => expect(made.logs).toHaveLength(1));
     const measurement = JSON.parse(made.logs[0]!);
-    expect(measurement).toEqual({ parts: 2, calls: made.bodies.length, costUsd: expect.any(Number), milliseconds: 0,
+    expect(measurement).toEqual({ parts: 2, calls: made.bodies.length, fallbackReplies: 0, costUsd: expect.any(Number), milliseconds: 0,
       partGaps: 2, crossGaps: 0, covered: [] });
     expect(measurement.costUsd).toBeCloseTo(made.bodies.length * CALL_USD, 10);
     const result = await made.reviewer.review(source, "account-a");
@@ -721,6 +721,7 @@ describe("background long-review lifecycle", () => {
     }
     expect(made.bodies).toHaveLength(12);
     expect(made.files.state().spent_usd).toBeCloseTo(3.6, 10);
+    expect(made.logs.filter(line => line === "timeout")).toHaveLength(12);
     expect(made.logs.filter(line => line.startsWith("{")).map(line => JSON.parse(line).calls)
       .reduce((sum, n) => sum + n, 0)).toBe(12);
   });
@@ -733,6 +734,7 @@ describe("background long-review lifecycle", () => {
     await made.reviewer.review(parts(3), "a");
     await vi.waitFor(() => expect(made.logs.some(line => line.startsWith("{"))).toBe(true));
     expect(made.files.state().spent_usd).toBeCloseTo(rejected ? 0 : 1.8, 10);
+    expect(made.logs.filter(line => line === "error")).toHaveLength(3);
   });
 
   it("does not start another part or pass once settled replies exceed the review reservation", async () => {
@@ -747,6 +749,24 @@ describe("background long-review lifecycle", () => {
     expect(made.files.state().spent_usd).toBeCloseTo(result.costUsd, 10);
     expect(answerReviewNote(result)).toContain("Parts not reviewed: part 4 (Section 4), part 5 (Section 5)");
     expect(answerReviewNote(result)).toContain("review across parts did not finish");
+  });
+
+  it("logs fallback and refusal classes per call, without the explanation or the response text", async () => {
+    const usage = { iterations: [{ type: "fallback_message", model: "claude-opus-4-8", input_tokens: 50, output_tokens: 5 }] };
+    const made = reviewer({ reply: body => {
+      const packet = JSON.parse(body.messages[0]!.content as string);
+      if (packet.part === 1) return message({ usage, stop_reason: "refusal",
+        stop_details: { type: "refusal", category: "bio", explanation: "private reason" } });
+      if (packet.part === 2) return message({}, "private malformed response");
+      if (packet.part === 3) return message({ usage }, { gaps: [] });
+      return message({}, { gaps: [], duplicates: [] });
+    } });
+    await made.reviewer.review(parts(3), "a");
+    await vi.waitFor(() => expect(made.logs.some(line => line.startsWith("{"))).toBe(true));
+    expect(made.logs.slice(0, -1).sort()).toEqual(["fallback_answered", "fallback_refused", "refusal",
+      "refusal_category_bio", "unreadable"]);
+    expect(JSON.parse(made.logs.at(-1)!).fallbackReplies).toBe(2);
+    expect(made.logs.join(" ")).not.toContain("private");
   });
 
   it("reports a lost review once with its ticket, then permits a new review on the same key", async () => {
