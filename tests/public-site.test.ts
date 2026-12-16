@@ -139,6 +139,9 @@ describe("AskRigor public site", () => {
     const page = await pageHtml("site/how-well-it-works/index.html");
     const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
     expect(october).toContain("Each invented report with an error was short and carried one clear error.");
+    expect(october).toContain("of the 51 problems the answers reported, none was found false.");
+    expect(october).toContain("Of the 217 numbers they quoted, none was found wrong.");
+    expect(october).toContain("could not check 1 problem and 6 numbers");
     const cases = [
       {
         heading: "Errors in studies (21 October 2026)",
@@ -149,8 +152,10 @@ describe("AskRigor public site", () => {
           "GPT-6.1 Sol in Codex, at reasoning effort xhigh", "Two readers who did not know the answer key",
           "all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.",
           "no false alarm on the two reports without an error",
-          "none of the 51 problems the answers claimed was false",
-          "none of the 217 numbers they quoted was wrong",
+          "in a baseline table, in a table that disagrees with the methods",
+          "of the 51 problems the answers reported, none was found false",
+          "of the 217 numbers they quoted, none was found wrong",
+          "1 problem and 6 numbers could not be checked",
           "16 answers, one AI and one setting, on one evening"
         ],
         label: "The full record, with every case and answer key",
