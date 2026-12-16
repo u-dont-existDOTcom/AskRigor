@@ -171,7 +171,7 @@ describe("AskRigor public site", () => {
         figures: [
           "11 invented study reports. Nine had one planted error and two had none.",
           "Each invented report with an error was short and carried one clear error.",
-          "two more invented reports", "three real open-access papers",
+          "two more invented reports, each with one planted error in a table flattened to one line, the form", "three real open-access papers",
           "GPT-6.1 Sol in Codex, at reasoning effort xhigh", "Two readers who did not know the answer key",
           "all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.",
           "no false alarm on the two reports without an error",
