@@ -128,7 +128,7 @@ describe("AskRigor public site", () => {
       "caught all 14 and raised no false alarm",
       "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex)",
       "30 faults in six long answers",
-      "caught between 6 and 13 of them",
+      "caught 7 to 13 of them, depending on how it read them and who scored it",
       "December 2026, Claude Opus 5.5"
     ]) expect(trust).toContain(figure);
     expect(trust).toContain('href="/how-well-it-works"');
