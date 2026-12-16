@@ -15,7 +15,9 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    the source's DOI, or has its PMID or PMCID as a whole segment, or it is a page the source's receipts sign. A known
    limit: a DOI is found in the path as text, so a link to a longer DOI that begins with the source's passes too
    (10.1136/bmj.n712 for 10.1136/bmj.n71); the linked studies' note below names such a doi.org link's own paper.
-2. A study's declared `read_depth` matches its receipts, and an answer citing a key source says beside it how it was
+2. A study's declared `read_depth` matches its receipts, except a `lead_only` study with an accepted matching lead
+   and `other_route: read` may declare `full_text_read` as the AI's own outside reading, not an AskRigor receipt.
+   An answer citing a key source says beside it how it was
    read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below).
 3. Declared `binary_results` arithmetic is correct, and a figure shown in the answer agrees with its declared counts.
 4. Declared `safety_claims` have a `harm_screen` naming at least one harm actually searched. Duplicates, other
@@ -399,7 +401,8 @@ people what it actually read, like 'In this study (abstract read/full text read/
 make it much easier to understand the evidentiary basis"; released 6 November 2026) adds one later input and no blocking rule:
 the read-depth check (rule 2) now covers the answer's words too (`apps/research-mcp/src/source-reading.ts`). HRP's
 `StudyReadDepthDisclosure` already asks the answer to say beside each supporting study what was actually read, and the
-check already held each declared `read_depth` to its receipts, but nothing made the answer say it. `source_reading`,
+check already held each declared `read_depth` to its receipts (except the outside-reading declaration in rule 2),
+but nothing made the answer say it. `source_reading`,
 sent in `later_inputs`, gives one entry per key source: `source`, its id as `key_sources` gives it; `reading`, the
 reading the answer gives it, from the fixed set below, as the result names it; and `quote`, the answer's own words
 saying so, beside or in the sentence citing it, in the answer's language, copied from `answer_draft`. A key source the
@@ -469,7 +472,10 @@ record read", "not read, no access to it" or "not read, it could not be fetched"
 reading of a source a search listed and nothing more. A declared audit with only a completed reading behind it reads as
 "full text read"; any other declared full-text reading or Atlas finding its receipts don't support has no reading
 until the declaration matches (rule 2's own step names what to give), and its step asks for a `read_depth` the
-receipts support. On any check with key sources the result names each one's reading up front ("Say beside each study
+receipts support. The exception is a `lead_only` study declared `other_route: read` and
+`read_depth: full_text_read`: keep that declaration, with the matching lead receipt or qualifying route-failure
+receipts and any required open-copy attempt. The reading is `other_tool`, not an AskRigor full-text or audit credit;
+a saved card records only the depth its receipts show, not the AI's outside reading. On any check with key sources the result names each one's reading up front ("Say beside each study
 how it was read: …", with each reading's name for `reading`), from the runtime `source_reading` (each key source's id,
 its name as a limit gives it, its reading, whether AskRigor's receipts show that reading, and, when they don't, the
 reading they do show), so the answer can say it before a check blocks. Under a passing check the panel lists only the
