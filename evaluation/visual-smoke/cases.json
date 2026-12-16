@@ -71,7 +71,7 @@
           "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
           "population": "average-risk adults aged 55–64",
           "evidenceClass": "randomized invitation",
-          "source": "PMID 42102826"
+          "source": "MedSci (secondary), article 449796503e4b, row 全因死亡率"
         },
         {
           "id": "pain_during",
@@ -214,7 +214,7 @@
                 "denominator": "28,217 assigned an invitation versus 56,366 assigned no invitation",
                 "population": "average-risk adults aged 55–64",
                 "evidenceClass": "randomized invitation",
-                "source": "PMID 42102826"
+                "source": "MedSci (secondary), article 449796503e4b, row 全因死亡率"
               }
             ]
           },
