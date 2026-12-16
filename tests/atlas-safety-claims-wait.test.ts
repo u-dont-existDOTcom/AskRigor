@@ -791,8 +791,12 @@ it("lists a missing earlier checked finding only for a later turn of the same de
     expect(notes(restored)).not.toContain(missing);
   }
   const corrected = { ...next, corrections: [{ retracted: STINGS, change: "The earlier claim was withdrawn." }] };
-  expect(notes(finalizeResearch(corrected, options))).not.toContain(missing);
-  expect(notes(finalizeResearch({ ...next, round_token: first.round_token }, options))).not.toContain(missing);
+  const correctedResult = finalizeResearch(corrected, options);
+  expect(["ready", "ready_with_limits"]).toContain(correctedResult.status);
+  expect(notes(correctedResult)).not.toContain(missing);
+  const sameRoundResult = finalizeResearch({ ...next, round_token: first.round_token }, options);
+  expect(["ready", "ready_with_limits"]).toContain(sameRoundResult.status);
+  expect(notes(sameRoundResult)).not.toContain(missing);
   expect(notes(finalizeResearch(next, { ...options, plainAnswer: { account: "other", note: false } }))).not.toContain(missing);
   expect(notes(finalizeResearch({ ...next, carried_state: first.carry_forward + "X" }, options))).not.toContain(missing);
 });
