@@ -110,6 +110,10 @@ describe("the current declaration at the final check", () => {
     if ("safety_claims" in fields) {
       expect(no.status).toBe("not_ready");
       expect(no.next_steps.join(" ")).toContain("harm_screen");
+    } else {
+      for (const result of [yes, no]) {
+        expect(notes(result)).toContainEqual(expect.stringContaining(`harm_screen lists no harm: ${trigger}`));
+      }
     }
   });
   it("still blocks a wrong binary result", () => {
