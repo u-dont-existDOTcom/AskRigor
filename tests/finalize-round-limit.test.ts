@@ -700,6 +700,17 @@ describe("what a stopped check could not do and what the next turn can", () => {
     });
   });
 
+  it("stops on collection when the only open step has cleared and stuck steps remain", () => {
+    const first = advance([research, toolList]);
+    const second = advance([research, toolList], first.status === "open" ? first.token : undefined);
+    const third = advance([research, toolList, declaration], second.status === "open" ? second.token : undefined);
+    expect(third).toMatchObject({ status: "open", round: 3, open: [declaration], stuck: [research, toolList] });
+    const token = third.status === "open" ? third.token : undefined;
+    expect(advanceCheckRound([research, toolList], {
+      ...options, call: readCheckRound(token, options), collectReview: true
+    })).toMatchObject({ status: "stopped", round: 3, reason: "stuck", couldNot: [research], nextTurn: [toolList] });
+  });
+
   it("counts research that keeps coming back as failing, but leaves a stuck tool list to the user", () => {
     let token: string | undefined;
     let outcome = advance([research, toolList], token);

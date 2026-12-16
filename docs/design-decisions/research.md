@@ -169,6 +169,39 @@ Not done: every account (the owner's direction, with about 10 calls a day for a 
 Why: the owner, 13 Nov, choosing 301a: a good first answer is the one a chain of follow-up questions would have ended on, and AskRigor can ask that of a model itself rather than leave it to the person's AI. It is advice only because owner answers 193a, 195a and 217b allow the final check no new blocking check: its status, next steps, receipts and findings card are the same with the review as without it. A question is reviewed once (a key of the account and the person's words, for an hour), so the AI revises once and checks again, and a review that did not run says so in one line. The owner raised the ceiling for all paid Claude API features together from USD 3 to 7 a day for it ("you could spend upo to $7 per day if needed").\
 Not done: every account; a blocking check on what it finds; showing it on the call record or the account page; the rubric is the owner's and may be replaced (its version is in the key). · Decided: 13 Nov 2026 (owner answer 301a, in the owner's Inbox).
 
+<a id="sectioned-draft-review"></a>
+
+**Review long drafts in sections, read across the sections, and show every surviving point.** Owner answer 485b
+on 9 December 2026 replaces the 30 November policy of skipping the draft above 24,000 UTF-16 units. The single-call
+decision above still applies through that limit. Both paths use the same dev-account switch and provide advice.
+
+On six saved answers with 30 previously identified faults, the first scorer and a second, blinded scorer found the
+following results across two runs. Counts use the same scorer order in both columns.
+
+| Method | Known faults per run | Distinct known faults found in either run |
+| --- | --- | --- |
+| Sections plus cross pass, every point | 1.92 / 1.50 | 13 / 11 |
+| Whole draft in one call | 1.08 / 1.00 | 8 / 7 |
+| Sections merged down to three points | 1.25 / 1.08 | 9 / 8 |
+
+The owner chose the higher coverage and accepted about ten points per answer. The whole-draft call missed more
+known faults, and merging to three discarded findings. On a separate reconstruction the chosen method identified
+two of the three planted faults under both scorers. The scorers counted 17 and 29 false alarms among 120 points.
+They attributed 13 and 26 of those, respectively, to information missed across a cut. A presence check now asks
+for the passage elsewhere and requires a literal quotation after whitespace normalization before suppressing a
+missing claim. Its effect on real answers still needs the owner's comparative measurement.
+[Public test record](../audits/2026-12-09-long-draft-review-test.md)
+
+<a id="collecting-draft-review"></a>
+
+**Collecting a pending review preserves the signed round.**
+
+On 10 December 2026 the coordinating Claude session decided under owner answers 485b, 301a and 172a that an unchanged final check collecting a pending long review keeps its
+signed round state. Counting the two-minute wait would spend the revision check after a pass or advance a stuck
+step before the AI received the advice. The existing input digests identify a collection. Genuine revisions use
+ordinary accounting. Keeping a second server-side copy of the round state was also considered. The signed token
+already provides that state.
+
 <a id="caller-declared-readings"></a>
 
 **An app that makes the final check's AI readings itself says so in the call (`later_inputs.ai_readings` `"caller"`), and the server then makes none for that call, on any account: no review of the draft, no second reading, no meaning judge. The rule checks are the same, and the result, the receipt and the check line say who made the readings.**\
