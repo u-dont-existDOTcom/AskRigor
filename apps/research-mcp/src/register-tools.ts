@@ -68,6 +68,7 @@ import {
 } from "./study-map.js";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { openWorkFor } from "./open-work.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
 import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
@@ -3217,6 +3218,7 @@ function defineResearchOperations(
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
+        ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),

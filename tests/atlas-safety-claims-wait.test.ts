@@ -770,3 +770,21 @@ describe("where nothing changes", () => {
       .toEqual(["answer_draft", "key_sources", "receipts", "run", "sections"]);
   });
 });
+
+
+it("lists a missing earlier checked finding only for a later turn of the same development research", () => {
+  const options = { ...OPTIONS, openWork: true, plainAnswer: { account: "synthetic", note: false } };
+  const input = withCommunitySkip(request(cardOf(BENEFIT, HARM), [], DRAFT));
+  const first = finalizeResearch(input, options);
+  expect(first.findings_card.status).toBe("checked");
+  expect(first.carried?.work_findings?.current).toHaveLength(2);
+  const next = { ...withCommunitySkip(request(cardOf(BENEFIT), [], DRAFT.replace(STINGS, ""))),
+    carried_state: first.carry_forward };
+  const missing = "Earlier finding 2 has no exact sentence match. Check for a paraphrase or an omission.";
+  const notes = (result: FinalizeResearchOutput) => result.notes?.join("\n") ?? "";
+  expect(notes(finalizeResearch(next, options))).toContain(missing);
+  expect(notes(finalizeResearch({ ...next, answer_draft: DRAFT }, options))).not.toContain(missing);
+  expect(notes(finalizeResearch({ ...next, round_token: first.round_token }, options))).not.toContain(missing);
+  expect(notes(finalizeResearch(next, { ...options, plainAnswer: { account: "other", note: false } }))).not.toContain(missing);
+  expect(notes(finalizeResearch({ ...next, carried_state: first.carry_forward + "X" }, options))).not.toContain(missing);
+});

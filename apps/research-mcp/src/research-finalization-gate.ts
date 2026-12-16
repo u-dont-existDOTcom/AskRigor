@@ -17,6 +17,7 @@ import { createHash, createHmac } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
 import { FULL_RESEARCH_CONTINUE, FULL_RESEARCH_RESTORE, MAX_FULL_RESEARCH_ACTIONS, fullResearchNextSchema,
   type FullResearchWork } from "./full-research.js";
+import { findingWork, openWorkList, unconfirmedTasks } from "./open-work.js";
 import { communityReadingNotes } from "./community-reading.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
@@ -1608,7 +1609,8 @@ function researchPlan(input: FinalizeResearchInput): CarriedState["research_plan
 
 function buildCarriedState(input: FinalizeResearchInput, carried: CarriedState | undefined, options: FinalizeResearchOptions,
   check: { status: "ready" | "ready_with_limits" | "not_ready"; open: NextStepKind[]; caveats: readonly string[];
-    turn: string; firstTurn: boolean; previousOpen?: NextStepKind[]; notes: readonly string[] }):
+    turn: string; firstTurn: boolean; previousOpen?: NextStepKind[]; notes: readonly string[];
+    workFindings?: CarriedState["work_findings"] }):
   { carry_forward: string; carried: CarriedState } | "too_large" | undefined {
   if (options.secret === undefined) return undefined;
   const reopened = new Set((input.reopened ?? []).map(optionKey));
@@ -1661,6 +1663,7 @@ function buildCarriedState(input: FinalizeResearchInput, carried: CarriedState |
     last_status: check.status,
     ...(check.status === "not_ready" ? { open_kinds: check.open } : {}),
     turn: check.turn,
+    ...(check.workFindings === undefined ? {} : { work_findings: check.workFindings }),
     first_turn: check.firstTurn,
     ...(check.previousOpen === undefined ? {} : { previous_open: check.previousOpen }),
     ...(turnObservations.length === 0 ? {} : { turn_observations: turnObservations }),
@@ -2012,6 +2015,8 @@ export interface FinalizeResearchOptions {
   // is compared with the answer, and the note doing so is written unless the account turned it off. `account` is the
   // binding its plain-answer receipts sign (plainAnswerAccountBinding). Other callers' receipts count for nothing.
   plainAnswer?: { note: boolean; account: string };
+  /** Development-only advisory list. Never participates in step admission or receipt decisions. */
+  openWork?: boolean;
   /**
    * Owner answer 416a (24 Nov 2026), while its switch holds for the account (ASKRIGOR_CLOSING_COMPARISON,
    * closing-comparison.ts): the closing comparison also counts a paper its receipts show was read in full without a
@@ -5429,6 +5434,27 @@ export function finalizeResearch(
   if (notRepeated > 0) newNotes.push(repeatedNotesLine(notRepeated, lastCheck));
   const shownNotes = lastCheck
     ? newNotes.map((note) => repeatPassNote(note, inputNotes.has(note) ? "input" : "answer")) : newNotes;
+  const work = options.openWork && options.plainAnswer !== undefined
+    ? findingWork(options.secret, options.plainAnswer.account, targetDigest, callRound.turn, carried,
+      passed && findingsCard.status === "checked" ? input.findings_card!.findings.map(({ answer_quote }) => answer_quote) : [],
+      draft) : undefined;
+  // Reconstruct only notes this check still gives and a signed earlier check of this turn already gave.
+  // Keep the list out of the check's own notes, ledger and round comparison so it cannot report itself.
+  if (passed && work !== undefined) {
+    const tasks = plainAnswer?.status === "registered" && plainAnswer.plan !== undefined
+      ? unconfirmedTasks(plainAnswer.plan, verified.filter(({ index }) => !offTarget.some((item) => item.index === index)))
+      : [];
+    const render = (late: readonly string[]) => openWorkList(tasks, work.lines, [...givenNotes, ...late],
+      [...givenThisTurn], noteDigest);
+    const list = render([]);
+    if (list !== undefined) shownNotes.push(list);
+    if (ledgerSource !== undefined) ledgerSource.updateList = (lines, late) => {
+      const next = render(late);
+      const position = list === undefined ? -1 : lines.indexOf(list);
+      if (position >= 0) lines.splice(position, 1);
+      if (next !== undefined) lines.push(next);
+    };
+  }
   const output: FinalizeResearchOutput = {
     contract: FINALIZE_RESEARCH_CONTRACT,
     status,
@@ -5669,7 +5695,7 @@ export function finalizeResearch(
   const carry = carriedInvalid ? undefined : buildCarriedState(input, carried, options, {
     status: status === "stopped" ? "not_ready" : status,
     open: checkRound === undefined ? [...new Set(stepKinds)] : [...new Set(openSteps.map(({ kind }) => kind))],
-    caveats, turn: callRound.turn, firstTurn, notes: givenNotes,
+    caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: givenNotes,
     ...(previousOpen === undefined ? {} : { previousOpen })
   });
   if (carry === "too_large") output.carry_forward_note = CARRIED_STATE_TOO_LARGE;
@@ -5682,7 +5708,7 @@ export function finalizeResearch(
       carry: (given) => buildCarriedState(input, carried, options, {
         status: status === "stopped" ? "not_ready" : status,
         open: checkRound === undefined ? [...new Set(stepKinds)] : [...new Set(openSteps.map(({ kind }) => kind))],
-        caveats, turn: callRound.turn, firstTurn, notes: [...givenNotes, ...given],
+        caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: [...givenNotes, ...given],
         ...(previousOpen === undefined ? {} : { previousOpen })
       }) };
   }
@@ -5815,6 +5841,7 @@ export const RESEARCH_BEHIND_NOTE ="The Atlas shows the research behind each fin
 /** What the findings ledger of a check is built from, but for the notes its caller gives after it. */
 type FindingsLedgerSource = Omit<FindingsLedgerParams, "remembered" | "coverage" | "observed"> & {
   observed: readonly ObservedFinding[];
+  updateList?: (lines: string[], late: readonly string[]) => void;
   coverage: readonly FindingChecker[];
   /**
    * The turn's notes, so the ledger's are given once in it (Codex's re-review of 17 Nov 2026, finding 7): the digests
@@ -5869,6 +5896,7 @@ export function settleFindingsLedger(result: FinalizeResearchOutput, settle: {
     if (carry !== undefined && carry !== "too_large") Object.assign(result, carry);
   }
   for (const note of fresh) if (!notes.includes(note)) notes.push(note);
+  source.updateList?.(notes, ledger.notes.filter((note) => !fresh.includes(note)));
   if (notes.length > 0) result.notes = notes;
   return ledger;
 }
@@ -6882,7 +6910,7 @@ interface ComparedClaim {
 type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number }
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; plan?: string[] }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -6910,6 +6938,7 @@ function registeredPlainAnswer(
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
+    ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
     ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }) };
 }
 

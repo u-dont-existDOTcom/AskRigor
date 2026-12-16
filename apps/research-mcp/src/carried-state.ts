@@ -58,15 +58,21 @@ export const carriedStateSchema = z.object({
   // may reword or drop; the others came from earlier turns. Absent: all came from earlier turns.
   turn_observations: z.array(z.number().int().min(0).max(29)).max(30).optional(),
   // 5 Nov 2026. A digest of each note the checks of turn gave, so a later check of that turn gives each only once.
+  // Development trial only. The signed state carries fingerprints, never the findings or their words.
+  work_findings: z.object({
+    scope: z.string().regex(/^[0-9a-f]{24}$/u),
+    prior: z.array(z.string().regex(/^[0-9a-f]{24}$/u)).max(20),
+    current: z.array(z.string().regex(/^[0-9a-f]{24}$/u)).max(5)
+  }).strict().optional(),
   turn_notes: z.array(z.string().regex(/^[0-9a-f]{12}$/u)).max(TURN_NOTES_KEPT).optional()
 }).strict();
 /**
  * The carried state as finalize_research's published output shows it, fixed with the tool list (owner answer 189a):
  * the four responses' description and none of the turn fields of 5 Nov 2026, which the runtime output carries.
  */
-export const publishedCarriedStateSchema = carriedStateSchema.omit({ turn_observations: true, turn_notes: true })
+export const publishedCarriedStateSchema = carriedStateSchema.omit({ turn_observations: true, turn_notes: true, work_findings: true })
   .extend({ observations: z.array(userObservationSchema).max(30) });
-const previousCarriedStateSchema = carriedStateSchema.omit({ current_turn_named_communities: true })
+const previousCarriedStateSchema = carriedStateSchema.omit({ current_turn_named_communities: true, work_findings: true })
   .extend({ v: z.literal(1) });
 export type CarriedState = z.output<typeof carriedStateSchema>;
 type Options = { secret: string };
@@ -96,12 +102,18 @@ export function issueCarriedState(state: CarriedState, { secret }: Options): str
       ...(checked.first_turn === undefined ? {} : { first_turn: checked.first_turn }),
       ...(checked.previous_open === undefined ? {} : { previous_open: checked.previous_open }),
       ...(checked.turn_observations === undefined ? {} : { turn_observations: checked.turn_observations }),
+      ...(checked.work_findings === undefined ? {} : { work_findings: checked.work_findings }),
       ...(checked.turn_notes === undefined ? {} : { turn_notes: checked.turn_notes })
     };
     const payload = deflateRawSync(Buffer.from(JSON.stringify(ordered))).toString("base64url");
     const body = `cs2~${payload}`;
     const token = `${body}~${mac(body, secret, 2).toString("base64url")}`;
     if (token.length <= CARRIED_STATE_MAX_CHARACTERS) return token;
+    // The trial must never displace a retraction.
+    if (checked.work_findings !== undefined) {
+      delete checked.work_findings;
+      continue;
+    }
     if (retracted.length === 0) return undefined;
     retracted.shift();
   }

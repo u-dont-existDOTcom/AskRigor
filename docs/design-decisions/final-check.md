@@ -72,3 +72,18 @@ the paper did not describe. Bug reports 103, 119 and 134 showed how a study labe
 The owner chose option a on 12 Dec 2026 (507a). He declined b, which would leave the AI's choice unseen,
 c, which would list the limits alone, and d, the draft as built, which asked for words in the answer on every
 marked area. Missing entries give notes and consume no round. Built in draft W49. Release pending.
+
+<a id="open-work"></a>
+
+**A passing check can give a development chat up to eight items to reconsider.**
+
+The owner approved testing a short list on 2 Dec 2026. With `ASKRIGOR_OPEN_WORK=dev`, the registered
+server plan signs task kinds, planned counts and discovery query digests. The check compares those with
+the receipts supplied. A receipt of the right kind does not establish relevance. The task numbers refer
+to the original plan, which may have changed. A task without a receipt type needs human or AI judgment.
+
+The list also identifies notes that recur in this turn by position in the signed digest list and flags
+earlier checked findings with no exact sentence match. The signed conversation state carries keyed
+fingerprints for up to five current and twenty earlier quotations, scoped to the account and research
+target. A paraphrase can need review. An older receipt or a state at its size limit may have no fingerprints.
+No additional server storage, check round or reason to hold an answer. Off by default.
