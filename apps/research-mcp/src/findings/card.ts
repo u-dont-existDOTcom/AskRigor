@@ -499,13 +499,14 @@ export function findingsAndMapSaveOffer(work: VerifiedWork): string {
     `${FINDINGS_AND_MAP_SAVE_OFFER} ${FINDINGS_ATLAS_SENTENCE}`;
 }
 
-export type SavedFindingStatus = {
+export type SavedFindingStatus = "omitted" | {
   review: "unknown" | "unchecked" | "checked" | "rejected";
 } & ({ visibility: "unknown" | "hidden" } | { visibility: "public"; url: string; kept: boolean });
 
 /** The card id confirms a save. Only a public page read confirms a link, independently of review. */
 export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindingStatus | undefined)[] = [undefined]): string {
   const details = statuses.map((item, index) => {
+    if (item === "omitted") return "Finding " + (index + 1) + " was left out of this saved card.";
     const visibility = item?.visibility === "public"
       ? `public at ${item.url}${item.kept ? " (omitted from Atlas lists)" : ""}`
       : item?.visibility === "hidden" ? "not shown on a public page" : "visibility not confirmed";

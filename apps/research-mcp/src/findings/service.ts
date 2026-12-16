@@ -65,6 +65,7 @@ export interface FindingsSaveContext {
    */
   account?: FindingsSaveAccount;
   /** Only for this final check. Never serialized with a card or its receipt. */
+  onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
 }
 
@@ -440,6 +441,10 @@ export class FindingsSaveService {
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {
         this.holdLeftOut(queued.issueNumber, cardSha256, now, input.findings_card, stored.kept, bases);
+        // A successful card save does not mean every item was in the saved card.
+        const omitted = input.findings_card.findings.flatMap((_, i) => stored.kept.includes(i) ? [] : [i + 1]);
+        try { context.onOmitted?.(publicFindingsCardId(queued.issueNumber), omitted); }
+        catch { /* Reporting can never undo a confirmed save. */ }
       }
       // Decision 171, section 4B: the card's findings are published right after the confirmed save. The answer never
       // waits for it, and a failure never changes the save's result: the owner retries it with publish_cards. The

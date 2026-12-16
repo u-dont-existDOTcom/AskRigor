@@ -13,8 +13,13 @@ export function savedFindingReport(source: AtlasPageSource | undefined, origin: 
   let closed = false;
   let card: string | undefined;
   const statuses = new Map<number, SavedFindingStatus>();
+  function omit(cardId: string, positions: readonly number[]) {
+    if (closed) return;
+    card = cardId;
+    for (const position of positions) statuses.set(position, "omitted");
+  }
   function observe(cardId: string, rows: readonly SavedPublication[]) {
-    if (closed || card !== undefined) return;
+    if (closed || (card !== undefined && card !== cardId)) return;
     card = cardId;
     const candidates: SavedPublication[] = [];
     for (const row of rows) {
@@ -30,10 +35,10 @@ export function savedFindingReport(source: AtlasPageSource | undefined, origin: 
     if (source === undefined || candidates.length === 0) return;
     void savedFindingPages(source, candidates.map(({ publicationNumber }) => publicationNumber)).then((pages) => {
       if (closed) return;
-      for (const { position, publicationNumber } of candidates) {
+      for (const { position, publicationNumber, state } of candidates) {
         const page = pages.get(publicationNumber);
         if (page === undefined) {
-          statuses.set(position, { ...statuses.get(position)!, visibility: "hidden" });
+          statuses.set(position, { visibility: "hidden", review: state === "unreviewed" ? "unchecked" : "checked" });
           continue;
         }
         statuses.set(position, { visibility: "public", url: atlasPageUrl(publicationNumber, origin),
@@ -45,5 +50,5 @@ export function savedFindingReport(source: AtlasPageSource | undefined, origin: 
     closed = true;
     return Array.from({ length: count }, (_, index) => cardId === card ? statuses.get(index + 1) : undefined);
   }
-  return { observe, finish };
+  return { observe, omit, finish };
 }

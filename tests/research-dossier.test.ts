@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
+  InMemoryAtlasPageSource,
+  InMemoryAtlasPublicationStore,
   InMemoryAtlasReviewStore,
   InMemoryResearchContributorAccessStore,
   InMemoryResearchDossierStore,
@@ -16,6 +18,7 @@ import {
   type ResearchDossierStore,
 } from "@askrigor/evidence-repository";
 
+import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import {
   RESEARCH_DOSSIER_SHAPE,
@@ -710,6 +713,54 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect((again.structuredContent as Record<string, any>).research_dossier)
       .toMatchObject({ status: "duplicate", dossier_id: "ARD-0001", version: 1 });
     expect(store.snapshot()).toHaveLength(1);
+  });
+
+  it.each([
+    { show: true, held: false, status: "public at https://askrigor.com/atlas/findings/P-1001" },
+    // Kept findings still have direct pages. A missing listing must never be reported as private.
+    { show: false, held: false, status: "public at https://askrigor.com/atlas/findings/P-1001 (omitted from Atlas lists)" },
+    { show: true, held: true, status: "not shown on a public page" },
+  ])("reports the saved finding ($status) independently of a private dossier", async ({ show, held, status }) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const publications = new InMemoryAtlasPublicationStore();
+    const library = new FindingsSaveService({
+      receiptSecret: () => SECRET,
+      limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+      queue: new GitHubFindingsQueue({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+        fetch: new FakeGitHub().fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+      protocols: async () => [],
+      version: "0.1.0", build: "0123abc",
+      publisher: new AtlasCardPublisher({ store: publications, showOnPages: show }),
+    });
+    const dossiers = new InMemoryResearchDossierStore();
+    const finalize = finalizeTool({ researchContributorAccessService: await accessService(), findingsLibrary: true,
+      researchDossiers: dossiers, atlasLookupSource: new InMemoryAtlasPageSource({ publications }),
+      findingsSave: async (input, context) => {
+        const saved = await library.save(input, context);
+        // Exercise the case where the background publisher and page read finish before the line is rendered.
+        await library.publicationsSettled();
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        return saved;
+      },
+    });
+    const run = (withDossier: boolean) => {
+      const request = call(withDossier ? { research_dossier: DOSSIER } : {});
+      if (held) request.findings_card!.findings[0]!.why_not_usual = "As ARF-0142 also found.";
+      return finalize(request);
+    };
+    const line = "Saved to AskRigor's findings library as ARF-0042. Finding 1 — " + status +
+      ", not yet checked by AskRigor's reviewers.";
+    const result = await run(true);
+    expect(result.structuredContent).toMatchObject({
+      status: "ready_with_limits",
+      saved_line: line + " Research dossier ARD-0001 was saved privately for AskRigor's owner to review " +
+        "(version 1); it is not public.",
+      research_dossier: { visibility: "private_review" },
+    });
+    expect(result.structuredContent?.findings_card).toMatchObject({ saved: { status: "saved", card_id: "ARF-0042" } });
+    expect(JSON.stringify(result.content)).toContain(line);
+    expect(JSON.stringify(result.content)).not.toContain("card_reference");
+    if (held) expect(JSON.stringify(result.content)).not.toContain("/atlas/findings/P-1001");
   });
 
   it("asks for nothing and saves nothing without the dossiers' store, and refuses a dossier the checks fail", async () => {
