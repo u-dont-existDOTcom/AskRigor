@@ -679,7 +679,7 @@ describe("one reservation for a long review", () => {
 
 describe("background long-review lifecycle", () => {
   const parts = (count: number) => ({ ...SOURCE, answer: Array.from({ length: count }, (_, index) =>
-    "# Section " + (index + 1) + "\n" + "x".repeat(9000) + "\n").join("") });
+    "# Section " + (index + 1) + "\n" + "x".repeat(11000) + "\n").join("") });
   const never = () => new Promise<Anthropic.Beta.BetaMessage>(() => undefined);
 
   it("identifies a failed and a timed-out part separately from the surviving points, then delivers once", async () => {

@@ -877,7 +877,8 @@ The ten-round limit and the repeated-step counts advance only on ordinary checks
 the ordinary path. After delivery, an unchanged repeat also takes that path. Without a verified token the
 call is a first check and can still collect a pending review for the question.
 
-The review cuts at headings and, where needed, within a section to stay under 20,000 UTF-16 units per part.
+The review packs whole sections in order, starting a new part at the heading that would take it to 20,000
+UTF-16 units or more. Only an oversized section is split internally, keeping its heading with its text.
 Each part gets the original rubric, its position and the whole outline. The cross pass reads the opening, the outline
 and the part findings. A missing claim can be removed when another part contains the model's quoted sentence after
 whitespace normalization. Whole-answer missing claims are checked against every part. The note gives whole-answer

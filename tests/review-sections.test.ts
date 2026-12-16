@@ -22,9 +22,24 @@ describe("lossless review sections", () => {
     }
     expect(cutReviewParts("x".repeat(20_000)).map(p => p.text.length)).toEqual([19_999, 1]);
   });
+  it("packs many short sections without splitting any of them", () => {
+    const sections = Array.from({ length: 15 }, (_, i) => `## Part ${i}\n${"x".repeat(2000)}\n`);
+    const parts = cutReviewParts(sections.join(""));
+    expect(parts.map(p => p.text)).toEqual([sections.slice(0, 9).join(""), sections.slice(9).join("")]);
+    expect(parts.map(p => p.heading)).toEqual(["Part 0", "Part 9"]);
+  });
+  it("keeps a heading with the body even when the body needs a hard cut", () => {
+    for (const header of ["## Results\n", "# Intro\n\n## Results\n\n"]) {
+      const draft = header + "z".repeat(25_000);
+      const parts = cutReviewParts(draft);
+      expect(parts.map(p => p.text.length)).toEqual([19_999, draft.length - 19_999]);
+      expect(parts.map(p => p.text).join("")).toBe(draft);
+      expect(parts[0].heading).toBe("Results");
+    }
+  });
   it("keeps fenced examples, inline bold, indented code and a preamble attached to their text", () => {
     const draft = "preamble\n# One\n**one** and **two**\n~~~\n## example\n~~~\n    # code\n**Two**\nend";
-    expect(cutReviewParts(draft).map(p => p.heading)).toEqual([null, "One", "Two"]);
+    expect(cutReviewParts(draft)).toEqual([{ text: draft, heading: null, bodyStart: 0 }]);
     expect(cutReviewParts(draft).map(p => p.text).join("")).toBe(draft);
   });
 });

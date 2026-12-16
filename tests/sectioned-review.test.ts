@@ -3,8 +3,8 @@ import { RESEARCH_REVIEWER_OUTPUT_SCHEMA, RESEARCH_REVIEWER_RUBRIC } from "../ap
 import { cutReviewParts } from "../apps/research-mcp/src/review-sections.js";
 import { PART_ADDENDUM, reviewParts, type SectionCall } from "../apps/research-mcp/src/sectioned-review.js";
 
-const source = { asked: "What changed?", researchTarget: "Compare the changes", answer: "# A\n" + "a".repeat(250) +
-  "\n**B**\nsecond\n## C\nthird\n# D\nfourth" };
+const source = { asked: "What changed?", researchTarget: "Compare the changes", answer: "# A\n" + "a".repeat(11000) +
+  "\n**B**\n" + "b".repeat(11000) + "\n## C\n" + "c".repeat(11000) + "\n# D\n" + "d".repeat(11000) };
 const parts = cutReviewParts(source.answer);
 const today = "2026-12-09";
 const key = "synthetic-key";
@@ -29,8 +29,8 @@ describe("sectioned review packets", () => {
         schema: RESEARCH_REVIEWER_OUTPUT_SCHEMA, searches: 2,
         bundle: { today, asked: source.asked, research_target: source.researchTarget, answer: parts[i].text,
           part: i + 1, total_parts: 4, outline: [
-            { part: 1, heading: "A", opening: "a".repeat(200) }, { part: 2, heading: "B", opening: "second\n" },
-            { part: 3, heading: "C", opening: "third\n" }, { part: 4, heading: "D", opening: "fourth" },
+            { part: 1, heading: "A", opening: "a".repeat(200) }, { part: 2, heading: "B", opening: "b".repeat(200) },
+            { part: 3, heading: "C", opening: "c".repeat(200) }, { part: 4, heading: "D", opening: "d".repeat(200) },
           ] },
       });
     }
@@ -60,7 +60,7 @@ describe("cross-pass review", () => {
 describe("missing claims checked against full parts", () => {
   it("requires a positive reading and a verbatim quote from an eligible part", async () => {
     const { checkPresence, hasPresenceQuote, orderedReviewGaps } = await import("../apps/research-mcp/src/sectioned-review.js");
-    const sections = cutReviewParts("# 一\n你好世界。\n# 二\nمرحبا\n  بكم.\n# 三\n结束。");
+    const sections = ["# 一\n你好世界。", "# 二\nمرحبا\n  بكم.", "# 三\n结束。"].map(s => cutReviewParts(s)[0]);
     const gap = { kind: "missing" as const, what: "a detail", add: "Give it.", next_question: "Which?" };
     const reading = { reviewed: true, duplicates: [], partGaps: [{ index: 1, part: 1, gap }, { index: 2, part: 2, gap }],
       crossGaps: [{ index: 3, part: 0, gap }, { index: 4, part: 0, gap: { ...gap, kind: "wrong" as const } }] };

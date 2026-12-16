@@ -11,10 +11,16 @@ export interface ReviewPart {
   bodyStart: number;
 }
 
-function splitOffset(text: string, start: number, end: number): number {
+function splitOffset(text: string, start: number, end: number, bodyStart: number): number {
   let limit = start + MAX_PART;
   // Keep a complete scalar and a complete CRLF even on a last-resort cut.
   if (/[\uDC00-\uDFFF]/u.test(text.charAt(limit)) || text.slice(limit - 1, limit + 1) === "\r\n") limit--;
+  // Exclude the heading's own newline and blank separator from candidate cuts.
+  if (bodyStart > start) {
+    start = bodyStart;
+    while (start < limit && /\s/u.test(text[start]!)) start++;
+    if (start >= limit) return limit;
+  }
   const window = text.slice(start, limit);
   let paragraph = 0;
   let line = 0;
@@ -39,15 +45,19 @@ function splitOffset(text: string, start: number, end: number): number {
 export function cutReviewParts(text: string): ReviewPart[] {
   const parts: ReviewPart[] = [];
   let start = 0;
-  let bodyStart = 0;
   let heading: string | null = null;
+  let bodyStart = 0;
+  let section: { start: number; heading: string | null; bodyStart: number } = { start, heading, bodyStart };
   let fence: ReturnType<typeof fenceOpening>;
-  function finish(end: number) {
-    while (start < end) {
-      const stop = end - start <= MAX_PART ? end : splitOffset(text, start, end);
-      parts.push({ heading, text: text.slice(start, stop), bodyStart: Math.max(0, Math.min(stop, bodyStart) - start) });
-      start = stop;
-    }
+  function emit(stop: number) {
+    parts.push({ heading, text: text.slice(start, stop), bodyStart: Math.max(0, Math.min(stop, bodyStart) - start) });
+    start = stop;
+  }
+  function pack(end: number) {
+    if (end === section.start) return;
+    if (end - start > MAX_PART && section.start > start) emit(section.start);
+    if (start === section.start) ({ heading, bodyStart } = section);
+    while (end - start > MAX_PART) emit(splitOffset(text, start, end, bodyStart));
   }
   for (const match of text.matchAll(/[^\r\n]*(?:\r\n|[\r\n]|$)/gu)) {
     const line = match[0].replace(/[\r\n]+$/u, "").replace(/\t/gu, "    ");
@@ -62,10 +72,12 @@ export function cutReviewParts(text: string): ReviewPart[] {
     const bold = /^(\*\*|__)(\S(?:.*?\S)?)\1[ ]*$/u.exec(line.slice(indent));
     const title = atxHeading(line, indent) ?? (bold && !bold[2]!.includes(bold[1]!) ? bold[2] : undefined);
     if (title === undefined) continue;
-    finish(match.index);
-    heading = title || null;
-    bodyStart = match.index + match[0].length;
+    const bareHeading = section.bodyStart > section.start && !text.slice(section.bodyStart, match.index).trim();
+    if (!bareHeading) pack(match.index);
+    section = { start: bareHeading ? section.start : match.index, heading: title || null,
+      bodyStart: match.index + match[0].length };
   }
-  finish(text.length);
+  pack(text.length);
+  if (start < text.length) emit(text.length);
   return parts;
 }
