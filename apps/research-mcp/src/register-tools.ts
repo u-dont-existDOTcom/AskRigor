@@ -3196,8 +3196,10 @@ function defineResearchOperations(
       const coreChecked = researcher !== undefined && secret !== undefined &&
         // switch: hrp-core
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
-      // switch: hrp-core
-      const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
+      // switch: same-depth
+      const balanceChecked = researcher !== undefined && switchHoldsFor(options, "sameDepth", researcher.accountKey, devResearcher);
+      // switch: hrp-core, same-depth
+      const laneAsked = reviewer?.enabled === true || ((coreChecked || balanceChecked) && devResearcher && checkedInput !== undefined);
       // The person's words, read from the raw call as register_plain_answer reads its own; absent or unusable, the
       // review reads the research target alone.
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
@@ -3217,7 +3219,7 @@ function defineResearchOperations(
             secret, bind: roundBinding(checkedInput.research_target), now: new Date()
           }).previous?.fullResearch !== undefined));
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
-      const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
@@ -3243,8 +3245,7 @@ function defineResearchOperations(
         // Owner answer 416a: the closing comparison counts what was read and takes the paper's sentence, while its switch
         // holds for the account. Off, the check is as before it, and nothing below looks a sentence up.
         // switch: same-depth
-        ...(researcher !== undefined && switchHoldsFor(options, "sameDepth", researcher.accountKey, devResearcher)
-          ? { sameDepth: true } : {}),
+        ...(balanceChecked && await lightLookUp !== true ? { sameDepth: true } : {}),
         // switch: closing-comparison
         ...(researcher !== undefined && switchHoldsFor(options, "closingComparison", researcher.accountKey, devResearcher)
           ? { closingComparison: true } : {}),

@@ -445,6 +445,23 @@ describe("finalize_research with HRP's core handed over", () => {
     expect((checked.structuredContent as { notes?: string[] }).notes ?? []).not.toContain(HRP_CORE_NOT_SHOWN);
   });
 
+  it("keeps the same-depth declaration silent on a planned light look-up, independently of HRP core", async () => {
+    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "on");
+    const request = "Declare later_inputs.balance";
+    const audited = issueResearchReceipt("study_audit", { id: DOI, status: "complete_no_unresolved_fields" }, { secret: SECRET });
+    for (const mode of ["off", "on"]) {
+      for (const lane of ["light", "research"] as const) {
+        const looked = await server(mode, { researchPlanner: { ...planner(lane), lane: async () => lane } });
+        const registration = await looked.register({}, "auth0|dev");
+        expect(JSON.stringify(registration).includes("With finalize_research, declare later_inputs.balance")).toBe(lane !== "light");
+        const result = await looked.call("finalize_research", { ...input([registered(registration).research_receipt, audited]) } as
+          unknown as Record<string, unknown>, "auth0|dev");
+        const notes = (result.structuredContent as { notes?: string[] }).notes ?? [];
+        expect(notes.some((note) => note.startsWith(request))).toBe(lane !== "light");
+      }
+    }
+  });
+
   it("asks the planner nothing for its lane while the switch is off and the draft is not reviewed", async () => {
     let asked = 0;
     const { call } = await server("off", { researchPlanner: { ...planner("research"), lane: async () => { asked += 1; return "light"; } } });
