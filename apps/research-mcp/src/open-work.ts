@@ -82,7 +82,7 @@ export function unconfirmedTasks(plan: readonly string[], verified: readonly Rec
     if (searches.some((key) => !queries.has(key))) return [task + " lacks a matching discovery search receipt."];
     // Discovery-tagged reading tasks require both the search and the planned distinct readings.
     if (searches.length > 0 && (kind === "study_search" || kind === "trial_registry")) return [];
-    if (kind === "other") return [task + " has no receipt type. Check whether it still applies."];
+    if (kind === "other") return [];
     const count = work.get(kind!)?.size ?? 0;
     if (count >= requested.get(kind!)!) return [];
     if (count > 0) return [task + " needs review. Too few distinct receipts cover tasks of this kind."];

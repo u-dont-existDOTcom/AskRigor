@@ -95,6 +95,7 @@ describe("the optional list on a passing check", () => {
   });
   it("returns no list for an empty check, caps a list at eight and never adds it to a failing result", () => {
     expect(pending(check({}, true))).toBeUndefined();
+    expect(pending(check({ receipts: [registration(["other.1"])] }, true))).toBeUndefined();
     const receipts = [registration(Array(12).fill("full_text.1"))];
     const result = check({ receipts }, true);
     expect(pending(result)?.split("\n")).toHaveLength(10);
