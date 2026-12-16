@@ -143,6 +143,49 @@ describe("Phase 1 full-text route recovery", () => {
       expect(partial.acquisition_state).not.toBe("FULL_TEXT_READABLE");
       expect(partial).not.toHaveProperty("coverage_receipt");
     });
+  it("lesson 86: explains a combined-heading report that was not admitted without loosening admission", async () => {
+    const text = `${FRONT}\nAbstract\nSynthetic abstract.\nMethods and Findings\n${syntheticBody("methods")}\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;
+    const output = await acquire(syntheticPdf(text), { type: "application/pdf" });
+    expect(output).toMatchObject({ status: "possibly_useful_lead", acquisition_state: "PARTIAL_TEXT_READABLE",
+      candidates: [{ state: "PARTIAL_TEXT_READABLE", identity_verification: "doi_exact" }] });
+    expect(output.access_boundary).toContain("At least one route returned partial text");
+    expect(output.access_boundary).toContain("does not establish that the paper itself is incomplete or scientifically invalid");
+    expect(output.access_boundary).toContain("sections_observed");
+    expect(output.access_boundary).toContain("candidate_texts");
+    expect(output.access_boundary).not.toContain("another tool");
+    expect(output.access_boundary).toContain("A different public copy can be passed as candidate_urls or candidate_texts.");
+    expect(output).not.toHaveProperty("coverage_receipt");
+    expect(output).not.toHaveProperty("blocks");
+  });
+  it("lesson 86: does not repeat discovery inputs after a partial primary route without a declaration", async () => {
+    const bytes = syntheticPdf(`${FRONT}\nMethods\nSynthetic partial methods.`);
+    const rt = closedRuntime();
+    const location = { pdf_url: "https://repository.example.test/partial.pdf", transport: "https" as const, host_type: "repository", version: "publishedVersion" };
+    rt.unpaywallRuntime = {
+      resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution",
+        accessStatus: "metadata_only", pagination: { exhausted: true }, returned: 1,
+        data: { doi: IDENTITY.doi, title: IDENTITY.title, is_oa: true, oa_status: "green",
+          full_text_lead_status: "open_location_available", best_location: location, oa_locations: [location] } }),
+      fetchDocument: async (url) => ({ finalUrl: url, contentType: "application/pdf", bytes, contentLength: bytes.byteLength, redirects: [] })
+    };
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi }, CONFIG, rt);
+    expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED",
+      discovery_attempts: expect.arrayContaining([expect.objectContaining({ route: "unpaywall", result: "partial_text" })]) });
+    expect(result.data.access_boundary).toContain("At least one route returned partial text");
+    expect(result.data.access_boundary).toContain("candidate_urls records public copies found; candidate_texts accepts AI-supplied search-index copies");
+    expect(result.data.access_boundary).not.toContain("A different public copy can be passed");
+    expect(result.data.access_boundary).not.toContain("another tool");
+  });
+  it("lesson 86: keeps the spaced heading positive and abstract-only control distinct", async () => {
+    const text = syntheticArticleText(FRONT).replace("\nMethods\n", "\nM E T H O D S\n");
+    const full = await acquire(syntheticPdf(text), { type: "application/pdf" });
+    expect(full).toMatchObject({ status: "full_text_available", acquisition_state: "FULL_TEXT_READABLE" });
+    expect(full.access_boundary ?? "").not.toContain("At least one route returned partial text");
+    const abstractOnly = await acquire(syntheticPdf(`${FRONT}\nAbstract\n${syntheticBody("abstract")}`), { type: "application/pdf" });
+    expect(abstractOnly).toMatchObject({ status: "possibly_useful_lead", acquisition_state: "ABSTRACT_ONLY" });
+    expect(abstractOnly.access_boundary).not.toContain("At least one route returned partial text");
+    expect(abstractOnly).not.toHaveProperty("coverage_receipt");
+  });
   it.each(["footer", "second page"])("verifies a PDF DOI in the %s after the abstract", async (area) => {
     const prefix = area === "second page" ? Array(65).fill("Synthetic cover page line").join("\n") + "\n" : "";
     const text = `${prefix}Synthetic front matter\nAbstract\nSynthetic abstract.\nDOI ${IDENTITY.doi}\nMethods\n${syntheticBody("methods")}\nResults\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;

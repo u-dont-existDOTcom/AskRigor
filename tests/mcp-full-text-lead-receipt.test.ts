@@ -322,6 +322,32 @@ describe("MCP full-text lead receipts", () => {
     expect(result.text).not.toContain("A full-text service failed (");
   });
 
+  it("lesson 86: distinguishes a partial primary extraction from the source's completeness in the MCP result", async () => {
+    const bytes = syntheticPdf(`${TITLE} DOI ${DOI}\nMethods\nSynthetic partial methods.`);
+    await actualAcquisition({ unpaywallRuntime: {
+      resolve: async () => openResolution(["https://repository.example.test/partial.pdf"]),
+      fetchDocument: async (url) => ({ finalUrl: url, contentType: "application/pdf", bytes, contentLength: bytes.byteLength, redirects: [] })
+    } });
+    const result = await acquireOnce({ doi: DOI, public_copy_search: SEARCH });
+    expect(result.text).toContain("At least one route returned partial text");
+    expect(result.text).toContain("does not establish that the paper itself is incomplete or scientifically invalid");
+    expect(result.output).toMatchObject({ structuredContent: {
+      status: "possibly_useful_lead", unseen_content_used_as_evidence: false,
+      access_boundary: expect.stringContaining("At least one route returned partial text"),
+      discovery_attempts: expect.arrayContaining([{ route: "unpaywall", result: "partial_text", identifier: DOI }])
+    } });
+    const boundary = (result.output as { structuredContent: { access_boundary: string } }).structuredContent.access_boundary;
+    expect(boundary).not.toContain("another tool");
+    expect(boundary).not.toContain("A different public copy can be passed");
+    expect(boundary).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls, or a public copy read through your own search as candidate_texts");
+    expect(boundary.match(/candidate_urls/g)).toHaveLength(1);
+    expect(boundary.match(/candidate_texts/g)).toHaveLength(1);
+    expect(boundary.indexOf("At least one route returned partial text")).toBeLessThan(boundary.indexOf("AskRigor did not run these queries"));
+    expect(result.output).not.toHaveProperty("structuredContent.coverage_receipt");
+    expect(result.output).not.toHaveProperty("structuredContent.blocks");
+    expect(verifyResearchReceipt(result.receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead" });
+  });
+
   it("retains a real Unpaywall location failure alongside a partial location", async () => {
     const bytes = syntheticPdf(`${TITLE} DOI ${DOI}\nMethods\nSynthetic partial methods.`);
     await actualAcquisition({ unpaywallRuntime: {

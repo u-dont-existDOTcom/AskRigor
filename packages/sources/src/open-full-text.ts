@@ -284,11 +284,22 @@ export async function acquireOpenFullText(
     attempt.http_status !== undefined && (attempt.http_status === 429 || attempt.http_status >= 500 && attempt.http_status < 600));
   const pmcBoundary = europePmcFailure === undefined ? ""
     : ` Europe PMC's full-text service failed for ${resolvedPmcid} (HTTP ${europePmcFailure.http_status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.`;
+  // A partial reading describes what the acquisition could establish, not necessarily the document itself (lesson 86).
+  // Primary routes can return partial text even when the aggregate state describes the lack of an admitted candidate.
+  // The route through another tool stays in OTHER_FULL_TEXT_ROUTE (register-tools.ts), given with a completed lead.
+  const namesCopyInputs = librarySearchRequired || state === "PRIMARY_OA_ROUTES_EXHAUSTED" || noCopyGuidance !== "";
+  const partialNote = attempts.some(({ result }) => result === "partial_text")
+    ? " At least one route returned partial text. The extracted material did not meet the full-text audit requirements;" +
+      " that does not establish that the paper itself is incomplete or scientifically invalid." +
+      " See discovery_attempts and, for supplied candidates, sections_observed for what the acquisition recognized." +
+      " Check separately whether the document lacks material or the extraction missed it." +
+      (namesCopyInputs ? "" : " A different public copy can be passed as candidate_urls or candidate_texts.")
+    : "";
   const boundary = (librarySearchRequired
     ? `The owner library requires a verified public basis for this account. ${discovery}${missing}`
     : state === "PRIMARY_OA_ROUTES_EXHAUSTED"
     ? `The primary open-access routes ended without an admitted copy. ${discovery}${missing}`
-    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + pmcBoundary + libraryBoundary + noCopyGuidance;
+    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance;
   const failed = hasFailedFullTextAcquisition({ discovery_attempts: attempts, candidates, acquisition_state: state });
   return errorEnvelope({
     provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,
