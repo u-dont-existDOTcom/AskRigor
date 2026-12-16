@@ -545,7 +545,7 @@ describe("AskRigor public site", () => {
     expect(help).toContain("This counts public issues only. Reports sent from the apps are reviewed privately and are not counted here.");
     expect(help).toContain("includes problems in research answers");
     expect(help).toContain("still need a fix or a check that the fix worked");
-    expect(help).toContain("excludes feature requests, questions, duplicates and issues already classified as fixed");
+    expect(help).toContain("excludes feature requests, questions, duplicates, issues already classified as fixed and one report we could not reproduce");
     expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
     expect(help).toContain('href="/atlas/share">share what you tried and what happened</a>');
     expect(help).toContain("What one person noticed can't tell a remedy from time, luck or hope, " +
