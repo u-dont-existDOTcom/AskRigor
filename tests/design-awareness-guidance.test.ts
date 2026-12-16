@@ -48,7 +48,8 @@ describe("reading an awareness claim in a described design", () => {
       expect(line).toContain("only to claims about awareness or attention");
       expect(line).toContain("likely recognized the exposure from its cues, even if the purpose was hidden");
       expect(line).toContain("Separate that inference from what was measured");
-      expect(line).toContain("Establish the effect independently against a matched comparison before testing");
+      expect(line).toContain("If cues are unclear, leave recognition open");
+      expect(line).toContain("independently demonstrated effect against a matched comparison before testing");
       expect(line).toContain("whether awareness or attention changes the effect or its reporting");
       expect(line.endsWith(PROTOCOL_PAGE_IN_STRUCTURED_CONTENT)).toBe(true);
 
@@ -75,8 +76,10 @@ describe("reading an awareness claim in a described design", () => {
     const selected = [...sections.filter((s) => s.core), sections.find((s) => s.name === DESIGN)!];
     const full = selected.map((s) => Buffer.from(text).subarray(s.byte_start, s.byte_end_exclusive).toString()).join("\n\n");
     const record = vi.fn();
-    const results = await Promise.all([1, 2].map((page) => load({ protocol: "hrp", section, page },
-      { geminiProtocolPage: record })));
+    const results: CallToolResult[] = [];
+    for (const page of [1, 2]) {
+      results.push(await load({ protocol: "hrp", section, page }, { geminiProtocolPage: record }));
+    }
     const [first, last] = results;
     expect(summary(first!)).not.toContain(INTRO);
     expect(summary(last!).split(INTRO)).toHaveLength(2);
@@ -95,6 +98,7 @@ describe("reading an awareness claim in a described design", () => {
       const bytes = clientViewBytes(result, "load_protocol");
       expect(bytes.chatGpt).toBeLessThan(60_000);
       expect(bytes.textOnly).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+      expect(bytes.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
       expect(bytes.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
     }
     const served = ranges.map(([start, end]) => Buffer.from(text).subarray(start, end).toString()).join("");
@@ -102,7 +106,11 @@ describe("reading an awareness claim in a described design", () => {
     const receipt = builtContent(first!, "load_protocol")[1];
     expect(receipt?.type).toBe("text");
     const token = receipt?.type === "text" ? receipt.text.split(" ")[1] : "";
-    expect(verifyResearchReceipt(token!, { secret: SECRET })).toMatchObject({ ok: true, kind: "protocol_core" });
+    const core = selected.filter((s) => s.core).map((s) =>
+      Buffer.from(text).subarray(s.byte_start, s.byte_end_exclusive).toString()).join("\n\n");
+    expect(verifyResearchReceipt(token!, { secret: SECRET })).toMatchObject({
+      ok: true, kind: "protocol_core", claims: { hrp: digest(core).slice(0, 16) },
+    });
     expect(builtContent(last!, "load_protocol")).toHaveLength(1);
   });
 

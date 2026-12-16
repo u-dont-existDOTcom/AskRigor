@@ -567,6 +567,22 @@ function protocolPageRanges(parts: readonly ProtocolPart[], page: ReturnType<typ
   });
 }
 
+// A described experiment may have no paper to audit. The reader decides whether this applies. Never infer it
+// from a question or answer. On a combined request, show it only where the selected section ends (DesignClaimMatch).
+function designReadingAid(
+  protocol: ProtocolName, selector: string | undefined, sections: readonly ProtocolSection[], ranges: readonly ByteRange[]
+): string {
+  const name = "StudyDesignCapabilityMatrix";
+  if (protocol !== "hrp" || !selector?.split(",").some((part) => part.trim() === name)) return "";
+  const design = sections.find((section) => section.name === name);
+  if (!design || !ranges.some(([, end]) => end === design.byte_end_exclusive)) return "";
+  return "\nReading aid. If judging a described experiment without a paper, apply this only to claims about " +
+    "awareness or attention. Say whether people likely recognized the exposure from its cues, even if the purpose " +
+    "was hidden. Separate that inference from what was measured. If cues are unclear, leave recognition open. " +
+    "Explain why the exposure itself needs an independently demonstrated effect against a matched comparison " +
+    "before testing whether awareness or attention changes the effect or its reporting.";
+}
+
 /** A receipt for one page requires that page to contain every core section in full. */
 function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivered: readonly ByteRange[]): boolean {
   const core = sections.filter((section) => section.core);
@@ -1512,7 +1528,8 @@ function defineResearchOperations(
                 (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+              designReadingAid(protocol, section, sections, ranges),
             {
               ok: true,
               protocol,
@@ -1572,9 +1589,9 @@ function defineResearchOperations(
         }
         const textPage = protocolTextPage(scope, requestedPage);
         const offset = span?.byte_start ?? 0;
+        const ranges: ByteRange[] = [[offset + textPage.byte_start, offset + textPage.byte_end_exclusive]];
         (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
-          protocol, version: manifest.version, sha256: manifest.sha256,
-          ranges: [[offset + textPage.byte_start, offset + textPage.byte_end_exclusive]],
+          protocol, version: manifest.version, sha256: manifest.sha256, ranges,
         });
         const label = target !== undefined
           ? `${manifest.name} section ${target.name}`
@@ -1591,7 +1608,8 @@ function defineResearchOperations(
               (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
-            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
+            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`) +
+            designReadingAid(protocol, target?.name, sections, ranges),
           {
             ok: true,
             protocol,
