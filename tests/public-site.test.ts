@@ -192,7 +192,7 @@ describe("AskRigor public site", () => {
         figures: [
           "about 24,000 characters", "six long answers made with AskRigor", "already found 30 faults",
           "one rebuilt answer with three planted faults", "Claude Opus 5.5 at medium effort",
-          "each way read each answer twice", "two scorers, one of them (Gemini)",
+          "each way read each answer twice", "two AI scorers: the Claude Opus 5.5 helper that ran the test, which knew each point's way, and Gemini 4 Neon (High), which didn't.",
           "A fault found in both tries counted once.", oneTry,
           "caught 7 or 8 of the 30 faults in either of two tries",
           "caught 11 to 13 of the 30 faults in either of two tries",
