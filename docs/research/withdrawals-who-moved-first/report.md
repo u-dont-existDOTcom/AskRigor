@@ -4,7 +4,7 @@
 
 ## Scope and method
 
-This draft follows the 19 medicines in [McNaughton, Huet and Shakir, Table 1, 15 January 2014](https://pure.port.ac.uk/ws/portalfiles/portal/4112501/BMJ_Open_2014_McNaughton_.pdf#page=3). The authors counted decisions “throughout the European Union” and reported randomised trials among the evidence for 12 of 19. Their [article](https://bmjopen.bmj.com/content/4/1/e004221) concerns *evidence cited*. That classification alone cannot identify who funded a trial, who acted first or what would have happened without the result. I read the methods, tables, results and discussion.
+This draft follows the 19 medicines in [McNaughton, Huet and Shakir, Table 1](https://pure.port.ac.uk/ws/portalfiles/portal/4112501/BMJ_Open_2014_McNaughton_.pdf#page=3). The authors counted decisions “throughout the European Union” and reported randomised trials among the evidence for 12 of 19. Their study counts which kinds of evidence were cited. That classification alone cannot identify who funded a trial, who acted first or what would have happened without the result. I read the methods, tables, results and discussion.
 
 The [case records](cases.md) separate three questions.
 
