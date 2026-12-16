@@ -164,6 +164,7 @@ import {
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  sameDepthModeFromEnv,
   plainGuidanceHolds,
   plainGuidanceModeFromEnv,
   ownAiPlannerModeFromEnv,
@@ -4005,7 +4006,7 @@ function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => bool
 /** The modes of the research switches, as the server is set. */
 function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
-    indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
+    sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
@@ -4013,8 +4014,8 @@ function researchSwitchModes(): ResearchSwitchModes {
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
-  return switchHolds(researchSwitchModes()[name], devAccount,
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth
+  return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }
 
