@@ -42,7 +42,7 @@ function sha256(value: string): string {
 async function main(): Promise<void> {
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
   const task = activeTaskSchema.parse(
-    JSON.parse(await readFile(join(root, "tasks", "ACTIVE-TASK.json"), "utf8")),
+    JSON.parse(await readFile(join(root, "docs", "archive", "ACTIVE-TASK.json"), "utf8")),
   );
   const branch = git(root, ["branch", "--show-current"]);
   if (branch !== task.requiredBranch) {
@@ -56,7 +56,7 @@ async function main(): Promise<void> {
   });
 
   const [currentState, plan, ownerSource] = await Promise.all([
-    readFile(join(root, "project", "CODEX-CURRENT-STATE.md"), "utf8"),
+    readFile(join(root, "docs", "archive", "CODEX-CURRENT-STATE.md"), "utf8"),
     readFile(join(root, "docs", "superpowers", "plans", "2026-09-01-promotion-scheduler.md"), "utf8"),
     readFile(join(root, task.ownerSourceReceipt), "utf8"),
   ]);

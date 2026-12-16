@@ -171,7 +171,7 @@ async function main(): Promise<void> {
       status: z.literal("ready_for_protected_merge"),
       maximumEstimatedCostUsdBeforeAbort: z.literal(0),
     }).passthrough(),
-  }).passthrough().parse(await readJson(join(root, "tasks", "ACTIVE-TASK.json")));
+  }).passthrough().parse(await readJson(join(root, "docs", "archive", "ACTIVE-TASK.json")));
   const branch = git(root, ["branch", "--show-current"]);
   if (branch !== task.requiredBranch) {
     throw new Error(`ACTIVE_TASK_BRANCH_MISMATCH expected=${task.requiredBranch} actual=${branch || "detached"}`);

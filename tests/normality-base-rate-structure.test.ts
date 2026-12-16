@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import { loadProtocol } from "@askrigor/protocol";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 
@@ -21,9 +22,8 @@ describe("Universal normality and base-rate integration", () => {
   it("preserves the requested target and places the Critical gate in the controlling path", async () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
-    expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.48" revisionDate="2026-12-02"[^>]+Normality-Base-Rate/u,
-    );
+    await expectCurrentProtocol("universal", text);
+    expect(text).toMatch(/<Protocol [^>]+Normality-Base-Rate/u);
 
     for (const singleton of [
       '<revision version="20.5.18" priority="Critical">',

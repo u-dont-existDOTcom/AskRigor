@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, it } from "vitest";
 
 it("records the December lesson decisions and the scope left for later work", async () => {
-  const decisions = await readFile(new URL("../docs/design-decisions.md", import.meta.url), "utf8");
+  const decisions = await readFile(new URL("../docs/design-decisions/research.md", import.meta.url), "utf8");
   const entry = decisions.split("\n\n").find((paragraph) =>
     paragraph.endsWith("Decided: 2 Dec 2026 (owner answers 446 and 447)")) ?? "";
 

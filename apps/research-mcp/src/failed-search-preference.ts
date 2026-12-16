@@ -13,6 +13,7 @@ export async function keepFailedSearches(
 }
 
 export function keepFailedSearchesByDefault(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  // switch: keep-failed-searches-dev
   return isDevAccount(accountKey, devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS ?? "")) ||
     keepFailedSearchesDefaultFromEnv(env.ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT ?? "");
 }
