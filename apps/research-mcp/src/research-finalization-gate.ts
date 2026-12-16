@@ -1,3 +1,4 @@
+import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
@@ -2351,6 +2352,8 @@ export function finalizeResearch(
   for (const [index, { by_user, report, preventing_rule, missing_rule }] of (input.corrections ?? []).entries()) {
     if (by_user === true && report === undefined) {
       requireDeclaration(rule`Give corrections[${index}].report: the bug report the answer shows the user, copied from answer_draft.`);
+      // Before the person sees and approves the proposed report, not after their yes.
+      addStep("declaration", BUG_REPORT_MECHANISM);
     }
     if (by_user === true && report !== undefined) {
       if (preventing_rule === undefined) {
