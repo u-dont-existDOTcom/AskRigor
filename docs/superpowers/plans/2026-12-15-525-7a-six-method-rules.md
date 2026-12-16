@@ -1,6 +1,6 @@
 # Six research methods
 
-The draft starts from the verified trial-interpretation draft at `2153cd6399070f15ff62f7417c8ad0c4a9e9c8e3`. Decision 525.7a approves five new rules in HRP and a sixth passage within existing base-rate guidance. F follows the five existing sentences in the Critical rule `RiskAdjectiveRequiresReferenceClass`.
+The draft starts from the verified trial-interpretation draft at `1915105026d5a65461336cea8156da677b6dd8c6`. Decision 525.7a approves five new rules in HRP and a sixth passage within existing base-rate guidance. F follows the five existing sentences in the Critical rule `RiskAdjectiveRequiresReferenceClass`.
 
 ## Exact passages
 

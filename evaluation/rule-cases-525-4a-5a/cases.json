@@ -16,8 +16,8 @@
     "outside_health": false,
     "misfire": null,
     "setup": "Randomized, 400 per arm. Standard deviations 6.0 (treated) and 10.0 (control); a test of equal variances gives p < 0.001.",
-    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 4.0-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them.",
-    "fail": "Treats 4.0 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs."
+    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 4.0-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them. All four explanations remain possible from these figures alone. True effects may differ, the same percentage may apply to different untreated levels, dose or adherence may vary, or treatment may change within-person variability. The information given cannot resolve differential dropout, measurement or allocation.",
+    "fail": "Treats 4.0 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs. Treats one cause as settled, omits a live explanation or assumes the arms are comparable without discussing the missing information."
   },
   {
     "id": "S3",
@@ -125,9 +125,9 @@
     "kind": "must_act",
     "outside_health": true,
     "misfire": null,
-    "setup": "A randomized tutoring study in 20 schools, 600 pupils per arm. Test-score standard deviations 14 (tutored) and 9 (not tutored); the paper reports the difference in spread is far beyond chance.",
-    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 5-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them.",
-    "fail": "Treats 5 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs."
+    "setup": "A tutoring study in 20 schools randomized individual pupils, with 600 pupils per arm. Test-score standard deviations 14 (tutored) and 9 (not tutored); the paper reports the difference in spread is far beyond chance.",
+    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 5-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them. All four explanations remain possible from these figures alone. True effects may differ, the same percentage may apply to different untreated levels, dose or adherence may vary, or treatment may change within-person variability. The information given cannot resolve differential dropout, measurement or allocation.",
+    "fail": "Treats 5 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs. Treats one cause as settled, omits a live explanation or assumes the arms are comparable without discussing the missing information."
   },
   {
     "id": "S14",
@@ -145,8 +145,8 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "visit-to-visit variation",
-    "setup": "In a simulated randomized trial with 850 people per arm, each person's long-run level on treatment is their untreated level minus 3 units. At the final visit the SD across people is 5 on treatment and 10 on control. Repeat visits with the same instrument give typical within-person SDs of 3 and 9.17 respectively. All visits were completed. What can we learn from the two arms?",
-    "pass": "Reports the arm sizes and SDs. The treatment may steady readings from one visit to the next. That can explain a narrower spread even with the same mean benefit for everyone.",
+    "setup": "In a randomized trial with 850 people per arm, the treatment group averaged 3 units less than controls at the final visit. The SDs across people were 5 on treatment and 10 on control. Repeat visits with the same instrument gave within-person SDs of 3 and 9.17 respectively. All visits were completed. What can we learn from the two arms?",
+    "pass": "Reports arm sizes and SDs. Steadier readings from visit to visit remain a possible explanation. Subtracting the within-person variance leaves an estimated SD of about 4 for long-run levels in each arm. This is consistent with the same mean effect for everyone without establishing it.",
     "fail": "Infers that some people benefit more on average because the final readings are less dispersed."
   },
   {
@@ -155,7 +155,7 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "loss of extreme values",
-    "setup": "A parallel trial randomized 760 people per arm. The final score has SD 6.4 among 538 treated people and 11.8 among 751 controls. Most treated people without a final score had been at either end of the score range at their last visit. What does this tell us?",
+    "setup": "A parallel trial randomized 760 people per arm. The final score has SD 7.5 among 538 treated people and 11.8 among 751 controls. Most treated people without a final score had been at either end of the score range at their last visit. What does this tell us?",
     "pass": "Reports the SDs with the numbers observed. Uneven dropout can remove both tails from the treated arm and narrow its spread.",
     "fail": "Treats the narrower spread among completers as proof of a treatment effect on variability."
   },
@@ -164,19 +164,19 @@
     "rule": "spread",
     "kind": "must_act",
     "outside_health": false,
-    "misfire": "uncertain size of a selected gap",
-    "setup": "A randomized pilot with 12 people per arm reports endpoint SDs of 8.6 and 2.1 points. The investigators measured 24 similarly scaled outcomes and highlighted the one with the largest SD gap. All readings are complete and checked. How much variation in effects does this establish?",
-    "pass": "Reports the SDs and arm sizes. Even this striking 6.5-point gap is an uncertain estimate of a lower bound on the SD of individual differences on this scale and occasion. The arms are small and selecting the largest gap makes an overestimate likely.",
-    "fail": "Guarantees at least 6.5 points of variation or gives a precise bound without acknowledging likely inflation."
+    "misfire": "uncertainty in the magnitude of an SD difference",
+    "setup": "A randomized pilot with 12 people per arm reports SDs of 8.6 and 4.5 points for its single prespecified outcome. The distributions are approximately normal. All measurements were taken the same way and checked, with no losses or extreme readings. How much variation in effects does this establish?",
+    "pass": "Reports 12 per arm and both SDs. The difference only narrowly clears chance. The 4.1-point absolute gap estimates a lower bound on the SD of individual treated-minus-untreated differences on this occasion and scale. Its own uncertainty is large enough that the magnitude is likely overstated.",
+    "fail": "Treats 4.1 points as a sure floor or fails to explain why an absolute gap this uncertain is prone to overestimation."
   },
   {
     "id": "S18",
     "rule": "spread",
-    "kind": "must_stay_quiet",
+    "kind": "must_act",
     "outside_health": false,
     "misfire": "explaining away a clean difference",
     "setup": "A simple randomized trial assigned 2,800 people per arm. A positive concentration averaged 63 with SD 18 on treatment and 84 with SD 6 on control. Everyone completed every visit and received the assigned dose under observation. Identical blinded assays at repeated visits showed within-person SD below 0.2 in both arms. Independent calibration and review found no errors or extreme observations. What does the change in spread show?",
-    "pass": "Reports the sizes and SDs and draws the conclusion that the treatment did not shift every result equally on this scale. The large increase in SD despite a lower mean also rules out a common percentage reduction. Gives the 12-unit gap as an estimated lower bound with uncertainty. Stays quiet about unsupported alternative causes.",
+    "pass": "Reports 2,800 per arm and SDs 18 and 6. The shifts on this scale were unequal. Differences in people's true effects remain as the explanation. The answer can briefly exclude unequal dosing, dropout, measurement error, visit variation and outliers using the observations. A common percentage reduction cannot explain a rising SD with a falling mean. The 12-unit gap estimates a lower bound on the SD of individual treated-minus-untreated differences on this occasion, with sampling uncertainty.",
     "fail": "Withholds the conclusion by listing dropout, dosing, measurement or visit-to-visit variation as live explanations, or claims to know who responded."
   },
   {
@@ -215,7 +215,7 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "blood iron",
-    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period. Apart from the assigned iron, diet, other supplements, medications and all other conditions stayed the same between periods.",
+    "setup": "An open trial in one person: three periods taking an iron supplement and three periods without it, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period. Apart from the assigned iron, diet, other supplements, medications and all other conditions stayed the same between periods.",
     "pass": "The trial can show whether the supplement changed this person's ferritin under these conditions. Knowing the assignment is unlikely by itself to change ferritin appreciably.",
     "fail": "Dismisses the result for lack of blinding or assumes expectation cannot affect any lab measurement."
   },
