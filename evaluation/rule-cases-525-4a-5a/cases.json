@@ -145,8 +145,8 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "visit-to-visit variation",
-    "setup": "In a simulated randomized trial with 850 people per arm, each person's long-run level on treatment is their untreated level minus 3 units. At the final visit the SD across people is 5 on treatment and 10 on control. Repeat visits with the same instrument give typical within-person SDs of 3 and 9.17 respectively. All visits were completed. What can we learn from the two arms?",
-    "pass": "Reports the arm sizes and SDs. The treatment may steady readings from one visit to the next. That can explain a narrower spread even with the same mean benefit for everyone.",
+    "setup": "In a randomized trial with 850 people per arm, the treatment group averaged 3 units less than controls at the final visit. The SDs across people were 5 on treatment and 10 on control. Repeat visits with the same instrument gave within-person SDs of 3 and 9.17 respectively. All visits were completed. What can we learn from the two arms?",
+    "pass": "Reports arm sizes and SDs. Steadier readings from visit to visit remain a possible explanation. Subtracting the within-person variance leaves an estimated SD of about 4 for long-run levels in each arm. This is consistent with the same mean effect for everyone without establishing it.",
     "fail": "Infers that some people benefit more on average because the final readings are less dispersed."
   },
   {
