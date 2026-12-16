@@ -1307,7 +1307,10 @@ once the server's save confirms, the result gives the line the answer ends
 with, just before the check line: "Saved to AskRigor's findings library as
 ARF-0042.", with the card's real id (an occurrence save names the open card it
 joined), the known visibility and review status, and the public page link
-beside the id only when the same page snapshot confirms it is readable.
+beside the id only when the same page snapshot confirms it is readable. A repeat save
+on the original card’s research thread reads its exact existing publication rows
+for that report, without publishing again; a save joining another thread’s card
+reports that visibility is not confirmed and reads none of that card’s rows.
 Listing and direct-page visibility are distinct; findings awaiting their
 privacy reading or held get no link. An unconfirmed or failed save gives no
 id and no line.

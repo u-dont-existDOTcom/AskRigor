@@ -500,7 +500,7 @@ export function findingsAndMapSaveOffer(work: VerifiedWork): string {
 }
 
 const NONPUBLICATION_WORDS = {
-  joined_existing: "this save joined an existing card; no new publication",
+  joined_existing: "this save joined an existing card; no new publication; visibility not confirmed",
   supervisor_review_required: "not published at this save (awaiting supervisor review)",
   notice_not_current: "not published at this save (publication notice not covered)",
   not_free_contributor: "not published at this save (not in free contributor mode)",
@@ -534,7 +534,8 @@ export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindi
   if (details.length === 0) return prefix;
   if (details.every((detail) => detail === details[0])) {
     const label = details.length === 1 ? "The finding" : details.length === 2 ? "Both findings" : `All ${details.length} findings`;
-    const detail = details.length === 1 ? details[0] : details[0]!.replace("its privacy reading (will show if it passes)", "their privacy readings (will show if they pass)");
+    const detail = details.length === 1 ? details[0] : details[0]!.replace("its privacy reading (will show if it passes)", "their privacy readings (will show if they pass)")
+      .replace("stored finding not publishable", "stored findings not publishable");
     return `${prefix} ${label}${detail === "omitted" ?
       (details.length === 1 ? " was" : " were") + " left out of this saved card." : " — " + detail}`;
   }

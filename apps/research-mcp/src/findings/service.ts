@@ -92,6 +92,8 @@ export interface SavedFindingsCard {
   issueNumber: number;
   /** created: the save is the card's own record (a retry of it included); existing: a later save on an open card. */
   kind: "created" | "existing";
+  /** Reporting only: the original card belongs to this research thread. */
+  ownExistingCard?: true;
   /** Whether the card the save landed on carries the set-aside label. */
   setAside: boolean;
   /** The cards of the same research thread this save replaced. */
@@ -459,6 +461,7 @@ export class FindingsSaveService {
           record,
           issueNumber: queued.issueNumber,
           kind: queued.kind,
+          ...(queued.ownExistingCard === true ? { ownExistingCard: true as const } : {}),
           setAside: queued.setAside,
           replacedCards: queued.replacedCards,
           account: context.account,

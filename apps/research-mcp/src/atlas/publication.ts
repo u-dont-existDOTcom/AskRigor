@@ -27,7 +27,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { containsCardReference } from "../findings/acceptance-checks.js";
-import { isYouTubeVideoId, topicKeyText, type StoredFinding } from "../findings/card.js";
+import { isYouTubeVideoId, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
 import { sourceIdKey } from "../findings/research-behind.js";
 import type {
   FindingsCardPublisher,
@@ -628,8 +628,26 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
   async afterSave(saved: SavedFindingsCard): Promise<void> {
     const problems = cardPublicationProblems(saved.record, saved.setAside, { route: "save", account: saved.account });
     const reason = saved.kind === "existing" ? "joined_existing" : problems[0];
-    if (reason !== undefined) {
-      saved.onNotPublished?.(saved.record.card.findings.map((_, index) => ({ findingNumber: index + 1, reason })));
+    const reportNotPublished = (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => {
+      try { saved.onNotPublished?.(rows); }
+      catch { /* Reporting can never undo a confirmed save or prevent publication. */ }
+    };
+    const reportPublished = (rows: readonly AtlasPublicationView[]) => {
+      try { saved.onPublished?.(rows); }
+      catch { /* Reporting can never undo a confirmed save. */ }
+    };
+    if (saved.kind === "existing" && saved.ownExistingCard === true) {
+      // Only read the original thread’s exact stored rows; never publish again, or disclose
+      // another contributor’s rows (including repeat occurrences on their card).
+      if (saved.onPublished !== undefined) {
+        try {
+          const rows = await this.options.store.inspect({ cardNumbers: [saved.issueNumber], limit: 100 });
+          reportPublished(rows.filter((row) => row.cardNumber === saved.issueNumber &&
+            row.cardSha256 === saved.record.card_sha256));
+        } catch { /* Missing or unavailable rows leave visibility unconfirmed. */ }
+      }
+    } else if (reason !== undefined && saved.onNotPublished !== undefined) {
+      reportNotPublished(saved.record.card.findings.map((_, index) => ({ findingNumber: index + 1, reason })));
     }
     let failure: unknown;
     if (saved.replacedCards.length > 0) {
@@ -650,7 +668,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         route: { route: "save", account: saved.account },
         sourceTitles: await cardSourceTitles(saved.record, this.options.sourceTitles),
       });
-      if (plan.leftOut.length > 0) saved.onNotPublished?.(plan.leftOut);
+      if (plan.leftOut.length > 0) reportNotPublished(plan.leftOut);
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.
@@ -681,7 +699,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
               reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
           }
         }
-        saved.onPublished?.(rows);
+        reportPublished(rows);
       }
     }
     if (failure !== undefined) throw failure;

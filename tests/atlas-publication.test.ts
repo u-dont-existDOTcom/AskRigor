@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
   InMemoryAtlasPublicationStore,
+  InMemoryAtlasPageSource,
   PostgresAtlasPublicationStore,
   RESEARCH_USE_NOTICE_VERSION,
   type AtlasIntentView,
@@ -526,10 +527,24 @@ describe("publishing at the save", () => {
     }
     const h = harness();
     await h.save(LOW_DOSE_CARD, FREE);
-    const report = savedFindingReport(undefined, "https://example.org");
-    await h.save(LOW_DOSE_CARD, FREE, "2", { target: "ba9876543210" }, report.observe);
     await h.service.publicationsSettled();
-    expect(findingsSavedLine("ARF-0042", report.finish("ARF-0042", 1))).toContain("joined an existing card; no new publication");
+    const source = new InMemoryAtlasPageSource({ publications: h.store });
+    const own = savedFindingReport(source, "https://example.org");
+    await expect(h.save(LOW_DOSE_CARD, FREE, "1", { limits: 1 }, own.observe))
+      .resolves.toMatchObject({ status: "existing_card", card_id: "ARF-0042" });
+    await h.service.publicationsSettled();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(findingsSavedLine("ARF-0042", own.finish("ARF-0042", 1))).toContain(
+      "public at https://example.org/atlas/findings/P-1001");
+    for (const limits of [1, 2]) {
+      const other = savedFindingReport(source, "https://example.org");
+      await h.save(LOW_DOSE_CARD, FREE, "2", { target: "ba9876543210", limits }, other.observe);
+      await h.service.publicationsSettled();
+      const line = findingsSavedLine("ARF-0042", other.finish("ARF-0042", 1));
+      expect(line).toContain("joined an existing card; no new publication; visibility not confirmed");
+      expect(line).not.toContain("https://");
+    }
+    expect((await h.store.inspect({})).map(({ publicationNumber }) => publicationNumber)).toEqual(["P-1001"]);
   });
 
   it("reports the plan's left-out position apart from published rows", async () => {
