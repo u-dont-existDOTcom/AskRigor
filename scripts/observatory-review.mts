@@ -42,11 +42,13 @@ const observation = z.discriminatedUnion("status", [
   z.strictObject({ ...common, status: z.enum(["not_run", "no_match", "unavailable", "withdrawn"]) }),
 ]).refine(row => {
   const site = "https://metascienceobservatory.org/";
+  const searchOnly = row.status !== "available" && row.status !== "withdrawn";
   if (row.kind === "replication") {
-    return row.source === site + "replications-database" && row.comparison !== undefined
-      && row.comparison !== row.original;
+    return row.source === site + "replications-database"
+      && (row.comparison !== undefined || searchOnly) && row.comparison !== row.original;
   }
   const prefix = site + "scaling-forensic-metascience/findings/papers/";
+  if (searchOnly && row.source === prefix.slice(0, -1)) return row.comparison === undefined;
   return row.comparison === undefined && !(row.status === "available" && row.figures) && row.source.startsWith(prefix)
     && !/[?#]/u.test(row.source)
     && row.source.slice(prefix.length).toLowerCase() === row.original.replaceAll("/", "--");

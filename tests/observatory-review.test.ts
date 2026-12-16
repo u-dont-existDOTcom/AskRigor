@@ -177,6 +177,19 @@ describe("local Observatory review", () => {
     expect(() => review({ observations, focus: "a private question" })).toThrow();
   });
 
+  it("records a DOI-only search without making up a comparison or paper-specific page", () => {
+    const search = { key: "search", kind: "replication", original, source: page,
+      observed: "2026-12-06", version: "public table", status: "no_match" };
+    const findings = { ...search, key: "findings", kind: "finding",
+      source: "https://metascienceobservatory.org/scaling-forensic-metascience/findings/papers" };
+    const result = batch(search, findings);
+    expect(result.pairs).toEqual([]);
+    expect(result.records.map(r => r.action)).toEqual(["unknown", "unknown"]);
+    expect(() => batch({ ...search, status: "withdrawn" })).toThrow();
+    expect(() => batch({ ...alert, source: findings.source })).toThrow();
+    expect(() => batch({ ...lead, comparison: undefined })).toThrow();
+  });
+
   it("rejects malformed data without echoing input or accepting arbitrary pages", () => {
     for (const bad of [{ original: "private" }, { source: page + "?private" },
       { source: "https://metascienceobservatory.org.evil.example/replications-database" },
