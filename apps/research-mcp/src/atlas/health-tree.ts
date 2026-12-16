@@ -69,10 +69,12 @@ const kind = (key: string, label: string): AtlasSubcategory => Object.freeze({ k
 export const READER_HEALTH: AtlasCategory = Object.freeze({
   ...HEALTH,
   subcategories: Object.freeze([
-    ...HEALTH.subcategories.filter(({ key }) => key !== "supplements" && key !== "toxins-and-detox")
-      .map(({ key, label }) => Object.freeze({ key, label: key === "diet-and-weight" ? "Weight" : label, group: "problem" as const })),
-    Object.freeze({ key: "lungs-breathing-and-allergies", label: "Lungs, breathing and allergies", group: "problem" as const }),
-    Object.freeze({ key: "cancer", label: "Cancer", group: "problem" as const }),
+    ...[
+      ...HEALTH.subcategories.filter(({ key }) => key !== "supplements" && key !== "toxins-and-detox")
+        .map(({ key, label }) => Object.freeze({ key, label: key === "diet-and-weight" ? "Weight" : label, group: "problem" as const })),
+      Object.freeze({ key: "lungs-breathing-and-allergies", label: "Lungs, breathing and allergies", group: "problem" as const }),
+      Object.freeze({ key: "cancer", label: "Cancer", group: "problem" as const }),
+    ].sort((a, b) => a.label.localeCompare(b.label, "en")),
     kind("vaccines", "Vaccines"),
     kind("supplements", "Supplements"),
     kind("medicines", "Medicines"),

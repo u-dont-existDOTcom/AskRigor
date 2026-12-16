@@ -2231,6 +2231,15 @@ describe("the Health pages (owner answer 229a)", () => {
     const legacyHealth = (await text(legacy, "/atlas/health")).body;
     expect(legacyHealth).not.toContain("By kind");
     expect(legacyHealth).toContain("Diet and weight");
+    const labels = (section: string) => [...section.matchAll(/<li>(?:<a href="[^"]+">)?([^<]+?)(?:<\/a>)? <span class="meta">/gu)]
+      .map((match) => match[1]);
+    expect(labels(legacyHealth)).toEqual([
+      "Colds, flu and infections", "Dizziness, balance and ears", "Neck and back pain", "Joints, muscles and pain",
+      "Diet and weight", "Blood sugar", "Heart and blood pressure", "Sleep", "Mental health and stress", "Gut health",
+      "Women’s health", "Men’s health", "Strength and fitness", "Supplements", "Long-term illnesses",
+      "Skin, hair and nails", "Eyes", "Brain and memory", "Bladder and kidneys", "Hospital care", "Toxins and detox",
+      "Home and environment",
+    ]);
     expect(legacyHealth).toContain('<meta name="description" content="Every health finding in the AskRigor Atlas, each under one subcategory.">');
     const legacyFinding = (await text(legacy, `/atlas/findings/${shown.effect}`)).body;
     expect(legacyFinding).not.toContain("Also in");
@@ -2245,6 +2254,17 @@ describe("the Health pages (owner answer 229a)", () => {
     const [problems, kindsAndOther] = health.split("<h2>By kind</h2>");
     const [kinds, other] = kindsAndOther!.split("<h2>Other categories</h2>");
     expect(problems).toContain("<h2>By problem</h2>");
+    expect(labels(problems!)).toEqual([
+      "Bladder and kidneys", "Blood sugar", "Brain and memory", "Cancer", "Colds, flu and infections",
+      "Dizziness, balance and ears", "Eyes", "Gut health", "Heart and blood pressure", "Home and environment",
+      "Hospital care", "Joints, muscles and pain", "Long-term illnesses", "Lungs, breathing and allergies",
+      "Men’s health", "Mental health and stress", "Neck and back pain", "Skin, hair and nails", "Sleep",
+      "Strength and fitness", "Weight", "Women’s health",
+    ]);
+    expect(labels(kinds!)).toEqual([
+      "Vaccines", "Supplements", "Medicines", "Herbs and plants", "Food and diet", "Practices and therapies",
+      "Tests and screening", "Toxins and exposures",
+    ]);
     expect(problems).toContain('href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a> <span class="meta">(2 items)');
     expect(problems).toContain('href="/atlas/health/cancer">Cancer</a> <span class="meta">(1 item)');
     expect(kinds).toContain('href="/atlas/health/vaccines">Vaccines</a>');
