@@ -165,6 +165,7 @@ import {
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  sameDepthModeFromEnv,
   plainGuidanceHolds,
   plainGuidanceModeFromEnv,
   ownAiPlannerModeFromEnv,
@@ -2586,6 +2587,8 @@ function defineResearchOperations(
       plainGuidance: (extra) => plainGuidanceForCall(options, extra),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
+      // switch: same-depth
+      sameDepth: (accountKey, devAccount) => switchHoldsFor(options, "sameDepth", accountKey, devAccount),
       // switch: plan-indirect
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
@@ -3184,7 +3187,7 @@ function defineResearchOperations(
         // switch: research-reviewer
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
-      // switch: evidence-explorer, hrp-core, closing-comparison
+      // switch: evidence-explorer, hrp-core, closing-comparison, same-depth
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
       // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
@@ -3200,8 +3203,10 @@ function defineResearchOperations(
       const coreChecked = researcher !== undefined && secret !== undefined &&
         // switch: hrp-core
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
-      // switch: hrp-core
-      const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
+      // switch: same-depth
+      const balanceChecked = researcher !== undefined && switchHoldsFor(options, "sameDepth", researcher.accountKey, devResearcher);
+      // switch: hrp-core, same-depth
+      const laneAsked = reviewer?.enabled === true || ((coreChecked || balanceChecked) && devResearcher && checkedInput !== undefined);
       // The person's words, read from the raw call as register_plain_answer reads its own; absent or unusable, the
       // review reads the research target alone.
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
@@ -3221,7 +3226,7 @@ function defineResearchOperations(
             secret, bind: roundBinding(checkedInput.research_target), now: new Date()
           }).previous?.fullResearch !== undefined));
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
-      const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
@@ -3246,6 +3251,8 @@ function defineResearchOperations(
           : {}),
         // Owner answer 416a: the closing comparison counts what was read and takes the paper's sentence, while its switch
         // holds for the account. Off, the check is as before it, and nothing below looks a sentence up.
+        // switch: same-depth
+        ...(balanceChecked && await lightLookUp !== true ? { sameDepth: true } : {}),
         // switch: closing-comparison
         ...(researcher !== undefined && switchHoldsFor(options, "closingComparison", researcher.accountKey, devResearcher)
           ? { closingComparison: true } : {}),
@@ -4013,7 +4020,7 @@ function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => bool
 /** The modes of the research switches, as the server is set. */
 function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
-    indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
+    sameDepth: sameDepthModeFromEnv(), indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
     tableFacts: tableFactsModeFromEnv(), ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
@@ -4021,8 +4028,8 @@ function researchSwitchModes(): ResearchSwitchModes {
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
-  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
-  return switchHolds(researchSwitchModes()[name], devAccount,
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth
+  return (name !== "sameDepth" || devAccount) && switchHolds(researchSwitchModes()[name] ?? "off", devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }
 

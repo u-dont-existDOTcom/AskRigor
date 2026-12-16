@@ -78,3 +78,11 @@ the paper did not describe. Bug reports 103, 119 and 134 showed how a study labe
 The owner chose option a on 12 Dec 2026 (507a). He declined b, which would leave the AI's choice unseen,
 c, which would list the limits alone, and d, the draft as built, which asked for words in the answer on every
 marked area. Missing entries give notes and consume no round. Built in draft W49. Release pending.
+
+<a id="same-depth"></a>
+
+**Show how many key sources were read in full on benefits and on harms.**
+
+Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing six checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
+
+The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision.

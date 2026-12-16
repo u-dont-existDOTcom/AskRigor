@@ -453,15 +453,18 @@ the person's words confine the research.
  * combine; a plan of one combination is never a plan of another, so each has a version of its own.
  */
 export interface PlannerRules {
+  sameDepth?: boolean;
   accounting: boolean;
   indirect: boolean;
   /** Owner answer 457 (first-look.ts): lane first_look in step 4. Left out, it is off. */
   firstLook?: boolean;
 }
+export const SAME_DEPTH_RUBRIC = "When the person is deciding whether to do, take, use or avoid something, or asks whether it is safe, effective or worth it: name the outcomes that matter to them, wanted and unwanted, from any cause, not only the studies' main endpoint. Give the unwanted outcomes a task of their own with the same budget and reading depth as the wanted ones: where harms are recorded, how they were measured, and what the evidence could not have detected. Give the main other options, doing nothing or waiting included, a task. Leave this out for lookups and mechanism questions and when the person limits the answer, though a serious known harm is still named in one line.";
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
-  [false, true].flatMap((indirect) => [false, true].map((firstLook) => ({ accounting, indirect, firstLook }))));
+  [false, true].flatMap((indirect) => [false, true].flatMap((firstLook) =>
+    [false, true].map((sameDepth) => ({ accounting, indirect, firstLook, sameDepth })))));
 
-function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook, sameDepth }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
@@ -469,12 +472,13 @@ function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: 
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
   // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
   if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
+  if (sameDepth) text = text.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${SAME_DEPTH_RUBRIC}`);
   return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
-    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") };
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") + (sameDepth ? "+same-depth.1" : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect, firstLook }: PlannerRules): string {
-  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}`;
+function rulesName({ accounting, indirect, firstLook, sameDepth }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}${sameDepth ? ":same_depth" : ""}`;
 }
 
 /** The rubric a plan with these rules is made with, and its version; with none, the rubric and version as they are. */
@@ -528,14 +532,15 @@ export interface ResearchPlannerSource {
   /** Owner answer 413a: each claim gets a task or is left out (RESEARCH_PLANNER_CLAIMS_RUBRIC). */
   accounting?: boolean | undefined;
   /** Evidence one step away: INDIRECT_RUBRIC_CHANGES, where its switch holds for the account. */
+  sameDepth?: boolean | undefined;
   indirect?: boolean | undefined;
   /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
   firstLook?: boolean | undefined;
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect, firstLook }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true });
+const rulesOf = ({ accounting, indirect, firstLook, sameDepth }: ResearchPlannerSource): PlannerRules =>
+  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true, sameDepth: sameDepth === true });
 
 /** The JSON the planner reads. */
 export interface ResearchPlannerBundle {

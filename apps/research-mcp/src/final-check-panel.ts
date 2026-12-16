@@ -213,8 +213,23 @@ function renderFinalCheck(doc, structuredContent) {
     }
     const sources = result.sources && typeof result.sources === "object" ? result.sources : {};
     const community = result.community && typeof result.community === "object" ? result.community : {};
+    /* Owner answer 525.6a. Keep the server's count and the checked figures above the remaining folded limits. */
+    const countLine = strings(result.limits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
+    const figuresText = () => {
+      const figures = answerFigures(result.checked_answer);
+      const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
+      return figures.length === 0
+        ? "The answer AskRigor checked gives no figures, so any figure in the answer" + other + " after the check."
+        : "Figures in the answer AskRigor checked: " + figures.join(" · ") + ". Any other figure in the answer" +
+          other + " or changed after the check.";
+    };
+    if (countLine) {
+      if (typeof result.checked_answer === "string") appendText("p", figuresText());
+      appendText("p", countLine);
+    }
+    const folded = limits - (countLine ? 1 : 0);
     const checked = fold("What AskRigor checked" +
-      (limits > 0 ? ", and this answer's " + limits + (limits === 1 ? " limit" : " limits") : ""));
+      (folded > 0 ? ", and this answer's " + folded + (folded === 1 ? " limit" : " limits") : ""));
     appendText("p", CHECK_SCOPE, checked);
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
@@ -245,14 +260,7 @@ function renderFinalCheck(doc, structuredContent) {
           entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
     }
-    if (typeof result.checked_answer === "string") {
-      const figures = answerFigures(result.checked_answer);
-      const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
-      appendText("p", figures.length === 0
-        ? "The answer AskRigor checked gives no figures, so any figure in the answer" + other + " after the check."
-        : "Figures in the answer AskRigor checked: " + figures.join(" · ") + ". Any other figure in the answer" +
-          other + " or changed after the check.", checked);
-    }
+    if (!countLine && typeof result.checked_answer === "string") appendText("p", figuresText(), checked);
     const quoted = Array.isArray(result.source_lines) ? result.source_lines.filter((line) => line && typeof line.label === "string") : [];
     if (quoted.length > 0) {
       appendText("p", SOURCE_LINES_LEAD, checked);
@@ -263,9 +271,9 @@ function renderFinalCheck(doc, structuredContent) {
       }
       checked.appendChild(list);
     }
-    if (limits > 0) {
+    if (folded > 0) {
       const list = doc.createElement("ul");
-      for (const limit of strings(result.limits)) appendText("li", limit, list);
+      for (const limit of strings(result.limits)) if (limit !== countLine) appendText("li", limit, list);
       checked.appendChild(list);
     }
     if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {

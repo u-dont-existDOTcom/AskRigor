@@ -225,6 +225,32 @@
       ]
     },
     {
+      "id": "same-depth",
+      "setting": "ASKRIGOR_SAME_DEPTH",
+      "modes": [
+        "off",
+        "trial",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "The plan covers downsides and alternatives. The final check shows how many sources on each side were read in full.",
+      "owner_answer": "Owner answer 525.6a, 15 Dec 2026 (docs/design-decisions/final-check.md#same-depth)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no extra model calls",
+      "next_step": "Measure the trial against the two controls before a release decision.",
+      "next_step_due": null,
+      "note": "Even on is limited to development accounts.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_SAME_DEPTH",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
+      ]
+    },
+    {
       "id": "plan-indirect",
       "setting": "ASKRIGOR_PLAN_INDIRECT",
       "modes": [
