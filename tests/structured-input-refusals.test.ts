@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GEMINI_RUN_ROUTE, issueGeminiRun } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { connectorLessonCandidateSchema } from "../apps/research-mcp/src/lessons/contracts.js";
 import { RESEARCH_USE_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
+import { textOnly } from "./helpers/text-payload.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 
 const acquire = vi.hoisted(() => vi.fn());
@@ -55,16 +56,20 @@ async function connected(surface: "/mcp" | "/mcp/claude" | "/mcp/gemini", use: (
 }
 
 describe.each(["/mcp", "/mcp/claude", "/mcp/gemini"] as const)("structured input corrections on %s", (surface) => {
+  // ChatGPT receives no automatic JSON mirror. Even a client that masks structured errors can read the first block.
+  const meta = surface === "/mcp" ? { _meta: { "openai/locale": "en" } } : {};
+
   it("gives every accepted category for absent or wrong values without submitting or repeating the input", async () => {
     await connected(surface, async (client) => {
-      for (const fields of [{}, { category: marker }, { category: { private: marker } }]) {
-        const result = await client.callTool({ name: lesson, arguments: { ...candidate, ...fields } });
+      for (const fields of [{}, { category: marker }, { category: { private: marker } }, { [marker]: marker }]) {
+        const result = await client.callTool({ name: lesson, ...meta, arguments: { ...candidate, ...fields } });
         expect(result.isError).toBe(true);
         expect(result.structuredContent).toMatchObject({ ok: false, status: "invalid_input", retryable: false,
           error: { code: "invalid_input", field: "category", allowed_values: categories } });
         expect(result.structuredContent).not.toHaveProperty("candidate_id");
         expect(JSON.stringify(result)).not.toContain(marker);
-        expect(JSON.stringify(result.content)).toContain("category:");
+        expect(JSON.parse(textOnly(result)[0]!).error).toMatchObject({ field: "category", allowed_values: categories,
+          message: expect.stringContaining("category:") });
       }
     });
     expect(submit).not.toHaveBeenCalled();
@@ -76,9 +81,9 @@ describe.each(["/mcp", "/mcp/claude", "/mcp/gemini"] as const)("structured input
     const binding = { secret, account: "fixture", route: GEMINI_RUN_ROUTE };
     const run = surface === GEMINI_RUN_ROUTE ? { run: issueGeminiRun(binding, Date.now()) } : {};
     await connected(surface, async (client) => {
-      for (const search of [{}, { queries: marker }, { queries: [marker] }, { queries: Array(13).fill(marker) },
+      for (const search of [{}, { [marker]: marker }, { queries: marker }, { queries: [marker] }, { queries: Array(13).fill(marker) },
         { queries: ["  a ", marker] }, { queries: [marker.repeat(20), marker] }, { queries: [marker, { private: marker }] }]) {
-        const result = await client.callTool({ name: fullText, arguments: { ...run, doi, public_copy_search: search } });
+        const result = await client.callTool({ name: fullText, ...meta, arguments: { ...run, doi, public_copy_search: search } });
         expect(result.isError).toBe(true);
         expect(result.structuredContent).toMatchObject({ ok: false, status: "invalid_input", discovery_attempts: [],
           error: { code: "invalid_input", field: "public_copy_search.queries", min_items: 2, max_items: 12,
@@ -86,7 +91,8 @@ describe.each(["/mcp", "/mcp/claude", "/mcp/gemini"] as const)("structured input
         expect(result.structuredContent).not.toHaveProperty("gemini_receipt");
         expect(result.structuredContent).not.toHaveProperty("research_receipt");
         expect(JSON.stringify(result)).not.toContain(marker);
-        expect(JSON.stringify(result.content)).toContain("public_copy_search.queries");
+        expect(JSON.parse(textOnly(result)[0]!).error).toMatchObject({ field: "public_copy_search.queries",
+          min_items: 2, max_items: 12, item_min_length: 3, item_max_length: 400 });
       }
     });
     expect(acquire).not.toHaveBeenCalled();

@@ -5167,9 +5167,8 @@ const laterInputsRefusalSchema = z.object({
 });
 
 /**
- * validate_study_method_audit with its input refusal structured too. The wrapper every tool shares refuses a call
- * whose input doesn't parse with text alone, as no structured content fits every tool's output schema; this tool's
- * can hold it when the call names a document read to its end (refusedMethodAudit).
+ * The shared wrapper returns a study audit's input errors as text. A structured refusal also fits the published
+ * audit schema when the call names a document read to its end (refusedMethodAudit).
  */
 function withStudyAuditInputRefusal(execute: ResearchOperationHandler): ResearchOperationHandler {
   return async (input, extra) => {
