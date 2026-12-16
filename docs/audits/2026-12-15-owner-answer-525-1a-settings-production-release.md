@@ -1,6 +1,6 @@
 # Production release, 15 December 2026 (owner answer 525.1a: saved findings shown at once and the inspect reminder, switched on)
 
-Status: **released** 2026-12-15 at 22:53 UTC (`APPLY_OK`: two settings added to `runtime.env` on the running build `9012995de1f678699464247a19ec8a6786e46fff`); no site release; the last check passed at 23:00 UTC.
+Status: **released** 2026-12-15 at 22:53 UTC (`APPLY_OK`: two settings added to `runtime.env` on the running build `9012995de1f678699464247a19ec8a6786e46fff`); no site release with it; the last check passed at 23:00 UTC. Its roadmap entry reached the public site on 16 December 2026 at 00:28 UTC ([Site deployed](#site-deployed)).
 
 ## The owner's decisions
 
@@ -114,6 +114,17 @@ Before the release neither name was in `runtime.env` or the container: both were
 - A real save showing passing findings at once, and keeping a safety-claim finding, or a card with no safety list, for the daily test.
 - The person-mark reading of findings shown at once from now on.
 - The promotion oneshot by hand: the timer's own run after the switch passed.
+
+## Site deployed
+
+- **Owner answer 528a, 16 Dec 2026**, typed in chat; the option of question 528 on the owner questions page: "Yes, deploy askrigor.com from main now (a copy of the live site kept, then checks)." Site only: no image, `runtime.env`, database or Caddy configuration changed.
+- **When.** Installed on 16 December 2026 at 00:28 UTC (the host's `date -u` read 00:28:28 at the start); `SITE_ACCEPTANCE_OK` at 00:28:58 UTC.
+- **What changed live.** Only `site/roadmap/index.html` differs between the release served before, `9012995d` (13 December), and main `cebc705869a60cb4f9f1de9b89ef7b3e05f862c8`: this release's "15 December 2026" entry, the reworded quick-answer line (see Follow-ups) and the "13 December 2026" entry, which that day's record added after its site install. Every other page was already byte for byte main's, before and after.
+- **Archive.** `askrigor-site-cebc705869a6.tar.gz`, made with `scripts/create-public-site-archive.sh` in a worktree at `cebc7058` (`npm run test:site`: 10 pages; `npm run test:site-deploy`: 32 tests passed): 344,040 bytes, SHA-256 `7a8a94de25c8088b22dfdd9a8027256f1ae65df1c1cf084736f23a839cab7018`. Its tar equals `git archive` of `cebc7058`'s `site` and `ops/public-site`.
+- **Install.** The merge's `ops/public-site/install-public-site.sh` (SHA-256 `2c64fc7c…`, unchanged since `9012995d`), run from the root-only folder `/root/askrigor-release-cebc705869a6` behind the 13 December kit's quiet gate (5,582 seconds since the last research call). Only Caddy was recreated. Active release: `/opt/askrigor/site/releases/cebc705869a60cb4f9f1de9b89ef7b3e05f862c8`. The combined Caddyfile and the Compose overlay have the same fingerprints before and after (`31b6390001ecde0c`, `5f679cf0e41e8274`).
+- **Copy of the live site.** `/opt/askrigor/rollbacks/site-pre-528a-cebc705869a6-20261216T002828Z` (root `0700`, files `0400`): `live-site.tar.gz`, the 17 files of `9012995d`'s served `site/`, 330,410 bytes, SHA-256 `b94029cb8df9ad430cf9c9516fdc98069947c23ebbdd43bb93400bddfc4d01ef`, with a per-file SHA-256 list checked against an extraction before the install, and the old `current` link. `releases/9012995de1f678699464247a19ec8a6786e46fff` also stays on the host.
+- **Checks.** The installer's own: loopback and public MCP health, and the 10 site routes 200. Then, from the laptop: the 10 pages and `/robots.txt` answer 200, byte for byte equal to `cebc7058`'s `site/` files; `/roadmap` shows the 15 December 2026 entry and the reworded line; the Atlas answers and the support redirects as before; `https://mcp.askrigor.com/healthz` 200, and `/version` still names build `9012995d`; no error in Caddy's log since. `/roadmap/`, with the slash, answers 404 like the other slash forms; the page is at `/roadmap`.
+- **Rollback** (not run): `bash /root/askrigor-release-cebc705869a6/site-install-host.sh rollback` installs `9012995d`'s pages (`askrigor-site-rollback-9012995de1f6.tar.gz`, SHA-256 `a0a44d90…`) as `9012995de1f678699464247a19ec8a6786e46fff-r2`. The laptop kit is `/home/joel/askrigor-releases/20261216-528a-site`.
 
 ## Follow-ups
 
