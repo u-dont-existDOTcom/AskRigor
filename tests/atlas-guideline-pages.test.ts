@@ -165,6 +165,10 @@ describe("checked-in review previews", () => {
     expect(who.sources["maker-role"]?.quote).toContain("Doris Chou of the WHO Department of Sexual and Reproductive Health and Research managed the guideline development process");
     expect(who.sources["maker-draft"]?.quote).toContain("final guideline document with substantial input from Doris Chou");
     expect(who.sources["hrp-department"]?.quote).toContain("Including the Human Reproduction Special Programme (HRP)");
+    for (const reason of [who.checks.funding.reason, who.coverage.funders.reason, who.payers[0]!.control]) {
+      expect(reason).toContain("co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO");
+      expect(reason).not.toContain("Its Human Reproduction Programme");
+    }
     expect(renderMarkdown(who)).toContain("7 are true and 2 are not true. For 3");
     expect(renderMarkdown(ash)).toContain("8 are true and 2 are not true. For 2");
   });

@@ -403,7 +403,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
+      "reason": "WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
       "refs": [
         "payer",
         "maker-role",
@@ -469,7 +469,7 @@
     },
     "funders": {
       "complete": true,
-      "reason": "WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
+      "reason": "WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
       "refs": [
         "payer",
         "maker-role",
@@ -713,7 +713,7 @@
   "payers": [
     {
       "name": "UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme",
-      "control": "WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
+      "control": "WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
       "direct": "no",
       "refs": [
         "payer",
