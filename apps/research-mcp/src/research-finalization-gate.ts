@@ -5442,10 +5442,12 @@ export function finalizeResearch(
   // Keep the list out of the check's own notes, ledger and round comparison so it cannot report itself.
   if (passed && work !== undefined) {
     const tasks = plainAnswer?.status === "registered" && plainAnswer.plan !== undefined
-      ? unconfirmedTasks(plainAnswer.plan, verified.filter(({ index }) => !offTarget.some((item) => item.index === index)))
+      ? unconfirmedTasks(plainAnswer.plan, verified.filter(({ index }) => !offTarget.some((item) => item.index === index)),
+        new Set([...threadReadToEnd].filter((key) => !threadOfPages.has(key))))
       : [];
     const render = (late: readonly string[]) => openWorkList(tasks, work.lines, [...givenNotes, ...late],
-      [...givenThisTurn], noteDigest);
+      [...givenThisTurn], noteDigest, (note) => lastCheck
+        ? repeatPassNote(note, inputNotes.has(note) ? "input" : "answer") : note);
     const list = render([]);
     if (list !== undefined) shownNotes.push(list);
     if (ledgerSource !== undefined) ledgerSource.updateList = (lines, late) => {

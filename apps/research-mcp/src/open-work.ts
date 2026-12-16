@@ -31,10 +31,9 @@ interface Receipt {
 function evidenceKind({ kind, claims }: Receipt): string | undefined {
   switch (kind) {
     case "literature_search": return claims.src === "ctgov" ? "trial_registry" : "study_search";
-    case "pubmed_record": return "abstract_screen";
+    case "pubmed_record": return claims.abs === "0" ? undefined : "abstract_screen";
     case "full_text_read": return "full_text";
     case "study_audit": case "review_audit": return "method_audit";
-    case "forum_thread_read": return claims.e === "0" ? undefined : "forum_thread";
     case "youtube_video_claims": return "video_claims";
     case "youtube_video_audit": case "youtube_comments_read": return "video_comments";
     default: return undefined;
@@ -50,20 +49,24 @@ function discoveryKey({ kind, claims }: Receipt): string | undefined {
   return source + "-" + claims.q;
 }
 
-export function unconfirmedTasks(plan: readonly string[], verified: readonly Receipt[]): string[] {
+export function unconfirmedTasks(plan: readonly string[], verified: readonly Receipt[],
+  completedThreads: Set<string>): string[] {
   const queries = new Set(verified.map(discoveryKey));
   const work = new Map<string, Set<string>>();
+  // Use the gate’s continuity check. A final page alone does not establish a complete read.
+  work.set("forum_thread", completedThreads);
   for (const receipt of verified) {
     const kind = evidenceKind(receipt);
     if (kind === undefined) continue;
     const records = work.get(kind) ?? new Set<string>();
     // Never credit a second page or a second receipt of the same paper as another task.
-    const { src, q, id, u, v, video } = receipt.claims;
-    records.add(JSON.stringify([src, q, id, u, v, video]));
+    const { src, q, id, pmid, u, v, video } = receipt.claims;
+    const key = JSON.stringify([src, q, id ?? pmid, u, v, video]);
+    records.add(key);
     work.set(kind, records);
     if (kind === "method_audit") {
       const readings = work.get("full_text") ?? new Set<string>();
-      readings.add(JSON.stringify([src, q, id, u, v, video]));
+      readings.add(key);
       work.set("full_text", readings);
     }
   }
@@ -110,11 +113,11 @@ export function findingWork(secret: string, account: string, target: string, tur
 }
 
 export function openWorkList(tasks: readonly string[], earlier: readonly string[], notes: readonly string[],
-  digests: readonly string[], digest: (note: string) => string): string | undefined {
+  digests: readonly string[], digest: (note: string) => string, render: (note: string) => string): string | undefined {
   const repeated = [...new Set(notes)].flatMap((note) => {
     const place = digests.indexOf(digest(note));
     if (place < 0) return [];
-    const line = note.replace(/\s+/gu, " ").trim();
+    const line = render(note).replace(/\s+/gu, " ").trim();
     return [`Note ${place + 1} from this turn — ${line.length > 180 ? line.slice(0, 179).toWellFormed() + "…" : line}`];
   });
   // One place for each nonempty group before any one group can use all eight places.

@@ -52,6 +52,20 @@ describe("the optional list on a passing check", () => {
     expect(pending(check({ research_target: "Autre", receipts }, true))).toBeUndefined();
     expect(pending(check({ receipts: [registration(plan) + "X"] }, true))).toBeUndefined();
   });
+  it("requires distinct abstracts and a complete thread, not just the last page", () => {
+    const token = registration(["abstract_screen.2", "forum_thread.1"]);
+    const pubmed = (pmid: string, abs: string) => issueResearchReceipt("pubmed_record", { t: 2, pmid, abs }, { secret, now });
+    const page = (pv: string) => issueResearchReceipt("forum_thread_read", {
+      t: 3, u: "synthetic-thread", v: "page", pv, pa: "0", e: "1"
+    }, { secret, now });
+    const first = pubmed("synthetic-a", "1");
+    const missing = pending(check({ receipts: [token, first, first, pubmed("synthetic-b", "0"), page("1")] }, true));
+    expect(missing).toContain("Task 1 (abstract_screen) needs review.");
+    expect(missing).toContain("Task 2 (forum_thread) has no matching reading receipt.");
+    const covered = check({ receipts: [token, first, pubmed("synthetic-b", "1"), page("0")] }, true);
+    expect(["ready", "ready_with_limits"]).toContain(covered.status);
+    expect(pending(covered)).toBeUndefined();
+  });
   it("reports a repeated note by its signed place, drops resolved notes and ignores a different turn", () => {
     const first = check({ user_observations: undefined }, true);
     const same = { carried_state: first.carry_forward!, round_token: first.round_token! };
