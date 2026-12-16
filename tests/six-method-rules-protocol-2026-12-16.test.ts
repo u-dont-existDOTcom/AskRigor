@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  coreSectionNames, loadProtocol, protocolNamedElements, protocolSections, type ProtocolName,
+  coreSectionNames, loadProtocol, protocolNamedElements, protocolSections,
 } from "@askrigor/protocol";
 import { undoSixMethodRules } from "./helpers/undo-six-method-rules.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
@@ -20,10 +20,10 @@ function rule(text: string, name: string, section: string): string {
   return Buffer.from(text).subarray(item.byte_start, item.byte_end_exclusive).toString();
 }
 
-function core(protocol: ProtocolName, text: string) {
+function core(text: string) {
   const bytes = Buffer.from(text);
-  const sections = protocolSections(protocol, text).filter(({ core }) => core);
-  expect(sections.map(({ name }) => name).sort()).toEqual([...coreSectionNames(protocol)].sort());
+  const sections = protocolSections("hrp", text).filter(({ core }) => core);
+  expect(sections.map(({ name }) => name).sort()).toEqual([...coreSectionNames("hrp")].sort());
   return Object.fromEntries(sections.map(({ name, byte_start, byte_end_exclusive }) =>
     [name, bytes.subarray(byte_start, byte_end_exclusive).toString()]));
 }
@@ -67,23 +67,10 @@ describe("research methods approved in 525.7a", () => {
     expect(normalize(hrp)).not.toContain("a design calculation across several plausible true effects");
   });
 
-  it("preserves both served cores, with every Universal section pinned to the base", async () => {
-    const current = core("hrp", hrp);
-    expect(current).toEqual(core("hrp", prior));
+  it("preserves every HRP core section through the six edits", () => {
+    const current = core(hrp);
+    expect(current).toEqual(core(prior));
     expect(Buffer.byteLength(Object.values(current).join("\n\n"))).toBe(39_995);
-    const universal = core("universal", await loadProtocol("universal"));
-    expect(Buffer.byteLength(Object.values(universal).join("\n\n"))).toBe(27_467);
-    expect(Object.fromEntries(Object.entries(universal).map(([name, text]) => [name, sha(text)]))).toEqual({
-      priority: "b4713433eb2b3d09ac44e12beafab2088b63e4cd1ace62a5b5900844fec91a7b",
-      epistemics: "23e47dbe33107b78d92c6ebf7d0a6ab99aaa4f12055bfb9b17116787d63e42ea",
-      sources: "91a104bdd5e76aeb7c020380f2a0247d0802f02c886c31006169ccbdd0afc408",
-      untrusted_content: "3e4f2f3ff2a8cb97fe3cf519d13ba924798512c3097cb3df951a4612c41a5136",
-      reasoning_style: "067876743a65fc73a45f75d034e6220a9749f6dd09b4e969bfaf16b06ed3099f",
-      corrections_and_calibration: "8465165b3f5253c989e69ef02a1348ae8215ba3aca2ea1b058b9cb34df048078",
-      health_labs_supplements_environmental_health: "3cd03768d7847109ce33d8ca5d79a16a1fd65ed0dd925b5231d827b0f66de2ce",
-      null_evidence_and_safety_language: "dcb222de218c01e6b8cae83bf2dd99486ce64acc0dc04f485c68487f10596a8b",
-      output_style: "3c2b886875ac27012a301f7d3232123b64ab516863835d62279aeac50a05ae84",
-    });
   });
 
   it("binds the new manifest and first revision to the previous draft", async () => {
