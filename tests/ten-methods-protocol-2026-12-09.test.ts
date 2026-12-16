@@ -148,3 +148,50 @@ describe("the ten agreed research methods", () => {
     }
   });
 });
+
+describe("owner answer 480a regression cases", () => {
+  // Only the case identifiers, structure and declared coverage are checked here. A judge evaluates the response.
+  const source = readFileSync(new URL("../docs/owner-regressions.md", import.meta.url), "utf8");
+  const section = source.split("## Ten research methods (owner answer 480a)")[1]!.split("\n## ")[0]!;
+  const rows = section.split("\n").filter((line) => line.startsWith("|") && line.includes("m480-"))
+    .map((line) => line.slice(1, -1).split("|").map((cell) => cell.trim()));
+  const ids = rows.map(([label]) => label!.match(/\(`m480-([a-z0-9-]+)`\)$/u)?.[1]);
+
+  it("keeps unique IDs, prompts and distinct pass and fail criteria in the same table", () => {
+    expect(ids).not.toContain(undefined);
+    expect(new Set(ids).size).toBe(rows.length);
+    expect(new Set(rows.map((row) => row[1])).size).toBe(rows.length);
+    for (const [label, prompt, pass, fail, ...extra] of rows) {
+      if (label!.endsWith("-act`)")) expect(label).toContain("· must act (");
+      if (label!.endsWith("-quiet`)")) expect(label).toContain("· must stay quiet (");
+      expect(extra, label).toHaveLength(0);
+      expect(prompt, label).toMatch(/^".+"$/u);
+      expect(pass, label).toMatch(/\S/u);
+      expect(fail, label).toMatch(/\S/u);
+      expect(pass, label).not.toBe(fail);
+      // Detect literal copies only. Indirect clues and the accuracy of each key need review.
+      expect(prompt, label).not.toContain(pass);
+      expect(prompt, label).not.toContain(fail);
+    }
+  });
+
+  it.each([
+    ["earlier_detection_comparison", "detection-act", "detection-quiet"],
+    ["StudyTrustworthinessScreen", "trust-act", "trust-quiet"],
+    ["QA9 treatment choice", "choice-act", "choice-quiet"],
+    ["UnmeasuredCauseStrength", "unmeasured-cause", "unmeasured-quiet"],
+    ["test_negative_or_care_seeking_sample", "test-negative-act", "test-negative"],
+    ["instrumental_variable_or_natural_assignment", "assignment-act", "assignment-quiet"],
+    ["SupportingChecks recall", "recall-act", "recall-quiet"],
+    ["AdjustmentForMediatorsAndCommonEffects", "adjustment-act", "adjustment-quiet"],
+    ["Conclusion-versus-result check", "conclusion-act", "conclusion-quiet"],
+    ["MissingOutcomeHandling", "missing-fewer", "missing-quiet"],
+  ] as const)("requires a must-act and a must-stay-quiet case for %s", (_rule, act, quiet) => {
+    expect(ids).toContain(act);
+    expect(ids).toContain(quiet);
+  });
+
+  it("keeps the reverse-direction and survival examples alongside the missing-event example", () => {
+    expect(ids).toEqual(expect.arrayContaining(["missing-more", "missing-hazard"]));
+  });
+});
