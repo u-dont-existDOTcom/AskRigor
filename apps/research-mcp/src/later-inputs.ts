@@ -333,6 +333,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   search_pubmed: { ...DISCOVERY_SEARCH_INPUTS },
   search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
+  extract_youtube_video_claims: {
+    claim_domain: z.enum(["health", "other"]).optional(),
+  },
   search_youtube: {
     channel_id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/u).optional()
       .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel."),

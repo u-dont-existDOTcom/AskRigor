@@ -242,6 +242,7 @@ import { callerListAtLevel, callerListOutputSchema, callerListSummary, checkCall
 import {
   EXTRACT_YOUTUBE_VIDEO_CLAIMS,
   EXTRACT_YOUTUBE_VIDEO_CLAIMS_DESCRIPTION,
+  VIDEO_OTHER_DOMAIN_GUIDANCE,
   extractYoutubeVideoClaims,
   extractYoutubeVideoClaimsInputSchema,
   extractYoutubeVideoClaimsOutputSchema
@@ -4286,7 +4287,7 @@ export function commentsShownSentence(shown: number, retrieved: number): string 
 // itself for health claims, isn't in Gemini's catalog.
 export const VIDEO_DETAILS_ONLY = "These are the video's details from YouTube (title, description, channel, duration, " +
   "tags and counts), not what is said or shown in it; for its health claims, extract_youtube_video_claims reads the " +
-  "video itself.";
+  "video itself. " + VIDEO_OTHER_DOMAIN_GUIDANCE;
 export const VIDEO_DETAILS_ONLY_GEMINI = "These are the video's details from YouTube (title, description, channel, " +
   "duration, tags and counts), not what is said or shown in it.";
 

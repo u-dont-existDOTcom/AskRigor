@@ -859,12 +859,13 @@ AskRigor#431 (7 November 2026; released 9 November 2026) adds two notes, one lat
 run fact-checked a video whose 22 claims `extract_youtube_video_claims` listed, answered a few of them, cited with
 markers no reader could follow and never called `finalize_research`:
 
-- **Every listed claim accounted for.** Each claim the extraction lists has an id, the video's ID and its place in the
-  list (`<video>#3`), which the reading's `youtube_video_claims` receipt fixes exactly (the video and how many claims it
-  listed); the extraction's text says the answer accounts for every claim and is unchecked until this check runs.
-  `later_inputs.claim_coverage` gives each id's status: `assessed`, `limited` (with `reason`, a few words),
-  `unresolved` or `not_addressed`. The check compares the ids with the receipts passed here, using each video's latest
-  reading in claims mode: a listed claim with no status, or declared `not_addressed`, is a note, which says that the
+- **Every listed claim accounted for.** The default health reading gives the third claim the id `<video>#3`.
+  For a question outside health, call `extract_youtube_video_claims` with `later_inputs.claim_domain` set to
+  `other`. It asks for factual and evaluative claims on any subject and gives its third claim the id
+  `<video>:other#3`. For a pending reading send only its continuation token. Pass both receipts if both lists matter.
+  The check uses the latest signed count for each video and domain separately. Each listed id needs a status in
+  `later_inputs.claim_coverage` of `assessed`, `limited` (with `reason`, a few words), `unresolved` or `not_addressed`.
+  The extraction alone leaves the answer unchecked. A missing status or `not_addressed` produces a note saying the
   answer must call itself partial at its start and name the claims it did not assess; an id no receipt lists, and a
   `limited` entry without a reason, are notes too. Limit: whether the answer really assesses a claim is meaning, which
   the check doesn't judge; it reads only the declared statuses, and claims a person pastes as text have no ids.
