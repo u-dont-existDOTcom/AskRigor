@@ -4209,7 +4209,7 @@
    CannotAutomaticallySupport: human clinical benefit, dose, incidence, or safety.
   </Design>
 
-  <Rule name="UnitsAssignedAndAnalysed">
+  <Rule name="UnitsAssignedAndAnalysed" priority="High">
    For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a
    plot, a batch, a group), what was measured, and what the analysis counted as independent. Where measurements
    are linked (the same person or unit measured more than once or under both conditions, matched pairs, members of

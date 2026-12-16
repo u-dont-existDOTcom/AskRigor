@@ -76,7 +76,7 @@ describe("529a: reading rules, DesignClaimMatch's timing and the chart rule (HRP
   it("adds UnitsAssignedAndAnalysed word for word, just before DesignClaimMatch in StudyDesignCapabilityMatrix", () => {
     const rule = only("UnitsAssignedAndAnalysed");
     expect(rule).toMatchObject({ tag: "Rule", section: "StudyDesignCapabilityMatrix" });
-    expect(rule.text).toBe(`<Rule name="UnitsAssignedAndAnalysed">\n   ${UNITS}\n  </Rule>`);
+    expect(rule.text).toBe(`<Rule name="UnitsAssignedAndAnalysed" priority="High">\n   ${UNITS}\n  </Rule>`);
     expect(hrp.text).toContain(`  </Design>\n\n  ${rule.text}\n\n  <Rule name="DesignClaimMatch" priority="Critical">`);
   });
 
