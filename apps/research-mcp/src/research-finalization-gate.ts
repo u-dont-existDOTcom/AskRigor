@@ -3444,8 +3444,8 @@ export function finalizeResearch(
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead) {
         outsideDepthChecks.set(index, joinRules(
-          rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts; keep the outside-reading declaration and pass its matching lead research_receipt from acquire_open_full_text, or both full-text route-failure receipts at least a minute apart. `,
-          rule`Try the PubMed open copy when listed before treating the source as a lead.`));
+          rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts. `,
+          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`));
       } else {
         addBlockingStep("read_depth", "declaration", step);
       }

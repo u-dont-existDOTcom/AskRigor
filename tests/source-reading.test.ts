@@ -327,7 +327,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       for (const receipts of [[failure(0)], [failure(0), failure(59)]]) {
         const steps = run(receipts).next_steps.join(" ");
         expect(steps).toContain(unsupported);
-        expect(steps).toContain("both full-text route-failure receipts at least a minute apart");
+        expect(steps).toContain("two full-text route-failure receipts at least a minute apart");
         expect(steps).not.toContain("give read_depth partial_text");
       }
       const pmcid = `PMC${PMID}`;
@@ -342,7 +342,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       for (const receipts of [[PUBMED], [PUBMED, unrelated]]) {
         const steps = run(receipts).next_steps.join(" ");
         expect(steps).toContain(unsupported);
-        expect(steps).toContain("keep the outside-reading declaration and pass its matching lead research_receipt");
+        expect(steps).toContain("If it was read in full through another tool, keep that declaration and pass its lead research_receipt");
         expect(steps).not.toContain("give read_depth partial_text");
         expect(run([...receipts, blocked]).next_steps).toEqual([]);
       }
