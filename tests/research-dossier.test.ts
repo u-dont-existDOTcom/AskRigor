@@ -20,6 +20,9 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
+import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { personBundleOf, personDigestOf, parsePersonReply } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { ruleReply } from "./helpers/atlas-person-fixtures.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import {
   RESEARCH_DOSSIER_SHAPE,
@@ -723,7 +726,9 @@ describe("finalize_research saves the dossier of a free contributor's research",
     { show: true, held: true, status: "not shown on a public page" },
     { show: true, held: false, mark: true, status: "waiting for its privacy reading (will show if it passes)" },
     { show: true, held: true, mark: true, status: "not shown on a public page" },
-  ])("reports the saved finding ($status) independently of a private dossier", async ({ show, held, status, mark }) => {
+    { show: true, held: false, mark: true, reading: "passed", status: "public at https://askrigor.com/atlas/findings/P-1001" },
+    { show: true, held: false, mark: true, reading: "parked", status: "not shown on a public page" },
+  ])("reports the saved finding ($status) independently of a private dossier", async ({ show, held, status, mark, reading }) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const publications = new InMemoryAtlasPublicationStore();
     const library = new FindingsSaveService({
@@ -736,13 +741,36 @@ describe("finalize_research saves the dossier of a free contributor's research",
       publisher: new AtlasCardPublisher({ store: publications, showOnPages: show }),
     });
     const dossiers = new InMemoryResearchDossierStore();
+    const person = new InMemoryAtlasPersonClaims();
+    const source = new InMemoryAtlasPageSource({ publications, ...(mark ? {
+      personClaims: { since: "2026-11-21T00:00:00Z", store: person } } : {}) });
     const finalize = finalizeTool({ researchContributorAccessService: await accessService(), findingsLibrary: true,
-      researchDossiers: dossiers, atlasLookupSource: new InMemoryAtlasPageSource({ publications, ...(mark ? {
-        personClaims: { since: "2026-11-21T00:00:00Z", store: new InMemoryAtlasPersonClaims() } } : {}) }),
+      researchDossiers: dossiers, atlasLookupSource: source,
       findingsSave: async (input, context) => {
-        const saved = await library.save(input, context);
+        const reports: Array<() => void> = [];
+        const saved = await library.save(input, reading === undefined ? context : {
+          ...context, onPublication: (card, rows) => { reports.push(() => context.onPublication?.(card, rows)); }
+        });
         // Exercise the case where the background publisher and page read finish before the line is rendered.
         await library.publicationsSettled();
+        if (reading !== undefined) {
+          // The row is published, not held. Simulate the privacy reader finishing before the observer reads the page.
+          const raw = await loadAtlasFinding(new InMemoryAtlasPageSource({ publications }), "P-1001");
+          expect(raw?.finding.status.kind).toBe("unreviewed");
+          const finding = raw!.finding;
+          const digest = personDigestOf(finding);
+          if (reading === "passed") {
+            const bundle = personBundleOf(finding, []);
+            const parsed = parsePersonReply(ruleReply(bundle, () => undefined), finding, bundle);
+            if (!parsed.ok) throw new Error(parsed.problem);
+            await person.saveReading({ publicationNumber: "P-1001", digest, sentences: parsed.sentences,
+              model: "synthetic-privacy-reader", at: new Date().toISOString() });
+          } else {
+            expect(await person.recordFailure({ publicationNumber: "P-1001", digest,
+              at: new Date().toISOString(), limit: 1, reason: "synthetic refusal" })).toMatchObject({ parked: true });
+          }
+          for (const report of reports) report();
+        }
         await new Promise<void>((resolve) => setImmediate(resolve));
         return saved;
       },
@@ -764,7 +792,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(result.structuredContent?.findings_card).toMatchObject({ saved: { status: "saved", card_id: "ARF-0042" } });
     expect(JSON.stringify(result.content)).toContain(line);
     expect(JSON.stringify(result.content)).not.toContain("card_reference");
-    if (held) expect(JSON.stringify(result.content)).not.toContain("/atlas/findings/P-1001");
+    if (held || reading === "parked") expect(JSON.stringify(result.content)).not.toContain("/atlas/findings/P-1001");
   });
 
   it("asks for nothing and saves nothing without the dossiers' store, and refuses a dossier the checks fail", async () => {
