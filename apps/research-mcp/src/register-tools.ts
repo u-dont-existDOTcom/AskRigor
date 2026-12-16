@@ -576,10 +576,11 @@ function designReadingAid(
   if (protocol !== "hrp" || !selector?.split(",").some((part) => part.trim() === name)) return "";
   const design = sections.find((section) => section.name === name);
   if (!design || !ranges.some(([, end]) => end === design.byte_end_exclusive)) return "";
-  return "\nReading aid. When a study claim depends on what participants noticed or knew, distinguish what the " +
-    "design measured from what the cues made likely and what remains unknown. Hiding the purpose does not show " +
-    "that people missed a conspicuous cue. Establish any claimed effect independently with a matched comparison " +
-    "before testing whether awareness explains the effect or changes what people report.";
+  return "\nAskRigor study design note. When a claim depends on what participants noticed or knew, the design " +
+    "can show what was checked and what remains unknown. A conspicuous cue can make recognition likely even " +
+    "when the purpose was hidden. That inference differs from measured awareness. Testing whether awareness " +
+    "explains an effect or changes what people report first requires independent evidence of the effect from " +
+    "a comparison that holds other conditions constant.";
 }
 
 /** A receipt for one page requires that page to contain every core section in full. */

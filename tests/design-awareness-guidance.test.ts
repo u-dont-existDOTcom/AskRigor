@@ -14,7 +14,7 @@ import { builtContent, CLAUDE_APP_RESULT_CHARACTERS, CLAUDE_CODE_INLINE_CHARACTE
   from "./helpers/text-payload.js";
 
 const DESIGN = "StudyDesignCapabilityMatrix";
-const INTRO = "When a study claim depends on what participants noticed or knew";
+const INTRO = "AskRigor study design note.";
 const SECRET = "synthetic-design-guidance-tests-only";
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 const summary = (r: CallToolResult) => r.content[0]?.type === "text" ? r.content[0].text : "";
@@ -44,11 +44,11 @@ describe("study claims about what participants noticed or knew", () => {
       }) as CallToolResult;
       const line = summary(response);
       expect(response.content).toHaveLength(1);
-      expect(line).toContain(INTRO);
-      expect(line).toContain("what the design measured from what the cues made likely and what remains unknown");
-      expect(line).toContain("Hiding the purpose does not show that people missed a conspicuous cue");
-      expect(line).toContain("effect independently with a matched comparison before testing whether awareness");
-      expect(line).toContain("explains the effect or changes what people report");
+      expect(line).toContain(INTRO + " When a claim depends on what participants noticed or knew, the design " +
+        "can show what was checked and what remains unknown. A conspicuous cue can make recognition likely even " +
+        "when the purpose was hidden. That inference differs from measured awareness. Testing whether awareness " +
+        "explains an effect or changes what people report first requires independent evidence of the effect from " +
+        "a comparison that holds other conditions constant.");
       expect(line.endsWith(PROTOCOL_PAGE_IN_STRUCTURED_CONTENT)).toBe(true);
 
       const { text, sections, manifest } = await loadProtocolSectionSnapshot("hrp");
