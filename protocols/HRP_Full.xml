@@ -4318,6 +4318,15 @@
    outcomes over surrogate biomarkers when the clinical claim concerns outcomes.
   </Rule>
 
+  <Rule name="MinimalImportantDifferenceAndCoreOutcomes" priority="High">
+   For a continuous symptom or function scale, before judging whether a change matters to patients, find a minimal
+   important difference, preferring estimates anchored on what patients notice over rules of thumb such as half a
+   standard deviation, and say how it was set. Judge the whole interval, with harms and burden, against it; a
+   difference in group averages below it can still matter to some people, so check the share who reached it, where
+   reported. For a claim that something works, note outcomes left out of an agreed core outcome set, preferably one
+   built to the COS-STAD standards.
+  </Rule>
+
   <Rule name="AbsoluteImpact" priority="Critical">
    Report absolute risk, absolute difference, baseline risk, time horizon, and raw counts alongside relative measures.
   </Rule>
@@ -4331,6 +4340,15 @@
   <Rule name="Multiplicity" priority="High">
    Audit multiple outcomes, time points, overlapping risk windows, subwindows, products, doses, subgroups, interim looks,
    model choices, and unregistered analyses. Check whether aggregation cancels materially different interval-specific effects.
+  </Rule>
+
+  <Rule name="ResultsThatDependOnAnalysisChoices" priority="High">
+   When a result comes from an analysis that was not preregistered, or departs from its plan, and other defensible
+   choices could change the conclusion, look for robustness, specification-curve, multiverse or many-analyst checks,
+   and report where the credible estimates cluster and which choices move it most. If there are none, name the two or
+   three choices that matter most and call the result conditional on them; stability across choices does not rule out
+   a flaw in the design. Do not average results that answer different questions, or read the share of significant
+   analyses as the chance the effect is real.
   </Rule>
 
   <Rule name="Heterogeneity" priority="High">
@@ -4364,9 +4382,33 @@
    A pooled estimate cannot repair systematically biased inputs, incompatible endpoints, or incomparable populations.
   </Rule>
 
+  <Rule name="MissingStudiesAndPredictionIntervals" priority="High">
+   When an effect pooled from separate studies supports a conclusion, check for studies and outcomes never reported
+   (in trials, registered ones without results), and note when small studies show larger effects, which can be bias or
+   a real difference between the studies. For a random-effects pooling, report the prediction interval beside the
+   pooled interval, or say there are too few studies for a useful one. Treat funnel plots, which need about ten or
+   more studies, and bias-adjusted estimates as checks of sensitivity, not proof.
+  </Rule>
+
+  <Rule name="LowPowerOverstatesSignificantEffects" priority="High">
+   When a significant benefit or effect rests on low power (a small study of a modest effect, few events, or a trial
+   stopped early for benefit with few events), say its size is likely overstated and, at very low power, that even its
+   direction may be wrong; prefer larger or completed studies of equal or stronger design; otherwise say the true
+   effect is likely closer to zero, without inventing a correction. This never discounts a harm signal or a measured
+   exceedance.
+  </Rule>
+
   <Rule name="ModelCalibration" priority="High">
    For prediction models, inspect calibration, discrimination, overfitting, internal versus external validation,
    missing-data handling, and performance in the target population.
+  </Rule>
+
+  <Rule name="AIPerformanceClaims" priority="High">
+   When judging how accurately an AI or machine-learning system performs, check a fair baseline; whether its test
+   items could have been in its training data; whether the test measures the skill claimed; whether information from
+   the test leaked into building or choosing the model; whether results hold on new unseen items, and for prompted or
+   random systems across prompt wordings and repeated runs; calibration, for probability outputs; and what its errors
+   cost. Mark a fact nobody published as unknown, and withhold a verdict only when the known flaws do not settle it.
   </Rule>
 
   <Rule name="CausalInferenceDiscipline" priority="High">
