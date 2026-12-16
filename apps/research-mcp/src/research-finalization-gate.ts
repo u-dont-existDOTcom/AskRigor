@@ -1,7 +1,7 @@
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  mergeLaterInputs, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
+  balanceSchema, mergeLaterInputs, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -2020,6 +2020,8 @@ export interface FinalizeResearchOptions {
    * not find in a text it fetched. Without it, every result is as it was. It changes nothing the check stops.
    */
   closingComparison?: boolean;
+  /** Development account display only (owner answer 525.6a). */
+  sameDepth?: boolean;
   /** Each comparison sentence as looked up after this check's earlier pass (owner answer 416a), by its entry. */
   comparisonSentenceLookups?: readonly ComparisonSentenceLookup[];
   /** Request-local observations for the preview. The final check never reads them to make a decision. */
@@ -2092,9 +2094,10 @@ interface VideoAudit {
 }
 
 export function finalizeResearch(
-  rawInput: unknown,
+  request: unknown,
   options: FinalizeResearchOptions
 ): FinalizeResearchOutput {
+  const { ordinary: rawInput, declaration } = splitBalance(request);
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
@@ -5151,7 +5154,7 @@ export function finalizeResearch(
     ? "stopped"
     : nextSteps.length > 0
       ? "not_ready"
-      : limits.length > 0
+      : limits.length > 0 || options.sameDepth === true
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
@@ -5769,7 +5772,59 @@ export function finalizeResearch(
       limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE : limit)
     });
   }
+  // Compute only after signing and preparing the judge input. The receipt counts ordinary limits alone.
+  if (options.sameDepth === true) parsedOutput.limits.push(...balanceLimits(declaration, input.key_sources, sourceReadings));
   return parsedOutput;
+}
+
+/** Owner answer 525.6a. Read only declared sides and the existing reading check's result.
+ * Keep all trial text out of rule checks, carry-forward, reports, receipts and the judge. */
+export function balanceLimits(declaration: unknown,
+  keys: readonly { id: string; read_depth?: string | undefined }[],
+  readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
+): string[] {
+  if (declaration === undefined) return ["Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable."];
+  const parsed = balanceSchema.safeParse(declaration);
+  if (!parsed.success) {
+    const path = parsed.error.issues[0]?.path ?? [];
+    return [`Check later_inputs.balance${path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("")}: invalid declaration.`];
+  }
+  const balance = parsed.data;
+  if (!balance.applies) return [`The AI declared that this rule does not apply: ${balance.reason}.`];
+  const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
+  const full = new Set(["full_text_audited", "full_text_read", "atlas_checked"]);
+  const sources = new Map<string, boolean>();
+  for (const source of keys) {
+    const key = normalizeIdentifier(source.id);
+    if (sources.has(key)) continue;
+    const reading = checked.get(key);
+    sources.set(key, reading === "other_tool" ? full.has(source.read_depth ?? "") : full.has(reading ?? ""));
+  }
+  const benefits = new Set<string>();
+  const harms = new Set<string>();
+  const notes: string[] = [];
+  for (const { id, side } of balance.sources) {
+    const key = normalizeIdentifier(id);
+    if (!sources.has(key)) {
+      notes.push(`later_inputs.balance.sources names ${id}, which key_sources does not list.`);
+      continue;
+    }
+    if (side !== "harm") benefits.add(key);
+    if (side !== "benefit") harms.add(key);
+  }
+  const b = [...benefits].filter((key) => sources.get(key)).length;
+  const h = [...harms].filter((key) => sources.get(key)).length;
+  const count = `Reading behind each side: benefits, ${b} of ${benefits.size} sources read in full; harms, ${h} of ${harms.size} read in full.`;
+  if (!harms.size) notes.push("No source in this answer is listed as evidence on harms.");
+  if (!benefits.size) notes.push("No source in this answer is listed as evidence on benefits.");
+  if (h < b) notes.push(`The harm side rests on fewer sources read in full (${h}) than the benefit side (${b}).`);
+  if (b < h) notes.push(`The benefit side rests on fewer sources read in full (${b}) than the harm side (${h}).`);
+  for (const { outcome, state } of balance.outcomes) {
+    if (state === "not_searched") notes.push(`Not searched: ${outcome}.`);
+  }
+  if (balance.nonaction === "not_searched") notes.push("Doing nothing was not searched as an option.");
+  if (balance.same_group === "not_available") notes.push("The answer has no benefit and harm figures for the same group and period.");
+  return [count, ...notes];
 }
 
 /** What the card's later shape adds for a video the person named (owner answer 307b), as a note. */
