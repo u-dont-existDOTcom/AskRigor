@@ -2230,6 +2230,7 @@ describe("the Health pages (owner answer 229a)", () => {
     const legacy = await serve(pages(source));
     const legacyHealth = (await text(legacy, "/atlas/health")).body;
     expect(legacyHealth).not.toContain("By kind");
+    expect(legacyHealth).toContain("Diet and weight");
     expect(legacyHealth).toContain('<meta name="description" content="Every health finding in the AskRigor Atlas, each under one subcategory.">');
     const legacyFinding = (await text(legacy, `/atlas/findings/${shown.effect}`)).body;
     expect(legacyFinding).not.toContain("Also in");
@@ -2251,6 +2252,8 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(kinds).not.toContain('href="/atlas/health/toxins-and-detox"');
     expect(kinds).toContain('<li>Supplements <span class="meta">(nothing yet)</span></li>');
     expect(problems).not.toContain("Supplements");
+    expect(problems).toContain("<li>Weight ");
+    expect(health).not.toContain("Diet and weight");
     expect(kinds).not.toContain("Society and history");
     expect(other).toContain('href="/atlas/society-and-history">Society and history</a>');
 
@@ -2288,6 +2291,27 @@ describe("the Health pages (owner answer 229a)", () => {
     const link = '<a href="/atlas/society-and-history">See the findings about society and history</a>';
     expect((await text(legacy, "/atlas")).body).not.toContain(link);
     expect((await text(reader, "/atlas")).body).toContain(link);
+  });
+
+  it("shows Weight at the existing address, in the trail and in extra places only for readers", async () => {
+    const { source, shown, placements } = await placed();
+    await placements.setPlacements([
+      { itemNumber: shown.effect, categoryKey: "health", subcategoryKey: "diet-and-weight" },
+      { itemNumber: shown.hip, categoryKey: "health", subcategoryKey: "sleep",
+        alsoIn: [{ categoryKey: "health", subcategoryKey: "diet-and-weight" }] },
+    ], at);
+    const legacy = await serve(pages(source));
+    const reader = await serve(pages(source, { readerPages: true }));
+    const path = "/atlas/health/diet-and-weight";
+    expect((await text(legacy, path)).body).toContain("<h1>Diet and weight</h1>");
+    const weight = (await text(reader, path)).body;
+    expect(weight).toContain("<h1>Weight</h1>");
+    expect(weight).toContain("<title>Weight | AskRigor Atlas</title>");
+    expect(weight).toContain('content="Weight: findings in the AskRigor Atlas."');
+    const link = '<a href="/atlas/health/diet-and-weight">Weight</a>';
+    expect((await text(reader, "/atlas/health")).body).toContain(link);
+    expect((await text(reader, `/atlas/findings/${shown.effect}`)).body).toContain(" › " + link);
+    expect((await text(reader, `/atlas/findings/${shown.hip}`)).body).toContain("Also in: " + link);
   });
 
   it("keeps all 22 old Health addresses reachable with reader pages enabled", async () => {

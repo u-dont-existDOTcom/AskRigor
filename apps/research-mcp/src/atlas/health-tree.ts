@@ -70,7 +70,7 @@ export const READER_HEALTH: AtlasCategory = Object.freeze({
   ...HEALTH,
   subcategories: Object.freeze([
     ...HEALTH.subcategories.filter(({ key }) => key !== "supplements" && key !== "toxins-and-detox")
-      .map((entry) => Object.freeze({ ...entry, group: "problem" as const })),
+      .map(({ key, label }) => Object.freeze({ key, label: key === "diet-and-weight" ? "Weight" : label, group: "problem" as const })),
     Object.freeze({ key: "lungs-breathing-and-allergies", label: "Lungs, breathing and allergies", group: "problem" as const }),
     Object.freeze({ key: "cancer", label: "Cancer", group: "problem" as const }),
     kind("vaccines", "Vaccines"),
