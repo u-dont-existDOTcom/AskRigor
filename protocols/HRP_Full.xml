@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.54" revisionDate="2026-12-03" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-09" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -55,6 +55,13 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.55" priority="High">
+   Owner answer 480a (2026-12-08): ten research methods become rules. StudyDesignCapabilityMatrix adds
+   earlier_detection_comparison, test_negative_or_care_seeking_sample and instrumental_variable_or_natural_assignment.
+   QA9 adds treatment chosen because of the condition; SupportingChecks adds exposure recalled after the outcome.
+   New rules: StudyTrustworthinessScreen, UnmeasuredCauseStrength, AdjustmentForMediatorsAndCommonEffects and
+   MissingOutcomeHandling. The final check's blocking scope is unchanged.
+  </Revision>
   <Revision version="20.6.54" priority="High">
    Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and
    presentation. The final check's blocking scope is unchanged.
@@ -3984,6 +3991,7 @@
     natural, expected, inevitable, coincidental, merely overlapping, or sufficient until it is quantified or supported
     by an appropriate comparison: label it a candidate null explanation and state the evidence required to distinguish
     it from a causal effect.
+    When a person's or unit's condition, outlook or early signs of the outcome influence starting, choosing, changing or stopping an exposure, ask whether that reason also predicts the outcome. Check whether studies compared new users of plausible alternatives for the same reason, separated former from never-users, and, where early signs could prompt exposure, used a prespecified lag fitted to how long the outcome takes to show; lags can also remove genuine acute effects. Seek such comparisons where relevant. If reasons or timing were unmeasured, state the causal limit.
    </Step>
    <Step id="QA10" name="Congruence">
     Test component, product, bundle, cumulative-schedule, program, and endpoint-layer congruence
@@ -4033,6 +4041,7 @@
    risk, rate, or hazard ratio, self-controlled relative incidence, correlation coefficient, or causal attribution.
    Audit loss to follow-up, missing baseline measurements, exclusions after enrollment, complete-case analysis, and
    differential reporting, and compare event counts with the analysis denominator, not an inappropriate enrolled one.
+   Where a comparison between groups rests on exposure recalled after the outcome was known, by participants or people answering for them, establish from the report when and how it was collected, whether those answering or asking knew the outcome or the hypothesis, and whether it was checked against records made beforehand; look for studies that used such records. Forgetting that affects the compared groups alike is a different error. Where recall could differ between groups and was not checked, say the association may partly reflect reporting, without assuming its direction.
    When aggregate and subgroup findings differ, inspect stratification by geography, treatment round, burden, age, sex,
    severity, and surveillance method before declaring contradiction. Conditioning on hospitalization, referral, testing,
    survival, treatment receipt, or having an adverse event can create associations absent from the source population.
@@ -4040,6 +4049,10 @@
    elevating subgroup or cofactor findings. Weigh frequency and consequence: a rare catastrophic event may justify
    screening, while a frequent mild event may carry less clinical weight. Report confidence, credible, or prediction
    intervals when available.
+  </Rule>
+
+  <Rule name="MissingOutcomeHandling" priority="High">
+   Where a relied-on outcome has missing data, give numbers by group, stated reasons, timing, handling and assumptions. Say whether the report shows the conclusion surviving plausible assumptions less favourable to the claimed effect. If no such analysis is reported, calculate an overturning threshold when published inputs support the effect measure and time horizon being challenged; show assumptions for both groups and arithmetic. Label simpler calculations as approximations, not reconstructions of the reported result. Otherwise state which inputs are lacking. Stated reasons inform plausibility but do not establish missing outcomes.
   </Rule>
 
   <Rule name="RiskContextualization" priority="Critical">
@@ -4142,6 +4155,11 @@
    CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.
   </Design>
 
+  <Design id="instrumental_variable_or_natural_assignment">
+   CanSupport: causal estimates when assignment strongly changes exposure and the report justifies, for this assignment, independence from outcome causes, absence of other causal routes, and the assumptions identifying the effect size. An effect among those whose exposure the assignment changed requires that it moved no one the opposite way; other readings require their own justification. Cutoff estimates require continuity of otherwise expected outcomes. Inherited variants may represent lifelong exposure differences.
+   CannotAutomaticallySupport: effects in everyone, effects of starting an intervention, or equivalence to randomized treatment. Tests finding no violation do not establish the assumptions. Randomizing an offer establishes a randomized comparison of offers, not necessarily of uptake.
+  </Design>
+
   <Design id="bundle_or_program_evaluation">
    CanSupport: the effect of the tested bundle, schedule, implementation package, or program in the observed context.
    CannotAutomaticallySupport: the isolated contribution of each component, a different sequence or cumulative exposure, or transport to a materially different implementation system.
@@ -4160,6 +4178,11 @@
   <Design id="case_control">
    CanSupport: odds of prior exposure among cases versus controls; efficient rare-outcome analysis.
    CannotAutomaticallySupport: absolute incidence without external denominator data.
+  </Design>
+
+  <Design id="test_negative_or_care_seeking_sample">
+   CanSupport: associations with the tested-for outcome under the stated eligibility criteria, including medically attended or hospitalised illness; causal effects when confounding, comparable exposure opportunity, test accuracy, effects on comparison illnesses and differential selection between positive and negative groups are adequately addressed.
+   CannotAutomaticallySupport: effects on untested populations, milder or silent infection, or estimates combining different testing reasons without accounting for their selection mechanisms; comparability across clinical definitions, settings or tests.
   </Design>
 
   <Design id="case_only">
@@ -4190,6 +4213,11 @@
   <Design id="diagnostic_accuracy">
    CanSupport: sensitivity, specificity, likelihood ratios, and calibration relative to a reference standard.
    CannotAutomaticallySupport: clinical utility, causal attribution, or improved outcomes.
+  </Design>
+
+  <Design id="earlier_detection_comparison">
+   CanSupport: with randomized invitation, the intended outcome among everyone offered detection, counted from the offer; overdiagnosis and harms from unnecessary investigation or treatment.
+   CannotAutomaticallySupport: real improvement inferred from longer survival after detection, more cases found or found early, or better outcomes within a stage or severity class, whether across screened and unscreened groups, places or periods: earlier timing, preferential detection of slow-progressing conditions, detection of conditions that would never matter, or changed classification can produce each.
   </Design>
 
   <Design id="cross_sectional">
@@ -4236,6 +4264,10 @@
    <Level id="IA-4">Misconduct: a recognized research, reporting, regulatory, or ethical rule was knowingly violated or an authoritative finding supports misconduct.</Level>
    <Level id="IA-5">Confirmed fraud or deliberate concealment: direct documentary, testimonial, adjudicated, or data-manipulation evidence establishes intentional deception.</Level>
   </IntentAttributionScale>
+
+  <Rule name="StudyTrustworthinessScreen" priority="High">
+   Before a study materially determines a conclusion or pooled estimate, reconcile counts and denominators across text, tables and participant flow; check whether summaries and test results are possible for the data type and sample size, whether sources and sites could yield the reported records within the dates, and whether registration matches reporting. For trials, examine unexpectedly similar baseline groups given the allocation method and effects far exceeding comparable trials. Name checks performed and those unavailable or inapplicable. Flags do not establish misconduct. If serious concerns remain unresolved, report the study separately and show conclusions with and without it.
+  </Rule>
 
   <Rule name="RetractionAndAuthorDisputeAudit" priority="Critical">
    A retraction, withdrawal, expression of concern, correction, or reinstatement is a publication-status fact and an
@@ -4355,6 +4387,14 @@
   <Rule name="CausalInferenceDiscipline" priority="High">
    Use causal diagrams, target-trial logic, negative controls, sensitivity analyses, and temporality where appropriate.
    Do not let multivariable adjustment alone imply causality.
+  </Rule>
+
+  <Rule name="UnmeasuredCauseStrength" priority="High">
+   For a consequential causal claim from observational data, state how strong an unmeasured cause would have to be to erase or materially change the estimate and the end of its interval nearest no effect, by a method suited to the design and effect scale. Say whether a cause that strong is plausible here, compared with the measured causes or credible outside evidence; a bare number is not a finding. Where the report does not allow it, say so. The result covers only the bias it models, not selection, measurement or reverse causation, and proves no cause.
+  </Rule>
+
+  <Rule name="AdjustmentForMediatorsAndCommonEffects" priority="High">
+   For causal estimates, look for adjustment, matching or restriction on something the exposure could change, or on a common effect of a cause of the exposure and a cause of the outcome, even one fixed before exposure, and say what follows. Conditioning on a mediator can remove or distort a total effect; conditioning on a common effect or its descendant can create an association. Where available, show comparable estimates with and without that adjustment; neither is automatically less biased. Interpret coefficients causally only where the model identifies that particular effect; otherwise report associations within the model, including prediction coefficients.
   </Rule>
  </StatisticalAndClinicalInterpretation>
 
