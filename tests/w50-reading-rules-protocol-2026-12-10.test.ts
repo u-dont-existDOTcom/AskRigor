@@ -15,16 +15,16 @@ import { undoW50ReadingRules } from "./helpers/undo-w50-reading-rules.js";
 
 // W50, revised in W46 under 529a. Pin exact text, placement, manifest and reversibility.
 const UNITS =
-  "For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a plot,\n   " +
-  "a batch, a group), what was measured, and what the analysis counted as independent. Where measurements are linked\n   " +
-  "(the same person or unit measured more than once or under both conditions, matched pairs, members of one assigned\n   " +
-  "group), check whether the analysis and its interval take the link into account. If they do not, keep the estimate\n   " +
-  "and say that the printed interval and p-value do not fit the design, which way they most likely err, and whether\n   " +
-  "that could change the conclusion. Linked measurements compared with each other but analysed as separate groups\n   " +
-  "usually have their uncertainty overstated. Linked measurements that share one condition but are counted as\n   " +
-  "independent have it understated, and can show an effect where there is none. Where both occur or the direction\n   " +
-  "cannot be told, say so. Recalculate only from figures the report gives. A mismatch limits the stated precision; it\n   " +
-  "is not by itself a reason to dismiss the study.";
+  "For a comparison that matters, trace assignment or exposure, measurement and the unit treated as independent. When\n   " +
+  "each person or other unit contributes both conditions, explain the pairing in the answer and check the test\n   " +
+  "separately. If the authors applied an independent-groups test to the paired readings, flag that mismatch beside the\n   " +
+  "estimate even when a chart shows the pairs. Distinguish tests on independent unit summaries from tests on the raw\n   " +
+  "readings. Check matched pairs, repeated observations and assignment by group for the same issue. If the analysis is\n   " +
+  "unclear, leave it unresolved. For a mismatch, retain the estimate and explain how the interval and p-value could\n   " +
+  "mislead and whether the conclusion could change. With positive correlation, ignoring a pair across conditions tends\n   " +
+  "to overstate uncertainty in a difference of means. Counting correlated observations within one condition separately\n   " +
+  "can understate it. If effects compete or the direction is unclear, say so. Recalculate only with sufficient\n   " +
+  "reported data.";
 const TIMING =
   "Build both sentences from what the methods show was done, not from the study's labels. Where material, they reflect\n   " +
   "what was assigned and analysed (UnitsAssignedAndAnalysed), and when each measurement was taken relative to the\n   " +
@@ -32,12 +32,13 @@ const TIMING =
   "difference at the times measured. This design cannot establish relief of an already present outcome. A measurement\n   " +
   "cannot serve as the pretreatment baseline if a provoking event intervened between measurement and treatment.";
 const CHART =
-  "A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative to\n   " +
-  "the treatment and to any event between them; show a time that was not measured as not measured, never as zero or as\n   " +
-  "an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs or differences\n   " +
-  "where the report gives them, and otherwise say on the figure that both sets come from the same units. Draw no\n   " +
-  "comparison the reading did not support, and put a limit that changes the reading on the figure itself. Where the\n   " +
-  "drawing tool cannot show this, use a table or words beside the figure.";
+  "On a chart or table comparing two observations per person, make clear that each pair comes from one participant.\n   " +
+  "For other units, show the corresponding link. Show reported pairs or their differences when available. With only\n   " +
+  "aggregate results, state what the two sets have in common on the figure without inventing individual values. Check\n   " +
+  "the analysis as well (UnitsAssignedAndAnalysed). If a test for unrelated groups ignored those pairs, flag it on the\n   " +
+  "display even if the pairing is visible. Give measurement times relative to the intervention and any intervening\n   " +
+  "event. Mark relevant gaps without substituting zero or an earlier value. Keep material limits next to the result\n   " +
+  "and use adjacent text if the display cannot carry them.";
 
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const record = JSON.parse(readFileSync(new URL(
