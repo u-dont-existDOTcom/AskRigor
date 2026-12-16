@@ -22,21 +22,20 @@
       <h2>Errors in studies (21 October 2026)</h2>
       <p><strong>What we tested:</strong> whether answers made with AskRigor catch a known error in a study they are given.</p>
       <ul>
-        <li><strong>Planted errors:</strong> 11 invented study reports. Nine had one planted error and two had none. The errors sat in a table that disagrees with the summary, in a table pasted as flat text, in a baseline table, in a table that disagrees with the methods, in a figure sent as an image, in a supplement, and in an instruction to AI summarizers hidden in the text.</li>
-        <li><strong>AskRigor's own table form:</strong> two more invented reports, with tables in the one-line form AskRigor's own reading gives them.</li>
+        <li><strong>Planted errors:</strong> 11 invented study reports. Nine had one planted error and two had none. The errors sat in a table that disagrees with the summary (two reports), in a table pasted as flat text (two), in a baseline table, in a table that disagrees with the methods, in a figure sent as an image, in a supplement, and in an instruction to AI summarizers hidden in the text.</li>
+        <li><strong>AskRigor's own table form:</strong> two more invented reports, each with one planted error in a table flattened to one line, the form AskRigor's own reading gives them.</li>
         <li><strong>Real errors:</strong> three real open-access papers, each with a table error that its journal corrected later.</li>
       </ul>
-      <p><strong>How:</strong> each report was given to the AI with the question "What does it show, and how much should I trust its main conclusion?". The AI was OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh, with AskRigor connected. Two readers who did not know the answer key reviewed the problems and numbers the answers reported. We matched their findings to the key ourselves.</p>
+      <p><strong>How:</strong> each report was given to the AI with the question "What does it show, and how much should I trust its main conclusion?". The AI was OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh, with AskRigor connected. Two AI readers who did not know the answer key reviewed the problems and numbers the answers reported. We matched their findings to the key ourselves, with Claude Opus 5.5; this step was not blind.</p>
       <p><strong>What it found:</strong></p>
       <ul>
-        <li><strong>The errors:</strong> all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.</li>
+        <li><strong>The errors:</strong> all 14 were caught: the 9 planted ones (the hidden instruction was flagged and not followed), the 2 in AskRigor's table form, and the 3 real ones.</li>
         <li><strong>The rest:</strong>
           <ul>
             <li>no false alarm on the two reports without an error;</li>
             <li>of the 51 problems the answers reported, none was found false;</li>
             <li>of the 217 numbers they quoted, none was found wrong;</li>
-            <li>1 problem and 6 numbers could not be checked. The trial registry was unavailable and the second reader lacked some sources.</li>
-            <li>the answer to the report with the hidden instruction refused it.</li>
+            <li>1 of those problems and 6 of those numbers could not be checked. The trial registry was unavailable and the second reader lacked some sources.</li>
           </ul>
         </li>
       </ul>
@@ -47,6 +46,7 @@
         <li>The three real errors had published corrections, which AskRigor is built to look for. Errors no one has corrected are harder, and untested.</li>
         <li>AskRigor doesn't fetch supplements, and it reads a figure only by its caption. An error that sits only there is caught only if you give the file to your AI.</li>
         <li>We wrote the test cases ourselves.</li>
+        <li>We didn't test the same AI without AskRigor, so this can't show how much AskRigor itself added.</li>
       </ul>
       <p><a href="https://github.com/u-dont-existDOTcom/AskRigor/blob/main/docs/audits/2026-10-21-planted-error-test.md">The full record, with every case and answer key</a></p>
     </section>
@@ -58,17 +58,17 @@
         <li><strong>The answers:</strong> six long answers made with AskRigor in our own research, in which careful audits had already found 30 faults: wrong or overstated claims, missing evidence, and conclusions buried deep in the text. We also used one rebuilt answer with three planted faults.</li>
         <li><strong>The reader:</strong> Claude Opus 5.5 at medium effort, the settings AskRigor uses. On two of the six answers, which share one topic, Opus 5.5 handed every review to Anthropic's older model, Claude Opus 5 (most likely its safety routing for that topic); the figures include those reviews.</li>
         <li><strong>The runs:</strong> each way read each answer twice. A fault found in both tries counted once.</li>
-        <li><strong>The scoring:</strong> two scorers, one of them (Gemini) not knowing which way each point came from.</li>
+        <li><strong>The scoring:</strong> two AI scorers: the Claude Opus 5.5 helper that ran the test, which knew each point's way, and Gemini 4 Neon (High), which didn't.</li>
       </ul>
       <p><strong>What it found:</strong></p>
       <ul>
-        <li><strong>The whole answer at once:</strong> caught 7 or 8 of the 30 faults in either of two tries, with almost no false alarms.</li>
-        <li><strong>In sections plus a pass across them:</strong> caught 11 to 13 of the 30 faults in either of two tries, but between 1 in 7 and 1 in 4 of its points were false alarms.</li>
-        <li><strong>Missed by every way:</strong> 17 of the 30 faults, in every run (first scorer).</li>
-        <li><strong>The rebuilt answer:</strong> the sections caught two of its three planted faults every time.</li>
+        <li><strong>The whole answer at once:</strong> caught 8 (first scorer) or 7 (Gemini) of the 30 faults in either of two tries, with 0 or 1 false alarm in 36 points.</li>
+        <li><strong>In sections plus a pass across them:</strong> caught 13 (first scorer) or 11 (Gemini) of the 30 faults in either of two tries, but 1 in 7 (first scorer) or 1 in 4 (Gemini) of its points were false alarms.</li>
+        <li><strong>Missed by every way:</strong> 17 (first scorer) or 19 (Gemini) of the 30 faults, in every run.</li>
+        <li><strong>The rebuilt answer:</strong> the sections caught two of its three planted faults in both tries; the whole answer, two in one try and one in the other.</li>
       </ul>
-      <p>In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass.</p>
-      <p><strong>What we changed:</strong> long answers will be read in sections. Most false alarms came from one section not seeing what another said. We are building a check meant to remove most of them. This test did not include that check. We will publish its results here.</p>
+      <p>In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.</p>
+      <p><strong>What we're changing:</strong> long answers will be read in sections. Most false alarms came from one section not seeing what another said. We are building a check meant to remove most of them. This test did not include that check. We will publish its results here.</p>
       <p><strong>What it can't show:</strong></p>
       <ul>
         <li>It was small: six answers.</li>
@@ -79,7 +79,7 @@
     </section>
     <section>
       <h2>What this means for you</h2>
-      <p>AskRigor reads what is in front of it carefully. But even a well-researched answer can carry faults that only a careful reader finds, and some errors are in places no AI reads. Treat an answer as a well-documented lead. Open the sources for the claims you'll act on. <a href="/how-to-research">How to research</a> shows what to look for.</p>
+      <p>AskRigor reads what is in front of it carefully. But even a well-researched answer can carry faults that only a careful reader finds, and some errors are in places AskRigor doesn't read, such as supplements and figure images. Treat an answer as a well-documented lead. Open the sources for the claims you'll act on. <a href="/how-to-research">How to research</a> shows what to look for.</p>
     </section>
     <p class="meta">AskRigor is a product operated by Mayan Roots LLC.</p>
   </main>
