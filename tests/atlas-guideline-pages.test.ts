@@ -153,6 +153,17 @@ describe("guideline pilot HTTP", () => {
 });
 
 describe("checked-in review previews", () => {
+  it("applies the same self-funding development and approval criterion to ASH and WHO", () => {
+    const entries = readGuidelines();
+    const ash = entries.find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+    const who = entries.find(e => e.slug === "who-sickle-cell-transfusion-2025")!;
+    expect(ash.checks.funding.status).toBe("Falls short");
+    expect(who.checks.funding.status).toBe("Falls short");
+    expect(ash.sources.payer?.quote).toContain("approved by the ASH Guideline Oversight Subcommittee");
+    expect(who.checks.funding.refs).toContain("hrp-department");
+    expect(renderMarkdown(ash)).toContain("8 are true and 2 are not true. For 2");
+  });
+
   it("matches both the exact slug set and every rendered byte", () => {
     const entries = readGuidelines();
     const previews = renderPreviews(entries);

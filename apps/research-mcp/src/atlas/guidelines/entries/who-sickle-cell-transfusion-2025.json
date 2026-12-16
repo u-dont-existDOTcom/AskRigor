@@ -323,6 +323,32 @@
       "date": "2026-12-12",
       "access": "labelled copy",
       "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "maker-role": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=6",
+      "page": "PDF p. 6, acknowledgements",
+      "quote": "managed the guideline development process",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "maker-draft": {
+      "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7",
+      "page": "PDF p. 7, acknowledgements",
+      "quote": "substantial input from Doris Chou",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "labelled copy",
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+    },
+    "hrp-department": {
+      "url": "https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us",
+      "page": "Overview",
+      "quote": "Department of Sexual and Reproductive Health and Research (SRH) includes",
+      "depth": "extract",
+      "date": "2026-12-16",
+      "access": "official index"
     }
   },
   "checks": {
@@ -376,10 +402,13 @@
       ]
     },
     "funding": {
-      "status": "Documented",
-      "reason": "WHO names three funders and states they did not influence content.",
+      "status": "Falls short",
+      "reason": "WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
       "refs": [
-        "payer"
+        "payer",
+        "maker-role",
+        "maker-draft",
+        "hrp-department"
       ]
     },
     "review": {
@@ -440,9 +469,12 @@
     },
     "funders": {
       "complete": true,
-      "reason": "WHO names three funders and says the advice was independent of them.",
+      "reason": "WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
       "refs": [
-        "payer"
+        "payer",
+        "maker-role",
+        "maker-draft",
+        "hrp-department"
       ]
     }
   },
@@ -681,11 +713,15 @@
   "payers": [
     {
       "name": "UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme",
-      "control": "WHO states that the funding bodies did not influence the content.",
+      "control": "WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.",
       "direct": "no",
       "refs": [
-        "payer"
-      ]
+        "payer",
+        "maker-role",
+        "maker-draft",
+        "hrp-department"
+      ],
+      "indirect": "unknown"
     },
     {
       "name": "WHO Global Noncommunicable Diseases Platform",

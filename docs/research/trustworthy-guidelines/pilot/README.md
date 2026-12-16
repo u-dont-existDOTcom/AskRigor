@@ -94,7 +94,7 @@ Of the 12 things AskRigor looks for, the published record shows that 4 are true.
 
 The World Health Organization says to consider preventive blood transfusions \[giving donated blood\] for pregnant women with sickle-cell disease \[an inherited condition affecting red blood cells\] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.
 
-Of the 12 things AskRigor looks for, the published record shows that 8 are true and 1 is not true. For 3, AskRigor can't tell from what was published. The more that are true, the better.
+Of the 12 things AskRigor looks for, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can't tell from what was published. The more that are true, the better.
 
 **Step 2 · Direct link on the panel**
 

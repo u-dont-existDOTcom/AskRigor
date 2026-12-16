@@ -17,7 +17,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 ## The 12 things AskRigor looks for
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 8 are true and 1 is not true. For 3, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
+<p>Of the 12 things AskRigor looks for, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
 <li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
@@ -43,8 +43,11 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
 <li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
-<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>True</em>. WHO names three funders and states they did not influence content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Not true</em>. WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">Overview</a></li></ul></details></li>
 <li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>True</em>. Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-review">PDF p. 28</a></li></ul></details></li>
 <li><strong>It gives a plan for keeping the advice up to date.</strong> <em>True</em>. The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -176,8 +179,11 @@ The World Health Organization says to consider preventive blood transfusions \[g
 ### Who paid for the guideline, and what say they had
 
 <ul>
-<li>UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">Overview</a></li></ul></details></li>
 <li>WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
 <li>United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -195,8 +201,11 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li>Members’ other links to the subject — Incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-bey">PDF p. 66</a></li>
 <li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
-<li>Who funded or controlled the work — Complete. WHO names three funders and says the advice was independent of them.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>Who funded or controlled the work — Complete. WHO names three funding bodies and states that they did not influence content. Its Human Reproduction Programme sits in the department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li>
+<li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
+<li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
+<li><a href="#src-hrp-department">Overview</a></li></ul></details></li>
 <li>Payments in the three years before publication — Incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul>
 
@@ -274,4 +283,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li id="src-member-joseph"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Laure JOSEPH Content expert and end user (haematology) Received honorarium fees for consulting activities and travel to conferences (The honorarium received were under 2000 USD) This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
 <li id="src-member-odame"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Isaac ODAME Content expert and end user (haematology) Received funding for a research project on point of care testing for sickle cell disease Not applicable</q></details></li>
 <li id="src-member-oteng-ntim"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Eugene OTENG- NTIM Content expert and end user (obstetrics) Received funding for a feasibility trial on prophylactic exchange blood transfusion versus standard care (in sickle cell) The expert was recused from developing recommendations related to the intervention (transfusions). This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
-<li id="src-member-pollock"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable</q></details></li></ul>
+<li id="src-member-pollock"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable</q></details></li>
+<li id="src-maker-role"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=6">PDF p. 6, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>managed the guideline development process</q></details></li>
+<li id="src-maker-draft"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7">PDF p. 7, acknowledgements</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>substantial input from Doris Chou</q></details></li>
+<li id="src-hrp-department"><a href="https://www.who.int/teams/sexual-and-reproductive-health-and-research-%28srh%29/about-us">Overview</a> · Listed in the publisher’s index · Read part of the text · checked 16 December 2026<details><summary>Read quotation</summary>The source says: <q>Department of Sexual and Reproductive Health and Research (SRH) includes</q></details></li></ul>
