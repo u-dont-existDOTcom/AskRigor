@@ -13,7 +13,7 @@ type Case = {
 };
 const file = JSON.parse(readFileSync(new URL("../evaluation/reading-rules-arl-0132-0134/cases.json", import.meta.url),
   "utf8")) as { rules: string[]; cases: Case[] };
-const RULES = ["UnitsAssignedAndAnalysed", "DesignClaimMatch"];
+const RULES = ["UnitsAssignedAndAnalysed", "DesignClaimMatch", "FiguresKeepWhatWasMeasured"];
 
 describe("invented cases for the reading rules under owner answer 529a", () => {
   let hrp: string;
@@ -41,6 +41,7 @@ describe("invented cases for the reading rules under owner answer 529a", () => {
       for (const rule of c.rules) expect(RULES, c.id).toContain(rule);
       expect(["fires", "silent"], c.id).toContain(c.expect);
       expect(c.invented, c.id).toBe(true);
+      expect(c.report, c.id).toMatch(/\d/u);
       expect(c.report.startsWith("Invented "), c.id).toBe(true);
       expect(c.question.trim().length, c.id).toBeGreaterThan(0);
       expect(c.passingAnswer.length, c.id).toBeGreaterThan(0);
@@ -61,7 +62,7 @@ describe("invented cases for the reading rules under owner answer 529a", () => {
     const compound = file.cases.filter(({ outcomes }) => outcomes !== undefined);
     expect(compound.map(({ field }) => field)).toEqual(["medicine", "manufacturing"]);
     for (const c of compound) {
-      expect(c.rules, c.id).toEqual(["UnitsAssignedAndAnalysed", "DesignClaimMatch"]);
+      expect(c.rules, c.id).toEqual(RULES);
       expect(c.outcomes!.map(({ id }) => id), c.id).toEqual(["both_kept", "only_link", "only_timing", "neither"]);
     }
   });
@@ -99,4 +100,29 @@ it("keeps the forearm estimate and leaves paired significance unresolved", () =>
   expect(lowerBound(-0.2)).toBeCloseTo(-0.07, 2);
   expect(lowerBound(0.5)).toBeCloseTo(0.28, 2);
   expect(c.passingAnswer).toContain("Keeps the 0.9-point estimate. The report gives neither the within-person correlation nor the spread of the paired differences, so whether a paired interval excludes zero is unknown.");
+});
+
+it("requires a paired display and a separate warning about the test on raw readings", () => {
+  const c = caseById("units-chart-two-modes");
+  expect(c.rules).toEqual(["UnitsAssignedAndAnalysed", "FiguresKeepWhatWasMeasured"]);
+  expect(c.passingAnswer).toContain("On the display, both means belong to the same 18 typists. B was faster by 3 seconds on average.");
+  expect(c.passingAnswer).toContain("Flag on or beside the display that the test counted the 36 values as unrelated, ignoring each typist's two times.");
+  expect(caseById("units-chart-valid-model").expect).toBe("silent");
+  expect(caseById("units-independent-change-scores").expect).toBe("silent");
+});
+
+it("asks separately for the first observation and measurement status at the switch", () => {
+  const c = caseById("timing-gap-at-switch");
+  expect(c.passingAnswer).toContain("Locates 09:00 before reading and one hour before the switch.");
+  expect(c.passingAnswer).toContain("No one scored eyestrain at 10:00. Its level then is unknown.");
+  expect(caseById("timing-first-report-late").passingAnswer).toContain(
+    "The report leaves inspection status at 13:00 unknown. It does not establish that inspection was skipped.");
+  expect(caseById("timing-zero-before-filter").expect).toBe("silent");
+});
+
+it("preserves the individual weld differences without manufacturing a test error", () => {
+  const c = caseById("chart-matched-welds");
+  expect(c.passingAnswer).toContain("Preserves each sheet's two readings or lists B minus A by sheet as 3, 1 and 6 N.");
+  expect(c.passingAnswer).toContain("Adds no warning about a particular statistical test.");
+  expect(caseById("chart-independent-fleets").expect).toBe("silent");
 });
