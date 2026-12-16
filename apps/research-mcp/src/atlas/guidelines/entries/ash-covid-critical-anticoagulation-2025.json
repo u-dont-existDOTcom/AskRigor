@@ -77,7 +77,7 @@
     "payer": {
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/PMC11950770.1.pdf#page=5",
       "page": "PDF p. 5",
-      "quote": "methods remained the same",
+      "quote": "approved by the ASH Guideline Oversight Subcommittee and the ASH Committee on Quality",
       "depth": "extract",
       "date": "2026-12-12",
       "access": "official index"
@@ -2057,6 +2057,14 @@
       "depth": "extract",
       "access": "opened",
       "date": "2026-12-12"
+    },
+    "original-panel": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7869684.1/PMC7869684.1.pdf#page=6",
+      "page": "Original guideline, PDF p. 6, panel formation",
+      "quote": "composed the guideline panel",
+      "depth": "extract",
+      "date": "2026-12-12",
+      "access": "official index"
     }
   },
   "checks": {
@@ -2117,10 +2125,12 @@
       ]
     },
     "funding": {
-      "status": "Unclear",
-      "reason": "The original guideline says ASH paid for it. The summary does not say separately who controlled its final wording.",
+      "status": "Falls short",
+      "reason": "ASH funded the original guideline and composed its panel. The 2025 summary records that ASH committees approved the final versions of the recommendations. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
       "refs": [
-        "original-funding"
+        "original-funding",
+        "original-panel",
+        "payer"
       ]
     },
     "review": {
@@ -2179,9 +2189,11 @@
       ]
     },
     "funders": {
-      "complete": false,
-      "reason": "The original guideline names ASH as its funder. AskRigor could not find a separate account of who controlled the 2025 summary.",
+      "complete": true,
+      "reason": "ASH funded the original guideline and composed its panel. The 2025 summary records that ASH committees approved the final versions of the recommendations. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
       "refs": [
+        "original-funding",
+        "original-panel",
         "payer"
       ]
     },
@@ -5987,12 +5999,14 @@
   "payers": [
     {
       "name": "American Society of Hematology",
-      "control": "The original guideline identifies ASH funding. A separate account of control for this final summary was not confirmed.",
-      "direct": "unknown",
+      "control": "ASH funded the original guideline and composed its panel. The 2025 summary records that ASH committees approved the final versions of the recommendations. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.",
+      "direct": "no",
       "refs": [
         "original-funding",
+        "original-panel",
         "payer"
-      ]
+      ],
+      "indirect": "unknown"
     }
   ],
   "issuerPrior": {

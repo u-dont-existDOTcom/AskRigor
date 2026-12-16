@@ -22,7 +22,7 @@ Of the 12 things AskRigor looks for, the published record shows that 8 are true 
 
 The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.
 
-Of the 12 things AskRigor looks for, the published record shows that 8 are true and 1 is not true. For 3, AskRigor can't tell from what was published. The more that are true, the better.
+Of the 12 things AskRigor looks for, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can't tell from what was published. The more that are true, the better.
 
 **Step 2 · Direct link on the panel**
 
