@@ -518,8 +518,8 @@ export type SavedFindingStatus = "omitted" | {
 
 /** The card id confirms a save. Only a public page read confirms a link, independently of review. */
 export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindingStatus | undefined)[] = [undefined]): string {
-  const details = statuses.map((item, index) => {
-    if (item === "omitted") return "Finding " + (index + 1) + " was left out of this saved card.";
+  const details = statuses.map((item) => {
+    if (item === "omitted") return "omitted";
     const visibility = item?.visibility === "public"
       ? `public at ${item.url}${item.kept ? " (omitted from Atlas lists)" : ""}`
       : item?.visibility === "not_published" ? NONPUBLICATION_WORDS[item.reason]
@@ -528,9 +528,18 @@ export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindi
     const review = item?.review === "unchecked" ? "not yet checked by AskRigor's reviewers"
       : item?.review === "checked" ? "checked by AskRigor's reviewers"
       : item?.review === "rejected" ? "rejected by AskRigor's reviewers" : "review status not confirmed";
-    return `Finding ${index + 1} — ${visibility}, ${review}.`;
+    return `${visibility}, ${review}.`;
   });
-  return `Saved to AskRigor's findings library as ${cardId}. ${details.join(" ")}`;
+  const prefix = `Saved to AskRigor's findings library as ${cardId}.`;
+  if (details.length === 0) return prefix;
+  if (details.every((detail) => detail === details[0])) {
+    const label = details.length === 1 ? "The finding" : details.length === 2 ? "Both findings" : `All ${details.length} findings`;
+    const detail = details.length === 1 ? details[0] : details[0]!.replace("its privacy reading (will show if it passes)", "their privacy readings (will show if they pass)");
+    return `${prefix} ${label}${detail === "omitted" ?
+      (details.length === 1 ? " was" : " were") + " left out of this saved card." : " — " + detail}`;
+  }
+  return `${prefix} ${details.map((detail, index) => detail === "omitted" ?
+    `Finding ${index + 1} was left out of this saved card.` : `Finding ${index + 1} — ${detail}`).join(" ")}`;
 }
 
 /** A map can be filed with or without a confirmed card save (owner answer 143a). */

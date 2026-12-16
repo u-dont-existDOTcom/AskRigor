@@ -752,7 +752,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
       if (held) request.findings_card!.findings[0]!.why_not_usual = "As ARF-0142 also found.";
       return finalize(request);
     };
-    const line = "Saved to AskRigor's findings library as ARF-0042. Finding 1 — " + status +
+    const line = "Saved to AskRigor's findings library as ARF-0042. The finding — " + status +
       ", not yet checked by AskRigor's reviewers.";
     const result = await run(true);
     expect(result.structuredContent).toMatchObject({

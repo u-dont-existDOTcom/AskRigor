@@ -750,9 +750,9 @@ describe("finalize_research, save_research_findings and the findings library", (
     { outcome: "dev saving off", expected: undefined },
     { outcome: "save timed out", expected: undefined },
     { outcome: "publication pending", expected: "Saved to AskRigor's findings library as ARF-0042. " +
-      "Finding 1 — visibility not confirmed, review status not confirmed." },
+      "The finding — visibility not confirmed, review status not confirmed." },
     { outcome: "held", expected: "Saved to AskRigor's findings library as ARF-0042. " +
-      "Finding 1 — not shown on a public page, not yet checked by AskRigor's reviewers." },
+      "The finding — not shown on a public page, not yet checked by AskRigor's reviewers." },
   ])("gives the exact saved line for $outcome without inventing a dossier", async ({ outcome, expected }) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const access = await accessService();
@@ -808,17 +808,23 @@ describe("finalize_research, save_research_findings and the findings library", (
       caveats: [SKIP],
       findings_card: { status: "checked", problems: [], beyond_quick_answer: 1, saved: { status: "saved", card_id: "ARF-0042" } },
       // Owner answer 139c: the free answer ends by saying where its findings went, with the card's real id.
-      saved_line: "Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed.",
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.",
     });
     const text = (result.content as Array<{ text: string }>)[0]!.text;
     expect(text).toContain("Findings card: checked; saved for review as ARF-0042.");
     const saved = "\nJust before the check line, end the answer with this line, as written (in the answer's language " +
-      "when the answer is not in English): Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed.";
+      "when the answer is not in English): Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.";
     const ending = "\nEnd the answer with this line, as written (in the answer's language when the answer is not in " +
       "English): Checked with AskRigor's final check, with the limits it found.";
     expect(text).toContain(saved);
     expect(text.indexOf(saved)).toBeLessThan(text.indexOf(ending));
-    expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed.");
+    expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.");
+    expect(findingsSavedLine("ARF-0042", [undefined, undefined, undefined])).toBe(
+      "Saved to AskRigor's findings library as ARF-0042. All 3 findings — visibility not confirmed, review status not confirmed.");
+    expect(findingsSavedLine("ARF-0042", [
+      { visibility: "waiting_for_reading", review: "unchecked" },
+      { visibility: "waiting_for_reading", review: "unchecked" },
+    ])).toBe("Saved to AskRigor's findings library as ARF-0042. Both findings — waiting for their privacy readings (will show if they pass), not yet checked by AskRigor's reviewers.");
     expect(calls).toHaveLength(1);
     const [raw, context] = calls[0]!;
     expect(raw).toEqual({
@@ -1418,7 +1424,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       research_map: { status: "filed" },
       saved_line: researchMapSavedLine("ARF-0042"),
     });
-    expect(researchMapSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed. " +
+    expect(researchMapSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed. " +
       "This research's map (the searches, the studies found and the leads left open, never this chat) was filed to " +
       "AskRigor's shared research repository for review.");
     // The map is not research: the receipt count a saved card's stamp carries is unchanged.
@@ -1656,7 +1662,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const output = result.structuredContent as FinalizeResearchOutput;
     expect(output).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" },
       findings_card: { status: "checked", saved: { status: "saved", card_id: "ARF-0042" } },
-      saved_line: "Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed." });
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed." });
     expect(output).not.toHaveProperty("meaning_judge");
     expect(bundles).toEqual([]);
     expect(kept).toEqual([]);

@@ -858,7 +858,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     const result = await finalize(request([receipt.research_receipt, laterAudit()], { findings_card: card }), subject);
     expect(result.structuredContent).toMatchObject({
       status: "ready_with_limits", plain_answer_note: NOTE,
-      saved_line: "Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed."
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed."
     });
     const output = text(result);
     const note = output.indexOf("\nNear the end of the answer, before the saved line and the check line, give this " +
