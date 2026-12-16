@@ -44,6 +44,7 @@ it("requires decision maps in a complete later audit even on the direct executio
     const result = await wrapped.execute({ audit: { [key]: {} } });
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toContain("later_inputs.audit");
+    expect(JSON.stringify(result.content)).toContain("results_matrix");
     expect(execute).not.toHaveBeenCalled();
   }
 });

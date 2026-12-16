@@ -2,6 +2,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
+import { decisionMapResultNote } from "../apps/research-mcp/src/decision-map-note.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { reviewMethodAuditPublishedActionInputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 
 import {
   REVIEW_METHOD_AUDIT_DOMAINS,
@@ -309,6 +312,50 @@ describe("review-method audit receipts", () => {
 
 
 describe("optional review decision map", () => {
+  it("accepts a complete review audit and map through the later input", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const map = reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id);
+    audit.review_decision_map = map;
+    let received: unknown;
+    const operation = withLaterInputs("validate_review_method_audit", reviewMethodAuditPublishedActionInputSchema,
+      async (input) => {
+        received = input.audit;
+        return { content: [] };
+      });
+    const result = await operation.execute({
+      document_handle: "aft1_" + "a".repeat(32),
+      later_inputs: { audit, findings_save: "off" },
+    });
+    expect(result.isError).not.toBe(true);
+    expect(received).toMatchObject({ review_decision_map: map });
+  });
+
+  it("keeps reported synthesis estimates for different review targets out of the comparison", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const block = index.blocks[0]!.block_id;
+    const map = reviewDecisionMap(block, index.blocks[1]!.block_id);
+    audit.review_decision_map = map;
+    const alternative = map.pipelines[1]!;
+    alternative.pipeline_kind = "reported";
+    alternative.coverage_state = "reported_only";
+    alternative.analyst_provenance = "review_authors";
+    map.results_matrix.forEach((row, i) => {
+      row.status = "reported";
+      row.estimate_value = i === 0 ? 0.9 : 1.2;
+      row.evidence_block_ids = [block];
+      delete row.failure_reason;
+    });
+    const note = () => decisionMapResultNote(validateReviewMethodAudit(index, audit));
+    expect(note()).toBe("");
+    alternative.target_id = map.pipelines[0]!.target_id;
+    map.results_matrix[1]!.target_id = alternative.target_id;
+    map.targets.pop();
+    map.decision_nodes[0]!.target_ids = [alternative.target_id];
+    expect(note()).toContain("1.2 (reported, row 2)");
+  });
+
   it("preserves separate estimand panels and source-links the map in the review receipt", async () => {
     const index = await sourceIndex();
     const audit = await submission();

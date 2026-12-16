@@ -725,7 +725,12 @@ export function withLaterInputs(
       const mapName = tool === "validate_study_method_audit" ? "analysis_decision_map" :
         tool === "validate_review_method_audit" ? "review_decision_map" : undefined;
       if (mapName && raw.audit && typeof raw.audit === "object" && Object.hasOwn(raw.audit, mapName)) {
-        return inputError([`audit.${mapName}: send the complete audit only in later_inputs.audit.`]);
+        const scope = mapName === "analysis_decision_map" ? "individual_study" : "review_synthesis";
+        return inputError([`audit.${mapName}: send the complete audit only in later_inputs.audit. ` +
+          `For material choices, include ${mapName} with map_version "1.0", scope "${scope}", targets, ` +
+          "decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest " +
+          "and universe_coverage. Link result rows by target_id and pipeline_id. Give analyst_provenance and " +
+          "cite blocks from this document. Omit the map for a routine audit."]);
       }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {

@@ -4,6 +4,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
+import { decisionMapResultNote } from "../apps/research-mcp/src/decision-map-note.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { studyMethodAuditPublishedActionInputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 
 import {
   analysisDecisionMapSchema,
@@ -718,6 +721,76 @@ describe("partial outcome integrity disposition (ARL-0107)", () => {
 
 
 describe("optional analysis decision map", () => {
+  it("accepts a complete study audit and map through the later input", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const map = analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id);
+    audit.analysis_decision_map = map;
+    let received: unknown;
+    const operation = withLaterInputs("validate_study_method_audit", studyMethodAuditPublishedActionInputSchema,
+      async (input) => {
+        received = input.audit;
+        return { content: [] };
+      });
+    const result = await operation.execute({
+      document_handle: "aft1_" + "a".repeat(32),
+      later_inputs: { audit, findings_save: "off" },
+    });
+    expect(result.isError).not.toBe(true);
+    expect(received).toMatchObject({ analysis_decision_map: map });
+  });
+
+  it("compares a reported estimate with a reconstructed estimate only within the same outcome and measure", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    expect(decisionMapResultNote(validateStudyMethodAudit(index, audit))).toBe("");
+    const block = index.blocks[0]!.block_id;
+    const map = analysisDecisionMap(block, index.blocks[1]!.block_id);
+    audit.analysis_decision_map = map;
+    expect(decisionMapResultNote(validateStudyMethodAudit(index, audit))).toBe("");
+    const primary = map.pipelines[0]!;
+    const sensitivity = map.pipelines[1]!;
+    primary.pipeline_kind = "reported";
+    primary.analyst_provenance = "study_authors";
+    primary.coverage_state = "reported_only";
+    primary.equivalence_status = "equivalent";
+    primary.defensibility = "contested_defensible";
+    primary.option_ids = ["analysis-not-described", "minimal-adjustment"];
+    map.decision_nodes[0]!.options[0]!.defensibility = "contested_defensible";
+    sensitivity.pipeline_kind = "reconstructed";
+    sensitivity.coverage_state = "reconstructed_from_report";
+    sensitivity.analyst_provenance = "auditor_reconstruction";
+    sensitivity.equivalence_status = "equivalent";
+    map.results_matrix.forEach((row, i) => {
+      row.status = i === 0 ? "reported" : "reconstructed";
+      row.outcome = "Fonction à douze semaines";
+      row.estimate_value = i === 0 ? 0.18 : -0.05;
+      row.evidence_block_ids = [block];
+      delete row.failure_reason;
+    });
+    const note = () => decisionMapResultNote(validateStudyMethodAudit(index, audit));
+    expect(note()).toContain("0.18 (row 1)");
+    expect(note()).toContain("-0.05 (reconstructed, row 2)");
+    expect(note()).toContain("Contested analysis in row 1");
+    expect(note()).toContain("answer’s language");
+    expect(note()).not.toContain("Fonction");
+    const alternative = map.results_matrix[1]!;
+    alternative.outcome = "Fonction à vingt semaines";
+    expect(note()).toBe("");
+    alternative.outcome = map.results_matrix[0]!.outcome;
+    alternative.effect_measure = "standardized difference";
+    expect(note()).toBe("");
+    alternative.effect_measure = map.results_matrix[0]!.effect_measure;
+    sensitivity.equivalence_status = "uncertain";
+    expect(note()).toBe("");
+    sensitivity.equivalence_status = "equivalent";
+    sensitivity.defensibility = "unknown";
+    expect(note()).toBe("");
+    sensitivity.defensibility = "core_defensible";
+    alternative.estimate_value = 0.18;
+    expect(note()).toBe("");
+  });
+
   it("validates, source-binds and hashes an explicit per-estimand decision map", async () => {
     const index = await sourceIndex();
     const audit = await submission();
@@ -781,6 +854,9 @@ describe("optional analysis decision map", () => {
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
     expect(analysisDecisionMapSchema.safeParse({
       ...map, pipelines: [map.pipelines[0], { ...pipeline, analyst_provenance: undefined }],
+    }).success).toBe(false);
+    expect(analysisDecisionMapSchema.safeParse({
+      ...map, pipelines: [{ ...map.pipelines[0], analyst_provenance: undefined }, pipeline],
     }).success).toBe(false);
     pipeline.option_ids = ["baseline-covariates"];
     pipeline.unresolved_decision_ids = ["missing-data"];
