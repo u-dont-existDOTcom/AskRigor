@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { plainLine, replyCost, replyTextOf } from "./research-planner.js";
 import {
@@ -24,6 +25,7 @@ export type SectionCall = (request: StageRequest) => Promise<StageReply>;
 export function sectionCaller(settings: {
   client: ResearchReviewerClient; model: string; effort: string; timeoutMs: number; signal: AbortSignal;
   recordReply: (costUsd: number) => void;
+  keepReservation: () => void;
 }): SectionCall {
   return async (request) => {
     if (settings.signal.aborted) return undefined;
@@ -32,20 +34,25 @@ export function sectionCaller(settings: {
     const timeoutMs = Math.min(60_000, settings.timeoutMs);
     const timer = setTimeout(stop, timeoutMs);
     settings.signal.addEventListener("abort", stop, { once: true });
+    let awaitingReply = false;
     try {
       const stopped = new Promise<undefined>(resolve =>
         controller.signal.addEventListener("abort", () => resolve(undefined), { once: true }));
       const body = reviewRequest({ ...request, model: settings.model, effort: request.effort ?? settings.effort });
+      awaitingReply = true;
       const message = await Promise.race([settings.client.beta.messages.create(body, {
         signal: controller.signal, timeout: timeoutMs, maxRetries: 0,
       }), stopped]);
-      if (!message) return undefined;
+      if (!message) { settings.keepReservation(); return undefined; }
+      awaitingReply = false;
       const { costUsd, searches } = replyCost(message);
       settings.recordReply(costUsd);
       const text = replyTextOf(message);
       if (message.stop_reason !== "end_turn" || text === undefined) return undefined;
       return { json: JSON.parse(text), searches };
-    } catch {
+    } catch (error) {
+      const rejected = error instanceof Anthropic.APIError && typeof error.status === "number";
+      if (awaitingReply && (controller.signal.aborted || !rejected)) settings.keepReservation();
       return undefined;
     } finally {
       clearTimeout(timer);

@@ -555,6 +555,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     const deadline = setTimeout(() => controller.abort(), 240_000);
     let costUsd = 0;
     let remaining = LONG_RESERVED_USD;
+    let uncertainCost = false;
     let sent = 0;
     // Each reply consumes the hold at its actual model, token and search prices. An overrun raises the day's spend
     // immediately, so concurrent admissions see it. A new UTC day's budget never inherits the old day's settlement.
@@ -568,7 +569,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     try {
       const { runSectionedReview, sectionCaller } = await import("./sectioned-review.js");
       const call = sectionCaller({ client, model, effort, timeoutMs, signal: controller.signal,
-        recordReply });
+        recordReply, keepReservation: () => { uncertainCost = true; } });
       const stopped = new Promise<void>(resolve => controller.signal.addEventListener("abort", () => resolve(), { once: true }));
       const result = await runSectionedReview(source, reservedOn, async request => {
         while (!controller.signal.aborted && active.size >= 3) await Promise.race([...active, stopped]);
@@ -587,7 +588,8 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     } finally {
       clearTimeout(deadline);
       turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent - remaining); save(); }
+      // A sent call without an API response may still have cost money. Keep the unused part of the hold.
+      if (day === reservedOn && !uncertainCost) { spent = Math.max(0, spent - remaining); save(); }
       job.expires = now() + HOUR;
       expireJob(hash, job.ticket);
     }

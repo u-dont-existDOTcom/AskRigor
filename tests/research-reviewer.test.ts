@@ -704,7 +704,8 @@ describe("background long-review lifecycle", () => {
 
   it("bounds two reviews together at three active calls and ends both at 240 seconds", async () => {
     vi.useFakeTimers();
-    const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4" }, reply: never });
+    const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE }, reply: never });
     const source = parts(19);
     await Promise.all(["a", "b"].map(account => made.reviewer.review(source, account)));
     await vi.dynamicImportSettled();
@@ -719,7 +720,19 @@ describe("background long-review lifecycle", () => {
       expect(answerReviewNote(result)).toContain("did not run");
     }
     expect(made.bodies).toHaveLength(12);
-    expect(made.logs.map(line => JSON.parse(line).calls).reduce((sum, n) => sum + n, 0)).toBe(12);
+    expect(made.files.state().spent_usd).toBeCloseTo(3.6, 10);
+    expect(made.logs.filter(line => line.startsWith("{")).map(line => JSON.parse(line).calls)
+      .reduce((sum, n) => sum + n, 0)).toBe(12);
+  });
+
+  it.each([true, false])("releases the unused hold only for a known API rejection (%s)", async rejected => {
+    const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE }, reply: async () => {
+      if (rejected) throw new Anthropic.APIError(529, undefined, "overloaded", new Headers());
+      throw new Error("socket interrupted");
+    } });
+    await made.reviewer.review(parts(3), "a");
+    await vi.waitFor(() => expect(made.logs.some(line => line.startsWith("{"))).toBe(true));
+    expect(made.files.state().spent_usd).toBeCloseTo(rejected ? 0 : 1.8, 10);
   });
 
   it("reports a lost review once with its ticket, then permits a new review on the same key", async () => {
