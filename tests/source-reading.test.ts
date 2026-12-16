@@ -325,7 +325,10 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     it("uses the same retry and open-copy requirements as any other lead", () => {
       expect(run([failure(60), failure(0)]).next_steps).toEqual([]);
       for (const receipts of [[failure(0)], [failure(0), failure(59)]]) {
-        expect(run(receipts).next_steps.join(" ")).toContain(unsupported);
+        const steps = run(receipts).next_steps.join(" ");
+        expect(steps).toContain(unsupported);
+        expect(steps).toContain("both full-text route-failure receipts at least a minute apart");
+        expect(steps).not.toContain("give read_depth partial_text");
       }
       const pmcid = `PMC${PMID}`;
       const record = sign("pubmed_record", { pmid: PMID, doi: DOI, pmcid });
@@ -337,7 +340,11 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     it("requires a matching lead and an explicit outside reading, even with a paper record", () => {
       const unrelated = sign("full_text_lead", { doi: OTHER_DOI, state: "ABSTRACT_ONLY" });
       for (const receipts of [[PUBMED], [PUBMED, unrelated]]) {
-        expect(run(receipts).next_steps.join(" ")).toContain(unsupported);
+        const steps = run(receipts).next_steps.join(" ");
+        expect(steps).toContain(unsupported);
+        expect(steps).toContain("keep the outside-reading declaration and pass its matching lead research_receipt");
+        expect(steps).not.toContain("give read_depth partial_text");
+        expect(run([...receipts, blocked]).next_steps).toEqual([]);
       }
       for (const other_route of [undefined, "unavailable", "cost", "none"]) {
         expect(run([blocked], { other_route }).next_steps.join(" ")).toContain(unsupported);

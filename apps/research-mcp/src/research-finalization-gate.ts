@@ -3443,7 +3443,9 @@ export function finalizeResearch(
       const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
           source.other_route === "read" && !threadRead) {
-        outsideDepthChecks.set(index, step);
+        outsideDepthChecks.set(index, joinRules(
+          rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts; keep the outside-reading declaration and pass its matching lead research_receipt from acquire_open_full_text, or both full-text route-failure receipts at least a minute apart. `,
+          rule`Try the PubMed open copy when listed before treating the source as a lead.`));
       } else {
         addBlockingStep("read_depth", "declaration", step);
       }
