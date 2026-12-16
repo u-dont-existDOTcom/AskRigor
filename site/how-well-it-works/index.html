@@ -56,16 +56,17 @@
       <ul>
         <li><strong>The answers:</strong> six long answers made with AskRigor in our own research, in which careful audits had already found 30 faults: wrong or overstated claims, missing evidence, and conclusions buried deep in the text. We also used one rebuilt answer with three planted faults.</li>
         <li><strong>The reader:</strong> Claude Opus 5.5 at medium effort, the settings AskRigor uses. On two of the six answers, which share one topic, Opus 5.5 handed every review to Anthropic's older model, Claude Opus 5 (most likely its safety routing for that topic); the figures include those reviews.</li>
-        <li><strong>The runs:</strong> each way read each answer twice.</li>
+        <li><strong>The runs:</strong> each way read each answer twice. A fault found in both tries counted once.</li>
         <li><strong>The scoring:</strong> two scorers, one of them (Gemini) not knowing which way each point came from.</li>
       </ul>
       <p><strong>What it found:</strong></p>
       <ul>
-        <li><strong>The whole answer at once:</strong> caught 7 or 8 of the 30 faults, with almost no false alarms.</li>
-        <li><strong>In sections plus a pass across them:</strong> caught 11 to 13 of the 30, but between 1 in 7 and 1 in 4 of its points were false alarms.</li>
+        <li><strong>The whole answer at once:</strong> caught 7 or 8 of the 30 faults in either of two tries, with almost no false alarms.</li>
+        <li><strong>In sections plus a pass across them:</strong> caught 11 to 13 of the 30 faults in either of two tries, but between 1 in 7 and 1 in 4 of its points were false alarms.</li>
         <li><strong>Missed by every way:</strong> 17 of the 30 faults, in every run (first scorer).</li>
         <li><strong>The rebuilt answer:</strong> the sections caught two of its three planted faults every time.</li>
       </ul>
+      <p>In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass.</p>
       <p><strong>What we changed:</strong> long answers will be read in sections. We are also building a check that removes most of the false alarms, which nearly all came from one section not seeing what another said. We will publish its results here.</p>
       <p><strong>What it can't show:</strong></p>
       <ul>

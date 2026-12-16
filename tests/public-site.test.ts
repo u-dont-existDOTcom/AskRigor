@@ -122,13 +122,15 @@ describe("AskRigor public site", () => {
 
   it("pins the reported figures and both public records to their dated tests", async () => {
     const home = await pageHtml("site/index.html");
+    const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass.";
     const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
     for (const figure of [
       "16 study reports and papers holding 14 known errors",
       "caught all 14 and raised no false alarm",
       "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex)",
       "30 faults in six long answers",
-      "caught 7 to 13 of them, depending on how it read them and who scored it",
+      "caught 7 to 13 of them in either of two tries, depending on how it read them and who scored it",
+      oneTry,
       "December 2026, Claude Opus 5.5"
     ]) expect(trust).toContain(figure);
     expect(trust).toContain('href="/how-well-it-works"');
@@ -157,7 +159,9 @@ describe("AskRigor public site", () => {
           "about 24,000 characters", "six long answers made with AskRigor", "already found 30 faults",
           "one rebuilt answer with three planted faults", "Claude Opus 5.5 at medium effort",
           "each way read each answer twice", "two scorers, one of them (Gemini)",
-          "caught 7 or 8 of the 30 faults", "caught 11 to 13 of the 30",
+          "A fault found in both tries counted once.", oneTry,
+          "caught 7 or 8 of the 30 faults in either of two tries",
+          "caught 11 to 13 of the 30 faults in either of two tries",
           "between 1 in 7 and 1 in 4 of its points were false alarms",
           "17 of the 30 faults, in every run (first scorer)", "two of its three planted faults every time"
         ],
