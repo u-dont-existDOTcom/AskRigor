@@ -331,6 +331,27 @@ describe("optional review decision map", () => {
     expect(received).toMatchObject({ review_decision_map: map });
   });
 
+  it("accepts the ordinary published review audit beside a later map and refuses duplicate/direct maps", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const map = reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id);
+    let received: unknown;
+    const operation = withLaterInputs("validate_review_method_audit", reviewMethodAuditPublishedActionInputSchema,
+      async (input) => {
+        received = input.audit;
+        expect(input).not.toHaveProperty("review_decision_map");
+        return { content: [] };
+      });
+    const document_handle = "aft1_" + "a".repeat(32);
+    expect((await operation.execute({ document_handle, audit, later_inputs: { review_decision_map: map } })).isError).not.toBe(true);
+    expect(received).toEqual({ ...audit, review_decision_map: map });
+    for (const supplied of [
+      { document_handle, review_decision_map: map, audit },
+      { document_handle, later_inputs: { audit: { ...audit, review_decision_map: map }, review_decision_map: map } },
+      { document_handle, audit, later_inputs: { review_decision_map: {} } },
+    ]) expect((await operation.execute(supplied)).isError).toBe(true);
+  });
+
   it("keeps reported synthesis estimates for different review targets out of the comparison", async () => {
     const index = await sourceIndex();
     const audit = await submission();

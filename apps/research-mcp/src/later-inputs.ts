@@ -315,6 +315,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   validate_review_method_audit: {
     audit: reviewMethodAuditSubmissionSchema,
+    review_decision_map: reviewMethodAuditSubmissionSchema.shape.review_decision_map,
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
         "nothing else.")
@@ -721,12 +722,17 @@ export function withLaterInputs(
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }
-      // Use a complete later audit. The ordinary audit on the wire must retain its original contract.
+      // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.
+      if (tool === "validate_review_method_audit" && Object.hasOwn(raw, "review_decision_map")) {
+        return inputError(["review_decision_map: give it only in later_inputs.review_decision_map."]);
+      }
       const mapName = tool === "validate_study_method_audit" ? "analysis_decision_map" :
         tool === "validate_review_method_audit" ? "review_decision_map" : undefined;
       if (mapName && raw.audit && typeof raw.audit === "object" && Object.hasOwn(raw.audit, mapName)) {
         const scope = mapName === "analysis_decision_map" ? "individual_study" : "review_synthesis";
-        return inputError([`audit.${mapName}: send the complete audit only in later_inputs.audit. ` +
+        return inputError([`audit.${mapName}: ` + (mapName === "review_decision_map"
+          ? "send the map in later_inputs.review_decision_map with the ordinary audit, or the complete audit in later_inputs.audit. "
+          : "send the complete audit only in later_inputs.audit. ") +
           `For material choices, include ${mapName} with map_version "1.0", scope "${scope}", targets, ` +
           "decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest " +
           "and universe_coverage. Link result rows by target_id and pipeline_id. Give analyst_provenance and " +
@@ -737,6 +743,17 @@ export function withLaterInputs(
         return inputError(problems.map(({ path, message }) => `${issuePath(path)}: ${message}`));
       }
       const merged = input as Record<string, unknown>;
+      if (tool === "validate_review_method_audit" && Object.hasOwn(merged, "review_decision_map")) {
+        const { audit, review_decision_map: map } = merged;
+        if (audit === null || typeof audit !== "object" || Array.isArray(audit)) {
+          return inputError(["later_inputs.review_decision_map: give the ordinary review audit too."]);
+        }
+        if (Object.hasOwn(audit, "review_decision_map")) {
+          return inputError(["later_inputs.review_decision_map: the map is also given inside the audit; give it only once."]);
+        }
+        merged.audit = { ...audit, review_decision_map: map };
+        delete merged.review_decision_map;
+      }
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);

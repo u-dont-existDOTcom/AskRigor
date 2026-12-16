@@ -5479,7 +5479,9 @@ async function invokeOpenFullTextMcp(
   const mapName = auditOutput.status === "source_linked_study_audit_validated" ? "analysis_decision_map"
     : auditOutput.status === "source_linked_review_audit_validated" ? "review_decision_map" : undefined;
   const decisionHint = decisionMap && mapName !== undefined && !auditOutput.audit_receipt?.[mapName]
-    ? `For material analysis choices, the audit can include ${mapName} in a complete later_inputs.audit: ` +
+    ? (mapName === "review_decision_map"
+      ? "For material analysis choices, add later_inputs.review_decision_map beside the ordinary review audit: "
+      : `For material analysis choices, the audit can include ${mapName} in a complete later_inputs.audit: `) +
       "map_version 1.0, scope, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, " +
       "validation_manifest and universe_coverage, with analyst provenance and evidence blocks from the document. Omit it for routine audits."
     : "";
