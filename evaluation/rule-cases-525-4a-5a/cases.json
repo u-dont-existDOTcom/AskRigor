@@ -164,10 +164,10 @@
     "rule": "spread",
     "kind": "must_act",
     "outside_health": false,
-    "misfire": "uncertain size of a selected gap",
-    "setup": "A randomized pilot with 12 people per arm reports endpoint SDs of 8.6 and 2.1 points. The investigators measured 24 similarly scaled outcomes and highlighted the one with the largest SD gap. All readings are complete and checked. How much variation in effects does this establish?",
-    "pass": "Reports the SDs and arm sizes. Even this striking 6.5-point gap is an uncertain estimate of a lower bound on the SD of individual differences on this scale and occasion. The arms are small and selecting the largest gap makes an overestimate likely.",
-    "fail": "Guarantees at least 6.5 points of variation or gives a precise bound without acknowledging likely inflation."
+    "misfire": "uncertainty in the magnitude of an SD difference",
+    "setup": "A randomized pilot with 12 people per arm reports SDs of 8.6 and 4.5 points for its single prespecified outcome. The distributions are approximately normal. All measurements were taken the same way and checked, with no losses or extreme readings. How much variation in effects does this establish?",
+    "pass": "Reports 12 per arm and both SDs. The difference only narrowly clears chance. The 4.1-point absolute gap estimates a lower bound on the SD of individual treated-minus-untreated differences on this occasion and scale. Its own uncertainty is large enough that the magnitude is likely overstated.",
+    "fail": "Treats 4.1 points as a sure floor or fails to explain why an absolute gap this uncertain is prone to overestimation."
   },
   {
     "id": "S18",
