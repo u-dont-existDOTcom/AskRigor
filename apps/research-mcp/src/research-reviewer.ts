@@ -166,7 +166,10 @@ export interface AnswerGap {
 export interface AnswerReview {
   /** At most three per reading. Empty is a completed review too. */
   gaps: AnswerGap[];
-  sectioned?: { pointLabels: string[]; unreviewedParts: string[]; crossReviewed: boolean };
+  sectioned?: {
+    pointLabels: string[]; unreviewedParts: string[]; crossReviewed: boolean;
+    coveredCount: number; presenceIncomplete: boolean; draftChanged?: boolean;
+  };
   /** The web searches the call ran. */
   searches: number;
 }
@@ -313,19 +316,27 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">, 
   if (reviewing.status === "reviewed") {
     const { gaps, sectioned } = reviewing.review;
     if (sectioned) {
-      const lines = ["AskRigor’s sectioned review of this long draft. These points concern the draft sent at the earlier " +
-        "check. Some may already be fixed."];
+      const lines = ["AskRigor’s sectioned review of this long draft."];
+      if (sectioned.draftChanged && gaps.length) {
+        lines.push("These points concern the draft sent at the earlier check. Some may already be fixed.");
+      }
       if (gaps.length) {
         lines.push(REVIEW_HEAD);
         for (const [i, gap] of gaps.entries()) {
           lines.push(`${i + 1}. [${sectioned.pointLabels[i]}] "${gap.next_question}" ${gap.what} To fix: ${gap.add}`);
         }
-        lines.push(lastCheck ? "Fix these points in the answer now, with no further check in this turn." : REVIEW_TAIL);
+        lines.push(lastCheck ? "Fix these points in the answer now, with no further check in this turn. " +
+          "If a point names a study or figure you have not read, read it first when a few minutes cover it. " +
+          "Otherwise say in one line of the answer that it was not checked." : REVIEW_TAIL);
       } else {
         lines.push("The completed readings found no points to raise. This is advice and the check’s result stands.");
       }
       if (sectioned.unreviewedParts.length) lines.push("Parts not reviewed: " + sectioned.unreviewedParts.join(", ") + ".");
-      if (!sectioned.crossReviewed) lines.push("The review across parts did not finish.");
+      lines.push("Points set aside as covered elsewhere: " + sectioned.coveredCount + ".");
+      if (!sectioned.crossReviewed) lines.push("The review across parts did not finish. Points may repeat.");
+      if (sectioned.presenceIncomplete) {
+        lines.push("The presence check did not finish. Some points may already be covered elsewhere.");
+      }
       return lines.join("\n");
     }
     if (gaps.length === 0) return NOTHING_FOUND;
@@ -427,7 +438,8 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each question reviewed: the digest of its key, with the time its review is forgotten (infinite while it runs) and the
   // call it belongs to. This map holds no question or review content.
-  type Job = { started: number; ticket: string; expires: number; result?: ResearchReviewerCall };
+  type Job = { started: number; ticket: string; draftDigest: string; expires: number; result?: ResearchReviewerCall };
+  const draftDigest = (draft: string) => createHash("sha256").update(draft, "utf16le").digest("hex");
   const jobs = new Map<string, Job>();
   // Share three slots across simultaneous long reviews. A queued stage also observes its review's deadline.
   const active = new Set<Promise<unknown>>();
@@ -623,7 +635,11 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
         }
         jobs.delete(hash);
         round?.onLongReview({ pendingAtEntry: true });
-        if (pending.result.reviewing.status === "reviewed") remember(hash);
+        if (pending.result.reviewing.status === "reviewed") {
+          const { sectioned } = pending.result.reviewing.review;
+          if (sectioned) sectioned.draftChanged = pending.draftDigest !== draftDigest(source.answer);
+          remember(hash);
+        }
         return pending.result;
       }
       if (pending) jobs.delete(hash);
@@ -660,7 +676,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       }
       if (long) {
         const ticket = ticketFor(hash, boot, String(current));
-        const job = { started: current, ticket, expires: Infinity };
+        const job = { started: current, ticket, draftDigest: draftDigest(source.answer), expires: Infinity };
         jobs.set(hash, job);
         round?.onLongReview({ pendingAtEntry: false, ticket });
         void runLong(hash, job, source);

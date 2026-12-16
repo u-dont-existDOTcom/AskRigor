@@ -875,21 +875,28 @@ once, including when the draft has changed. With a verified token for this turn 
 records and declaration digests as the previous check, collection reissues the previous round state exactly.
 The ten-round limit and the repeated-step counts advance only on ordinary checks. Changed inputs always take
 the ordinary path. After delivery, an unchanged repeat also takes that path. Without a verified token the
-call is a first check and can still collect a pending review for the question.
+call is a first check and can still collect a pending review for the question. A collection stops when only
+stuck steps remain. While research is pending the check can collect an existing long review, even when the
+revised answer is short. It suppresses ordinary short-review notes.
 
 The review packs whole sections in order, starting a new part at the heading that would take it to 20,000
 UTF-16 units or more. Only an oversized section is split internally, keeping its heading with its text.
 Each part gets the original rubric, its position and the whole outline. The cross pass reads the opening, the outline
 and the part findings. A missing claim can be removed when another part contains the model's quoted sentence after
 whitespace normalization. Whole-answer missing claims are checked against every part. The note gives whole-answer
-points first and then the surviving points in draft order, with a label for each part. It names any unread parts.
+points first and then the surviving points in draft order, with a label for each part. It names any unread parts,
+reports the count set aside as covered elsewhere and flags incomplete cross or presence checks. Only a changed
+draft gets the warning that the earlier points may already be fixed. On the last check, fix the points now.
+Read any named study or figure first if time allows, or give a line saying it went unchecked.
 
 At most three sectioned-review calls run simultaneously in the process. A call has up to 60 seconds and the review
 has 240 seconds in total. Finished findings wait only in process memory until delivery or one hour. The same
 question gets one hour of duplicate suppression after delivery. If the service restarted, returning the preceding
-signed token lets it report the interrupted review once. A retry goes through the usual account and budget limits.
-Each long review uses one account count and reserves USD 1.80. The account, daily spending and owner limits apply
-before any part is sent.
+signed token lets it report uncertainty once. The ticket cannot tell whether delivery preceded the restart.
+A retry goes through the usual account and budget limits. Each long review uses one account count and reserves
+USD 1.80. The account, daily spending and owner limits apply before any part is sent. No new call starts once
+settled replies reach that reservation. Calls already in progress can raise the total. If any sent call ends
+without a reply or a definite API rejection, the unused reservation stays in that day's spend.
 
 The following single-call behavior applies through 24,000 UTF-16 units.
 Owner answer 301a (13 November 2026) adds AskRigor's own review of the draft, for the owner's dev accounts only, and

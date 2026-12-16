@@ -98,6 +98,29 @@ describe("missing claims checked against full parts", () => {
 });
 
 describe("sectioned advisory note", () => {
+  it("reports only the count of covered points and flags incomplete checks", async () => {
+    const { answerReviewNote } = await import("../apps/research-mcp/src/research-reviewer.js");
+    const { runSectionedReview, CROSS_SCHEMA, PRESENCE_SCHEMA } = await import("../apps/research-mcp/src/sectioned-review.js");
+    const gap = { kind: "missing", what: "A detail", add: "Give the detail.", next_question: "Which one?" };
+    const quote = "b".repeat(20);
+    const result = await runSectionedReview(source, today, async request => {
+      if (request.schema === CROSS_SCHEMA) return undefined;
+      if (request.schema === PRESENCE_SCHEMA) {
+        if ("part" in request.bundle && request.bundle.part === parts[1].text) {
+          return { json: { checks: [{ index: 1, present: true, quote }] }, searches: 0 };
+        }
+        return undefined;
+      }
+      return { json: { gaps: "part" in request.bundle && request.bundle.part === 1 ? [gap] : [] }, searches: 0 };
+    }, key);
+    const note = answerReviewNote(result)!;
+    expect(note).toContain("Points set aside as covered elsewhere: 1.");
+    expect(note).not.toContain(quote);
+    expect(note).not.toContain(gap.what);
+    expect(note).toContain("presence check did not finish");
+    expect(note).toContain("review across parts did not finish");
+  });
+
   it("shows cross points first, all surviving part points in order, and incomplete coverage", async () => {
     const { answerReviewNote } = await import("../apps/research-mcp/src/research-reviewer.js");
     const { runSectionedReview, CROSS_PASS_PROMPT } = await import("../apps/research-mcp/src/sectioned-review.js");
@@ -114,6 +137,8 @@ describe("sectioned advisory note", () => {
       "4. [part 1 (A)]", "5. [part 3 (C)]", "6. [part 3 (C)]", "7. [part 3 (C)]", "8. [part 4 (D)]",
       "9. [part 4 (D)]", "10. [part 4 (D)]"]);
     expect(note).toContain("Parts not reviewed: part 2 (B)");
+    expect(note).toContain("Points set aside as covered elsewhere: 0.");
+    expect(note).not.toContain("presence check did not finish");
     expect(result).toMatchObject({ parts: 4, calls: 5, partGaps: 9, crossGaps: 1, covered: [] });
     const allFailed = await runSectionedReview(source, today, async () => undefined, key);
     expect(answerReviewNote(allFailed)).toContain("did not run");

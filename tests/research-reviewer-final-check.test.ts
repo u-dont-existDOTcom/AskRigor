@@ -559,6 +559,7 @@ describe("collecting a long review at the final check", () => {
     expect(text(collected)).toContain(PASSING_NOTES_HEADING);
     expect(text(collected)).not.toContain("This draft needs no further check.");
     expect(notesOf(collected).at(-1)).toContain("sectioned review");
+    expect(notesOf(collected).at(-1)).not.toContain("draft sent at the earlier check");
     const last = await again(collected, { answer_draft: input.answer_draft + " revised" });
     expect(last.structuredContent?.turn_already_passed).toBe(true);
   });
@@ -637,5 +638,7 @@ describe("collecting a long review at the final check", () => {
     expect(last.structuredContent?.turn_already_passed).toBe(true);
     expect(notesOf(last).at(-1)).toContain("draft sent at the earlier check");
     expect(notesOf(last).at(-1)).toContain("no further check in this turn");
+    expect(notesOf(last).at(-1)).toContain("read it first");
+    expect(notesOf(last).at(-1)).toContain("it was not checked");
   });
 });

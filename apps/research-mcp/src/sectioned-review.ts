@@ -226,7 +226,8 @@ export function hasPresenceQuote(part: string, quote: string): boolean {
 
 export interface CoveredGap { index: number; coveredBy: number }
 
-export async function checkPresence(parts: ReviewPart[], reading: CrossReading, call: SectionCall): Promise<CoveredGap[]> {
+export async function checkPresence(parts: ReviewPart[], reading: CrossReading, call: SectionCall,
+  incomplete?: () => void): Promise<CoveredGap[]> {
   const missing = [...reading.partGaps, ...reading.crossGaps].filter(point => point.gap.kind === "missing");
   if (!missing.length) return [];
   const byPart = await mapParts(parts, async (part, i) => {
@@ -237,15 +238,19 @@ export async function checkPresence(parts: ReviewPart[], reading: CrossReading, 
       bundle: { part: part.text, missing: eligible.map(({ index, gap }) => ({ index, ...gap })) },
     });
     const parsed = z.object({ checks: z.array(z.unknown()) }).safeParse(response?.json);
-    if (!parsed.success) { response?.unreadable?.(); return []; }
+    if (!parsed.success) { response?.unreadable?.(); incomplete?.(); return []; }
     const ids = new Set(eligible.map(point => point.index));
     const confirmed: CoveredGap[] = [];
     for (const entry of parsed.data.checks) {
-      const check = z.object({ index: z.number().int(), present: z.literal(true), quote: z.string() }).safeParse(entry);
-      if (check.success && ids.has(check.data.index) && hasPresenceQuote(part.text, check.data.quote)) {
+      const check = z.object({ index: z.number().int(), present: z.boolean(), quote: z.string() }).safeParse(entry);
+      if (!check.success || !ids.has(check.data.index)) continue;
+      if (check.data.present) {
+        if (!hasPresenceQuote(part.text, check.data.quote)) continue;
         confirmed.push({ index: check.data.index, coveredBy: i + 1 });
       }
+      ids.delete(check.data.index);
     }
+    if (ids.size) incomplete?.();
     return confirmed;
   });
   // In draft order, even if replies arrived out of order. Keep only the first covering part, never the quote.
@@ -274,12 +279,14 @@ export async function runSectionedReview(source: ResearchReviewerSource, today: 
     return { reviewing, parts: parts.length, calls, partGaps: 0, crossGaps: 0, covered: [] };
   }
   const reading = await reviewAcrossParts(source, parts, reviews, counted, key);
-  const covered = await checkPresence(parts, reading, counted);
+  let presenceIncomplete = false;
+  const covered = await checkPresence(parts, reading, counted, () => { presenceIncomplete = true; });
   const points = orderedReviewGaps(reading, covered);
   const reviewing: ResearchReviewing = { status: "reviewed", review: {
     gaps: points.map(p => p.gap), searches,
     sectioned: { pointLabels: points.map(p => p.part === 0 ? "whole answer" : labels[p.part - 1]),
-      unreviewedParts, crossReviewed: reading.reviewed },
+      unreviewedParts, crossReviewed: reading.reviewed, presenceIncomplete,
+      coveredCount: orderedReviewGaps(reading).length - points.length },
   } };
   return { reviewing, parts: parts.length, calls, partGaps: reading.partGaps.length, crossGaps: reading.crossGaps.length,
     covered };
