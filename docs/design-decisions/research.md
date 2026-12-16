@@ -1,5 +1,17 @@
 ## Research and sources
 
+<a id="individual-spreads-and-one-person-trials"></a>
+
+**How individual results vary and what a trial in one person can tell us**
+
+**Chosen.** Use 491a and 496a with the wording approved in 525.4a and 525.5a. Replace the spread rule, add a planned trial in one person to the design matrix and keep the existing sentence about stopping and restarting alongside the new guidance on expectation.
+
+**Why.** Similar spreads cannot show that the average fits most people. A difference beyond chance indicates variation in the effect on the measured scale. Only the gap between standard deviations gives the stated lower bound. Parallel groups cannot reveal who responded, even with a table of individual results. Knowing when something stopped and restarted can change expectations. A large visible change in an outcome that expectation and effort cannot easily move carries more weight.
+
+**Alternatives considered.** The draft replacement in #640 (491b), description alone (491c), a computed spread difference (491d) and keeping the previous rule (491e) were set aside. So were adding only the design entry (496b and 525.5b), adding neither passage (496c and 525.5c) and using the original December wording (525.4b).
+
+**Decided** on 10 December 2026. The owner approved the wording on 15 December 2026.
+
 <a id="later-inputs-and-provenance"></a>
 
 **Tell apps how to send later inputs and make run provenance, source coverage, save visibility and missing fields explicit.**\
