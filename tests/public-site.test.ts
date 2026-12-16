@@ -666,20 +666,20 @@ describe("AskRigor public site", () => {
     for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
       expect(pledge).toContain(example);
     }
-    expect(pledge).toContain("Our rough estimate, not yet measured: a bug fix costs about <strong>$10 on average</strong>, " +
+    expect(pledge).toContain("Our rough estimate, not yet measured: a bug fix costs about $10 on average, " +
       "including the maintainer's time to review it. The cost varies with the complexity of the bug.");
+    expect(pledge).not.toContain("<strong>$10 on average</strong>");
+    expect(pledge).toContain("look at traditional and folk practices still in use");
     expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
     expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
     expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
     expect(html).toContain('href="bitcoin:3MqdnSoHBAJbwo3DgZByHPjg3iFQaXyK9f"');
   });
 
-  it("explains measured weekly costs in one sentence", async () => {
+  it("explains how AI-plan costs will be measured", async () => {
     const html = await pageHtml("site/support/index.html");
     const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
-    expect(pledge).toContain("We haven't yet measured what these jobs cost.");
-    expect(pledge).toContain("<p>To estimate subscription costs for a job, we multiply each plan's weekly cost (monthly price × 12 ÷ 52) " +
-      "by the measured share of its weekly allowance used on that job, then add the amounts.</p>");
+    expect(pledge).toContain("<p>We haven't yet measured what these jobs cost. When we do, we'll count only the AI plans: each plan's weekly cost (monthly price × 12 ÷ 52) times the share of its weekly usage limit the job used, then add the amounts.</p>");
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
