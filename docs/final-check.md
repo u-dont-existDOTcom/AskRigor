@@ -934,6 +934,15 @@ asking a model to calculate hashes. The initial JSON is `{question, question_sou
 one-based position in the first reply (`f1`, `f2`, `f3`). Keep those positions when skipping an unusable finding.
 Send only those IDs and exact quotation strings. The second reader's prompt calls the IDs and passages hints only
 and asks it to decide independently; it returns its verdicts with the supplied IDs.
+If the caller is unsure which findings are usable, it may first submit the passing draft with
+`later_inputs.sense_check: {mode: "prepare_second", first: ...}`. The result is `unavailable` with
+`reason_code: "second_input_ready"` and `second_candidates`, the exact neutral candidate array. Add that array
+as `candidates` to the same first-reader JSON object without changing its question, source or answer. An empty
+array needs no second reader. Returning only this extra field avoids echoing the entire draft again. A supplied
+second reply bound to the wrong candidate packet returns a partial `unbound_input` with the same array.
+Neither preparation nor a mismatched binding reserves the initial attempt; an already attempted check does not
+prepare a new packet. Send a bound second reply with the first in `caller` mode. If no independent verdict is
+available, `caller` with only the first reply still records the initial reading, with any unconfirmed flags open.
 
 `question_source` is `asked` or `research_target` on this route; `none` is not used. Supply the original question
 in `later_inputs.asked`; a target substituted for a missing question produces an explicit limit. The question
@@ -947,7 +956,7 @@ of a new draft. `rubric_id` is derived from all three actual prompt strings.
 
 ### What a repeated round does
 
-Every sense-check submission (`caller`, `prepare_repair` and `repair`) reruns `finalize_research`.
+Every sense-check submission (`caller`, `prepare_second`, `prepare_repair` and `repair`) reruns `finalize_research`.
 A pass with no next steps does not advance the round counter. For example, a first pass and its passing
 resubmission can both report round 1 of 10. The ordinary result still supplies the status, next steps and limits.
 The caller may resubmit the draft for the sense check after a pass. On resubmission:

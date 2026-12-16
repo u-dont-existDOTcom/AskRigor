@@ -176,6 +176,51 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect(JSON.stringify(active)).not.toMatch(/venice|"mode":"server"/iu);
   });
 
+  it("prepares the exact usable second-reader candidates and retries a mismatched packet without using the initial attempt", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
+    const call = server({ researchContributorAccessService: await accountService() });
+    const request = callerFor();
+    const originalFinding = request.first.findings[0]!;
+    const readings = { ...request.first, findings: [
+      { ...originalFinding, id: "bad", quotes: [{ role: "passage", text: "Absent quotation." }] },
+      originalFinding,
+    ] };
+    const candidate = { id: "f2", quotes: originalFinding.quotes.map(({ text }) => text) };
+    const baseline = await call("finalize_research", fullInput);
+    const finalize = (declaration: unknown) => call("finalize_research", {
+      ...withDeclaration(declaration), round_token: baseline.structuredContent!.round_token,
+      carried_state: baseline.structuredContent!.carry_forward,
+    });
+    const prepare = await finalize({ mode: "prepare_second", first: readings });
+    expect(prepare.structuredContent).toMatchObject({
+      status: baseline.structuredContent?.status, round: baseline.structuredContent?.round,
+      sense_check: { status: "unavailable", reason_code: "second_input_ready",
+        second_candidates: [candidate], fix: [] },
+    });
+    expect(senseCheckHistory.size()).toBe(0);
+    const wrong = await finalize({ mode: "caller", first: readings, second: request.second });
+    expect(wrong.structuredContent?.sense_check).toMatchObject({
+      status: "partial", reason_code: "unbound_input", second_candidates: [candidate],
+      fix: [], notes: [{ id: "f1", status: "open" }, { id: "f2", status: "open" }],
+    });
+    expect(senseCheckHistory.size()).toBe(0);
+    const prepared = prepare.structuredContent!.sense_check as senseCheck.SenseCheckResult;
+    const corrected = { mode: "caller", first: readings, second: { ...request.second,
+      verdicts: [{ ...request.second.verdicts[0]!, id: "f2" }],
+      reader_input: JSON.stringify({ ...JSON.parse(readings.reader_input), candidates: prepared.second_candidates }),
+    } };
+    const accepted = await finalize(corrected);
+    expect(accepted.structuredContent?.sense_check).toMatchObject({
+      reason_code: "reviewed", fix: [{ id: "f2" }], notes: [{ id: "f1", status: "open" }],
+    });
+    expect(senseCheckHistory.size()).toBe(1);
+    const repeated = await finalize(corrected);
+    expect(repeated.structuredContent?.sense_check).toMatchObject({ reason_code: "already_attempted" });
+    const preparedAgain = await finalize({ mode: "prepare_second", first: readings });
+    expect(preparedAgain.structuredContent?.sense_check).toMatchObject({ reason_code: "already_attempted" });
+    expect(preparedAgain.structuredContent?.sense_check).not.toHaveProperty("second_candidates");
+  });
+
   it("returns confirmed items without altering the ordinary check's status, required fixes or limits", async () => {
     vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
     const call = server({ researchContributorAccessService: await accountService() });
@@ -246,7 +291,8 @@ describe("sense check at the ordinary final-check entry points", () => {
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [DEV, OTHER]
       .map((subject) => researchAccountReference(service.accountKeyForSubject(subject))).join(","));
     const options = { researchContributorAccessService: service };
-    const answer = "The office opens at six.";
+    // Use the draft containing the candidate quotation: an unbound second reply must not reserve an attempt.
+    const answer = SENTENCE;
     const input = withDeclaration(callerFor(QUESTION, "asked", answer), { ...fullInput, answer_draft: answer });
     const blocked = await server(options)("finalize_research", { ...input, key_sources: blockedSources });
     expect(blocked.structuredContent?.status).toBe("not_ready");
