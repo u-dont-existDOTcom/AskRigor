@@ -474,7 +474,7 @@ reading of a source a search listed and nothing more. A declared audit with only
 until the declaration matches (rule 2's own step names what to give), and its step asks for a `read_depth` the
 receipts support. The exception is a `lead_only` study declared `other_route: read` and
 `read_depth: full_text_read`: keep that declaration, with the matching lead receipt or qualifying route-failure
-receipts and any required open-copy attempt. The reading is `other_tool`, not an AskRigor full-text or audit credit;
+receipts and any required open-copy attempt. Once accepted, the reading is `other_tool`, not an AskRigor full-text or audit credit;
 a saved card records only the depth its receipts show, not the AI's outside reading. On any check with key sources the result names each one's reading up front ("Say beside each study
 how it was read: …", with each reading's name for `reading`), from the runtime `source_reading` (each key source's id,
 its name as a limit gives it, its reading, whether AskRigor's receipts show that reading, and, when they don't, the

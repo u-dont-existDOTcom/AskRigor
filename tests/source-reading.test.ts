@@ -332,7 +332,10 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       }
       const pmcid = `PMC${PMID}`;
       const record = sign("pubmed_record", { pmid: PMID, doi: DOI, pmcid });
-      expect(run([record, blocked]).next_steps.join(" ")).toContain(unsupported);
+      const openCopySteps = run([record, blocked]).next_steps.join(" ");
+      expect(openCopySteps).toContain(unsupported);
+      expect(openCopySteps).toContain("from attempts that include the PubMed open copy when PubMed lists one");
+      expect(openCopySteps).toContain("if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read");
       const attempted = sign("full_text_lead", { doi: DOI, pmcid, state: "CANDIDATE_FOUND_FETCH_BLOCKED" });
       expect(run([record, attempted]).next_steps).toEqual([]);
     });
@@ -346,10 +349,16 @@ describe("the reading each entry gives, held to what the check verifies", () => 
         expect(steps).not.toContain("give read_depth partial_text");
         expect(run([...receipts, blocked]).next_steps).toEqual([]);
       }
+      const expectLowerDepth = (steps: string) => {
+        expect(steps).toContain(unsupported);
+        expect(steps).toContain("give read_depth partial_text");
+        expect(steps).not.toContain("keep the outside-reading declaration");
+        expect(steps).not.toContain("keep that declaration");
+      };
       for (const other_route of [undefined, "unavailable", "cost", "none"]) {
-        expect(run([blocked], { other_route }).next_steps.join(" ")).toContain(unsupported);
+        expectLowerDepth(run([blocked], { other_route }).next_steps.join(" "));
       }
-      expect(run([blocked], { status: "validated" }).next_steps.join(" ")).toContain(unsupported);
+      expectLowerDepth(run([blocked], { status: "validated" }).next_steps.join(" "));
       expect(run([blocked], { read_depth: "full_text_audited" }).next_steps.join(" "))
         .toContain("cannot support read_depth full_text_audited");
       expect(run([blocked], {}, "full_text_read").next_steps).toEqual([claimsMore(DOI, "full_text_read", "other_tool")]);
@@ -377,7 +386,11 @@ describe("the reading each entry gives, held to what the check verifies", () => 
           answer_marker: "Thread" }],
         answer_draft: draft(`[Thread](${url}) (${ANSWER_READING_LABELS.partial_text}) compared two routines.`),
         later_inputs: { source_reading: [entry(url, "partial_text")] } });
-      expect(result.next_steps.join(" ")).toContain(unsupported);
+      const steps = result.next_steps.join(" ");
+      expect(steps).toContain(unsupported);
+      expect(steps).toContain("give read_depth partial_text");
+      expect(steps).not.toContain("keep the outside-reading declaration");
+      expect(steps).not.toContain("keep that declaration");
       expect(result.source_reading).toMatchObject([{ reading: "partial_text" }]);
     });
   });

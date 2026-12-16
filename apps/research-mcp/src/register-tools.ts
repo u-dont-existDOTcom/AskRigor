@@ -4882,7 +4882,7 @@ export const OTHER_FULL_TEXT_ROUTE = "If this study could change the answer and 
   "and use a tool that costs the user credits only after the user says yes to that cost in this conversation. Give " +
   "this study's finalize_research key_sources entry other_route: read, unavailable, cost or none. A study read that " +
   "way is reported as read through another tool, not audited by AskRigor. If you read its full text there, " +
-  "keep read_depth: full_text_read with lead_only, other_route: read, and the accepted lead receipt; " +
+  "give read_depth: full_text_read with lead_only, other_route: read, and this lead's research_receipt; " +
   "say it was read through another tool, not checked by AskRigor.";
 
 /**
