@@ -158,14 +158,14 @@
    "noindex": true,
    "testSentences": 0,
    "homeSentence": 1,
-   "digest": "252b7e4b1440455e3f832d3e52664c3a8ebcd029394407148741d01266a14bfa"
+   "digest": "bcb62c9566e257ff8a985528c82323344e7242df8d8e357e6aed3f2c35ee3007"
   },
   "/atlas/health": {
    "status": 200,
    "noindex": false,
    "testSentences": 0,
    "homeSentence": -1,
-   "digest": "aacc90b3978c8c88ea21a3b184b346431ef02e6ddf02f346bcb14b1cc0b8ce61"
+   "digest": "ef05265dcb46893688bc22a6d03329aca075b822f76183558d7de565668e2625"
   },
   "/atlas/health/toxins-and-detox": {
    "status": 200,
