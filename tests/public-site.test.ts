@@ -163,6 +163,8 @@ describe("AskRigor public site", () => {
           "caught 7 or 8 of the 30 faults in either of two tries",
           "caught 11 to 13 of the 30 faults in either of two tries",
           "between 1 in 7 and 1 in 4 of its points were false alarms",
+          "Most false alarms came from one section not seeing what another said.",
+          "a check meant to remove most of them. This test did not include that check.",
           "17 of the 30 faults, in every run (first scorer)", "two of its three planted faults every time"
         ],
         label: "The full record",

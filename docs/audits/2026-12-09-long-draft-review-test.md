@@ -53,7 +53,7 @@ blind to the way.
 
 - **Missed by every way:** 17 of the 30 known faults were missed by every way in every run.
 - **The order of the ways** is the same under both scorers: B with every point, then B merged to 3, then A, then C.
-- **Where B's false alarms came from:** nearly all came from the cutting. 13 of 17 under the first scorer and 26 of
+- **Where B's false alarms came from:** most came from the cutting. 13 of 17 under the first scorer and 26 of
   29 under the blind scorer are a part calling something missing that another part of the draft has.
 
 ## Results: the reconstruction (3 planted faults)
