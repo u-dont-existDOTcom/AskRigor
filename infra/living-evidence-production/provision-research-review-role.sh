@@ -119,6 +119,11 @@ GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements(jsonb, timestampt
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_placements()
   TO askrigor_research_review;
+-- Migration 0052 adds the secondary places. Keep the two 0025 functions for the previous image.
+GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_placements_with_also_in(jsonb, timestamptz)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_placements_with_also_in()
+  TO askrigor_research_review;
 -- Owner answer 229a (migration 0026): the check's queue and its verdicts on people's reports.
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_reports(text, bigint, integer)
   TO askrigor_research_review;

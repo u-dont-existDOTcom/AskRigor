@@ -26,7 +26,7 @@ import {
   type AtlasPageParticipation,
   type InMemoryAtlasParticipation,
 } from "./atlas-participation.js";
-import type { InMemoryAtlasPlacements } from "./atlas-placements.js";
+import type { AtlasPlaceKey, InMemoryAtlasPlacements } from "./atlas-placements.js";
 import {
   ATLAS_GLANCE_PAGE_SQL,
   atlasGlanceRowOf,
@@ -213,8 +213,9 @@ export interface AtlasPageHomePick {
   reason: string;
 }
 
-/** Where an item sits in the categories (owner answer 229a, migration 0025). */
+/** An item's home and up to two additional places (owner answer 453, migrations 0025 and 0052). */
 export interface AtlasPagePlacement {
+  alsoIn?: readonly AtlasPlaceKey[];
   itemNumber: string;
   categoryKey: string;
   subcategoryKey: string;
@@ -250,7 +251,7 @@ export interface AtlasPageReads {
   /** The owner's picks for the home page, in order. */
   listHomePicks(): Promise<AtlasPageHomePick[]>;
   /** Where each item sits in the categories (owner answer 229a), by item number. */
-  listPlacements(): Promise<AtlasPagePlacement[]>;
+  listPlacements(options?: { alsoIn?: boolean; items?: readonly string[] }): Promise<AtlasPagePlacement[]>;
   /** A published report (owner answer 229a), with the signed-in viewer's own answer when a key is given; else null. */
   readReport(publicId: string, viewerKey: string | null): Promise<AtlasPageReport | null>;
   /** Every published report, newest first. */
@@ -843,10 +844,15 @@ function postgresReads(client: PoolClient): AtlasPageReads {
       return (await client.query<AtlasGlanceRowRecord>(ATLAS_GLANCE_PAGE_SQL)).rows.map(atlasGlanceRowOf);
     },
 
-    async listPlacements() {
-      return (await client.query<{ item_number: string; category_key: string; subcategory_key: string }>(
-        "SELECT item_number, category_key, subcategory_key FROM atlas_placements ORDER BY item_number")).rows
-        .map((row) => ({ itemNumber: row.item_number, categoryKey: row.category_key, subcategoryKey: row.subcategory_key }));
+    async listPlacements(options) {
+      const extra = options?.alsoIn === true ? ", also_in" : "";
+      const table = options?.alsoIn === true ? "atlas_placements_with_also_in" : "atlas_placements";
+      const result = await client.query<{ item_number: string; category_key: string; subcategory_key: string;
+        also_in?: AtlasPlaceKey[] }>(
+        `SELECT item_number, category_key, subcategory_key${extra} FROM ${table}
+          WHERE ($1::text[] IS NULL OR item_number = ANY($1)) ORDER BY item_number`, [options?.items ?? null]);
+      return result.rows.map(({ item_number: itemNumber, category_key: categoryKey, subcategory_key: subcategoryKey,
+        also_in: alsoIn }) => ({ itemNumber, categoryKey, subcategoryKey, ...(alsoIn === undefined ? {} : { alsoIn }) }));
     },
   };
 }
@@ -1122,8 +1128,13 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
 
       listGlanceRows: async () => this.stores.glance?.shownRows() ?? [],
 
-      listPlacements: async () => (await this.stores.placements?.listPlacements() ?? [])
-        .map(({ itemNumber, categoryKey, subcategoryKey }) => ({ itemNumber, categoryKey, subcategoryKey })),
+      listPlacements: async (options) => {
+        const items = options?.items === undefined ? undefined : new Set(options.items);
+        return (await this.stores.placements?.listPlacements() ?? [])
+          .filter(({ itemNumber }) => items === undefined || items.has(itemNumber))
+          .map(({ itemNumber, categoryKey, subcategoryKey, alsoIn }) => ({ itemNumber, categoryKey, subcategoryKey,
+            ...(options?.alsoIn === true && alsoIn !== undefined ? { alsoIn } : {}) }));
+      },
     };
   }
 }

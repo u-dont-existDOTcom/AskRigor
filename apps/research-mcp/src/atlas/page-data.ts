@@ -12,6 +12,7 @@ import type {
   AtlasPageOwnComment,
   AtlasPageOwnVote,
   AtlasPageParticipation,
+  AtlasPagePlacement,
   AtlasPageChangeKind,
   AtlasPageFinding,
   AtlasPagePublication,
@@ -30,6 +31,7 @@ import {
   ATLAS_NAMED_VIDEO_LINK,
   ATLAS_NAMED_VIDEOS_PER_FINDING, ATLAS_OWN_COMMENTS_PER_PAGE, ATLAS_OWN_VOTES_PER_PAGE } from "@askrigor/evidence-repository";
 
+import { atlasPlaceOf, type AtlasPlace } from "./health-tree.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import { opensYouTube, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { claimStrength, type ClaimStrength } from "./strength.js";
@@ -304,6 +306,7 @@ export interface AtlasHomeModel {
    */
   strongestChecked: ShownFinding[];
   contested: AtlasContestedPair[];
+  readerLayout?: boolean;
 }
 
 export const TOPIC_SECTIONS = [
@@ -328,8 +331,35 @@ export interface AtlasTopicModel {
   readerLayout?: boolean;
 }
 
+export interface AtlasReaderPlacement {
+  home: AtlasPlace;
+  alsoIn: AtlasPlace[];
+}
+
+export function findingPlacementNumbers(finding: ShownFinding): string[] {
+  return [finding.publicationNumber, ...(finding.status.kind === "unreviewed" ? [] : [finding.status.atlasNumber])];
+}
+
+/** A valid publication placement takes precedence over the accepted finding's placement. */
+export function atlasReaderPlacement(numbers: readonly string[], placements: ReadonlyMap<string, AtlasPagePlacement>):
+  AtlasReaderPlacement | undefined {
+  for (const number of numbers) {
+    const stored = placements.get(number);
+    if (stored === undefined) continue;
+    const home = atlasPlaceOf(stored.categoryKey, stored.subcategoryKey);
+    if (home === undefined) continue;
+    const alsoIn = (stored.alsoIn ?? []).flatMap(({ categoryKey, subcategoryKey }) => {
+      const place = atlasPlaceOf(categoryKey, subcategoryKey);
+      return place === undefined || place.path === home.path ? [] : [place];
+    });
+    return { home, alsoIn };
+  }
+  return undefined;
+}
+
 export interface AtlasFindingModel {
   finding: ShownFinding;
+  placement?: AtlasReaderPlacement;
   /** The other findings the pages show from the same card, in number order. */
   siblings: ShownFinding[];
   /**
@@ -1602,7 +1632,7 @@ export function topicSectionOf(finding: ShownFinding): TopicSectionId {
 export async function loadAtlasFinding(
   source: AtlasPageSource,
   publicationNumber: string,
-  options: { participation?: { participantKey: string | null; before?: number }; now?: Date } = {},
+  options: { participation?: { participantKey: string | null; before?: number }; now?: Date; includePlacement?: boolean } = {},
 ): Promise<AtlasFindingModel | undefined> {
   return await source.read(async (reads) => {
     // A finding kept for research keeps its own page (owner answers 229a and 231a).
@@ -1628,7 +1658,11 @@ export async function loadAtlasFinding(
         .sort((left, right) => numberOf(left.publicationNumber) - numberOf(right.publicationNumber));
     const participation = options.participation === undefined ? null
       : await reads.readParticipation(publicationNumber, options.participation.participantKey, options.participation.before);
-    return { finding: shown, siblings, participation };
+    const items = findingPlacementNumbers(shown);
+    const placement = options.includePlacement === true && !shown.kept
+      ? atlasReaderPlacement(items, new Map((await reads.listPlacements({ alsoIn: true, items }))
+        .map((row) => [row.itemNumber, row]))) : undefined;
+    return { finding: shown, siblings, participation, ...(placement === undefined ? {} : { placement }) };
   });
 }
 
