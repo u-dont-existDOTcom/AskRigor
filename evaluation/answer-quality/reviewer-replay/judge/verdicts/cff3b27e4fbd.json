@@ -1,0 +1,27 @@
+{
+  "blind_id": "cff3b27e4fbd",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12019,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and opening paragraph say symptoms differ on average (some are more common with a bleed) but overlap too much to identify the type in one person, and that only a scan can."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the signs both types share, then the signs that make a bleed more likely (coma, neck stiffness, seizures, vomiting, headache), before its only per-type description in the later 'Why they look alike' section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can identify the type, that certainty requires imaging, and that anyone with sudden stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

@@ -1,0 +1,27 @@
+{
+  "blind_id": "7db1612829f3",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 9090,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next two sentences say an electric car produces less CO2 over its whole life than a comparable petrol car in most of the world, and that the advantage is smaller on coal-heavy grids."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The opening sets the higher build emissions against lower lifetime emissions, and the electric-car section weighs upfront battery emissions against grid-dependent driving emissions, so it is more than separate descriptions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says the advantage is smaller where power comes mainly from coal, depends on the grid, and holds in most places (53 of 59 regions) rather than everywhere."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}
