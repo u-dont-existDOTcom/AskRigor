@@ -148,6 +148,20 @@ describe("local Observatory review", () => {
     expect(batch(lead, second).upstreamConflicts).toEqual([]);
   });
 
+  it("finds a paper on either side of a local pair and distinguishes an empty local result", () => {
+    const observations = [lead, { ...lead, original: "10.5555/other", comparison: "10.5555/new", key: "other" }];
+    const result = review({ observations, focus: "DOI:10.5555/REPLICATION.STUDY" });
+    expect(result.focus).toEqual(comparison);
+    expect(result.records.map(r => r.latest.key)).toEqual(["drug"]);
+    expect(result.pairs).toHaveLength(1);
+    expect(result.localStatus).toBe("recorded");
+    const none = review({ observations, focus: "10.5555/missing" });
+    expect(none.localStatus).toBe("no_local_observation");
+    expect(none.records).toEqual([]);
+    expect(none.forrtProvided).toBe(false);
+    expect(() => review({ observations, focus: "a private question" })).toThrow();
+  });
+
   it("rejects malformed data without echoing input or accepting arbitrary pages", () => {
     for (const bad of [{ original: "private" }, { source: page + "?private" },
       { source: "https://metascienceobservatory.org.evil.example/replications-database" },

@@ -47,6 +47,7 @@ const observation = z.discriminatedUnion("status", [
 });
 
 const input = z.strictObject({
+  focus: doi.optional(),
   observations: z.array(observation).min(1).max(5000),
   forrt: z.array(externalStudyRelationshipSchema.refine(r => r.provider === "forrt")).max(2000).optional(),
 });
@@ -132,14 +133,19 @@ const pairKey = (original: string, comparison: string) => JSON.stringify([origin
 
 /** A pair indexes possible overlap only. It never supplies an effect verdict or a vote. */
 export function review(raw: unknown) {
-  const { observations, forrt } = input.parse(raw);
-  const records = Array.from(Map.groupBy(observations, row => row.key).values(), reviewHistory);
-  const identified = records.map(r => r.latest).filter((row): row is Available =>
+  const { observations, forrt, focus } = input.parse(raw);
+  // Check full histories first. A filtered view must not hide a key reused for another study.
+  const all = Array.from(Map.groupBy(observations, row => row.key).values(), reviewHistory);
+  const records = all.filter(({ latest }) => !focus || latest.original === focus || latest.comparison === focus);
+  const relevant = new Set(records.map(r => r.latest.key));
+  const identified = all.map(r => r.latest).filter((row): row is Available =>
     row.status === "available" && !!row.upstream);
   const upstreamConflicts = [];
   for (const [upstream, rows] of Map.groupBy(identified, r => r.upstream!)) {
     const identities = new Set(rows.map(r => JSON.stringify([r.kind, r.original, r.comparison, r.claim])));
-    if (identities.size > 1) upstreamConflicts.push({ upstream, keys: rows.map(r => r.key) });
+    if (identities.size > 1 && rows.some(row => relevant.has(row.key))) {
+      upstreamConflicts.push({ upstream, keys: rows.map(r => r.key) });
+    }
   }
   const pairs = new Map<string, {
     original: string; comparison: string; effects: Map<string, Effect>; forrt: Relationship[];
@@ -168,12 +174,14 @@ export function review(raw: unknown) {
     seen.set(relation.relationship_hash, serialized);
     const a = relation.original_identity.doi;
     const b = relation.repetition_identity.doi;
+    if (focus && a !== focus && b !== focus) continue;
     const pair = a && b && relation.relationship_kind === "replication" ? pairs.get(pairKey(a, b)) : undefined;
     if (!pair) unmatched.push(relation);
     else pair.forrt.push(relation);
   }
   return {
-    purpose: "local_review_only", records, upstreamConflicts,
+    purpose: "local_review_only", focus, records, upstreamConflicts,
+    localStatus: records.length ? "recorded" : "no_local_observation",
     pairs: Array.from(pairs.values(), p => ({ ...p, effects: [...p.effects.values()] })),
     forrtProvided: forrt !== undefined, unmatched,
   };
