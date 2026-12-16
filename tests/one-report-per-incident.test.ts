@@ -10,7 +10,7 @@ describe("one report per incident (AskRigor#431)", () => {
       "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
       "feedback gets one lesson, never both, so send nothing more about this incident. For future incidents only. " +
       "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. " +
-      "Keep a deidentified version of the original case as a regression test. Predict what would happen in " +
+      "Keep a made-up reproduction of the original failure as a regression test, with no real person’s details. Predict what would happen in " +
       "another field without generalizing beyond the evidence.");
     const saved = connectorLessonToolResult({ status: "submitted", retryable: false, candidate_id: "ARL-0042", occurrence_count: 1 });
     expect(saved.content).toEqual([{ type: "text", text: `Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}` }]);

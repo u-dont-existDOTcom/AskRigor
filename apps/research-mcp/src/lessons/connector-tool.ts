@@ -81,7 +81,7 @@ export const connectorLessonInputSchema = connectorLessonCandidateSchema
 
 // Keep this advice outside the consent question and the signed, masked check report.
 export const BUG_REPORT_MECHANISM = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers. " +
-  "Keep a deidentified version of the original case as a regression test. Predict what would happen in " +
+  "Keep a made-up reproduction of the original failure as a regression test, with no real person’s details. Predict what would happen in " +
   "another field without generalizing beyond the evidence.";
 
 /**
