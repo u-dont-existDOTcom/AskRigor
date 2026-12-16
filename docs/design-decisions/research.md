@@ -3,7 +3,7 @@
 <a id="analysis-decision-maps"></a>
 
 **Trial optional maps of analytical choices inside existing audits.**\
-Memo 17 in the separate unmerged draft #640 proposed recording the choices behind different estimates. The draft uses `later_inputs.audit` to avoid expanding the tool list. A map records declared judgments and sources, without a robustness score or a new blocking check. The owner approved a draft and a comparison of answers on 8 Dec 2026. Release remains open.
+Memo 17 in the separate unmerged draft #640 proposed recording the choices behind different estimates. The draft uses `later_inputs.audit` for study maps and the ordinary top-level review audit beside `later_inputs.review_decision_map` for review maps, without expanding the tool list. A map records declared judgments and sources, without a robustness score or a new blocking check. The owner approved a draft and a comparison of answers on 8 Dec 2026. Release remains open.
 
 <a id="later-inputs-and-provenance"></a>
 

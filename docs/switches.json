@@ -280,7 +280,7 @@
       "modes": ["off", "dev"],
       "who": "dev",
       "gates": "An ordinary validated audit result tells the AI that material analysis choices can be mapped; routine audits need no map.",
-      "owner_answer": "Claude review of #651, 16 Dec 2026, point 1; building the paired development trial.",
+      "owner_answer": "Owner, 8 Dec 2026: “yes draft branch is good then i will have claude review and merge” (docs/design-decisions/research.md#analysis-decision-maps); draft and paired development trial only.",
       "since": null,
       "finished": "untested",
       "paid": "no",
