@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPageSource,
+  InMemoryAtlasPersonClaims,
   InMemoryAtlasPublicationStore,
   InMemoryAtlasReviewStore,
   InMemoryResearchContributorAccessStore,
@@ -720,7 +721,9 @@ describe("finalize_research saves the dossier of a free contributor's research",
     // Kept findings still have direct pages. A missing listing must never be reported as private.
     { show: false, held: false, status: "public at https://askrigor.com/atlas/findings/P-1001 (omitted from Atlas lists)" },
     { show: true, held: true, status: "not shown on a public page" },
-  ])("reports the saved finding ($status) independently of a private dossier", async ({ show, held, status }) => {
+    { show: true, held: false, mark: true, status: "waiting for its privacy reading (will show if it passes)" },
+    { show: true, held: true, mark: true, status: "not shown on a public page" },
+  ])("reports the saved finding ($status) independently of a private dossier", async ({ show, held, status, mark }) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const publications = new InMemoryAtlasPublicationStore();
     const library = new FindingsSaveService({
@@ -734,7 +737,8 @@ describe("finalize_research saves the dossier of a free contributor's research",
     });
     const dossiers = new InMemoryResearchDossierStore();
     const finalize = finalizeTool({ researchContributorAccessService: await accessService(), findingsLibrary: true,
-      researchDossiers: dossiers, atlasLookupSource: new InMemoryAtlasPageSource({ publications }),
+      researchDossiers: dossiers, atlasLookupSource: new InMemoryAtlasPageSource({ publications, ...(mark ? {
+        personClaims: { since: "2026-11-21T00:00:00Z", store: new InMemoryAtlasPersonClaims() } } : {}) }),
       findingsSave: async (input, context) => {
         const saved = await library.save(input, context);
         // Exercise the case where the background publisher and page read finish before the line is rendered.

@@ -37,6 +37,10 @@ export function savedFindingReport(source: AtlasPageSource | undefined, origin: 
       if (closed) return;
       for (const { position, publicationNumber, state } of candidates) {
         const page = pages.get(publicationNumber);
+        if (page === "waiting_for_reading") {
+          statuses.set(position, { visibility: "waiting_for_reading", review: state === "unreviewed" ? "unchecked" : "checked" });
+          continue;
+        }
         if (page === undefined) {
           statuses.set(position, { visibility: "hidden", review: state === "unreviewed" ? "unchecked" : "checked" });
           continue;

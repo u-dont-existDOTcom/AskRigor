@@ -501,7 +501,7 @@ export function findingsAndMapSaveOffer(work: VerifiedWork): string {
 
 export type SavedFindingStatus = "omitted" | {
   review: "unknown" | "unchecked" | "checked" | "rejected";
-} & ({ visibility: "unknown" | "hidden" } | { visibility: "public"; url: string; kept: boolean });
+} & ({ visibility: "unknown" | "hidden" | "waiting_for_reading" } | { visibility: "public"; url: string; kept: boolean });
 
 /** The card id confirms a save. Only a public page read confirms a link, independently of review. */
 export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindingStatus | undefined)[] = [undefined]): string {
@@ -509,6 +509,7 @@ export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindi
     if (item === "omitted") return "Finding " + (index + 1) + " was left out of this saved card.";
     const visibility = item?.visibility === "public"
       ? `public at ${item.url}${item.kept ? " (omitted from Atlas lists)" : ""}`
+      : item?.visibility === "waiting_for_reading" ? "waiting for its privacy reading (will show if it passes)"
       : item?.visibility === "hidden" ? "not shown on a public page" : "visibility not confirmed";
     const review = item?.review === "unchecked" ? "not yet checked by AskRigor's reviewers"
       : item?.review === "checked" ? "checked by AskRigor's reviewers"
