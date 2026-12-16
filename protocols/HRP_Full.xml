@@ -4142,6 +4142,14 @@
    CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.
   </Design>
 
+  <Design id="n_of_1_trial">
+   A planned trial in one person, with repeated switches set by chance, each period long enough for the effect to
+   start and wear off, and ideally blinded, can show whether a treatment changes a measured result in that person
+   under the tested conditions, and a planned series analysed together can show an average and how much the people in
+   it differ; it can't show slow, preventive or lasting effects, effects in other people from one trial, or, when
+   unblinded, a cause beyond expectation for a result that expectation can move.
+  </Design>
+
   <Design id="bundle_or_program_evaluation">
    CanSupport: the effect of the tested bundle, schedule, implementation package, or program in the observed context.
    CannotAutomaticallySupport: the isolated contribution of each component, a different sequence or cumulative exposure, or transport to a materially different implementation system.
@@ -4878,6 +4886,11 @@
   <Rule name="RechallengeWeight" priority="High">
    Repeated withdrawal and rechallenge with temporal specificity increases signal strength but does not eliminate
    confounding.
+   When the person knew what they were taking, the timing of starting and stopping can follow expectation, so, if
+   nothing else changed at the same times, it counts as strong only when the person couldn't tell (blinded, or unaware
+   of the exposure), or when the change is large and visible to others in something expectation or effort cannot
+   easily move (a rash, a lab value), not a vague feeling alone; a quick change adds weight, and so does a specific
+   reaction the person had no reason to expect.
   </Rule>
 
   <Rule name="ForumSignalDoesNotOverrideDirectEvidenceAutomatically" priority="Critical">
