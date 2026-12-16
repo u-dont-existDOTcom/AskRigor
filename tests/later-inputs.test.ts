@@ -34,7 +34,7 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
-it("requires decision maps in a complete later audit even on the direct execution path", async () => {
+it("requires the correct later decision-map path even on direct execution", async () => {
   for (const [tool, key] of [
     ["validate_study_method_audit", "analysis_decision_map"],
     ["validate_review_method_audit", "review_decision_map"],
@@ -43,7 +43,7 @@ it("requires decision maps in a complete later audit even on the direct executio
     const wrapped = withLaterInputs(tool, z.object({ audit: z.unknown() }), execute);
     const result = await wrapped.execute({ audit: { [key]: {} } });
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain("later_inputs.audit");
+    expect(JSON.stringify(result.content)).toContain(key === "analysis_decision_map" ? "later_inputs.audit" : "later_inputs.review_decision_map");
     expect(JSON.stringify(result.content)).toContain("results_matrix");
     expect(execute).not.toHaveBeenCalled();
   }

@@ -219,6 +219,11 @@ describe("optional review decision map", () => {
     const document_handle = "aft1_" + "a".repeat(32);
     expect((await operation.execute({ document_handle, audit, later_inputs: { review_decision_map: map } })).isError).not.toBe(true);
     expect(received).toEqual({ ...audit, review_decision_map: map });
+    const direct = await operation.execute({ document_handle, audit: { ...audit, review_decision_map: map } });
+    expect(direct.isError).toBe(true);
+    expect(JSON.stringify(direct.content)).toContain("send the map in later_inputs.review_decision_map with the ordinary audit.");
+    expect(JSON.stringify(direct.content)).not.toContain("complete audit in later_inputs.audit");
+
     for (const supplied of [
       { document_handle, review_decision_map: map, audit },
       { document_handle, later_inputs: { audit: { ...audit, review_decision_map: map }, review_decision_map: map } },

@@ -731,7 +731,7 @@ export function withLaterInputs(
       if (mapName && raw.audit && typeof raw.audit === "object" && Object.hasOwn(raw.audit, mapName)) {
         const scope = mapName === "analysis_decision_map" ? "individual_study" : "review_synthesis";
         return inputError([`audit.${mapName}: ` + (mapName === "review_decision_map"
-          ? "send the map in later_inputs.review_decision_map with the ordinary audit, or the complete audit in later_inputs.audit. "
+          ? "send the map in later_inputs.review_decision_map with the ordinary audit. "
           : "send the complete audit only in later_inputs.audit. ") +
           `For material choices, include ${mapName} with map_version "1.0", scope "${scope}", targets, ` +
           "decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest " +
