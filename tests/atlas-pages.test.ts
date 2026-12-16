@@ -2232,7 +2232,7 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(legacyHealth).not.toContain("By kind");
     expect(legacyHealth).toContain('<meta name="description" content="Every health finding in the AskRigor Atlas, each under one subcategory.">');
     const legacyFinding = (await text(legacy, `/atlas/findings/${shown.effect}`)).body;
-    expect(legacyFinding).not.toContain("Also in ");
+    expect(legacyFinding).not.toContain("Also in");
     expect(legacyFinding).not.toContain('href="/atlas/health/vaccines"');
     for (const path of ["/atlas/health/vaccines", "/atlas/health/lungs-breathing-and-allergies", "/atlas/society-and-history"]) {
       expect((await text(legacy, path)).response.status, path).toBe(404);
@@ -2270,7 +2270,7 @@ describe("the Health pages (owner answer 229a)", () => {
 
     const finding = (await text(enabled, `/atlas/findings/${shown.effect}`)).body;
     expect(finding).toContain('<a href="/atlas/health">Health</a> › <a href="/atlas/health/vaccines">Vaccines</a>');
-    expect(finding).toContain('Also in <a href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a>, ' +
+    expect(finding).toContain('Also in: <a href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a> · ' +
       '<a href="/atlas/society-and-history">Society and history</a>');
     const societyFinding = (await text(enabled, `/atlas/findings/${shown.nothingFound}`)).body;
     expect(societyFinding).toContain('<a href="/atlas">Atlas</a> › <a href="/atlas/society-and-history">Society and history</a>');

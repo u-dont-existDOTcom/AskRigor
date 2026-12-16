@@ -1991,7 +1991,7 @@ ${finding.research.map(researchSource)}`);
   const alsoIn = model.placement?.alsoIn ?? [];
   const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
     : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
-${alsoIn.length === 0 ? "" : html`<p class="meta">Also in ${joined(alsoIn.map(({ path, label }) => html`<a href="${path}">${label}</a>`), ", ")}</p>
+${alsoIn.length === 0 ? "" : html`<p class="meta">Also in: ${joined(alsoIn.map(({ path, label }) => html`<a href="${path}">${label}</a>`), " · ")}</p>
 `}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
 ` : ""}${personBanner(finding)}${question}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
