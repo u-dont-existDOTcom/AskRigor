@@ -2580,6 +2580,8 @@ function defineResearchOperations(
       plainGuidance: (extra) => plainGuidanceForCall(options, extra),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
+      // switch: same-depth
+      sameDepth: (accountKey, devAccount) => switchHoldsFor(options, "sameDepth", accountKey, devAccount),
       // switch: plan-indirect
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
