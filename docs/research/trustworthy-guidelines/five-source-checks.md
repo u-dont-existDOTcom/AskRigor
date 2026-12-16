@@ -28,7 +28,7 @@ Listed members count as having helped decide unless the public record documents 
 
 ## Reconciliation of disputed records
 
-**ASH payment policy.** The management notes in the [leukemia supplement](https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=237) and [COVID-19 supplement](https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307) state an aggregate annual limit of USD 7,500 on direct payments. The [society’s summary, item 8](https://www.hematology.org/About/Structure-and-Governance/Conflict-of-Interest) omits the detailed guideline policy itself.
+**ASH payment policy.** The management notes in the [leukemia supplement](https://pmc-oa-opendata.s3.amazonaws.com/PMC12993901.1/BLOODA_ADV-2025-017934-mmc1.pdf#page=236) and [COVID-19 supplement](https://pmc-oa-opendata.s3.amazonaws.com/PMC11950770.1/BLOODA_ADV-2024-014219-mmc1.pdf#page=307) state an aggregate annual limit of USD 7,500 on direct payments. The [society’s summary, item 8](https://www.hematology.org/About/Structure-and-Governance/Conflict-of-Interest) omits the detailed guideline policy itself.
 
 **WHO sickle-cell guideline.** The annex lists honoraria under USD 2,000 each for [Bosede Afolabi](https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65) and [Laure Joseph](https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66). Neither entry names the payer, so these declarations alone cannot establish whether the money came from industry.
 
