@@ -146,11 +146,11 @@ describe("AskRigor public site", () => {
     for (const figure of [
       "16 study reports and papers holding 14 known errors",
       "caught all 14 and raised no false alarm",
-      "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex)",
+      "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh)",
       "30 faults in six long answers",
       "caught 7 to 13 of them in either of two tries, depending on how it read them and who scored it",
       oneTry,
-      "December 2026, Claude Opus 5.5"
+      "December 2026, Claude Opus 5.5 at medium effort, run in Claude Code"
     ]) expect(trust).toContain(figure);
     expect(trust).toContain('href="/how-well-it-works"');
     expect(trust).toContain('href="/how-to-research"');
