@@ -1262,7 +1262,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
   return async (input, extra) => {
     const later = input.later_inputs;
     if (input.action !== "plan_research" || later === null || typeof later !== "object" || Array.isArray(later) ||
-        "health_question" in later) {
+        (later as Record<string, unknown>).health_question !== undefined) {
       return await execute(input, extra);
     }
     const accounting = options.claimAccounting?.(extra) === true;
