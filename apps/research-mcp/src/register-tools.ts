@@ -3285,7 +3285,9 @@ function defineResearchOperations(
       let result = finalizeResearch(input, gateOptions);
       const researchPending = fullResearchPendingOf(result);
       const dispatched = await (earlyReview ?? startReview(researchPending));
-      const reviewing = dispatched?.outcome;
+      // Provisional checks may collect an existing long review, even after a rewrite to a short answer.
+      // They still suppress the ordinary short review's note while research is pending.
+      const reviewing = researchPending && dispatched?.longReview === undefined ? undefined : dispatched?.outcome;
       if (dispatched?.longReview !== undefined) {
         gateOptions = { ...gateOptions, longReview: dispatched.longReview };
         result = finalizeResearch(input, gateOptions);

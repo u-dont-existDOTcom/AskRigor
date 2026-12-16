@@ -582,20 +582,35 @@ describe("collecting a long review at the final check", () => {
     expect(notesOf(retry).at(-1)).toContain("is running");
     if (!delivered) await finish();
   });
-  it("delivers an existing review when changed receipts establish that more research is pending", async () => {
-    const { first, again, finish, service } = await fixture(false);
-    await service.setPlainAnswerNote("auth0|dev", false);
-    await finish();
+  const work = [{ kind: "key_study", index: 0 }];
+  function pendingResearch(service: ResearchContributorAccessService) {
     const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
       issueResearchReceipt(kind, claims, { secret: SECRET });
-    const work = [{ kind: "key_study", index: 0 }];
     const updated = request({
       receipts: [sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, service.accountKeyForSubject("auth0|dev")),
         target: researchTargetDigest(TARGET), claims: ["c".repeat(16)], t: 100, fr: "1" }),
         sign("pubmed_record", { doi: DOI, pmid: "31415926", read: "abstract", t: 200 })],
       key_sources: [{ id: DOI, answer_marker: "Trial", read_depth: "abstract_only", status: "lead_only" }],
     });
-    const result = await again(first, { ...updated, later_inputs: { ...(updated.later_inputs as object), full_research_pending: work } });
+    return { ...updated, later_inputs: { ...(updated.later_inputs as object), full_research_pending: work } };
+  }
+  it("suppresses a short review note while research is pending", async () => {
+    const service = await accounts();
+    await service.setPlainAnswerNote("auth0|dev", false);
+    const { reviewer, seen } = memoryReviewer();
+    // Simulate a pending lookup that returns an ordinary review, without a long review to collect.
+    const finalize = tool("finalize_research", { researchContributorAccessService: service,
+      researchReviewer: { ...reviewer, hasPending: () => true } });
+    const result = await finalize(pendingResearch(service));
+    expect(result.structuredContent?.full_research_next).toMatchObject({ work });
+    expect(seen).toHaveLength(1);
+    expect(notesOf(result).join(" ")).not.toContain("AskRigor's own review");
+  });
+  it("delivers an existing review when changed receipts establish that more research is pending", async () => {
+    const { first, again, finish, service } = await fixture(false);
+    await service.setPlainAnswerNote("auth0|dev", false);
+    await finish();
+    const result = await again(first, pendingResearch(service));
     expect(result.structuredContent?.full_research_next, JSON.stringify(result.structuredContent?.next_steps)).toMatchObject({ work });
     expect(notesOf(result).at(-1)).toContain("draft sent at the earlier check");
   });
