@@ -358,9 +358,10 @@ describe("extract_youtube_video_claims", () => {
     }));
     const done = await extractYoutubeVideoClaims({ continuation_token: token }, deps);
     expect(text(done)).toContain("claims of any kind, not health claims only");
+    expect(text(done)).toContain(`listed (${VIDEO}:other#1)`);
     expect(done.result.structuredContent).toMatchObject({
       status: "complete", claim_domain: "other", spoken_language: "fr", coverage: "whole_video",
-      claims: [{ speaker: "guest", quote, link: `https://www.youtube.com/watch?v=${VIDEO}&t=12s` }]
+      claims: [{ id: `${VIDEO}:other#1`, speaker: "guest", quote, link: `https://www.youtube.com/watch?v=${VIDEO}&t=12s` }]
     });
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", claim_domain: "other", n: 1 });
     expect(charge).toHaveBeenCalledExactlyOnceWith(900);

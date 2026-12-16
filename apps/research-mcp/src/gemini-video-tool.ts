@@ -148,8 +148,7 @@ const publishedVideoClaimsOutputSchema = z.object({
   source_note: z.string().optional(),
   research_receipt: z.string().optional()
 }).strict();
-// AskRigor#431: each claim's id, the video's ID and its place in the list ("<video>#3"), which the extraction's
-// receipt (video and n) fixes exactly, so finalize_research can account for every claim (later_inputs.claim_coverage).
+// AskRigor#431: the signed video, domain and count fix the list of ids for later_inputs.claim_coverage.
 const publishedVideoClaimSchema = publishedVideoClaimsOutputSchema.shape.claims.unwrap().element;
 /**
  * Server fix 8, C2 (Codex's red team of 17 Nov 2026: a 3 min 36 s video read whole came back complete with no claim and
@@ -477,7 +476,7 @@ function completedResult(
         ...passFields(pass, usage),
         coverage: "whole_video",
         ...(empty === undefined ? {} : { empty_reason: empty, ...(empty === "no_speech" ? { speech: "none" } : {}) }),
-        ...claimsFields(report.claims, videoId, duration),
+        ...claimsFields(report.claims, videoId, duration, pass.request.mode === "claims" ? pass.request.claim_domain : undefined),
         source_note: SOURCE_NOTE
       })
     : extractYoutubeVideoClaimsOutputSchema.parse({
@@ -503,7 +502,7 @@ function completedResult(
           : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims),
+          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain),
       output
     ),
     receipt: { video: videoId, mode: report.mode, n: claims, ...(broad ? { claim_domain: "other" as const } : {}),
@@ -550,9 +549,10 @@ function emptyReadingText(reason: typeof VIDEO_EMPTY_REASONS[number], output: Ou
  * AskRigor#431: a fact-check of a video with 22 claims answered a few and never ran the final check. The answer accounts
  * for every claim listed, and finalize_research checks the ids exactly against this reading's receipt.
  */
-function claimCoverageGuidance(videoId: string, claims: number): string {
+function claimCoverageGuidance(videoId: string, claims: number, domain?: "other"): string {
   if (claims === 0) return "";
-  const ids = claims === 1 ? videoClaimId(videoId, 1) : `${videoClaimId(videoId, 1)} to ${videoClaimId(videoId, claims)}`;
+  const first = videoClaimId(videoId, 1, domain);
+  const ids = claims === 1 ? first : `${first} to ${videoClaimId(videoId, claims, domain)}`;
   return ` The answer accounts for every claim listed (${ids}): each one assessed, limited with its reason, or ` +
     "unresolved, and says it is partial when any is not addressed. Give finalize_research each id's status in " +
     "later_inputs.claim_coverage. Until finalize_research checks the answer, it is unchecked.";
@@ -590,14 +590,14 @@ function passFields(
   };
 }
 
-function claimsFields(report: GeminiVideoClaimsReport, videoId: string, duration: number): Partial<Output> {
+function claimsFields(report: GeminiVideoClaimsReport, videoId: string, duration: number, domain?: "other"): Partial<Output> {
   report = geminiVideoClaimsReportSchema.parse(report);
   return {
     spoken_language: report.spoken_language,
     claims: report.claims.map((claim, index) => {
       const time = timeLink(claim.start, videoId, duration);
       return {
-        id: videoClaimId(videoId, index + 1),
+        id: videoClaimId(videoId, index + 1, domain),
         start: claim.start,
         link: time.link,
         speaker: claim.speaker,
