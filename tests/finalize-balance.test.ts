@@ -64,14 +64,26 @@ describe("the development reading comparison", () => {
   });
 
   it("requests missing or malformed information without stopping a pass", () => {
-    const result = finalizeResearch(call(undefined), trial);
-    expect(result.status).toBe(finalizeResearch(call(undefined), options).status);
-    expect(result.limits).toEqual(finalizeResearch(call(undefined), options).limits);
+    // The ordinary no-real-world-outcome skip itself yields a limit; use the established
+    // synthetic pre-triage path so an unrelated limit cannot conceal a status regression.
+    const readyCall = (balance: unknown) => ({
+      ...call(balance),
+      research_target: "Synthetic urgent outage before triage",
+      not_relevant_basis: "emergency_before_triage" as const,
+      not_relevant_reason: "Synthetic emergency fixture.",
+      answer_draft: "The [report](https://doi.org/10.1000/cloud) measures uptime.",
+    });
+    const baseline = finalizeResearch(readyCall(undefined), options);
+    expect(baseline).toMatchObject({ status: "ready", limits: [] });
+    const result = finalizeResearch(readyCall(undefined), trial);
+    expect(result).toMatchObject({ status: "ready", limits: [] });
     expect(result.notes?.at(-1)).toBe("Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable.");
-    const bad = finalizeResearch(call({ ...declaration, outcomes: [] }), trial);
-    expect(bad.status).toBe(result.status);
-    expect(bad.limits).toEqual(result.limits);
+    const bad = finalizeResearch(readyCall({ ...declaration, outcomes: [] }), trial);
+    expect(bad).toMatchObject({ status: "ready", limits: [] });
     expect(bad.notes?.at(-1)).toContain("later_inputs.balance.outcomes");
+    const valid = finalizeResearch(readyCall(declaration), trial);
+    expect(valid.status).toBe("ready_with_limits");
+    expect(valid.limits.length).toBeGreaterThan(0);
     expect(balanceLimits({ applies: false, reason: "Définition" }, keys, checked).limits).toEqual([
       "The AI declared that this rule does not apply: Définition.",
     ]);
