@@ -38,6 +38,18 @@ describe("sectioned review packets", () => {
 });
 
 describe("cross-pass review", () => {
+  it("keeps complete Unicode characters at both excerpt boundaries", async () => {
+    const { reviewAcrossParts } = await import("../apps/research-mcp/src/sectioned-review.js");
+    const first = "# A\n" + "x".repeat(199);
+    const answer = (first + "🌿").padEnd(1499, "y") + "🌿 and more";
+    const excerpt = answer.slice(0, 1499);
+    const outline = [{ part: 1, heading: "A", opening: "x".repeat(199) }];
+    await reviewAcrossParts({ ...source, answer }, cutReviewParts(answer), [undefined], async request => {
+      expect(request.bundle).toMatchObject({ opening: excerpt, outline });
+      return { json: { gaps: [], duplicates: [] }, searches: 0 };
+    }, key);
+  });
+
   it("sends indexed part readings after the parts, and keeps one copy of a repeated gap", async () => {
     const { reviewAcrossParts, orderedReviewGaps } = await import("../apps/research-mcp/src/sectioned-review.js");
     const gap = { kind: "wrong" as const, what: "wrong date", add: "Correct the date.", next_question: "Which year?" };

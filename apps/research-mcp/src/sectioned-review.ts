@@ -74,9 +74,15 @@ export function sectionCaller(settings: {
   };
 }
 
+function opening(text: string, start: number, units: number): string {
+  const end = start + units;
+  const splitPair = /[\uD800-\uDBFF]/u.test(text.charAt(end - 1)) && /[\uDC00-\uDFFF]/u.test(text.charAt(end));
+  return text.slice(start, splitPair ? end - 1 : end);
+}
+
 function outlineOf(parts: ReviewPart[]) {
   return parts.map(({ heading, text, bodyStart }, i) =>
-    ({ part: i + 1, heading, opening: text.slice(bodyStart, bodyStart + 200) }));
+    ({ part: i + 1, heading, opening: opening(text, bodyStart, 200) }));
 }
 
 /** Up to three workers. Store results at their input indices, regardless of completion order. */
@@ -161,7 +167,7 @@ export async function reviewAcrossParts(source: ResearchReviewerSource, parts: R
   });
   const firstCross = partGaps.length + 1;
   const response = await call({ prompt: CROSS_PASS_PROMPT, schema: CROSS_SCHEMA, searches: RESEARCH_REVIEWER_LIMITS.searches,
-    bundle: { asked: source.asked ?? null, research_target: source.researchTarget, opening: source.answer.slice(0, 1500),
+    bundle: { asked: source.asked ?? null, research_target: source.researchTarget, opening: opening(source.answer, 0, 1500),
       outline: outlineOf(parts), part_reviews: readings, first_cross_index: firstCross } });
   const parsed = z.object({ gaps: z.array(z.unknown()), duplicates: z.array(z.unknown()) }).safeParse(response?.json);
   const result: CrossReading = { partGaps, crossGaps: [], duplicates: [], reviewed: false };
