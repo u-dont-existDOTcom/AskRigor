@@ -1289,6 +1289,19 @@ describe("evidence explorer switch and text fallback", () => {
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
 describe("rendered final check result", () => {
+  it("shows the reading comparison once under the figures and above the folded limits", () => {
+    const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
+    const rest = "Not searched: <b>années perdues</b>.";
+    const root = render({ status: "ready_with_limits", checked_answer: "A change of 12%.", limits: [count, rest] });
+    const checked = fold(root, "What AskRigor checked");
+    const at = root.children.indexOf(checked);
+    expect(root.children[at - 2]!.textContent).toContain("Figures in the answer AskRigor checked: 12%");
+    expect(root.children[at - 1]!.textContent).toBe(count);
+    expect(checked.all("li").map(({ textContent }) => textContent)).toEqual([rest]);
+    expect(root.all("b")).toEqual([]);
+    expect(render({ status: "not_ready", limits: [count] }).textContent).not.toContain(count);
+  });
+
   it("lists every limit under a passing check, folded, even when the draft omitted them (owner 195, 217b)", () => {
     const input = fixture({ answer_draft: "[Study](https://doi.org/10.1000/depth) gives a provisional result." });
     const result = finalizeResearch(input, { secret: SECRET });
