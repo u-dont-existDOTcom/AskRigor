@@ -21,8 +21,13 @@ export function savedFindingReport(source: AtlasPageSource | undefined, origin: 
   function observe(cardId: string, rows: readonly SavedPublication[]) {
     if (closed || (card !== undefined && card !== cardId)) return;
     card = cardId;
-    const candidates: SavedPublication[] = [];
+    const candidates: Extract<SavedPublication, { publicationNumber: string }>[] = [];
     for (const row of rows) {
+      if (row.state === "not_published") {
+        statuses.set(row.position, { visibility: "not_published", reason: row.reason,
+          review: row.reason === "supervisor_review_required" ? "unchecked" : row.reason === "rejected" ? "rejected" : "unknown" });
+        continue;
+      }
       const { position, state, publicationNumber } = row;
       if (state === "held" || state === "withdrawn" || state === "rejected") {
         statuses.set(position, { visibility: "hidden", review: state === "held" ? "unchecked"

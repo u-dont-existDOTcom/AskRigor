@@ -626,6 +626,11 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
   }
 
   async afterSave(saved: SavedFindingsCard): Promise<void> {
+    const problems = cardPublicationProblems(saved.record, saved.setAside, { route: "save", account: saved.account });
+    const reason = saved.kind === "existing" ? "joined_existing" : problems[0];
+    if (reason !== undefined) {
+      saved.onNotPublished?.(saved.record.card.findings.map((_, index) => ({ findingNumber: index + 1, reason })));
+    }
     let failure: unknown;
     if (saved.replacedCards.length > 0) {
       try {
@@ -638,14 +643,14 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         failure = error;
       }
     }
-    if (saved.kind === "created" && cardPublicationProblems(saved.record, saved.setAside,
-      { route: "save", account: saved.account }).length === 0) {
+    if (reason === undefined) {
       const plan = planCardPublication({
         record: saved.record,
         setAside: saved.setAside,
         route: { route: "save", account: saved.account },
         sourceTitles: await cardSourceTitles(saved.record, this.options.sourceTitles),
       });
+      if (plan.leftOut.length > 0) saved.onNotPublished?.(plan.leftOut);
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.

@@ -35,6 +35,7 @@ import {
   withoutYouTubeLinks,
   type FindingsCard,
   type StoredFindingsCard,
+  type SavedNonpublicationReason,
   type VerifiedBasis
 } from "./card.js";
 import {
@@ -70,12 +71,11 @@ export interface FindingsSaveContext {
 }
 
 /** No card hash, private hold reasons or finding text leaves the publisher. */
-export interface SavedPublication {
+export type SavedPublication = {
   /** Position in the checked card before any findings were left out. */
   position: number;
-  state: AtlasPublicationView["state"];
-  publicationNumber: string;
-}
+} & ({ state: AtlasPublicationView["state"]; publicationNumber: string }
+  | { state: "not_published"; reason: SavedNonpublicationReason });
 
 /** What the Atlas reads of the saving account, all exact: its mode and the notice it accepted. */
 export interface FindingsSaveAccount {
@@ -106,6 +106,7 @@ export interface SavedFindingsCard {
   safetyClaimFindings?: readonly number[];
   /** Receives committed rows only. The save never waits for publication. */
   onPublished?: (rows: readonly AtlasPublicationView[]) => void;
+  onNotPublished?: (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => void;
 }
 
 /** Publishes a saved card's findings in the Atlas (decision 171, section 4B); the save never waits for it. */
@@ -469,6 +470,13 @@ export class FindingsSaveService {
                 const original = stored.kept[findingNumber - 1];
                 return cardNumber === queued.issueNumber && digest === cardSha256 && original !== undefined
                   ? [{ position: original + 1, state, publicationNumber }] : [];
+              });
+              context.onPublication?.(publicFindingsCardId(queued.issueNumber), exact);
+            },
+            onNotPublished: (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => {
+              const exact = rows.flatMap(({ findingNumber, reason }) => {
+                const original = stored.kept[findingNumber - 1];
+                return original === undefined ? [] : [{ position: original + 1, state: "not_published" as const, reason }];
               });
               context.onPublication?.(publicFindingsCardId(queued.issueNumber), exact);
             },

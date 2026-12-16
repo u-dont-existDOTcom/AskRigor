@@ -499,9 +499,22 @@ export function findingsAndMapSaveOffer(work: VerifiedWork): string {
     `${FINDINGS_AND_MAP_SAVE_OFFER} ${FINDINGS_ATLAS_SENTENCE}`;
 }
 
+const NONPUBLICATION_WORDS = {
+  joined_existing: "this save joined an existing card; no new publication",
+  supervisor_review_required: "not published at this save (awaiting supervisor review)",
+  notice_not_current: "not published at this save (publication notice not covered)",
+  not_free_contributor: "not published at this save (not in free contributor mode)",
+  set_aside: "not published at this save (card set aside)",
+  not_public: "not published at this save (card not declared public)",
+  youtube_comments: "left out of publication (drawn from YouTube comments)",
+  rejected: "left out of publication (rejected)",
+  not_publishable: "left out of publication (stored finding not publishable)",
+} as const;
+export type SavedNonpublicationReason = keyof typeof NONPUBLICATION_WORDS;
 export type SavedFindingStatus = "omitted" | {
   review: "unknown" | "unchecked" | "checked" | "rejected";
-} & ({ visibility: "unknown" | "hidden" | "waiting_for_reading" } | { visibility: "public"; url: string; kept: boolean });
+} & ({ visibility: "unknown" | "hidden" | "waiting_for_reading" } | { visibility: "public"; url: string; kept: boolean }
+  | { visibility: "not_published"; reason: SavedNonpublicationReason });
 
 /** The card id confirms a save. Only a public page read confirms a link, independently of review. */
 export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindingStatus | undefined)[] = [undefined]): string {
@@ -509,6 +522,7 @@ export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindi
     if (item === "omitted") return "Finding " + (index + 1) + " was left out of this saved card.";
     const visibility = item?.visibility === "public"
       ? `public at ${item.url}${item.kept ? " (omitted from Atlas lists)" : ""}`
+      : item?.visibility === "not_published" ? NONPUBLICATION_WORDS[item.reason]
       : item?.visibility === "waiting_for_reading" ? "waiting for its privacy reading (will show if it passes)"
       : item?.visibility === "hidden" ? "not shown on a public page" : "visibility not confirmed";
     const review = item?.review === "unchecked" ? "not yet checked by AskRigor's reviewers"

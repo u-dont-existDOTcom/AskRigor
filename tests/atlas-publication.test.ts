@@ -25,10 +25,12 @@ import {
 } from "../apps/research-mcp/src/atlas/publication.js";
 import {
   findingsCardDigest,
+  findingsSavedLine,
   findingsCardSchema,
   withoutYouTubeData,
   type StoredFinding,
 } from "../apps/research-mcp/src/findings/card.js";
+import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
 import { parseMarker } from "../apps/research-mcp/src/findings/github-findings.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import {
@@ -338,7 +340,7 @@ describe("publishing at the save", () => {
       publisher: new AtlasCardPublisher({ store, now: () => NOW, ...(sourceTitles === undefined ? {} : { sourceTitles }),
         ...publisher }),
     });
-    const save = (card: object, account: FindingsSaveAccount | undefined, thread = "1", receiptClaims: object = {}) => {
+    const save = (card: object, account: FindingsSaveAccount | undefined, thread = "1", receiptClaims: object = {}, onPublication?: FindingsSaveContext["onPublication"]) => {
       const parsed = findingsCardSchema.parse(card);
       return service.save({
         findings_card: card,
@@ -347,7 +349,7 @@ describe("publishing at the save", () => {
           status: "ready", depth: "standard", target: "0123456789ab", findings: findingsCardDigest(parsed),
           bases: parsed.findings.map(() => "full_text_audit"), ...receiptClaims,
         }, { secret: SECRET, now: () => NOW }),
-      }, CONTEXT(account));
+      }, { ...CONTEXT(account), ...(onPublication === undefined ? {} : { onPublication }) });
     };
     return { github, service, store, save };
   }
@@ -506,6 +508,39 @@ describe("publishing at the save", () => {
       expect(marker).not.toHaveProperty("atlas_publish");
       expect(marker.paid_private === true).toBe(paid);
     }
+  });
+
+  it("reports known outcomes without links for development, earlier notice and joined cards", async () => {
+    for (const [account, expected] of [
+      [{ ...FREE, requiresSupervisorReview: true as const }, "awaiting supervisor review"],
+      [{ ...FREE, noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS.at(-1)! }, "publication notice not covered"],
+    ] as const) {
+      const h = harness();
+      const report = savedFindingReport(undefined, "https://example.org");
+      await h.save(LOW_DOSE_CARD, account, "1", {}, report.observe);
+      await h.service.publicationsSettled();
+      const line = findingsSavedLine("ARF-0042", report.finish("ARF-0042", 1));
+      expect(line).toContain(expected);
+      expect(line).not.toContain("visibility not confirmed");
+      expect(line).not.toContain("https://");
+    }
+    const h = harness();
+    await h.save(LOW_DOSE_CARD, FREE);
+    const report = savedFindingReport(undefined, "https://example.org");
+    await h.save(LOW_DOSE_CARD, FREE, "2", { target: "ba9876543210" }, report.observe);
+    await h.service.publicationsSettled();
+    expect(findingsSavedLine("ARF-0042", report.finish("ARF-0042", 1))).toContain("joined an existing card; no new publication");
+  });
+
+  it("reports the plan's left-out position apart from published rows", async () => {
+    const record = recordOf(VELMOR_CARD);
+    record.card.findings[1] = { ...record.card.findings[1]!, tags: ["community_checked"] };
+    const rows: unknown[] = [];
+    await new AtlasCardPublisher({ store: new InMemoryAtlasPublicationStore() }).afterSave({
+      record, issueNumber: 42, kind: "created", setAside: false, replacedCards: [], account: FREE,
+      onNotPublished: (values) => rows.push(...values)
+    });
+    expect(rows).toEqual([{ findingNumber: 2, reason: "youtube_comments" }]);
   });
 
   it("publishes a retried save once, and nothing for a later save joining an open card", async () => {
