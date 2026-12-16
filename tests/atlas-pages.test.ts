@@ -2228,7 +2228,9 @@ describe("the Health pages (owner answer 229a)", () => {
       { item: numbers.lowDose, subcategory: "sleep", also_in: ["cancer"] },
     ] })).toMatchObject({ ok: true, placements: { changed: 4 } });
     const legacy = await serve(pages(source));
-    expect((await text(legacy, "/atlas/health")).body).not.toContain("By kind");
+    const legacyHealth = (await text(legacy, "/atlas/health")).body;
+    expect(legacyHealth).not.toContain("By kind");
+    expect(legacyHealth).toContain('<meta name="description" content="Every health finding in the AskRigor Atlas, each under one subcategory.">');
     const legacyFinding = (await text(legacy, `/atlas/findings/${shown.effect}`)).body;
     expect(legacyFinding).not.toContain("Also in ");
     expect(legacyFinding).not.toContain('href="/atlas/health/vaccines"');
@@ -2238,6 +2240,7 @@ describe("the Health pages (owner answer 229a)", () => {
 
     const enabled = await serve(pages(source, { readerPages: true }));
     const health = (await text(enabled, "/atlas/health")).body;
+    expect(health).toContain('<meta name="description" content="Health findings and people’s own reports in the AskRigor Atlas, by problem or by kind of treatment, test or exposure.">');
     const [problems, kindsAndOther] = health.split("<h2>By kind</h2>");
     const [kinds, other] = kindsAndOther!.split("<h2>Other categories</h2>");
     expect(problems).toContain("<h2>By problem</h2>");

@@ -222,7 +222,7 @@ export function renderAtlasHealth(model: AtlasHealthModel, reader?: AtlasPageRea
     const list = (group: AtlasSubcategory["group"]) => html`<ul class="category-list">${model.subcategories
       .filter((entry) => entry.group === group).map(item)}</ul>`;
     return page({ path: healthPath(), title: `${model.category.label} | AskRigor Atlas`, current: "health", reader,
-      description: "Browse AskRigor Atlas findings by health problem or kind.",
+      description: "Health findings and people’s own reports in the AskRigor Atlas, by problem or by kind of treatment, test or exposure.",
       body: html`<h1>${model.category.label}</h1>
 <p>Browse health findings and people’s reports by problem or by kind. <a href="${SHARE_PATH}">Share what worked for you</a>.</p>
 <h2>By problem</h2>
