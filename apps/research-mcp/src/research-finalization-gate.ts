@@ -1,7 +1,7 @@
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
+  mergeLaterInputs, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -1260,7 +1260,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
   // way to it, as the other inputs the check only reads do: before the switch the later one was set aside, and a usable
   // comparison must never be lost to it, as that would hold the answer back.
-  const { input, problems } = mergeLaterInputs("finalize_research", rawInput, topLevel,
+  const { input, problems } = mergeLaterInputs("finalize_research", splitBalance(rawInput).ordinary, topLevel,
     closingComparison ? { ...finalizeResearchLaterShape(findingsLedger), ...CLOSING_COMPARISON_LATER_INPUTS }
       : finalizeResearchLaterShape(findingsLedger), { keepUsable: true,
       fallback: closingComparison ? new Set([...TOP_LEVEL_FALLBACK_INPUTS, "plain_answer_comparison"])

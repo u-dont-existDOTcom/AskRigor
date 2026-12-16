@@ -121,11 +121,40 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 // value is read from the raw call (findingsSaveMarker), so any value parses here, and one that isn't off gets a note.
 const findingsSaveMarkerSchema = z.unknown().optional();
 
+// Owner answer 525.6a. Parse separately from the ordinary call so no declaration can become
+// a blocking input problem, reach another reader, or be retained by the findings machinery.
+const balanceText = (max: number) => z.string().trim().min(1).max(max).refine((s) => !/[\r\n]/u.test(s));
+export const balanceSchema = z.discriminatedUnion("applies", [
+  z.object({ applies: z.literal(false), reason: balanceText(200) }).strict(),
+  z.object({
+    applies: z.literal(true),
+    outcomes: z.array(z.object({
+      outcome: balanceText(120), kind: z.enum(["wanted", "unwanted"]),
+      state: z.enum(["found", "none_found", "not_searched"]),
+    }).strict()).min(1).max(20),
+    sources: z.array(z.object({ id: balanceText(300), side: z.enum(["benefit", "harm", "both"]) }).strict()).max(60),
+    nonaction: z.enum(["searched", "not_searched", "not_applicable"]),
+    same_group: z.enum(["given", "not_available", "not_applicable"]),
+  }).strict(),
+]);
+export type Balance = z.output<typeof balanceSchema>;
+
+export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: unknown } {
+  const record = (item: unknown): item is Record<string, unknown> =>
+    item !== null && typeof item === "object" && !Array.isArray(item);
+  if (!record(raw)) return { ordinary: raw };
+  const { balance, ...ordinary } = raw;
+  if (!record(raw.later_inputs) || !Object.hasOwn(raw.later_inputs, "balance")) return { ordinary, declaration: balance };
+  const { balance: declaration, ...later_inputs } = raw.later_inputs;
+  return { ordinary: { ...ordinary, later_inputs }, declaration };
+}
+
 const LATER_INPUT_SHAPES = Object.freeze({
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
   },
   finalize_research: {
+    balance: balanceSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
     material_identity: materialIdentitySchema.optional().describe(

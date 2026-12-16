@@ -271,7 +271,7 @@ describe("later_inputs (owner answer 189a)", () => {
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
-        : operation.name === "finalize_research" ? ["full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+        : operation.name === "finalize_research" ? ["balance", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
@@ -570,5 +570,31 @@ describe("later_inputs (owner answer 189a)", () => {
     const wrong = { ...card, findings: [{ ...CARD.findings[0], draws_on_youtube_comments: "yes" }] };
     expect(text(await save.execute({ ...base, later_inputs: { findings_card: wrong } }, {} as never)))
       .toContain("later_inputs.findings_card.findings[0].draws_on_youtube_comments");
+  });
+});
+
+describe("the call-local balance declaration", () => {
+  const outcome = { outcome: "Inférence", kind: "wanted", state: "none_found" };
+  const data = { applies: true, outcomes: [outcome], sources: [{ id: "work", side: "both" }],
+    nonaction: "not_searched", same_group: "given" };
+  it("accepts the two alternatives and enforces the bounds", () => {
+    const valid = (value: unknown) => laterInputs.balanceSchema.safeParse(value).success;
+    expect(valid(data)).toBe(true);
+    expect(valid({ ...data, outcomes: Array(20).fill({ ...outcome, outcome: "x".repeat(120) }) })).toBe(true);
+    expect(valid({ applies: false, reason: "x".repeat(200) })).toBe(true);
+    for (const bad of [{ applies: false }, { applies: false, reason: "x".repeat(201) },
+      { applies: false, reason: "a\nb" }, { ...data, outcomes: [] }, { ...data, outcomes: Array(21).fill(outcome) },
+      { ...data, outcomes: [{ ...outcome, outcome: "x".repeat(121) }] }, { ...data, sources: [{ id: "q", side: "none" }] },
+      { ...data, nonaction: "yes" }, { ...data, same_group: false }]) expect(valid(bad)).toBe(false);
+  });
+
+  it("keeps the raw declaration out of every ordinary input, good or bad", () => {
+    for (const balance of [data, null, false, "x"]) {
+      const raw = { balance, later_inputs: { balance, findings_save: "off" }, answer_draft: "D", research_target: "Q" };
+      expect(laterInputs.splitBalance(raw)).toEqual({ declaration: balance, ordinary: {
+        later_inputs: { findings_save: "off" }, answer_draft: "D", research_target: "Q",
+      } });
+      expect(parseFinalizeResearchInput(raw)).toEqual(parseFinalizeResearchInput(laterInputs.splitBalance(raw).ordinary));
+    }
   });
 });
