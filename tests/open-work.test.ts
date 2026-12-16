@@ -52,6 +52,15 @@ describe("the optional list on a passing check", () => {
     expect(pending(check({ research_target: "Autre", receipts }, true))).toBeUndefined();
     expect(pending(check({ receipts: [registration(plan) + "X"] }, true))).toBeUndefined();
   });
+  it("requires reading the reports after a discovery search", () => {
+    const token = registration(["forum_thread.1.reddit-" + query]);
+    const found = issueResearchReceipt("forum_search", { t: 2, q: query, dv: "1" }, { secret, now });
+    expect(pending(check({ receipts: [token, found] }, true))).toContain("Task 1 (forum_thread) has no matching reading receipt.");
+    const page = issueResearchReceipt("forum_thread_read", {
+      t: 3, u: "synthetic-discovery-thread", v: "reddit", pv: "0", pa: "0", e: "1"
+    }, { secret, now });
+    expect(pending(check({ receipts: [token, found, page] }, true))).toBeUndefined();
+  });
   it("requires distinct abstracts and a complete thread, not just the last page", () => {
     const token = registration(["abstract_screen.2", "forum_thread.1"]);
     const pubmed = (pmid: string, abs: string) => issueResearchReceipt("pubmed_record", { t: 2, pmid, abs }, { secret, now });

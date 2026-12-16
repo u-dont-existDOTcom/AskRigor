@@ -78,8 +78,9 @@ export function unconfirmedTasks(plan: readonly string[], verified: readonly Rec
   return plan.flatMap((row, index) => {
     const [kind, , ...searches] = row.split(".");
     const task = `Task ${index + 1} (${kind})`;
-    if (searches.length > 0) return searches.every((key) => queries.has(key))
-      ? [] : [task + " lacks a matching discovery search receipt."];
+    if (searches.some((key) => !queries.has(key))) return [task + " lacks a matching discovery search receipt."];
+    // Discovery-tagged reading tasks require both the search and the planned distinct readings.
+    if (searches.length > 0 && (kind === "study_search" || kind === "trial_registry")) return [];
     if (kind === "other") return [task + " has no receipt type. Check whether it still applies."];
     const count = work.get(kind!)?.size ?? 0;
     if (count >= requested.get(kind!)!) return [];
