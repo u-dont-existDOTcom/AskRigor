@@ -77,6 +77,11 @@ export const extractYoutubeVideoClaimsInputSchema = z.object({
   if ((value.video === undefined) === (value.continuation_token === undefined)) {
     context.addIssue({ code: "custom", message: "Provide video, or a continuation_token." });
   }
+  // The runtime extends this schema with the caller's later inputs. The token fixes the original domain.
+  if ("claim_domain" in value && value.claim_domain !== undefined && (value.video === undefined || value.at !== undefined)) {
+    context.addIssue({ code: "custom", path: ["claim_domain"],
+      message: "Choose a claim domain only on a new whole-video reading. Leave it out for a token or a single moment." });
+  }
   if (value.model_trial !== undefined && value.video === undefined) {
     context.addIssue({ code: "custom", message: "The continuation_token already carries the model trial; send only the token." });
   }
@@ -84,7 +89,9 @@ export const extractYoutubeVideoClaimsInputSchema = z.object({
     context.addIssue({ code: "custom", message: "The continuation_token already carries the time; send only the token." });
   }
 });
-export type ExtractYoutubeVideoClaimsInput = z.output<typeof extractYoutubeVideoClaimsInputSchema>;
+export type ExtractYoutubeVideoClaimsInput = z.output<typeof extractYoutubeVideoClaimsInputSchema> & {
+  claim_domain?: "health" | "other";
+};
 
 const speakerSchema = z.enum(["creator", "guest", "other", "unclear"]);
 const publishedVideoClaimsOutputSchema = z.object({

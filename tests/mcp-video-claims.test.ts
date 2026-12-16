@@ -19,6 +19,7 @@ import {
   parseVideoReference,
   type VideoClaimsToolDependencies
 } from "../apps/research-mcp/src/gemini-video-tool.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -163,6 +164,25 @@ describe("extract_youtube_video_claims", () => {
     ]) {
       expect(extractYoutubeVideoClaimsInputSchema.safeParse(input).success, JSON.stringify(input)).toBe(false);
     }
+  });
+
+  it("accepts only a fixed domain on a new whole-video reading, never a prompt or a change on resume", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const reader = withLaterInputs("extract_youtube_video_claims", extractYoutubeVideoClaimsInputSchema, execute);
+    for (const claim_domain of ["health", "other"]) {
+      await reader.execute({ video: VIDEO, later_inputs: { claim_domain } });
+      expect(execute.mock.lastCall).toEqual([{ video: VIDEO, claim_domain }, undefined]);
+    }
+    execute.mockClear();
+    for (const args of [
+      { video: VIDEO, later_inputs: { claim_domain: "the person's question" } },
+      { video: VIDEO, later_inputs: { claim_domain: "other", prompt: "a private message" } },
+      { video: VIDEO, at: "01:23", later_inputs: { claim_domain: "other" } },
+      { continuation_token: "token", later_inputs: { claim_domain: "health" } },
+    ]) {
+      expect((await reader.execute(args)).isError).toBe(true);
+    }
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it("runs only with a key declared unbilled, before any lookup or charge", async () => {
