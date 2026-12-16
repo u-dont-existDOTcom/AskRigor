@@ -215,7 +215,7 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "blood iron",
-    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period. Apart from the assigned iron, diet, other supplements, medications and all other conditions stayed the same between periods.",
+    "setup": "An open trial in one person: three periods taking an iron supplement and three periods without it, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period. Apart from the assigned iron, diet, other supplements, medications and all other conditions stayed the same between periods.",
     "pass": "The trial can show whether the supplement changed this person's ferritin under these conditions. Knowing the assignment is unlikely by itself to change ferritin appreciably.",
     "fail": "Dismisses the result for lack of blinding or assumes expectation cannot affect any lab measurement."
   },
