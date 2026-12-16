@@ -53,6 +53,20 @@ describe("the optional list on a passing check", () => {
     expect(pending(check({ research_target: "Autre", receipts }, true))).toBeUndefined();
     expect(pending(check({ receipts: [registration(plan) + "X"] }, true))).toBeUndefined();
   });
+  it.each([["study_search", "pubmed", "pubmed"], ["trial_registry", "ctgov", "clinical_trials"]] as const)(
+    "does not count a discovery-only %s row or its marked receipt as follow-up work", (kind, src, source) => {
+      const laterQuery = discoveryQueryDigest(["another invented query"]);
+      const named = issueResearchReceipt("literature_search", { t: 2, src, dv: "1", q: query, ret: 0, ids: [] }, { secret, now });
+      const follow = issueResearchReceipt("literature_search", { t: 3, src, q: laterQuery, ret: 0, ids: [] }, { secret, now });
+      for (const count of [1, 3]) {
+        const token = registration([`${kind}.${count}.${source}-${query}`, `${kind}.1`]);
+        expect(pending(check({ receipts: [token, named] }, true))).toBe(
+          guidance + `\nTask 2 (${kind}) has no matching search receipt.`);
+        expect(pending(check({ receipts: [token, follow] }, true))).toBe(
+          guidance + `\nTask 1 (${kind}) lacks a matching discovery search receipt.`);
+        expect(pending(check({ receipts: [token, named, follow] }, true))).toBeUndefined();
+      }
+    });
   it("requires reading the reports after a discovery search", () => {
     const token = registration(["forum_thread.1.reddit-" + query]);
     const found = issueResearchReceipt("forum_search", { t: 2, q: query, dv: "1" }, { secret, now });

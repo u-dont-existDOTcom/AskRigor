@@ -53,12 +53,20 @@ function discoveryKey(receipt: Receipt): string | undefined {
 export function unconfirmedTasks(plan: readonly string[], verified: readonly Receipt[],
   completedThreads: Set<string>): string[] {
   const queries = new Set(verified.map(discoveryKey));
+  // A discovery-only paper search is satisfied by its named query, not a further search of this kind.
+  const discoverySearches = new Set(plan.flatMap((row) => {
+    const [kind, , ...searches] = row.split(".");
+    return kind === "study_search" || kind === "trial_registry" ? searches : [];
+  }));
   const work = new Map<string, Set<string>>();
   // Use the gate’s continuity check. A final page alone does not establish a complete read.
   work.set("forum_thread", completedThreads);
   for (const receipt of verified) {
     const kind = evidenceKind(receipt);
     if (kind === undefined) continue;
+    const discovery = discoveryKey(receipt);
+    if ((kind === "study_search" || kind === "trial_registry") &&
+        discovery !== undefined && discoverySearches.has(discovery)) continue;
     const records = work.get(kind) ?? new Set<string>();
     // Never credit a second page or a second receipt of the same paper as another task.
     const { src, q, id, pmid, u, v, video } = receipt.claims;
@@ -73,7 +81,8 @@ export function unconfirmedTasks(plan: readonly string[], verified: readonly Rec
   }
   const requested = new Map<string, number>();
   for (const row of plan) {
-    const [kind, sources] = row.split(".");
+    const [kind, sources, ...searches] = row.split(".");
+    if (searches.length > 0 && (kind === "study_search" || kind === "trial_registry")) continue;
     requested.set(kind!, (requested.get(kind!) ?? 0) + Number(sources));
   }
   return plan.flatMap((row, index) => {
