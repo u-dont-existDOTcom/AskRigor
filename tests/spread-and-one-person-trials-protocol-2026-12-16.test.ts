@@ -10,13 +10,13 @@ import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const hrp = await loadProtocol("hrp");
 
-function element(name: string, section: string, tag = "Rule"): string {
+function element(name: string, section: string, tag = "Rule", priority = "High"): string {
   const found = protocolNamedElements(hrp, name);
   expect(found).toHaveLength(1);
   const [item] = found;
   expect(item).toMatchObject({ section, tag });
   const xml = Buffer.from(hrp).subarray(item!.byte_start, item!.byte_end_exclusive).toString();
-  if (tag === "Rule") expect(xml.startsWith(`<Rule name="${name}" priority="High">`)).toBe(true);
+  if (tag === "Rule") expect(xml.startsWith(`<Rule name="${name}" priority="${priority}">`)).toBe(true);
   return xml.slice(xml.indexOf(">") + 1, xml.lastIndexOf("<")).trim().replace(/\s+/gu, " ");
 }
 
@@ -81,9 +81,21 @@ describe("later judgment cases", () => {
     setup: string; pass: string; fail: string }>;
 
   it("names all 36 cases and separates their setups from the scoring criteria", () => {
+    const passages = [
+      element("SpreadOfIndividualResults", "StatisticalAndClinicalInterpretation"),
+      element("n_of_1_trial", "StudyDesignCapabilityMatrix", "Design"),
+      element("RechallengeWeight", "CrowdSourcedAndClinicalSignalAudit"),
+      element("ObjectiveSubjectiveSeparation", "CrowdSourcedAndClinicalSignalAudit", "Rule", "Critical"),
+    ];
+    const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+    const ruleText = passages.flatMap((text) => [...sentences.segment(text)].map(({ segment }) => segment));
+    const normalize = (text: string) => text.trim().replace(/\s+/gu, " ").toLowerCase();
     expect(cases).toHaveLength(36);
     for (const item of cases) {
       for (const field of [item.setup, item.pass, item.fail]) expect(field).toMatch(/\S/u);
+      for (const answer of [item.pass, item.fail, ...ruleText]) {
+        expect(normalize(item.setup), item.id).not.toContain(normalize(answer));
+      }
       expect(["must_act", "must_stay_quiet"]).toContain(item.kind);
       expect(typeof item.outside_health).toBe("boolean");
       if (item.misfire !== null) expect(item.misfire).toMatch(/\S/u);
