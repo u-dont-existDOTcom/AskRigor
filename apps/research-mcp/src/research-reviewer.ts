@@ -573,7 +573,8 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       const stopped = new Promise<void>(resolve => controller.signal.addEventListener("abort", () => resolve(), { once: true }));
       const result = await runSectionedReview(source, reservedOn, async request => {
         while (!controller.signal.aborted && active.size >= 3) await Promise.race([...active, stopped]);
-        if (controller.signal.aborted) return undefined;
+        // Check after the wait as another reply can settle while this worker is queued.
+        if (controller.signal.aborted || costUsd >= LONG_RESERVED_USD) return undefined;
         sent++;
         const stage = call(request);
         active.add(stage);

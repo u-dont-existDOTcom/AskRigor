@@ -735,6 +735,20 @@ describe("background long-review lifecycle", () => {
     expect(made.files.state().spent_usd).toBeCloseTo(rejected ? 0 : 1.8, 10);
   });
 
+  it("does not start another part or pass once settled replies exceed the review reservation", async () => {
+    const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE },
+      reply: () => message({ usage: { input_tokens: 500_000, output_tokens: 0 } }, { gaps: [GAP] }) });
+    const source = parts(5);
+    await made.reviewer.review(source, "a");
+    await vi.waitFor(() => expect(made.logs.some(line => line.startsWith("{"))).toBe(true));
+    const result = await made.reviewer.review(source, "a");
+    expect(made.bodies).toHaveLength(3); // only those already in flight
+    expect(result.costUsd).toBeGreaterThan(1.8);
+    expect(made.files.state().spent_usd).toBeCloseTo(result.costUsd, 10);
+    expect(answerReviewNote(result)).toContain("Parts not reviewed: part 4 (Section 4), part 5 (Section 5)");
+    expect(answerReviewNote(result)).toContain("review across parts did not finish");
+  });
+
   it("reports a lost review once with its ticket, then permits a new review on the same key", async () => {
     vi.useFakeTimers();
     const source = parts(3);
