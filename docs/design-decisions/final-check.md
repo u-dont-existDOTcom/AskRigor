@@ -86,5 +86,5 @@ The list also identifies notes that recur in this turn by position in the signed
 earlier checked findings with no matching quote, without inventing finding numbers. The quote check uses
 the gate’s normalized visible text and link-target views, dropping matched retractions. The signed state
 carries only keyed fingerprints and lengths for up to five current and twenty earlier quotations, scoped
-to the account and research target; older fingerprint formats do not carry over. A paraphrase can need review. An older receipt or a state at its size limit may have no fingerprints.
+to the account and research target; older fingerprint formats do not carry over. A paraphrase or an omission can need review. A complete matching retraction removes the mark; a statement only partly taken back may still be listed without a matching quote, so the note asks the AI to check for that as well. An older receipt or a state at its size limit may have no fingerprints.
 No additional server storage, check round or reason to hold an answer. Off by default.

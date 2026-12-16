@@ -780,7 +780,7 @@ it("lists a missing earlier checked finding only for a later turn of the same de
   expect(first.carried?.work_findings?.current).toHaveLength(2);
   const next = { ...withCommunitySkip(request(cardOf(BENEFIT), [], DRAFT.replace(STINGS, ""))),
     carried_state: first.carry_forward };
-  const missing = "An earlier checked finding has no matching quote. Check for a paraphrase or an omission.";
+  const missing = "An earlier checked finding has no matching quote. Check for a paraphrase, an omission or a statement taken back.";
   const notes = (result: FinalizeResearchOutput) => result.notes?.join("\n") ?? "";
   expect(notes(finalizeResearch(next, options))).toContain(missing);
   expect(notes(finalizeResearch({ ...next, answer_draft: DRAFT }, options))).not.toContain(missing);

@@ -158,8 +158,8 @@ export function findingWork(secret: string, account: string, target: string, tur
   const missing = kept.filter((value) => !shown.has(value)).length;
   return { marks: { scope, prior: kept, current: current.filter((value) => !removed.has(value)) },
     lines: missing === 0 ? [] : [
-      missing === 1 ? "An earlier checked finding has no matching quote. Check for a paraphrase or an omission."
-        : `${missing} earlier checked findings have no matching quote. Check for paraphrases or omissions.`
+      missing === 1 ? "An earlier checked finding has no matching quote. Check for a paraphrase, an omission or a statement taken back."
+        : `${missing} earlier checked findings have no matching quote. Check for a paraphrase, an omission or a statement taken back.`
     ] };
 }
 
