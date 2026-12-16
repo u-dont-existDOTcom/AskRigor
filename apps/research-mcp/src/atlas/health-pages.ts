@@ -269,8 +269,10 @@ ${reportList(model.reports)}
 <p>Checked findings come first, then the stronger claims.</p>
 ${findingList(model.findings)}`}
 ${hasElsewhere ? html`<h2>Also about this, filed elsewhere</h2>
-${elsewhere.reports.length === 0 ? "" : reportList(elsewhere.reports)}
-${elsewhere.findings.length === 0 ? "" : findingList(elsewhere.findings)}
+${elsewhere.reports.length === 0 ? "" : html`<h3>People’s reports</h3>
+${reportList(elsewhere.reports)}`}
+${elsewhere.findings.length === 0 ? "" : html`<h3>Findings</h3>
+${findingList(elsewhere.findings)}`}
 ` : ""}${health ? html`<p><a href="${SHARE_PATH}">Share what worked for you</a></p>` : ""}` });
 }
 

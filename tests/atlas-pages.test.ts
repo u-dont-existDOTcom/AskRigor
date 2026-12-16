@@ -2339,6 +2339,8 @@ describe("the Health pages (owner answer 229a)", () => {
     const reportLink = `href="/atlas/reports/${publicId}"`;
     expect(home).not.toContain(reportLink);
     expect(elsewhere).toContain(reportLink);
+    expect(elsewhere).toContain("<h3>People’s reports</h3>");
+    expect(elsewhere).not.toContain("<h3>Findings</h3>");
     expect(sleep).toContain('content="noindex"');
     expect((await text(reader, `/atlas/reports/${publicId}`)).body)
       .toContain('href="/atlas/health/toxins-and-detox">Toxins and exposures</a>');
@@ -2369,7 +2371,11 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(withReviewedExtra.filedElsewhere?.findings).toMatchObject([
       { publicationNumber: shown.lowDose, status: { kind: "contested" } },
     ]);
-    expect(renderAtlasSubcategory(withReviewedExtra)).not.toContain('content="noindex"');
+    const rendered = renderAtlasSubcategory(withReviewedExtra);
+    expect(rendered).not.toContain('content="noindex"');
+    const [, secondary] = rendered.split("<h2>Also about this, filed elsewhere</h2>");
+    expect(secondary).toContain("<h3>Findings</h3>");
+    expect(secondary).not.toContain("<h3>People’s reports</h3>");
   });
 
   it("refuses invalid extra places with the entire batch intact", async () => {
