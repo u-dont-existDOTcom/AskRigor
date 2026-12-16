@@ -61,8 +61,8 @@ export const carriedStateSchema = z.object({
   // Development trial only. The signed state carries fingerprints, never the findings or their words.
   work_findings: z.object({
     scope: z.string().regex(/^[0-9a-f]{24}$/u),
-    prior: z.array(z.string().regex(/^[0-9a-f]{24}$/u)).max(20),
-    current: z.array(z.string().regex(/^[0-9a-f]{24}$/u)).max(5)
+    prior: z.array(z.string().regex(/^(?:[0-9a-f]{24}|[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24},[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24})$/u)).max(20),
+    current: z.array(z.string().regex(/^(?:[0-9a-f]{24}|[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24},[0-9]{1,4}:[0-9a-f]{24}:[0-9a-f]{24})$/u)).max(5)
   }).strict().optional(),
   turn_notes: z.array(z.string().regex(/^[0-9a-f]{12}$/u)).max(TURN_NOTES_KEPT).optional()
 }).strict();

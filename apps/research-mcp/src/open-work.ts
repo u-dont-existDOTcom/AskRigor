@@ -94,24 +94,64 @@ export function unconfirmedTasks(plan: readonly string[], verified: readonly Rec
 // Keep only keyed fingerprints of quotations from a checked card, never the card or its words.
 // A new check in this turn replaces this turn's draft. Earlier turns' quotations survive a missing card.
 type Marks = NonNullable<CarriedState["work_findings"]>;
-const sentences = new Intl.Segmenter(undefined, { granularity: "sentence" });
+type QuoteForms = (quote: string) => [string, string];
+type QuoteBlocks = (draft: string) => [string, string][];
 export function findingWork(secret: string, account: string, target: string, turn: string, carried: CarriedState | undefined,
-  checkedQuotes: readonly string[], draft?: string): { marks?: Marks; lines: string[] } {
+  checkedQuotes: readonly string[], draft: string | undefined, retracted: readonly string[],
+  forms: QuoteForms, blocks: QuoteBlocks): { marks?: Marks; lines: string[] } {
   const key = createHmac("sha256", secret).update(JSON.stringify(["open-work", account, target])).digest();
-  const fingerprint = (value: string) => createHmac("sha256", key).update(value.normalize("NFC").trim()).digest("hex").slice(0, 24);
-  const scope = fingerprint("scope");
+  const fingerprint = (value: string) => createHmac("sha256", key).update(value).digest("hex").slice(0, 24);
+  const scope = fingerprint("scope-v2");
+  // The keyed prefix lets us find arbitrary gate-normalized quote spans without hashing every long substring.
+  // Length and hashes only; no quote text is put in the signed state.
+  const mark = (quote: string) => forms(quote).map((form) =>
+    [form.length, fingerprint(form.slice(0, 12)), fingerprint(form)].join(":")).join(",");
   const previous = carried?.work_findings;
   const prior = previous?.scope !== scope ? [] : [...new Set([...previous.prior,
     ...(carried?.turn === turn ? [] : previous.current)])].slice(-20);
-  if (!prior.length && !checkedQuotes.length) return { lines: [] };
-  const current = checkedQuotes.map(fingerprint);
-  const shown = new Set(current);
-  if (prior.length && draft) {
-    for (const { segment } of sentences.segment(draft)) shown.add(fingerprint(segment));
-  }
-  return { marks: { scope, prior, current },
-    lines: prior.flatMap((mark, i) => shown.has(mark) ? []
-      : [`Earlier finding ${i + 1} has no exact sentence match. Check for a paraphrase or an omission.`]) };
+  const current = checkedQuotes.map(mark);
+  if (!prior.length && !current.length) return { lines: [] };
+  // Both checks use the same normalized displayed-block views and quote forms as quoteLocator.
+  const matches = (marks: readonly string[], views: readonly [string, string][]): Set<string> => {
+    const found = new Set<string>();
+    for (const side of [0, 1] as const) {
+      const byLength = new Map<number, Map<string, Array<{ mark: string; length: number; digest: string }>>>();
+      for (const mark of marks) {
+        const [lengthText, prefix, digest] = mark.split(",")[side]!.split(":");
+        const length = Number(lengthText);
+        if (!length || !prefix || !digest) continue;
+        const prefixLength = Math.min(length, 12);
+        const index = byLength.get(prefixLength) ?? new Map();
+        const entries = index.get(prefix) ?? [];
+        entries.push({ mark, length, digest });
+        index.set(prefix, entries);
+        byLength.set(prefixLength, index);
+      }
+      for (const view of views) {
+        const text = view[side];
+        for (const [size, index] of byLength) {
+          for (let at = 0; at + size <= text.length; at++) {
+            const entries = index.get(fingerprint(text.slice(at, at + size)));
+            if (entries === undefined) continue;
+            for (const entry of entries) {
+              if (!found.has(entry.mark) && at + entry.length <= text.length &&
+                  fingerprint(text.slice(at, at + entry.length)) === entry.digest) found.add(entry.mark);
+            }
+          }
+        }
+      }
+    }
+    return found;
+  };
+  const removed = matches([...prior, ...current], retracted.flatMap(blocks));
+  const kept = prior.filter((value) => !removed.has(value));
+  const shown = matches(kept, [...checkedQuotes.map(forms), ...(draft === undefined ? [] : blocks(draft))]);
+  const missing = kept.filter((value) => !shown.has(value)).length;
+  return { marks: { scope, prior: kept, current: current.filter((value) => !removed.has(value)) },
+    lines: missing === 0 ? [] : [
+      missing === 1 ? "An earlier checked finding has no matching quote. Check for a paraphrase or an omission."
+        : `${missing} earlier checked findings have no matching quote. Check for paraphrases or omissions.`
+    ] };
 }
 
 export function openWorkList(tasks: readonly string[], earlier: readonly string[], notes: readonly string[],

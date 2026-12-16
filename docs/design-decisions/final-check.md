@@ -80,10 +80,11 @@ marked area. Missing entries give notes and consume no round. Built in draft W49
 The owner approved testing a short list on 2 Dec 2026. With `ASKRIGOR_OPEN_WORK=dev`, the registered
 server plan signs task kinds, planned counts and discovery query digests. The check compares those with
 the receipts supplied. A receipt of the right kind does not establish relevance. The task numbers refer
-to the original plan, which may have changed. A task without a receipt type needs human or AI judgment.
+to the original plan, which may have changed. A task without a receipt type is omitted.
 
 The list also identifies notes that recur in this turn by position in the signed digest list and flags
-earlier checked findings with no exact sentence match. The signed conversation state carries keyed
-fingerprints for up to five current and twenty earlier quotations, scoped to the account and research
-target. A paraphrase can need review. An older receipt or a state at its size limit may have no fingerprints.
+earlier checked findings with no matching quote, without inventing finding numbers. The quote check uses
+the gate’s normalized visible text and link-target views, dropping matched retractions. The signed state
+carries only keyed fingerprints and lengths for up to five current and twenty earlier quotations, scoped
+to the account and research target; older fingerprint formats do not carry over. A paraphrase can need review. An older receipt or a state at its size limit may have no fingerprints.
 No additional server storage, check round or reason to hold an answer. Off by default.

@@ -5437,7 +5437,8 @@ export function finalizeResearch(
   const work = options.openWork && options.plainAnswer !== undefined
     ? findingWork(options.secret, options.plainAnswer.account, targetDigest, callRound.turn, carried,
       passed && findingsCard.status === "checked" ? input.findings_card!.findings.map(({ answer_quote }) => answer_quote) : [],
-      draft) : undefined;
+      draft, [...(carried?.retracted ?? []), ...(input.corrections ?? []).map(({ retracted }) => retracted)],
+      quoteForms, (text) => quoteComparisonBlocks(displayedProse(text))) : undefined;
   // Reconstruct only notes this check still gives and a signed earlier check of this turn already gave.
   // Keep the list out of the check's own notes, ledger and round comparison so it cannot report itself.
   if (passed && work !== undefined) {
@@ -6445,13 +6446,17 @@ function termOccurrences(text: string, term: string): number[] {
  * items, headings) that contain it, compared as caveats are, with a link
  * matched by its target or by its text. Exact and the same in any language.
  */
+function quoteComparisonBlocks(shownBlocks: readonly string[]): [string, string][] {
+  return shownBlocks.map((block) => [caveatText(linkTargets(block)), caveatText(visibleText(block))]);
+}
+
 function quoteLocator(shownBlocks: readonly string[], { wholeWords = false }: { wholeWords?: boolean } = {}):
   (quote: string) => number[] {
-  const quoteBlocks = shownBlocks.map((block) => ({
-    targets: caveatText(linkTargets(block)),
-    text: caveatText(visibleText(block)),
+  const quoteBlocks = quoteComparisonBlocks(shownBlocks).map(([targets, text], index) => ({
+    targets,
+    text,
     // Compared as whole words, a link's edges are boundaries too (the review of #421).
-    edged: wholeWords ? caveatText(visibleTextWithLinkEdges(block)) : undefined
+    edged: wholeWords ? caveatText(visibleTextWithLinkEdges(shownBlocks[index]!)) : undefined
   }));
   const contains = wholeWords ? (text: string, quote: string) => wholeOccurrence(text, quote)
     : (text: string, quote: string) => text.includes(quote);

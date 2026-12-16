@@ -780,11 +780,28 @@ it("lists a missing earlier checked finding only for a later turn of the same de
   expect(first.carried?.work_findings?.current).toHaveLength(2);
   const next = { ...withCommunitySkip(request(cardOf(BENEFIT), [], DRAFT.replace(STINGS, ""))),
     carried_state: first.carry_forward };
-  const missing = "Earlier finding 2 has no exact sentence match. Check for a paraphrase or an omission.";
+  const missing = "An earlier checked finding has no matching quote. Check for a paraphrase or an omission.";
   const notes = (result: FinalizeResearchOutput) => result.notes?.join("\n") ?? "";
   expect(notes(finalizeResearch(next, options))).toContain(missing);
   expect(notes(finalizeResearch({ ...next, answer_draft: DRAFT }, options))).not.toContain(missing);
+  expect(notes(finalizeResearch({ ...next, answer_draft: DRAFT.replace(STINGS, "- **" + STINGS + "**") }, options))).not.toContain(missing);
+  const corrected = { ...next, corrections: [{ retracted: STINGS, change: "The earlier claim was withdrawn." }] };
+  expect(notes(finalizeResearch(corrected, options))).not.toContain(missing);
   expect(notes(finalizeResearch({ ...next, round_token: first.round_token }, options))).not.toContain(missing);
   expect(notes(finalizeResearch(next, { ...options, plainAnswer: { account: "other", note: false } }))).not.toContain(missing);
   expect(notes(finalizeResearch({ ...next, carried_state: first.carry_forward + "X" }, options))).not.toContain(missing);
+});
+
+it("keeps a two-sentence French finding quiet through list and emphasis changes", () => {
+  const options = { ...OPTIONS, openWork: true, plainAnswer: { account: "synthetic-fr", note: false } };
+  const french = "Dans cet essai fictif, la crème piquait davantage. Les résultats restent incertains.";
+  const first = finalizeResearch(withCommunitySkip(request(cardOf(BENEFIT, { ...HARM, answer_quote: french }),
+    [], DRAFT.replace(STINGS, french))), options);
+  expect(first.findings_card.status).toBe("checked");
+  const next = { ...withCommunitySkip(request(cardOf(BENEFIT), [],
+    DRAFT.replace(STINGS, "- **Dans cet essai fictif, la crème piquait davantage.** Les résultats restent incertains."))),
+    carried_state: first.carry_forward };
+  const result = finalizeResearch(next, options);
+  expect(["ready", "ready_with_limits"]).toContain(result.status);
+  expect(result.notes?.join("\n") ?? "").not.toContain("earlier checked finding");
 });
