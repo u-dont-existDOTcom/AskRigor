@@ -47,7 +47,7 @@ The coordinator must create that label in the repository before it can be used.
 
 - [Developer-account Atlas publication and owner-review authorization](superpowers/plans/2026-12-12-developer-account-atlas-review.md): PR #684, private developer-card review, separate OAuth gates, migration 0049, production verification and the pending Auth0 admin check.
 
-- [Long-draft review test, 9 December 2026](audits/2026-12-09-long-draft-review-test.md) compares whole-draft and sectioned reviews.
+- [Sectioned long-draft review, 9 December 2026](superpowers/plans/2026-12-09-sectioned-long-draft-review.md): implementation plan for reviewing long answers in sections and checking across them.
 
 - [Retraction and author-dispute audit](superpowers/plans/2026-11-30-retraction-dispute-audit.md): claim-specific publication-integrity judgment, current-version history, author rebuttal assessment, regression tests and the ARL-0107 release boundary.
 - [Forum reader build](superpowers/plans/2026-11-01-forum-reader.md): public-page and Reddit readers, signed thread/search receipts, privacy boundaries and release preparation; two added tools require one app refresh at release
