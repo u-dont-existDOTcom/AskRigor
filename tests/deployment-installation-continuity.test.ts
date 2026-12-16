@@ -80,7 +80,7 @@ describe("deployment, plugin, and Custom GPT completion continuity", () => {
 
   it("records deployed runtime and plugin currency without inventing editor acceptance", async () => {
     const [state, acceptance, release, checklist] = await Promise.all([
-      readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
+      readFile(rootFile("docs/archive/CODEX-CURRENT-STATE.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8"),
       readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
       readFile(rootFile("docs/public-review-checklist.md"), "utf8"),

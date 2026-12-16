@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest } from "@askrigor/protocol";
 import { undoAcceptedLessonsHrp, undoCorrectionReport, undoHandoffTarget, undoContestedEvidence, undoDiminishingReturns, undoReadDepth } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const ROOT = new URL("../", import.meta.url);
 const parser = new XMLParser({ parseTagValue: false });
@@ -90,15 +90,10 @@ describe("owner-approved research handoff target fidelity, question 79: 79a (202
     );
     expect(hash(beforeReadDepth)).toBe(readDepth.from.sha256);
     await expect(undoReadDepth(await loadCurrent(), "hrp")).resolves.toBe(beforeReadDepth);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: hash(await loadCurrent()),
-    });
+    await expectCurrentProtocol("hrp", await loadCurrent());
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(await undoCorrectionReport(universal))).toBe("06e5ca6befb9dac648fd41996213394e793e17795087eee8fbc63cbcbbbd8174");
-    expect(hash(universal)).toBe("86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31");
-    await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-09", sha256: hash(universal),
-    });
+    await expectCurrentProtocol("universal", universal);
   });
 
   it("places the exact Critical rule immediately after ModeSpecificPromptAndHandoff", async () => {
