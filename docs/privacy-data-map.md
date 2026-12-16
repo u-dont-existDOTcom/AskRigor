@@ -2729,7 +2729,7 @@ out of the panel field. The preview adds no requests to outside providers and st
   12-character SHA-256 prefix of each note the checks of its turn gave (at most 80), so a later check of that turn
   gives each note once; neither holds new text. With the dev-only open-work switch on, `work_findings` carries
   scoped keyed fingerprints and normalized quote lengths for at most five current and twenty earlier checked
-  findings, not their quotations or cards. The key scope binds the account and research target; older formats
+  findings, not their quotations or cards. The marks include a prefix index and pair of rolling hashes masked with a separately derived key for candidate matching, and the full keyed digest that confirms a match. The key scope binds the account and research target; older formats
   do not carry over. These are returned in the readable `carried` state and signed `carry_forward` token,
   never stored or logged. The readable `carried` state shows these fields; the published output schema
   keeps its earlier shape (owner answer 189a). `user_observations` may also arrive in `later_inputs`, its newer form,

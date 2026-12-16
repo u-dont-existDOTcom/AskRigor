@@ -105,16 +105,43 @@ export function unconfirmedTasks(plan: readonly string[], verified: readonly Rec
 type Marks = NonNullable<CarriedState["work_findings"]>;
 type QuoteForms = (quote: string) => [string, string];
 type QuoteBlocks = (draft: string) => [string, string][];
+// Two independent 32-bit polynomial rolling hashes serve only as a fast candidate filter.
+// Full quote HMACs decide matches. A separate keyed mask hides the rolling values in carried state.
+const ROLL_BASE_A = 0x01000193;
+const ROLL_BASE_B = 0x9e3779b1;
+const INDEX_PREFIX_LENGTH = 12;
+const rollingPair = (value: string): [number, number] => {
+  let a = 0, b = 0;
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    a = (Math.imul(a, ROLL_BASE_A) + code) >>> 0;
+    b = (Math.imul(b, ROLL_BASE_B) + code) >>> 0;
+  }
+  return [a, b];
+};
+const hex32 = (value: number): string => (value >>> 0).toString(16).padStart(8, "0");
+const wordAt = (value: string, at: number): number => Number.parseInt(value.slice(at, at + 8), 16);
+
 export function findingWork(secret: string, account: string, target: string, turn: string, carried: CarriedState | undefined,
   checkedQuotes: readonly string[], draft: string | undefined, retracted: readonly string[],
   forms: QuoteForms, blocks: QuoteBlocks): { marks?: Marks; lines: string[] } {
   const key = createHmac("sha256", secret).update(JSON.stringify(["open-work", account, target])).digest();
   const fingerprint = (value: string) => createHmac("sha256", key).update(value).digest("hex").slice(0, 24);
-  const scope = fingerprint("scope-v2");
-  // The keyed prefix lets us find arbitrary gate-normalized quote spans without hashing every long substring.
-  // Length and hashes only; no quote text is put in the signed state.
-  const mark = (quote: string) => forms(quote).map((form) =>
-    [form.length, fingerprint(form.slice(0, 12)), fingerprint(form)].join(":")).join(",");
+  const scope = fingerprint("scope-v3");
+  // The mask has a separate derived key: the full-quote HMAC cannot act as an oracle for it.
+  // Masked rolling values, full keyed digests and lengths only; no quote text in the signed state.
+  const maskKey = createHmac("sha256", key).update("open-work rolling-mask-v3").digest();
+  const maskFor = (digest: string) => createHmac("sha256", maskKey).update(digest).digest("hex").slice(0, 24);
+  const mark = (quote: string) => forms(quote).map((rawForm) => {
+    const form = rawForm.toWellFormed();
+    const digest = fingerprint(form);
+    const mask = maskFor(digest);
+    const [a, b] = rollingPair(form);
+    // Preserve the marked state's existing 24-hex-field shape. Scope v3 excludes old prefix marks.
+    const [prefix] = rollingPair(form.slice(0, INDEX_PREFIX_LENGTH));
+    const rolling = hex32(prefix ^ wordAt(mask, 0)) + hex32(a ^ wordAt(mask, 8)) + hex32(b ^ wordAt(mask, 16));
+    return [form.length, rolling, digest].join(":");
+  }).join(",");
   const previous = carried?.work_findings;
   const prior = previous?.scope !== scope ? [] : [...new Set([...previous.prior,
     ...(carried?.turn === turn ? [] : previous.current)])].slice(-20);
@@ -123,28 +150,54 @@ export function findingWork(secret: string, account: string, target: string, tur
   // Both checks use the same normalized displayed-block views and quote forms as quoteLocator.
   const matches = (marks: readonly string[], views: readonly [string, string][]): Set<string> => {
     const found = new Set<string>();
+    if (!marks.length || !views.length) return found;
+    const power = (base: number, length: number) => {
+      let result = 1;
+      for (let i = 0; i < length; i++) result = Math.imul(result, base);
+      return result;
+    };
+    type Entry = { mark: string; length: number; first: number; second: number;
+      powerA: number; powerB: number; digest: string };
     for (const side of [0, 1] as const) {
-      const byLength = new Map<number, Map<string, Array<{ mark: string; length: number; digest: string }>>>();
+      const byPrefix = new Map<number, Map<number, Entry[]>>();
       for (const mark of marks) {
-        const [lengthText, prefix, digest] = mark.split(",")[side]!.split(":");
+        const [lengthText, rolling, digest] = mark.split(",")[side]?.split(":") ?? [];
         const length = Number(lengthText);
-        if (!length || !prefix || !digest) continue;
-        const prefixLength = Math.min(length, 12);
-        const index = byLength.get(prefixLength) ?? new Map();
+        if (!length || !rolling || !digest) continue;
+        const mask = maskFor(digest);
+        const prefix = (wordAt(rolling, 0) ^ wordAt(mask, 0)) >>> 0;
+        const first = (wordAt(rolling, 8) ^ wordAt(mask, 8)) >>> 0;
+        const second = (wordAt(rolling, 16) ^ wordAt(mask, 16)) >>> 0;
+        const prefixLength = Math.min(length, INDEX_PREFIX_LENGTH);
+        const index = byPrefix.get(prefixLength) ?? new Map<number, Entry[]>();
         const entries = index.get(prefix) ?? [];
-        entries.push({ mark, length, digest });
+        entries.push({ mark, length, first, second, powerA: power(ROLL_BASE_A, length),
+          powerB: power(ROLL_BASE_B, length), digest });
         index.set(prefix, entries);
-        byLength.set(prefixLength, index);
+        byPrefix.set(prefixLength, index);
       }
       for (const view of views) {
-        const text = view[side];
-        for (const [size, index] of byLength) {
-          for (let at = 0; at + size <= text.length; at++) {
-            const entries = index.get(fingerprint(text.slice(at, at + size)));
+        const text = view[side].toWellFormed();
+        // Prefix accumulators allow any candidate's full-window pair to be checked in constant time,
+        // without rehashing the text or scanning once for every quote length.
+        const a = new Uint32Array(text.length + 1), b = new Uint32Array(text.length + 1);
+        for (let i = 0; i < text.length; i++) {
+          const unit = text.charCodeAt(i);
+          a[i + 1] = Math.imul(a[i]!, ROLL_BASE_A) + unit;
+          b[i + 1] = Math.imul(b[i]!, ROLL_BASE_B) + unit;
+        }
+        for (const [prefixLength, index] of byPrefix) {
+          const prefixPower = power(ROLL_BASE_A, prefixLength);
+          for (let at = 0; at + prefixLength <= text.length; at++) {
+            const prefix = (a[at + prefixLength]! - Math.imul(a[at]!, prefixPower)) >>> 0;
+            const entries = index.get(prefix);
             if (entries === undefined) continue;
             for (const entry of entries) {
-              if (!found.has(entry.mark) && at + entry.length <= text.length &&
-                  fingerprint(text.slice(at, at + entry.length)) === entry.digest) found.add(entry.mark);
+              const end = at + entry.length;
+              if (end > text.length || found.has(entry.mark)) continue;
+              if (((a[end]! - Math.imul(a[at]!, entry.powerA)) >>> 0) === entry.first &&
+                  ((b[end]! - Math.imul(b[at]!, entry.powerB)) >>> 0) === entry.second &&
+                  fingerprint(text.slice(at, end)) === entry.digest) found.add(entry.mark);
             }
           }
         }

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { findingWork } from "../apps/research-mcp/src/open-work.js";
+import type { CarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { finalizeResearch, type FinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest }
   from "../apps/research-mcp/src/research-receipts.js";
@@ -119,5 +121,34 @@ describe("the optional list on a passing check", () => {
     const failed = check({ receipts, key_sources: [{ id: "10.0000/missing", status: "validated" }] }, true);
     expect(failed.status).toBe("not_ready");
     expect(JSON.stringify(failed)).not.toContain(guidance);
+  });
+});
+
+describe("bounded finding quote scans", () => {
+  it("checks a 60,000-character draft with twenty earlier marks in under 100 ms", () => {
+    const forms = (quote: string): [string, string] => [quote, quote.replace(/é/gu, "e")];
+    const blocks = (draft: string): [string, string][] => [forms(draft)];
+    const quotes = Array.from({ length: 20 }, (_, i) =>
+      `Synthetic quote ${String(i).padStart(2, "0")}: ${"é".repeat(i + 10)}.`);
+    let carried: CarriedState = { v: 2, issued_at: now().toISOString(), observations: [],
+      retracted: [], rejected: [], named_communities: [], current_turn_named_communities: [] };
+    for (let i = 0; i < 4; i++) {
+      const turn = i.toString(16).padStart(16, "0");
+      const result = findingWork(secret, account, target, turn, carried, quotes.slice(i * 5, i * 5 + 5),
+        undefined, [], forms, blocks);
+      carried = { ...carried, turn, work_findings: result.marks };
+    }
+    const first = quotes[0]!, middle = quotes[7]!, last = quotes[19]!;
+    const left = "x".repeat(30_000 - first.length), right = "y".repeat(30_000 - middle.length - last.length);
+    const draft = first + left + middle + right + last;
+    expect(draft).toHaveLength(60_000);
+
+    const started = performance.now();
+    const result = findingWork(secret, account, target, "0000000000000004", carried, [], draft, [], forms, blocks);
+    const elapsed = performance.now() - started;
+
+    expect(result.marks?.prior).toHaveLength(20);
+    expect(result.lines).toEqual(["17 earlier checked findings have no matching quote. Check for a paraphrase, an omission or a statement taken back."]);
+    expect(elapsed).toBeLessThan(100);
   });
 });
