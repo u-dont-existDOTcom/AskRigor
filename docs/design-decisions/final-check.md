@@ -50,13 +50,15 @@ Not done: fixing a meaning check by adding words (the scout's English group-word
 <a id="health-declaration"></a>
 
 **Research declared outside health and safety gets no health-only declarations from the final check; the declaration
-never removes a blocking check, the safety question or the harm screen.**\
+never removes a blocking check, the safety question or safety statements.**\
 Why: on 8 Dec 2026 the final check asked a theoretical-physics research for biomedical declarations, among them which
 product each study tested and how a lab prepared samples (lesson 128). On 9 Dec the owner chose to improve the general
 core (owner answer 482c) and wrote "i don't see why universal would have health stuff in there". The AI declares, with a
 reason, whether the research target touches health or safety, at registration and again at the final check, which goes
 only by its own call's declaration; where a key study comes from a biomedical index, the check still asks how full texts
-were searched and what each study tested.\
+were searched and what each study tested. The harm screen still triggers for safety statements or a safety question;
+the long-term-medicine trigger may be absent when the now-optional recommendations are omitted, but still applies
+to supplied long-term recommendations.\
 Not done: a word list or model call deciding the scope (the AI declares it, in any language); a seventh blocking check;
 going by the registration's declaration when the final check has none (research can turn out to touch health); a limit
 in every such answer (the panel shows it instead); any protocol change, which waits for the owner's decisions on the

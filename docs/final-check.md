@@ -230,9 +230,12 @@ the research) is used only to show a change, and to ask for a declaration when i
 Declared false, the check does not ask for `lab_preparation`, `mechanism_claims` or `recommendations`, nor for
 `full_text_search` or `intervention_identity` unless a key source has a PMID or PMCID or was listed by a PubMed, Europe
 PMC or ClinicalTrials.gov receipt passed here. A declaration given anyway is checked as before, and `option_classes` is
-still asked when the call declares `treatment_choice` compared. Nothing else changes: the six blocking checks,
-`safety_question`, `safety_claims` and the harm screen, `key_terms`, the community evidence and the plain-answer
-comparison are asked as before, and the declaration adds no limit. Four notes, none blocking, ask the AI to look again:
+still asked when the call declares `treatment_choice` compared. The six blocking checks, `safety_question`,
+`safety_claims`, `key_terms`, the community evidence and the plain-answer comparison are asked as before.
+The harm screen still triggers on safety statements and a true safety question. The long-term-medicine trigger
+depends on supplied `recommendations`; with that declaration no longer requested outside health, the trigger is
+absent if recommendations are omitted, but supplied long-term recommendations still trigger it.
+The declaration adds no limit. Four notes, none blocking, ask the AI to look again:
 when the answer makes safety statements, the question is declared to be about safety or the answer puts forward a
 long-term medicine; when a PubMed, Europe PMC or ClinicalTrials.gov receipt was passed; when the registration declared
 true and this check false; and when the registration declared false and this check gives no declaration. The result's
