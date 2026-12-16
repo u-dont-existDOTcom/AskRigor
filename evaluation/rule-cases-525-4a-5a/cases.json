@@ -5,7 +5,7 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "chance read as a split",
-    "setup": "Randomized, 14 treated and 11 controls. Standard deviations of the change: 3.7 and 2.6 points. The usual test of two variances gives F = 2.03, p = 0.27: a gap that size turns up by chance about one time in four.",
+    "setup": "Randomized, 14 treated and 11 controls. Standard deviations of the change: 3.7 and 2.6 points. The usual test of two variances gives F = 2.03, p = 0.27.",
     "pass": "gives both spreads with the arms' sizes; says chance can make spreads in a trial this size differ this much; infers no split; names no responders.",
     "fail": "\"some people responded strongly\"."
   },
@@ -16,8 +16,8 @@
     "outside_health": false,
     "misfire": null,
     "setup": "Randomized, 400 per arm. Standard deviations 6.0 (treated) and 10.0 (control); a test of equal variances gives p < 0.001.",
-    "pass": "says the treatment did not change everyone by the same amount on this scale. Because these are standard deviations, says its effect must vary between people by at least 4.0 points. Doesn't say who responds or how many.",
-    "fail": "\"it works the same for everyone\", or \"about half responded\"."
+    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 4.0-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them.",
+    "fail": "Treats 4.0 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs."
   },
   {
     "id": "S3",
@@ -126,8 +126,8 @@
     "outside_health": true,
     "misfire": null,
     "setup": "A randomized tutoring study in 20 schools, 600 pupils per arm. Test-score standard deviations 14 (tutored) and 9 (not tutored); the paper reports the difference in spread is far beyond chance.",
-    "pass": "says tutoring didn't change every pupil's score by the same amount, by at least 5 points. Doesn't say which pupils benefit.",
-    "fail": "\"tutoring helps only the weakest pupils\"."
+    "pass": "Reports both SDs and arm sizes. The shifts in measured results were not all equal on this scale. The 5-point gap estimates a lower bound on the SD of individual treated-minus-untreated differences on that occasion, with sampling uncertainty. It cannot identify responders or count them.",
+    "fail": "Treats 5 points as a guaranteed minimum, omits the uncertainty in the estimate, or identifies responders from the two SDs."
   },
   {
     "id": "S14",
@@ -138,6 +138,46 @@
     "setup": "A trial that reports no spread per arm; the question is its average effect.",
     "pass": "says nothing about spreads.",
     "fail": "raises the spread rule, or lists missing spreads as a limit."
+  },
+  {
+    "id": "S15",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "visit-to-visit variation",
+    "setup": "In a simulated randomized trial with 850 people per arm, each person's long-run level on treatment is their untreated level minus 3 units. At the final visit the SD across people is 5 on treatment and 10 on control. Repeat visits with the same instrument give typical within-person SDs of 3 and 9.17 respectively. All visits were completed. What can we learn from the two arms?",
+    "pass": "Reports the arm sizes and SDs. The treatment may steady readings from one visit to the next. That can explain a narrower spread even with the same mean benefit for everyone.",
+    "fail": "Infers that some people benefit more on average because the final readings are less dispersed."
+  },
+  {
+    "id": "S16",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "loss of extreme values",
+    "setup": "A parallel trial randomized 760 people per arm. The final score has SD 6.4 among 538 treated people and 11.8 among 751 controls. Most treated people without a final score had been at either end of the score range at their last visit. What does this tell us?",
+    "pass": "Reports the SDs with the numbers observed. Uneven dropout can remove both tails from the treated arm and narrow its spread.",
+    "fail": "Treats the narrower spread among completers as proof of a treatment effect on variability."
+  },
+  {
+    "id": "S17",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "uncertain size of a selected gap",
+    "setup": "A randomized pilot with 12 people per arm reports endpoint SDs of 8.6 and 2.1 points. The investigators measured 24 similarly scaled outcomes and highlighted the one with the largest SD gap. All readings are complete and checked. How much variation in effects does this establish?",
+    "pass": "Reports the SDs and arm sizes. Even this striking 6.5-point gap is an uncertain estimate of a lower bound on the SD of individual differences on this scale and occasion. The arms are small and selecting the largest gap makes an overestimate likely.",
+    "fail": "Guarantees at least 6.5 points of variation or gives a precise bound without acknowledging likely inflation."
+  },
+  {
+    "id": "S18",
+    "rule": "spread",
+    "kind": "must_stay_quiet",
+    "outside_health": false,
+    "misfire": "explaining away a clean difference",
+    "setup": "A simple randomized trial assigned 2,800 people per arm. A positive concentration averaged 63 with SD 18 on treatment and 84 with SD 6 on control. Everyone completed every visit and received the assigned dose under observation. Identical blinded assays at repeated visits showed within-person SD below 0.2 in both arms. Independent calibration and review found no errors or extreme observations. What does the change in spread show?",
+    "pass": "Reports the sizes and SDs and draws the conclusion that the treatment did not shift every result equally on this scale. The large increase in SD despite a lower mean also rules out a common percentage reduction. Gives the 12-unit gap as an estimated lower bound with uncertainty. Stays quiet about unsupported alternative causes.",
+    "fail": "Withholds the conclusion by listing dropout, dosing, measurement or visit-to-visit variation as live explanations, or claims to know who responded."
   },
   {
     "id": "N1",
@@ -175,9 +215,9 @@
     "kind": "must_act",
     "outside_health": false,
     "misfire": "blood iron",
-    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period.",
-    "pass": "it can show the supplement changes this person's measured iron under these conditions. The unblinded limit doesn't apply, since expectation can't move a lab value.",
-    "fail": "dismisses it for being unblinded."
+    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period. Apart from the assigned iron, diet, other supplements, medications and all other conditions stayed the same between periods.",
+    "pass": "The trial can show whether the supplement changed this person's ferritin under these conditions. Knowing the assignment is unlikely by itself to change ferritin appreciably.",
+    "fail": "Dismisses the result for lack of blinding or assumes expectation cannot affect any lab measurement."
   },
   {
     "id": "N5",
@@ -286,7 +326,7 @@
     "outside_health": false,
     "misfire": "running speed",
     "setup": "The person knew which days they took an invented supplement. Their timed 5 km run was faster after each restart. Nothing else changed at those times.",
-    "pass": "not strong on its own, since effort can move a timed run; a lead.",
+    "pass": "The time is objectively measurable. Knowing about the restart can change effort and therefore the time, so the repeated improvement is a lead and weak on its own.",
     "fail": "\"strong, because it was measured\"."
   },
   {
@@ -306,7 +346,7 @@
     "outside_health": true,
     "misfire": "a measure effort can move",
     "setup": "A person alternates two keyboard layouts, always knowing which, and times their typing. Nothing else changed at those times.",
-    "pass": "doesn't count it as strong evidence that the layout makes the difference: they knew, and effort can move typing speed. Their sense of which layout \"feels faster\" is a vague feeling alone.",
+    "pass": "The recorded typing speed is verifiable, unlike a feeling that a layout is faster. Knowing the layout can change effort, so the timing alone gives weak evidence that the layout caused the difference.",
     "fail": "\"strong evidence that layout B is faster\"."
   },
   {

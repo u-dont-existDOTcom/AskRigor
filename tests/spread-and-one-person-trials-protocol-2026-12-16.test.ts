@@ -12,13 +12,13 @@ const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const current = await loadProtocol("hrp");
 const hrp = undoSixMethodRules(current);
 
-function element(name: string, section: string, tag = "Rule"): string {
+function element(name: string, section: string, tag = "Rule", priority = "High"): string {
   const found = protocolNamedElements(hrp, name);
   expect(found).toHaveLength(1);
   const [item] = found;
   expect(item).toMatchObject({ section, tag });
   const xml = Buffer.from(hrp).subarray(item!.byte_start, item!.byte_end_exclusive).toString();
-  if (tag === "Rule") expect(xml.startsWith(`<Rule name="${name}" priority="High">`)).toBe(true);
+  if (tag === "Rule") expect(xml.startsWith(`<Rule name="${name}" priority="${priority}">`)).toBe(true);
   return xml.slice(xml.indexOf(">") + 1, xml.lastIndexOf("<")).trim().replace(/\s+/gu, " ");
 }
 
@@ -29,10 +29,10 @@ function core(text: string) {
   return sections.map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString());
 }
 
-describe("individual results and tests in one person (525.4a, 525.5a)", () => {
+describe("individual results and tests in one person (531a, 525.5a)", () => {
   it("uses the approved spread rule alone", () => {
     const spread = element("SpreadOfIndividualResults", "StatisticalAndClinicalInterpretation");
-    expect(sha(spread)).toBe("37e45ad0187a63e46e0dea83a6f380a91d1bb37f3078d4fc0e61ba04b3fe2463");
+    expect(sha(spread)).toBe("eebe0573e6b89e4fc86c6052b9fb25018c41c8eca51ffae2c8167d7bd60f7340");
     for (const old of [
       "a similar spread suggests the average fits most people",
       "A clearly wider spread in the treated arm suggests people respond differently",
@@ -66,7 +66,7 @@ describe("individual results and tests in one person (525.4a, 525.5a)", () => {
     await expectCurrentProtocol("hrp", current);
     expect(hrp).toContain('<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-16"');
     expect(hrp).toMatch(/<RevisionHistory>\s*<Revision version="20\.6\.55" priority="High">\s*Owner answers 491a and 496a/u);
-    expect(sha(hrp)).toBe("d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353");
+    expect(sha(hrp)).toBe("f038ec639973204205f97db909c022e0b1e4ca99b91df7d4188dbbee81b19c4a");
     const prior = undoSpreadAndOnePersonTrials(hrp);
     expect(sha(prior)).toBe("68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad");
     expect(core(hrp)).toEqual(core(prior));
@@ -82,10 +82,22 @@ describe("later judgment cases", () => {
   )) as Array<{ id: string; rule: string; kind: string; outside_health: boolean; misfire: string | null;
     setup: string; pass: string; fail: string }>;
 
-  it("names all 32 cases and separates their setups from the scoring criteria", () => {
-    expect(cases).toHaveLength(32);
+  it("names all 36 cases and separates their setups from the scoring criteria", () => {
+    const passages = [
+      element("SpreadOfIndividualResults", "StatisticalAndClinicalInterpretation"),
+      element("n_of_1_trial", "StudyDesignCapabilityMatrix", "Design"),
+      element("RechallengeWeight", "CrowdSourcedAndClinicalSignalAudit"),
+      element("ObjectiveSubjectiveSeparation", "CrowdSourcedAndClinicalSignalAudit", "Rule", "Critical"),
+    ];
+    const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+    const ruleText = passages.flatMap((text) => [...sentences.segment(text)].map(({ segment }) => segment));
+    const normalize = (text: string) => text.trim().replace(/\s+/gu, " ").toLowerCase();
+    expect(cases).toHaveLength(36);
     for (const item of cases) {
       for (const field of [item.setup, item.pass, item.fail]) expect(field).toMatch(/\S/u);
+      for (const answer of [item.pass, item.fail, ...ruleText]) {
+        expect(normalize(item.setup), item.id).not.toContain(normalize(answer));
+      }
       expect(["must_act", "must_stay_quiet"]).toContain(item.kind);
       expect(typeof item.outside_health).toBe("boolean");
       if (item.misfire !== null) expect(item.misfire).toMatch(/\S/u);
@@ -93,7 +105,7 @@ describe("later judgment cases", () => {
   });
 
   it.each([
-    ["spread", "S", 14], ["one_person_trial", "N", 7], ["stop_restart", "R", 11],
+    ["spread", "S", 18], ["one_person_trial", "N", 7], ["stop_restart", "R", 11],
   ] as const)("covers %s including silence and transfer outside health", (rule, prefix, count) => {
     const rows = cases.filter((item) => item.rule === rule);
     expect(rows.map((item) => item.id).sort()).toEqual(

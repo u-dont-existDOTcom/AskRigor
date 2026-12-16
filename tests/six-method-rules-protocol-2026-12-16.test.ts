@@ -49,6 +49,19 @@ describe("research methods approved in 525.7a", () => {
     expect(protocolNamedElements(prior, name)).toHaveLength(0);
   });
 
+  it("appends F after the five original sentences in the Critical reference-class rule", () => {
+    const name = "RiskAdjectiveRequiresReferenceClass";
+    const section = "ResearchQuestionAndEstimandGate";
+    const original = rule(prior, name, section);
+    const current = rule(hrp, name, section);
+    expect(original.startsWith('<Rule name="RiskAdjectiveRequiresReferenceClass" priority="Critical">')).toBe(true);
+    const prefix = original.slice(0, original.lastIndexOf("</Rule>")).trimEnd();
+    expect(sha(normalize(prefix.slice(prefix.indexOf(">") + 1)))).toBe("a130ff1b29da04e187ab4b7183f4c80cbe27111844966c50749fba87c75afb74");
+    expect(current.startsWith(prefix + "\n")).toBe(true);
+    const addition = current.slice(prefix.length, current.lastIndexOf("</Rule>"));
+    expect(sha(normalize(addition))).toBe("a8714d447d7236c560c9fd11618f5c64e9093d3f45ed48f94454df0cead9b0b8");
+  });
+
   it("excludes the search note and optional design calculation", () => {
     expect(normalize(hrp)).not.toContain("The prompt-wording part rests on search only.");
     expect(normalize(hrp)).not.toContain("a design calculation across several plausible true effects");
@@ -77,8 +90,8 @@ describe("research methods approved in 525.7a", () => {
     await expectCurrentProtocol("hrp", hrp);
     expect(hrp).toContain('<Protocol name="HRP" version="20.6.56" revisionDate="2026-12-16"');
     expect(hrp).toMatch(/<RevisionHistory>\s*<Revision version="20\.6\.56" priority="High">\s*Owner answer 525\.7a/u);
-    expect(sha(hrp)).toBe("c3282d30b4c478939132e6335f45a5ac4d19a6e55ef6fd5b78ccb67239b2d286");
-    expect(sha(prior)).toBe("d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353");
+    expect(sha(hrp)).toBe("550040023ac580e4f661e164ec36c6b15b32b6245282de3773cba08413f394ec");
+    expect(sha(prior)).toBe("f038ec639973204205f97db909c022e0b1e4ca99b91df7d4188dbbee81b19c4a");
   });
 });
 

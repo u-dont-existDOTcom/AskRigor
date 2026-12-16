@@ -1,6 +1,6 @@
 # Trial results and tests in one person
 
-The draft starts from `cebc70586`. It covers only the three passages approved on 15 December 2026 in decisions 525.4a and 525.5a. All changes stay outside the core.
+The draft starts from `cebc70586`. On 16 December 2026 the owner replaced the 525.4a spread wording with 531a. Both 525.5a passages remain as approved on 15 December. All changes stay outside the core.
 
 ## Exact decisions
 
@@ -8,9 +8,9 @@ The hashes cover UTF-8 text with single spaces and no final line break. The two 
 
 ### Replace the high-priority SpreadOfIndividualResults rule in StatisticalAndClinicalInterpretation
 
-SHA-256 `37e45ad0187a63e46e0dea83a6f380a91d1bb37f3078d4fc0e61ba04b3fe2463`
+SHA-256 `eebe0573e6b89e4fc86c6052b9fb25018c41c8eca51ffae2c8167d7bd60f7340`
 
-> When a randomized trial reports how much results varied in each arm, such as the standard deviation of each arm's outcome or change, or individual results in a table, give both spreads with the arms' sizes. A spread that differs between the arms by more than chance would explain, wider or narrower, shows the treatment did not change everyone by the same amount on the scale measured; when the spreads are standard deviations, the gap between them is the least by which its effect must vary between people. A similar spread shows neither that people respond alike nor that they differ; the trial cannot tell. Neither case shows who responds, or how many: that needs a comparison of named groups inside the trial or repeated treatment periods in the same people; individual results from a trial where each person had only one arm cannot show it. Say that chance and a few extreme results can make spreads differ, more easily than averages and even in a trial of moderate size, and when individual results appear only in a figure the research could not read, say so rather than infer a split.
+> When a randomized trial reports how much results varied in each arm, such as each arm's standard deviation of the outcome or change (not its standard error) or individual results in a table, give both spreads with the arms' sizes. Judge from the figures whether chance, outliers from chance or data errors, or differences between the arms in measurement, dropout or allocation could plausibly account for a spread difference this large; trials sized to compare averages can measure spreads imprecisely. A clear difference shows that the treatment did not shift every measured result by the same amount on that scale. Say which causes remain possible and which the trial's other data rule out: people's true effects differ, the effect is a constant percentage of each person's untreated level, dosing or adherence varied, or the treatment changed how much each person's measurements vary from one occasion to the next. A similar spread shows neither that people respond alike nor that they differ on that scale. When the standard deviations clearly differ, the difference between them, with its own uncertainty and biased upward when small relative to that uncertainty, estimates a lower bound on how much each person's own treated-versus-untreated difference varies on that occasion and scale. Spreads alone show neither who responds nor how many: subgroups defined before treatment usually estimate only which groups gain more on average, and identifying individual responders usually needs enough repeated periods of each treatment in the same people to separate response from variation between periods (one period of each, measured once, cannot), which only treatments whose effect wears off allow. When individual results appear only in a figure that could not be read, say so rather than guess the spread or a split into responders.
 
 ### Insert n_of_1_trial after self_controlled_design in StudyDesignCapabilityMatrix
 
@@ -37,7 +37,7 @@ A search for `rechallenge` in the baseline HRP found these potential interaction
 ## Checking the change
 
 1. Move HRP from 20.6.54 to 20.6.55. Record one revision, the exact forward and reverse edits, and both hashes. Check all seven core sections as bytes and the served page size. Update the README, layering profile, vocabulary and manifest pins. Test the historical spread rule on its own version.
-2. Save S1–S14, N1–N7 and R1–R11 under `evaluation/rule-cases-525-4a-5a/`. Include cases that should stay quiet and examples outside health. Check their shape without a model.
+2. Save S1–S18, N1–N7 and R1–R11 under `evaluation/rule-cases-525-4a-5a/`. Include cases that should stay quiet and examples outside health. Check their shape without a model.
 3. Record the decisions in the research design notes, run the targeted tests, the private-map and vocabulary checks, and the full build and test gate. Read the hosted checks on the final commit.
 
 ## Related drafts

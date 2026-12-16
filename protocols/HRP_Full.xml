@@ -59,10 +59,12 @@
    Owner answer 525.7a of 15 December 2026, in the words of the K6 verdict.
    StatisticalAndClinicalInterpretation adds MinimalImportantDifferenceAndCoreOutcomes, AIPerformanceClaims,
    ResultsThatDependOnAnalysisChoices, MissingStudiesAndPredictionIntervals and LowPowerOverstatesSignificantEffects.
+   RiskAdjectiveRequiresReferenceClass adds guidance on estimating a probability from comparable cases.
    All changes are outside the core, which is unchanged.
   </Revision>
   <Revision version="20.6.55" priority="High">
-   Owner answers 491a and 496a of 10 December 2026, in the words approved by 525.4a and 525.5a on 15 December 2026.
+   Owner answers 491a and 496a of 10 December 2026, with 525.5a of 15 December and the corrected
+   spread wording in 531a of 16 December 2026, which supersedes 525.4a.
    Replaced SpreadOfIndividualResults, added n_of_1_trial to StudyDesignCapabilityMatrix and added one sentence to
    RechallengeWeight. All changes are outside the core, which is unchanged.
   </Revision>
@@ -2529,6 +2531,11 @@
    known of its importance to the person; a statistically significant change is not by itself an important one.
    Check a rate against the source's own counts before using it; when a printed percentage does not match them, give
    the rate the counts show and say that the source printed another.
+   For the chance of an uncertain outcome with no exact worked-out probability or published estimate to report,
+   use a validated prediction model if one fits; otherwise start from how often it happened in a stated class of
+   similar cases and adjust for this case's specifics with evidence, not guesswork. When the class is debatable,
+   show how the answer moves with another reasonable class. Give a probability or a range when the evidence
+   supports one; otherwise say why none can be given.
   </Rule>
 
   <Rule name="ConditionalRiskLanguage" priority="Critical">
@@ -4363,16 +4370,23 @@
   </Rule>
 
   <Rule name="SpreadOfIndividualResults" priority="High">
-   When a randomized trial reports how much results varied in each arm, such as the standard deviation of each arm's
-   outcome or change, or individual results in a table, give both spreads with the arms' sizes. A spread that differs
-   between the arms by more than chance would explain, wider or narrower, shows the treatment did not change everyone
-   by the same amount on the scale measured; when the spreads are standard deviations, the gap between them is the
-   least by which its effect must vary between people. A similar spread shows neither that people respond alike nor
-   that they differ; the trial cannot tell. Neither case shows who responds, or how many: that needs a comparison of
-   named groups inside the trial or repeated treatment periods in the same people; individual results from a trial
-   where each person had only one arm cannot show it. Say that chance and a few extreme results can make spreads
-   differ, more easily than averages and even in a trial of moderate size, and when individual results appear only in
-   a figure the research could not read, say so rather than infer a split.
+   When a randomized trial reports how much results varied in each arm, such as each arm's standard deviation of
+   the outcome or change (not its standard error) or individual results in a table, give both spreads with the
+   arms' sizes. Judge from the figures whether chance, outliers from chance or data errors, or differences between
+   the arms in measurement, dropout or allocation could plausibly account for a spread difference this large;
+   trials sized to compare averages can measure spreads imprecisely. A clear difference shows that the treatment
+   did not shift every measured result by the same amount on that scale. Say which causes remain possible and
+   which the trial's other data rule out: people's true effects differ, the effect is a constant percentage of
+   each person's untreated level, dosing or adherence varied, or the treatment changed how much each person's
+   measurements vary from one occasion to the next. A similar spread shows neither that people respond alike nor
+   that they differ on that scale. When the standard deviations clearly differ, the difference between them, with
+   its own uncertainty and biased upward when small relative to that uncertainty, estimates a lower bound on how
+   much each person's own treated-versus-untreated difference varies on that occasion and scale. Spreads alone
+   show neither who responds nor how many: subgroups defined before treatment usually estimate only which groups
+   gain more on average, and identifying individual responders usually needs enough repeated periods of each
+   treatment in the same people to separate response from variation between periods (one period of each, measured
+   once, cannot), which only treatments whose effect wears off allow. When individual results appear only in a
+   figure that could not be read, say so rather than guess the spread or a split into responders.
   </Rule>
 
   <Rule name="WordsAreNotSizes" priority="Critical">

@@ -16,13 +16,17 @@ Decided on 15 December 2026 in 525.7a.
 
 **How individual results vary and what a trial in one person can tell us**
 
-Chosen. Use 491a and 496a with the wording approved in 525.4a and 525.5a. Replace the spread rule, add a planned trial in one person to the design matrix and keep the existing sentence about stopping and restarting alongside the new guidance on expectation.
+Chosen. On 16 December 2026 the owner chose 531a (E2) to replace the spread wording in 525.4a. The two passages approved in 525.5a stay as written. They add the planned trial in one person to the design matrix and keep the existing sentence about stopping and restarting alongside the new guidance on expectation.
 
-Why. Similar spreads cannot show that the average fits most people. A difference beyond chance indicates variation in the effect on the measured scale. Only the gap between standard deviations gives the stated lower bound. Parallel groups cannot reveal who responded, even with a table of individual results. Knowing when something stopped and restarted can change expectations. A large visible change in an outcome that expectation and effort cannot easily move carries more weight.
+Why. Similar spreads cannot tell us whether people respond alike. When the standard deviations clearly differ, their observed gap estimates a lower bound on the standard deviation of individual treated-minus-untreated differences on that occasion and scale. Sampling error affects the estimate, and a small absolute gap can be biased upward. Treatment may steady each person's readings, dropout may differ between arms, or the same percentage change may give different absolute changes. Use the trial's evidence to sort these explanations. Groups defined before treatment generally tell us which groups gain more on average. They cannot by themselves identify individual responders or count them.
 
-Alternatives considered. The draft replacement in #640 (491b), description alone (491c), a computed spread difference (491d) and keeping the previous rule (491e) were set aside. So were adding only the design entry (496b and 525.5b), adding neither passage (496c and 525.5c) and using the original December wording (525.4b).
+Three rounds of review with Gemini shaped the correction. The first distinguished persistent effects from variation between occasions and challenged a single period of each treatment. The second challenged the blanket comparison of chance variation in spreads and averages and clarified percentage effects. The third exposed allocation differences and the danger of withholding a clear conclusion by listing causes the trial has ruled out.
 
-Decided on 10 December 2026. The owner approved the wording on 15 December 2026.
+For a known stop and restart, expectation can follow the timing. A large visible change in an outcome that expectation and effort cannot easily move carries more weight.
+
+Alternatives considered. The owner declined to keep the 525.4a words (531b) or take only the two one-person passages (531c). Earlier alternatives were the draft replacement in #640 (491b), description alone (491c), a computed spread difference (491d), keeping the previous rule (491e), adding only the design entry (496b and 525.5b), adding neither passage (496c and 525.5c) and using the original December wording (525.4b).
+
+Decided on 10 December 2026 (491a and 496a). The owner approved the first wording on 15 December and corrected the spread rule on 16 December 2026.
 
 <a id="later-inputs-and-provenance"></a>
 

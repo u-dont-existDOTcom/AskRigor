@@ -2,11 +2,11 @@
   "hrp": {
     "from": {
       "version": "20.6.55",
-      "sha256": "d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353"
+      "sha256": "f038ec639973204205f97db909c022e0b1e4ca99b91df7d4188dbbee81b19c4a"
     },
     "to": {
       "version": "20.6.56",
-      "sha256": "c3282d30b4c478939132e6335f45a5ac4d19a6e55ef6fd5b78ccb67239b2d286"
+      "sha256": "550040023ac580e4f661e164ec36c6b15b32b6245282de3773cba08413f394ec"
     },
     "edits": [
       [
@@ -15,7 +15,7 @@
       ],
       [
         " <RevisionHistory>\n",
-        " <RevisionHistory>\n  <Revision version=\"20.6.56\" priority=\"High\">\n   Owner answer 525.7a of 15 December 2026, in the words of the K6 verdict.\n   StatisticalAndClinicalInterpretation adds MinimalImportantDifferenceAndCoreOutcomes, AIPerformanceClaims,\n   ResultsThatDependOnAnalysisChoices, MissingStudiesAndPredictionIntervals and LowPowerOverstatesSignificantEffects.\n   All changes are outside the core, which is unchanged.\n  </Revision>\n"
+        " <RevisionHistory>\n  <Revision version=\"20.6.56\" priority=\"High\">\n   Owner answer 525.7a of 15 December 2026, in the words of the K6 verdict.\n   StatisticalAndClinicalInterpretation adds MinimalImportantDifferenceAndCoreOutcomes, AIPerformanceClaims,\n   ResultsThatDependOnAnalysisChoices, MissingStudiesAndPredictionIntervals and LowPowerOverstatesSignificantEffects.\n   RiskAdjectiveRequiresReferenceClass adds guidance on estimating a probability from comparable cases.\n   All changes are outside the core, which is unchanged.\n  </Revision>\n"
       ],
       [
         "  <Rule name=\"HardOutcomesFirst\" priority=\"High\">\n   Prioritize survival, hospitalization, relapse, disability, validated function, quality of life, and patient-centered\n   outcomes over surrogate biomarkers when the clinical claim concerns outcomes.\n  </Rule>",
@@ -36,6 +36,10 @@
       [
         "  <Rule name=\"ModelCalibration\" priority=\"High\">\n   For prediction models, inspect calibration, discrimination, overfitting, internal versus external validation,\n   missing-data handling, and performance in the target population.\n  </Rule>",
         "  <Rule name=\"ModelCalibration\" priority=\"High\">\n   For prediction models, inspect calibration, discrimination, overfitting, internal versus external validation,\n   missing-data handling, and performance in the target population.\n  </Rule>\n\n  <Rule name=\"AIPerformanceClaims\" priority=\"High\">\n   When judging how accurately an AI or machine-learning system performs, check a fair baseline; whether its test\n   items could have been in its training data; whether the test measures the skill claimed; whether information from\n   the test leaked into building or choosing the model; whether results hold on new unseen items, and for prompted or\n   random systems across prompt wordings and repeated runs; calibration, for probability outputs; and what its errors\n   cost. Mark a fact nobody published as unknown, and withhold a verdict only when the known flaws do not settle it.\n  </Rule>"
+      ],
+      [
+        "  <Rule name=\"RiskAdjectiveRequiresReferenceClass\" priority=\"Critical\">\n   Never say rare, uncommon, common, high, low, negligible, substantial, or dramatic without naming the reference population\n   and endpoint. Prefer numbers and ranges. When no reliable number exists, say that the rate is not well quantified.\n   Before calling a measured change a harm or a benefit, give its size, the number of people measured and what is\n   known of its importance to the person; a statistically significant change is not by itself an important one.\n   Check a rate against the source's own counts before using it; when a printed percentage does not match them, give\n   the rate the counts show and say that the source printed another.\n  </Rule>",
+        "  <Rule name=\"RiskAdjectiveRequiresReferenceClass\" priority=\"Critical\">\n   Never say rare, uncommon, common, high, low, negligible, substantial, or dramatic without naming the reference population\n   and endpoint. Prefer numbers and ranges. When no reliable number exists, say that the rate is not well quantified.\n   Before calling a measured change a harm or a benefit, give its size, the number of people measured and what is\n   known of its importance to the person; a statistically significant change is not by itself an important one.\n   Check a rate against the source's own counts before using it; when a printed percentage does not match them, give\n   the rate the counts show and say that the source printed another.\n   For the chance of an uncertain outcome with no exact worked-out probability or published estimate to report,\n   use a validated prediction model if one fits; otherwise start from how often it happened in a stated class of\n   similar cases and adjust for this case's specifics with evidence, not guesswork. When the class is debatable,\n   show how the answer moves with another reasonable class. Give a probability or a range when the evidence\n   supports one; otherwise say why none can be given.\n  </Rule>"
       ]
     ]
   }
