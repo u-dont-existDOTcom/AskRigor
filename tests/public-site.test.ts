@@ -59,7 +59,8 @@ describe("AskRigor public site", () => {
     // How to research links directly to the ChatGPT permissions on Add AskRigor.
     // The homepage links to the Atlas in its primary navigation.
     // Support links to each app's setup steps and to the roadmap.
-    expect(result.internalLinks).toBe(154);
+    // People can also share a report on the Atlas.
+    expect(result.internalLinks).toBe(155);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -545,7 +546,12 @@ describe("AskRigor public site", () => {
     expect(help).toContain("still need a fix or a check that the fix worked");
     expect(help).toContain("excludes feature requests, questions, duplicates and issues already classified as fixed");
     expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
-    expect(help).toMatch(/<h3>Coming to AskRigor<\/h3>\s*<ul>[\s\S]*?<strong>A forum\.<\/strong>[\s\S]*?N=1 evidence/u);
+    expect(help).toContain('href="/atlas/share">share what you tried and what happened</a>');
+    expect(help).toContain("What one person noticed can't tell a remedy from time, luck or hope, " +
+      "but it can give others a lead to investigate.");
+    expect(html).not.toContain("N=1");
+    expect(help?.split("<h3>Coming to AskRigor</h3>")[1]).toContain("<strong>A forum.</strong>");
+    expect(help?.split("<h3>Coming to AskRigor</h3>")[1]).not.toContain("/atlas/share");
   });
 
   it("adds pledge examples and preserves the approved support wording and payment methods", async () => {
