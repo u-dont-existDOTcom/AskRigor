@@ -127,7 +127,7 @@ describe("AskRigor public site", () => {
     expect(html).toContain("<h1>Answers with and without AskRigor.</h1>");
     expect(note).toContain("the person also asked the AI to follow every step of the protocol");
     expect(note).toContain("select AskRigor in your AI and add");
-    expect(note).toContain("<q>follow every askrigor step exactly and fix every problem it lists</q>");
+    expect(note).toContain("<q>follow every step of AskRigor protocol exactly and fix all problems it indicates</q>");
   });
 
   it("describes what the saved answer did with Pike's text", async () => {
