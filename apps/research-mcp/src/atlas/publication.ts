@@ -734,7 +734,7 @@ export async function reconcileCardPublications(input: {
   intentsOf: (publicNumbers: readonly string[]) => Promise<readonly AtlasIntentView[]>;
   at: string;
   /** The stored card, when the caller read it, so a decided finding without a publication gets one. */
-  card?: { record: FindingsRecord; setAside: boolean; supervisorReviewRequired?: true };
+  card?: { record: FindingsRecord; setAside: boolean; inspectedCardSha256?: string };
 }): Promise<AtlasPublicationView[]> {
   const rows = await input.store.inspect({ cardNumbers: [input.cardNumber], limit: 100 });
   const live = rows.filter((row) => row.state !== "withdrawn" && row.cardForgottenAt === null);
@@ -753,12 +753,13 @@ export async function reconcileCardPublications(input: {
         : decidedPublicationDraft(input.card!.record, decision.itemNumber, target);
       // The owner's decision publishes it: the owner's action (Codex's re-review of 17 Nov 2026, finding 4).
       return draft === undefined ? [] : [{ ...draft, shownBy: "owner_action" as const,
-        ...(input.card!.supervisorReviewRequired === true ? { reviewedDuplicate: true as const } : {}) }];
+        ...(input.card!.inspectedCardSha256 !== undefined ? { reviewedDuplicate: true as const } : {}) }];
     });
     if (drafts.length > 0) {
       changed.push(...(await input.store.publish({
         cardNumber: input.cardNumber,
         cardSha256: input.card!.record.card_sha256,
+        ...(input.card!.inspectedCardSha256 === undefined ? {} : { inspectedCardSha256: input.card!.inspectedCardSha256 }),
         findings: drafts,
         publishedAt: input.at,
         revive: false,

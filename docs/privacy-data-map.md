@@ -1504,7 +1504,10 @@ them (Atlas publications, below), and whether the card must wait for an actual
 supervisor decision (`supervisor_review_required`: a server-derived developer-account
 policy marker, not a review result or contributor identity). The supervisor-review
 marker is carried on the card and each occurrence; it never asserts that a review
-has happened. These flags never hold the account, its mode's other settings or its notice version. A later
+has happened. A paid-private save also marks its occurrence. When another
+person’s later save is refiled during forgetting, a paid-private marker on
+either the original card or the occurrence keeps the new card private until
+review. These flags never hold the account, its mode's other settings or its notice version. A later
 save of the same question and claims from another thread, while the card is
 open, adds a comment with its own record and stamp instead of a new issue; the
 same thread reaching the same findings again adds nothing. A thread's new card
@@ -1699,7 +1702,16 @@ check bound them, and are kept only while its kind stays `nothing_found`.
 - **Decisions** (`atlas_card_decisions`): the card's issue number, the item
   number, the decision, the F number it took, the SHA-256 of the card record
   and its later saves as the owner inspected them, the owner's private reason
-  (always for a rejection, optional otherwise) and the time. They are the only rows that name a card. They are kept
+  (always for a rejection, optional otherwise), the time and the reviewer role
+  (`reviewer_role`, either `primary` or `findings_only`, null for older decisions).
+  The authorization check supplies only the role. No subject, account key or
+  account reference is stored with it. It appears in owner review text only,
+  never on public pages or in the finding intent. New supervisor acceptances
+  and edits also keep the signed content digest (`publication_sha256`) beside
+  the inspection hash. Adoption matches the signed content even when later
+  saves change the inspection hash. For older decisions without a digest,
+  the new service checks the inspection hash. Both hashes disappear with
+  the decision. These are the only rows that name a card. They are kept
   until the card is forgotten (`forget_card`, decision 7), which deletes them,
   the owner's private reasons with them. The reader role can read them, as it
   can read every table today.
