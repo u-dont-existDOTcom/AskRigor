@@ -569,12 +569,10 @@ describe("AskRigor public site", () => {
     expect(html).toContain('href="bitcoin:3MqdnSoHBAJbwo3DgZByHPjg3iFQaXyK9f"');
   });
 
-  it("explains measured weekly costs in one sentence", async () => {
+  it("explains how AI-plan costs will be measured", async () => {
     const html = await pageHtml("site/support/index.html");
     const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
-    expect(pledge).toContain("We haven't yet measured what these jobs cost.");
-    expect(pledge).toContain("<p>To estimate subscription costs for a job, we multiply each plan's weekly cost (monthly price × 12 ÷ 52) " +
-      "by the measured share of its weekly allowance used on that job, then add the amounts.</p>");
+    expect(pledge).toContain("<p>We haven't yet measured what these jobs cost. When we do, we'll count only the AI plans: each plan's weekly cost (monthly price × 12 ÷ 52) times the share of its weekly usage limit the job used, then add the amounts.</p>");
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
