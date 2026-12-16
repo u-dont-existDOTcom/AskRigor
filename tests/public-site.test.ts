@@ -181,7 +181,8 @@ describe("AskRigor public site", () => {
           "of the 51 problems the answers reported, none was found false",
           "of the 217 numbers they quoted, none was found wrong",
           "1 of those problems and 6 of those numbers could not be checked",
-          "16 answers, one AI and one setting, on one evening"
+          "16 answers, one AI and one setting, on one evening",
+          "We didn't test the same AI without AskRigor, so this can't show how much AskRigor itself added."
         ],
         label: "The full record, with every case and answer key",
         file: "docs/audits/2026-10-21-planted-error-test.md"
