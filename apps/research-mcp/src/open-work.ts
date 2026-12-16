@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { isCommunityDiscoveryReceipt } from "./open-discovery.js";
 import type { CarriedState } from "./carried-state.js";
 import { discoveryQueryDigest, type ResearchReceiptKind } from "./research-receipts.js";
 import type { ResearchMenuInput } from "./research-steering.js";
@@ -40,11 +41,11 @@ function evidenceKind({ kind, claims }: Receipt): string | undefined {
   }
 }
 
-function discoveryKey({ kind, claims }: Receipt): string | undefined {
-  if (claims.dv !== "1" || typeof claims.q !== "string") return undefined;
-  if (kind === "forum_search" && claims.h === undefined) return "reddit-" + claims.q;
-  if (kind === "youtube_search" && (claims.access === "complete" || claims.access === "api_visible_complete")) return "youtube-" + claims.q;
-  if (kind !== "literature_search") return undefined;
+function discoveryKey(receipt: Receipt): string | undefined {
+  const { kind, claims } = receipt;
+  if (typeof claims.q !== "string") return undefined;
+  if (isCommunityDiscoveryReceipt(receipt)) return (kind === "forum_search" ? "reddit-" : "youtube-") + claims.q;
+  if (kind !== "literature_search" || claims.dv !== "1") return undefined;
   const source = claims.src === "europepmc" ? "europe_pmc" : claims.src === "ctgov" ? "clinical_trials" : claims.src;
   return source + "-" + claims.q;
 }

@@ -61,6 +61,15 @@ describe("the optional list on a passing check", () => {
     }, { secret, now });
     expect(pending(check({ receipts: [token, found, page] }, true))).toBeUndefined();
   });
+  it("credits the scout's population-only discovery, not an unmarked later round", () => {
+    const q = researchTargetDigest(target);
+    const token = registration(["video_comments.1.youtube-" + q]);
+    const scout = (query: string) => issueResearchReceipt("youtube_scout", { t: 2, q: query, target: q, videos: [], open: 0 }, { secret, now });
+    const read = issueResearchReceipt("youtube_comments_read", { t: 3, video: "synthetic-video" }, { secret, now });
+    expect(pending(check({ receipts: [token, scout(discoveryQueryDigest([target, "lead"])), read] }, true)))
+      .toContain("lacks a matching discovery search receipt");
+    expect(pending(check({ receipts: [token, scout(q), read] }, true))).toBeUndefined();
+  });
   it("requires distinct abstracts and a complete thread, not just the last page", () => {
     const token = registration(["abstract_screen.2", "forum_thread.1"]);
     const pubmed = (pmid: string, abs: string) => issueResearchReceipt("pubmed_record", { t: 2, pmid, abs }, { secret, now });
