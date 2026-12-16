@@ -5168,9 +5168,8 @@ const laterInputsRefusalSchema = z.object({
 });
 
 /**
- * validate_study_method_audit with its input refusal structured too. The wrapper every tool shares refuses a call
- * whose input doesn't parse with text alone, as no structured content fits every tool's output schema; this tool's
- * can hold it when the call names a document read to its end (refusedMethodAudit).
+ * The shared wrapper returns a study audit's input errors as text. A structured refusal also fits the published
+ * audit schema when the call names a document read to its end (refusedMethodAudit).
  */
 function withStudyAuditInputRefusal(execute: ResearchOperationHandler): ResearchOperationHandler {
   return async (input, extra) => {
@@ -5723,7 +5722,9 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
       } });
     const body = result.structuredContent;
-    if (body === undefined) return result;
+    // An input correction names the query limits before any discovery route runs. It proves no search attempt.
+    if (body === undefined || (tool === "acquire_open_full_text" && result.isError === true &&
+        body.status === "invalid_input")) return result;
     const issued = Date.now();
     const freshToken = startsRun && result.isError !== true && body.ok === true && Array.isArray(body.index)
       ? issueGeminiRun(binding, issued) : undefined;
