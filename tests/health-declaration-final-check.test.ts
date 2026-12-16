@@ -59,6 +59,13 @@ describe("the current declaration at the final check", () => {
     const run = (v?: unknown) => check(v, {}, { healthDeclaration: false });
     const baseline = run(), repeat = run();
     for (const v of [outside, null]) expect(comparable(baseline, repeat, run(v))).toEqual(comparable(baseline, repeat, baseline));
+    // A signed outside-health registration is history only when the switch holds.
+    const disabled = (hq?: string) => check(undefined, { receipts: [registered(hq), audit] },
+      { ...withPlain, healthDeclaration: false });
+    const ordinary = disabled(), again = disabled(), registeredOutside = disabled("0");
+    expect(registeredOutside.health_scope).toBeUndefined();
+    expect(notes(registeredOutside)).not.toContain(health.HEALTH_QUESTION_AGAIN_NOTE);
+    expect(comparable(ordinary, again, registeredOutside)).toEqual(comparable(ordinary, again, ordinary));
   });
   it("leaves out exactly five requests for a nonbiomedical source", () => {
     const yes = check(inside), no = check(outside);
