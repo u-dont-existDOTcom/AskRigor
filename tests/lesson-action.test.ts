@@ -731,7 +731,9 @@ describe("detailed lesson reports on the connector", () => {
     expect(inspected.structuredContent).toMatchObject({
       ok: true, access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR" }, detailedLessonReports: false,
     });
-    expect(text(inspected)).toContain(DETAILED_REPORTS_OFF);
+    const settingGuidance = "The person can ask to have them turned on or off (action set_detailed_lesson_reports).";
+    expect(text(inspected)).toContain(`${DETAILED_REPORTS_OFF} ${settingGuidance}`);
+    expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(settingGuidance));
     expect(DETAILED_REPORTS_OFF).toBe("Detailed lesson reports are off for this account, so a lesson carries no detailed report.");
 
     const on = await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: true }, "auth0|on");
@@ -742,7 +744,8 @@ describe("detailed lesson reports on the connector", () => {
     expect(row("auth0|on")).toMatchObject({ detailedLessonReports: true });
     const shown = await manage({ action: "inspect" }, "auth0|on");
     expect(shown.structuredContent).toMatchObject({ ok: true, detailedLessonReports: true });
-    expect(text(shown)).toContain(DETAILED_REPORTS_ON);
+    expect(text(shown)).toContain(`${DETAILED_REPORTS_ON} ${settingGuidance}`);
+    expect(shown.structuredContent?.settings_guidance).toEqual(expect.stringContaining(settingGuidance));
     expect(DETAILED_REPORTS_ON).toBe("Detailed lesson reports are on for this account: a lesson may carry a detailed " +
       "report, shown to the user with the lesson before asking.");
     // Another account keeps its own setting.

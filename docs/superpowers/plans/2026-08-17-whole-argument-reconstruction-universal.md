@@ -1,5 +1,7 @@
 # Whole-Argument Reconstruction Universal Integration Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Integrate whole-argument reconstruction into AskRigor Universal Instructions 20.5.13 with exact-byte manifest closure and no HRP change.
@@ -39,7 +41,7 @@
 - Create temporarily: `.github/workflows/whole-argument-reconstruction-update.yml`
 - Modify by generator: `protocols/Universal_Instructions.xml`
 - Modify by generator: `tests/protocol.test.ts`
-- Modify by generator: `project/CODEX-CURRENT-STATE.md`
+- Modify by generator: `docs/archive/CODEX-CURRENT-STATE.md`
 - Modify any other exact current-identity dependent discovered by the guarded scan.
 
 **Interfaces:**
@@ -58,7 +60,7 @@
 - Delete: `scripts/apply-whole-argument-reconstruction-update.mjs`
 - Delete: `.github/workflows/whole-argument-reconstruction-update.yml`
 - Update: this plan
-- Update: `project/CODEX-CURRENT-STATE.md` when final closeout requires it.
+- Update: `docs/archive/CODEX-CURRENT-STATE.md` when final closeout requires it.
 
 **Interfaces:**
 - Produces: a clean permanent diff containing only canonical instructions, durable tests/spec/plan/state, and exact identity updates.

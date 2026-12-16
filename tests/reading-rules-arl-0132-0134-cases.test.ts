@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 
-// W50 point 5: invented cases for the reading rules of bug reports 132 to 134. Exact checks of the file's shape and
+// W50 point 5: invented cases for the reading rules under owner answer 529a. Exact checks of the file's shape and
 // coverage only; the cases are for a later judgment test, and no answer is judged here.
 type Case = {
   id: string; rules: string[]; expect: "fires" | "silent"; field: string; basis: string; question: string;
@@ -13,13 +13,13 @@ type Case = {
 };
 const file = JSON.parse(readFileSync(new URL("../evaluation/reading-rules-arl-0132-0134/cases.json", import.meta.url),
   "utf8")) as { rules: string[]; cases: Case[] };
-const RULES = ["UnitsAssignedAndAnalysed", "DesignClaimMatch", "BlindingIsAFinding", "ExactProgramFingerprint"];
+const RULES = ["UnitsAssignedAndAnalysed", "DesignClaimMatch"];
 
-describe("invented cases for the reading rules of bug reports 132 to 134", () => {
+describe("invented cases for the reading rules under owner answer 529a", () => {
   let hrp: string;
   beforeAll(async () => { hrp = await loadProtocol("hrp"); });
 
-  it("names the four rules, each an HRP rule that exists once", () => {
+  it("names the rules, each an HRP rule that exists once", () => {
     expect(file.rules).toEqual(RULES);
     for (const name of RULES) expect(protocolNamedElements(hrp, name).map(({ tag }) => tag), name).toEqual(["Rule"]);
   });
@@ -99,15 +99,4 @@ it("keeps the forearm estimate and leaves paired significance unresolved", () =>
   expect(lowerBound(-0.2)).toBeCloseTo(-0.07, 2);
   expect(lowerBound(0.5)).toBeCloseTo(0.28, 2);
   expect(c.passingAnswer).toContain("Keeps the 0.9-point estimate. The report gives neither the within-person correlation nor the spread of the paired differences, so whether a paired interval excludes zero is unknown.");
-});
-
-it("uses whole-person guesses and scores the observed blinding check", () => {
-  const c = caseById("blinding-silent-matched-sham-checked");
-  expect(c.report).toContain('24 of 50 in the active group and 26 of 50 in the sham group said "active"');
-  expect(c.passingAnswer).toContain("Reports that 24 of 50 and 26 of 50 guessed active, without claiming this proves no one could tell, and raises no further doubt about blinding.");
-});
-
-it("scores the interval for the fixed student-delivered program", () => {
-  const c = caseById("delivery-fixed-protocol-of-adjusted-method-null");
-  expect(c.passingAnswer).toContain("Reports 0.2 points in favour of the fixed student-delivered program at 12 weeks, with a 95% interval from 0.5 points worse to 0.9 better. The interval includes no difference.");
 });

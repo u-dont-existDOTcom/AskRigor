@@ -477,6 +477,94 @@ describe("the PostgreSQL publication store", () => {
     await expect(unknownState.store.inspect({})).rejects.toThrow();
   });
 
+  // GPT's review of #673 (12 Dec 2026), point 2: with keepNewUnshownFor the insert and the first keep are one
+  // transaction on one connection, so a failed keep leaves no finding on the lists. Checked here by the statements
+  // sent; the Docker acceptance runs them against PostgreSQL.
+  describe("publishing with keepNewUnshownFor", () => {
+    const REASON = "waiting for the quick-answer test (owner answer 240a)";
+    const shown = { ...row, outcome: "published" };
+    const waiting = { ...row, publication_number: "P-1002", finding_number: 2, outcome: "published" };
+    const input = { cardNumber: 250, cardSha256: DIGEST_A, publishedAt: AT, revive: false, keepNewUnshownFor: REASON,
+      findings: [draft(1, { shownBy: "automatic_showing" }), draft(2)] };
+
+    /** The store with a pool whose one connection records each statement; `fail` names the statements that throw. */
+    function transacted(rows: unknown[], fail: string[] = []) {
+      const store = new PostgresAtlasPublicationStore({ connectionString: "postgres://review@127.0.0.1/askrigor" });
+      const statements: Array<{ sql: string; values?: unknown[] }> = [];
+      const released: unknown[] = [];
+      const onPool: string[] = [];
+      let connections = 0;
+      const client = {
+        query: async (sql: string, values?: unknown[]) => {
+          const text = sql.replace(/\s+/gu, " ").trim();
+          statements.push(values === undefined ? { sql: text } : { sql: text, values });
+          if (fail.some((part) => text.includes(part))) throw new Error(`injected failure of ${text.slice(0, 40)}`);
+          return { rows: text.includes("publish_atlas_findings(") ? rows : [] };
+        },
+        release: (discard?: unknown) => { released.push(discard); },
+      };
+      (store as unknown as { pool: unknown }).pool = {
+        query: async (sql: string) => { onPool.push(sql); return { rows }; },
+        connect: async () => { connections += 1; return client; },
+      };
+      return { store, statements, released, onPool, connections: () => connections };
+    }
+    const names = (statements: Array<{ sql: string }>) => statements.map(({ sql }) =>
+      /(publish_atlas_findings|keep_atlas_publications)\(/u.exec(sql)?.[1] ?? sql);
+
+    it("inserts and keeps the unshown new findings in one transaction on one connection", async () => {
+      const t = transacted([shown, waiting]);
+      const rows = await t.store.publish(input);
+      expect(rows.map(({ publicationNumber, outcome }) => [publicationNumber, outcome]))
+        .toEqual([["P-1001", "published"], ["P-1002", "published"]]);
+      expect(names(t.statements)).toEqual(["BEGIN", "publish_atlas_findings", "keep_atlas_publications", "COMMIT"]);
+      // Only the finding without a showing route is kept, with the reason and the publication's own time.
+      expect(t.statements[2]!.values).toEqual([["P-1002"], [], true, REASON, AT]);
+      expect(t.onPool).toEqual([]);
+      expect(t.connections()).toBe(1);
+      expect(t.released.map(Boolean)).toEqual([false]);
+    });
+
+    it("rolls back, releases the connection and throws when the keep fails", async () => {
+      const t = transacted([shown, waiting], ["keep_atlas_publications("]);
+      await expect(t.store.publish(input)).rejects.toThrow("injected failure of SELECT");
+      expect(names(t.statements)).toEqual(["BEGIN", "publish_atlas_findings", "keep_atlas_publications", "ROLLBACK"]);
+      expect(t.released.map(Boolean)).toEqual([false]);
+    });
+
+    it("discards the connection when the rollback fails too, and still throws the keep's error", async () => {
+      const t = transacted([shown, waiting], ["keep_atlas_publications(", "ROLLBACK"]);
+      await expect(t.store.publish(input)).rejects.toThrow("injected failure of SELECT");
+      expect(t.released.map(Boolean)).toEqual([true]);
+    });
+
+    it("keeps nothing again on a retry whose findings already exist, so a later showing stands", async () => {
+      const t = transacted([{ ...shown, outcome: "existing" }, { ...waiting, outcome: "existing" }]);
+      await t.store.publish(input);
+      expect(names(t.statements)).toEqual(["BEGIN", "publish_atlas_findings", "COMMIT"]);
+      expect(t.released.map(Boolean)).toEqual([false]);
+    });
+
+    it("publishes with one call on the pool, as before, without a reason or with nothing unshown", async () => {
+      const { keepNewUnshownFor: _reason, ...plain } = input;
+      for (const call of [plain, { ...input, findings: [draft(1, { shownBy: "automatic_showing" })] }]) {
+        const t = transacted([shown]);
+        await t.store.publish(call);
+        expect(t.onPool).toHaveLength(1);
+        expect(t.connections()).toBe(0);
+        expect(t.statements).toEqual([]);
+      }
+    });
+
+    it("refuses a reason the keep itself would refuse, before any statement", async () => {
+      const t = transacted([shown, waiting]);
+      await expect(t.store.publish({ ...input, keepNewUnshownFor: " padded " }))
+        .rejects.toBeInstanceOf(AtlasPublicationError);
+      expect(t.connections()).toBe(0);
+      expect(t.onPool).toEqual([]);
+    });
+  });
+
   it("maps the functions' refusal to the store's error", async () => {
     const store = new PostgresAtlasPublicationStore({ connectionString: "postgres://review@127.0.0.1/askrigor" });
     (store as unknown as { pool: { query: unknown } }).pool = {

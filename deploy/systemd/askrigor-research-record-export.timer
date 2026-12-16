@@ -1,0 +1,10 @@
+[Unit]
+Description=Export the private AskRigor research record daily
+
+[Timer]
+OnCalendar=*-*-* 02:15:00 UTC
+Persistent=true
+Unit=askrigor-research-record-export.service
+
+[Install]
+WantedBy=timers.target
