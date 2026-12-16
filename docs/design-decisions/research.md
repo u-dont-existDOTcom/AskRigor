@@ -3,7 +3,13 @@
 <a id="paired-measurements-and-timing-draft"></a>
 
 **Keep the analysis of pairs, their display and the timing of measurements in draft.**\
-Owner answer 529a on 16 December 2026 narrows the previous proposal. The replay stopped without a usable verdict. A chart can show who contributed both observations while missing how the study tested the difference. An earlier reading can also leave symptoms at treatment unknown. The next step is independent review, then a check on reserved questions before any release decision.
+Owner answer 489a on 10 December 2026 approved drafting three checks. R1 compares the unit assigned, measured and counted. R2 tested whether participants could distinguish assignments (BlindingIsAFinding). R3 added two sentences about who delivered a program and how it varied (ExactProgramFingerprint). The owner chose invented cases with quiet controls before release. On 12 December, 505 (1a and 2a) added R4 on measurement order, including the correction for preventive treatment, and R5 on preserving measurements, links and limitations in figures. Decision 511c held all five for a replay of the original failures.
+
+On 16 December 2026 the owner stopped that inconclusive replay (529a). Neither judge saw a change from R2 or R3. The draft therefore removes BlindingIsAFinding and those two delivery sentences, retaining the earlier ExactProgramFingerprint intact. The owner declined further replay runs and dropping all five. R1 and R5 keep the comparison paired and separately identify a test for unrelated groups applied to the paired observations. Seeing the pairs in a chart did not reliably lead readers to check the test.
+
+For R4 the frozen P281 scoring key for case A, criterion 133 CORE (a)–(d), required locating the first score before the provoking exercise, saying that soreness at treatment was unmeasured or had yet to develop, describing the later difference as less soreness developing and avoiding a fall measured from the earlier zero. The replay improved the second part alone. This is why the draft separates the first score's position from measurement at treatment. The key imposed no separate onset, peak or recovery criterion.
+
+The original proposals to suppress mismatched p-values, prohibit any reduction claim whenever an immediate baseline is missing, or require real-world success before a null conclusion remain unbuilt. The owner chose separate rules within existing sections. No umbrella paragraph, structured field or tool-list change was added. Independent review and a trial on the reserved questions must precede any release decision.
 
 <a id="later-inputs-and-provenance"></a>
 
