@@ -402,11 +402,11 @@ describe("owner library sign-in and configuration", () => {
     const stayedBusy = " The owner library stayed busy with other requests, so the same call may work in a minute.";
     const outOfTime = " The owner library did not answer within this call's time, so the same call may work in a minute.";
     const boundary = "No supplied or primary-route or owner-library copy was admitted. The public-copy search is declared." +
-      " A declaration records reported queries, not proof that a web search ran. If you have not actually run the public-copy web search," +
+      " AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists. If you have not run that search yourself," +
       ` search the web now for the exact title and identifiers (title ${JSON.stringify(TITLE)}, DOI ${DOI}, PMID unknown, PII unknown).` +
       " Pass any untried public copy to acquire_open_full_text as candidate_urls, or a public copy read through your own search as candidate_texts" +
       ' with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.' +
-      " If you already searched and found no untried copy, say what you actually searched and the outcome.";
+      " If you already searched and found no untried copy, say in your answer which searches you ran and what they found.";
     expect(result.data.access_boundary).toBe(boundary + (code === "invalid_response" ? couldNotSupply : code === "busy"
       ? stayedBusy : code === "timeout" ? outOfTime : ""));
     expect(actual.canSignFullTextLead(result.data)).toBe(code === "invalid_response");

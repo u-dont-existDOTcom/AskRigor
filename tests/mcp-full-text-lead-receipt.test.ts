@@ -104,13 +104,13 @@ describe("MCP full-text lead receipts", () => {
       unpaywallRuntime: { resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution", accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true }, data: { doi: DOI, title, is_oa: false, oa_status: "closed", full_text_lead_status: "no_open_location_found", oa_locations: [] } }) }
     }));
     const { receipt, output, text } = await acquireOnce({ doi: DOI, public_copy_search: { queries } });
-    expect(text).toContain("A declaration records reported queries, not proof that a web search ran.");
+    expect(text).toContain("AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.");
     expect(text).toContain("search the web now for the exact title and identifiers");
     expect(text).toContain(JSON.stringify(title));
     expect(text).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls");
     expect(text).toContain("candidate_texts");
     expect(text).toContain('with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.');
-    expect(text).toContain("If you already searched and found no untried copy, say what you actually searched and the outcome.");
+    expect(text).toContain("If you already searched and found no untried copy, say in your answer which searches you ran and what they found.");
     expect(text).toContain(OTHER_FULL_TEXT_ROUTE);
     expect(output).toMatchObject({ structuredContent: {
       status: "possibly_useful_lead", acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH",

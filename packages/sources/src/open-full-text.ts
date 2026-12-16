@@ -272,11 +272,11 @@ export async function acquireOpenFullText(
   // A valid declaration checks the query strings, not whether the caller actually ran a web search.
   // The P281 replay showed that a caller may stop here after declaring searches it never made.
   const noCopyGuidance = state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" && publicCopySearch.status === "declared"
-    ? ` A declaration records reported queries, not proof that a web search ran. If you have not actually run the public-copy web search, search the web now for the exact title and identifiers (${identifiers}).` +
+    ? ` AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists. If you have not run that search yourself, search the web now for the exact title and identifiers (${identifiers}).` +
       (knownTitles.length === 0 ? " If the title is unknown, look it up by the available identifier first." : "") +
       " Pass any untried public copy to acquire_open_full_text as candidate_urls, or a public copy read through your own search as candidate_texts" +
       ' with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.' +
-      " If you already searched and found no untried copy, say what you actually searched and the outcome."
+      " If you already searched and found no untried copy, say in your answer which searches you ran and what they found."
     : "";
   const missing = publicCopySearch.status === "missing_exact_identifiers"
     ? ` The declared queries lack the exact ${publicCopySearch.missing!.join(" and ")}.` : "";
