@@ -895,6 +895,21 @@ relevant threads in full, continue when `more` or `next_page` is present, count 
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
 
+## Reading depth on benefits and harms
+
+Owner answer 525.6a adds a development-account trial. The server setting `ASKRIGOR_SAME_DEPTH` defaults to off. In trial mode a development account can set `sameDepth` in its test window. Both dev and on remain confined to development accounts.
+
+The AI decides whether the rule applies. In `later_inputs.balance`, give `applies: false` and a one-line `reason` up to 200 characters, or `applies: true` with the following fields.
+
+- `outcomes` lists 1 to 20 entries with `outcome` up to 120 characters, `kind` wanted or unwanted and `state` found, none_found or not_searched.
+- `sources` lists up to 60 entries with a key source `id` and `side` benefit, harm or both.
+- `nonaction` is searched, not_searched or not_applicable.
+- `same_group` is given, not_available or not_applicable.
+
+A shared source counts once on each side. Each side counts distinct matched identifiers. The reading check must establish a full reading, audit or checked Atlas reuse. A reading through another tool counts only with a declared full reading. The comparison appears under the checked figures. The remaining limits say which outcomes were missed, whether doing nothing was searched, whether figures use the same group and period, and which side has fewer full readings. A lower count alone does not establish weaker evidence.
+
+The six stopping checks stay unchanged. Missing or malformed declarations, unknown ids and thin sides produce advisory limits only. No step or round is added. The ordinary receipt counts the ordinary limits. These trial lines reach only the current result after the check has prepared its input for the meaning judge.
+
 ## Sense check, read by the person's own AI
 
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` takes `off` (the default, also for any other value),
