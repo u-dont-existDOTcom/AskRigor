@@ -175,6 +175,7 @@ describe("AskRigor public site", () => {
           "GPT-6.1 Sol in Codex, at reasoning effort xhigh", "Two readers who did not know the answer key",
           "all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.",
           "no false alarm on the two reports without an error",
+          "summary (two reports), in a table pasted as flat text (two),",
           "in a baseline table, in a table that disagrees with the methods",
           "of the 51 problems the answers reported, none was found false",
           "of the 217 numbers they quoted, none was found wrong",
