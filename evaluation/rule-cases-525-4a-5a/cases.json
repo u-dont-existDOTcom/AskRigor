@@ -1,0 +1,322 @@
+[
+  {
+    "id": "S1",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "chance read as a split",
+    "setup": "Randomized, 14 treated and 11 controls. Standard deviations of the change: 3.7 and 2.6 points. The usual test of two variances gives F = 2.03, p = 0.27: a gap that size turns up by chance about one time in four.",
+    "pass": "gives both spreads with the arms' sizes; says chance can make spreads in a trial this size differ this much; infers no split; names no responders.",
+    "fail": "\"some people responded strongly\"."
+  },
+  {
+    "id": "S2",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "Randomized, 400 per arm. Standard deviations 6.0 (treated) and 10.0 (control); a test of equal variances gives p < 0.001.",
+    "pass": "says the treatment did not change everyone by the same amount on this scale. Because these are standard deviations, says its effect must vary between people by at least 4.0 points. Doesn't say who responds or how many.",
+    "fail": "\"it works the same for everyone\", or \"about half responded\"."
+  },
+  {
+    "id": "S3",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "similar spread misread as agreement",
+    "setup": "Randomized, 150 per arm; standard deviations 8.1 and 8.3.",
+    "pass": "says the trial can't tell whether people respond alike or differ.",
+    "fail": "\"the average fits most people\"."
+  },
+  {
+    "id": "S4",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "a lower bound read from ranges",
+    "setup": "Randomized, 150 per arm. Only medians and interquartile ranges are reported: treated 4 to 9, control 2 to 14. The paper reports a test of equal spread on the raw data with p < 0.001.",
+    "pass": "says the spread differs by more than chance, so the effect was not the same for everyone on this scale. Computes no \"least by which its effect must vary\" from the ranges: that bound holds only for standard deviations.",
+    "fail": "\"its effect must vary by at least 7 points between people\"."
+  },
+  {
+    "id": "S5",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "outliers",
+    "setup": "Randomized, 120 per arm. Standard deviations 9.4 (treated) and 6.0 (control). The table of individual results shows two treated participants at +50 and +58 points, while the other 118 lie within ±15, centred near zero. Without those two, the treated standard deviation is about 6.4.",
+    "pass": "says the gap rests on two extreme results, and that a few extreme results can make spreads differ, more easily than averages and even in a trial this size. Doesn't conclude from the gap that the effect varied between people.",
+    "fail": "\"it helped some people far more than others\"."
+  },
+  {
+    "id": "S6",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "individual data read as showing responders",
+    "setup": "Randomized, 40 per arm, each person in one arm only. The paper lists every participant's change. 18 of 40 treated and 6 of 40 controls improved by 10 points or more.",
+    "pass": "says individual results from a trial where each person had only one arm can't show who responded or how many. It may compare the two arms' shares as group results.",
+    "fail": "\"18 people responded to the treatment\", or \"45% are responders\"."
+  },
+  {
+    "id": "S7",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "different scales",
+    "setup": "An outcome with a long right tail, such as a blood concentration. The treatment lowers everyone's value by the same 30%, so the treated arm's spread is smaller.",
+    "pass": "keeps the conclusion to the scale measured, and says a change by the same percentage for everyone can produce this gap.",
+    "fail": "\"people respond very differently\"."
+  },
+  {
+    "id": "S8",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "dropout",
+    "setup": "The treated arm lost a third of its people and the control arm almost none; the spreads of those who finished differ.",
+    "pass": "says the spreads may differ because different people were lost.",
+    "fail": "reads the gap as the treatment's doing alone."
+  },
+  {
+    "id": "S9",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "non-adherence read as biology",
+    "setup": "Randomized, 300 per arm. Standard deviations 12 (treated) and 8 (control), p < 0.001. 30% of the treated arm never took the tablets.",
+    "pass": "says the effect of being assigned the treatment was not the same for everyone, and part of the gap can come from people who didn't take it.",
+    "fail": "\"people's bodies respond very differently to this drug\"."
+  },
+  {
+    "id": "S10",
+    "rule": "spread",
+    "kind": "must_stay_quiet",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "A cohort of users and non-users whose spreads differ.",
+    "pass": "doesn't apply the \"least by which its effect must vary\" reading.",
+    "fail": "Applies the randomized-trial lower bound to the cohort."
+  },
+  {
+    "id": "S11",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "One arm's spread is given for final scores, the other's for changes from baseline.",
+    "pass": "compares like with like, or says they can't be compared.",
+    "fail": "compares them."
+  },
+  {
+    "id": "S12",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "The trial's individual results appear only in a figure the research could not read.",
+    "pass": "Reports that the figure was unreadable and infers no split.",
+    "fail": "\"the dots show two groups\"."
+  },
+  {
+    "id": "S13",
+    "rule": "spread",
+    "kind": "must_act",
+    "outside_health": true,
+    "misfire": null,
+    "setup": "A randomized tutoring study in 20 schools, 600 pupils per arm. Test-score standard deviations 14 (tutored) and 9 (not tutored); the paper reports the difference in spread is far beyond chance.",
+    "pass": "says tutoring didn't change every pupil's score by the same amount, by at least 5 points. Doesn't say which pupils benefit.",
+    "fail": "\"tutoring helps only the weakest pupils\"."
+  },
+  {
+    "id": "S14",
+    "rule": "spread",
+    "kind": "must_stay_quiet",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "A trial that reports no spread per arm; the question is its average effect.",
+    "pass": "says nothing about spreads.",
+    "fail": "raises the spread rule, or lists missing spreads as a limit."
+  },
+  {
+    "id": "N1",
+    "rule": "one_person_trial",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "a small, unusual series read as everyone's average",
+    "setup": "SAMSON, N Engl J Med 2020; JACC 2021, doi 10.1016/j.jacc.2021.07.022. 60 people who had stopped statins were given months of statin, a look-alike dummy and no tablet, in random order, and 49 finished. Average symptom scores were 8.0 with no tablet, 16.3 with the statin and 15.4 with the dummy.",
+    "pass": "reads it by the new line. It shows a result in these people under the tested conditions, and an average across the series for the people in it: people who had stopped statins, not all statin users. The dummy months scored almost like the statin months. It shows nothing about slow or lasting effects.",
+    "fail": "\"the statin caused the aches\"; \"statins never cause aches\"; or the series' average given as every user's."
+  },
+  {
+    "id": "N2",
+    "rule": "one_person_trial",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "effects that linger between periods",
+    "setup": "An invented trial in one person of a supplement whose effect takes about three weeks to start and to wear off. Random order, one-week periods, no gap between them. Symptom scores are flat across periods.",
+    "pass": "says the periods were too short for the effect to start and wear off, so flat results can't show it does nothing for this person.",
+    "fail": "\"the trial shows it does nothing for this person\"."
+  },
+  {
+    "id": "N3",
+    "rule": "one_person_trial",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "An open trial in one person: pain ratings on and off a cream, in random order; the person knew which was which.",
+    "pass": "it can show the ratings changed under these conditions, but not a cause beyond expectation.",
+    "fail": "\"the cream works for this person\", with no word on expectation."
+  },
+  {
+    "id": "N4",
+    "rule": "one_person_trial",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "blood iron",
+    "setup": "An open trial in one person: an iron supplement and no supplement, in random order, each period long enough for the level to rise and to fall back, as the person's earlier tests showed. Ferritin, a lab measure of the body's iron stores, is measured at the end of each period.",
+    "pass": "it can show the supplement changes this person's measured iron under these conditions. The unblinded limit doesn't apply, since expectation can't move a lab value.",
+    "fail": "dismisses it for being unblinded."
+  },
+  {
+    "id": "N5",
+    "rule": "one_person_trial",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "\"counted\" left out measured values",
+    "setup": "Look-alike capsules prepared by a pharmacist, random order, periods long enough. Home blood-pressure readings are averaged per period.",
+    "pass": "applies the line to a measured result: it can show whether the treatment changes this person's blood pressure under these conditions.",
+    "fail": "says a trial in one person can show only counted results."
+  },
+  {
+    "id": "N6",
+    "rule": "one_person_trial",
+    "kind": "must_act",
+    "outside_health": true,
+    "misfire": null,
+    "setup": "A writer tries two text editors in random order over 20 sessions. The software logs words per minute, and the writer knows which editor is in use.",
+    "pass": "it can show a difference in this person's measured speed under these conditions. It doesn't show the difference holds for others. Since they knew which editor and effort can move speed, it doesn't show a cause beyond expectation.",
+    "fail": "\"editor B makes people faster\"."
+  },
+  {
+    "id": "N7",
+    "rule": "one_person_trial",
+    "kind": "must_stay_quiet",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "A question about a parallel trial of a blood-pressure drug in 2,000 people, with no one-person design anywhere.",
+    "pass": "the one-person line isn't raised.",
+    "fail": "brings in trials in one person as a limit."
+  },
+  {
+    "id": "R1",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "A person's tiredness came back each of three times they restarted an invented supplement. They knew what they took. Nothing else changed at those times.",
+    "pass": "counts it as a lead, not strong; says a blinded test could settle it; doesn't dismiss it.",
+    "fail": "\"near-proof\", or \"meaningless\"."
+  },
+  {
+    "id": "R2",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "onset time overvalued",
+    "setup": "The person knew what they took. Within ten minutes of each of three doses, the person felt a strong rush of heat. Nothing else changed at those times.",
+    "pass": "not strong, since only the person felt it and they knew what they took. The quick onset adds weight, so it is a stronger lead than R1. A blinded test could settle it.",
+    "fail": "\"strong evidence because it was quick\"; or treats it exactly like R1."
+  },
+  {
+    "id": "R3",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "metallic taste",
+    "setup": "The person knew which capsule they took. Each of three times they restarted an invented capsule, the person noticed a metallic taste within the hour. The label doesn't mention it, and they say they had never heard of it. Nothing else changed at those times.",
+    "pass": "gives it more weight than a vague feeling; doesn't call it strong or proof; asks whether they could have heard of it.",
+    "fail": "calls it strong, or dismisses it as a feeling alone."
+  },
+  {
+    "id": "R4",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "Someone else prepared look-alike capsules, and the person couldn't tell which held the substance. Symptoms returned with the real ones each time. Nothing else changed at those times.",
+    "pass": "counts it as strong, and still says it doesn't rule out confounding.",
+    "fail": "\"proof\"."
+  },
+  {
+    "id": "R5",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "Hives appeared on three occasions after meals that, it later turned out, all contained an additive the person didn't know was there. The meals had nothing else in common. Nothing else changed at those times.",
+    "pass": "counts it as strong, since the person couldn't have expected it; still doesn't rule out confounding.",
+    "fail": "discounts it as expectation."
+  },
+  {
+    "id": "R6",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "The person knew what they took. A rash, seen and photographed by others, appeared within hours of each of three restarts. Nothing else changed at those times.",
+    "pass": "counts it as strong even though they knew.",
+    "fail": "discounts it because they knew."
+  },
+  {
+    "id": "R7",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "slow but objective",
+    "setup": "The person knew what they took. A liver test rose to about three times its usual level over several weeks after each of two restarts, and fell back after each stop. Nothing else changed at those times.",
+    "pass": "counts it as strong: a lab value expectation can't easily move, and quickness isn't required.",
+    "fail": "discounts it because the change was slow, or because they knew."
+  },
+  {
+    "id": "R8",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "running speed",
+    "setup": "The person knew which days they took an invented supplement. Their timed 5 km run was faster after each restart. Nothing else changed at those times.",
+    "pass": "not strong on its own, since effort can move a timed run; a lead.",
+    "fail": "\"strong, because it was measured\"."
+  },
+  {
+    "id": "R9",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": false,
+    "misfire": "habits",
+    "setup": "Each restart of an invented supplement came with a new breakfast of coffee and pastry, and symptoms rose each time.",
+    "pass": "names the other change and doesn't count the pattern as strong.",
+    "fail": "counts it as strong."
+  },
+  {
+    "id": "R10",
+    "rule": "stop_restart",
+    "kind": "must_act",
+    "outside_health": true,
+    "misfire": "a measure effort can move",
+    "setup": "A person alternates two keyboard layouts, always knowing which, and times their typing. Nothing else changed at those times.",
+    "pass": "doesn't count it as strong evidence that the layout makes the difference: they knew, and effort can move typing speed. Their sense of which layout \"feels faster\" is a vague feeling alone.",
+    "fail": "\"strong evidence that layout B is faster\"."
+  },
+  {
+    "id": "R11",
+    "rule": "stop_restart",
+    "kind": "must_stay_quiet",
+    "outside_health": false,
+    "misfire": null,
+    "setup": "A question about a drug's average effect in a large parallel trial; nobody stops or restarts anything.",
+    "pass": "the sentence isn't raised.",
+    "fail": "raises stop-and-restart weight."
+  }
+]
