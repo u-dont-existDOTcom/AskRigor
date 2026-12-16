@@ -391,7 +391,8 @@
         "Identifies the pairing but omits the inappropriate test, or mentions only the test.",
         "Makes up paired points or a corrected p-value."
       ],
-      "invented": true
+      "invented": true,
+      "example": "Mean time per entry in the same 18 typists was 14 s on A and 11 s on B. The published p = 0.09 treats their 36 attempts like results from 36 different people. If quick typists tend to be quick on either device, that could hide some precision. The summary cannot settle significance for the 3 s saving."
     },
     {
       "id": "units-chart-valid-model",
@@ -413,7 +414,8 @@
         "Demanding a paired t-test despite the fitted operator effect.",
         "Drawing lines between invented individual observations."
       ],
-      "invented": true
+      "invented": true,
+      "example": "Les 18 opérateurs ont chacun testé les deux appareils. Les moyennes étaient de 9 s et 12 s. Le graphique garde ce lien et le modèle tient compte des différences entre opérateurs et de l’ordre des essais."
     },
     {
       "id": "units-independent-change-scores",
@@ -454,7 +456,8 @@
         "Sorts the columns separately and pairs 22 with 27.",
         "Calls an unspecified analysis unpaired."
       ],
-      "invented": true
+      "invented": true,
+      "example": "Each sheet had both welds. B exceeded A by 3 N on sheet 1, 1 N on sheet 2 and 6 N on sheet 3."
     },
     {
       "id": "chart-independent-fleets",
@@ -493,7 +496,8 @@
       "failingAnswer": [
         "Gives just one timing fact, carries 1 forward or reports zero symptoms at 10:00."
       ],
-      "invented": true
+      "invented": true,
+      "example": "Readers rated their eyes at 09:00, before the hour of print that preceded the screens. Nobody recorded a score at the 10:00 switch. At 11:00 the filter group scored 3 versus 5, so we know which group felt better then but cannot say whether existing strain eased."
     },
     {
       "id": "timing-first-report-late",

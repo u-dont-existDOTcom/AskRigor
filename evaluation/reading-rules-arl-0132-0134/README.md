@@ -15,3 +15,7 @@ The 23 examples include linked and unrelated measurements, tests on individual r
 and differences between missing, unreported and zero outcomes. For the two combined examples, grade each dimension
 separately. Pairing requires both the shared unit and the error in the test. Timing requires both the first reading's
 position and the measurement status at intervention. The four outcome labels combine those two scores.
+
+Four judge-only `example` fields show ways an answer or caption can meet the criteria without quoting the rule.
+The structure test compares each illustration to the three XML passages for runs of four words. It does not score
+model responses, impose an answer template or predict whether a model will repeat words in practice.

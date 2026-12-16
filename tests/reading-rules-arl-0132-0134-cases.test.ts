@@ -8,7 +8,7 @@ import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 // coverage only; the cases are for a later judgment test, and no answer is judged here.
 type Case = {
   id: string; rules: string[]; expect: "fires" | "silent"; field: string; basis: string; question: string;
-  report: string; passingAnswer: string[]; failingAnswer: string[]; invented: true; crossField?: true;
+  report: string; passingAnswer: string[]; failingAnswer: string[]; invented: true; crossField?: true; example?: string;
   outcomes?: Array<{ id: string; means: string }>;
 };
 const file = JSON.parse(readFileSync(new URL("../evaluation/reading-rules-arl-0132-0134/cases.json", import.meta.url),
@@ -64,6 +64,28 @@ describe("invented cases for the reading rules under owner answer 529a", () => {
     for (const c of compound) {
       expect(c.rules, c.id).toEqual(RULES);
       expect(c.outcomes!.map(({ id }) => id), c.id).toEqual(["both_kept", "only_link", "only_timing", "neither"]);
+    }
+  });
+
+  it("offers examples in the language of the case without copying four words from a rule", () => {
+    // Check only our illustrative examples. A judge scores meaning, never the words used by a respondent.
+    const groups = (s: string): string[] => {
+      const words: string[] = s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+      return words.slice(3).map((_, i) => words.slice(i, i + 4).join(" "));
+    };
+    const phrases = new Set(RULES.flatMap((name) => {
+      const [r] = protocolNamedElements(hrp, name);
+      const body = Buffer.from(hrp).subarray(r!.byte_start, r!.byte_end_exclusive).toString("utf8");
+      return groups(body.replace(/<[^>]*>/gu, " "));
+    }));
+    const illustrated = file.cases.filter((c) => c.example !== undefined);
+    expect(illustrated.map((c) => c.id)).toEqual([
+      "units-chart-two-modes", "units-chart-valid-model", "chart-matched-welds", "timing-gap-at-switch",
+    ]);
+    for (const c of illustrated) {
+      const sample = groups(c.example!);
+      expect(sample.length, c.id).toBeGreaterThan(0);
+      expect(sample.filter((g) => phrases.has(g)), c.id).toEqual([]);
     }
   });
 
