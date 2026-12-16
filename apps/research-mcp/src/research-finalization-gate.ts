@@ -3442,7 +3442,7 @@ export function finalizeResearch(
                (source.read_depth === "full_text_read" && !read)) {
       const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
       if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
-          source.other_route === "read" && !threadRead) {
+          source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
         outsideDepthChecks.set(index, joinRules(
           rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts. `,
           rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`));

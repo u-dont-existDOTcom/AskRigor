@@ -355,6 +355,20 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       expect(run([blocked], {}, "full_text_read").next_steps).toEqual([claimsMore(DOI, "full_text_read", "other_tool")]);
     });
 
+    it("does not request a paper lead receipt for an outside-read web page without a paper identifier", () => {
+      const url = "https://example.org/invented-web-page";
+      const result = check({ receipts: [],
+        key_sources: [{ id: url, status: "lead_only", read_depth: "full_text_read", other_route: "read",
+          answer_marker: "Page" }],
+        answer_draft: draft(`[Page](${url}) (read through another tool, not checked by AskRigor) describes two routines.`),
+        later_inputs: { source_reading: [entry(url, "other_tool")] } });
+      const steps = result.next_steps.join(" ");
+      expect(steps).toContain("leave it out of key_sources");
+      expect(steps).toContain("give read_depth partial_text");
+      expect(steps).not.toContain("pass its lead research_receipt from acquire_open_full_text");
+      expect(steps).not.toContain("keep that declaration");
+    });
+
     it("never upgrades part of a forum thread to a full reading", () => {
       const url = "https://www.reddit.com/r/example/comments/abcdef/";
       const part = sign("forum_thread_read", { u: forumThreadDigest(url), n: 5, v: "reddit", e: "0" });
