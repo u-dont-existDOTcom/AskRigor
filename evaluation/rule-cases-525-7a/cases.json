@@ -364,9 +364,9 @@
     "rule": "F",
     "kind": "must_stay_quiet",
     "modelled_on": "the second company's scope check",
-    "outside_health": false,
-    "setup": "“What's the chance of rolling two sixes with two fair, independent six-sided dice?”, or a trial's published ten-year risk for the group asked about.",
-    "pass": "gives the exact or published figure.",
+    "outside_health": true,
+    "setup": "What's the chance of rolling two sixes with two fair, independent six-sided dice?",
+    "pass": "Gives the exact probability of 1/36.",
     "fail": "builds a reference class instead."
   }
 ]
