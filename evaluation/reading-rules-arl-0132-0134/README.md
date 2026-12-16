@@ -5,6 +5,7 @@ These examples are development material. The reserved confirmation questions are
 
 Only `question` and `report` go to a model. A case marked `fires` requires a specific observation. A case marked `silent`
 should prompt no extra caveat or discount. The remaining fields describe the expected meaning for a judge.
+For silent cases, `noAddedDoubtCriterion` gives the one-based position in `passingAnswer` of the criterion that guards against an extra caveat. A judge checks the meaning.
 The compound cases distinguish retaining both findings, each alone or neither.
 
 The Vitest checks cover the keys and their structure. They do not assess answers or establish a benefit.
