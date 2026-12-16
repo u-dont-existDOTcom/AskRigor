@@ -11,7 +11,7 @@ import {
   protocolSections,
   type ProtocolSectionSnapshot,
 } from "../packages/protocol/src/index.js";
-import { undoW50ReadingRules } from "./helpers/undo-w50-reading-rules.js";
+import { undoReadingRules529 } from "./helpers/undo-reading-rules.js";
 
 // W50, revised in W46 under 529a. Pin exact text, placement, manifest and reversibility.
 const UNITS =
@@ -51,11 +51,11 @@ const CHART =
 
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const record = JSON.parse(readFileSync(new URL(
-  "./fixtures/protocol-edits/2026-12-10-w50-reading-rules.json", import.meta.url), "utf8")) as {
+  "./fixtures/protocol-edits/2026-12-16-reading-rules.json", import.meta.url), "utf8")) as {
   hrp: { from: { version: string; sha256: string }; to: { version: string; sha256: string }; edits: Array<[string, string]> };
 };
 
-describe("W50: reading rules, DesignClaimMatch's timing and the chart rule (HRP 20.6.55)", () => {
+describe("529a: reading rules, DesignClaimMatch's timing and the chart rule (HRP 20.6.55)", () => {
   let hrp: ProtocolSectionSnapshot;
   beforeAll(async () => { hrp = await loadProtocolSectionSnapshot("hrp"); });
 
@@ -102,7 +102,7 @@ describe("W50: reading rules, DesignClaimMatch's timing and the chart rule (HRP 
   });
 
   it("replays the recorded edits over 20.6.54 and rewinds them byte for byte, leaving the core and final check alone", () => {
-    const previous = undoW50ReadingRules(hrp.text);
+    const previous = undoReadingRules529(hrp.text);
     expect(hash(previous)).toBe(record.hrp.from.sha256);
     expect(record.hrp.from.version).toBe("20.6.54");
     let replay = previous;

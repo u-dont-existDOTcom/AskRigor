@@ -56,7 +56,8 @@
 
  <RevisionHistory>
   <Revision version="20.6.55" priority="High">
-   Owner answer 529a (16 December 2026). UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix
+   Owner answers 489a (10 December), 505 items 1a and 2a (12 December), and 529a (16 December 2026).
+   UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix
    cover linked measurements and timing. DecisionImportantStudyAudit includes the assignment and analysis units.
    FiguresKeepWhatWasMeasured in OutputFormatting keeps those links and times visible. Core and final checks are
    unchanged.

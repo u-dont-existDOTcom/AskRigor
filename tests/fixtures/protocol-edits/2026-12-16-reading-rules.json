@@ -7,7 +7,7 @@
     },
     "to": {
       "version": "20.6.55",
-      "sha256": "f053767e81b283759ad80a331748a419b259eddbba42dd8918370fa554d3b13b"
+      "sha256": "296ba63042a32061f497faeed4ac1133678dada92c23cb923da09cc8cb52798f"
     },
     "edits": [
       [
@@ -32,7 +32,7 @@
       ],
       [
         " <RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">",
-        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Owner answer 529a (16 December 2026). UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix\n   cover linked measurements and timing. DecisionImportantStudyAudit includes the assignment and analysis units.\n   FiguresKeepWhatWasMeasured in OutputFormatting keeps those links and times visible. Core and final checks are\n   unchanged.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">"
+        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Owner answers 489a (10 December), 505 items 1a and 2a (12 December), and 529a (16 December 2026).\n   UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix\n   cover linked measurements and timing. DecisionImportantStudyAudit includes the assignment and analysis units.\n   FiguresKeepWhatWasMeasured in OutputFormatting keeps those links and times visible. Core and final checks are\n   unchanged.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">"
       ]
     ]
   }
