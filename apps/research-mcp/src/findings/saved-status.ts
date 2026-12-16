@@ -1,0 +1,49 @@
+import type { AtlasPageSource } from "@askrigor/evidence-repository";
+
+import { savedFindingPages } from "../atlas/page-data.js";
+import { atlasPageUrl } from "../atlas/reuse.js";
+import type { SavedFindingStatus } from "./card.js";
+import type { SavedPublication } from "./service.js";
+
+/**
+ * One observer per final check, with no cross-account cache. Publication, and then page screening, may
+ * finish while the rest of the check runs. Do not delay an answer for either or change an answer already given.
+ */
+export function savedFindingReport(source: AtlasPageSource | undefined, origin: string) {
+  let closed = false;
+  let card: string | undefined;
+  const statuses = new Map<number, SavedFindingStatus>();
+  function observe(cardId: string, rows: readonly SavedPublication[]) {
+    if (closed || card !== undefined) return;
+    card = cardId;
+    const candidates: SavedPublication[] = [];
+    for (const row of rows) {
+      const { position, state, publicationNumber } = row;
+      if (state === "held" || state === "withdrawn" || state === "rejected") {
+        statuses.set(position, { visibility: "hidden", review: state === "held" ? "unchecked"
+          : state === "rejected" ? "rejected" : "unknown" });
+        continue;
+      }
+      statuses.set(position, { visibility: "unknown", review: state === "unreviewed" ? "unchecked" : "checked" });
+      if (/^P-[1-9][0-9]{3,}$/u.test(publicationNumber)) candidates.push(row);
+    }
+    if (source === undefined || candidates.length === 0) return;
+    void savedFindingPages(source, candidates.map(({ publicationNumber }) => publicationNumber)).then((pages) => {
+      if (closed) return;
+      for (const { position, publicationNumber } of candidates) {
+        const page = pages.get(publicationNumber);
+        if (page === undefined) {
+          statuses.set(position, { ...statuses.get(position)!, visibility: "hidden" });
+          continue;
+        }
+        statuses.set(position, { visibility: "public", url: atlasPageUrl(publicationNumber, origin),
+          kept: page.kept, review: page.checked ? "checked" : "unchecked" });
+      }
+    }).catch(() => { /* A failed page read leaves visibility unconfirmed. */ });
+  }
+  function finish(cardId: string | undefined, count: number) {
+    closed = true;
+    return Array.from({ length: count }, (_, index) => cardId === card ? statuses.get(index + 1) : undefined);
+  }
+  return { observe, finish };
+}

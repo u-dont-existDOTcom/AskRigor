@@ -499,20 +499,28 @@ export function findingsAndMapSaveOffer(work: VerifiedWork): string {
     `${FINDINGS_AND_MAP_SAVE_OFFER} ${FINDINGS_ATLAS_SENTENCE}`;
 }
 
-/** The line a free answer ends with, just before the check line, once the server's save of its card confirms (139c). */
-export function findingsSavedLine(cardId: string): string {
-  return `Saved to AskRigor's findings library for review as ${cardId}.`;
+export type SavedFindingStatus = {
+  review: "unknown" | "unchecked" | "checked" | "rejected";
+} & ({ visibility: "unknown" | "hidden" } | { visibility: "public"; url: string; kept: boolean });
+
+/** The card id confirms a save. Only a public page read confirms a link, independently of review. */
+export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindingStatus | undefined)[] = [undefined]): string {
+  const details = statuses.map((item, index) => {
+    const visibility = item?.visibility === "public"
+      ? `public at ${item.url}${item.kept ? " (omitted from Atlas lists)" : ""}`
+      : item?.visibility === "hidden" ? "not shown on a public page" : "visibility not confirmed";
+    const review = item?.review === "unchecked" ? "not yet checked by AskRigor's reviewers"
+      : item?.review === "checked" ? "checked by AskRigor's reviewers"
+      : item?.review === "rejected" ? "rejected by AskRigor's reviewers" : "review status not confirmed";
+    return `Finding ${index + 1} — ${visibility}, ${review}.`;
+  });
+  return `Saved to AskRigor's findings library as ${cardId}. ${details.join(" ")}`;
 }
 
-/**
- * The line a free answer ends with when a map of this research was filed in it (owner answer 143a: "the free answer's
- * last line says what was saved"): with the card's id when its save confirmed, or the map alone.
- */
-export function researchMapSavedLine(cardId: string | undefined): string {
+/** A map can be filed with or without a confirmed card save (owner answer 143a). */
+export function researchMapSavedLine(cardId: string | undefined, statuses?: readonly (SavedFindingStatus | undefined)[]): string {
   const map = `${RESEARCH_MAP} was filed to AskRigor's shared research repository for review.`;
-  return cardId === undefined
-    ? `${map.charAt(0).toUpperCase()}${map.slice(1)}`
-    : `Saved to AskRigor's findings library for review as ${cardId}; ${map}`;
+  return (cardId === undefined ? "" : `${findingsSavedLine(cardId, statuses)} `) + map.charAt(0).toUpperCase() + map.slice(1);
 }
 
 /**

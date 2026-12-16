@@ -957,6 +957,19 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
   });
 }
 
+/**
+ * Only the pages a reader can actually see for these exact publications, in a single snapshot.
+ * Kept findings still have direct pages. The ordinary page checks and person readings still apply.
+ */
+export async function savedFindingPages(source: AtlasPageSource, publicationNumbers: readonly string[]) {
+  return await source.read(async (reads) => {
+    const publications = await reads.listPublications({ publicationNumbers, includeKept: true, limit: publicationNumbers.length });
+    const shown = await shownFindings(reads, publications);
+    return new Map(shown.map(({ publicationNumber, kept, status }) =>
+      [publicationNumber, { kept, checked: status.kind !== "unreviewed" }]));
+  });
+}
+
 /** One entry per accepted finding (two publications can show one F number after a re-check): the first in order. */
 export function oncePerFinding(findings: readonly ShownFinding[]): ShownFinding[] {
   const seen = new Set<string>();

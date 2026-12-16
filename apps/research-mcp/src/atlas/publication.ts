@@ -676,6 +676,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
               reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
           }
         }
+        saved.onPublished?.(rows);
       }
     }
     if (failure !== undefined) throw failure;

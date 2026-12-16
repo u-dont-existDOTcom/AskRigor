@@ -3,7 +3,7 @@ import { atlasBasisFromReceipt,
 } from "./card.js";
 import { createHash, createHmac } from "node:crypto";
 
-import { researchUseNoticeCovered, type HeldYouTubeFindingsStore } from "@askrigor/evidence-repository";
+import { researchUseNoticeCovered, type AtlasPublicationView, type HeldYouTubeFindingsStore } from "@askrigor/evidence-repository";
 
 import { GitHubApiError } from "../lessons/github-app.js";
 import type { LessonAttemptLimiter } from "../lessons/rate-limit.js";
@@ -64,6 +64,16 @@ export interface FindingsSaveContext {
    * is saved when the account accepted the current notice. Never stored with the card.
    */
   account?: FindingsSaveAccount;
+  /** Only for this final check. Never serialized with a card or its receipt. */
+  onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
+}
+
+/** No card hash, private hold reasons or finding text leaves the publisher. */
+export interface SavedPublication {
+  /** Position in the checked card before any findings were left out. */
+  position: number;
+  state: AtlasPublicationView["state"];
+  publicationNumber: string;
 }
 
 /** What the Atlas reads of the saving account, all exact: its mode and the notice it accepted. */
@@ -93,6 +103,8 @@ export interface SavedFindingsCard {
    * waits. Read from the receipt at the save and never stored with the card.
    */
   safetyClaimFindings?: readonly number[];
+  /** Receives committed rows only. The save never waits for publication. */
+  onPublished?: (rows: readonly AtlasPublicationView[]) => void;
 }
 
 /** Publishes a saved card's findings in the Atlas (decision 171, section 4B); the save never waits for it. */
@@ -445,6 +457,17 @@ export class FindingsSaveService {
           replacedCards: queued.replacedCards,
           account: context.account,
           ...(safetyClaimFindings === undefined ? {} : { safetyClaimFindings }),
+          ...(context.onPublication === undefined ? {} : {
+            onPublished: (rows: readonly AtlasPublicationView[]) => {
+              // A retry may return existing rows. Never attach another card's status or private fields.
+              const exact = rows.flatMap(({ cardNumber, cardSha256: digest, findingNumber, state, publicationNumber }) => {
+                const original = stored.kept[findingNumber - 1];
+                return cardNumber === queued.issueNumber && digest === cardSha256 && original !== undefined
+                  ? [{ position: original + 1, state, publicationNumber }] : [];
+              });
+              context.onPublication?.(publicFindingsCardId(queued.issueNumber), exact);
+            },
+          }),
         });
       }
       return result({

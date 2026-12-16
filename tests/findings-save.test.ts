@@ -751,17 +751,17 @@ describe("finalize_research, save_research_findings and the findings library", (
       caveats: [SKIP],
       findings_card: { status: "checked", problems: [], beyond_quick_answer: 1, saved: { status: "saved", card_id: "ARF-0042" } },
       // Owner answer 139c: the free answer ends by saying where its findings went, with the card's real id.
-      saved_line: "Saved to AskRigor's findings library for review as ARF-0042.",
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed.",
     });
     const text = (result.content as Array<{ text: string }>)[0]!.text;
     expect(text).toContain("Findings card: checked; saved for review as ARF-0042.");
     const saved = "\nJust before the check line, end the answer with this line, as written (in the answer's language " +
-      "when the answer is not in English): Saved to AskRigor's findings library for review as ARF-0042.";
+      "when the answer is not in English): Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed.";
     const ending = "\nEnd the answer with this line, as written (in the answer's language when the answer is not in " +
       "English): Checked with AskRigor's final check, with the limits it found.";
     expect(text).toContain(saved);
     expect(text.indexOf(saved)).toBeLessThan(text.indexOf(ending));
-    expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library for review as ARF-0042.");
+    expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed.");
     expect(calls).toHaveLength(1);
     const [raw, context] = calls[0]!;
     expect(raw).toEqual({
@@ -773,6 +773,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const names = RESEARCH_OPERATIONS.map(({ name }) => name).sort().join("\n");
     // Decision 171, section 4B: the account checks for publishing the card at its save, never stored with it.
     expect(context).toEqual({
+      onPublication: expect.any(Function),
       surface: "/mcp/claude",
       toolCatalogSha256: createHash("sha256").update(names).digest("hex"),
       account: { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION },
@@ -1359,8 +1360,8 @@ describe("finalize_research, save_research_findings and the findings library", (
       research_map: { status: "filed" },
       saved_line: researchMapSavedLine("ARF-0042"),
     });
-    expect(researchMapSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library for review as ARF-0042; " +
-      "this research's map (the searches, the studies found and the leads left open, never this chat) was filed to " +
+    expect(researchMapSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed. " +
+      "This research's map (the searches, the studies found and the leads left open, never this chat) was filed to " +
       "AskRigor's shared research repository for review.");
     // The map is not research: the receipt count a saved card's stamp carries is unchanged.
     expect((second.structuredContent as { receipts_verified: number }).receipts_verified).toBe(2);
@@ -1597,7 +1598,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const output = result.structuredContent as FinalizeResearchOutput;
     expect(output).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" },
       findings_card: { status: "checked", saved: { status: "saved", card_id: "ARF-0042" } },
-      saved_line: "Saved to AskRigor's findings library for review as ARF-0042." });
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. Finding 1 — visibility not confirmed, review status not confirmed." });
     expect(output).not.toHaveProperty("meaning_judge");
     expect(bundles).toEqual([]);
     expect(kept).toEqual([]);
