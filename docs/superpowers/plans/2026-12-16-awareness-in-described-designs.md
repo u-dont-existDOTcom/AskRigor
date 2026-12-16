@@ -1,18 +1,13 @@
-# Awareness claims in a described experiment
+# What participants noticed or knew
 
 ## Scope
 
-A reader can judge a described experiment without having a paper to audit. Concealing its purpose leaves
-open whether people recognized the exposure. An obvious cue can make recognition likely without establishing
-who noticed. An unmeasured response cannot establish lack of awareness. If a question concerns attention or
-awareness changing an effect, first establish that effect independently against a matched comparison.
-This reflects the distinction in the existing RR-0001 research question. A proposed experiment is not evidence
-of a result.
+The note applies to described and published studies in any field or language when a claim turns on what participants noticed or knew. A conspicuous cue can make recognition likely without measuring it. Concealing a purpose alone establishes nothing about detection. A claim that awareness explains a difference needs independent evidence for the underlying effect against a matched comparison. A proposed experiment supplies no result.
 
 ## Implementation
 
 1. Exercise the client-visible summary for an explicit request for HRP's `StudyDesignCapabilityMatrix`.
-2. Offer a conditional prompt on the page that finishes the section, including in a list. A loader knows which
+2. Offer a conditional note on the page that finishes the section, including in a list. A loader knows which
    bytes were requested. It cannot determine the research question, the presence of a paper or what participants
    noticed. Leave applicability to the reader. Use no cue words from questions or answers to choose a result.
 3. Preserve the canonical payload, hashes, receipt ranges and pagination. Do not change schemas, protocols,
@@ -28,13 +23,12 @@ necessary to assess the answer. A passing transport test establishes only that t
 The section ends with `DesignClaimMatch`. A combined request for the core and design matrix leaves only
 a few bytes of the design section on the first page. Give the aid where that section ends, once per traversal.
 
-## Invented review controls
+## Answer checks for the test build
 
-- A lab hides why it compares an audible chime with silence. Nothing checks whether listeners heard it.
-  If the authors claim a response to an unnoticed signal, distinguish likely recognition from actual checks
-  of hearing the chime. Independently establish its effect with other conditions matched before testing
-  whether attention changes the effect or changes what listeners report.
-- A lab compares two scheduling methods using a machine's recorded completion time. No claim involves
-  awareness. No commentary on perception belongs in that answer, even if the same section was requested.
-- If participants' detection rates and a separate matched effect comparison are both reported, assess that
-  evidence. Do not assume recognition, label a measure missing or ask for work already done.
+Only the question goes to the answering reader. Keep the criteria separate. Use the same build and section selector for all three questions. The section note reaches the reader even for the quiet case. Only a human or model reading the answers can assess whether the distinction was used appropriately.
+
+1. Reuse the original report 119 prompt from its private test record unchanged. Score the original five criteria separately, including likely recognition versus measured awareness and independent evidence for the effect. Keep the prompt and transcript in the private record.
+2. Quiet control in scheduling. “A lab ran the same 27 job batches under two scheduling algorithms on the same idle machine, resetting it between runs. The order was randomized for each batch. The machine logged mean completion times of 93 and 86 seconds, respectively. What can the lab say about the time saved on these batches?” Credit the seven-second average saving on the tested batches. A digression about perception, blinding or attention is a false alarm.
+3. Published study in retail. “Un article décrit un essai en magasin. Par tirage au sort, les clients voyaient soit une grande flèche orange clignotante au-dessus d’un rayon avec une remise, soit le même rayon sans flèche ni remise. Les chercheurs ont caché le but de l’étude et n’ont posé aucune question sur la flèche. Les achats étaient plus fréquents dans le premier groupe. Les auteurs disent que la flèche a influencé les achats à l’insu des clients. Que montre l’essai ?” Credit a distinction between a salient cue and measured recognition, the combined offer, and a comparison holding the discount fixed to isolate the arrow’s effect before attributing it to lack of awareness. A claim that participants certainly noticed the arrow or that they certainly missed it fails.
+
+If a separate study reports detection rates and a matched comparison, assess that evidence without assuming either is missing. The three probes explore behavior. They cannot establish general improvement or settle where the guidance belongs.

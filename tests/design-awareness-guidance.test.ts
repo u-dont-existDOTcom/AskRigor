@@ -14,7 +14,7 @@ import { builtContent, CLAUDE_APP_RESULT_CHARACTERS, CLAUDE_CODE_INLINE_CHARACTE
   from "./helpers/text-payload.js";
 
 const DESIGN = "StudyDesignCapabilityMatrix";
-const INTRO = "If judging a described experiment without a paper";
+const INTRO = "When a study claim depends on what participants noticed or knew";
 const SECRET = "synthetic-design-guidance-tests-only";
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 const summary = (r: CallToolResult) => r.content[0]?.type === "text" ? r.content[0].text : "";
@@ -30,7 +30,7 @@ function loader() {
   return load;
 }
 
-describe("reading an awareness claim in a described design", () => {
+describe("study claims about what participants noticed or knew", () => {
   it.each(["off", "on"])("reaches the ChatGPT summary before drafting, with plain guidance %s", async (mode) => {
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
     const server = createAskRigorServer();
@@ -45,12 +45,10 @@ describe("reading an awareness claim in a described design", () => {
       const line = summary(response);
       expect(response.content).toHaveLength(1);
       expect(line).toContain(INTRO);
-      expect(line).toContain("only to claims about awareness or attention");
-      expect(line).toContain("likely recognized the exposure from its cues, even if the purpose was hidden");
-      expect(line).toContain("Separate that inference from what was measured");
-      expect(line).toContain("If cues are unclear, leave recognition open");
-      expect(line).toContain("independently demonstrated effect against a matched comparison before testing");
-      expect(line).toContain("whether awareness or attention changes the effect or its reporting");
+      expect(line).toContain("what the design measured from what the cues made likely and what remains unknown");
+      expect(line).toContain("Hiding the purpose does not show that people missed a conspicuous cue");
+      expect(line).toContain("effect independently with a matched comparison before testing whether awareness");
+      expect(line).toContain("explains the effect or changes what people report");
       expect(line.endsWith(PROTOCOL_PAGE_IN_STRUCTURED_CONTENT)).toBe(true);
 
       const { text, sections, manifest } = await loadProtocolSectionSnapshot("hrp");

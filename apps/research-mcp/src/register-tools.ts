@@ -567,7 +567,7 @@ function protocolPageRanges(parts: readonly ProtocolPart[], page: ReturnType<typ
   });
 }
 
-// A described experiment may have no paper to audit. The reader decides whether this applies. Never infer it
+// The reader decides whether a study claim depends on awareness. The server never infers this
 // from a question or answer. On a combined request, show it only where the selected section ends (DesignClaimMatch).
 function designReadingAid(
   protocol: ProtocolName, selector: string | undefined, sections: readonly ProtocolSection[], ranges: readonly ByteRange[]
@@ -576,11 +576,10 @@ function designReadingAid(
   if (protocol !== "hrp" || !selector?.split(",").some((part) => part.trim() === name)) return "";
   const design = sections.find((section) => section.name === name);
   if (!design || !ranges.some(([, end]) => end === design.byte_end_exclusive)) return "";
-  return "\nReading aid. If judging a described experiment without a paper, apply this only to claims about " +
-    "awareness or attention. Say whether people likely recognized the exposure from its cues, even if the purpose " +
-    "was hidden. Separate that inference from what was measured. If cues are unclear, leave recognition open. " +
-    "Explain why the exposure itself needs an independently demonstrated effect against a matched comparison " +
-    "before testing whether awareness or attention changes the effect or its reporting.";
+  return "\nReading aid. When a study claim depends on what participants noticed or knew, distinguish what the " +
+    "design measured from what the cues made likely and what remains unknown. Hiding the purpose does not show " +
+    "that people missed a conspicuous cue. Establish any claimed effect independently with a matched comparison " +
+    "before testing whether awareness explains the effect or changes what people report.";
 }
 
 /** A receipt for one page requires that page to contain every core section in full. */
