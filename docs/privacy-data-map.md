@@ -611,6 +611,8 @@ aggregate, are never written to disk or application logs, and have the same
 single-replica/sticky-routing constraint. Expiry, eviction, or restart requires
 reacquiring and rereading the exact document; chains cannot be combined.
 
+For the table-figures trial, the same in-memory handle also keeps the admitted paper’s indexed cell quotations, numeric text, header and row references, decimal convention, printed-percentage warnings and index cursor. They expire with the handle, including after the last source page. The AI’s cell requests, computed figures and refusal notes live only for the individual call. The result sent to the client can contain the selected quotations and their arithmetic.
+
 Phase 1 public-copy recovery (2026-10-07, working-tree draft; no deployment or
 live-policy approval is claimed) adds optional `candidate_urls` to the MCP and
 Action acquisition inputs: one to five public HTTPS URLs with an optional

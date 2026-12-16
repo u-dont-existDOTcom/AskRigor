@@ -494,6 +494,18 @@ export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK)
   return value?.trim() === "enabled";
 }
 
+/**
+ * W48 table facts: ASKRIGOR_TABLE_FACTS, off (the default, and any other value), trial or dev (research-trial.ts). Where it
+ * holds for the caller's account at acquisition, acquire_open_full_text reads the tables of a JATS or admitted HTML full
+ * text. The result indexes cells, warns on a disagreeing printed percentage and computes explicitly requested figures.
+ * Continuation uses the acquired index while the switch is enabled (docs/table-facts.md). "on" acts as off.
+ * The cell index expires with the document handle.
+ */
+export function tableFactsModeFromEnv(value = process.env.ASKRIGOR_TABLE_FACTS): ResearchSwitchMode {
+  const mode = researchSwitchMode(value);
+  return mode === "on" ? "off" : mode;
+}
+
 export type GeminiFinalCheckMode = ResearchSwitchMode;
 
 export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {

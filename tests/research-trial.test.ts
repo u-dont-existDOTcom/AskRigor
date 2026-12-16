@@ -82,15 +82,21 @@ describe("the research switches' modes", () => {
 });
 
 describe("a dev account's test window", () => {
+  it("says that computing facts from the paper's own tables is off when no trial window runs", () => {
+    const text = researchTrialText({ claimAccounting: "off", hrpCore: "off", indirectEvidence: "off",
+      fullProtocol: "off", closingComparison: "off", geminiFinalCheck: "off", tableFacts: "trial" }, undefined);
+    expect(text).toContain("checking printed percentages and calculating figures from AI-selected table cells is off, with no window");
+  });
+
   it("runs for 1 to 120 whole minutes, for the account it was set on alone, and ends at once with 0", () => {
     let at = START;
     const windows = createResearchTrialWindows(() => at);
     expect(windows.window("account-a")).toBeUndefined();
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: false, indirectEvidence: false, minutes: 30 }))
       .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false,
-        until: START + 30 * MINUTE });
+        tableFacts: false, until: START + 30 * MINUTE });
     expect(windows.window("account-a")).toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false,
-      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, until: START + 30 * MINUTE });
+      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, tableFacts: false, until: START + 30 * MINUTE });
     expect(windows.window("account-b")).toBeUndefined();
     at += 30 * MINUTE - 1;
     expect(windows.window("account-a")).toBeDefined();
@@ -115,7 +121,7 @@ describe("a dev account's test window", () => {
     expect(windows.set("account-a", { claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true,
       minutes: RESEARCH_TRIAL_MAX_MINUTES }))
       .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false,
-        until: START + 120 * MINUTE });
+        tableFacts: false, until: START + 120 * MINUTE });
     at += 59 * MINUTE;
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 90 }))
       .toMatchObject({ until: START + 120 * MINUTE });
