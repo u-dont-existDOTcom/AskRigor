@@ -4326,12 +4326,16 @@
   </Rule>
 
   <Rule name="SpreadOfIndividualResults" priority="High">
-   When a trial reports how much individual results varied in each arm, such as the standard deviation of each arm's
-   change or individual results in a table, compare the arms. A clearly wider spread in the treated arm suggests people
-   respond differently, some much and some little or not at all; a similar spread suggests the average fits most people.
-   Say which, with the arms' sizes, and that chance and ordinary variation, which the control arm also shows, can make a
-   small trial look split. When individual results appear only in a figure the research could not read, say so rather
-   than infer a split.
+   When a randomized trial reports how much results varied in each arm, such as the standard deviation of each arm's
+   outcome or change, or individual results in a table, give both spreads with the arms' sizes. A spread that differs
+   between the arms by more than chance would explain, wider or narrower, shows the treatment did not change everyone
+   by the same amount on the scale measured; when the spreads are standard deviations, the gap between them is the
+   least by which its effect must vary between people. A similar spread shows neither that people respond alike nor
+   that they differ; the trial cannot tell. Neither case shows who responds, or how many: that needs a comparison of
+   named groups inside the trial or repeated treatment periods in the same people; individual results from a trial
+   where each person had only one arm cannot show it. Say that chance and a few extreme results can make spreads
+   differ, more easily than averages and even in a trial of moderate size, and when individual results appear only in
+   a figure the research could not read, say so rather than infer a split.
   </Rule>
 
   <Rule name="WordsAreNotSizes" priority="Critical">
