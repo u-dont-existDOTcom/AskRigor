@@ -13,7 +13,7 @@ import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-c
 import { toolListVersionDescription, toolListVersionOf } from "../apps/research-mcp/src/tool-list-currency.js";
 import { frozenSurfaceServer, frozenToolListPath, FROZEN_TOOL_LIST_SURFACES, servedToolList } from "../scripts/freeze-tool-lists.mts";
 
-const digest = "f55c77e1ea47f362";
+const digest = "e7266e2be2fb6c6f";
 const candidate = () => createAskRigorServer("standard", { leanCatalog: true, mcpSurface: "/mcp" });
 afterEach(() => vi.unstubAllEnvs());
 

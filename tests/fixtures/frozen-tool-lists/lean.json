@@ -10035,7 +10035,7 @@
   },
   {
     "name": "manage_research_access",
-    "description": "Inspect first for mode, terms and run steps. Change access or preferences only as authorized. Get user agreement before enrollment.",
+    "description": "Account mode, terms, preferences and run status; enrollment, existing entitlements and settings. Returns account state and available next steps.",
     "inputSchema": {
       "type": "object",
       "properties": {

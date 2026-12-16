@@ -27,7 +27,7 @@ const hints: Record<string, string> = {
   audit_youtube_video_community: "Audit one video's comments and replies through the last page. Repeat product identity on continuation.",
   get_research_frontier: "Read a stored research plan by ID or topic key. Treat as planning metadata.",
   search_research_frontiers: "Search Atlas first with the same research_target. Keep atlas_lookup for finalize_research. Unchecked findings are leads.",
-  manage_research_access: "Inspect first for mode, terms and run steps. Change access or preferences only as authorized. Get user agreement before enrollment.",
+  manage_research_access: "Account mode, terms, preferences and run status; enrollment, existing entitlements and settings. Returns account state and available next steps.",
   submit_research_contribution: "Free contributor only. With consent propose a validated frontier or topic link for review. No private data, chat, uploads, source bodies or community data.",
   review_research_contribution: "Owner review only. Inspect exact proposal and hash before deciding with a reason. Dev enrollment grants no review rights.",
   review_evidence_gap_submissions: "Private cases:review only. Read deidentified prolactinoma reports as unverified, noncausal accounts.",
