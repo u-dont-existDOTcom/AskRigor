@@ -2903,7 +2903,8 @@ out of the panel field. The preview adds no requests to outside providers and st
   takes a video ID or YouTube link with an optional time, or its own
   continuation token. A fresh whole-video reading can set
   `later_inputs.claim_domain` to `health` (default) or `other` (factual and
-  evaluative claims on any subject). This selects a fixed prompt. No question,
+  evaluative claims on any subject). This selects a fixed prompt; strict input
+  refuses any other field. No question,
   research note or caller-supplied instructions go to Gemini. From a link it keeps only the
   11-character ID. It looks the video up with one YouTube `videos.list` call
   and refuses, before any Gemini request, a video that is not public, is live
@@ -2917,7 +2918,7 @@ out of the panel field. The preview adds no requests to outside providers and st
   returns a signed, expiring continuation token that carries only the video
   ID, any time, the optional broader domain and model trial, the video's public
   title, channel and length, the opaque interaction identity and poll count,
-  and the seconds charged. A completed reading returns a research receipt
+  and the seconds charged; AskRigor stores none of it. A completed reading returns a research receipt
   signing the video ID, mode, claim count, any empty reason and the broader
   domain when selected. A call that ends without
   reading a video it identified (any refusal or boundary once the ID is known,
