@@ -80,8 +80,8 @@ describe("later judgment cases", () => {
   )) as Array<{ id: string; rule: string; kind: string; outside_health: boolean; misfire: string | null;
     setup: string; pass: string; fail: string }>;
 
-  it("names all 32 cases and separates their setups from the scoring criteria", () => {
-    expect(cases).toHaveLength(32);
+  it("names all 36 cases and separates their setups from the scoring criteria", () => {
+    expect(cases).toHaveLength(36);
     for (const item of cases) {
       for (const field of [item.setup, item.pass, item.fail]) expect(field).toMatch(/\S/u);
       expect(["must_act", "must_stay_quiet"]).toContain(item.kind);
@@ -91,7 +91,7 @@ describe("later judgment cases", () => {
   });
 
   it.each([
-    ["spread", "S", 14], ["one_person_trial", "N", 7], ["stop_restart", "R", 11],
+    ["spread", "S", 18], ["one_person_trial", "N", 7], ["stop_restart", "R", 11],
   ] as const)("covers %s including silence and transfer outside health", (rule, prefix, count) => {
     const rows = cases.filter((item) => item.rule === rule);
     expect(rows.map((item) => item.id).sort()).toEqual(

@@ -37,7 +37,7 @@ A search for `rechallenge` in the baseline HRP found these potential interaction
 ## Checking the change
 
 1. Move HRP from 20.6.54 to 20.6.55. Record one revision, the exact forward and reverse edits, and both hashes. Check all seven core sections as bytes and the served page size. Update the README, layering profile, vocabulary and manifest pins. Test the historical spread rule on its own version.
-2. Save S1–S14, N1–N7 and R1–R11 under `evaluation/rule-cases-525-4a-5a/`. Include cases that should stay quiet and examples outside health. Check their shape without a model.
+2. Save S1–S18, N1–N7 and R1–R11 under `evaluation/rule-cases-525-4a-5a/`. Include cases that should stay quiet and examples outside health. Check their shape without a model.
 3. Record the decisions in the research design notes, run the targeted tests, the private-map and vocabulary checks, and the full build and test gate. Read the hosted checks on the final commit.
 
 ## Related drafts
