@@ -1,5 +1,17 @@
 ## Research and sources
 
+<a id="six-method-rules"></a>
+
+**Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**
+
+The owner chose A through E as new rules in `StatisticalAndClinicalInterpretation` and F as an addition to existing base-rate guidance. The K6 verdict supplies the wording. The placement of F awaits confirmation, so the current draft contains A through E.
+
+Each method addresses a previous case where it could have changed the answer. Each also has a case where it should stay quiet. The examples need a comparison with the current rules before a release decision.
+
+The alternatives of adopting only some methods (525.7b) and adopting none (525.7c) were set aside. The note on the source for B stays in the plan. The optional design calculation for E was never put to the owner.
+
+Decided on 15 December 2026 in 525.7a.
+
 <a id="individual-spreads-and-one-person-trials"></a>
 
 **How individual results vary and what a trial in one person can tell us**
