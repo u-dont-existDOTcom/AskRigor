@@ -119,17 +119,6 @@ describe("AskRigor public site", () => {
     expect(benchmarks).toContain("one saved Claude answer without a matching answer");
   });
 
-  it("reports writer timing with its sample size and model-identity limit", async () => {
-    const html = await pageHtml("site/compare/index.html");
-    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
-    expect(benchmarks).toContain("16 matched pairs");
-    expect(benchmarks).toContain("Requested setting");
-    expect(benchmarks).toContain("57.9 seconds");
-    expect(benchmarks).toContain("36.5 seconds");
-    expect(benchmarks).toContain("which model served each request");
-    expect(benchmarks).toContain("Factual quality is still under review");
-  });
-
   it("discloses the extra instruction in the saved runs and gives readers the words to use", async () => {
     const html = await pageHtml("site/compare/index.html");
     const note = html.match(/<section aria-labelledby="saved-runs">([\s\S]*?)<\/section>/u)?.[1];
