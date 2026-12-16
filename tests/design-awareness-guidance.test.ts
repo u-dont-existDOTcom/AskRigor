@@ -14,7 +14,7 @@ import { builtContent, CLAUDE_APP_RESULT_CHARACTERS, CLAUDE_CODE_INLINE_CHARACTE
   from "./helpers/text-payload.js";
 
 const DESIGN = "StudyDesignCapabilityMatrix";
-const INTRO = "AskRigor study design note.";
+const INTRO = "AskRigor study design note (not part of HRP's text).";
 const SECRET = "synthetic-design-guidance-tests-only";
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 const summary = (r: CallToolResult) => r.content[0]?.type === "text" ? r.content[0].text : "";
@@ -45,8 +45,9 @@ describe("study claims about what participants noticed or knew", () => {
       const line = summary(response);
       expect(response.content).toHaveLength(1);
       expect(line).toContain(INTRO + " When a claim depends on what participants noticed or knew, the design " +
-        "can show what was checked and what remains unknown. A conspicuous cue can make recognition likely even " +
-        "when the purpose was hidden. That inference differs from measured awareness. A claim that awareness " +
+        "can show what was checked and what remains unknown. Hiding the purpose of a study does not show whether " +
+        "participants noticed the exposure. A conspicuous cue makes recognition likely without measuring it. " +
+        "An unclear cue leaves recognition open. A claim that awareness " +
         "explains or changes an exposure's effect needs evidence that the effect exists, from a comparison that " +
         "holds other conditions constant, in the same study or another.");
       expect(line.endsWith(PROTOCOL_PAGE_IN_STRUCTURED_CONTENT)).toBe(true);

@@ -576,9 +576,10 @@ function designReadingAid(
   if (protocol !== "hrp" || !selector?.split(",").some((part) => part.trim() === name)) return "";
   const design = sections.find((section) => section.name === name);
   if (!design || !ranges.some(([, end]) => end === design.byte_end_exclusive)) return "";
-  return "\nAskRigor study design note. When a claim depends on what participants noticed or knew, the design " +
-    "can show what was checked and what remains unknown. A conspicuous cue can make recognition likely even " +
-    "when the purpose was hidden. That inference differs from measured awareness. A claim that awareness " +
+  return "\nAskRigor study design note (not part of HRP's text). When a claim depends on what participants noticed or knew, the design " +
+    "can show what was checked and what remains unknown. Hiding the purpose of a study does not show whether " +
+    "participants noticed the exposure. A conspicuous cue makes recognition likely without measuring it. " +
+    "An unclear cue leaves recognition open. A claim that awareness " +
     "explains or changes an exposure's effect needs evidence that the effect exists, from a comparison that " +
     "holds other conditions constant, in the same study or another.";
 }
