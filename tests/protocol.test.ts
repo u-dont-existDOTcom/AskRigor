@@ -38,7 +38,7 @@ describe("canonical protocol loader", () => {
         name: "HRP",
         version: "20.6.55",
         revisionDate: "2026-12-16",
-        sha256: "d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353"
+        sha256: "f038ec639973204205f97db909c022e0b1e4ca99b91df7d4188dbbee81b19c4a"
       }
     },
     {

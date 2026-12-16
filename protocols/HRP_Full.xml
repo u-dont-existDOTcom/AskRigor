@@ -56,7 +56,8 @@
 
  <RevisionHistory>
   <Revision version="20.6.55" priority="High">
-   Owner answers 491a and 496a of 10 December 2026, in the words approved by 525.4a and 525.5a on 15 December 2026.
+   Owner answers 491a and 496a of 10 December 2026, with 525.5a of 15 December and the corrected
+   spread wording in 531a of 16 December 2026, which supersedes 525.4a.
    Replaced SpreadOfIndividualResults, added n_of_1_trial to StudyDesignCapabilityMatrix and added one sentence to
    RechallengeWeight. All changes are outside the core, which is unchanged.
   </Revision>

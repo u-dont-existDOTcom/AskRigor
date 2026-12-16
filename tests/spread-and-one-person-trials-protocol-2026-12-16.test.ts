@@ -27,10 +27,10 @@ function core(text: string) {
   return sections.map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString());
 }
 
-describe("individual results and tests in one person (525.4a, 525.5a)", () => {
+describe("individual results and tests in one person (531a, 525.5a)", () => {
   it("uses the approved spread rule alone", () => {
     const spread = element("SpreadOfIndividualResults", "StatisticalAndClinicalInterpretation");
-    expect(sha(spread)).toBe("37e45ad0187a63e46e0dea83a6f380a91d1bb37f3078d4fc0e61ba04b3fe2463");
+    expect(sha(spread)).toBe("eebe0573e6b89e4fc86c6052b9fb25018c41c8eca51ffae2c8167d7bd60f7340");
     for (const old of [
       "a similar spread suggests the average fits most people",
       "A clearly wider spread in the treated arm suggests people respond differently",
@@ -64,7 +64,7 @@ describe("individual results and tests in one person (525.4a, 525.5a)", () => {
     await expectCurrentProtocol("hrp", hrp);
     expect(hrp).toContain('<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-16"');
     expect(hrp).toMatch(/<RevisionHistory>\s*<Revision version="20\.6\.55" priority="High">\s*Owner answers 491a and 496a/u);
-    expect(sha(hrp)).toBe("d20a60ead9819c8de1728247e6cbde13093e36a34c516e7a86b680f7c6200353");
+    expect(sha(hrp)).toBe("f038ec639973204205f97db909c022e0b1e4ca99b91df7d4188dbbee81b19c4a");
     const prior = undoSpreadAndOnePersonTrials(hrp);
     expect(sha(prior)).toBe("68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad");
     expect(core(hrp)).toEqual(core(prior));
