@@ -166,6 +166,9 @@ describe("AskRigor public site", () => {
     expect(october).toContain("of the 51 problems the answers reported, none was found false.");
     expect(october).toContain("Of the 217 numbers they quoted, none was found wrong.");
     expect(october).toContain("could not check 1 problem and 6 numbers");
+    const december = await pageHtml("docs/audits/2026-12-09-long-draft-review-test.md");
+    expect(december).toContain("the Claude Code helper (Opus 5.5)");
+    expect(december).toContain("17 of the 30 known faults (19 under the blind scorer) were");
     const cases = [
       {
         heading: "Errors in studies (21 October 2026)",

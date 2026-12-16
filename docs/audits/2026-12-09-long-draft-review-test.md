@@ -33,7 +33,7 @@ answer 485b).
 
 ## Scoring
 
-The first scorer, the Claude helper that ran the test, labelled every point by hand:
+The first scorer, the Claude Code helper (Opus 5.5) that ran the test, labelled every point by hand:
 
 - **known fault:** it names one of the 30;
 - **other real fault:** checked against the draft or an open source;
@@ -51,7 +51,7 @@ blind to the way.
 | B merged to 3 | 1.25 / 1.08 | 9 / 8 | 3.0 | 3 / 4 of 36 | 89 s |
 | C, first part only | 0.92 / 0.83 | 7 / 6 | 3.0 | 2 / 3 of 36 | 38 s |
 
-- **Missed by every way:** 17 of the 30 known faults were missed by every way in every run.
+- **Missed by every way:** 17 of the 30 known faults (19 under the blind scorer) were missed by every way in every run.
 - **The order of the ways** is the same under both scorers: B with every point, then B merged to 3, then A, then C.
 - **Where B's false alarms came from:** most came from the cutting. 13 of 17 under the first scorer and 26 of
   29 under the blind scorer are a part calling something missing that another part of the draft has.
