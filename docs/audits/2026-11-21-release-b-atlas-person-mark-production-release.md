@@ -77,7 +77,7 @@
   PUBLIC_DOSSIERS_OFF_OK in a container of the new image; the promotion run (inactive before, result success, exit 0,
   "complete" and "no_pending_promotion"), its timer enabled and active with its next run at 19:15:13; PROMOTION_OK,
   STAGE_C_DONE, BC_DONE 19:14:13.
-- **Stage D (19:16:11 to 19:16:58 UTC):** before any change: M serving, healthy; the database as stage B left it
+- <a id="person-mark-settings"></a>**Stage D (19:16:11 to 19:16:58 UTC):** before any change: M serving, healthy; the database as stage B left it
   (3|8|0); the planner's key file and workspace lines; "preflight: review configured true; with the four lines: mark on,
   cap USD 1, show at once false, reading configured true, model claude-opus-5-5, effort low". runtime.env kept as
   `runtime.env.before-stage-d`; **the mark on from 2026-11-21T19:16:33Z**; runtime.env 102 names (98 before) with
@@ -104,14 +104,14 @@
   200 (ATLAS_SIGNED_OUT_OK); `/atlas/dossiers/D-1001` 404 (the write-ups off); `/how-to-research` 200; on the host, as the
   migrator, read-only: no public copy, no notice covering public dossiers, the grants on 0040's and 0042's relations and
   on the 53 functions of 0040 to 0042 as the role scripts give them (ACCEPTANCE_DB_OK). ACCEPTANCE_OK.
-- **After:** the readers' read (19:20:32): the planner, reviewer, dossiers' privacy reading, findings ledger (dev), user
+- <a id="settings-after-release"></a>**After:** the readers' read (19:20:32): the planner, reviewer, dossiers' privacy reading, findings ledger (dev), user
   count, Gemini's sign-in and news as before; `ASKRIGOR_PUBLIC_DOSSIERS` and `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS` not set;
   the mark on since 19:16:33Z, cap 1, the planner's key file and workspace. The plugin receipt (19:20:37): packaged files
   changed since the live build 0; the source and installed copies equal the merge's (PLUGIN_RECEIPT_DONE). The rollback
   read (19:20:41): the tag equals 277c5a99's image `3ccbdfb2…`; the kept selector and runtime.env name 277c5a99 with the
   dossier, ledger and #501's lines and none of this release's; `runtime.env.before-stage-d` names M without the mark's
   lines; the live runtime.env holds the mark's four and otherwise equals the kept one.
-- **The reading's first minutes (refusals, the owner's 19 Nov request to hear of every guardrail block):** by 19:21:16
+- <a id="first-readings"></a>**The reading's first minutes (refusals, the owner's 19 Nov request to hear of every guardrail block):** by 19:21:16
   UTC the reading had made 94 calls (USD 0.37 spent, USD 0.10 reserved, under the first day's USD 5) and stored 90
   readings, with no removal. Anthropic's model refused to read two findings with the category `bio`: **P-1212**, refused
   three times and parked at 19:18:40, so it is now off the pages (its page answers 404), as the design hides a parked

@@ -96,6 +96,7 @@ interface Reply {
 function harness(options: {
   enabled?: boolean;
   publications?: boolean;
+  showOnPages?: boolean;
   sourceTitles?: (providers: typeof PROVIDERS) => AtlasSourceTitleLookup;
 } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
@@ -111,7 +112,7 @@ function harness(options: {
     version: "0.1.0",
     build: "0123abc",
     now: clock,
-    publisher: new AtlasCardPublisher({ store: publications, now: clock }),
+    publisher: new AtlasCardPublisher({ store: publications, now: clock, showOnPages: options.showOnPages }),
   });
   const review = new InMemoryAtlasReviewStore();
   const canonical = new InMemoryAtlasCanonicalStore({ now: () => clock().toISOString() });
@@ -207,7 +208,7 @@ describe("the publication actions' access and input", () => {
     ]) {
       expect((await h.call(input, {})).structured.error.code, input.action).toBe("authorization_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error.code).toBe("insufficient_scope");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error.code).toBe("owner_reviewer_required");
       expect((await harness({ enabled: false }).call(input)).structured.error.code).toBe("atlas_review_closed");
       expect((await harness({ publications: false }).call(input)).structured.error.code).toBe("review_service_unavailable");
     }
@@ -371,6 +372,57 @@ describe("the publications through the owner's review", () => {
     h.publications.decide = decide;
     await h.call({ action: "inspect_finding", card: "ARF-0042" });
     expect(await states(h)).toEqual([["P-1001", 42, 1, "accepted", "F-1001"]]);
+  });
+
+  it("holds developer cards for a real decision even when automatic showing is on, isolating ordinary duplicates", async () => {
+    await stubProviders();
+    for (const developerFirst of [true, false]) {
+      const h = harness({ showOnPages: true });
+      const dev: FindingsSaveAccount = { ...FREE, requiresSupervisorReview: true };
+      const first = await h.save(DOI_CARD, developerFirst ? dev : FREE, { sfy: [] });
+      const second = await h.save(DOI_CARD, developerFirst ? FREE : dev, { sfy: [] });
+      const devId = (developerFirst ? first : second).card_id!;
+      const otherId = (developerFirst ? second : first).card_id!;
+      expect(devId).not.toBe(otherId);
+      const devNumber = Number(devId.slice(4));
+      const otherNumber = Number(otherId.slice(4));
+      expect((await h.publications.inspect({ cardNumbers: [devNumber] }))).toEqual([]);
+      expect((await h.publications.inspect({ cardNumbers: [otherNumber] }))).toMatchObject([{ state: "unreviewed" }]);
+      const listed = await h.call({ action: "list_publications" });
+      expect(listed.structured.publications.waitingToPublish ?? []).not.toContain(devId);
+      const direct = await h.call({ action: "publish_cards", shown_by: "owner", cards: [devId] });
+      expect(direct.structured.publications.cards[0]).toMatchObject({
+        outcome: "not_published", problems: ["supervisor_review_required"],
+      });
+      expect(await h.publications.inspect({ cardNumbers: [devNumber] })).toEqual([]);
+      const accepted = await h.call({ action: "accept_finding", card: devId, finding: 1,
+        cardSha256: await cardSha256Of(h, devId, 1) });
+      expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+      expect((await h.promote()).result.status).toBe("promoted");
+      const [checked] = await h.publications.inspect({ cardNumbers: [devNumber] });
+      expect(checked).toMatchObject({ state: "accepted", atlasNumber: "F-1001" });
+      expect(await h.publications.inspect({ cardNumbers: [otherNumber] })).toEqual([]);
+      const duplicateRejected = await h.call({ action: "reject_finding", card: otherId, finding: 1,
+        reason: "The ordinary contribution was not the reviewed card." });
+      expect(duplicateRejected.structured.outcome).toBe("finding_rejected");
+      expect(await h.publications.inspect({ cardNumbers: [devNumber] })).toMatchObject([
+        { state: "accepted", atlasNumber: "F-1001" },
+      ]);
+      const page = renderAtlasFinding((await loadAtlasFinding(new InMemoryAtlasPageSource({
+        publications: h.publications, canonical: h.canonical,
+      }), checked!.publicationNumber))!);
+      expect(page).toContain("Checked by supervisors");
+      expect(page).not.toContain("AskRigor’s owner has not reviewed it yet.");
+    }
+  });
+
+  it("publishes no developer finding when the reviewer rejects it", async () => {
+    const h = harness({ showOnPages: true });
+    const saved = await h.save(DOI_CARD, { ...FREE, requiresSupervisorReview: true });
+    expect(saved.status).toBe("saved");
+    const rejected = await h.call({ action: "reject_finding", card: saved.card_id, finding: 1, reason: "Unsupported claim." });
+    expect(rejected.structured.outcome).toBe("finding_rejected");
+    expect(await states(h)).toEqual([]);
   });
 
   it("publishes a paid private card's finding, or an older card's, when it is accepted or edited, and nothing for a rejection", async () => {

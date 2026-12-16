@@ -195,6 +195,8 @@ const WITHDRAWN_WORDS: Record<typeof ATLAS_PUBLICATION_WITHDRAWN_REASONS[number]
 const PROBLEM_WORDS: Record<CardPublicationProblem, string> = {
   not_free_contributor: "it was saved in paid private mode, so its findings wait for your acceptance",
   notice_not_current: "its account had not accepted the current notice",
+  supervisor_review_required: "the developer's findings wait for a recorded supervisor acceptance or edit; " +
+    "use inspect_finding and the actual review decision, not publish_cards",
   set_aside: "it is set aside",
   not_public: "it does not declare its findings public",
 };
@@ -316,7 +318,8 @@ export class AtlasPublicationReview {
     } catch {
       return null;
     }
-    const marked = open.filter((card) => card.marks?.atlasPublish === true && !isSetAside(card.labels))
+    const marked = open.filter((card) => card.marks?.atlasPublish === true &&
+      card.marks.supervisorReviewRequired !== true && !isSetAside(card.labels))
       .map(({ number }) => number);
     if (marked.length === 0) return [];
     const published = new Set<number>();
@@ -410,7 +413,8 @@ export class AtlasPublicationReview {
       const plan = planCardPublication({
         record: card.record,
         setAside: isSetAside(card.labels),
-        route: { route: "owner", paidPrivate: card.marks.paidPrivate },
+        route: { route: "owner", paidPrivate: card.marks.paidPrivate,
+          supervisorReviewRequired: card.marks.supervisorReviewRequired },
         decided,
         ...(ownerTopic === undefined ? {} : { ownerTopic }),
         sourceTitles: titles,

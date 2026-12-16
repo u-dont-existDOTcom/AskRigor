@@ -18,12 +18,12 @@
   - **Lessons (#562):** the notice says why acceptance is due again (lessons #57); review-site retrieval failures are
     told apart from finding nothing (#64); the correction report's consent question and receipt reach the person
     (#67); #59 and #65 confirmed already fixed. The five lesson issues are closed in the lessons repository.
-  - **On the owner's account only:** the closing comparison's later form (`ASKRIGOR_CLOSING_COMPARISON=dev`), the
+  - <a id="dev-account-settings"></a>**On the owner's account only:** the closing comparison's later form (`ASKRIGOR_CLOSING_COMPARISON=dev`), the
     full-protocol line in inspect results (`ASKRIGOR_FULL_PROTOCOL=dev`), and Gemini's `finalize_research` with signed
     run receipts (`ASKRIGOR_GEMINI_FINAL_CHECK=dev`): only his signed-in Gemini connection gets the 24,452-byte
     catalog; every other Gemini connection gets the frozen 23-tool list byte for byte. ChatGPT and Claude keep their
     35 tools: no app refresh. The owner removes and re-adds AskRigor in Gemini once to load the check.
-- **Evidence before release:** #530 replayed on 8 of the owner's saved answers (2 more points credited, 9 verdicts
+- <a id="evidence-before-release"></a>**Evidence before release:** #530 replayed on 8 of the owner's saved answers (2 more points credited, 9 verdicts
   attributed to the AI, the note about 123 words longer; $0); the full-protocol line measured on GPT (preferred on 6 of
   9 questions by a blind judge that gave the same verdict with the order swapped; median time 4% longer); Gemini's
   receipt core reviewed by the coordinator (known limit: on the same account a run's receipts can be reused in another

@@ -1,5 +1,7 @@
 # OpenAI Action Schema Compatibility Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make AskRigor's generated Action schema pass the three OpenAI editor checks reported by the owner without changing MCP behavior.
@@ -120,7 +122,7 @@ operation-schema, or secret drift.
 ### Task 3: Record, verify, publish, deploy, and re-test the editor
 
 **Files:**
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 - Modify after deployment: `docs/custom-gpt-action-live-acceptance.md`
 - Modify after deployment: `docs/release-evidence-v0.1.0.md`
 

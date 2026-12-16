@@ -694,7 +694,8 @@ const iso = (value: Date | string) => value instanceof Date ? value.toISOString(
 
 /** The research-access role's side, on the access store's pool (its dossierPublisher()). */
 export class PostgresResearchDossierPublisher implements ResearchDossierPublisher {
-  constructor(private readonly pool: Pool, private readonly schema: string) {}
+  constructor(private readonly pool: Pool, private readonly schema: string,
+    private readonly reads: Pool = pool) {}
 
   async publish(input: ResearchDossierPublishInput): Promise<ResearchDossierPublishResult> {
     assertPublishInput(input);
@@ -729,7 +730,7 @@ export class PostgresResearchDossierPublisher implements ResearchDossierPublishe
       limit > CONFLICT_CANDIDATES_PER_PAGE || (after !== null && !PUBLIC_DOSSIER_NUMBER.test(after.publicNumber))) {
       throw new ResearchDossierPublicationError("INPUT_INVALID");
     }
-    const result = await this.pool.query<{ public_number: string; version_number: number; topic_key: string;
+    const result = await this.reads.query<{ public_number: string; version_number: number; topic_key: string;
       public_payload: Record<string, unknown> }>(
       `SELECT public_number, version_number, topic_key, public_payload
          FROM ${this.schema}.research_dossier_conflict_candidates($1, $2::uuid, $3, $4, $5)`,

@@ -30,7 +30,7 @@ function git(root: string, args: string[]): string {
 async function main(): Promise<void> {
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]);
   const task = taskSchema.parse(JSON.parse(
-    await readFile(join(root, "tasks", "ACTIVE-TASK.json"), "utf8"),
+    await readFile(join(root, "docs", "archive", "ACTIVE-TASK.json"), "utf8"),
   ));
   const branch = git(root, ["branch", "--show-current"]);
   if (branch !== task.requiredBranch) {

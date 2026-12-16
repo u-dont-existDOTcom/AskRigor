@@ -1,5 +1,7 @@
 # AskRigor Public Review Automation Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use
@@ -59,7 +61,7 @@ spot check remains a distinct manual status.
 - Create `docs/public-review-automation.md`: operator command, evidence meaning,
   secret boundary, limits, and final manual interface check.
 - Modify `docs/INDEX.md`, `docs/public-review-checklist.md`,
-  `docs/release-evidence-v0.1.0.md`, and `project/CODEX-CURRENT-STATE.md` only
+  `docs/release-evidence-v0.1.0.md`, and `docs/archive/CODEX-CURRENT-STATE.md` only
   after the runner and authorized live execution have real evidence.
 
 ---
@@ -855,7 +857,7 @@ git commit -m "docs: document automated public review"
 - Produce ignored local evidence under `.artifacts/public-review-eval/`.
 - Modify: `docs/public-review-checklist.md`
 - Modify: `docs/release-evidence-v0.1.0.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 - Modify: `docs/lessons/...` or the universal repository only when the observed
   live result establishes a transferable lesson with exact provenance.
 
@@ -922,7 +924,7 @@ Update the public-review checklist and release evidence with:
 - any external provider limitations; and
 - explicit `pending` status for the final ChatGPT interface spot check.
 
-Update `project/CODEX-CURRENT-STATE.md` so a fresh worker can resume without the
+Update `docs/archive/CODEX-CURRENT-STATE.md` so a fresh worker can resume without the
 chat. Do not commit raw local artifacts.
 
 - [ ] **Step 6: Complete lesson disposition**
@@ -950,7 +952,7 @@ remain.
 - [ ] **Step 8: Commit live evidence closeout**
 
 ```sh
-git add docs/public-review-checklist.md docs/release-evidence-v0.1.0.md project/CODEX-CURRENT-STATE.md
+git add docs/public-review-checklist.md docs/release-evidence-v0.1.0.md docs/archive/CODEX-CURRENT-STATE.md
 git commit -m "docs: record automated public review evidence"
 ```
 

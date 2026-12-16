@@ -301,6 +301,21 @@ describe("finalize_research reads each key study's figures check", () => {
       sign({ id: B })]).status).toBe("ready_with_limits");
   });
 
+  // W49 point 6: the latest-issued audit counts, by its signed issue order, whatever order the receipts are passed in.
+  it("uses the later-issued audit's figures check when two audits of a study are passed in reverse issue order", () => {
+    const NOT_DECLARED = `The study audit of ${A} lists no reported_figures`;
+    const notDeclared = (receipts: string[]) =>
+      (check(receipts).notes ?? []).some((note) => note.startsWith(NOT_DECLARED));
+    const earlierMissing = sign({ id: A, fig: "not_declared", t: 1 });
+    const laterChecked = sign({ id: A, fig: "consistent", figv: ["5"], t: 2 });
+    expect(notDeclared([laterChecked, earlierMissing, sign({ id: B })])).toBe(false);
+    expect(notDeclared([earlierMissing, laterChecked, sign({ id: B })])).toBe(false);
+    const earlierChecked = sign({ id: A, fig: "consistent", figv: ["5"], t: 1 });
+    const laterMissing = sign({ id: A, fig: "not_declared", t: 2 });
+    expect(notDeclared([laterMissing, earlierChecked, sign({ id: B })])).toBe(true);
+    expect(notDeclared([earlierChecked, laterMissing, sign({ id: B })])).toBe(true);
+  });
+
   it("carries a study's inconsistency and its impossible values into the answer as caveats", () => {
     const inconsistent = "A study whose printed figures don't all match its own data: Paper 2017.";
     const impossible = "A value that is physically impossible as printed, so it is not used: 96 mmol/g. Study: Paper 2018.";

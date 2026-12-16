@@ -77,6 +77,35 @@ BEGIN
   END IF;
 END
 \$error_log_grants\$;
+DO \$full_call_log_grants\$
+BEGIN
+  IF to_regprocedure('living_evidence.valid_research_sign_in_facts(jsonb)') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION living_evidence.valid_research_sign_in_facts(jsonb) TO askrigor_research_access;
+  END IF;
+  IF to_regclass('living_evidence.research_full_call_log') IS NOT NULL THEN
+    REVOKE ALL ON TABLE living_evidence.research_full_call_log FROM askrigor_research_access;
+    GRANT SELECT (keep_full_call_log), UPDATE (keep_full_call_log) ON TABLE living_evidence.research_use_accounts TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(
+      text, boolean, timestamptz, integer, text, text, text, text, text, jsonb, text, integer
+    ) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.expire_research_full_call_log() TO askrigor_research_access;
+  END IF;
+END
+\$full_call_log_grants\$;
+DO \$research_record_grants\$
+BEGIN
+  IF to_regclass('living_evidence.research_record_steps') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid) TO askrigor_research_access;
+    GRANT SELECT (keep_research_record) ON living_evidence.research_use_accounts TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.set_research_record_preference(text,boolean,boolean) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.note_research_record_failure(text,boolean,timestamptz,text,boolean,boolean) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.list_research_record(text) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.delete_research_record(text,text,jsonb) TO askrigor_research_access;
+  END IF;
+END
+\$research_record_grants\$;
 -- Owner answer 303a (migration 0035): a dev account's own menu choices, while its learn mode is on.
 GRANT INSERT, SELECT, DELETE ON TABLE living_evidence.research_menu_choices
   TO askrigor_research_access;
