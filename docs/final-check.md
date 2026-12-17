@@ -480,7 +480,7 @@ found in a search, not read); …". A receipt shows a reading when it shows that
 an audit or a full reading (of AskRigor's copy or the AI's), a PubMed record (its abstract, unless the record had none,
 which its receipt now signs), a DOI's record, a search's listing, a full-text lead, by the state it signs, in the words
 the check's lead note gives it (a copy whose abstract alone was readable shows "only its abstract was readable"; part of
-its text, "only part of its text was readable"; a paywall, "not read, its full text needs a login or a subscription";
+its text, "only part of its text was readable"; a paywall, "not read, a copy AskRigor tried needs a login or a subscription";
 and so on), or a full-text service failure. A lead shows no reading of the text (Greptile's review of 12 Nov 2026; until
 then a lead's readable abstract counted as an abstract read): its result tells the AI where a copy is and what state it
 is in, and gives none of the copy's text and no handle to read it. So an abstract or a part the answer says it read, on

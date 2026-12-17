@@ -2122,8 +2122,8 @@ describe("finalize_research gate", () => {
   it.each([
     ["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "AskRigor's routes found no open copy they could read in full",
       `AskRigor's routes found no open copy of ${LEAD_LINK} that they could read in full, so its methods were not checked; an open copy may still exist elsewhere.`],
-    ["PAYWALL_OR_LOGIN_REQUIRED", "a copy AskRigor found needs a login or a subscription",
-      `AskRigor found the full text of ${LEAD_LINK} behind a login or subscription, so its methods were not checked.`],
+    ["PAYWALL_OR_LOGIN_REQUIRED", "a copy AskRigor tried needs a login or a subscription",
+      `A copy of ${LEAD_LINK} that AskRigor tried needs a login or a subscription, so its methods were not checked; an open copy may still exist elsewhere.`],
     ["UNKNOWN_LEGACY_STATE", "AskRigor did not obtain its full text",
       `AskRigor did not obtain the full text of ${LEAD_LINK}, so its methods were not checked.`],
     ["CANDIDATE_FOUND_FETCH_BLOCKED", "a possible public copy was found, but AskRigor could not fetch it to check it",
@@ -2149,9 +2149,9 @@ describe("finalize_research gate", () => {
   });
 
   it("groups only leads with the same observed limit, without claiming no open copy exists elsewhere", () => {
-    const ids = ["10.1000/no-copy-one", "10.1000/no-copy-two", "10.1000/paywall"];
+    const ids = ["10.1000/no-copy-one", "10.1000/no-copy-two", "10.1000/paywall", "10.1000/paywall-two"];
     const receipts = ids.map((doi, index) => sign("full_text_lead", {
-      doi, state: index === 2 ? "PAYWALL_OR_LOGIN_REQUIRED" : "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH"
+      doi, state: index >= 2 ? "PAYWALL_OR_LOGIN_REQUIRED" : "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH"
     }, options));
     const result = finalizeResearch({
       receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, ...receipts],
@@ -2163,8 +2163,9 @@ describe("finalize_research gate", () => {
       "AskRigor's routes found no open copies of [this study](https://doi.org/10.1000/no-copy-one) and " +
       "[this study](https://doi.org/10.1000/no-copy-two) that they could read in full, so their methods were not checked; open copies may still exist elsewhere."
     ]);
-    expect(result.limits).toContain("AskRigor found the full text of [this study](https://doi.org/10.1000/paywall) " +
-      "behind a login or subscription, so its methods were not checked.");
+    expect(result.limits).toContain("Copies of [this study](https://doi.org/10.1000/paywall) and " +
+      "[this study](https://doi.org/10.1000/paywall-two) that AskRigor tried need a login or a subscription, " +
+      "so their methods were not checked; open copies may still exist elsewhere.");
     expect(result.status).toBe("ready_with_limits");
     expect(result.next_steps).toEqual([]);
   });
@@ -2184,11 +2185,11 @@ describe("finalize_research gate", () => {
     expect(read.sources.lead_only).toEqual([id]);
     expect(read.notes).toContain(`Cite ${id} as read through another tool, not audited by AskRigor.`);
     expect(read.limits).toContain(`One key study, ${LEAD_LINK}, was read through another tool, not audited by AskRigor.`);
-    expect(read.limits.join(" ")).not.toContain("behind a login or subscription");
+    expect(read.limits.join(" ")).not.toContain("needs a login or a subscription");
     expect(read.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
     for (const other of ["unavailable", "cost", "none"] as const) {
       const lead = check(other);
-      expect(lead.limits).toContain(`AskRigor found the full text of ${LEAD_LINK} behind a login or subscription, so its methods were not checked.`);
+      expect(lead.limits).toContain(`A copy of ${LEAD_LINK} that AskRigor tried needs a login or a subscription, so its methods were not checked; an open copy may still exist elsewhere.`);
       expect(lead.limits.join(" ")).not.toContain("read through another tool");
     }
   });

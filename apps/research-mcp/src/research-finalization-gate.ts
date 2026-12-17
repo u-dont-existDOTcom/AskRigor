@@ -3498,7 +3498,7 @@ export function finalizeResearch(
       leadSources.push(source.id);
       const limits: Record<string, CheckRule> = {
         NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy they could read in full`,
-        PAYWALL_OR_LOGIN_REQUIRED: rule`a copy AskRigor found needs a login or a subscription`,
+        PAYWALL_OR_LOGIN_REQUIRED: rule`a copy AskRigor tried needs a login or a subscription`,
         CANDIDATE_FOUND_FETCH_BLOCKED: rule`a possible public copy was found, but AskRigor could not fetch it to check it`,
         ABSTRACT_ONLY: rule`only its abstract was readable`,
         PARTIAL_TEXT_READABLE: rule`only part of its text was readable`,
@@ -7265,10 +7265,10 @@ function unreadStudiesCaveats(studies: ReadonlyMap<string, string | undefined>):
     const listed = links.length === 1 ? links[0]! : `${links.slice(0, -1).join(", ")} and ${links.at(-1)}`;
     // A study read through another tool was read: the sentence says by what, and that AskRigor did not audit it.
     if (reason === "OTHER_TOOL") return `${(links.length === 1 ? one : several).replace("{links}", () => listed)}.`;
-    const noCopy = reason === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH";
+    const mayExistElsewhere = reason === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" || reason === "PAYWALL_OR_LOGIN_REQUIRED";
     return links.length === 1
-      ? `${one.replace("{links}", () => listed)}, so its methods were not checked${noCopy ? "; an open copy may still exist elsewhere" : ""}.`
-      : `${several.replace("{links}", () => listed)}, so their methods were not checked${noCopy ? "; open copies may still exist elsewhere" : ""}.`;
+      ? `${one.replace("{links}", () => listed)}, so its methods were not checked${mayExistElsewhere ? "; an open copy may still exist elsewhere" : ""}.`
+      : `${several.replace("{links}", () => listed)}, so their methods were not checked${mayExistElsewhere ? "; open copies may still exist elsewhere" : ""}.`;
   });
 }
 
@@ -7284,8 +7284,8 @@ const UNREAD_STUDY_REASONS: Readonly<Record<string, readonly [string, string]>> 
     "AskRigor's routes found no open copies of {links} that they could read in full"
   ],
   PAYWALL_OR_LOGIN_REQUIRED: [
-    "AskRigor found the full text of {links} behind a login or subscription",
-    "AskRigor found the full texts of {links} behind logins or subscriptions"
+    "A copy of {links} that AskRigor tried needs a login or a subscription",
+    "Copies of {links} that AskRigor tried need a login or a subscription"
   ],
   UNAVAILABLE: ["AskRigor did not obtain the full text of {links}", "AskRigor did not obtain the full texts of {links}"],
   OTHER_TOOL: [

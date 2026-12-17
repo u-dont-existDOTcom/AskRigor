@@ -846,7 +846,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
       .map(({ textContent }) => textContent).find((line) => line.startsWith("As the AI gives them"));
     expect(words("ABSTRACT_ONLY")).toContain("(AskRigor's receipts show: only its abstract was readable)");
     expect(words("PARTIAL_TEXT_READABLE")).toContain("(AskRigor's receipts show: only part of its text was readable)");
-    expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, a copy AskRigor found needs a login or a subscription)");
+    expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, a copy AskRigor tried needs a login or a subscription)");
     expect(words("CANDIDATE_FOUND_FETCH_BLOCKED")).toContain("(AskRigor's receipts show: not read, a possible public copy " +
       "was found but couldn't be fetched to check it)");
     expect(words("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH")).toContain("(AskRigor's receipts show: not read, AskRigor's routes " +
