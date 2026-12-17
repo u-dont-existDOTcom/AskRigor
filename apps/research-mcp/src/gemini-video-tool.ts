@@ -35,7 +35,7 @@ import { VIDEO_CLAIM_ID, videoClaimId } from "./claim-coverage.js";
 
 /**
  * extract_youtube_video_claims: Gemini reads one public YouTube video and
- * reports its health claims, each tied to a time ("check this video",
+ * reports its claims (health by default), each tied to a time ("check this video",
  * AskRigor#248). Gemini gets only the video's public URL and a fixed prompt
  * (packages/sources/src/gemini-video-claims.ts). Its report is a list of
  * claims to check with AskRigor's other tools, never evidence for them.
@@ -77,6 +77,11 @@ export const extractYoutubeVideoClaimsInputSchema = z.object({
   if ((value.video === undefined) === (value.continuation_token === undefined)) {
     context.addIssue({ code: "custom", message: "Provide video, or a continuation_token." });
   }
+  // The runtime extends this schema with the caller's later inputs. The token fixes the original domain.
+  if ("claim_domain" in value && value.claim_domain !== undefined && (value.video === undefined || value.at !== undefined)) {
+    context.addIssue({ code: "custom", path: ["claim_domain"],
+      message: "Choose a claim domain only on a new whole-video reading. Leave it out for a token or a single moment." });
+  }
   if (value.model_trial !== undefined && value.video === undefined) {
     context.addIssue({ code: "custom", message: "The continuation_token already carries the model trial; send only the token." });
   }
@@ -84,7 +89,9 @@ export const extractYoutubeVideoClaimsInputSchema = z.object({
     context.addIssue({ code: "custom", message: "The continuation_token already carries the time; send only the token." });
   }
 });
-export type ExtractYoutubeVideoClaimsInput = z.output<typeof extractYoutubeVideoClaimsInputSchema>;
+export type ExtractYoutubeVideoClaimsInput = z.output<typeof extractYoutubeVideoClaimsInputSchema> & {
+  claim_domain?: "health" | "other";
+};
 
 const speakerSchema = z.enum(["creator", "guest", "other", "unclear"]);
 const publishedVideoClaimsOutputSchema = z.object({
@@ -141,8 +148,7 @@ const publishedVideoClaimsOutputSchema = z.object({
   source_note: z.string().optional(),
   research_receipt: z.string().optional()
 }).strict();
-// AskRigor#431: each claim's id, the video's ID and its place in the list ("<video>#3"), which the extraction's
-// receipt (video and n) fixes exactly, so finalize_research can account for every claim (later_inputs.claim_coverage).
+// AskRigor#431: the signed video, domain and count fix the list of ids for later_inputs.claim_coverage.
 const publishedVideoClaimSchema = publishedVideoClaimsOutputSchema.shape.claims.unwrap().element;
 /**
  * Server fix 8, C2 (Codex's red team of 17 Nov 2026: a 3 min 36 s video read whole came back complete with no claim and
@@ -161,6 +167,7 @@ export const extractYoutubeVideoClaimsOutputSchema = publishedVideoClaimsOutputS
   caveats: z.array(geminiVideoCaveatSchema.extend({ link: z.string(), time_outside_video: z.literal(true).optional() })).optional(),
   // Server fix 8: how much of the video a finished reading covers: the whole video, or one moment's window (C3).
   coverage: z.enum(["whole_video", "partial"]).optional(),
+  claim_domain: z.literal("other").optional(),
   empty_reason: z.enum(VIDEO_EMPTY_REASONS).optional(),
   // C2: a video in which Gemini heard nobody speak says so.
   speech: z.literal("none").optional()
@@ -186,7 +193,8 @@ const DELETION_RETRY =
 export interface VideoClaimsToolOutcome {
   result: CallToolResult;
   /** empty: why a whole-video reading listed nothing (server fix 8, C2); n stays 0. */
-  receipt?: { video: string; mode: "claims" | "moment"; n: number; empty?: typeof VIDEO_EMPTY_REASONS[number] };
+  receipt?: { video: string; mode: "claims" | "moment"; n: number; claim_domain?: "other";
+    empty?: typeof VIDEO_EMPTY_REASONS[number] };
   // AskRigor#359: a call that ended without reading a video whose ID it had, with its refusal's code, so the final
   // check can tell a video that was read from one whose title and description were all the answer had.
   unread?: { video: string; code: string };
@@ -309,7 +317,7 @@ async function readVideoClaims(
     }
     if (!charge.charged) return refusal("gemini_video_daily_limit_reached", false, dailyLimitGuidance(charge.remaining_seconds));
     const request: GeminiVideoRequest = atSeconds === undefined
-      ? { mode: "claims", video_id: videoId }
+      ? { mode: "claims", video_id: videoId, ...(input.claim_domain === "other" ? { claim_domain: "other" as const } : {}) }
       : { mode: "moment", video_id: videoId, at_seconds: atSeconds };
     pass = {
       request,
@@ -355,6 +363,7 @@ async function readVideoClaims(
     }, secret);
     return {
       result: successfulToolResult(
+        (pass.request.mode === "claims" && pass.request.claim_domain === "other" ? OTHER_READING : "") +
         `Gemini is still reading the video. Call ${EXTRACT_YOUTUBE_VIDEO_CLAIMS} again with only this ` +
           `continuation_token in about ${RETRY_AFTER_SECONDS} seconds.`,
         extractYoutubeVideoClaimsOutputSchema.parse({
@@ -449,6 +458,10 @@ async function lookUpVideo(
   };
 }
 
+export const VIDEO_OTHER_DOMAIN_GUIDANCE = 'For a question outside health, call extract_youtube_video_claims with the video and later_inputs.claim_domain: "other"; each reading counts the whole video against the shared daily limit.';
+
+const OTHER_READING = "Gemini looked for claims of any kind, not health claims only. ";
+
 function completedResult(
   pass: Omit<VideoContinuationState, "checkpoint" | "expires_at_ms">,
   report: Extract<GeminiVideoAdvance, { kind: "complete" }>["report"],
@@ -465,7 +478,7 @@ function completedResult(
         ...passFields(pass, usage),
         coverage: "whole_video",
         ...(empty === undefined ? {} : { empty_reason: empty, ...(empty === "no_speech" ? { speech: "none" } : {}) }),
-        ...claimsFields(report.claims, videoId, duration),
+        ...claimsFields(report.claims, videoId, duration, pass.request.mode === "claims" ? pass.request.claim_domain : undefined),
         source_note: SOURCE_NOTE
       })
     : extractYoutubeVideoClaimsOutputSchema.parse({
@@ -480,19 +493,22 @@ function completedResult(
     return refusal("gemini_video_report_too_large", false);
   }
   const claims = output.claims?.length ?? 0;
+  const broad = output.claim_domain === "other";
   return {
     result: successfulToolResult(
       report.mode === "moment"
         ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
           `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.`
-        : empty !== undefined ? emptyReadingText(empty, output, duration)
-        : `Gemini listed ${claims} health claim(s) in the video` +
+        : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + VIDEO_OTHER_DOMAIN_GUIDANCE : "")
+        : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
+          : `Gemini listed ${claims} health claim(s) in the video`) +
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims),
+          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE),
       output
     ),
-    receipt: { video: videoId, mode: report.mode, n: claims, ...(empty === undefined ? {} : { empty }) }
+    receipt: { video: videoId, mode: report.mode, n: claims, ...(broad ? { claim_domain: "other" as const } : {}),
+      ...(empty === undefined ? {} : { empty }) }
   };
 }
 
@@ -508,6 +524,16 @@ function emptyReason(spokenLanguage: string): typeof VIDEO_EMPTY_REASONS[number]
 /** What an empty whole-video reading says first: what was tried, what came back, and what it is not. */
 function emptyReadingText(reason: typeof VIDEO_EMPTY_REASONS[number], output: Output, duration: number): string {
   const covered = `the whole video (${formatVideoTime(0)} to ${formatVideoTime(duration)})`;
+  if (output.claim_domain === "other") {
+    return OTHER_READING + (reason === "no_speech"
+      ? `Gemini read ${covered} and heard nobody speak (status empty, speech none). Check on_screen_citations and ` +
+        "sponsorships for anything shown."
+      : `Gemini read ${covered} and listed no claim (status empty). ` +
+        ((output.spoken_language ?? "").trim() === "" ? "The spoken language is unknown. " :
+          `It heard speech in ${output.spoken_language}. `) +
+        "It may have missed claims. Never infer that the video makes none. For one moment, call " +
+        `${EXTRACT_YOUTUBE_VIDEO_CLAIMS} again with the video and at (MM:SS).`);
+  }
   return reason === "no_speech"
     ? `Gemini read ${covered} and heard nobody speak, so it listed no health claim (status empty, speech none). ` +
       "Say the video was read and held no spoken claim; what is shown on screen is in on_screen_citations and " +
@@ -525,9 +551,10 @@ function emptyReadingText(reason: typeof VIDEO_EMPTY_REASONS[number], output: Ou
  * AskRigor#431: a fact-check of a video with 22 claims answered a few and never ran the final check. The answer accounts
  * for every claim listed, and finalize_research checks the ids exactly against this reading's receipt.
  */
-function claimCoverageGuidance(videoId: string, claims: number): string {
+function claimCoverageGuidance(videoId: string, claims: number, domain?: "other"): string {
   if (claims === 0) return "";
-  const ids = claims === 1 ? videoClaimId(videoId, 1) : `${videoClaimId(videoId, 1)} to ${videoClaimId(videoId, claims)}`;
+  const first = videoClaimId(videoId, 1, domain);
+  const ids = claims === 1 ? first : `${first} to ${videoClaimId(videoId, claims, domain)}`;
   return ` The answer accounts for every claim listed (${ids}): each one assessed, limited with its reason, or ` +
     "unresolved, and says it is partial when any is not addressed. Give finalize_research each id's status in " +
     "later_inputs.claim_coverage. Until finalize_research checks the answer, it is unchecked.";
@@ -536,7 +563,7 @@ function claimCoverageGuidance(videoId: string, claims: number): string {
 function passFields(
   pass: Omit<VideoContinuationState, "checkpoint" | "expires_at_ms">,
   usage?: Extract<GeminiVideoAdvance, { kind: "complete" }>["usage"]
-): Pick<Output, "mode" | "video" | "at" | "model_trial"> {
+): Pick<Output, "mode" | "video" | "at" | "model_trial" | "claim_domain"> {
   const trial = pass.model_trial === undefined ? undefined : geminiModelTrialSetting(pass.model_trial);
   const costNanoUsd = trial === undefined || usage === undefined ? undefined : geminiUsageNanoUsd(trial.model, new Date(), {
     ...(usage.total_input_tokens === undefined ? {} : { inputTokens: usage.total_input_tokens }),
@@ -553,6 +580,7 @@ function passFields(
       }
     }),
     mode: pass.request.mode,
+    ...(pass.request.mode === "claims" && pass.request.claim_domain === "other" ? { claim_domain: "other" as const } : {}),
     video: {
       video_id: pass.request.video_id,
       url: geminiVideoWatchUrl(pass.request.video_id),
@@ -564,14 +592,14 @@ function passFields(
   };
 }
 
-function claimsFields(report: GeminiVideoClaimsReport, videoId: string, duration: number): Partial<Output> {
+function claimsFields(report: GeminiVideoClaimsReport, videoId: string, duration: number, domain?: "other"): Partial<Output> {
   report = geminiVideoClaimsReportSchema.parse(report);
   return {
     spoken_language: report.spoken_language,
     claims: report.claims.map((claim, index) => {
       const time = timeLink(claim.start, videoId, duration);
       return {
-        id: videoClaimId(videoId, index + 1),
+        id: videoClaimId(videoId, index + 1, domain),
         start: claim.start,
         link: time.link,
         speaker: claim.speaker,

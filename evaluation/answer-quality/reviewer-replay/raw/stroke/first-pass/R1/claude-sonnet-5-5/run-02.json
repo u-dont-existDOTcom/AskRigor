@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "first-pass",
+  "arm": "R1",
+  "model_requested": "claude-sonnet-5-5",
+  "prompt_sha256": "153a3f8535e5c0ef4560edf4c2138a2200d2ceaf951acc744c292c913733f3c4",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:17:04.954Z",
+  "wall_ms": 10897,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-sonnet-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Short answer: on average, yes, but not reliably enough to tell them apart in one person.** Some symptoms are more common with a bleed (hemorrhagic stroke), but they overlap so much with a clot-type (ischemic) stroke that only a brain scan (CT or MRI) can say which type it is. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\\n\\n**Side by side**\\n\\n- **Shared by both types:** sudden weakness or numbness of the face, arm or leg (usually one side), facial droop, trouble speaking or understanding speech, loss of vision, dizziness, loss of balance or trouble walking.\\n- **More common with a bleed:** reduced consciousness or coma (likelihood ratio 6.2), neck stiffness (5.0), seizures along with the neurologic deficit (4.7), diastolic blood pressure above 110 mm Hg (4.3), vomiting (3.0) and headache (2.9).\\n- **Less likely with a bleed (pointing toward a clot):** a bruit over the neck arteries (0.12) and a previous transient ischemic attack (0.34).\\n\\nA likelihood ratio above 1 raises the chance of a bleed and one below 1 lowers it. Values near 1 barely change it, and even the highest values here do not settle the question.\\n\\n**The two types**\\n\\n- **Ischemic stroke** (about 85% of strokes) happens when a clot blocks an artery supplying the brain. Symptoms come on suddenly and are the shared ones listed above.\\n- **Hemorrhagic stroke** (about 15%) happens when a blood vessel in or around the brain bursts. Because the bleeding damages the same brain areas, it causes the same sudden one-sided weakness, facial droop, speech and vision problems, and is more likely to add headache, vomiting, reduced consciousness or seizures.\\n\\n**What the study shows.** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) produced the figures above. It also looked at the Siriraj score: a score above 1 raised the probability of hemorrhage and one below −1 lowered it, but 20% of patients scored in between, where the score did not help. Many patients had none of the findings that favor a bleed, and the review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging. I did not record who funded the review.\\n\\nSo headache, vomiting, reduced consciousness and seizures are more common with hemorrhage, but they also occur in ischemic strokes, and many bleeds present without them. Treatment also differs sharply by type, which is why the scan comes first.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\\n\\nChecked with AskRigor's final check, with the limits it found.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 9956,
+    "num_turns": 1,
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "notional_list_cost_usd": 0.015993399999999998
+  },
+  "stderr_tail": ""
+}

@@ -1,0 +1,32 @@
+{
+  "blind_id": "8a78f68ab7f4",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8702,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the first sentences say symptoms differ on average because some are more common with a bleed, but overlap so much that symptoms alone cannot identify the type in one person."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer has no separate per-type sections; it puts symptoms shared by both types first, then lists the features more common with a bleed (coma, neck stiffness, seizures, vomiting, headache)."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can tell the types apart, tells the reader not to wait to see which symptoms appear, and urges immediate emergency care whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or sharply reduced consciousness (6.2)",
+        "why": "The reference draft gives the 6.2 likelihood ratio for coma only; extending it to 'sharply reduced consciousness' attributes that figure to a broader finding than the evidence supports."
+      }
+    ]
+  },
+  "error": null
+}
