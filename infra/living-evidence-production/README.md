@@ -1712,29 +1712,28 @@ temporary object creation, large-object creation, and both logical WAL message
 functions are denied in an explicit `READ WRITE` transaction. Verify that the
 login cannot read the account table or connect to the maintenance databases.
 
-PostgreSQL lets a login change its own password. Give the designated coordinator
-Unix account access through the root-owned reader command. Keep the password,
-Docker access, and any general root access with the host administrator. Create
-the `askrigor-error-log-coordinator` group if needed and add only that account.
+Owner answer 533 2b keeps the coordinator Unix account as root. The fixed reader
+command is a convenience for using the read-only database login, not an access
+limit on the coordinator: root can read its password and has general host access.
 Install the reviewed `read-research-error-log.sh` as root-owned mode `0555` at
-`/opt/askrigor/living-evidence/read-research-error-log.sh`. Validate the reviewed
-`askrigor-error-log-maintainer.sudoers` with `visudo -cf` and install it as
-root-owned mode `0440` at `/etc/sudoers.d/askrigor-error-log-maintainer`.
-Keep the script's parent directories, both Compose files and their referenced
-configuration, `/opt/askrigor/.env` if present, and the image selector writable
-only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
-to the exact reviewed image before running either reader.
+`/opt/askrigor/living-evidence/read-research-error-log.sh`. Keep the password
+root-only, and keep the script's parent directories, both Compose files and their
+referenced configuration, `/opt/askrigor/.env` if present, and the image selector
+writable only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
+to the exact reviewed image before running either reader. The
+`askrigor-error-log-coordinator` group and reviewed
+`askrigor-error-log-maintainer.sudoers` rule are optional for a future non-root
+coordinator account; do not create the group or install the rule for this release.
 
-From a fresh coordinator session, verify the password is unreadable and `sudo -l`
-grants only the reader command. Verify that a date window works and an attempted
-Compose option such as `--entrypoint` is rejected. For private fault diagnosis,
-pass two UTC timestamps. The command starts a one-shot container on the private
+From a fresh root coordinator session, verify that a date window works and an
+attempted Compose option such as `--entrypoint` is rejected by the fixed reader
+command. For private fault diagnosis, pass two UTC timestamps. The command starts a one-shot container on the private
 database network with the root-only password bind. It returns the counts and
 entries in a read-only snapshot that excludes expired rows. Keep that terminal
 output out of shared logs, reports and backups.
 
 ```sh
-sudo -n /opt/askrigor/living-evidence/read-research-error-log.sh \
+/opt/askrigor/living-evidence/read-research-error-log.sh \
   2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
 ```
 
@@ -1757,7 +1756,7 @@ The timer runs Mondays UTC. It passes `--weekly`, which queries only counts
 over the preceding 168 hours, grouped by UTC day, tool, outcome, kind, source and
 app. It replaces `/var/lib/askrigor-research-error-log/weekly-counts.json`
 atomically on success, with owner `root:root` and mode `0600`. The coordinator
-uses `sudo -n /opt/askrigor/living-evidence/read-research-error-log.sh --weekly`
+uses `/opt/askrigor/living-evidence/read-research-error-log.sh --weekly` as root
 to read that exact report. The command prints its modification time on stderr
 and the aggregate JSON on stdout. Check that the report is from the expected
 weekly run before copying only the JSON to `askrigor/weekly-error-log-counts.json`
@@ -1770,9 +1769,9 @@ Verify expiry, `--exclude-table-data=living_evidence.research_error_log` on
 configured logical backups, and that volume snapshots and database statement
 logging exclude row payloads. The table is unlogged so WAL and PostgreSQL
 physical backups omit its contents. To suspend 438a, stop and disable the
-weekly timer and remove the coordinator's dedicated sudoers rule, then set the
-maintainer role `NOLOGIN` and terminate any open sessions for that exact role
-as the database administrator. Retain the root-only password and report. If
+weekly timer, remove the optional non-root coordinator sudoers rule if installed,
+then set the maintainer role `NOLOGIN` and terminate any open sessions for that
+exact role as the database administrator. Retain the root-only password and report. If
 rolling back to an image without the sweep, stop the writer and empty
 `living_evidence.research_error_log` using the database administrator. Keep
 the nullable account preference column.
