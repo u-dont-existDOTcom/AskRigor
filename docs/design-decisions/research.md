@@ -28,6 +28,11 @@ Alternatives considered. The owner declined to keep the 525.4a words (531b) or t
 
 Decided on 10 December 2026 (491a and 496a). The owner approved the first wording on 15 December and corrected the spread rule on 16 December 2026.
 
+<a id="analysis-decision-maps"></a>
+
+**Trial optional maps of analytical choices inside existing audits.**\
+Memo 17 in the separate unmerged draft #640 proposed recording the choices behind different estimates. The draft uses `later_inputs.audit` for study maps and the ordinary top-level review audit beside `later_inputs.review_decision_map` for review maps, without expanding the tool list. A map records declared judgments and sources, without a robustness score or a new blocking check. The owner approved a draft and a comparison of answers on 8 Dec 2026. Release remains open.
+
 <a id="later-inputs-and-provenance"></a>
 
 **Tell apps how to send later inputs and make run provenance, source coverage, save visibility and missing fields explicit.**\

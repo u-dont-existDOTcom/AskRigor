@@ -328,6 +328,23 @@
       ]
     },
     {
+      "id": "decision-map",
+      "setting": "ASKRIGOR_DECISION_MAP",
+      "modes": ["off", "dev"],
+      "who": "dev",
+      "gates": "An ordinary validated audit result tells the AI that material analysis choices can be mapped; routine audits need no map.",
+      "owner_answer": "Owner, 8 Dec 2026: “yes draft branch is good then i will have claude review and merge” (docs/design-decisions/research.md#analysis-decision-maps); draft and paired development trial only.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Compare otherwise identical development calls with the invitation on and off before deciding whether to release.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_DECISION_MAP",
+        "apps/research-mcp/src/register-tools.ts#decisionMapForCall"
+      ]
+    },
+    {
       "id": "evidence-explorer",
       "setting": "ASKRIGOR_EVIDENCE_EXPLORER",
       "modes": [
