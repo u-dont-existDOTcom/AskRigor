@@ -103,7 +103,21 @@ describe("MCP full-text lead receipts", () => {
       searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result", accessStatus: "complete", returned: 1, pagination: { exhausted: true }, data: [{ source: "MED", id: "99901", doi: DOI, title }] }),
       unpaywallRuntime: { resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution", accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true }, data: { doi: DOI, title, is_oa: false, oa_status: "closed", full_text_lead_status: "no_open_location_found", oa_locations: [] } }) }
     }));
-    const { receipt, output } = await acquireOnce({ doi: DOI, public_copy_search: { queries } });
+    const { receipt, output, text } = await acquireOnce({ doi: DOI, public_copy_search: { queries } });
+    expect(text).toContain("AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.");
+    expect(text).toContain("search the web now for the exact title and identifiers");
+    expect(text).toContain(JSON.stringify(title));
+    expect(text).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls");
+    expect(text).toContain("candidate_texts");
+    expect(text).toContain('with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.');
+    expect(text).toContain("If you already searched and found no untried copy, say in your answer which searches you ran and what they found.");
+    expect(text).toContain(OTHER_FULL_TEXT_ROUTE);
+    expect(output).toMatchObject({ structuredContent: {
+      status: "possibly_useful_lead", acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH",
+      access_boundary: expect.stringContaining("search the web now for the exact title and identifiers"),
+      public_copy_search: { status: "declared", query_count: 2 }, unseen_content_used_as_evidence: false
+    } });
+    expect(output).not.toHaveProperty("structuredContent.coverage_receipt");
     const verified = verifyResearchReceipt(receipt!, { secret: SECRET });
     expect(JSON.stringify(output)).not.toContain('"queries":');
     expect(JSON.stringify(verified)).not.toContain('"queries":');

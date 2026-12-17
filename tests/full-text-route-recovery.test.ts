@@ -54,17 +54,48 @@ describe("Phase 1 full-text route recovery", () => {
   it("records exact expanded search without candidates, returning no query text", async () => {
     const result = await acquireOpenFullText({ doi: IDENTITY.doi, public_copy_search: SEARCH }, CONFIG, closedRuntime());
     expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", public_copy_search: { status: "declared", query_count: 2 } });
+    expect(result.data.access_boundary).toContain("AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.");
+    expect(result.data.access_boundary).toContain("search the web now for the exact title and identifiers");
+    expect(result.data.access_boundary).toContain(JSON.stringify(IDENTITY.title));
+    expect(result.data.access_boundary).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls");
+    expect(result.data.access_boundary).toContain("candidate_texts");
+    expect(result.data.access_boundary).toContain('with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.');
+    expect(result.data.access_boundary).toContain("If you already searched and found no untried copy, say in your answer which searches you ran and what they found.");
+    expect(result.data.document_index).toBeUndefined();
     for (const query of SEARCH.queries) expect(JSON.stringify(result)).not.toContain(query);
     expect(JSON.stringify(result)).not.toContain('"queries":');
     expect(result.data.discovery_attempts.every(({ result }) => result !== "error")).toBe(true);
     const unpaywall = await acquireUnpaywallFullText(IDENTITY.doi, CONFIG, closedRuntime().unpaywallRuntime);
     expect(unpaywall.data.acquisition_state).toBe("PRIMARY_OA_ROUTES_EXHAUSTED");
   });
+  it("guides a declared search with no known title to look up the identifier first", async () => {
+    const rt = closedRuntime(html(), { doi: IDENTITY.doi });
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi,
+      public_copy_search: { queries: [`${IDENTITY.doi} synthetic DOI lookup`, "synthetic public-copy lookup"] } }, CONFIG, rt);
+    expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", public_copy_search: { status: "declared" } });
+    expect(result.data.access_boundary).toContain("title unknown (metadata unavailable)");
+    expect(result.data.access_boundary).toContain("If the title is unknown, look it up by the available identifier first.");
+  });
+  it.each([false, true])("gives no-copy guidance for a 404 candidate only with a declared search (%s)", async (declared) => {
+    const rt = runtime("", { failure: 404 });
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi, candidate_urls: [{ url: URL }],
+      ...(declared ? { public_copy_search: SEARCH } : {}) }, CONFIG, rt);
+    expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", candidates: [{ state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }] });
+    expect(result.data.access_boundary!.includes("AskRigor did not run these queries")).toBe(declared);
+  });
+  it.each([403, 503])("gives no search guidance when a declared search's copy answers HTTP %i", async (status) => {
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi, candidate_urls: [{ url: URL }], public_copy_search: SEARCH },
+      CONFIG, runtime("", { failure: status }));
+    expect(result.data).toMatchObject({ public_copy_search: { status: "declared" },
+      acquisition_state: status === 403 ? "CANDIDATE_FOUND_FETCH_BLOCKED" : "PROVIDER_UNAVAILABLE" });
+    expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
+  });
   it.each(["doi", "title"] as const)("reports a declaration missing the exact %s without echoing queries", async (missing) => {
     const queries = SEARCH.queries.map((query, n) => n === (missing === "doi" ? 0 : 1) ? "synthetic query lacking identifier" : query);
     const result = await acquireOpenFullText({ doi: IDENTITY.doi, public_copy_search: { queries } }, CONFIG, closedRuntime());
     expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED", public_copy_search: { status: "missing_exact_identifiers", missing: [missing], query_count: 2 } });
     expect(result.data.access_boundary).toContain(`lack the exact ${missing}`);
+    expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
     for (const query of queries) expect(JSON.stringify(result)).not.toContain(query);
   });
   it("validates trimmed, bounded queries in a strict public-copy search object", () => {
