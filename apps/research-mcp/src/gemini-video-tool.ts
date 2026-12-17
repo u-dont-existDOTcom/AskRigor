@@ -506,6 +506,8 @@ function completedResult(
           (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
           "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE) +
+          // W55 point 3 (owner answer 493): a whole-video reading's one sentence, its bracket's words; a moment's
+          // reading is part of the video only, so it gives none.
           ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output
     ),
