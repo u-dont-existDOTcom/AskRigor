@@ -97,6 +97,14 @@ The owner chose option a on 12 Dec 2026 (507a). He declined b, which would leave
 c, which would list the limits alone, and d, the draft as built, which asked for words in the answer on every
 marked area. Missing entries give notes and consume no round. Built in draft W49. Release pending.
 
+<a id="unseen-statistical-analysis"></a>
+
+**Say when the statistical analysis behind a reported result was not seen.**
+
+Owner answer 535 1a, 17 Dec 2026 (04:37:11 UTC). When a key paper's declared reading is a summary, part, or no reading, the final check advises the AI: if it cites p-values, intervals, adjusted estimates or significant results and nothing it read names the analysis behind them, say beside those results (or in the same table) that the analysis was not seen and the figures are unchecked; do not suggest an error. The condition is in the note's own words: the server reads nothing from the answer draft to decide whether a statistic is cited or its analysis was read. The note is advisory only, adds no limit, declaration, blocking rule or check round, and cannot stop an answer.
+
+Why: readers should know what the AI could not check without turning an unread analysis into an allegation of an error. Not chosen: a blocking check or a longer reader-facing limit. Built in draft #722; release pending.
+
 <a id="same-depth"></a>
 
 **Show how many key sources were read in full on benefits and on harms.**
