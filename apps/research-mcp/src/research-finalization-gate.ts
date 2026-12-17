@@ -236,12 +236,12 @@ export const TOOL_LIST_REFRESH_HINT = ruleText(TOOL_LIST_REFRESH_RULE);
 // acquire_open_full_text signs a lead receipt only when the exact public-copy searches are recorded with it
 // (canSignFullTextLead), so a step that sends the AI there for one says so, or a retry without them loops.
 const LEAD_RECEIPT_SEARCH_RULE = joinRules("A lead receipt needs the public-copy search recorded: search for the exact DOI ",
-  "and the exact title, then pass those searches as public_copy_search and any public copy found as candidate_urls.");
+  "and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.");
 export const LEAD_RECEIPT_SEARCH = ruleText(LEAD_RECEIPT_SEARCH_RULE);
 // The same for a paper without a DOI, which acquire_open_full_text has fetched by PMCID or PMID since #394.
 const LEAD_RECEIPT_ID_SEARCH_RULE = joinRules(joinRules("A lead receipt needs the public-copy search recorded: search for the ",
   "exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then pass "),
-  "those searches as public_copy_search and any public copy found as candidate_urls.");
+  "the searches you actually ran as public_copy_search and any public copy found as candidate_urls.");
 
 // Community evidence declared not relevant because the question has no real-world outcome: the answer says so in this
 // sentence, completed by the reason the call declares (owner question 125, from lesson #38, where a question whether

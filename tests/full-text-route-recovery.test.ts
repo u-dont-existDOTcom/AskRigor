@@ -96,7 +96,13 @@ describe("Phase 1 full-text route recovery", () => {
     expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED", public_copy_search: { status: "missing_exact_identifiers", missing: [missing], query_count: 2 } });
     expect(result.data.access_boundary).toContain(`lack the exact ${missing}`);
     expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
+    expect(result.data.access_boundary).toContain("public_copy_search records the searches you actually ran, including a search that found nothing");
     for (const query of queries) expect(JSON.stringify(result)).not.toContain(query);
+  });
+  it("tells an undeclared lead to record searches actually run, not just query strings", async () => {
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi }, CONFIG, closedRuntime());
+    expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED", public_copy_search: { status: "not_declared" } });
+    expect(result.data.access_boundary).toContain("public_copy_search records the searches you actually ran, including a search that found nothing");
   });
   it("validates trimmed, bounded queries in a strict public-copy search object", () => {
     expect(publicCopySearchSchema.parse({ queries: ["  abc  ", "def"] }).queries).toEqual(["abc", "def"]);

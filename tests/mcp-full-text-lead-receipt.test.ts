@@ -17,6 +17,7 @@ vi.mock("@askrigor/sources", async (importOriginal) => ({
 
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 const { OTHER_FULL_TEXT_ROUTE } = await import("../apps/research-mcp/src/register-tools.js");
+const { LEAD_RECEIPT_SEARCH } = await import("../apps/research-mcp/src/research-finalization-gate.js");
 
 const SECRET = "full-text-lead-test-secret-0123456789ab";
 const DOI = "10.1000/example-trial";
@@ -128,12 +129,22 @@ describe("MCP full-text lead receipts", () => {
     }
   });
 
+  it("does not attach completed-lead guidance to an undeclared, nonfailed lead", async () => {
+    const base = noOpenText([{ route: "europe_pmc", result: "not_found" }]);
+    acquire.mockResolvedValueOnce({ ...base, data: { ...base.data, public_copy_search: { status: "not_declared", query_count: 0 } } });
+    const { text, receipt, output } = await acquireOnce();
+    expect(receipt).toBeUndefined();
+    expect(text).not.toContain(OTHER_FULL_TEXT_ROUTE);
+    expect(output).not.toHaveProperty("structuredContent.full_text_guidance");
+  });
+
   it("signs a lead for a declared search after every source answered without failure", async () => {
     acquire.mockResolvedValueOnce(noOpenText([
       { route: "europe_pmc", result: "not_found" },
       { route: "unpaywall", result: "inaccessible", identifier: DOI }
     ]));
-    const { text, receipt } = await acquireOnce();
+    const { text, receipt, output } = await acquireOnce();
+    expect(output).toHaveProperty("structuredContent.full_text_guidance", OTHER_FULL_TEXT_ROUTE);
     // Owner answer 147a: a completed lead names the next step, another full-text tool this app has connected.
     expect(text).toBe(`acquire open full text completed. ${OTHER_FULL_TEXT_ROUTE}`);
     expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({
@@ -160,12 +171,15 @@ describe("MCP full-text lead receipts", () => {
       { route: "europe_pmc", result: "error", identifier: PMCID, http_status: 500 },
       { route: "unpaywall", result: "inaccessible", identifier: DOI }
     ]));
-    const { text, receipt } = await acquireOnce();
+    const { text, receipt, output } = await acquireOnce();
     expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true,
       kind: "full_text_route_failure", claims: { doi: DOI, pmcid: PMCID, routes: ["europe_pmc"], http: ["500"] } });
-    expect(text).toContain("A full-text service failed (Europe PMC: HTTP 500), and the research_receipt records it. " +
+    const guidance = "A full-text service failed (Europe PMC: HTTP 500), and the research_receipt records it. " +
       "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
-      "receipts to finalize_research and cite this study as a lead.");
+      "receipts to finalize_research and cite this study as a lead.";
+    expect(text).toContain(guidance);
+    expect(output).toHaveProperty("structuredContent.full_text_guidance", guidance);
+    expect(text).not.toContain(OTHER_FULL_TEXT_ROUTE);
   });
   it.each(["CANDIDATE_FOUND_FETCH_BLOCKED", "PROVIDER_UNAVAILABLE"] as const)("signs a declared terminal boundary only without a technical failure for %s", async (state) => {
     acquire.mockResolvedValueOnce({ ...noOpenText([{ route: "europe_pmc", result: "not_found" }]), data: {
@@ -173,9 +187,17 @@ describe("MCP full-text lead receipts", () => {
       candidates: [{ url: "https://www.academia.edu/fixture", source_class: "researcher_upload", source_class_basis: "known_host", retrieval_provider: "direct", state,
         identity_verification: "not_verified", sections_observed: [], completeness: "unavailable", retrieved_at: "2026-10-07T00:00:00.000Z" }]
     } });
-    const { receipt } = await acquireOnce();
-    if (state === "PROVIDER_UNAVAILABLE") expect(receipt).toBeUndefined();
-    else expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead", claims: { doi: DOI, state } });
+    const { receipt, text, output } = await acquireOnce();
+    if (state === "PROVIDER_UNAVAILABLE") {
+      expect(receipt).toBeUndefined();
+      const guidance = "A source failed (an outage or rate limit), so this is not yet a completed lead and has no receipt. " +
+        "A later acquire_open_full_text attempt can establish a completed boundary before the study is listed as lead_only.";
+      expect(output).toHaveProperty("structuredContent.full_text_guidance", guidance);
+      expect(text).toContain(guidance);
+    } else {
+      expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead", claims: { doi: DOI, state } });
+      expect(output).toHaveProperty("structuredContent.full_text_guidance", OTHER_FULL_TEXT_ROUTE);
+    }
   });
 
   // 23 Oct (q137): a 403 blocked every lead and earned no receipt, so the final check's step could never close. A refusal
@@ -205,6 +227,8 @@ describe("MCP full-text lead receipts", () => {
       const output = await acquireOnce();
       expect(output.receipt).toBeUndefined();
       expect(output.text).toContain("A lead receipt needs the public-copy search recorded:");
+      expect(output.output).toHaveProperty("structuredContent.full_text_guidance", LEAD_RECEIPT_SEARCH);
+      expect(output.text).toContain("pass the searches you actually ran as public_copy_search");
     });
 
   it.each(["500", "timeout", "network"])("retains actual Europe PMC %s details and no queries", async (failure) => {
@@ -278,8 +302,10 @@ describe("MCP full-text lead receipts", () => {
       kind: "full_text_route_failure", claims: { routes: ["europe_pmc"], http: ["500"] } });
     else {
       expect(result.receipt).toBeUndefined();
-      expect(result.text).toContain("no AskRigor route failed");
-      expect(result.text).toContain("candidate_texts");
+      const guidance = "A supplied candidate failed; no AskRigor route failed. Pass a public copy read with your own search as " +
+        'candidate_texts with retrieved_via "client_search_index" for identity and completeness checks.';
+      expect(result.text).toContain(guidance);
+      expect(result.output).toHaveProperty("structuredContent.full_text_guidance", guidance);
     }
   });
 

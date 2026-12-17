@@ -5179,6 +5179,8 @@ const refusedAuditCoverageSchema = z.object({
   synthesis_use: z.literal(AUDIT_NOT_VALIDATED)
 }).strict();
 
+// Runtime-only result field: the published output schemas accept later fields, so the tool list need not change.
+const FULL_TEXT_GUIDANCE_OUTPUT_SHAPE = { full_text_guidance: z.string().optional() };
 const studyAuditRouteShape = studyMethodAuditRouteOutputSchema.shape;
 /**
  * validate_study_method_audit's results as the server checks them: the route's own, as the route checks them, and a
@@ -5192,6 +5194,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   decision_map_guidance: z.string().optional(),
   decision_map_hint: z.string().optional(),
   decision_map_summary: decisionMapSummarySchema.optional(),
+  ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE,
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -5217,7 +5220,7 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
 }).strict().superRefine((value, context) => {
   // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    audit_limits_guidance: guidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, full_text_guidance: readingGuidance, decision_map_guidance: decisionGuidance, decision_map_hint: decisionHint, decision_map_summary: decisionSummary, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
   if (decisionHint !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["decision_map_hint"], message: "only a validated study audit gives the decision map invitation" });
   }
@@ -5229,6 +5232,9 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
   }
   if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
     context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
+  }
+  if (readingGuidance !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["full_text_guidance"], message: "only a validated study audit gives reading guidance" });
   }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
@@ -5605,17 +5611,21 @@ async function invokeOpenFullTextMcp(
       "map_version 1.0, scope, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, " +
       "validation_manifest and universe_coverage, with analyst provenance and evidence blocks from the document. Omit it for routine audits."
     : "";
+  // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
+  // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
+  const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape;
   return withResearchReceipt({
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
-        ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
-        ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        partialReadingNote(operationId, result.body, !gemini) + studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
+        ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + fullTextGuidance +
+        (auditGuidance === "" ? "" : ` ${auditGuidance}`) +
         (decisionGuidance === "" ? "" : ` ${decisionGuidance}`) + (decisionHint === "" ? "" : ` ${decisionHint}`)
     }],
     structuredContent: {
       ...result.body as Record<string, unknown>,
+      ...(fullTextGuidance === "" ? {} : { full_text_guidance: fullTextGuidance.trim() }),
       ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance }),
       ...(decisionGuidance === "" ? {} : { decision_map_guidance: decisionGuidance }),
       ...(decisionHint === "" ? {} : { decision_map_hint: decisionHint })
@@ -6011,12 +6021,12 @@ function collectResearchOperations(
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
-            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional(), decision_map_summary: decisionMapSummarySchema.optional()
+            ...RESEARCH_RECEIPT_OUTPUT_SHAPE, ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE, decision_map_guidance: z.string().optional(), decision_map_hint: z.string().optional(), decision_map_summary: decisionMapSummarySchema.optional()
           })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
           // W48 5.2: the table facts are runtime-only, like search_europe_pmc's fields above.
           : name === "acquire_open_full_text" || name === "continue_open_full_text"
-            ? publishedOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE)
+            ? publishedOutputSchema.safeExtend({ ...TABLE_FACTS_OUTPUT_SHAPE, ...FULL_TEXT_GUIDANCE_OUTPUT_SHAPE })
             : publishedOutputSchema;
       const discoveryOutputSchema = DISCOVERY_OPERATION_NAMES.has(name)
         ? sharedRuntimeOutputSchema.safeExtend(INSPECT_REMINDER_OUTPUT_SHAPE)

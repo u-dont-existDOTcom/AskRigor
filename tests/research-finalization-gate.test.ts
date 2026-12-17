@@ -38,8 +38,8 @@ import { communitySkipCaveat, COMMUNITY_SKIP_LIMIT } from "./helpers/community-s
 import { COMPLETE_CHECKS_TIP } from "../apps/research-mcp/src/final-check-messages.js";
 
 // Pinned word for word: a lead receipt is signed only with the exact searches recorded.
-const LEAD_RECEIPT_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass those searches as public_copy_search and any public copy found as candidate_urls.";
-const LEAD_RECEIPT_ID_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then pass those searches as public_copy_search and any public copy found as candidate_urls.";
+const LEAD_RECEIPT_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
+const LEAD_RECEIPT_ID_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 // The owner, 6 Nov 2026: a study the answer links that isn't a key source, with no receipt tying it, is a note.
 // The review of #422, fourth round: looking the study up comes first.
 const NOT_LOOKED_UP_NOTE = (names: string) => `The answer links ${names}, for which AskRigor has no receipt. Look each ` +

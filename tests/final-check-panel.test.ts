@@ -11,7 +11,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
-import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { carriedStateSchema, issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
@@ -34,6 +34,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
+  expectedLeadSearchWording, leadSearchWordingChanges,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -529,7 +530,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(saved[name]);
+      .toEqual(expectedLeadSearchWording(saved[name]));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -1092,7 +1093,7 @@ describe("evidence explorer switch and text fallback", () => {
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
         expect.arrayContaining(decemberLessonGuidance(off!.result)),
       );
-      const comparableWire = (run: typeof base) => {
+      const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
@@ -1112,9 +1113,33 @@ describe("evidence explorer switch and text fallback", () => {
           const { comparison: _comparison, ...sharedRound } = round!;
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
+        if (fromBase) {
+          // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
+          // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
+          // signature-derived state and every other byte, rather than discarding the carry token or the notes.
+          const structured = run.result.structuredContent ?? {};
+          const changes = Array.isArray(structured.notes) ? leadSearchWordingChanges(structured.notes as string[]) : [];
+          if (changes.length !== 0) {
+            const expected = expectedLeadSearchWording(structured);
+            if (typeof structured.carry_forward === "string") {
+              expect(verifyCarriedState(structured.carry_forward, { secret: SAVED_SECRET }))
+                .toEqual({ ok: true, state: structured.carried });
+              const newToken = issueCarriedState(carriedStateSchema.parse(expected.carried), { secret: SAVED_SECRET });
+              expect(newToken).toBeDefined();
+              wire = wire.replaceAll(structured.carry_forward, newToken!);
+            }
+            for (const change of changes) {
+              // These literal suffixes contain no quotes or backslashes, so the replacement also reaches the JSON
+              // text block while retaining its exact serialization.
+              wire = wire.replaceAll("then pass those searches as public_copy_search and any public copy found as candidate_urls.",
+                "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.")
+                .replaceAll(change.beforeDigest, change.afterDigest);
+            }
+          }
+        }
         return JSON.parse(sinceBase?.(wire) ?? wire);
       };
-      expect(comparableWire(off!), baseNote).toEqual(comparableWire(base));
+      expect(comparableWire(off!), baseNote).toEqual(comparableWire(base, true));
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
       const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
