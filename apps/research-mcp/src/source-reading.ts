@@ -398,7 +398,7 @@ export const SOURCE_RESULT_WHEN = {
   thread: "If the answer cites this thread",
   videoSearch: "If the answer cites a video from this search alone",
   video: "If the answer cites this video",
-  videos: "If the answer cites one of these videos"
+  videos: "If the answer cites one of the videos whose comments are shown here"
 } as const;
 
 /** The sentence of a result about a source that is not a key source: the words its bracket says, beside it. */
@@ -585,18 +585,27 @@ const allComments = ({ kind, claims }: ReadingReceipt): boolean => kind === "you
   String(claims.lock) === "pass" && flagSet(claims.f) && flagSet(claims.tx) && flagSet(claims.rr) && !flagSet(claims.cr) &&
   positive(claims.shown) && Number(claims.shown) >= Number(claims.records);
 
+// A community audit's selected videos need not have any comments shown. Its signed read list names only those that do.
+function communityCommentsShown(claims: ReadingReceipt["claims"], video?: string): boolean {
+  const read = Array.isArray(claims.read) ? claims.read : typeof claims.read === "string" ? [claims.read] : [];
+  return video === undefined ? read.some((id) => typeof id === "string" && id.length > 0) : read.includes(video);
+}
+
 /** What a video's verified receipts show of it, deepest first; undefined when none is a video receipt. */
-function videoReading(receipts: readonly ReadingReceipt[]): VideoReading | "found_in_search" | undefined {
+function videoReading(receipts: readonly ReadingReceipt[], video?: string): VideoReading | "found_in_search" | undefined {
+  const scoped = video === undefined ? receipts : receipts.filter(({ kind, claims }) =>
+    kind === "youtube_community_audit" || VIDEO_DISCOVERY_KINDS.has(kind) || claims.video === video);
   // A reading of one moment (mode moment) is part of the video only, so it is not the video read.
-  const read = receipts.some(({ kind, claims }) => kind === "youtube_video_claims" && claims.mode !== "moment");
-  const comments = receipts.some(({ kind, claims }) =>
+  const read = scoped.some(({ kind, claims }) => kind === "youtube_video_claims" && claims.mode !== "moment");
+  const comments = scoped.some(({ kind, claims }) =>
     (kind === "youtube_video_audit" && positive(claims.shown ?? claims.records)) ||
-    (kind === "youtube_comments_read" && positive(claims.records)) || kind === "youtube_community_audit");
-  const all = receipts.some(allComments);
+    (kind === "youtube_comments_read" && positive(claims.records)) ||
+    (kind === "youtube_community_audit" && communityCommentsShown(claims, video)));
+  const all = scoped.some(allComments);
   if (read) return comments ? all ? "video_read_and_comments" : "video_read_and_some_comments" : "video_read";
   if (comments) return commentsReading(all);
-  if (receipts.some(({ kind }) => kind === "youtube_video_metadata")) return "video_record";
-  return receipts.some(({ kind }) => VIDEO_DISCOVERY_KINDS.has(kind)) ? "found_in_search" : undefined;
+  if (scoped.some(({ kind }) => kind === "youtube_video_metadata")) return "video_record";
+  return scoped.some(({ kind }) => VIDEO_DISCOVERY_KINDS.has(kind)) ? "found_in_search" : undefined;
 }
 
 /** The panel counts receipts for source content, including an abstract, a thread, a video or its comments. */
@@ -607,9 +616,9 @@ export function receiptsShowSourceContent(receipts: readonly ReadingReceipt[], v
   }
   // A community audit names every selected video, but only its read list had comments in the returned view.
   const readReceipts = receipts.filter(({ kind, claims }) => kind === "youtube_community_audit"
-    ? claims.read === video || (Array.isArray(claims.read) && claims.read.includes(video)) : claims.video === video);
+    ? communityCommentsShown(claims, video) : claims.video === video);
   if (readReceipts.some(({ kind }) => kind === "youtube_video_claims")) return true; // includes a single moment
-  const reading = videoReading(readReceipts);
+  const reading = videoReading(readReceipts, video);
   return reading !== undefined && reading !== "video_record" && reading !== "found_in_search";
 }
 
@@ -650,8 +659,10 @@ export function ownBracketWords(reading: OwnReading): string {
  */
 export function sourceBracket(
   receipts: readonly ReadingReceipt[],
-  { atlasChecked = false, own, otherTool }: {
+  { atlasChecked = false, own, otherTool, video: videoId }: {
     atlasChecked?: boolean;
+    /** The cited video when a community audit's receipt covers several selected videos. */
+    video?: string;
     /** The AI's own account, for a source no receipt shows (owner answer 493 1c). */
     own?: OwnReading;
     /** A key source read through another tool (other_route read), with the read_depth key_sources declares. */
@@ -667,7 +678,7 @@ export function sourceBracket(
     return { reading: "other_tool", vouched: "ai", analysis: "not_audited",
       words: sourceReadingWords("other_tool", otherToolRead(otherTool.depth) ? otherTool.depth : undefined) };
   }
-  const video = videoReading(receipts);
+  const video = videoReading(receipts, videoId);
   if (video !== undefined) {
     return video === "found_in_search" ? { reading: video, vouched: "askrigor", words: bracketWords(video) }
       : { reading: video, vouched: "askrigor", analysis: "not_audited", words: bracketWords(video) };

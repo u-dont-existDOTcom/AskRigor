@@ -2216,10 +2216,8 @@ function defineResearchOperations(
         return withResearchReceipt(youtubeToolResult(
           `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
             commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
-              // All of them only when this result read every API-visible comment from the first page to the last;
-              // a page of them is some (the review of W55's first build).
-              ? videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(result.access_status === "api_visible_complete" &&
-                result.pagination.exhausted === true)) : ""),
+              // A comment-read receipt signs the number returned, not the completeness of the corpus.
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           result
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2316,12 +2314,9 @@ function defineResearchOperations(
       const build = (view: McpYoutubeCommunityAuditOutput, legacyReceipt: boolean) => {
         const read = view.videos.filter(({ sample }) => sample?.comments.some(youtubeCommentContentReadable)).map(({ video_id }) => video_id);
         const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
-        // All their comments read only when the lock passed and each video read shows every comment of its corpus;
-        // otherwise some (the review of W55's first build).
-        const all = view.receipt.youtube_comments_lock === "pass" && view.videos.every(({ sample }) =>
-          sample === undefined || sample.comments.length === 0 || sample.comments.length >= sample.corpus_count);
+        // The receipt signs which videos had readable comments in this view, not whether their entire corpus was shown.
         const text = failed ? summary : read.length > 0
-          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, commentsReading(all))}`
+          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments")}`
           : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
       };
