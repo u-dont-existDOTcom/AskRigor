@@ -56,8 +56,10 @@
 
  <RevisionHistory>
   <Revision version="20.6.55" priority="High">
-   Owner answer 535 1a (2026-12-17): StudyReadDepthDisclosure says to qualify reported statistical
-   results beside them when the analysis behind them was not seen or named. The final check's blocking scope is unchanged.
+   Owner answer 535 1a 2a (2026-12-17): StudyReadDepthDisclosure says to qualify reported statistical
+   results beside them when the analysis behind them was not seen or named. MandatoryProviderNeutralFullTextEscalation
+   says to run the exact public-copy search before requesting a lead receipt and list only searches actually run.
+   The final check's blocking scope is unchanged.
   </Revision>
   <Revision version="20.6.54" priority="High">
    Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and
@@ -3803,9 +3805,9 @@
    enforces this chain: acquire_open_full_text, given the copies found as candidate_urls and the exact searches as
    public_copy_search; continue_open_full_text until exhausted; then validate_study_method_audit or
    validate_review_method_audit, which refuse unless the full text was read to exhaustion. finalize_research requires
-   a validated audit receipt for each key study, or a lead receipt, which the server signs only after the exact
-   public-copy search is recorded and either no route failed or a full-text service still failed when tried again at
-   least a minute later; the answer then says the service failed, not that the study is unavailable.
+   a validated audit receipt for each key study, or a lead receipt. Run the exact public-copy search yourself
+   before asking for one, and list only the searches you ran: the server signs it once they are listed and either no
+   route failed or a full-text service still failed when tried again at least a minute later; the answer then says the service failed, not that the study is unavailable.
 
    If access still fails, record the exact studies in priority order, verified identifiers when available, why each may
    change the decision, the fields still unresolved, and the claim-local uncertainty. Offer a lawful user upload,

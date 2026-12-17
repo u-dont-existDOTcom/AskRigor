@@ -34,7 +34,7 @@ describe("the rule for a check that does not fit (owner answer 483a)", () => {
     expect(manifest).toMatchObject({ version: "20.5.49", revisionDate: "2026-12-09", sha256: AFTER });
     expect(hash(text)).toBe(AFTER);
     expect(await getProtocolManifest("hrp")).toMatchObject({ version: "20.6.55", revisionDate: "2026-12-17",
-      sha256: "1b47b0e56e56215c4e5b245b0ba1a12b470241cb7bc1899d7f94785767b73e53" });
+      sha256: "ba21041a04ea2c70b93a67fb525c366c5f89af89a02b4c7830686535c8a4523c" });
     const prior = undoCheckFit483aUniversal(text);
     expect(hash(prior)).toBe(BEFORE);
     expect(undoCheckFit483aUniversal(prior)).toBe(prior);

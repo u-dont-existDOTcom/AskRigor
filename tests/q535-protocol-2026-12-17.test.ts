@@ -23,6 +23,17 @@ describe("Owner answer 535 (draft for confirmation try)", () => {
     expect(words(text).split(SENTENCE)).toHaveLength(2);
   });
 
+  it("replaces only the lead-receipt sentence with the owner's exact search words", async () => {
+    const { text } = await loadProtocolSectionSnapshot("hrp");
+    const rule = words(text.match(/<Rule name="MandatoryProviderNeutralFullTextEscalation"[^>]*>[\s\S]*?<\/Rule>/u)![0]);
+    const search = "a validated audit receipt for each key study, or a lead receipt. Run the exact public-copy search yourself before asking for one, and list only the searches you " +
+      "ran: the server signs it once they are listed and either no route failed or a full-text service still failed when tried " +
+      "again at least a minute later; the answer then says the service failed, not that the study is unavailable.";
+    expect(rule).toContain(search);
+    expect(words(text).split(search)).toHaveLength(2);
+    expect(rule).not.toContain("which the server signs only after the exact public-copy search is recorded");
+  });
+
   it("replays the exact unique byte edits, preserving all other bytes and Universal", async () => {
     const { text, manifest, sections } = await loadProtocolSectionSnapshot("hrp");
     const { hrp } = JSON.parse(await readFile(new URL("./fixtures/protocol-edits/2026-12-17-q535.json", import.meta.url), "utf8"));
@@ -32,7 +43,7 @@ describe("Owner answer 535 (draft for confirmation try)", () => {
     const prior = undoQ535Hrp(text);
     expect(hash(prior)).toBe("68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad");
     expect(undoQ535Hrp(prior)).toBe(prior);
-    expect(hrp.edits).toHaveLength(3);
+    expect(hrp.edits).toHaveLength(4);
     let replay = prior;
     for (const [before, after] of hrp.edits) {
       expect(replay.split(before)).toHaveLength(2);
@@ -44,7 +55,8 @@ describe("Owner answer 535 (draft for confirmation try)", () => {
     // The rule lives outside the execution core. Only its containing section and revision history may differ.
     for (const [i, section] of sections.entries()) {
       const old = bytes(prior, previous[i]!);
-      if (!old.includes('<Rule name="StudyReadDepthDisclosure"') && !old.includes('<RevisionHistory>')) {
+      if (!old.includes('<Rule name="StudyReadDepthDisclosure"') &&
+          !old.includes('<Rule name="MandatoryProviderNeutralFullTextEscalation"') && !old.includes('<RevisionHistory>')) {
         expect(bytes(text, section)).toBe(old);
       }
     }
