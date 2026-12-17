@@ -33,7 +33,7 @@ import {
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
-  NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
+  NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET, withQ535SavedNote,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -524,19 +524,8 @@ describe("evidence explorer replay", () => {
 
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
-    // The saved output stays historical. Q535 adds exactly one note for the abstract study and its carried digest.
-    // No other output or planned request may change.
-    const expected = structuredClone(saved[name]);
-    if (name === "abstract" || name === "every reading") {
-      const note = `If the answer cites p-values, intervals, adjusted estimates or 'significant' results from "Abstract study" (${ABSTRACT_PMID}), and nothing you ` +
-        "read names the analysis behind them, say beside them, or in the same table, that the analysis was not seen, so they are " +
-        "unchecked; do not suggest an error.";
-      const index = name === "abstract" ? 1 : 2;
-      expected.notes.splice(index, 0, note);
-      expected.carried.turn_notes.splice(index, 0, "07648ef16d4c");
-    }
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(expected);
+      .toEqual(withQ535SavedNote(name, saved[name]));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
