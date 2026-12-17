@@ -4,12 +4,14 @@ import { describe, expect, it } from "vitest";
 import {
   coreSectionNames, loadProtocol, protocolNamedElements, protocolSections,
 } from "@askrigor/protocol";
+import { undoSourceReading493Hrp } from "./helpers/undo-source-reading-493.js";
 import { undoSixMethodRules } from "./helpers/undo-six-method-rules.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const normalize = (text: string) => text.trim().replace(/\s+/gu, " ");
-const hrp = await loadProtocol("hrp");
+const current = await loadProtocol("hrp");
+const hrp = undoSourceReading493Hrp(current);
 const prior = undoSixMethodRules(hrp);
 
 function rule(text: string, name: string, section: string): string {
@@ -74,7 +76,7 @@ describe("research methods approved in 525.7a", () => {
   });
 
   it("binds the new manifest and first revision to the previous draft", async () => {
-    await expectCurrentProtocol("hrp", hrp);
+    await expectCurrentProtocol("hrp", current);
     expect(hrp).toContain('<Protocol name="HRP" version="20.6.56" revisionDate="2026-12-17"');
     expect(hrp).toMatch(/<RevisionHistory>\s*<Revision version="20\.6\.56" priority="High">\s*Owner answer 525\.7a/u);
     expect(sha(hrp)).toBe("88ce021bb3eee839ffe0d90ce2f2f03cff63553f0b0e7ec50c81f00f1dac0ae9");

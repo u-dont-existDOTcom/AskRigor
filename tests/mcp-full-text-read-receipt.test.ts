@@ -6,6 +6,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { BRACKET_FORM } from "../apps/research-mcp/src/source-reading.js";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 
 const acquire = vi.hoisted(() => vi.fn());
@@ -207,11 +208,12 @@ describe("full_text_read receipts through the MCP endpoint", () => {
   // 5 Nov 2026: the result that finishes the reading names its words for the answer and source_reading, before the
   // first final check; a page before the end names nothing.
   it("names the reading's words once the full text is read to its end", async () => {
-    const sentence = "With this study's full text read to its end, say \"full text read\" beside it in the answer, in " +
-      "the answer's language, and give finalize_research, from its first call, an entry in " +
+    // W55 point 4 (owner answer 493): the bracket's words, then the bracket's form.
+    const sentence = "With this study's full text read to its end, say \"full text read, not audited\" beside it in the " +
+      "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
       "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
       "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
-      "that cites this study as a key source without saying how it was read.";
+      `that cites this study as a key source without saying how it was read. ${BRACKET_FORM}`;
     const text = async (name: string, input: Record<string, unknown>) =>
       ((await client.callTool({ name, arguments: input })).content as Array<{ text: string }>)[0]!.text;
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));

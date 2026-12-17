@@ -86,11 +86,11 @@
     ],
     "protocols/Universal_Instructions.xml": [
       "ruleId=\"portable.obligation-boundary.v1\"",
-      "version=\"20.5.49\""
+      "version=\"20.5.50\""
     ],
     "protocols/HRP_Full.xml": [
       "ruleId=\"portable.obligation-boundary.v1\"",
-      "version=\"20.6.56\""
+      "version=\"20.6.57\""
     ],
     "skills/askrigor/SKILL.md": [
       "complete",

@@ -79,8 +79,9 @@ describe("AskRigor plugin package", () => {
     expect(skill).not.toMatch(/<\/?(?:Protocol|Purpose|Research)/);
     // 1,100 until the findings card and its paid-private save (owner decisions Q9 to Q11, 2026-09-30); 1,125 until
     // "check this video" (owner decision 2026-09-27, AskRigor#248); 1,200 until how each study was read (the owner,
-    // 5 Nov 2026). 1,250 until the user-facing ChatGPT setup tip.
-    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_350);
+    // 5 Nov 2026). 1,250 until the user-facing ChatGPT setup tip. 1,350 until the bracket's form, the sentence owner
+    // answer 493 (W55 point 4, 10 Dec 2026) gives every text that asks how a source was read.
+    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_400);
   });
 
   it("explains which actions can skip a ChatGPT prompt and preserves AskRigor's own consent in setup", async () => {
@@ -101,10 +102,10 @@ describe("AskRigor plugin package", () => {
     // Owner decisions Q9 to Q11 (2026-09-30): the server saves free contributor findings; a paid-private answer
     // offers the save, which waits for the user's yes.
     expectFragmentsInOrder(gate, [
-      "call `finalize_research`",
-      "a `findings_card` of the answer's best findings",
+      "Give `finalize_research`",
+      "a `findings_card` of key findings",
       "copy its `caveats`",
-      "If they offer a save, call `save_research_findings` only after the user says yes.",
+      "Call `save_research_findings` only after the user says yes.",
     ]);
   });
 
@@ -115,9 +116,10 @@ describe("AskRigor plugin package", () => {
     const gate = sectionBetween(skill, "## Protocol gate", "## Forum Signal routing");
 
     expectFragmentsInOrder(gate, [
-      "call `finalize_research`",
-      "Beside each study it cites, the answer says how it was read (such as \"abstract only\" or \"full text read\")",
-      "`later_inputs.source_reading` gives that reading and those words.",
+      "Give `finalize_research`",
+      "at its first use as evidence", "Sources named together and read the same way can share one note.",
+      'add "unseen by AskRigor" in the answer',
+      "Give the reading and quote in `later_inputs.source_reading`.",
       "On `not_ready`, do its next steps",
     ]);
   });

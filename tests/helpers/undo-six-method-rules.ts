@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { undoSourceReading493Hrp } from "./undo-source-reading-493.js";
 
 export function undoSixMethodRules(text: string): string {
+  text = undoSourceReading493Hrp(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.56" revisionDate="2026-12-17"')) return text;
   const { hrp } = JSON.parse(readFileSync(new URL(
     "../fixtures/protocol-edits/2026-12-16-six-method-rules.json", import.meta.url,

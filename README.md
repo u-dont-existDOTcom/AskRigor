@@ -54,10 +54,10 @@ AskRigor uses this order when sources disagree:
    `apps/research-mcp/`;
 6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
-The current canonical files identify HRP `20.6.56` (2026-12-17), SHA-256
-`88ce021bb3eee839ffe0d90ce2f2f03cff63553f0b0e7ec50c81f00f1dac0ae9`,
-and Universal Instructions `20.5.49` (2026-12-09), SHA-256
-`86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31`.
+The current canonical files identify HRP `20.6.57` (2026-12-17), SHA-256
+`55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46`,
+and Universal Instructions `20.5.50` (2026-12-17), SHA-256
+`c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently
