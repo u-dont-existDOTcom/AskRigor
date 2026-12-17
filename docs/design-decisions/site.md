@@ -1,5 +1,17 @@
 ## The site and support
 
+<a id="who-to-trust"></a>
+
+**Who to trust, and how** · 9 December 2026
+
+The owner asked for this on the public site.
+
+> something on the website like up front about "Who to trust and how" ... what you can find from AI or anywhere else is a lead for more thinking, and depending on how well the research is done, it is more or less trustworthy as a lead ... mention our current success rate with planted errors ... we should have a page just on that also and link to the results of those tests
+
+Chosen. The home page leads with how to weigh any answer, before what AskRigor retrieves. The new page publishes every test with its AI, settings, results and limits, each dated.
+
+Not chosen. A single "accuracy" figure without its test's limits.
+
 <a id="fairness-first"></a>
 
 **The site leads with fairness, not price: better health information shouldn't depend on what you pay.**\

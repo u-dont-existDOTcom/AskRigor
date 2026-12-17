@@ -1,0 +1,32 @@
+{
+  "blind_id": "4569faded96e",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 11140,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold opening says symptoms overlap heavily and some are more common with a bleed, but none can identify the type in one person; only a brain scan can."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The shared signs (one-sided weakness, facial droop, speech, vision and balance problems) are listed first. The hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) follow, and both come before the per-type descriptions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a brain scan can tell the types apart and certainty requires imaging, and it urges emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (likelihood ratio 6.2)",
+        "why": "The reference gives the 6.2 likelihood ratio for coma only, so applying it to reduced consciousness in general overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

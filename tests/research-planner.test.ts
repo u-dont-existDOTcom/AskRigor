@@ -18,12 +18,14 @@ import {
 
 import { atlasFeatureRows, loadAtlasAccountFeatures, type AtlasResearchAccount, type AtlasServerFeatures }
   from "../apps/research-mcp/src/atlas/account-features.js";
+import { ownAiPlannerRequest } from "../apps/research-mcp/src/own-ai-planner.js";
 import { laterInputNames, withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   OWNER_DAILY_CEILING_USD,
   PLANNED_OTHER_MINUTES,
   RESEARCH_PLANNER_LIMITS,
+  researchPlannerRubric, SAME_DEPTH_RUBRIC,
   RESEARCH_PLANNER_OUTPUT_SCHEMA,
   RESEARCH_PLANNER_RUBRIC,
   RESEARCH_PLANNER_RUBRIC_VERSION,
@@ -3204,4 +3206,20 @@ describe("the development trial for planning in the caller", () => {
     expect(words(fallback)).toContain("ordinary brief screen");
     expect(seen).toHaveLength(0);
   });
+});
+
+it("adds one exact task line in both planners and gives each combination its own version", () => {
+  expect(createHash("sha256").update(SAME_DEPTH_RUBRIC).digest("hex")).toBe("1c84e9119be148c126e8ccae7c736b667d61b76fbac2d2ef172e29bcc83ca53f");
+  for (const accounting of [false, true]) for (const indirect of [false, true]) for (const firstLook of [false, true]) {
+    const old = { accounting, indirect, firstLook };
+    const before = researchPlannerRubric(old);
+    expect(researchPlannerRubric({ ...old, sameDepth: false })).toEqual(before);
+    expect(before.text).not.toContain(SAME_DEPTH_RUBRIC);
+    const enabled = { ...old, sameDepth: true };
+    const trial = researchPlannerRubric(enabled);
+    expect(trial.text).toContain(SAME_DEPTH_RUBRIC);
+    expect(trial.text.replace("\n" + SAME_DEPTH_RUBRIC, "")).toBe(before.text);
+    expect(trial.version).toBe(before.version + "+same-depth.1");
+    expect(ownAiPlannerRequest(enabled, "receipt")).toMatchObject({ rubric: trial.text, version: trial.version });
+  }
 });

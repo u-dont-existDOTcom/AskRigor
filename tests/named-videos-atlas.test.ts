@@ -50,7 +50,7 @@ async function pageFixture(options: { claim?: string; links?: string[]; accepted
       wordingKeys: { card: sha256(stored.claim), accepted: sha256(stored.claim) },
       researchCheckedOn: "2026-11-15", madeWith,
     });
-    await review.decide({ cardNumber: 4242, itemKind: "finding", itemNumber: 1, decision: "accepted",
+    await review.decide({ reviewerRole: "primary", cardNumber: 4242, itemKind: "finding", itemNumber: 1, decision: "accepted",
       cardSha256: record.card_sha256, ownerReason: null, decidedAt: NOW.toISOString(),
       intent: { intentId: deterministicUuid("named-videos-accept"), ...prepared }, recheckedPublicNumber: null });
     const runner = new AtlasFindingPromotionRunner(new InMemoryAtlasPromotionStore(review, canonical), { now: () => NOW.toISOString() });
