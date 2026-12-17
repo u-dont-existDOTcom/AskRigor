@@ -8,6 +8,16 @@ A row records the time, duration, tool, known app and provider-confirmed public 
 
 The log excludes accounts, user/session/request IDs, network addresses, credentials, tokens, headers, URLs, tool results, answers, source text and raw errors. YouTube-capable and unknown destinations keep shape only. · Decided 27–28 Nov 2026, owner answers 432 1b 2a 3a and 433a.
 
+<a id="error-log-maintainer"></a>
+
+**One read-only login for the maintainer, restricted to fault diagnosis through coordinator sessions on the server; weekly counts for the daily bug checker.**
+
+The owner chose 438a on 28 November 2026, 19:26 UTC: “one read-only login for you as maintainer, used by your coordinator sessions on your server only to find and fix faults, and weekly counts (no search words) for the daily bug checker.” Not chosen: 438b (no login, each fault-specific read waits for his yes in chat) or 438c (same login without weekly summary).
+
+The separate login inherits the NOLOGIN diagnostic reader group's migration-granted reads only. The coordinator's fixed command returns counts and unexpired error rows for an explicit UTC window; its weekly output contains counts by day, tool, outcome, kind, source and app, never search words, paper identifiers, or argument shapes. It does not give the bug checker a database login. Keep raw date-window output private, and use the separate weekly counts-only input. Subsequent migrations 0054 and 0055 extend that shared read-only group to the full-call-log SELECT and four research-record reading functions; reconciliation preserves those exact grants, not underlying record-table reads or writes.
+
+Built, not activated. Owner answer 533 1a 2b (chat, 17 Dec 2026, about 04:33 UTC) keeps the retained search words visible to the maintainer login and adds a privacy-page disclosure that those words enter Claude's model context and are kept in the coordinator's session transcripts for up to 30 days. The exact proposed page wording goes to the owner for approval in #556's release question. The coordinator Unix account stays root: the fixed command is a convenience, not an access limit, because through root the sessions can read the password, the full call log and the research records, as today. The password stays root-only, included in the explicitly listed encrypted secrets backup if that separately approved backup is activated (508, #679). The use approved in 438a starts with the release. · Decided 28 Nov 2026; review fixes 16 Dec 2026; owner answer 17 Dec 2026.
+
 <a id="search-word-screen"></a>
 
 **Release the improved search-word screen and delete pre-fix error-log entries at release.**
