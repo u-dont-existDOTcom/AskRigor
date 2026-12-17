@@ -485,6 +485,12 @@ describe("AskRigor public site", () => {
       "words enter Claude’s model context and are kept in the coordinator’s session transcripts for up to 30 days.</p>";
     expect(privacy).toContain("AskRigor deletes each entry, and any copy it controls, within 30 days.</p>" + disclosure);
     expect(privacy.split(disclosure)).toHaveLength(2);
+    const privacyDataMap = await readFile(rootFile("docs/privacy-data-map.md"), "utf8");
+    const errorLogMap = privacyDataMap.split("## Research tool error log (")[1]?.split("\n## ")[0];
+    expect(errorLogMap).toContain("Owner answer 533 1a keeps the retained search words visible to the login.");
+    expect(errorLogMap).toContain("coordinator sessions with Claude (Anthropic): “These words enter Claude’s model " +
+      "context and are kept in the coordinator’s session transcripts for up to 30 days.” " +
+      "The 30 days describes the coordinator’s local transcripts.");
     expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
       '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
   });
