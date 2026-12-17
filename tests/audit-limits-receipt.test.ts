@@ -223,7 +223,7 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified.kind).toBe("review_audit");
     const guidance = receiptReadingNote(token, SECRET);
     expect(guidance).not.toBe("");
-    expect(review).toHaveProperty("structuredContent.full_text_guidance", guidance);
+    expect(review).toHaveProperty("structuredContent.full_text_guidance", `${guidance} ${STUDY_MAP_AT_AUDIT}`);
     expect((review.content as Array<{ text: string }>)[0]!.text).toContain(guidance);
     for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
   });
@@ -340,7 +340,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     const limits = auditLimitsResultNote(token, SECRET, finalCheck);
     expect(limits).not.toBe("");
     expect(validated.structuredContent?.audit_limits_guidance).toBe(limits);
-    expect(validated.structuredContent?.full_text_guidance).toBe(reading);
+    expect(validated.structuredContent?.full_text_guidance).toBe(`${reading} ${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI}`);
     expect(textOf(validated)).toBe(`validate study method audit completed. ${reading} ` +
       `${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI} ${limits}`);
     expect(textOf(validated).split(limits)).toHaveLength(2);

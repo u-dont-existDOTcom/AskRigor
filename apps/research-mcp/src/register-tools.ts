@@ -5461,13 +5461,13 @@ async function invokeOpenFullTextMcp(
   // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
-    openFullTextReadingNote(receipt, !gemini);
+    openFullTextReadingNote(receipt, !gemini) + studyMapShape;
   return withResearchReceipt({
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + fullTextGuidance +
-        studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`)
+        (auditGuidance === "" ? "" : ` ${auditGuidance}`)
     }],
     structuredContent: {
       ...result.body as Record<string, unknown>,
