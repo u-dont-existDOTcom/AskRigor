@@ -2120,8 +2120,8 @@ describe("finalize_research gate", () => {
   // was not unavailable (the 2026-10-15 owner regressions).
   const LEAD_LINK = "[this study](https://doi.org/10.1016/j.joca.2020.01.001)";
   it.each([
-    ["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "AskRigor's routes found no open copy",
-      `AskRigor's routes found no open copy of ${LEAD_LINK}, so its methods were not checked; an open copy may still exist elsewhere.`],
+    ["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "AskRigor's routes found no open copy they could read in full",
+      `AskRigor's routes found no open copy of ${LEAD_LINK} that they could read in full, so its methods were not checked; an open copy may still exist elsewhere.`],
     ["PAYWALL_OR_LOGIN_REQUIRED", "a copy AskRigor found needs a login or a subscription",
       `AskRigor found the full text of ${LEAD_LINK} behind a login or subscription, so its methods were not checked.`],
     ["UNKNOWN_LEGACY_STATE", "AskRigor did not obtain its full text",
@@ -2161,7 +2161,7 @@ describe("finalize_research gate", () => {
     expect(result.sources.lead_only).toEqual(ids);
     expect(result.limits.filter((limit) => limit.startsWith("AskRigor's routes found no open "))).toEqual([
       "AskRigor's routes found no open copies of [this study](https://doi.org/10.1000/no-copy-one) and " +
-      "[this study](https://doi.org/10.1000/no-copy-two), so their methods were not checked; open copies may still exist elsewhere."
+      "[this study](https://doi.org/10.1000/no-copy-two) that they could read in full, so their methods were not checked; open copies may still exist elsewhere."
     ]);
     expect(result.limits).toContain("AskRigor found the full text of [this study](https://doi.org/10.1000/paywall) " +
       "behind a login or subscription, so its methods were not checked.");
@@ -2211,9 +2211,9 @@ describe("finalize_research gate", () => {
       sign("full_text_lead", { pmid: "31234567", state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }, options)] }, options);
     expect(tried.status).toBe("ready_with_limits");
     expect(tried.sources.lead_only).toEqual(["PMID: 31234567"]);
-    expect(tried.limits).toContain("AskRigor's routes found no open copy of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/), " +
+    expect(tried.limits).toContain("AskRigor's routes found no open copy of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/) that they could read in full, " +
       "so its methods were not checked; an open copy may still exist elsewhere.");
-    expect(tried.notes).toContain('Cite "Study" (PMID: 31234567) as a lead: AskRigor\'s routes found no open copy, ' +
+    expect(tried.notes).toContain('Cite "Study" (PMID: 31234567) as a lead: AskRigor\'s routes found no open copy they could read in full, ' +
       `so its methods were not audited. ${LEAD_ID_SEARCH_REMINDER}`);
     expect(JSON.stringify(tried)).not.toMatch(NO_DOI_WORDING);
   });

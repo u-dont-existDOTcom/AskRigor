@@ -850,7 +850,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(words("CANDIDATE_FOUND_FETCH_BLOCKED")).toContain("(AskRigor's receipts show: not read, a possible public copy " +
       "was found but couldn't be fetched to check it)");
     expect(words("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH")).toContain("(AskRigor's receipts show: not read, AskRigor's routes " +
-      "found no open copy)");
+      "found no open copy they could read in full)");
     expect(run("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "inaccessible").source_reading![0])
       .toMatchObject({ reading: "inaccessible", shown: true });
     expect(run("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "secondary_only").source_reading![0])

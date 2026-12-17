@@ -134,7 +134,7 @@ const LEAD_READING_WORDS: Readonly<Record<LeadReading, string>> = {
   lead_part_readable: "only part of its text was readable",
   lead_paywalled: "not read, a copy AskRigor found needs a login or a subscription",
   lead_fetch_blocked: "not read, a possible public copy was found but couldn't be fetched to check it",
-  lead_no_copy_found: "not read, AskRigor's routes found no open copy",
+  lead_no_copy_found: "not read, AskRigor's routes found no open copy they could read in full",
   lead_identity_unverified: "not read, no copy found could be verified as the same paper",
   lead_no_open_copy: "not read, AskRigor did not obtain its full text"
 };

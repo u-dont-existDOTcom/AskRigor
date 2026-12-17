@@ -3497,7 +3497,7 @@ export function finalizeResearch(
       if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
       leadSources.push(source.id);
       const limits: Record<string, CheckRule> = {
-        NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy`,
+        NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy they could read in full`,
         PAYWALL_OR_LOGIN_REQUIRED: rule`a copy AskRigor found needs a login or a subscription`,
         CANDIDATE_FOUND_FETCH_BLOCKED: rule`a possible public copy was found, but AskRigor could not fetch it to check it`,
         ABSTRACT_ONLY: rule`only its abstract was readable`,
@@ -7280,7 +7280,8 @@ const UNREAD_STUDY_REASONS: Readonly<Record<string, readonly [string, string]>> 
     "AskRigor could not fetch the full texts of {links} because full-text services kept failing"
   ],
   NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: [
-    "AskRigor's routes found no open copy of {links}", "AskRigor's routes found no open copies of {links}"
+    "AskRigor's routes found no open copy of {links} that they could read in full",
+    "AskRigor's routes found no open copies of {links} that they could read in full"
   ],
   PAYWALL_OR_LOGIN_REQUIRED: [
     "AskRigor found the full text of {links} behind a login or subscription",
