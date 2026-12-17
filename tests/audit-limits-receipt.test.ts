@@ -57,7 +57,8 @@ function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude") {
     registerTool: (name: string, config: { outputSchema?: { parse: (value: unknown) => unknown } }, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
       handlers.set(name, async (input, extra) => {
         const result = await execute(input, extra);
-        // Match the server's strict runtime check (the published tool list stays frozen).
+        // Match the server's strict runtime check.
+        // Runtime-only result field: the published output schemas accept later fields, so the tool list need not change.
         if (result.structuredContent?.full_text_guidance !== undefined) {
           expect(config.outputSchema?.parse(result.structuredContent)).toHaveProperty("full_text_guidance", result.structuredContent.full_text_guidance);
         }

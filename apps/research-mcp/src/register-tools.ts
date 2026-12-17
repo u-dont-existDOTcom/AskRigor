@@ -5062,7 +5062,7 @@ const refusedAuditCoverageSchema = z.object({
   synthesis_use: z.literal(AUDIT_NOT_VALIDATED)
 }).strict();
 
-// Runtime result guidance, not a new published tool-list field (owner answer 189a).
+// Runtime-only result field: the published output schemas accept later fields, so the tool list need not change.
 const FULL_TEXT_GUIDANCE_OUTPUT_SHAPE = { full_text_guidance: z.string().optional() };
 const studyAuditRouteShape = studyMethodAuditRouteOutputSchema.shape;
 /**
