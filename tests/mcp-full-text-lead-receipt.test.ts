@@ -138,7 +138,7 @@ describe("MCP full-text lead receipts", () => {
       "conversation. Give this study's finalize_research key_sources entry other_route: read, unavailable, cost or " +
       "none. A study read that way is reported as read through another tool, not audited by AskRigor. " +
       "If you read its full text there, give read_depth: full_text_read with lead_only, other_route: read, " +
-      "and this lead's research_receipt; say it was read through another tool, not checked by AskRigor.");
+      "and this lead's research_receipt; say \"full text read through another tool, not audited, unseen by AskRigor\" beside it, in the answer's language.");
   });
 
   it("signs a service-failure receipt for Europe PMC 500, and asks for a spaced retry", async () => {

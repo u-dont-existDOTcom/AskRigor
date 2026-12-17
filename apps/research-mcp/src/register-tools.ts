@@ -4991,7 +4991,7 @@ export const OTHER_FULL_TEXT_ROUTE = "If this study could change the answer and 
   "this study's finalize_research key_sources entry other_route: read, unavailable, cost or none. A study read that " +
   "way is reported as read through another tool, not audited by AskRigor. If you read its full text there, " +
   "give read_depth: full_text_read with lead_only, other_route: read, and this lead's research_receipt; " +
-  "say it was read through another tool, not checked by AskRigor.";
+  "say \"full text read through another tool, not audited, unseen by AskRigor\" beside it, in the answer's language.";
 
 /**
  * Other providers' research tools beside AskRigor (owner answer 148a, 2026-10-21): they may point to studies to check,
