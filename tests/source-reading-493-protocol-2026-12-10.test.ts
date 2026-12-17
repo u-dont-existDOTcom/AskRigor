@@ -11,7 +11,7 @@ import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helper
 
 // Owner answers 493 2b and 519a (12 Dec 2026): "change the wording in place. The rule covers any source an answer uses as
 // evidence, in any field, and the four end-of-answer sentences gain one exception: how each source was read goes beside
-// the source." HRP 20.6.54 -> 20.6.55 and Universal 20.5.48 -> 20.5.49; the owner approved the final words on 12 Dec.
+// the source." HRP 20.6.54 -> 20.6.55 and Universal 20.5.49 -> 20.5.50; the owner approved the final words on 12 Dec.
 const hash = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 const element = (text: string, name: string) => protocolNamedElements(text, name)
   .map((e) => Buffer.from(text, "utf8").subarray(e.byte_start, e.byte_end_exclusive).toString("utf8"));
@@ -31,7 +31,7 @@ const coreServed = (name: "hrp" | "universal", text: string) => {
 };
 
 describe("owner answer 493 2b: how each source was read goes beside the source (10 Dec 2026)", () => {
-  it("binds both versions to their bytes: the recorded edits take 20.6.54 and 20.5.48 to the running files", async () => {
+  it("binds both versions to their bytes: the recorded edits take 20.6.54 and 20.5.49 to the running files", async () => {
     const { hrp, universal } = await recorded();
     const runningHrp = await loadProtocol("hrp");
     const runningUniversal = await loadProtocol("universal");
@@ -41,10 +41,10 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     await expectCurrentProtocol("universal", runningUniversal);
     expect(hrp.to.sha256).toBe(hash(runningHrp));
     expect(universal.to.sha256).toBe(hash(runningUniversal));
-    // The bytes before: HRP 20.6.54 and Universal 20.5.48 as main had them at 578cc6fd.
+    // The bytes before: HRP 20.6.54 and Universal 20.5.49 as main had them at aa40b6bb.
     expect(hash(undoSourceReading493Hrp(runningHrp))).toBe("68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad");
     expect(hash(undoSourceReading493Universal(runningUniversal)))
-      .toBe("0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654");
+      .toBe("86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31");
     expect(replay(undoSourceReading493Hrp(runningHrp), hrp.edits)).toBe(runningHrp);
     expect(replay(undoSourceReading493Universal(runningUniversal), universal.edits)).toBe(runningUniversal);
     // Seven HRP edits (the version, the revision entry and the five passages) and three Universal ones; nothing else.
@@ -94,8 +94,8 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     for (const words of ["Owner answers 493 2b and 519a (12 Dec 2026)", "StudyReadDepthDisclosure", "CompletionDisclosure",
       "LimitsNote, FS190 and OutputFormatting"]) expect(hrpEntry).toContain(words);
     expect(hrp.indexOf('<Revision version="20.6.55"')).toBeLessThan(hrp.indexOf('<Revision version="20.6.54"'));
-    const universalEntry = universal.slice(universal.indexOf('<revision version="20.5.49"'),
-      universal.indexOf('<revision version="20.5.48"'));
+    const universalEntry = universal.slice(universal.indexOf('<revision version="20.5.50"'),
+      universal.indexOf('<revision version="20.5.49"'));
     expect(universalEntry).toContain("Owner answers 493 2b and 519a (12 Dec 2026): output_style");
   });
 
@@ -106,7 +106,7 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     const universal = await loadProtocol("universal");
     const before = Buffer.byteLength(coreServed("universal", undoSourceReading493Universal(universal)));
     const after = Buffer.byteLength(coreServed("universal", universal));
-    expect([before, after]).toEqual([27_467, 28_654]);
+    expect([before, after]).toEqual([28_696, 29_883]);
     expect(after).toBeLessThanOrEqual(PROTOCOL_PAGE_MAX_BYTES);
     expect(protocolTextPage(Buffer.from(coreServed("universal", universal)), 1)).toMatchObject({ complete: true });
   });

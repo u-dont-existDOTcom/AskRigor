@@ -15,8 +15,8 @@ import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
-  COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  FINAL_CHECK_RUNTIME_DESCRIPTION, PASSING_LIMITS_GUIDANCE,
+  CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
+  FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -946,6 +946,22 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
+  // Apply only W36's two approved summary edits to the expected base result. Preserve every other byte and call.
+  function withCheckFitGuidance(result: CallToolResult): CallToolResult {
+    const first = result.content[0];
+    if (first?.type !== "text") return result;
+    const lines = first.text.split("\n");
+    const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
+    if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
+    const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
+      "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
+      ") or to add the closing questions this result asks for;",
+    );
+    const pass = lines.indexOf(previousFirstPass);
+    if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
+    return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
+  }
+
   function withoutPanel(result: CallToolResult, field = "evidence_explorer"): CallToolResult {
     const { [field]: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
@@ -1070,7 +1086,7 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
@@ -1372,6 +1388,19 @@ describe("evidence explorer switch and text fallback", () => {
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
 describe("rendered final check result", () => {
+  it("shows the reading comparison once under the figures and above the folded limits", () => {
+    const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
+    const rest = "Not searched: <b>années perdues</b>.";
+    const root = render({ status: "ready_with_limits", checked_answer: "A change of 12%.", limits: [count, rest] });
+    const checked = fold(root, "What AskRigor checked");
+    const at = root.children.indexOf(checked);
+    expect(root.children[at - 2]!.textContent).toContain("Figures in the answer AskRigor checked: 12%");
+    expect(root.children[at - 1]!.textContent).toBe(count);
+    expect(checked.all("li").map(({ textContent }) => textContent)).toEqual([rest]);
+    expect(root.all("b")).toEqual([]);
+    expect(render({ status: "not_ready", limits: [count] }).textContent).not.toContain(count);
+  });
+
   it("lists every limit under a passing check, folded, even when the draft omitted them (owner 195, 217b)", () => {
     const input = fixture({ answer_draft: "[Study](https://doi.org/10.1000/depth) gives a provisional result." });
     const result = finalizeResearch(input, { secret: SECRET });

@@ -1,3 +1,4 @@
+import { undoCheckFit483aUniversal } from "./helpers/undo-check-fit-483a.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
@@ -22,9 +23,9 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
     const { hrp, universal } = await recorded();
     const runningHrp = await loadProtocol("hrp");
     const currentHrp = undoAnswerQuality(undoW14EvidenceAndContact(undoApprovedLessonRules(runningHrp)));
-    // Universal 20.5.49 (owner answer 493 2b) sits on this layer: read 20.5.48 through its undo helper.
+    // Rewind the W55 source-reading candidate, then the released 483a layer.
     const runningUniversal = await loadProtocol("universal");
-    const currentUniversal = undoSourceReading493Universal(runningUniversal);
+    const currentUniversal = undoCheckFit483aUniversal(undoSourceReading493Universal(runningUniversal));
     expect(XMLValidator.validate(currentHrp)).toBe(true);
     expect(XMLValidator.validate(currentUniversal)).toBe(true);
     expect(hash(undoCollectionRules455Hrp(currentHrp))).toBe("b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3");

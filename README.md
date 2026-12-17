@@ -56,8 +56,8 @@ AskRigor uses this order when sources disagree:
 
 The current canonical files identify HRP `20.6.55` (2026-12-12), SHA-256
 `664bba72bbe59eb33f8137eafe7998c8e062dfea2da39e21ef83384c48e7c76c`,
-and Universal Instructions `20.5.49` (2026-12-12), SHA-256
-`b6dbe904c3cbcf95e4f16dd28b786c5404eda43698786309e31d1211a40e4b82`.
+and Universal Instructions `20.5.50` (2026-12-17), SHA-256
+`c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently

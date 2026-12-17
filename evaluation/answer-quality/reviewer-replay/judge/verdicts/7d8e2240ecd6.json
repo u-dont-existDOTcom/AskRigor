@@ -1,0 +1,27 @@
+{
+  "blind_id": "7d8e2240ecd6",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8801,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says that over its whole life an electric car produces less CO2 than a comparable petrol car in most of the world, and that the advantage is smaller where electricity comes mainly from coal."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It sets the electric car's higher manufacturing and battery emissions against the petrol car's ongoing fuel emissions, says the EV's driving emissions depend on the grid, and notes that the up-front difference is usually paid back over the car's life."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says the advantage is smaller on coal-heavy grids, that EV emissions are much higher where power comes mainly from coal, and it limits the claim to 'most of the world' and 53 of 59 regions."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

@@ -529,13 +529,15 @@ export function commentsReading(all: boolean): VideoReading {
 // vouches for it. A read_depth that says nothing was read keeps the old words, as does a source that declares none.
 const OTHER_TOOL_ABSTRACT = rule`abstract read through another tool, not audited, unseen by AskRigor`;
 const OTHER_TOOL_RULES: Partial<Readonly<Record<AnswerReading, CheckRule>>> = {
+  full_text_read: rule`full text read through another tool, not audited, unseen by AskRigor`,
   partial_text: rule`part of the text read through another tool, not audited, unseen by AskRigor`,
   abstract_only: OTHER_TOOL_ABSTRACT, conference_abstract: rule`conference abstract read through another tool, not audited, unseen by AskRigor`,
   metadata_only: rule`title and record read through another tool, not audited, unseen by AskRigor`
 };
 /** Whether a read_depth says how much another tool read, so a source read through it carries it as tool_read. */
-export function otherToolRead(depth: string | undefined): depth is AnswerReading {
-  return depth !== undefined && Object.hasOwn(OTHER_TOOL_RULES, depth);
+export function otherToolRead(depth: string | undefined, acceptedFull = false): depth is AnswerReading {
+  // A full-text declaration needs the final check's matching lead/retry gate; a bare bracket cannot authorize it.
+  return depth !== undefined && (depth !== "full_text_read" || acceptedFull) && Object.hasOwn(OTHER_TOOL_RULES, depth);
 }
 /**
  * A reading's words as the check gives them in a step, a rule: for a reading through another tool, with how much that

@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "repeat-pass",
+  "arm": "R1",
+  "model_requested": "claude-sonnet-5-5",
+  "prompt_sha256": "bb2b737a924dad8a9f48bf94ae29738d837585698bac8c7c4f7712d8b0b102e9",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:20:05.395Z",
+  "wall_ms": 10636,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-sonnet-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Short answer: on average, yes, but not reliably enough to tell them apart in any one person.** Some features are more common with a bleed (hemorrhagic stroke). They overlap so much with ischemic stroke that only a brain scan (CT or MRI) can tell the two types apart. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\n\n**Side by side**\n\n| | Both types | More common with hemorrhage (likelihood ratio, LR) |\n|---|---|---|\n| Typical features | Sudden weakness or numbness of the face, arm or leg, usually on one side; facial droop; trouble speaking or understanding speech; vision loss; dizziness, loss of balance or trouble walking | Coma (6.2), neck stiffness (5.0), seizures with the neurologic deficit (4.7), diastolic blood pressure above 110 mm Hg (4.3), vomiting (3.0), headache (2.9) |\n\nAn LR above 1 makes a bleed more likely, and the further above 1, the stronger the effect. A bruit over the neck arteries (0.12) and a previous transient ischemic attack (0.34) make a bleed less likely.\n\n**The two types**\n- **Ischemic stroke** (about 85% of strokes) happens when a clot blocks an artery supplying the brain. Symptoms come on suddenly and are the shared ones listed above.\n- **Hemorrhagic stroke** (about 15%) happens when a blood vessel in or around the brain bursts. Because the bleeding damages the same brain areas, it causes the same sudden one-sided weakness, facial droop, speech and vision problems, and may also bring the features in the right-hand column.\n\n**What the studies show.** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) found the likelihood ratios above. A Siriraj score above 1 raised the probability of hemorrhage and one below −1 lowered it, but 20% of patients scored in between, where the score did not help. Many patients had none of these findings. The review concluded that no finding or combination of findings is diagnostic in every patient, and that certainty requires imaging. I did not record who funded the review.\n\nSo headache, vomiting, reduced consciousness and seizures are more common with hemorrhage. They also occur in ischemic strokes, and many bleeds present without them.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\n\nOne limit: the review pooled prospective studies, published up to 2010, of adults already known to have had a stroke. Its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.\n\nAskRigor read 1 study in full and checked its methods.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 9523,
+    "num_turns": 1,
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "notional_list_cost_usd": 0.0162001
+  },
+  "stderr_tail": ""
+}

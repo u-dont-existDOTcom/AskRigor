@@ -15,7 +15,9 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    the source's DOI, or has its PMID or PMCID as a whole segment, or it is a page the source's receipts sign. A known
    limit: a DOI is found in the path as text, so a link to a longer DOI that begins with the source's passes too
    (10.1136/bmj.n712 for 10.1136/bmj.n71); the linked studies' note below names such a doi.org link's own paper.
-2. A study's declared `read_depth` matches its receipts, and an answer citing a key source says beside it how it was
+2. A study's declared `read_depth` matches its receipts, except a `lead_only` study with an accepted matching lead
+   and `other_route: read` may declare `full_text_read` as the AI's own outside reading, not an AskRigor receipt.
+   An answer citing a key source says beside it how it was
    read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below). Since owner
    answer 493 1c (10 December 2026, not released), each link no verified receipt ties to a source, and each ChatGPT
    source marker, needs a declared reading marked “unseen by AskRigor” in the answer's language; one blocking step under this rule
@@ -144,6 +146,23 @@ enrolled (such as weight, age, severity or other conditions); and their key meas
 example answers, and saying what each answer would change. It applies to any field and any language. No word list or
 check reads the questions, so it creates no step and no note.
 
+Checks that do not fit the question (owner answer 483a, 9 December 2026). In a theoretical-physics research the
+result's notes asked for health declarations (which treatment each study tested, how a lab prepared samples), and the
+AI tried to satisfy them without saying they did not fit, so the person had to notice (lesson 129). Universal
+`corrections_and_calibration` now says what to do when an AskRigor check, tool instruction or protocol rule assumes
+something that neither the question nor its answer can involve: it is wrong for the question even if it accepts "not
+applicable", unless it was written for questions like this one or names them where it accepts "not applicable"; a
+demand that is hard, slow or costly, or that found a real gap, is not wrong; when unsure, or where following it could
+protect anyone's health or safety, the AI follows it. For a wrong one the AI invents nothing and does no work only it
+asks for, says in one plain sentence near the end what did not fit, why and what it did instead, and offers one report
+in the correction-report form (owner question 78), shown first and sent only after the person's yes, each once per
+fault in a conversation. The same guidance appears right after the closing-questions line (`CHECK_FIT_GUIDANCE` in
+`final-check-messages.ts`) in every result except a pass after a pass in the same turn, or a result that sends the AI
+on to full research first. When the check stops, its own report is the one offered. After a first pass, adding the
+sentence and the offer is a change that takes the one further check, like closing questions. Whether a step fits is
+the AI's judgment, in any language: no word list or check reads it, so it creates no step, no note and no limit, and
+the six checks are unchanged.
+
 The check line, unchecked line, checked-draft digest, second reading and stopped-check report still operate.
 When the server keeps shared answers and the caller has a research account, the result also carries a runtime-only
 `share_offer` (owner answer 200a): its `line`, the owner's sentence word for word, ends the delivered answer after the
@@ -219,6 +238,37 @@ the actual note. The published `sources` description no longer leaves out a firs
 The registration result does not say whether the plain answer came before the research. The final check determines
 their order from the signed receipts the app sends. It compares the plain answer only if it was registered before
 research began.
+
+Research outside health and safety (owner answer 482c, 9 December 2026; built behind `ASKRIGOR_HEALTH_DECLARATION`;
+released 17 December 2026 at `trial`, off for everyone but the owner's development accounts in a test window, owner
+answer 532 2a). In a theoretical-physics research the final check asked for biomedical declarations, among them which
+product each study tested and how a lab prepared samples (lesson 128). Where the switch holds for the account, `inspect`
+asks the AI to declare with `register_plain_answer`, and again with `finalize_research`, whether the research target
+touches health or safety (`later_inputs.health_question`: `touches_health_or_safety`, true or false, and, with false, a
+one-line `reason` in the AI's own words). The server reads only the true or false and whether a reason is there, never
+the question or the reason's words, so it works in any language; the registration's receipt signs the true or false
+(`hq`), never the reason. The check goes only by the declaration given with its own call; without one, it asks for
+everything. The one signed with the plain answer it would compare (the latest registered for the research target before
+the research) is used only to show a change, and to ask for a declaration when it was false and this call gives none.
+Declared false, the check does not ask for `lab_preparation`, `mechanism_claims` or `recommendations`, nor for
+`full_text_search` or `intervention_identity` unless a key source has a PMID or PMCID or was listed by a PubMed, Europe
+PMC or ClinicalTrials.gov receipt passed here. A declaration given anyway is checked as before, and `option_classes` is
+still asked when the call declares `treatment_choice` compared. The six blocking checks, `safety_question`,
+`safety_claims`, `key_terms`, the community evidence and the plain-answer comparison are asked as before.
+The harm screen still triggers on safety statements and a true safety question. The long-term-medicine trigger
+depends on supplied `recommendations`; with that declaration no longer requested outside health, the trigger is
+absent if recommendations are omitted, but supplied long-term recommendations still trigger it.
+The declaration adds no limit. Four notes, none blocking, ask the AI to look again:
+when the answer makes safety statements, the question is declared to be about safety or the answer puts forward a
+long-term medicine; when a PubMed, Europe PMC or ClinicalTrials.gov receipt was passed; when the registration declared
+true and this check false; and when the registration declared false and this check gives no declaration. The result's
+runtime-only `health_scope` says what the check went by. Above its fold, the panel says that the AI declared the
+research outside health and safety and that the check left out the questions it asks only of health research, with the
+AI's reason, marked as not checked by AskRigor; a change from outside at registration to inside at the check shows in
+the fold of what was checked. An app without the panel shows neither. A declaration that can't be read is not used, with
+a note, and never refuses a registration. Nothing asks for it on Gemini's surface, whose catalog has no
+`manage_research_access`. Off, every text, rubric and result is as before. Plan:
+`docs/superpowers/plans/2026-12-09-health-declaration-482c.md`.
 
 Owner answer 416a (24 November 2026, "both changes"; built behind `ASKRIGOR_CLOSING_COMPARISON`, off, not released) changes
 the note in two ways and adds no blocking rule, step or required field (`apps/research-mcp/src/closing-comparison.ts`). The
@@ -402,7 +452,8 @@ people what it actually read, like 'In this study (abstract read/full text read/
 make it much easier to understand the evidentiary basis"; released 6 November 2026) adds one later input and no blocking rule:
 the read-depth check (rule 2) now covers the answer's words too (`apps/research-mcp/src/source-reading.ts`). HRP's
 `StudyReadDepthDisclosure` already asks the answer to say beside each supporting study what was actually read, and the
-check already held each declared `read_depth` to its receipts, but nothing made the answer say it. `source_reading`,
+check already held each declared `read_depth` to its receipts (except the outside-reading declaration in rule 2),
+but nothing made the answer say it. `source_reading`,
 sent in `later_inputs`, gives one entry per key source: `source`, its id as `key_sources` gives it; `reading`, the
 reading the answer gives it, from the fixed set below, as the result names it; and `quote`, the answer's own words
 saying so, beside or in the sentence citing it, in the answer's language, copied from `answer_draft`. A key source the
@@ -472,7 +523,10 @@ record read", "not read, no access to it" or "not read, it could not be fetched"
 reading of a source a search listed and nothing more. A declared audit with only a completed reading behind it reads as
 "full text read"; any other declared full-text reading or Atlas finding its receipts don't support has no reading
 until the declaration matches (rule 2's own step names what to give), and its step asks for a `read_depth` the
-receipts support. On any check with key sources the result names each one's reading up front ("Say beside each study
+receipts support. The exception is a `lead_only` study declared `other_route: read` and
+`read_depth: full_text_read`: keep that declaration, with the matching lead receipt or qualifying route-failure
+receipts and any required open-copy attempt. Once accepted, the reading is `other_tool`, not an AskRigor full-text or audit credit;
+a saved card records only the depth its receipts show, not the AI's outside reading. On any check with key sources the result names each one's reading up front ("Say beside each study
 how it was read: …", with each reading's name for `reading`), from the runtime `source_reading` (each key source's id,
 its name as a limit gives it, its reading, whether AskRigor's receipts show that reading, and, when they don't, the
 reading they do show), so the answer can say it before a check blocks. Under a passing check the panel lists only the
@@ -876,12 +930,13 @@ AskRigor#431 (7 November 2026; released 9 November 2026) adds two notes, one lat
 run fact-checked a video whose 22 claims `extract_youtube_video_claims` listed, answered a few of them, cited with
 markers no reader could follow and never called `finalize_research`:
 
-- **Every listed claim accounted for.** Each claim the extraction lists has an id, the video's ID and its place in the
-  list (`<video>#3`), which the reading's `youtube_video_claims` receipt fixes exactly (the video and how many claims it
-  listed); the extraction's text says the answer accounts for every claim and is unchecked until this check runs.
-  `later_inputs.claim_coverage` gives each id's status: `assessed`, `limited` (with `reason`, a few words),
-  `unresolved` or `not_addressed`. The check compares the ids with the receipts passed here, using each video's latest
-  reading in claims mode: a listed claim with no status, or declared `not_addressed`, is a note, which says that the
+- **Every listed claim accounted for.** The default health reading gives the third claim the id `<video>#3`.
+  For a question outside health, call `extract_youtube_video_claims` with `later_inputs.claim_domain` set to
+  `other`. It asks for factual and evaluative claims on any subject and gives its third claim the id
+  `<video>:other#3`. For a pending reading send only its continuation token. Pass both receipts if both lists matter.
+  The check uses the latest signed count for each video and domain separately. Each listed id needs a status in
+  `later_inputs.claim_coverage` of `assessed`, `limited` (with `reason`, a few words), `unresolved` or `not_addressed`.
+  The extraction alone leaves the answer unchecked. A missing status or `not_addressed` produces a note saying the
   answer must call itself partial at its start and name the claims it did not assess; an id no receipt lists, and a
   `limited` entry without a reason, are notes too. Limit: whether the answer really assesses a claim is meaning, which
   the check doesn't judge; it reads only the declared statuses, and claims a person pastes as text have no ids.
@@ -964,6 +1019,21 @@ threads exist." These remain advisory notes and consume no rounds. Search and re
 relevant threads in full, continue when `more` or `next_page` is present, count people rather than comments, and
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
+
+## Reading depth on benefits and harms
+
+Owner answer 525.6a adds a development-account trial. The server setting `ASKRIGOR_SAME_DEPTH` defaults to off. In trial mode a development account can set `sameDepth` in its test window. Both dev and on remain confined to development accounts.
+
+The AI decides whether the rule applies. In `later_inputs.balance`, give `applies: false` and a one-line `reason` up to 200 characters, or `applies: true` with the following fields.
+
+- `outcomes` lists 1 to 20 entries with `outcome` up to 120 characters, `kind` wanted or unwanted and `state` found, none_found or not_searched.
+- `sources` lists up to 60 entries with a key source `id` and `side` benefit, harm or both.
+- `nonaction` is searched, not_searched or not_applicable.
+- `same_group` is given, not_available or not_applicable.
+
+A shared source counts once on each side. Each side counts distinct matched identifiers. The reading check must establish a full reading, audit or checked Atlas reuse. A reading through another tool counts only with a declared full reading. The comparison appears under the checked figures. The remaining limits say which outcomes were missed, whether doing nothing was searched, whether figures use the same group and period, and which side has fewer full readings. A lower count alone does not establish weaker evidence.
+
+The six stopping checks stay unchanged. Missing or malformed declarations, unknown ids and thin sides produce advisory limits only. No step or round is added. The ordinary receipt counts the ordinary limits. These trial lines reach only the current result after the check has prepared its input for the meaning judge.
 
 ## Sense check, read by the person's own AI
 

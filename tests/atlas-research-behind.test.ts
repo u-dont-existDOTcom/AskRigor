@@ -344,6 +344,22 @@ describe("the final check signs the research behind each finding", () => {
     expect(signedClaims(first.finalization_receipt)).not.toHaveProperty("bl");
   });
 
+  it("keeps an outside reading out of AskRigor's signed full readings", () => {
+    const given = fixture();
+    const lead = receipt("full_text_lead", { doi: STUDY, state: "CANDIDATE_FOUND_FETCH_BLOCKED" });
+    const record = receipt("pubmed_record", { doi: STUDY, pmid: "123" });
+    for (const [records, depth] of [[[], "not_read"], [[record], "abstract_only"]] as const) {
+      const result = finalizeResearch(fixture({
+        receipts: [lead, ...records, ...given.receipts.slice(1)],
+        key_sources: [{ ...given.key_sources[0]!, status: "lead_only", read_depth: "full_text_read", other_route: "read" }],
+        findings_card: laterFindingsCardSchema.parse(card({ quote: { backing: undefined } })),
+      }), OPTIONS);
+      expect(result.next_steps).toEqual([]);
+      expect(result.findings_card).toMatchObject({ status: "checked", problems: [] });
+      expect(signedClaims(result.finalization_receipt).rd).toEqual([`1.1:${depth}:-`]);
+    }
+  });
+
   // Owner answer 254a: the threads AskRigor's reader read count as work a quick answer can't do, as studies it read do.
   it("counts the forum threads read for a forum signal as a verified basis, and names them in a paid save's offer", () => {
     const free = finalizeResearch(fixture({ findings_card: laterFindingsCardSchema.parse(card()) }), OPTIONS);

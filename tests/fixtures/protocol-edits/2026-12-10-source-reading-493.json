@@ -41,21 +41,21 @@
   },
   "universal": {
     "from": {
-      "version": "20.5.48",
-      "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
+      "version": "20.5.49",
+      "sha256": "86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31"
     },
     "to": {
-      "version": "20.5.49",
-      "sha256": "b6dbe904c3cbcf95e4f16dd28b786c5404eda43698786309e31d1211a40e4b82"
+      "version": "20.5.50",
+      "sha256": "c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5"
     },
     "edits": [
       [
-        "version=\"20.5.48\" revisionDate=\"2026-12-02\"",
-        "version=\"20.5.49\" revisionDate=\"2026-12-12\""
+        "version=\"20.5.49\" revisionDate=\"2026-12-09\"",
+        "version=\"20.5.50\" revisionDate=\"2026-12-17\""
       ],
       [
-        "<revision_history>\n<revision version=\"20.5.48\" priority=\"Critical\">\n",
-        "<revision_history>\n<revision version=\"20.5.49\" priority=\"Critical\">\nOwner answers 493 2b and 519a (12 Dec 2026): output_style gives the four reading levels and places the note beside the first use of each source as evidence.\n</revision>\n<revision version=\"20.5.48\" priority=\"Critical\">\n"
+        "<revision_history>\n<revision version=\"20.5.49\" priority=\"High\">\n",
+        "<revision_history>\n<revision version=\"20.5.50\" priority=\"Critical\">\nOwner answers 493 2b and 519a (12 Dec 2026): output_style gives the four reading levels and places the note beside the first use of each source as evidence.\n</revision>\n<revision version=\"20.5.49\" priority=\"High\">\n"
       ],
       [
         "Then give the details: what the user can do and the evidence, each with its limits; counts of what was read, caveats about the whole answer and offers of more research go last.",

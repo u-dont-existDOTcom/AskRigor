@@ -45,9 +45,9 @@ describe("canonical protocol loader", () => {
       protocol: "universal" as const,
       expected: {
         name: "AskRigor.com universal saved instructions",
-        version: "20.5.49",
-        revisionDate: "2026-12-12",
-        sha256: "b6dbe904c3cbcf95e4f16dd28b786c5404eda43698786309e31d1211a40e4b82"
+        version: "20.5.50",
+        revisionDate: "2026-12-17",
+        sha256: "c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5"
       }
     }
   ])("pins the released $protocol manifest to the canonical bytes", async ({ protocol, expected }) => {

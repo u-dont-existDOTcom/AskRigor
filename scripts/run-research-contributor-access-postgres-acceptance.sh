@@ -108,3 +108,71 @@ ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL="$reader_url" \
 DATABASE_URL="$admin_url" \
 ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
   npx tsx scripts/research-listener-postgres-acceptance.mts
+
+# Rehearse an image rollback last, leaving migration 0060 in place. The fixture is
+# the unmodified script from 6ad38dd8, also available in shallow CI checkouts.
+docker exec -i \
+  --env POSTGRES_USER=askrigor_migrator \
+  --env POSTGRES_DB=askrigor_living_evidence \
+  --env POSTGRES_PASSWORD_FILE=/tmp/migrator-password \
+  --env ASKRIGOR_RESEARCH_REVIEW_PASSWORD_FILE=/tmp/review-password \
+  "$container_name" sh -s < tests/fixtures/provision-research-review-role-pre-0060.sh
+
+# The old script predates the three new grants. Follow the rollback runbook.
+docker exec -i "$container_name" sh -c '
+  PGPASSWORD="$(cat /tmp/migrator-password)" exec psql -X -v ON_ERROR_STOP=1 \
+    -h 127.0.0.1 -U askrigor_migrator -d askrigor_living_evidence
+' <<'SQL'
+REVOKE EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[]),
+  living_evidence.decide_atlas_card_item_with_role(
+    integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text),
+  living_evidence.atlas_published_positions(text[])
+FROM askrigor_research_review;
+SQL
+
+docker exec -i "$container_name" sh -c '
+  PGPASSWORD="$(cat /tmp/review-password)" exec psql -X -v ON_ERROR_STOP=1 \
+    -h 127.0.0.1 -U askrigor_research_review -d askrigor_living_evidence
+' <<'SQL'
+BEGIN;
+DO $rollback$
+DECLARE
+  accepted_number text;
+  original_number text;
+  adopted record;
+  digest text;
+  reviewed_card integer;
+BEGIN
+  PERFORM * FROM living_evidence.decide_atlas_card_item(
+    9012, 'finding', 1, 'rejected', repeat('a', 64), 'Rollback rehearsal.', now(), NULL, NULL, NULL, NULL);
+  IF NOT EXISTS (
+    SELECT 1 FROM living_evidence.inspect_atlas_cards(ARRAY[9012])
+    WHERE card_number = 9012 AND item_kind = 'finding' AND item_number = 1
+      AND decision = 'rejected' AND owner_reason = 'Rollback rehearsal.'
+  ) THEN
+    RAISE EXCEPTION 'Legacy review role could not read back its decision after rollback';
+  END IF;
+  -- The old service supplies just the digest as argument two, with no publicationDigest key.
+  -- Exercise a signed decision and a legacy NULL digest (the old service only writes the latter).
+  FOREACH reviewed_card IN ARRAY ARRAY[9003, 9006] LOOP
+    digest := encode(sha256(convert_to('synthetic-publication-content:' || reviewed_card, 'UTF8')), 'hex');
+    SELECT public_number INTO STRICT accepted_number FROM living_evidence.inspect_atlas_cards(ARRAY[reviewed_card])
+      WHERE item_kind = 'finding' AND item_number = 1 AND decision = 'accepted';
+    SELECT publication_number INTO STRICT original_number FROM living_evidence.publish_atlas_findings(
+      70000 + reviewed_card, digest, '[{"findingNumber":1,"published":{},"state":"unreviewed"}]', now(), false)
+      WHERE outcome = 'published';
+    SELECT * INTO STRICT adopted FROM living_evidence.publish_atlas_findings(
+      reviewed_card, digest, jsonb_build_array(jsonb_build_object('findingNumber', 1, 'published', '{}'::jsonb,
+        'state', 'accepted', 'atlasNumber', accepted_number, 'shownBy', 'owner_action', 'reviewedDuplicate', true)),
+      now(), false);
+    IF adopted.outcome IS DISTINCT FROM 'reviewed_duplicate' OR adopted.publication_number <> original_number
+       OR adopted.card_number <> reviewed_card OR adopted.state <> 'accepted'
+       OR adopted.atlas_number IS DISTINCT FROM accepted_number THEN
+      RAISE EXCEPTION 'Legacy publish did not adopt the existing publication';
+    END IF;
+  END LOOP;
+END;
+$rollback$;
+ROLLBACK;
+SQL
+echo "PASS: pre-0060 review provisioning restores legacy decision, inspection and duplicate adoption on the migrated schema"

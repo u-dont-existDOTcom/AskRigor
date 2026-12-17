@@ -54,7 +54,10 @@ function codeSymbols(file: string, source: string): Set<string> {
 }
 
 /** The report and the registry tests use the same resolver. Parse a cited file at most once per run. */
-export function switchCitationProblems(registry: Registry): string[] {
+export function switchCitationProblems(
+  registry: Registry,
+  readSource = (file: string) => readFileSync(join(ROOT, file), "utf8"),
+): string[] {
   const problems: string[] = [];
   const documents = new Map<string, string[]>();
   const symbols = new Map<string, Set<string>>();
@@ -71,13 +74,13 @@ export function switchCitationProblems(registry: Registry): string[] {
       if (match[2] === "md") {
         if (!documents.has(file)) {
           // Cite the individual decision, never the area heading.
-          const source = readFileSync(join(ROOT, file), "utf8");
+          const source = readSource(file);
           documents.set(file, markdownAnchors(source, !file.startsWith("docs/design-decisions/")));
         }
         const count = documents.get(file)!.filter((id) => id === name).length;
         if (count !== 1) problems.push(`${at}: ${citation} has ${count} matching anchors, expected one`);
       } else {
-        if (!symbols.has(file)) symbols.set(file, codeSymbols(file, readFileSync(join(ROOT, file), "utf8")));
+        if (!symbols.has(file)) symbols.set(file, codeSymbols(file, readSource(file)));
         if (!symbols.get(file)!.has(name)) problems.push(`${at}: symbol missing in ${citation}`);
       }
     } catch (error) {

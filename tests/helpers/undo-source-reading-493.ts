@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 // Owner answer 493 2b (10 Dec 2026): how each source was read goes beside the source. The recorded edits take HRP
-// 20.6.54 to 20.6.55 and Universal 20.5.48 to 20.5.49; these helpers rewind them byte for byte, so a test that checks
+// 20.6.54 to 20.6.55 and Universal 20.5.49 to 20.5.50; these helpers rewind them byte for byte, so a test that checks
 // an earlier version's words reads that version. Other versions pass through.
 type Delta = { from: { version: string; sha256: string }; to: { version: string; sha256: string };
   edits: Array<[string, string]> };
@@ -26,8 +26,8 @@ export function undoSourceReading493Hrp(text: string): string {
   return rewind(text, record().hrp, "SOURCE_READING_493_HRP");
 }
 
-/** Universal 20.5.49 (owner answer 493 2b) back to 20.5.48, byte for byte. */
+/** Universal 20.5.50 (owner answer 493 2b) back to 20.5.49, byte for byte. */
 export function undoSourceReading493Universal(text: string): string {
-  if (!text.includes('version="20.5.49" revisionDate="2026-12-12"')) return text;
+  if (!text.includes('version="20.5.50" revisionDate="2026-12-17"')) return text;
   return rewind(text, record().universal, "SOURCE_READING_493_UNIVERSAL");
 }
