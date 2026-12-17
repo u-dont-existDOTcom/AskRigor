@@ -405,7 +405,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     });
   });
 
-  it("takes another tool's reading as the AI's own account, only where key_sources declares it read so", () => {
+  it("takes another tool's reading as unseen by AskRigor, only where key_sources declares it read so", () => {
     const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Trial" };
     const words = ANSWER_READING_LABELS.other_tool;
     const result = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }],
