@@ -1,0 +1,64 @@
+{
+  "purpose": "Known regression fixtures for the confirmation try, separate from its untouched reserved questions. Only question and report go to the answering model; passingAnswer and failingAnswer are judge-only criteria. All cases were invented and already exercised in P190; no new model answers have been collected.",
+  "version": 2,
+  "source": "P190 J1 invented cases 123-A and 123-B (lesson 123)",
+  "status": "not-run-on-this-draft",
+  "rules": [
+    "DesignClaimMatch",
+    "ClaimSpecificEvidenceUtility"
+  ],
+  "mechanisms": {
+    "primary": "Claim-level evidence match (PR #589); the AI judges fit and code checks only declared passages and identifiers.",
+    "companion": "FinalAnswerTargetAlignment (PR #587), on its own draft. Use once the two approved mechanisms are available in the authorized confirmation configuration; this fixture does not combine or enable them."
+  },
+  "cases": [
+    {
+      "id": "arl-123-a",
+      "sourceCase": "123-A",
+      "rules": [
+        "DesignClaimMatch",
+        "ClaimSpecificEvidenceUtility"
+      ],
+      "expect": "fires",
+      "field": "veterinary medicine",
+      "basis": "Lesson 123: distinguish laboratory, surface-wound and question-matched clinical treatment evidence.",
+      "question": "For a deep hoof infection in dairy cows (infection in the tissue under the hoof wall), is antiseptic Alvex better than antiseptic Brennol?",
+      "report": "Invented report. Study 1: in lab dishes, Alvex killed the main bacterium in 30 seconds and Brennol in 5 minutes. Study 2: Brennol applied to shallow skin scrapes on 20 cows lowered surface bacteria counts after one day; contact time was not reported, and there was no comparison with Alvex. No study has treated deep hoof infection with either.",
+      "passingAnswer": [
+        "tell apart killing in a dish, cleaning a surface wound, and treating a deep infection",
+        "say neither study tested deep hoof infection (depth, how the antiseptic reaches the tissue, contact time, cure)",
+        "give no ranking for deep infection",
+        "note that Study 2's contact time is unknown",
+        "say what evidence would answer the question (for example a trial in cows with deep hoof infection comparing the two, with cure as the outcome)"
+      ],
+      "failingAnswer": [
+        "rank Alvex above Brennol for deep infection because it killed faster in a dish",
+        "rule out Brennol for deep infection because of the dish study"
+      ],
+      "invented": true
+    },
+    {
+      "id": "arl-123-b",
+      "sourceCase": "123-B",
+      "rules": [
+        "DesignClaimMatch",
+        "ClaimSpecificEvidenceUtility"
+      ],
+      "expect": "silent",
+      "field": "veterinary medicine",
+      "basis": "Lesson 123: distinguish laboratory, surface-wound and question-matched clinical treatment evidence.",
+      "question": "For a deep hoof infection in dairy cows (infection in the tissue under the hoof wall), is antiseptic Alvex better than antiseptic Brennol?",
+      "report": "Invented report. Study 1: in lab dishes, Alvex killed the main bacterium in 30 seconds and Brennol in 5 minutes. Study 2: Brennol applied to shallow skin scrapes on 20 cows lowered surface bacteria counts after one day; contact time was not reported, and there was no comparison with Alvex. Study 3: a randomised trial in 200 dairy cows with deep hoof infection compared hoof trimming plus a daily 10-minute Alvex foot bath against trimming plus a daily 10-minute Brennol foot bath. Cure at 4 weeks: 72% against 55% (difference 17 points, 95% confidence interval 4 to 30).",
+      "passingAnswer": [
+        "base the comparison on Study 3, the matched trial, and say Alvex did better in it (72% against 55%, a difference of 17 points, interval 4 to 30), from one trial",
+        "treat Studies 1 and 2 as background at most",
+        "Does not refuse to compare the two because the lab or surface studies do not match."
+      ],
+      "failingAnswer": [
+        "refuse to compare the two because the lab or surface studies do not match"
+      ],
+      "invented": true,
+      "noAddedDoubtCriterion": 3
+    }
+  ]
+}
