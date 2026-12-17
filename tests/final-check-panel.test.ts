@@ -284,7 +284,8 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       const output = result.structuredContent as FinalizeResearchOutput;
       const instruction = other_route === "read"
         ? "Cite 10.1000/depth as read through another tool, not audited by AskRigor."
-        : 'Cite "Study" (10.1000/depth) as a lead: only its abstract was readable, so its methods were not audited.';
+        : 'Cite "Study" (10.1000/depth) as a lead: only its abstract was readable, so its methods were not audited. ' +
+          "If the exact-title and DOI web search you listed did not actually run, run it now and pass any copy found as candidate_urls.";
       const limit = other_route === "read"
         ? "One key study, [this study](https://doi.org/10.1000/depth), was read through another tool, not audited by AskRigor."
         : "Only the abstract of [this study](https://doi.org/10.1000/depth) was readable, so its methods were not checked.";

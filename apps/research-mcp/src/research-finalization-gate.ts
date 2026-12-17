@@ -232,6 +232,12 @@ const LEAD_RECEIPT_ID_SEARCH_RULE = joinRules(joinRules("A lead receipt needs th
   "exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then pass "),
   "the searches you actually ran as public_copy_search and any public copy found as candidate_urls.");
 
+// A receipt attests to the recorded queries, not that the AI actually ran them.
+const LEAD_SEARCH_REMINDER = joinRules("If the exact-title and DOI web search you listed did not actually run, ",
+  "run it now and pass any copy found as candidate_urls.");
+const LEAD_ID_SEARCH_REMINDER = joinRules("If the exact-title and PMCID (or PMID, when it has no PMCID) web search ",
+  "you listed did not actually run, run it now and pass any copy found as candidate_urls.");
+
 // Community evidence declared not relevant because the question has no real-world outcome: the answer says so in this
 // sentence, completed by the reason the call declares (owner question 125, from lesson #38, where a question whether
 // two product names meant the same thing was answered from chemistry alone and nothing showed the skip).
@@ -3486,6 +3492,7 @@ export function finalizeResearch(
     }
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
+    const leadSearchReminder = linkIds.some(isDoi) ? LEAD_SEARCH_REMINDER : LEAD_ID_SEARCH_REMINDER;
     if (ids.some((candidate) => leadIds.has(candidate))) {
       if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
       leadSources.push(source.id);
@@ -3504,7 +3511,7 @@ export function finalizeResearch(
       }
       const state = ids.map((candidate) => leadStates.get(candidate)).find((state) => state !== undefined);
       const limit = state === undefined ? rule`AskRigor did not obtain its full text` : limits[state] ?? rule`AskRigor did not obtain its full text`;
-      addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`);
+      addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited. ${leadSearchReminder}`);
       unreadStudies.set(id, state);
       continue;
     }
@@ -3525,7 +3532,7 @@ export function finalizeResearch(
         readings[index] = "other_tool";
         continue;
       }
-      addStep("declaration", joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `, "so its methods were not audited."));
+      addStep("declaration", joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `, "so its methods were not audited. ", leadSearchReminder));
       unreadStudies.set(id, "ROUTE_FAILED");
       continue;
     }

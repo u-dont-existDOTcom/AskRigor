@@ -40,6 +40,8 @@ import { COMPLETE_CHECKS_TIP } from "../apps/research-mcp/src/final-check-messag
 // Pinned word for word: a lead receipt is signed only with the exact searches recorded.
 const LEAD_RECEIPT_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact DOI and the exact title, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
 const LEAD_RECEIPT_ID_SEARCH_TEXT = "A lead receipt needs the public-copy search recorded: search for the exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
+const LEAD_SEARCH_REMINDER = "If the exact-title and DOI web search you listed did not actually run, run it now and pass any copy found as candidate_urls.";
+const LEAD_ID_SEARCH_REMINDER = "If the exact-title and PMCID (or PMID, when it has no PMCID) web search you listed did not actually run, run it now and pass any copy found as candidate_urls.";
 // The owner, 6 Nov 2026: a study the answer links that isn't a key source, with no receipt tying it, is a note.
 // The review of #422, fourth round: looking the study up comes first.
 const NOT_LOOKED_UP_NOTE = (names: string) => `The answer links ${names}, for which AskRigor has no receipt. Look each ` +
@@ -1725,7 +1727,8 @@ describe("finalize_research gate", () => {
     };
     const check = (input: Record<string, unknown>) => finalizeResearchRaw({ ...request, ...input }, options);
     const result = check({});
-    const citationNote = 'Cite "Study" (10.1016/j.joca.2020.01.001) as a lead: AskRigor did not obtain its full text, so its methods were not audited.';
+    const citationNote = 'Cite "Study" (10.1016/j.joca.2020.01.001) as a lead: AskRigor did not obtain its full text, ' +
+      `so its methods were not audited. ${LEAD_SEARCH_REMINDER}`;
     expect(result.notes).toContain(citationNote);
     expect(result.limits).not.toContain(citationNote);
     expect(result.limits).toEqual([FORUM_CAVEAT, leadCaveat, ...FIRST_PASS_CAVEATS]);
@@ -2138,7 +2141,8 @@ describe("finalize_research gate", () => {
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
       key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id, status: "lead_only" }] }, options);
     expect(result.status).toBe("ready_with_limits");
-    expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: ${limit}, so its methods were not audited.`);
+    expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: ${limit}, so its methods were not audited. ${LEAD_SEARCH_REMINDER}`);
+    expect(result.limits.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
     expect(result.limits).toContain(caveat);
     expect(result.next_steps).toEqual([]);
     expect([...result.notes, ...result.limits].join(" ")).not.toContain("not openly available");
@@ -2181,6 +2185,7 @@ describe("finalize_research gate", () => {
     expect(read.notes).toContain(`Cite ${id} as read through another tool, not audited by AskRigor.`);
     expect(read.limits).toContain(`One key study, ${LEAD_LINK}, was read through another tool, not audited by AskRigor.`);
     expect(read.limits.join(" ")).not.toContain("behind a login or subscription");
+    expect(read.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
     for (const other of ["unavailable", "cost", "none"] as const) {
       const lead = check(other);
       expect(lead.limits).toContain(`AskRigor found the full text of ${LEAD_LINK} behind a login or subscription, so its methods were not checked.`);
@@ -2208,6 +2213,8 @@ describe("finalize_research gate", () => {
     expect(tried.sources.lead_only).toEqual(["PMID: 31234567"]);
     expect(tried.limits).toContain("AskRigor's routes found no open copy of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/), " +
       "so its methods were not checked; an open copy may still exist elsewhere.");
+    expect(tried.notes).toContain('Cite "Study" (PMID: 31234567) as a lead: AskRigor\'s routes found no open copy, ' +
+      `so its methods were not audited. ${LEAD_ID_SEARCH_REMINDER}`);
     expect(JSON.stringify(tried)).not.toMatch(NO_DOI_WORDING);
   });
 
@@ -2237,7 +2244,8 @@ describe("finalize_research gate", () => {
         expect(result.status).toBe("ready_with_limits");
         expect(result.sources.lead_only).toEqual([id]);
         expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: a full-text service kept failing when AskRigor tried ` +
-          "to fetch it, so its methods were not audited.");
+          `to fetch it, so its methods were not audited. ${LEAD_SEARCH_REMINDER}`);
+        expect(result.limits.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
         expect(result.limits).toContain(caveat);
         expect(result.next_steps).toEqual([]);
       }
@@ -2299,6 +2307,7 @@ describe("finalize_research gate", () => {
       expect(result.sources.validated).toEqual([id]);
       expect(result.sources.lead_only).toEqual([]);
       expect(result.limits).not.toContain(caveat);
+      expect(result.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
     });
 
     it("groups several failed studies into one exact plural caveat", () => {
@@ -2592,6 +2601,8 @@ describe("finalize_research gate", () => {
       key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "4242", status: "lead_only" }]
     }, options);
     expect(byDoi.sources.lead_only).toEqual(["4242"]);
+    expect(byDoi.notes).toContain('Cite "Study" (4242) as a lead: AskRigor did not obtain its full text, ' +
+      `so its methods were not audited. ${LEAD_SEARCH_REMINDER}`);
   });
 
   it("never asks a source known only by PMCID for a DOI it does not have", () => {
