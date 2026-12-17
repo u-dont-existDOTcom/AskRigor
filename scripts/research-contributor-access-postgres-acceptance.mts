@@ -875,7 +875,7 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   const optedOut = key("opted-out");
   const absent = key("absent");
   const entry = { received_at: fresh, duration_ms: 20, tool: "search_pubmed",
-    outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
+    outcome: "error", app: "unknown", route: "/mcp/lean", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
     shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" },
   } satisfies ResearchErrorLogEntry;
   const preferenceCases = [
@@ -893,6 +893,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
     await expectPermissionDenied(() => restricted.query(`SELECT search_words FROM ${table}`));
     const current = await wordsAt(fresh);
     assert(current.rows.length === 1 && current.rows[0]?.search_words === null, "ERROR_LOG_INSERT_WRONG");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE received_at = $1`, [fresh])).rows[0]?.route === "/mcp/lean",
+      "ERROR_LOG_LEAN_ROUTE_WRONG");
 
     await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
       (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at, keep_failed_searches)
@@ -950,7 +952,9 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
       "(account_key,status,mode,activated_at,created_at,updated_at) " +
       "VALUES ($1,'ACTIVE','PAID_PRIVATE',$3,$3,$3),($2,'ACTIVE','PAID_PRIVATE',$3,$3,$3)", [key, dev, earlier]);
     assert(!await store.record(entry(key, earlier), false), "FULL_LOG_DEFAULT_OFF");
-    assert(await store.record(entry(dev, earlier), true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert(await store.record({ ...entry(dev, earlier), route: "/mcp/lean" }, true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE account_key = $1`, [dev])).rows[0]?.route === "/mcp/lean",
+      "FULL_LOG_LEAN_ROUTE_WRONG");
     assert(await service.setKeepFullCallLog(dev, false) && await count(dev) === 0, "FULL_LOG_OFF_DELETES");
     assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_EXPLICIT_OFF_OVERRIDES_DEV");
 
@@ -1076,7 +1080,8 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const entry = { accountKey, receivedAt: at, tool: "manage_research_access", action: "inspect",
     route: "/mcp" as const, chatgpt: true, outcome: "answered" as const, code: null, durationMs: 400 };
   await record.record(entry);
-  await record.record({ ...entry, accountKey: otherKey });
+  await record.record({ ...entry, accountKey: otherKey, route: "/mcp/lean" });
+  assert((await record.list(otherKey, at))[0]?.route === "/mcp/lean", "CALL_RECORD_LEAN_ROUTE_WRONG");
   const snapshot = async () => JSON.stringify({
     rows: (await admin.query(`SELECT * FROM ${SCHEMA}.research_call_record ORDER BY account_key, received_at`)).rows,
     table: (await admin.query(`SELECT c.oid, c.relfilenode, c.relacl, a.attname, a.atttypid, a.attnotnull

@@ -13,6 +13,25 @@
   },
   "switches": [
     {
+      "id": "lean-chatgpt",
+      "setting": "ASKRIGOR_LEAN_CHATGPT",
+      "modes": ["dev"],
+      "who": "dev",
+      "gates": "The separate /mcp/lean connector serves short descriptions to verified dev accounts.",
+      "owner_answer": "W40, 15 Dec 2026 (docs/design-decisions/releases.md#lean-chatgpt)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Compare the same questions blind in both ChatGPT connections, including first-call errors and total cost.",
+      "next_step_due": null,
+      "note": "Trial only. Unset disables the route.",
+      "code": [
+        "apps/research-mcp/src/server.ts#ASKRIGOR_LEAN_CHATGPT",
+        "apps/research-mcp/src/server.ts#leanAccount",
+        "apps/research-mcp/src/lean-tool-catalog.ts#leanPublication"
+      ]
+    },
+    {
       "id": "research-planner",
       "setting": "ASKRIGOR_RESEARCH_PLANNER",
       "modes": [
