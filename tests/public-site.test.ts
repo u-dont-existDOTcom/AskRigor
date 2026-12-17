@@ -372,7 +372,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 13, 2026");
+    expect(privacy).toContain("Effective December 17, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -398,13 +398,14 @@ describe("AskRigor public site", () => {
     // Two AI readings by Anthropic, each disclosed once: this one, and Atlas Release B's reading for claims about named
     // people (design of 19 Nov 2026, section 6; Codex's red team: "Anthropic also receives that memory"); and, once,
     // the Claude session that reads disputes for the owner (Fable's recheck of B, change 5).
-    expect(privacy.match(/Anthropic/gu)).toHaveLength(3);
+    // Owner answer 533 1a: the error-log maintainer login also shows Claude’s coordinator sessions search words.
+    expect(privacy.match(/Anthropic/gu)).toHaveLength(4);
     expect(privacy).toContain("AskRigor’s operator handles disputes with Claude, an AI model from Anthropic, which reads " +
       "disputes, with any link and email address given with them, for AskRigor’s owner.");
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 13, 2026");
+    expect(privacy).toContain("Effective December 17, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -413,7 +414,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 13, 2026",
+      "Effective December 17, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -478,6 +479,12 @@ describe("AskRigor public site", () => {
       "and which filters. It keeps no search words for YouTube searches, or for a search whose destination AskRigor can't tell.");
     expect(privacy).toContain("Only AskRigor's maintainers can read the error log, only to find and fix faults, and " +
       "AskRigor deletes each entry, and any copy it controls, within 30 days.");
+    // Owner answer 533 1a: proposed notice words, subject to the owner's release-question approval.
+    const disclosure = "<p>AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and " +
+      "fix faults. The read-only maintainer login shows those sessions the search words the error log holds. These " +
+      "words enter Claude’s model context and are kept in the coordinator’s session transcripts for up to 30 days.</p>";
+    expect(privacy).toContain("AskRigor deletes each entry, and any copy it controls, within 30 days.</p>" + disclosure);
+    expect(privacy.split(disclosure)).toHaveLength(2);
     expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
       '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
   });
@@ -552,7 +559,7 @@ describe("AskRigor public site", () => {
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 13, 2026",
+      "Effective December 17, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
