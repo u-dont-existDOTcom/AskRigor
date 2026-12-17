@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { undoSixMethodRules } from "./undo-six-method-rules.js";
+
 export function undoSpreadAndOnePersonTrials(text: string): string {
+  text = undoSixMethodRules(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-17"')) return text;
   const { hrp } = JSON.parse(readFileSync(new URL(
     "../fixtures/protocol-edits/2026-12-16-spread-and-one-person-trials.json", import.meta.url,
