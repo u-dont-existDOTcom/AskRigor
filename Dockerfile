@@ -28,6 +28,8 @@ COPY --from=build /app/project/FORUM_SIGNAL_MODULE.md ./project/FORUM_SIGNAL_MOD
 COPY --from=build /app/integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md ./integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md
 COPY --from=build /app/docs/switches.json ./docs/switches.json
 
+COPY scripts/read-research-error-log-maintainer.mts ./scripts/read-research-error-log-maintainer.mts
+
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-client && rm -rf /var/lib/apt/lists/*
 
 USER node

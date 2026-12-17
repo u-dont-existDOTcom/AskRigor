@@ -141,6 +141,7 @@ async function main(): Promise<void> {
     requiredEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL"),
     requiredEnv("ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL"),
     requiredEnv("ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL"),
+    requiredEnv("ASKRIGOR_ERROR_LOG_MAINTAINER_DATABASE_URL"),
   );
 }
 
@@ -149,7 +150,9 @@ async function verify(
   accessUrl: string,
   reviewUrl: string,
   readerUrl: string,
+  maintainerUrl: string,
 ): Promise<void> {
+  const maintainer = new Pool({ connectionString: maintainerUrl });
   const admin = new Pool({ connectionString: adminUrl });
   const restricted = new Pool({ connectionString: accessUrl });
   const reviewRestricted = new Pool({ connectionString: reviewUrl });
@@ -507,7 +510,7 @@ async function verify(
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
-    await verifyFullCallLogs({ admin, restricted, checks, accessUrl });
+    await verifyFullCallLogs({ admin, restricted, maintainer, checks, accessUrl });
     // The public user count (the owner's request of 20 Nov 2026): two aggregates, on the access role.
     await verifyUserCounts({ admin, restricted, checks });
     // Owner answer 303a: learn mode, a dev account's own menu choices, and the plan's lane in the call record (0035).
@@ -787,6 +790,7 @@ async function verify(
       writer.close(),
       reviewStore.close(),
       store.close(),
+      maintainer.end(),
       reviewRestricted.end(),
       restricted.end(),
       admin.end(),
@@ -924,8 +928,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   }
 }
 
-async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; checks: string[]; accessUrl: string }): Promise<void> {
-  const { admin, restricted, checks, accessUrl } = context;
+async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; maintainer: Pool; checks: string[]; accessUrl: string }): Promise<void> {
+  const { admin, restricted, maintainer, checks, accessUrl } = context;
   const table = SCHEMA + ".research_full_call_log";
   const store = new PostgresResearchFullCallLogStore(restricted, SCHEMA);
   const accountStore = new PostgresResearchContributorAccessStore({ connectionString: accessUrl, schema: SCHEMA });
@@ -1004,14 +1008,23 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
     const storedText = JSON.stringify(stored);
     assert(!/synthetic-log-db-fixture|account_key|client_id|authorization|access_token/.test(storedText), "SIGN_IN_LOG_PRIVATE_FIELDS");
 
-    await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_reader')" +
-      " THEN CREATE ROLE askrigor_error_log_reader NOLOGIN; END IF; END $$");
-    await admin.query("GRANT USAGE ON SCHEMA " + SCHEMA + " TO askrigor_error_log_reader");
-    await admin.query("GRANT SELECT ON " + table + ", " + errorTable + " TO askrigor_error_log_reader");
-    const reader = await admin.connect();
+    const reader = await maintainer.connect();
     try {
+      assert((await reader.query("SELECT current_user AS name")).rows[0]?.name === "askrigor_error_log_maintainer",
+        "ACTUAL_MAINTAINER_LOGIN");
+      assert((await reader.query("SHOW default_transaction_read_only")).rows[0]?.default_transaction_read_only === "on",
+        "MAINTAINER_READ_ONLY_DEFAULT");
       await reader.query("BEGIN READ ONLY");
-      await reader.query("SET LOCAL ROLE askrigor_error_log_reader");
+      // Exercise all four inherited migration-0055 functions on the same login. The existing
+      // test data below exercises the error and full-call readers through their real CLI formatter.
+      const reference = key.slice(0, 12);
+      await reader.query(`SELECT * FROM ${SCHEMA}.resolve_research_record_account($1)`, [reference]);
+      const record = await reader.query(`SELECT ${SCHEMA}.list_research_record($1) AS record`, [key]);
+      assert(Array.isArray(record.rows[0]?.record.groups), "MAINTAINER_RECORD_LIST");
+      await reader.query(`SELECT * FROM ${SCHEMA}.read_research_record_steps($1,'all',NULL,NULL,NULL,NULL,10,0,NULL,false)`, [key]);
+      const hints = await reader.query(`SELECT * FROM ${SCHEMA}.research_record_hint_counts($1,$2,$3)`,
+        [key, earlier, new Date(Date.parse(devRow.received_at) + 1_000)]);
+      assert(hints.rowCount === 5, "MAINTAINER_RECORD_HINTS");
       const printed: string[] = [];
       const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
       await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
@@ -1034,6 +1047,21 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
         (line) => printed.push(line));
       assert(isDeepStrictEqual(printed, [capMessage]), "FULL_LOG_READER_CAP_NOTICE_WITHOUT_DISPLAYED_ROWS");
       await reader.query("COMMIT");
+      // Default read-only alone is insufficient: ask for a read-write transaction and prove
+      // the login lacks table writes, raw record access, record erasure and SET ROLE.
+      for (const sql of [
+        `UPDATE ${errorTable} SET duration_ms = 1 WHERE false`,
+        `DELETE FROM ${table} WHERE false`,
+        `SELECT * FROM ${SCHEMA}.research_record_steps LIMIT 0`,
+        `SELECT * FROM ${SCHEMA}.research_use_accounts LIMIT 0`,
+        `SELECT ${SCHEMA}.delete_research_record('invalid','all',NULL)`,
+        "SET ROLE askrigor_error_log_reader",
+      ]) {
+        await reader.query("BEGIN READ WRITE");
+        try { await expectPermissionDenied(() => reader.query(sql)); }
+        finally { await reader.query("ROLLBACK"); }
+      }
+      checks.push("maintainer_real_login_reconciles_error_full_call_and_four_record_reads_without_writes");
     } finally { reader.release(); }
 
     await service.revoke(subject);
