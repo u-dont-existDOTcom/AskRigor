@@ -1004,14 +1004,18 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
       .map(({ textContent }) => textContent).find((line) => line.startsWith("What the AI says it read"));
     expect(words("ABSTRACT_ONLY")).toContain("(AskRigor's receipts show: only its abstract was readable)");
     expect(words("PARTIAL_TEXT_READABLE")).toContain("(AskRigor's receipts show: only part of its text was readable)");
-    expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, its full text needs a login or a subscription)");
+    expect(words("PAYWALL_OR_LOGIN_REQUIRED")).toContain("(AskRigor's receipts show: not read, a copy AskRigor tried needs a login or a subscription)");
     expect(words("CANDIDATE_FOUND_FETCH_BLOCKED")).toContain("(AskRigor's receipts show: not read, a possible public copy " +
       "was found but couldn't be fetched to check it)");
-    expect(words("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH")).toContain("(AskRigor's receipts show: not read, no public full " +
-      "text was found after an exact search)");
+    expect(words("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH")).toContain("(AskRigor's receipts show: not read, AskRigor's routes " +
+      "found no open copy they could read in full)");
+    expect(run("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "inaccessible").source_reading![0])
+      .toMatchObject({ reading: "inaccessible", shown: true });
+    expect(run("NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "secondary_only").source_reading![0])
+      .toMatchObject({ reading: "secondary_only", shown: false, receipts: "lead_no_copy_found" });
     expect(words("IDENTITY_MISMATCH")).toContain("(AskRigor's receipts show: not read, no copy found could be verified as " +
       "the same paper)");
-    expect(words("PROVIDER_UNAVAILABLE")).toContain("(AskRigor's receipts show: not read, no open full text was available)");
+    expect(words("PROVIDER_UNAVAILABLE")).toContain("(AskRigor's receipts show: not read, AskRigor did not obtain its full text)");
   });
 
   // Greptile's review of 12 Nov 2026: what another receipt shows read is still shown with such a lead beside it, and

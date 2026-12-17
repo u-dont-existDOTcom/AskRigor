@@ -243,6 +243,12 @@ const LEAD_RECEIPT_ID_SEARCH_RULE = joinRules(joinRules("A lead receipt needs th
   "exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then pass "),
   "the searches you actually ran as public_copy_search and any public copy found as candidate_urls.");
 
+// A receipt attests to the recorded queries, not that the AI actually ran them.
+const LEAD_SEARCH_REMINDER = joinRules("If the exact-title and DOI web search you listed did not actually run, ",
+  "run it now and pass any copy found as candidate_urls.");
+const LEAD_ID_SEARCH_REMINDER = joinRules("If the exact-title and PMCID (or PMID, when it has no PMCID) web search ",
+  "you listed did not actually run, run it now and pass any copy found as candidate_urls.");
+
 // Community evidence declared not relevant because the question has no real-world outcome: the answer says so in this
 // sentence, completed by the reason the call declares (owner question 125, from lesson #38, where a question whether
 // two product names meant the same thing was answered from chemistry alone and nothing showed the skip).
@@ -3574,12 +3580,13 @@ export function finalizeResearch(
     }
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
+    const leadSearchReminder = linkIds.some(isDoi) ? LEAD_SEARCH_REMINDER : LEAD_ID_SEARCH_REMINDER;
     if (ids.some((candidate) => leadIds.has(candidate))) {
       if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
       leadSources.push(source.id);
       const limits: Record<string, CheckRule> = {
-        NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`no public full text was found after an exact search`,
-        PAYWALL_OR_LOGIN_REQUIRED: rule`its full text needs a login or a subscription`,
+        NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy they could read in full`,
+        PAYWALL_OR_LOGIN_REQUIRED: rule`a copy AskRigor tried needs a login or a subscription`,
         CANDIDATE_FOUND_FETCH_BLOCKED: rule`a possible public copy was found, but AskRigor could not fetch it to check it`,
         ABSTRACT_ONLY: rule`only its abstract was readable`,
         PARTIAL_TEXT_READABLE: rule`only part of its text was readable`,
@@ -3591,8 +3598,9 @@ export function finalizeResearch(
         continue;
       }
       const state = ids.map((candidate) => leadStates.get(candidate)).find((state) => state !== undefined);
-      const limit = state === undefined ? rule`no open full text was available` : limits[state] ?? rule`no open full text was available`;
-      addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`);
+      const limit = state === undefined ? rule`AskRigor did not obtain its full text` : limits[state] ?? rule`AskRigor did not obtain its full text`;
+      const note = rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`;
+      addStep("declaration", read ? note : joinRules(note, " ", leadSearchReminder));
       unreadStudies.set(id, state);
       continue;
     }
@@ -3613,7 +3621,9 @@ export function finalizeResearch(
         readings[index] = "other_tool";
         continue;
       }
-      addStep("declaration", joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `, "so its methods were not audited."));
+      const note = joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `,
+        "so its methods were not audited.");
+      addStep("declaration", read ? note : joinRules(note, " ", LEAD_SEARCH_REMINDER));
       unreadStudies.set(id, "ROUTE_FAILED");
       continue;
     }
@@ -7520,9 +7530,10 @@ function unreadStudiesCaveats(studies: ReadonlyMap<string, string | undefined>):
     const listed = links.length === 1 ? links[0]! : `${links.slice(0, -1).join(", ")} and ${links.at(-1)}`;
     // A study read through another tool was read: the sentence says by what, and that AskRigor did not audit it.
     if (reason === "OTHER_TOOL") return `${(links.length === 1 ? one : several).replace("{links}", () => listed)}.`;
+    const mayExistElsewhere = reason === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" || reason === "PAYWALL_OR_LOGIN_REQUIRED";
     return links.length === 1
-      ? `${one.replace("{links}", () => listed)}, so its methods were not checked.`
-      : `${several.replace("{links}", () => listed)}, so their methods were not checked.`;
+      ? `${one.replace("{links}", () => listed)}, so its methods were not checked${mayExistElsewhere ? "; an open copy may still exist elsewhere" : ""}.`
+      : `${several.replace("{links}", () => listed)}, so their methods were not checked${mayExistElsewhere ? "; open copies may still exist elsewhere" : ""}.`;
   });
 }
 
@@ -7533,7 +7544,15 @@ const UNREAD_STUDY_REASONS: Readonly<Record<string, readonly [string, string]>> 
     "AskRigor could not fetch the full text of {links} because a full-text service kept failing",
     "AskRigor could not fetch the full texts of {links} because full-text services kept failing"
   ],
-  UNAVAILABLE: ["The full text of {links} was not openly available", "The full texts of {links} were not openly available"],
+  NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: [
+    "AskRigor's routes found no open copy of {links} that they could read in full",
+    "AskRigor's routes found no open copies of {links} that they could read in full"
+  ],
+  PAYWALL_OR_LOGIN_REQUIRED: [
+    "A copy of {links} that AskRigor tried needs a login or a subscription",
+    "Copies of {links} that AskRigor tried need a login or a subscription"
+  ],
+  UNAVAILABLE: ["AskRigor did not obtain the full text of {links}", "AskRigor did not obtain the full texts of {links}"],
   OTHER_TOOL: [
     "One key study, {links}, was read through another tool (not audited, unseen by AskRigor)",
     "Key studies {links} were read through another tool (not audited, unseen by AskRigor)"
