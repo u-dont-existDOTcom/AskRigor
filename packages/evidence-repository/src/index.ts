@@ -387,6 +387,7 @@ export {
   type AtlasChangeKind,
   type AtlasClaimType,
   type AtlasDecideInput,
+  type AtlasReviewerRole,
   type AtlasDecisionView,
   type AtlasFindingDirection,
   type AtlasFindingIntent,

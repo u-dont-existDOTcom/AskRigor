@@ -273,12 +273,14 @@ describe("later_inputs (owner answer 189a)", () => {
         "candidate_list"]
         // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the discovery search.
         : operation.name === "survey_youtube_community" || operation.name === "search_reddit_threads" ? ["discovery"]
+        : operation.name === "extract_youtube_video_claims" ? ["claim_domain"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
         : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
         // AskRigor#527 (owner answer 424a): the open discovery search's mark, and its order.
         : operation.name === "search_pubmed" || operation.name === "search_clinical_trials" ? ["discovery", "sort"]
         // The owner regressions on #412's build: doi's newer form, with the "<" and ">" of older SICI-form DOIs.
-        : operation.name === "acquire_open_full_text" ? ["doi"]
+        : operation.name === "acquire_open_full_text" ? ["doi", "table_figures"]
+        : operation.name === "continue_open_full_text" ? ["table_figures"]
         // Owner answer 219b: the findings card's newer form, with each finding's YouTube-comments declaration.
         // Owner answer 237a: the source lines. Owner answer 249a: the study map. 5 Nov 2026: user_observations' newer form,
         // the leads people's reports raised, with the study search that followed each, and how each key source was read;
@@ -286,7 +288,7 @@ describe("later_inputs (owner answer 189a)", () => {
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
         : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
-        : operation.name === "finalize_research" ? ["full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
+        : operation.name === "finalize_research" ? ["balance", "full_research_pending", "community_reading", "material_identity", "reported_execution", "textual_absences",
           "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading",
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
@@ -303,7 +305,9 @@ describe("later_inputs (owner answer 189a)", () => {
           // Atlas news, stage 1: the owner's news check's card, staged privately for the day's call.
           "news_card",
           // AskRigor#527 (owner answer 424a): whether the question was open, and what its discovery search turned up.
-          "open_discovery"]
+          "open_discovery",
+          // Owner answer 482c: the health-and-safety declaration.
+          "health_question"]
           : operation.name === "save_research_findings" ? ["findings_card"]
           // The recheck of 5 Nov 2026: a test run's audits are marked, so nothing of them is held for the review inbox.
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
@@ -315,7 +319,9 @@ describe("later_inputs (owner answer 189a)", () => {
               "pauseMinutes",
               // Owner answers 413a and 412a: a dev account's test window for the two switches, and the AI's word that it
               // holds HRP's core.
-              "researchTrial", "hrpCoreHeld"]
+              "researchTrial", "hrpCoreHeld",
+              // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
+              "health_question"]
               : operation.name === "review_research_contribution" ? ["topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
@@ -585,5 +591,31 @@ describe("later_inputs (owner answer 189a)", () => {
     const wrong = { ...card, findings: [{ ...CARD.findings[0], draws_on_youtube_comments: "yes" }] };
     expect(text(await save.execute({ ...base, later_inputs: { findings_card: wrong } }, {} as never)))
       .toContain("later_inputs.findings_card.findings[0].draws_on_youtube_comments");
+  });
+});
+
+describe("the call-local balance declaration", () => {
+  const outcome = { outcome: "Inférence", kind: "wanted", state: "none_found" };
+  const data = { applies: true, outcomes: [outcome], sources: [{ id: "work", side: "both" }],
+    nonaction: "not_searched", same_group: "given" };
+  it("accepts the two alternatives and enforces the bounds", () => {
+    const valid = (value: unknown) => laterInputs.balanceSchema.safeParse(value).success;
+    expect(valid(data)).toBe(true);
+    expect(valid({ ...data, outcomes: Array(20).fill({ ...outcome, outcome: "x".repeat(120) }) })).toBe(true);
+    expect(valid({ applies: false, reason: "x".repeat(200) })).toBe(true);
+    for (const bad of [{ applies: false }, { applies: false, reason: "x".repeat(201) },
+      { applies: false, reason: "a\nb" }, { ...data, outcomes: [] }, { ...data, outcomes: Array(21).fill(outcome) },
+      { ...data, outcomes: [{ ...outcome, outcome: "x".repeat(121) }] }, { ...data, sources: [{ id: "q", side: "none" }] },
+      { ...data, nonaction: "yes" }, { ...data, same_group: false }]) expect(valid(bad)).toBe(false);
+  });
+
+  it("keeps the raw declaration out of every ordinary input, good or bad", () => {
+    for (const balance of [data, null, false, "x"]) {
+      const raw = { balance, later_inputs: { balance, findings_save: "off" }, answer_draft: "D", research_target: "Q" };
+      expect(laterInputs.splitBalance(raw)).toEqual({ declaration: balance, ordinary: {
+        later_inputs: { findings_save: "off" }, answer_draft: "D", research_target: "Q",
+      } });
+      expect(parseFinalizeResearchInput(raw)).toEqual(parseFinalizeResearchInput(laterInputs.splitBalance(raw).ordinary));
+    }
   });
 });

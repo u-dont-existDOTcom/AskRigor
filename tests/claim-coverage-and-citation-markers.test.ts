@@ -108,6 +108,29 @@ function fixture(overrides: Partial<FinalizeResearchInput> & { later_inputs?: Re
 }
 
 describe("finalize_research (AskRigor#431)", () => {
+  it("keeps the newest list in each domain and requires distinct statuses even for the same video", () => {
+    const original = fixture();
+    const receipts = [...original.receipts, issueResearchReceipt("youtube_video_claims",
+      { video: VIDEO, mode: "claims", claim_domain: "other", n: 2 }, { secret: SECRET })];
+    const check = (ids: string[]) => finalizeResearch({ ...original, receipts, later_inputs: {
+      claim_coverage: ids.map((claim_id) => ({ claim_id, status: "assessed" })),
+    } } as never, { secret: SECRET, findings: "closed" });
+    const health = [1, 2, 3].map((i) => `${VIDEO}#${i}`);
+    const broader = [1, 2].map((i) => `${VIDEO}:other#${i}`);
+    const missingHealth = check(broader);
+    expect(missingHealth.notes?.join("\n")).toContain(`3 have no status in later_inputs.claim_coverage (${health.join(", ")})`);
+    expect(check(health).notes?.join("\n")).toContain(`2 have no status in later_inputs.claim_coverage (${broader.join(", ")})`);
+    const all = check([...health, ...broader]);
+    expect(all.notes?.join("\n")).not.toContain("claim_coverage");
+    expect(all.status).toBe(missingHealth.status);
+    expect(missingHealth.next_steps.join("\n")).not.toContain("claim_coverage");
+    expect(extractedClaimIds([
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", n: "3", t: "1" } },
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", claim_domain: "other", n: "2", t: "2" } },
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", claim_domain: "other", n: "0", t: "3" } },
+    ])).toEqual(health);
+  });
+
   it("notes the claims with no status, and holds nothing back for them", () => {
     const result = finalizeResearch({ ...fixture(), later_inputs: {
       claim_coverage: [{ claim_id: `${VIDEO}#1`, status: "assessed" }, { claim_id: `${VIDEO}#3`, status: "not_addressed" }],

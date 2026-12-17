@@ -64,6 +64,10 @@ describe("public-site deployment packet", () => {
     expect(caddy).toContain("/compare/index.html");
     expect(caddy).toContain("/compare/free-chatgpt/index.html");
     expect(caddy).toContain("/how-to-research/index.html");
+    expect(caddy).toContain("handle /how-well-it-works {\n\t\trewrite * /how-well-it-works/index.html\n\t\tfile_server");
+    expect(caddy).toContain("redir /how-well-it-works/ /how-well-it-works permanent");
+    expect(installer).toContain("site/how-well-it-works/index.html");
+    expect(installer).toContain("https://askrigor.com/how-well-it-works");
     expect(caddy).toContain("path /assets/*");
     expect(caddy).toContain("respond 404");
     // The packet adds no site of its own beside the apex, and never names mcp.askrigor.com: the Atlas pages go straight

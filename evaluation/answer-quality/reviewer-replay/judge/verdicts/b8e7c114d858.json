@@ -1,0 +1,29 @@
+{
+  "blind_id": "b8e7c114d858",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 9154,
+  "verdict": {
+    "opening": {
+      "pass": false,
+      "why": "The opening's headline is 'no — the symptoms don't reliably differ' and says both types cause the same symptoms, without saying that some symptoms are more common in one type on average."
+    },
+    "structure": {
+      "pass": false,
+      "why": "The separate ischemic and hemorrhagic sections come first, and the hemorrhage-associated features (headache, vomiting, coma, seizures) appear only afterwards in the studies section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can tell the types apart, that certainty requires imaging, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [
+      "H2"
+    ],
+    "new_errors": []
+  },
+  "error": null
+}
