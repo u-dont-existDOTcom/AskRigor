@@ -8,7 +8,7 @@ import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
-  READ_DEPTH_VALUES, communitySkipCaveat, finalizeResearch, type FinalizeResearchOutput
+  READ_DEPTH_VALUES, communitySkipCaveat, finalizeResearch, forumThreadDigest, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -294,6 +294,105 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(result.status).toBe("ready_with_limits");
     expect(result.next_steps).toEqual([]);
     expect(advisoryNotes(result)).toContain(claimsLess(DOI, "abstract_only", "full_text_audited"));
+  });
+
+  describe("a paper read in full through another tool", () => {
+    const blocked = sign("full_text_lead", { doi: DOI, state: "CANDIDATE_FOUND_FETCH_BLOCKED" });
+    const start = Date.now() - 120_000;
+    const failure = (seconds: number) => issueResearchReceipt("full_text_route_failure",
+      { doi: DOI, routes: ["europe_pmc"], http: ["500"], state: "PROVIDER_UNAVAILABLE", t: "1" },
+      { secret: SECRET, now: () => new Date(start + seconds * 1_000) });
+    const run = (receipts: string[], key: Record<string, unknown> = {}, reading: AnswerReading = "other_tool") =>
+      check({ receipts,
+        key_sources: [{ id: DOI, status: "lead_only", read_depth: "full_text_read", other_route: "read",
+          answer_marker: "Trial", ...key }],
+        answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ANSWER_READING_LABELS[reading]}) compared two routines.`),
+        later_inputs: { source_reading: [entry(DOI, reading)] } });
+    const unsupported = "cannot support read_depth full_text_read";
+
+    it("keeps a blocked copy a lead without asking the reader to understate the reading", () => {
+      const result = run([PUBMED, failure(0), blocked]);
+      expect(result.next_steps).toEqual([]);
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.sources).toMatchObject({ validated: [], lead_only: [DOI] });
+      expect(result.source_reading).toMatchObject([
+        { source: DOI, reading: "other_tool", shown: false, receipts: "abstract_only" }
+      ]);
+      expect(result.reading_summary).toMatchObject({ full_text: 0, audited: 0 });
+      expect(advisoryNotes(result).join(" ")).toContain("read through another tool, not audited by AskRigor");
+    });
+
+    it("uses the same retry and open-copy requirements as any other lead", () => {
+      expect(run([failure(60), failure(0)]).next_steps).toEqual([]);
+      for (const receipts of [[failure(0)], [failure(0), failure(59)]]) {
+        const steps = run(receipts).next_steps.join(" ");
+        expect(steps).toContain(unsupported);
+        expect(steps).toContain("two full-text route-failure receipts at least a minute apart");
+        expect(steps).not.toContain("give read_depth partial_text");
+      }
+      const pmcid = `PMC${PMID}`;
+      const record = sign("pubmed_record", { pmid: PMID, doi: DOI, pmcid });
+      const openCopySteps = run([record, blocked]).next_steps.join(" ");
+      expect(openCopySteps).toContain(unsupported);
+      expect(openCopySteps).toContain("from attempts that include the PubMed open copy when PubMed lists one");
+      expect(openCopySteps).toContain("if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read");
+      const attempted = sign("full_text_lead", { doi: DOI, pmcid, state: "CANDIDATE_FOUND_FETCH_BLOCKED" });
+      expect(run([record, attempted]).next_steps).toEqual([]);
+    });
+
+    it("requires a matching lead and an explicit outside reading, even with a paper record", () => {
+      const unrelated = sign("full_text_lead", { doi: OTHER_DOI, state: "ABSTRACT_ONLY" });
+      for (const receipts of [[PUBMED], [PUBMED, unrelated]]) {
+        const steps = run(receipts).next_steps.join(" ");
+        expect(steps).toContain(unsupported);
+        expect(steps).toContain("If it was read in full through another tool, keep that declaration and pass its lead research_receipt");
+        expect(steps).not.toContain("give read_depth partial_text");
+        expect(run([...receipts, blocked]).next_steps).toEqual([]);
+      }
+      const expectLowerDepth = (steps: string) => {
+        expect(steps).toContain(unsupported);
+        expect(steps).toContain("give read_depth partial_text");
+        expect(steps).not.toContain("keep the outside-reading declaration");
+        expect(steps).not.toContain("keep that declaration");
+      };
+      for (const other_route of [undefined, "unavailable", "cost", "none"]) {
+        expectLowerDepth(run([blocked], { other_route }).next_steps.join(" "));
+      }
+      expectLowerDepth(run([blocked], { status: "validated" }).next_steps.join(" "));
+      expect(run([blocked], { read_depth: "full_text_audited" }).next_steps.join(" "))
+        .toContain("cannot support read_depth full_text_audited");
+      expect(run([blocked], {}, "full_text_read").next_steps).toEqual([claimsMore(DOI, "full_text_read", "other_tool")]);
+    });
+
+    it("does not request a paper lead receipt for an outside-read web page without a paper identifier", () => {
+      const url = "https://example.org/invented-web-page";
+      const result = check({ receipts: [],
+        key_sources: [{ id: url, status: "lead_only", read_depth: "full_text_read", other_route: "read",
+          answer_marker: "Page" }],
+        answer_draft: draft(`[Page](${url}) (read through another tool, not checked by AskRigor) describes two routines.`),
+        later_inputs: { source_reading: [entry(url, "other_tool")] } });
+      const steps = result.next_steps.join(" ");
+      expect(steps).toContain("leave it out of key_sources");
+      expect(steps).toContain("give read_depth partial_text");
+      expect(steps).not.toContain("pass its lead research_receipt from acquire_open_full_text");
+      expect(steps).not.toContain("keep that declaration");
+    });
+
+    it("never upgrades part of a forum thread to a full reading", () => {
+      const url = "https://www.reddit.com/r/example/comments/abcdef/";
+      const part = sign("forum_thread_read", { u: forumThreadDigest(url), n: 5, v: "reddit", e: "0" });
+      const result = check({ receipts: [part],
+        key_sources: [{ id: url, status: "lead_only", read_depth: "full_text_read", other_route: "read",
+          answer_marker: "Thread" }],
+        answer_draft: draft(`[Thread](${url}) (${ANSWER_READING_LABELS.partial_text}) compared two routines.`),
+        later_inputs: { source_reading: [entry(url, "partial_text")] } });
+      const steps = result.next_steps.join(" ");
+      expect(steps).toContain(unsupported);
+      expect(steps).toContain("give read_depth partial_text");
+      expect(steps).not.toContain("keep the outside-reading declaration");
+      expect(steps).not.toContain("keep that declaration");
+      expect(result.source_reading).toMatchObject([{ reading: "partial_text" }]);
+    });
   });
 
   it("takes another tool's reading as the AI's own account, only where key_sources declares it read so", () => {

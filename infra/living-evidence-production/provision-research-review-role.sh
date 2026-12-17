@@ -57,10 +57,14 @@ GRANT EXECUTE ON FUNCTION living_evidence.decide_research_contribution_proposal(
 ) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_research_contribution_context(uuid)
   TO askrigor_research_review;
-GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards(integer[])
-  TO askrigor_research_review;
-GRANT EXECUTE ON FUNCTION living_evidence.decide_atlas_card_item(
+REVOKE EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards(integer[]) FROM askrigor_research_review;
+REVOKE EXECUTE ON FUNCTION living_evidence.decide_atlas_card_item(
   integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text
+) FROM askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[])
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.decide_atlas_card_item_with_role(
+  integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text
 ) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.record_atlas_finding_intent(
   uuid, text, text, jsonb, text, text, timestamptz, uuid
@@ -98,6 +102,8 @@ GRANT EXECUTE ON FUNCTION living_evidence.erase_atlas_publication_texts(text, ti
 GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_publication_topic(text, text, text)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_caller_reviewed_topic(text, text, text, text)
+  TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.atlas_published_positions(text[])
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_comments(boolean, bigint, integer)
   TO askrigor_research_review;

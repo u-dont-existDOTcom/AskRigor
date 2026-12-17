@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "first-pass",
+  "arm": "R0",
+  "model_requested": "claude-sonnet-5-5",
+  "prompt_sha256": "d95854be8a7864185bfd1d610157ab87c99e47ac1b04b0ef8efa8481d6062730",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:31:04.129Z",
+  "wall_ms": 9587,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-sonnet-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Yes, on average people understand somewhat more when they read on paper, though the advantage is small.**\\n\\nA meta-analysis of studies published from 2000 to 2017 that compared comparable texts on paper and on digital devices (54 studies with 171,055 participants; [Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor) found an advantage for paper (Hedges' g = −0.21). I did not check who funded it.\\n\\n- The advantage was larger when reading was time-limited than when it was self-paced.\\n- It held in studies using informational texts but not in those using only narrative texts.\\n- It grew over the years studied.\\n\\nSo for informational texts, especially under time pressure, comprehension tends to be somewhat better on paper. For stories or relaxed, self-paced reading, this review does not show a paper advantage. Screens still have practical strengths such as search, adjustable text size and instant availability, but those are not what the review measured.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\\n\\nTwo questions that would change how this applies to you:\\n1. What are you reading, and under what conditions? For example, a dense study text under a deadline, or a novel at leisure. The first is where paper helped most.\\n2. Who is the reader? For example, a school student, a university student or an adult at work. I have not broken the results down by age here, so tell me if you want me to check.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 8643,
+    "num_turns": 1,
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "notional_list_cost_usd": 0.011580100000000001
+  },
+  "stderr_tail": ""
+}

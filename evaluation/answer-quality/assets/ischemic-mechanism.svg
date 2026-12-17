@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="410" viewBox="0 0 640 410" role="img" aria-labelledby="title desc">
+  <title id="title">Ischemic stroke: blocked blood flow</title>
+  <desc id="desc">Schematic showing a clot blocking an artery, so the brain tissue beyond the blockage gets less blood. Not to scale.</desc>
+  <rect width="640" height="410" rx="22" fill="#F7FAFC"/>
+  <text x="32" y="48" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#18324B">Ischemic stroke</text>
+  <text x="32" y="80" font-family="Arial, sans-serif" font-size="20" fill="#425466">A blockage reduces blood flow to part of the brain</text>
+  <rect x="32" y="138" width="576" height="84" rx="42" fill="#E9A0A0" stroke="#8F4141" stroke-width="5"/>
+  <rect x="46" y="160" width="548" height="40" rx="20" fill="#FCE7E7"/>
+  <path d="M84 180 H250 M270 180 H292" stroke="#9B4141" stroke-width="9" stroke-linecap="round"/>
+  <path d="M236 165 L254 180 L236 195" fill="none" stroke="#9B4141" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M312 152 C330 144 356 152 362 170 C368 190 354 208 334 211 C314 213 300 200 301 182 C302 168 304 158 312 152 Z" fill="#6B3B2D" stroke="#4B261E" stroke-width="4"/>
+  <path d="M380 180 H420" stroke="#9B4141" stroke-width="5" stroke-dasharray="7 11" opacity=".45"/>
+  <path d="M432 180 H462" stroke="#9B4141" stroke-width="4" stroke-dasharray="4 11" opacity=".25"/>
+  <text x="332" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#5A3027">Clot blocks the artery</text>
+  <path d="M332 128 V146" stroke="#5A3027" stroke-width="2"/>
+  <path d="M452 222 L470 246" stroke="#52758E" stroke-width="3" stroke-dasharray="6 6"/>
+  <ellipse cx="500" cy="302" rx="110" ry="58" fill="#DCEAF4" stroke="#52758E" stroke-width="3"/>
+  <text x="500" y="298" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#244B67">Brain tissue</text>
+  <text x="500" y="324" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#244B67">gets less blood</text>
+  <text x="32" y="394" font-family="Arial, sans-serif" font-size="16" fill="#5B6B7A">Schematic only · not to scale · explains the mechanism, not a diagnosis</text>
+</svg>

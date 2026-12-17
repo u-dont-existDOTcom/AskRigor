@@ -537,7 +537,7 @@ describe("waiting for the addition request (owner answer 497b)", () => {
 
 describe("the third arm's switch (owner answer 497b)", () => {
   const TRIAL: ResearchSwitchModes = { claimAccounting: "off", hrpCore: "off", indirectEvidence: "off", fullProtocol: "off",
-    closingComparison: "off", geminiFinalCheck: "off", ownAiPlanner: "trial" };
+    closingComparison: "off", geminiFinalCheck: "off", healthDeclaration: "off", ownAiPlanner: "trial" };
   const base = { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30 };
 
   it("is off when a window leaves it out, and holds only with the own-AI arm on a server in trial mode", () => {

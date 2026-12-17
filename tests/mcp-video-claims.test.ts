@@ -19,11 +19,13 @@ import {
   parseVideoReference,
   type VideoClaimsToolDependencies
 } from "../apps/research-mcp/src/gemini-video-tool.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 const SECRET = "video-claims-test-secret-0123456789abcdef";
+const OUTSIDE_HEALTH_GUIDANCE = 'For a question outside health, call extract_youtube_video_claims with the video and later_inputs.claim_domain: "other"; each reading counts the whole video against the shared daily limit.';
 const VIDEO = "dQw4w9WgXcQ";
 const REPORT = {
   spoken_language: "en",
@@ -163,6 +165,25 @@ describe("extract_youtube_video_claims", () => {
     ]) {
       expect(extractYoutubeVideoClaimsInputSchema.safeParse(input).success, JSON.stringify(input)).toBe(false);
     }
+  });
+
+  it("accepts only a fixed domain on a new whole-video reading, never a prompt or a change on resume", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const reader = withLaterInputs("extract_youtube_video_claims", extractYoutubeVideoClaimsInputSchema, execute);
+    for (const claim_domain of ["health", "other"]) {
+      await reader.execute({ video: VIDEO, later_inputs: { claim_domain } });
+      expect(execute.mock.lastCall).toEqual([{ video: VIDEO, claim_domain }, undefined]);
+    }
+    execute.mockClear();
+    for (const args of [
+      { video: VIDEO, later_inputs: { claim_domain: "the person's question" } },
+      { video: VIDEO, later_inputs: { claim_domain: "other", prompt: "a private message" } },
+      { video: VIDEO, at: "01:23", later_inputs: { claim_domain: "other" } },
+      { continuation_token: "token", later_inputs: { claim_domain: "health" } },
+    ]) {
+      expect((await reader.execute(args)).isError).toBe(true);
+    }
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it("runs only with a key declared unbilled, before any lookup or charge", async () => {
@@ -306,7 +327,61 @@ describe("extract_youtube_video_claims", () => {
     expect(output).not.toHaveProperty("caveats");
     expect(output.source_note).toMatch(/^Gemini's transcription and description of the video, not checked by AskRigor/u);
     expect(output.source_note).toContain("read its description with get_youtube_video for affiliate links");
+    expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 2 });
+  });
+
+  it("keeps explicit health identical to the default, including empty and silent results", async () => {
+    for (const report of [REPORT, { ...REPORT, claims: [] }, { ...REPORT, claims: [], spoken_language: "zxx" }]) {
+      const { deps } = dependencies();
+      deps.advance.mockResolvedValue(complete(report));
+      const original = await extractYoutubeVideoClaims({ video: VIDEO }, deps);
+      const health = await extractYoutubeVideoClaims({ video: VIDEO, claim_domain: "health" }, deps);
+      expect(JSON.stringify(health)).toBe(JSON.stringify(original));
+      expect(deps.advance.mock.calls[1]).toEqual(deps.advance.mock.calls[0]);
+      expect(text(health)).toContain("health claim");
+    }
+  });
+
+  it("keeps a wider reading through a signed continuation without charging twice", async () => {
+    const { deps, charge } = dependencies();
+    deps.advance.mockResolvedValue(progress(0));
+    const first = await extractYoutubeVideoClaims({ video: VIDEO, claim_domain: "other" }, deps);
+    const token = first.result.structuredContent!.continuation_token as string;
+    expect(first.result.structuredContent).toMatchObject({ status: "pending", claim_domain: "other" });
+    expect(decodeVideoContinuation(token, SECRET, deps.now()).request).toEqual({
+      mode: "claims", video_id: VIDEO, claim_domain: "other"
+    });
+    const quote = "Ce pont est le plus ancien de la ville.";
+    deps.advance.mockResolvedValueOnce(complete({
+      ...REPORT, spoken_language: "fr", claims: [{ start: "00:12", speaker: "guest", quote,
+        claim: "This is the oldest bridge in town.", evidence: "none", evidence_detail: "", specifics: [] }],
+      sponsorships: [], on_screen_citations: [],
+    }));
+    const done = await extractYoutubeVideoClaims({ continuation_token: token }, deps);
+    expect(text(done)).toContain("claims of any kind, not health claims only");
+    expect(text(done)).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
+    expect(text(done)).toContain(`listed (${VIDEO}:other#1)`);
+    expect(done.result.structuredContent).toMatchObject({
+      status: "complete", claim_domain: "other", spoken_language: "fr", coverage: "whole_video",
+      claims: [{ id: `${VIDEO}:other#1`, speaker: "guest", quote, link: `https://www.youtube.com/watch?v=${VIDEO}&t=12s` }]
+    });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", claim_domain: "other", n: 1 });
+    expect(charge).toHaveBeenCalledExactlyOnceWith(900);
+  });
+
+  it("distinguishes silence from no listed claim outside health", async () => {
+    for (const spoken_language of ["fr", "", "zxx"]) {
+      const { deps } = dependencies();
+      deps.advance.mockResolvedValueOnce(complete({ ...REPORT, spoken_language, claims: [] }));
+      const done = await extractYoutubeVideoClaims({ video: VIDEO, claim_domain: "other" }, deps);
+      const empty = spoken_language === "zxx" ? "no_speech" : "no_claims_listed";
+      expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", claim_domain: "other", n: 0, empty });
+      expect(done.result.structuredContent).toMatchObject({ status: "empty", claim_domain: "other", empty_reason: empty });
+      expect(text(done)).toContain(empty === "no_speech" ? "heard nobody speak" : "may have missed claims");
+      expect(text(done)).toContain("claims of any kind");
+      expect(text(done)).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
+    }
   });
 
   it("asks about one moment in the fixed form", async () => {
@@ -355,6 +430,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output).not.toHaveProperty("speech");
     expect(text(done)).toMatch(/^Gemini read the whole video \(00:00 to 03:36\) and listed no health claim \(status empty: an empty reading, not a reading of what the video says\)/u);
     expect(text(done)).toContain("never say the video makes no claim, or what it says, from this result");
+    expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
     // Test 7: its receipt keeps n=0 and says why; the reading ran, so the daily limit counted it.
     expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_claims_listed" });
     expect(charge).toHaveBeenCalledWith(216);
@@ -372,6 +448,7 @@ describe("extract_youtube_video_claims", () => {
       expect(done.result.structuredContent, language).toMatchObject({ status: "empty", coverage: "whole_video",
         empty_reason: "no_speech", speech: "none", claims: [] });
       expect(text(done), language).toMatch(/^Gemini read the whole video \(00:00 to 15:00\) and heard nobody speak/u);
+      expect(text(done), language).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
       expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_speech" });
     }
   });
@@ -603,7 +680,7 @@ describe("extract_youtube_video_claims through MCP", () => {
     expect(RESEARCH_OPERATIONS).toHaveLength(35);
   });
 
-  it("sends Gemini nothing the person wrote, and signs a receipt for the reading", async () => {
+  it.each(["health", "other"] as const)("sends Gemini no person text and signs the %s reading", async (domain) => {
     const outbound: Array<{ url: string; method: string; body: string | undefined }> = [];
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL, init?: RequestInit) => {
       const url = String(input);
@@ -640,20 +717,22 @@ describe("extract_youtube_video_claims through MCP", () => {
 
     const result = await client.callTool({
       name: "extract_youtube_video_claims",
-      arguments: { video: `https://youtu.be/${VIDEO}?si=PRIVATESHARE` }
+      arguments: { video: `https://youtu.be/${VIDEO}?si=PRIVATESHARE`,
+        later_inputs: { claim_domain: domain, research_note: "PRIVATEQUESTION" } }
     });
     expect(result.isError).not.toBe(true);
     const gemini = outbound.filter(({ url }) => url.startsWith("https://generativelanguage.googleapis.com/"));
     expect(gemini.map(({ method }) => method)).toEqual(["POST", "DELETE"]);
     // The one request with content is exactly the fixed request for this video ID.
-    expect(gemini[0]!.body).toBe(JSON.stringify(buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO })));
-    expect(outbound.some(({ url, body }) => `${url}${body ?? ""}`.includes("PRIVATESHARE"))).toBe(false);
+    const choice = domain === "other" ? { claim_domain: "other" as const } : {};
+    expect(gemini[0]!.body).toBe(JSON.stringify(buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO, ...choice })));
+    expect(JSON.stringify(outbound)).not.toMatch(/PRIVATESHARE|PRIVATEQUESTION/u);
 
     const receipt = (result.structuredContent as { research_receipt: string }).research_receipt;
     expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({
       ok: true,
       kind: "youtube_video_claims",
-      claims: { video: VIDEO, mode: "claims", n: "2" }
+      claims: { video: VIDEO, mode: "claims", n: "2", ...choice }
     });
   });
 
