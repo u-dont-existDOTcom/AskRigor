@@ -1350,6 +1350,29 @@
         "apps/research-mcp/src/research-contributor-access-tool.ts#roleMessage",
         "apps/research-mcp/src/research-contributor-access-tool.ts#developerAccount"
       ]
+    },
+    {
+      "id": "open-work",
+      "setting": "ASKRIGOR_OPEN_WORK",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "A passing final check can list unfinished research tasks, repeated notes and earlier findings to review.",
+      "owner_answer": "Owner decision of 2 Dec 2026 (docs/design-decisions/final-check.md#open-work)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Test whether an AI acts on the list in development chats before deciding on release.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/open-work.ts#ASKRIGOR_OPEN_WORK",
+        "apps/research-mcp/src/open-work.ts#openWorkFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#openWorkFor",
+        "apps/research-mcp/src/register-tools.ts#openWorkFor",
+        "apps/research-mcp/src/research-finalization-gate.ts#openWorkList"
+      ]
     }
   ],
   "configuration": [

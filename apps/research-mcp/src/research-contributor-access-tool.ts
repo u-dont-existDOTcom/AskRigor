@@ -164,6 +164,7 @@ import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLA
   FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN, READING_MARK_GUIDANCE } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
+import { openWorkFor, planWork } from "./open-work.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
   researchTrialText, trialOffered, type ResearchSwitchModes,
@@ -2178,7 +2179,10 @@ async function registerPlainAnswer(
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };
-  const issue = callerPlan !== undefined && trial?.additions !== undefined ? plain!.reserveIssue?.() : undefined;
+  // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
+  const recordPlan = planning !== undefined && callerPlan === undefined && openWorkFor(devAccount);
+  const issue = recordPlan || (callerPlan !== undefined && trial?.additions !== undefined)
+    ? plain!.reserveIssue?.() : undefined;
   const sign = (extra: ResearchReceiptClaims) => plain!.sign({ ...claimsSigned, ...extra }, account.accountKey, issue);
   const receipt = sign({});
   if (receipt === undefined) {
@@ -2282,9 +2286,18 @@ async function registerPlainAnswer(
   const additionsSaid = review === undefined ? undefined : added === undefined ? OWN_AI_NOTHING_ADDED
     : ownAiAdditionsGiven(added.tasks[0]!.task, added.tasks[added.tasks.length - 1]!.task);
   const originalReceipt = status === "here" ? handedReceipt! : status === "with_plan_research" ? withPlanReceipt! : receipt;
-  const given = improved === undefined ? originalReceipt : sign({ own_add: improved.binding,
-    ...(handed !== undefined ? { hrp: hrpCoreDigest(handed) }
-      : status === "with_plan_research" ? { core: HRP_CORE_COMES_WITH_PLAN } : {}) });
+  const coreClaims = handed !== undefined ? { hrp: hrpCoreDigest(handed) }
+    : status === "with_plan_research" ? { core: HRP_CORE_COMES_WITH_PLAN } : {};
+  let given = improved === undefined ? originalReceipt : sign({ own_add: improved.binding, ...coreClaims });
+  if (recordPlan && issue !== undefined && plan !== undefined && improved === undefined) {
+    const rows = planWork(plan.menuFor(originalReceipt));
+    try {
+      given = sign({ plan: rows, ...coreClaims }) ?? originalReceipt;
+    } catch (error) {
+      // A near-limit registration still works, without the optional plan.
+      if (!(error instanceof Error && error.message === "Research receipt exceeds its size limit")) throw error;
+    }
+  }
   if (given === undefined) return accessError("receipts_unavailable", "The server could not sign the accepted menu.");
   const selected = improved?.menu ?? plan;
   const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: selected.menuFor(given) },

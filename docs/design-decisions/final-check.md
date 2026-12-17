@@ -111,3 +111,19 @@ marked area. Missing entries give notes and consume no round. Built in draft W49
 Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing six checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
 
 The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision. In production at `trial` since 17 Dec 2026 (owner answer 532 1a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`): it holds only for a development account inside a test window.
+
+<a id="open-work"></a>
+
+**A passing check can give a development chat up to eight items to reconsider.**
+
+The owner approved testing a short list on 2 Dec 2026. With `ASKRIGOR_OPEN_WORK=dev`, the registered
+server plan signs task kinds, planned counts and discovery query digests. The check compares those with
+the receipts supplied. A receipt of the right kind does not establish relevance. The task numbers refer
+to the original plan, which may have changed. A task without a receipt type is omitted.
+
+The list also identifies notes that recur in this turn by position in the signed digest list and flags
+earlier checked findings with no matching quote, without inventing finding numbers. The quote check uses
+the gate’s normalized visible text and link-target views, dropping matched retractions. The signed state
+carries only keyed fingerprints and lengths for up to five current and twenty earlier quotations, scoped
+to the account and research target; older fingerprint formats do not carry over. A masked prefix index and full-window rolling-hash pair filter candidate windows in bounded scans; only a matching full keyed quote digest establishes a match. A paraphrase or an omission can need review. A complete matching retraction removes the mark; a statement only partly taken back may still be listed without a matching quote, so the note asks the AI to check for that as well. An older receipt or a state at its size limit may have no fingerprints.
+No additional server storage, check round or reason to hold an answer. Off by default.
