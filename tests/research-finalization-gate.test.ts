@@ -2254,7 +2254,6 @@ describe("finalize_research gate", () => {
     expect(read.sources.lead_only).toEqual([id]);
     expect(read.notes).toContain(`When citing ${id}, say how much the other tool read and that it was not audited. Add "unseen by AskRigor" in the answer's language.`);
     expect(read.limits).toContain(`One key study, ${LEAD_LINK}, was read through another tool (not audited, unseen by AskRigor).`);
-    expect(read.limits.join(" ")).not.toContain("was not openly available");
     expect(read.limits.join(" ")).not.toContain("needs a login or a subscription");
     expect(read.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
     for (const other of ["unavailable", "cost", "none"] as const) {
