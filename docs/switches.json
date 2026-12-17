@@ -7,9 +7,9 @@
     "code: cite file#symbol for the setting, function or check. Cite decisions by area file and stable ID, and records by heading or explicit anchor. Keep these names when moving text."
   ],
   "as_of": {
-    "main": "13b3a14d",
-    "newest_release_record": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md",
-    "written": "2026-12-15, after the 15 Dec release"
+    "main": "6c3c5b04",
+    "newest_release_record": "docs/audits/2026-12-17-owner-answer-532a-production-release.md",
+    "written": "2026-12-17, after the 17 Dec release"
   },
   "switches": [
     {
@@ -111,12 +111,13 @@
       ],
       "who": "dev",
       "gates": "The AI declares whether this research target touches health or physical safety. A usable outside declaration at the final check omits health-only requests and keeps the six blocking checks.",
-      "owner_answer": "Owner answer 482c, 9 Dec 2026 (docs/design-decisions/final-check.md#health-declaration)",
-      "since": null,
+      "owner_answer": "Owner answer 482c, 9 Dec 2026; owner answer 532 2a, 17 Dec 2026: trial on the development accounts first, then a short question about every account (docs/design-decisions/final-check.md#health-declaration)",
+      "since": "docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no additional call",
-      "next_step": "Await owner approval for a development-account trial. The switch defaults to off.",
-      "next_step_due": "awaiting owner date",
+      "next_step": "A real try in a test window on the owner's development accounts, then the owner's short question whether it goes on for every account (docs/audits/2026-12-17-owner-answer-532a-production-release.md#follow-ups).",
+      "next_step_due": null,
+      "note": "Released at trial on 17 Dec 2026 (owner answer 532 2a): it holds only for a development account inside a test window (docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_HEALTH_DECLARATION",
         "apps/research-mcp/src/register-tools.ts#healthDeclaration",
@@ -261,13 +262,13 @@
       ],
       "who": "dev",
       "gates": "The plan covers downsides and alternatives. The final check shows how many sources on each side were read in full.",
-      "owner_answer": "Owner answer 525.6a, 15 Dec 2026 (docs/design-decisions/final-check.md#same-depth)",
-      "since": null,
+      "owner_answer": "Owner answer 525.6a, 15 Dec 2026; owner answer 532 1a, 17 Dec 2026: trial with the release, for the measurement (docs/design-decisions/final-check.md#same-depth)",
+      "since": "docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no extra model calls",
       "next_step": "Measure the trial against the two controls before a release decision.",
       "next_step_due": null,
-      "note": "Even on is limited to development accounts.",
+      "note": "Even on is limited to development accounts. Released at trial on 17 Dec 2026 (owner answer 532 1a): it holds only for a development account inside a test window (docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_SAME_DEPTH",
         "apps/research-mcp/src/register-tools.ts#switchHoldsFor",

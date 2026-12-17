@@ -68,8 +68,9 @@ to supplied long-term recommendations.\
 Not done: a word list or model call deciding the scope (the AI declares it, in any language); a seventh blocking check;
 going by the registration's declaration when the final check has none (research can turn out to touch health); a limit
 in every such answer (the panel shows it instead); any protocol change, which waits for the owner's decisions on the
-core's redesign. · Decided: 9 Dec 2026, under owner answer 482c; built behind `ASKRIGOR_HEALTH_DECLARATION`, off, not
-released.
+core's redesign. · Decided: 9 Dec 2026, under owner answer 482c; built behind `ASKRIGOR_HEALTH_DECLARATION`; released
+17 Dec 2026 at `trial`, for the owner's development accounts inside a test window, then a short question about every
+account (owner answer 532 2a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`).
 
 <a id="meaning-judge"></a>
 
@@ -103,7 +104,7 @@ marked area. Missing entries give notes and consume no round. Built in draft W49
 
 Owner answer 525.6a, 15 Dec 2026. A development-only trial uses the AI's declaration of each source's role and the reading check's findings. The count and any gaps are notes. Only the existing six checks can stop an answer. The server cannot infer which sources describe harms or what the evidence means.
 
-The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision.
+The owner declined stopping an answer that lacks a full reading on harms (525.6b), rearranging existing sentences alone (525.6c) and postponing the trial (525.6d). The trial ends with measurement and a release decision. Both protocol files stay unchanged until that decision. In production at `trial` since 17 Dec 2026 (owner answer 532 1a, `docs/audits/2026-12-17-owner-answer-532a-production-release.md`): it holds only for a development account inside a test window.
 
 <a id="open-work"></a>
 
