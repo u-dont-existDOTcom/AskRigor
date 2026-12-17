@@ -2148,6 +2148,21 @@ describe("finalize_research gate", () => {
     expect([...result.notes, ...result.limits].join(" ")).not.toContain("not openly available");
   });
 
+  it("omits the public-copy search reminder after a lead's full-text read receipt", () => {
+    const id = "10.1016/j.joca.2020.01.001";
+    const lead = sign("full_text_lead", { doi: id, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }, options);
+    const read = sign("full_text_read", { doi: id, content: "b".repeat(16) }, options);
+    const result = finalizeResearch({
+      receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, lead, read],
+      community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
+      key_sources: [{ id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only" }]
+    }, options);
+    expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: AskRigor's routes found no open copy they could read in full, ` +
+      "so its methods were not audited.");
+    expect(result.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
+    expect(result.next_steps).toEqual([]);
+  });
+
   it("groups only leads with the same observed limit, without claiming no open copy exists elsewhere", () => {
     const ids = ["10.1000/no-copy-one", "10.1000/no-copy-two", "10.1000/paywall", "10.1000/paywall-two"];
     const receipts = ids.map((doi, index) => sign("full_text_lead", {
@@ -2250,6 +2265,27 @@ describe("finalize_research gate", () => {
         expect(result.limits).toContain(caveat);
         expect(result.next_steps).toEqual([]);
       }
+    });
+
+    it("omits the search reminder after repeated route failures and a full-text read receipt", () => {
+      const read = sign("full_text_read", { doi: id, content: "b".repeat(16) }, options);
+      const result = run([failure(0), failure(60), read], { key_sources: [
+        { id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only" }
+      ] });
+      expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: a full-text service kept failing when AskRigor tried ` +
+        "to fetch it, so its methods were not audited.");
+      expect(result.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
+      expect(result.next_steps).toEqual([]);
+    });
+
+    it("uses the DOI search reminder for a route failure matched only by PMCID", () => {
+      const result = run([failure(0), failure(60)], { key_sources: [
+        { id: pmcid, read_depth: "partial_text", answer_marker: "Study", status: "lead_only" }
+      ] });
+      expect(result.notes).toContain(`Cite "Study" (${pmcid}) as a lead: a full-text service kept failing when AskRigor tried ` +
+        `to fetch it, so its methods were not audited. ${LEAD_SEARCH_REMINDER}`);
+      expect(result.notes.join(" ")).not.toContain(LEAD_ID_SEARCH_REMINDER);
+      expect(result.next_steps).toEqual([]);
     });
 
     it.each([[0], [0, 30], [0, 59], [0, 0]])("asks for a retry for issue times %j", (...seconds) => {

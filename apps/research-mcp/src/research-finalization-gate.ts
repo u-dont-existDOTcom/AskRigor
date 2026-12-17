@@ -3511,7 +3511,8 @@ export function finalizeResearch(
       }
       const state = ids.map((candidate) => leadStates.get(candidate)).find((state) => state !== undefined);
       const limit = state === undefined ? rule`AskRigor did not obtain its full text` : limits[state] ?? rule`AskRigor did not obtain its full text`;
-      addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited. ${leadSearchReminder}`);
+      const note = rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`;
+      addStep("declaration", read ? note : joinRules(note, " ", leadSearchReminder));
       unreadStudies.set(id, state);
       continue;
     }
@@ -3532,7 +3533,9 @@ export function finalizeResearch(
         readings[index] = "other_tool";
         continue;
       }
-      addStep("declaration", joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `, "so its methods were not audited. ", leadSearchReminder));
+      const note = joinRules(rule`Cite ${keySourceName(source)} as a lead: a full-text service kept failing when AskRigor tried to fetch it, `,
+        "so its methods were not audited.");
+      addStep("declaration", read ? note : joinRules(note, " ", LEAD_SEARCH_REMINDER));
       unreadStudies.set(id, "ROUTE_FAILED");
       continue;
     }
