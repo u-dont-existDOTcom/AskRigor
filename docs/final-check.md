@@ -635,7 +635,7 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
 - **2b, the rules.** HRP 20.6.55's `StudyReadDepthDisclosure` covers any source an answer uses as evidence, in any
   field, said beside the source where the answer first uses it as evidence; `CompletionDisclosure`, `LimitsNote`,
-  `FS190` and the opening of `OutputFormatting`, and Universal 20.5.49's `output_style`, keep research-process status at the end except how each source was
+  `FS190` and the opening of `OutputFormatting`, and Universal 20.5.50's `output_style`, keep research-process status at the end except how each source was
   read. None of it is in HRP's always-loaded core; an AI that never loads that section still gets the words in every
   result about a source.
 - **Links counted.** Each distinct HTTP or HTTPS address counts once. Different fragments are distinct addresses.
