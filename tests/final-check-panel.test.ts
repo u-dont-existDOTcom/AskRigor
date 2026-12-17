@@ -11,7 +11,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
-import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { issueCarriedState, verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
@@ -956,6 +956,39 @@ describe("evidence explorer switch and text fallback", () => {
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
   }
 
+  // Apply q535's exact new advisory to the expected base wire only, in the four known incomplete-study
+  // fixtures. Re-sign the exact carried state with the one added digest; compare every other field, summary
+  // line, JSON payload, token and provider input as before. Neither real explorer setting is normalized.
+  function withQ535WireNote(result: CallToolResult, savedName: "abstract" | "every reading"): CallToolResult {
+    const previous = result.structuredContent as unknown as FinalizeResearchOutput;
+    const expected = withQ535SavedNote(savedName, previous);
+    const oldToken = previous.carry_forward!;
+    const verified = verifyCarriedState(oldToken, { secret: SAVED_SECRET });
+    expect(verified.ok).toBe(true);
+    if (!verified.ok) throw new Error("Base replay did not return valid carried state");
+    expect(verified.state).toEqual(previous.carried);
+    const newToken = issueCarriedState(expected.carried!, { secret: SAVED_SECRET });
+    expect(newToken).toBeDefined();
+    expected.carry_forward = newToken!;
+    const index = savedName === "abstract" ? 1 : 2;
+    const after = `- ${previous.notes![index - 1]}`;
+    const first = result.content[0];
+    expect(first?.type).toBe("text");
+    const summary = (first as { text: string }).text;
+    const lines = summary.split("\n");
+    expect(lines.filter(line => line === after)).toHaveLength(1);
+    lines.splice(lines.indexOf(after) + 1, 0, `- ${expected.notes![index]}`);
+    const payload = JSON.stringify(previous);
+    expect(result.content.filter(block => block.type === "text" && block.text === payload)).toHaveLength(1);
+    return { ...result, structuredContent: expected as unknown as Record<string, unknown>,
+      content: result.content.map((block, i) => {
+        if (block.type !== "text") return block;
+        if (i === 0) return { ...block, text: lines.join("\n").replaceAll(oldToken, newToken!) };
+        if (block.text === payload) return { ...block, text: JSON.stringify(expected) };
+        return block;
+      }) };
+  }
+
   function withoutPanel(result: CallToolResult): CallToolResult {
     const { evidence_explorer: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
@@ -1031,7 +1064,8 @@ describe("evidence explorer switch and text fallback", () => {
   // `sinceBase` puts aside one wording a later change gave the wire result, in this run and in the base's, so that
   // everything else is still compared with the base.
   async function compareSwitch(call: Record<string, unknown>, runtime: Awaited<ReturnType<typeof connector>>,
-    baseline?: Awaited<ReturnType<typeof connector>>, sinceBase?: (wire: string) => string) {
+    baseline?: Awaited<ReturnType<typeof connector>>, sinceBase?: (wire: string) => string,
+    q535Note?: "abstract" | "every reading") {
     const { finish, judge, fullText, abstract } = runtime;
     const runs = [];
     for (const setting of ["off", "dev"]) {
@@ -1050,7 +1084,8 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const expectedBase = q535Note === undefined ? result : withQ535WireNote(result, q535Note);
+      const base = { result: withCheckFitGuidance(expectedBase), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
@@ -1108,12 +1143,13 @@ describe("evidence explorer switch and text fallback", () => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });
   });
 
-  it.each(OFF_CASES)("returns the same wire result and provider inputs for saved $name", async ({ call }) => {
+  it.each(OFF_CASES)("returns the same wire result and provider inputs for saved $name", async ({ call, name }) => {
     const runtime = await connector("/mcp/claude", SAVED_SECRET);
     const baseline = mainRegister === undefined ? undefined : await connector("/mcp/claude", SAVED_SECRET, mainRegister);
     for (const comparison of ["off", "dev"]) {
       vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", comparison);
-      await compareSwitch(bindPlainAnswer(call, runtime.account), runtime, baseline);
+      await compareSwitch(bindPlainAnswer(call, runtime.account), runtime, baseline, undefined,
+        name === "abstract" || name === "every reading" ? name : undefined);
     }
   });
 
@@ -1250,7 +1286,7 @@ describe("evidence explorer switch and text fallback", () => {
           conclusion: "The study did not establish a causal relationship.", against: "No further follow-up was available." }],
       },
     };
-    const run = await compareSwitch(call, runtime, baseline);
+    const run = await compareSwitch(call, runtime, baseline, undefined, "abstract");
     expect(run.abstract).toEqual([[ABSTRACT_PMID]]);
     expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [
       { depth: "abstract_only", recorded: "abstract only",
