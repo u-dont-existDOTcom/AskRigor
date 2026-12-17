@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -72,6 +73,22 @@ describe("Gemini video reading request", () => {
     // Two passes for different videos differ only in the video's ID.
     const other = buildGeminiVideoRequest({ mode: "claims", video_id: "abcdefghijk" });
     expect(JSON.stringify(other)).toBe(JSON.stringify(request).replaceAll(VIDEO, "abcdefghijk"));
+  });
+
+  it("keeps the health prompt byte-for-byte, and changes only the fixed text for other topics", () => {
+    const health = buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO });
+    const other = buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO, claim_domain: "other" });
+    const prompt = (request: typeof health) => (request.input as Array<{ text?: string }>)[1]!.text!;
+    expect(createHash("sha256").update(prompt(health)).digest("hex"))
+      .toBe("96d7381039b25143ce126a1bfa598f584d44f364d8038fd24696b8a6fadc5d69");
+    expect(prompt(other)).toContain("each factual or evaluative claim the speaker makes, with its time");
+    expect(prompt(other)).toContain("List at most 40 claims");
+    expect(prompt(other)).not.toContain("health");
+    const comparison = structuredClone(other);
+    (comparison.input as Array<{ text?: string }>)[1]!.text = prompt(health);
+    expect(comparison).toEqual(health);
+    expect(() => buildGeminiVideoRequest({ mode: "claims", video_id: VIDEO, claim_domain: "private text" } as never))
+      .toThrow();
   });
 
   it("asks a follow-up in the fixed form, adding only the time", () => {

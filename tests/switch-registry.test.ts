@@ -242,6 +242,23 @@ const SOURCES = [...sourceFiles("apps", "packages"), "ops/n8n/askrigor-control-p
 const MARKED = sourceFiles("apps/research-mcp/src");
 
 describe("docs/switches.json, the registry of every switch", () => {
+  it("cites the table-facts mode decisions for acquisition and continuation", () => {
+    const file = "apps/research-mcp/src/register-tools.ts";
+    const { program } = parseSync(file, readFileSync(join(ROOT, file), "utf8"));
+    const decisions: string[] = [];
+    new Visitor({
+      BinaryExpression(node) {
+        if (node.left.type !== "CallExpression" || nameOf(node.left.callee) !== "tableFactsModeFromEnv" ||
+          node.right.type !== "Literal" || node.right.value !== "off") return;
+        const fn = program.body.find((item) => item.start <= node.start && node.end <= item.end);
+        if (fn?.type === "FunctionDeclaration" && fn.id) decisions.push(fn.id.name);
+      },
+    }).visit(program);
+    expect(decisions.sort()).toEqual(["tableFactsFor", "tableFactsSwitchOn"]);
+    const code = REGISTRY.switches.find(({ id }) => id === "table-facts")?.code;
+    expect(code).toEqual(expect.arrayContaining(decisions.map((name) => `${file}#${name}`)));
+  });
+
   it("(a) has every setting name the code outside the tests reads, in one of its two lists", () => {
     const problems = unlistedNames(SOURCES, REGISTRY);
     expect(problems, problems.join("\n")).toEqual([]);

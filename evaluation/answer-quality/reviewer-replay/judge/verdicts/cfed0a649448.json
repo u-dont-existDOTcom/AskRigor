@@ -1,0 +1,27 @@
+{
+  "blind_id": "cfed0a649448",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8147,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says comprehension is on average somewhat better on paper, that the advantage is small, and that it depends on the kind of text and on time pressure."
+    },
+    "structure": {
+      "pass": true,
+      "why": "A bulleted section says the advantage was larger under time limits than self-paced, held for informational but not purely narrative texts, and grew over time, rather than only describing each format."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the advantage small or modest and says the studies found no clear difference for narrative texts, so it neither overstates the effect nor extends it to every kind of text."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

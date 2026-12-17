@@ -101,6 +101,32 @@
       ]
     },
     {
+      "id": "health-declaration",
+      "setting": "ASKRIGOR_HEALTH_DECLARATION",
+      "modes": [
+        "off",
+        "trial",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "The AI declares whether this research target touches health or physical safety. A usable outside declaration at the final check omits health-only requests and keeps the six blocking checks.",
+      "owner_answer": "Owner answer 482c, 9 Dec 2026 (docs/design-decisions/final-check.md#health-declaration)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no additional call",
+      "next_step": "Await owner approval for a development-account trial. The switch defaults to off.",
+      "next_step_due": "awaiting owner date",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_HEALTH_DECLARATION",
+        "apps/research-mcp/src/register-tools.ts#healthDeclaration",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#healthRequest",
+        "apps/research-mcp/src/research-finalization-gate.ts#outsideHealth",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
+      ]
+    },
+    {
       "id": "closing-comparison",
       "setting": "ASKRIGOR_CLOSING_COMPARISON",
       "modes": [
@@ -221,6 +247,32 @@
         "apps/research-mcp/src/research-trial.ts#switchWords",
         "apps/research-mcp/src/research-trial.ts#researchTrialState",
         "apps/research-mcp/src/register-tools.ts#laneAsked",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
+      ]
+    },
+    {
+      "id": "same-depth",
+      "setting": "ASKRIGOR_SAME_DEPTH",
+      "modes": [
+        "off",
+        "trial",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "The plan covers downsides and alternatives. The final check shows how many sources on each side were read in full.",
+      "owner_answer": "Owner answer 525.6a, 15 Dec 2026 (docs/design-decisions/final-check.md#same-depth)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no extra model calls",
+      "next_step": "Measure the trial against the two controls before a release decision.",
+      "next_step_due": null,
+      "note": "Even on is limited to development accounts.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_SAME_DEPTH",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
         "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
@@ -385,6 +437,33 @@
         "apps/research-mcp/src/register-tools.ts#senseCheckFor",
         "apps/research-mcp/src/register-tools.ts#senseCheckHoldsFor",
         "apps/research-mcp/src/research-contributor-access-tool.ts#senseCheckFor"
+      ]
+    },
+    {
+      "id": "table-facts",
+      "setting": "ASKRIGOR_TABLE_FACTS",
+      "modes": [
+        "off",
+        "trial",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "AskRigor warns when a printed percentage disagrees with its count and computes other figures when the AI names the cells and declares their roles.",
+      "owner_answer": "Owner answer 516a, 12 Dec 2026 (docs/design-decisions/research.md#table-facts)",
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Review the named-cell build and its reading-result sizes before a development-account trial.",
+      "next_step_due": null,
+      "note": "Draft. The switch defaults to off. The cell index expires with the document handle.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_TABLE_FACTS",
+        "apps/research-mcp/src/register-tools.ts#tableFactsSwitchOn",
+        "apps/research-mcp/src/register-tools.ts#tableFactsFor",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchHolds",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState"
       ]
     },
     {

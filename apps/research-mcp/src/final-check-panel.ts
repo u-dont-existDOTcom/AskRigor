@@ -1,3 +1,4 @@
+import { HEALTH_SCOPE_PANEL } from "./health-declaration.js";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
@@ -74,6 +75,7 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 // reader sees they were not shown as fixed (Codex's re-review of 17 Nov 2026), even when none is listed above. A check
 // that did not run (the meaning judge timed out, say) is no problem of the answer: one line names those apart (Fable's
 // check of 17 Nov 2026).
+// Owner answer 482c: research the AI declared outside health and safety says so above the fold, with its reason.
 export const FINAL_CHECK_PANEL_RENDER_SOURCE = String.raw`
 const COMPLETE_CHECKS_TIP = ${JSON.stringify(COMPLETE_CHECKS_TIP)};
 const CHECK_SCOPE = ${JSON.stringify(FINAL_CHECK_PANEL_SCOPE)};
@@ -91,6 +93,7 @@ const EVIDENCE_BASIS = ${JSON.stringify(EVIDENCE_EXPLORER_BASIS)};
 const EVIDENCE_EMPTY = ${JSON.stringify(EVIDENCE_EXPLORER_EMPTY)};
 const EVIDENCE_REPORT_ABSENT = ${JSON.stringify(EVIDENCE_REPORT_ABSENT)};
 const EVIDENCE_AMBIGUOUS_PAGE = ${JSON.stringify(EVIDENCE_AMBIGUOUS_PAGE)};
+const HEALTH_SCOPE = ${JSON.stringify(HEALTH_SCOPE_PANEL)};
 function sourceLineOutcome(line) {
   const place = line.text === "abstract" ? "the paper's abstract"
     : line.text === "search_copy" ? "a copy the AI supplied, not one AskRigor fetched itself" : "the paper's full text";
@@ -201,6 +204,13 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", "As reported, a model's safety rules limited " + (safety === 1 ? "one research step" : safety + " research steps") +
       (listed ? "; the limits below say which, and who reports it." : "."));
   }
+  const healthScope = result.health_scope && typeof result.health_scope === "object" ? result.health_scope : undefined;
+  if (healthScope && healthScope.touches_health_or_safety === false &&
+      (result.status === "ready" || result.status === "ready_with_limits" || result.status === "not_ready")) {
+    const reason = typeof healthScope.reason === "string" ? healthScope.reason.trim() : "";
+    appendText("p", (healthScope.registered === true ? HEALTH_SCOPE.changedToOutside : HEALTH_SCOPE.outside) +
+      (reason === "" ? "" : " " + HEALTH_SCOPE.reasonLead + reason + "."));
+  }
   if (result.status === "ready" || result.status === "ready_with_limits") {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
@@ -213,9 +223,27 @@ function renderFinalCheck(doc, structuredContent) {
     }
     const sources = result.sources && typeof result.sources === "object" ? result.sources : {};
     const community = result.community && typeof result.community === "object" ? result.community : {};
+    /* Owner answer 525.6a. Keep the server's count and the checked figures above the remaining folded limits. */
+    const countLine = strings(result.limits).find((limit) => limit.startsWith("Reading behind each side: benefits, "));
+    const figuresText = () => {
+      const figures = answerFigures(result.checked_answer);
+      const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
+      return figures.length === 0
+        ? "The answer AskRigor checked gives no figures, so any figure in the answer" + other + " after the check."
+        : "Figures in the answer AskRigor checked: " + figures.join(" · ") + ". Any other figure in the answer" +
+          other + " or changed after the check.";
+    };
+    if (countLine) {
+      if (typeof result.checked_answer === "string") appendText("p", figuresText());
+      appendText("p", countLine);
+    }
+    const folded = limits - (countLine ? 1 : 0);
     const checked = fold("What AskRigor checked" +
-      (limits > 0 ? ", and this answer's " + limits + (limits === 1 ? " limit" : " limits") : ""));
+      (folded > 0 ? ", and this answer's " + folded + (folded === 1 ? " limit" : " limits") : ""));
     appendText("p", CHECK_SCOPE, checked);
+    if (healthScope && healthScope.touches_health_or_safety === true && healthScope.registered === false) {
+      appendText("p", HEALTH_SCOPE.changedToHealth, checked);
+    }
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
       ". Communities searched: " + strings(community.communities_searched).length + ".", checked);
@@ -245,14 +273,7 @@ function renderFinalCheck(doc, structuredContent) {
           entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
     }
-    if (typeof result.checked_answer === "string") {
-      const figures = answerFigures(result.checked_answer);
-      const other = (noted ? ", apart from the quick-answer note's," : "") + " was added";
-      appendText("p", figures.length === 0
-        ? "The answer AskRigor checked gives no figures, so any figure in the answer" + other + " after the check."
-        : "Figures in the answer AskRigor checked: " + figures.join(" · ") + ". Any other figure in the answer" +
-          other + " or changed after the check.", checked);
-    }
+    if (!countLine && typeof result.checked_answer === "string") appendText("p", figuresText(), checked);
     const quoted = Array.isArray(result.source_lines) ? result.source_lines.filter((line) => line && typeof line.label === "string") : [];
     if (quoted.length > 0) {
       appendText("p", SOURCE_LINES_LEAD, checked);
@@ -263,9 +284,9 @@ function renderFinalCheck(doc, structuredContent) {
       }
       checked.appendChild(list);
     }
-    if (limits > 0) {
+    if (folded > 0) {
       const list = doc.createElement("ul");
-      for (const limit of strings(result.limits)) appendText("li", limit, list);
+      for (const limit of strings(result.limits)) if (limit !== countLine) appendText("li", limit, list);
       checked.appendChild(list);
     }
     if (Array.isArray(result.audit_limit_reasons) && result.audit_limit_reasons.length > 0) {

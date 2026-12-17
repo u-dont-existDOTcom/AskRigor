@@ -49,6 +49,7 @@ import {
   type UnsavedCardInput,
   type UnsavedCardResult,
 } from "../apps/research-mcp/src/findings/service.js";
+import { savedFindingReport } from "../apps/research-mcp/src/findings/saved-status.js";
 import { unsavedCardNote } from "../apps/research-mcp/src/findings/unsaved-card.js";
 import {
   FINDINGS_CARD_REMINDER, FINDINGS_CARD_REQUEST_START, findingsCardReminder,
@@ -413,10 +414,14 @@ describe("findings library save", () => {
     const fromAudit = { ...CARD.findings[0], claim: "Supervised programs lasted longer than home programs in the trials." };
     const card = { ...CARD, findings: [youtubeFinding, CARD.findings[0], fromAudit] };
     const github = new FakeGitHub();
+    const report = savedFindingReport(undefined, "https://example.org");
     await expect(service(github).save(saveInput({ findings_card: card, finalization_receipt: finalization({
       findings: findingsCardDigest(findingsCardSchema.parse(card)),
       bases: ["comment_audit", "full_text_audit", "full_text_audit.comment_audit"],
-    }) }), CONTEXT)).resolves.toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    }) }), { ...CONTEXT, onOmitted: report.omit })).resolves.toMatchObject({ status: "saved", card_id: "ARF-0042" });
+    expect(findingsSavedLine("ARF-0042", report.finish("ARF-0042", 3))).toBe(
+      "Saved to AskRigor's findings library as ARF-0042. Finding 1 was left out of this saved card. " +
+      "Finding 2 — visibility not confirmed, review status not confirmed. Finding 3 was left out of this saved card.");
     const record = storedRecord(github.issues[0]!.body);
     // The first finding lists a video and the third rests on a comment audit, as the receipt signed: both stay out.
     expect(record.card.findings).toHaveLength(1);
@@ -739,6 +744,58 @@ describe("finalize_research, save_research_findings and the findings library", (
     };
   }
 
+  it.each([
+    { outcome: "save refused", expected: undefined },
+    { outcome: "personal only", expected: undefined },
+    { outcome: "dev saving off", expected: undefined },
+    { outcome: "save timed out", expected: undefined },
+    { outcome: "publication pending", expected: "Saved to AskRigor's findings library as ARF-0042. " +
+      "The finding — visibility not confirmed, review status not confirmed." },
+    { outcome: "held", expected: "Saved to AskRigor's findings library as ARF-0042. " +
+      "The finding — not shown on a public page, not yet checked by AskRigor's reviewers." },
+  ])("gives the exact saved line for $outcome without inventing a dossier", async ({ outcome, expected }) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const access = await accessService();
+    const options: RegisterToolsOptions = { researchContributorAccessService: access, findingsLibrary: true,
+      findingsSaveDeadlineMilliseconds: 25, findingsKeep: async () => ({ status: "not_kept", reason: "not_available" }),
+      findingsSave: async (_input, context) => {
+        if (outcome === "save timed out") return new Promise<FindingsSaveResult>(() => undefined);
+        if (outcome === "save refused") return { status: "rate_limited", retryable: true, reason_code: "hourly_limit" };
+        if (outcome === "held") context.onPublication?.("ARF-0042", [
+          { position: 1, state: "held", publicationNumber: "P-1001" },
+        ]);
+        return { status: "saved", retryable: false, card_id: "ARF-0042" };
+      } };
+    if (outcome === "dev saving off") {
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject("auth0|free"));
+      await connectorTool("manage_research_access", options)({ action: "set_findings_save", findingsSave: false }, "auth0|free");
+    }
+    const result = await connectorTool("finalize_research", options)(
+      request(outcome === "personal only" ? { findings_card: PERSONAL_CARD } : {}), "auth0|free");
+    expect(result.structuredContent?.status).toBe("ready_with_limits");
+    expect(result.structuredContent?.saved_line).toBe(expected);
+    expect(result.structuredContent).not.toHaveProperty("research_dossier");
+  });
+
+  it("keeps review independent when a page read fails, and ignores mismatched or late observations", async () => {
+    const report = savedFindingReport({ read: async () => { throw new Error("unavailable"); } }, "https://example.org");
+    report.observe("ARF-0042", [
+      { position: 2, state: "accepted", publicationNumber: "P-1002" },
+      { position: 1, state: "held", publicationNumber: "P-1001" },
+    ]);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const statuses = report.finish("ARF-0042", 3);
+    expect(findingsSavedLine("ARF-0042", statuses)).toBe("Saved to AskRigor's findings library as ARF-0042. " +
+      "Finding 1 — not shown on a public page, not yet checked by AskRigor's reviewers. " +
+      "Finding 2 — visibility not confirmed, checked by AskRigor's reviewers. " +
+      "Finding 3 — visibility not confirmed, review status not confirmed.");
+    expect(report.finish("ARF-0043", 1)).toEqual([undefined]);
+    const late = savedFindingReport(undefined, "https://example.org");
+    const before = late.finish("ARF-0042", 1);
+    late.observe("ARF-0042", [{ position: 1, state: "held", publicationNumber: "P-1001" }]);
+    expect(late.finish("ARF-0042", 1)).toEqual(before);
+  });
+
   it("saves a free contributor's checked card, with no offer in the answer", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
     const service = await accessService();
@@ -751,17 +808,23 @@ describe("finalize_research, save_research_findings and the findings library", (
       caveats: [SKIP],
       findings_card: { status: "checked", problems: [], beyond_quick_answer: 1, saved: { status: "saved", card_id: "ARF-0042" } },
       // Owner answer 139c: the free answer ends by saying where its findings went, with the card's real id.
-      saved_line: "Saved to AskRigor's findings library for review as ARF-0042.",
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.",
     });
     const text = (result.content as Array<{ text: string }>)[0]!.text;
     expect(text).toContain("Findings card: checked; saved for review as ARF-0042.");
     const saved = "\nJust before the check line, end the answer with this line, as written (in the answer's language " +
-      "when the answer is not in English): Saved to AskRigor's findings library for review as ARF-0042.";
+      "when the answer is not in English): Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.";
     const ending = "\nEnd the answer with this line, as written (in the answer's language when the answer is not in " +
       "English): Checked with AskRigor's final check, with the limits it found.";
     expect(text).toContain(saved);
     expect(text.indexOf(saved)).toBeLessThan(text.indexOf(ending));
-    expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library for review as ARF-0042.");
+    expect(findingsSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed.");
+    expect(findingsSavedLine("ARF-0042", [undefined, undefined, undefined])).toBe(
+      "Saved to AskRigor's findings library as ARF-0042. All 3 findings — visibility not confirmed, review status not confirmed.");
+    expect(findingsSavedLine("ARF-0042", [
+      { visibility: "waiting_for_reading", review: "unchecked" },
+      { visibility: "waiting_for_reading", review: "unchecked" },
+    ])).toBe("Saved to AskRigor's findings library as ARF-0042. Both findings — waiting for their privacy readings (will show if they pass), not yet checked by AskRigor's reviewers.");
     expect(calls).toHaveLength(1);
     const [raw, context] = calls[0]!;
     expect(raw).toEqual({
@@ -773,6 +836,8 @@ describe("finalize_research, save_research_findings and the findings library", (
     const names = RESEARCH_OPERATIONS.map(({ name }) => name).sort().join("\n");
     // Decision 171, section 4B: the account checks for publishing the card at its save, never stored with it.
     expect(context).toEqual({
+      onPublication: expect.any(Function),
+      onOmitted: expect.any(Function),
       surface: "/mcp/claude",
       toolCatalogSha256: createHash("sha256").update(names).digest("hex"),
       account: { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION },
@@ -1359,8 +1424,8 @@ describe("finalize_research, save_research_findings and the findings library", (
       research_map: { status: "filed" },
       saved_line: researchMapSavedLine("ARF-0042"),
     });
-    expect(researchMapSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library for review as ARF-0042; " +
-      "this research's map (the searches, the studies found and the leads left open, never this chat) was filed to " +
+    expect(researchMapSavedLine("ARF-0042")).toBe("Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed. " +
+      "This research's map (the searches, the studies found and the leads left open, never this chat) was filed to " +
       "AskRigor's shared research repository for review.");
     // The map is not research: the receipt count a saved card's stamp carries is unchanged.
     expect((second.structuredContent as { receipts_verified: number }).receipts_verified).toBe(2);
@@ -1597,7 +1662,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const output = result.structuredContent as FinalizeResearchOutput;
     expect(output).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" },
       findings_card: { status: "checked", saved: { status: "saved", card_id: "ARF-0042" } },
-      saved_line: "Saved to AskRigor's findings library for review as ARF-0042." });
+      saved_line: "Saved to AskRigor's findings library as ARF-0042. The finding — visibility not confirmed, review status not confirmed." });
     expect(output).not.toHaveProperty("meaning_judge");
     expect(bundles).toEqual([]);
     expect(kept).toEqual([]);

@@ -1,0 +1,27 @@
+{
+  "blind_id": "88aa5c41ae71",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12201,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the symptoms differ on average but overlap so much that they cannot identify the type in a particular person, which covers both required parts."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The 'Side by side' table comes before the per-type explanation and separates the shared signs (one-sided weakness, facial droop, speech, vision and balance problems) from the features more associated with hemorrhage (coma, neck stiffness, seizures, vomiting, headache)."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a CT or MRI scan can tell the types apart, that no sign settles the question alone, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

@@ -1,7 +1,12 @@
+import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
+  HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
+  OUTSIDE_HEALTH_SAFETY_NOTE_END, OUTSIDE_HEALTH_SAFETY_NOTE_START, usableHealthQuestion,
+} from "./health-declaration.js";
+import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
+  balanceSchema, mergeLaterInputs, splitBalance, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -1260,7 +1265,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
   // way to it, as the other inputs the check only reads do: before the switch the later one was set aside, and a usable
   // comparison must never be lost to it, as that would hold the answer back.
-  const { input, problems } = mergeLaterInputs("finalize_research", rawInput, topLevel,
+  const { input, problems } = mergeLaterInputs("finalize_research", splitBalance(rawInput).ordinary, topLevel,
     closingComparison ? { ...finalizeResearchLaterShape(findingsLedger), ...CLOSING_COMPARISON_LATER_INPUTS }
       : finalizeResearchLaterShape(findingsLedger), { keepUsable: true,
       fallback: closingComparison ? new Set([...TOP_LEVEL_FALLBACK_INPUTS, "plain_answer_comparison"])
@@ -1935,6 +1940,16 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
       "next finalize_research call. Signed, not encrypted: whoever holds it can read what it carries, the findings' " +
       "ids, digests, kinds and dispositions, revision numbers, and the dispute reasons of findings still disputed; no " +
       "words of the answer or of the findings."),
+  // Owner answer 482c, runtime only (owner answer 189a): what this check went by, while its switch holds for the
+  // account.
+  health_scope: z.object({
+    touches_health_or_safety: z.boolean(),
+    reason: z.string().optional(),
+    registered: z.boolean().optional()
+  }).strict().optional()
+    .describe("Whether the research target touches health or safety, as this call declared it; this check went by " +
+      "that alone. reason: with false, the AI's reason, not checked. registered: what the registration of the plain " +
+      "answer this check compares declared. Research declared outside them is asked for no health-only declarations."),
 });
 
 export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOutputSchema.omit({ research_plan: true, notes: true })
@@ -2020,6 +2035,14 @@ export interface FinalizeResearchOptions {
    * not find in a text it fetched. Without it, every result is as it was. It changes nothing the check stops.
    */
   closingComparison?: boolean;
+  /** Development account display only (owner answer 525.6a). */
+  sameDepth?: boolean;
+  /**
+   * Owner answer 482c (9 Dec 2026), while its switch holds for the account (ASKRIGOR_HEALTH_DECLARATION,
+   * health-declaration.ts): later_inputs.health_question is read, and research declared outside health and safety is
+   * not asked for the health-only declarations. Off, the check is as before it, and health_question is ignored.
+   */
+  healthDeclaration?: boolean;
   /** Each comparison sentence as looked up after this check's earlier pass (owner answer 416a), by its entry. */
   comparisonSentenceLookups?: readonly ComparisonSentenceLookup[];
   /** Request-local observations for the preview. The final check never reads them to make a decision. */
@@ -2092,9 +2115,10 @@ interface VideoAudit {
 }
 
 export function finalizeResearch(
-  rawInput: unknown,
+  request: unknown,
   options: FinalizeResearchOptions
 ): FinalizeResearchOutput {
+  const { ordinary: rawInput, declaration } = splitBalance(request);
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
@@ -2351,6 +2375,8 @@ export function finalizeResearch(
   for (const [index, { by_user, report, preventing_rule, missing_rule }] of (input.corrections ?? []).entries()) {
     if (by_user === true && report === undefined) {
       requireDeclaration(rule`Give corrections[${index}].report: the bug report the answer shows the user, copied from answer_draft.`);
+      // Before the person sees and approves the proposed report, not after their yes.
+      addStep("declaration", BUG_REPORT_MECHANISM);
     }
     if (by_user === true && report !== undefined) {
       if (preventing_rule === undefined) {
@@ -2576,10 +2602,42 @@ export function finalizeResearch(
     addStep("research", "Research went past the emergency warning, so community evidence applies: the emergency exemption covers only an answer that is the warning itself (HRP NonActivation).");
   }
 
+  // Owner answer 482c (health-declaration.ts), while its switch holds for the account: whether the research target
+  // touches health or safety, as this call declares it. This check goes by that alone: one that can't be used is not
+  // used, and without one this check asks for everything, as without the switch. The registration of the plain answer
+  // it would compare only shows a change, or asks again after a false one. Declared outside health and safety, the
+  // five health-only declarations below are not asked for (full_text_search and intervention_identity still are for
+  // a biomedical key source); one given anyway is checked as before. The harm screen remains checked,
+  // with an additional outside-health note when triggered; the blocking checks, safety_question and safety_claims are unchanged.
+  const healthGiven = options.healthDeclaration === true && input.health_question !== undefined;
+  const declaredHealth = healthGiven ? usableHealthQuestion(input.health_question) : undefined;
+  if (healthGiven && declaredHealth === undefined) addStep("declaration", joinRules(HEALTH_QUESTION_NOT_USED));
+  const registeredFor = options.healthDeclaration === true && options.plainAnswer !== undefined
+    ? registeredPlainAnswer(verified, options.plainAnswer.account, researchTargetDigest(input.research_target))
+    : undefined;
+  const registeredHealth = registeredFor?.status === "registered" ? registeredFor.health : undefined;
+  const outsideHealth = declaredHealth?.touches_health_or_safety === false;
+  // A key source with a PMID or PMCID, or one a verified PubMed record or a PubMed, Europe PMC or ClinicalTrials.gov
+  // search passed here lists, keeps full_text_search and intervention_identity.
+  const biomedicalReceipt = ({ kind, claims }: VerifiedReceipt): boolean => kind === "pubmed_record" ||
+    (kind === "literature_search" && ["pubmed", "europepmc", "ctgov"].includes(text(claims.src)));
+  const biomedicalIds = new Set(verified.filter(biomedicalReceipt).flatMap(({ kind, claims }) =>
+    kind === "pubmed_record" ? [text(claims.pmid), text(claims.doi), text(claims.pmcid)] : list(claims.ids))
+    .filter((id) => id !== "").map(normalizeIdentifier));
+  const biomedicalKeySource = input.key_sources.some(({ id }) => {
+    const normalized = normalizeIdentifier(id);
+    return isPmid(normalized) || isPmcid(normalized) || biomedicalIds.has(normalized);
+  });
+  const biomedicalLeftOut = outsideHealth && !biomedicalKeySource;
+  if (outsideHealth && verified.some(biomedicalReceipt)) {
+    addStep("declaration", joinRules(OUTSIDE_HEALTH_BIOMEDICAL_NOTE));
+  }
+  if (registeredHealth === true && outsideHealth) addStep("declaration", joinRules(OUTSIDE_HEALTH_CHANGED_NOTE));
+  if (registeredHealth === false && !healthGiven) addStep("declaration", joinRules(HEALTH_QUESTION_AGAIN_NOTE));
   // Each status needs its own field; the other one, if given, is not used.
   const fullTextSearch = input.full_text_search;
   const fullTextQueries = fullTextSearch?.status === "run" ? fullTextSearch.queries : undefined;
-  if (fullTextSearch === undefined ? input.key_sources.length > 0
+  if (fullTextSearch === undefined ? input.key_sources.length > 0 && !biomedicalLeftOut
     : fullTextSearch.status === "run" ? fullTextQueries === undefined : fullTextSearch.reason === undefined) {
     requireDeclaration(joinRules("Give full_text_search: status run with queries searched in Europe PMC article sections, ", "or status not_needed with reason."));
   } else if (fullTextQueries !== undefined) {
@@ -2593,7 +2651,7 @@ export function finalizeResearch(
   }
 
   const lab = input.lab_preparation;
-  if (lab === undefined ? input.key_sources.length > 0
+  if (lab === undefined ? input.key_sources.length > 0 && !outsideHealth
     : lab.status === "covered" ? lab.answer_quotes === undefined : lab.reason === undefined) {
     requireDeclaration(joinRules("Give lab_preparation: status covered with answer_quotes from answer_draft giving collection ", "conditions or preparation advice, or status not_applicable with reason."));
   }
@@ -2928,7 +2986,7 @@ export function finalizeResearch(
     }
   }
 
-  productIdentityDeclarations(input, rounds, verified, { addStep, requireDeclaration, requireLimit, mustReport });
+  productIdentityDeclarations(input, rounds, verified, { addStep, requireDeclaration, requireLimit, mustReport }, biomedicalLeftOut);
   mustReport.push(...communityLanes);
 
   // Treatment coverage. A first pass does not run the coverage lock, so its
@@ -3385,6 +3443,9 @@ export function finalizeResearch(
   // How each key source was read, as this check verifies it, and which ones the draft cites, by a link its receipts tie
   // to it or by its identifier in the prose a reader sees (the owner, 5 Nov 2026; source-reading.ts).
   const readings: Array<AnswerReading | undefined> = [];
+  // A paper read elsewhere still needs an accepted lead. Wait for the matching lead, retry and open-copy
+  // checks below before requiring a lower depth. Use the source's index so one declaration cannot clear another.
+  const outsideDepthChecks = new Map<number, CheckRule>();
   // What each key source's receipts show of it, a forum thread's read among them.
   const shownReadings: Array<ReadonlySet<ShownReading>> = [];
   const citedSources = new Set<number>();
@@ -3437,7 +3498,15 @@ export function finalizeResearch(
         "after it, so AskRigor counts it as part read: give read_depth partial_text."));
     } else if ((source.read_depth === "full_text_audited" && !audited) ||
                (source.read_depth === "full_text_read" && !read)) {
-      addBlockingStep("read_depth", "declaration", joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`));
+      const step = joinRules(joinRules(rule`Key source ${source.id} cannot support read_depth ${source.read_depth} with these receipts; `, rule`give read_depth ${read ? rule`full_text_read` : rule`partial_text or another lower value reflecting what was read`}, `), rule`or pass its matching research_receipt.`);
+      if (source.read_depth === "full_text_read" && source.status === "lead_only" &&
+          source.other_route === "read" && !threadRead && (isDoi(id) || isPmid(id) || isPmcid(id))) {
+        outsideDepthChecks.set(index, joinRules(
+          rule`Key source ${source.id} cannot support read_depth full_text_read with these receipts. `,
+          rule`If it was read in full through another tool, keep that declaration and pass its lead research_receipt from acquire_open_full_text, or two full-text route-failure receipts at least a minute apart, from attempts that include the PubMed open copy when PubMed lists one; if AskRigor's attempt finds an open copy, the receipt from reading it there supports full_text_read.`));
+      } else {
+        addBlockingStep("read_depth", "declaration", step);
+      }
     }
     readings[index] = threadReading ?? verifiedAnswerReading(source.read_depth,
       { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
@@ -3553,6 +3622,9 @@ export function finalizeResearch(
     }
     const target = isDoi(id) ? source.id : knownDoi;
     addStep("research", source.status === "validated" ? joinRules(joinRules(rule`For ${source.id}: acquire_open_full_text${target === source.id ? rule`` : rule` (DOI ${target})`}, continue_open_full_text until exhausted, `, "then validate_study_method_audit (or validate_review_method_audit) and pass its research_receipt. If no open full text exists, "), rule`the acquisition receipt lets you list it as lead_only. ${LEAD_RECEIPT_SEARCH_RULE}`) : joinRules(rule`Try acquire_open_full_text for ${source.id}${target === source.id ? rule`` : rule` (DOI ${target})`} `, rule`before treating it as lead_only; pass the research_receipt it returns. ${LEAD_RECEIPT_SEARCH_RULE}`));
+  }
+  for (const [index, step] of outsideDepthChecks) {
+    if (readings[index] !== "other_tool") addBlockingStep("read_depth", "declaration", step);
   }
   for (const caveat of unreadStudiesCaveats(unreadStudies)) requireLimit(caveat, caveat);
   // How each cited key source was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing
@@ -4022,12 +4094,12 @@ export function finalizeResearch(
       joinRules("key_terms is missing: with answer_draft, it lists each specialized term the answer's conclusions depend on, ", "with the sentence that first explains it in plain words (an empty list means none).")
     );
   }
-  if (input.answer_draft !== undefined && input.mechanism_claims === undefined) {
+  if (input.answer_draft !== undefined && input.mechanism_claims === undefined && !outsideHealth) {
     requireDeclaration(
       joinRules(joinRules("mechanism_claims is missing: with answer_draft, it lists each sentence saying how an intervention works or ", "that it does not act through a mechanism, with the route of the use it describes, the route of the "), "experiment it rests on, whether that experiment was in people or animals, and its studies (an empty list means none).")
     );
   }
-  if (input.answer_draft !== undefined && input.recommendations === undefined) {
+  if (input.answer_draft !== undefined && input.recommendations === undefined && !outsideHealth) {
     requireDeclaration(
       joinRules(joinRules(joinRules(joinRules("recommendations is missing: with answer_draft, it lists each intervention the answer recommends or puts ", "forward for this person, or ranks among the treatments it compares, with the sentence that does so, whether "), "this person's safety conflicts and inputs are resolved (for a general ranking, conditional, with what a "), "clinician should confirm), and for long-term use its longest follow-up and whether stopping is covered (an "), "empty list means none).")
     );
@@ -4157,6 +4229,10 @@ export function finalizeResearch(
       : (input.recommendations ?? []).some(({ long_term_use }) => long_term_use)
         ? rule`the answer recommends, puts forward or ranks a medicine likely to be taken for months or years (recommendations)`
         : undefined;
+  // Owner answer 482c: research declared outside health and safety whose answer still triggers the harm screen.
+  if (outsideHealth && input.answer_draft !== undefined && harmScreenTrigger !== undefined) {
+    addStep("declaration", joinRules(OUTSIDE_HEALTH_SAFETY_NOTE_START, harmScreenTrigger, OUTSIDE_HEALTH_SAFETY_NOTE_END));
+  }
   if (input.answer_draft !== undefined && harmScreenTrigger !== undefined && harmScreen.length === 0) {
     (step => (input.safety_claims ?? []).length > 0
       ? addBlockingStep("harm_screen", "declaration", step) : requireDeclaration(step))(
@@ -5147,11 +5223,14 @@ export function finalizeResearch(
     nextSteps.splice(0, nextSteps.length, ...roundOpen.map(({ text }) => text));
     stepKinds.splice(0, stepKinds.length, ...roundOpen.map(({ kind }) => kind));
   }
+  // Keep trial text separate from ordinary signed limits, carried notes and the judge snapshot.
+  const balance = options.sameDepth === true ? balanceLimits(declaration, input.key_sources, sourceReadings)
+    : { limits: [], notes: [] };
   const status = checkRound?.status === "stopped"
     ? "stopped"
     : nextSteps.length > 0
       ? "not_ready"
-      : limits.length > 0
+      : limits.length > 0 || balance.limits.length > 0
         ? "ready_with_limits"
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
@@ -5469,6 +5548,12 @@ export function finalizeResearch(
     findings_card: findingsCard,
     // Owner answer 310a: the caller made the AI readings, and what the call declared for the rule checks.
     ...(callerReads ? { ai_readings: callerReadings(input) } : {}),
+    // Owner answer 482c, runtime only: what this check went by, while its switch holds for the account.
+    ...(declaredHealth === undefined ? {} : { health_scope: {
+      touches_health_or_safety: declaredHealth.touches_health_or_safety,
+      ...(declaredHealth.touches_health_or_safety ? {} : { reason: declaredHealth.reason }),
+      ...(registeredHealth === undefined ? {} : { registered: registeredHealth })
+    } }),
     ...(judgment === undefined || !passed ? {} : { meaning_judge: {
       status: judgment.status,
       ...(judgment.status === "skipped" ? { reason: judgment.reason } : {}),
@@ -5563,7 +5648,11 @@ export function finalizeResearch(
     if (fullReads.length > 0) return withFigures("search_copy_read");
     const linked = new Set(links.linkIds.map(normalizeIdentifier));
     const declared = input.key_sources.find((key) => linked.has(normalizeIdentifier(key.id)))?.read_depth;
-    return withFigures(declared === "full_text_audited" || declared === "full_text_read" || declared === "partial_text" ||
+    // A full reading through another tool belongs to the answer. Sign only what AskRigor read on the card.
+    if (declared === "full_text_read") {
+      return withFigures(receiptReadings(receipts, false).has("abstract_only") ? "abstract_only" : "not_read");
+    }
+    return withFigures(declared === "full_text_audited" || declared === "partial_text" ||
       declared === "atlas_checked" || declared === "secondary_only" ? declared
       : declared === "abstract_only" || declared === "conference_abstract" ? "abstract_only" : "not_read");
   };
@@ -5769,7 +5858,61 @@ export function finalizeResearch(
       limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE : limit)
     });
   }
+  // Attach only after signing and preparing the judge input. The receipt counts ordinary limits alone.
+  parsedOutput.limits.push(...balance.limits);
+  if (balance.notes.length > 0) parsedOutput.notes = [...parsedOutput.notes ?? [], ...balance.notes];
   return parsedOutput;
+}
+
+/** Owner answer 525.6a. Read only declared sides and the existing reading check's result.
+ * Keep all trial text out of rule checks, carry-forward, reports, receipts and the judge. */
+export function balanceLimits(declaration: unknown,
+  keys: readonly { id: string; read_depth?: string | undefined }[],
+  readings: readonly Pick<SourceReadingCheck, "source" | "reading">[],
+): { limits: string[]; notes: string[] } {
+  if (declaration === undefined) return { limits: [], notes: ["Declare later_inputs.balance: applies true or false; when false, a one-line reason. When true: outcomes, each with kind wanted or unwanted and state found, none_found or not_searched; sources, each a key_sources id with side benefit, harm or both; nonaction searched, not_searched or not_applicable; same_group given, not_available or not_applicable."] };
+  const parsed = balanceSchema.safeParse(declaration);
+  if (!parsed.success) {
+    const path = parsed.error.issues[0]?.path ?? [];
+    return { limits: [], notes: [`Check later_inputs.balance${path.map((part) => typeof part === "number" ? `[${part}]` : "." + String(part)).join("")}: invalid declaration.`] };
+  }
+  const balance = parsed.data;
+  if (!balance.applies) return { limits: [`The AI declared that this rule does not apply: ${balance.reason}.`], notes: [] };
+  const checked = new Map(readings.map(({ source, reading }) => [normalizeIdentifier(source), reading]));
+  const full = new Set(["full_text_audited", "full_text_read", "atlas_checked"]);
+  const sources = new Map<string, boolean>();
+  for (const source of keys) {
+    const key = normalizeIdentifier(source.id);
+    if (sources.has(key)) continue;
+    const reading = checked.get(key);
+    sources.set(key, reading === "other_tool" ? full.has(source.read_depth ?? "") : full.has(reading ?? ""));
+  }
+  const benefits = new Set<string>();
+  const harms = new Set<string>();
+  const notes: string[] = [];
+  for (const { id, side } of balance.sources) {
+    const key = normalizeIdentifier(id);
+    if (!sources.has(key)) {
+      notes.push(`later_inputs.balance.sources names ${id}, which key_sources does not list.`);
+      continue;
+    }
+    if (side !== "harm") benefits.add(key);
+    if (side !== "benefit") harms.add(key);
+  }
+  const b = [...benefits].filter((key) => sources.get(key)).length;
+  const h = [...harms].filter((key) => sources.get(key)).length;
+  const count = `Reading behind each side: benefits, ${b} of ${benefits.size} sources read in full; harms, ${h} of ${harms.size} read in full.`;
+  const limits = [count];
+  if (!harms.size) limits.push("No source in this answer is listed as evidence on harms.");
+  if (!benefits.size) limits.push("No source in this answer is listed as evidence on benefits.");
+  if (h < b) limits.push(`The harm side rests on fewer sources read in full (${h}) than the benefit side (${b}).`);
+  if (b < h) limits.push(`The benefit side rests on fewer sources read in full (${b}) than the harm side (${h}).`);
+  for (const { outcome, state } of balance.outcomes) {
+    if (state === "not_searched") limits.push(`Not searched: ${outcome}.`);
+  }
+  if (balance.nonaction === "not_searched") limits.push("Doing nothing was not searched as an option.");
+  if (balance.same_group === "not_available") limits.push("The answer has no benefit and harm figures for the same group and period.");
+  return { limits, notes };
 }
 
 /** What the card's later shape adds for a video the person named (owner answer 307b), as a note. */
@@ -6882,7 +7025,8 @@ interface ComparedClaim {
 type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number }
+  // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -6910,7 +7054,8 @@ function registeredPlainAnswer(
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }) };
+    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
+    ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
 
 /**
@@ -8038,7 +8183,9 @@ function productIdentityDeclarations(
   input: FinalizeResearchInput,
   rounds: readonly VerifiedReceipt[],
   verified: readonly VerifiedReceipt[],
-  out: DeclarationSteps & { requireLimit: (limit: RuleInput, ...caveats: string[]) => void; mustReport: string[] }
+  out: DeclarationSteps & { requireLimit: (limit: RuleInput, ...caveats: string[]) => void; mustReport: string[] },
+  // Owner answer 482c: research declared outside health and safety, with no biomedical key source.
+  identityLeftOut = false
 ): void {
   const applicability = input.commercial_review_applicability;
   if (applicability?.status === "required" && input.community_findings !== undefined) {
@@ -8117,7 +8264,7 @@ function productIdentityDeclarations(
   }
   const intervention = input.intervention_identity;
   // Every answer resting on key studies says what each study actually tested (owner question 47).
-  if (input.key_sources.length > 0 && intervention === undefined) {
+  if (input.key_sources.length > 0 && intervention === undefined && !identityLeftOut) {
     out.requireDeclaration(rule`Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.`);
   }
   if (intervention?.status === "not_applicable") {

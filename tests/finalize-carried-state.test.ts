@@ -322,6 +322,9 @@ describe("observation, test and correction declarations (109)", () => {
   it("requires a user correction's shown report", () => {
     const correction = { retracted: "Wrong.", change: "Corrected.", by_user: true };
     expect(advisoryNotes(check({ corrections: [correction] }))).toContain("Give corrections[0].report: the bug report the answer shows the user, copied from answer_draft.");
+    expect(advisoryNotes(check({ corrections: [correction] })).join(" ")).toContain(
+      "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers.");
+    expect(advisoryNotes(check({ corrections: [correction] })).join(" ")).toContain("synthetic_regression_example (up to 1,200 characters)");
     const report = "When a comparison is ruled out, AskRigor should keep it because it constrains explanations.";
     expect(advisoryNotes(check({ corrections: [{ ...correction, report }] })).join("\n")).toContain("corrections[0].report");
     expect(advisoryNotes(check({ answer_draft: `Corrected. ${report} ${CORRECTION_REPORT_OFFER}`, corrections: [{ ...correction, report }] })).join("\n")).not.toContain("corrections[0].report");

@@ -548,12 +548,26 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
+W48 table figures (draft, owner answer 516a). Set `ASKRIGOR_TABLE_FACTS` in `runtime.env` and recreate `research-mcp`.
+The default is `off`. Mode `dev` enables development accounts. Mode `trial` enables a development account during its
+`tableFacts` test window. Other values, including `on`, act as off. An enabled paper read indexes JATS or admitted HTML
+table cells and warns about a printed percentage outside its count’s rounding band. Both paper-reading tools accept
+`later_inputs.table_figures` for arithmetic on named cells. The index expires with the document handle. To roll back,
+set the switch to `off` and recreate the service. See `docs/table-facts.md`.
+
 <a id="inspect-reminder"></a>Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
 `research-mcp` to turn on the reminder on discovery tools for active accounts on `/mcp` and `/mcp/claude` that have
 no inspect in the last hour. Unset, `off`, and every other value leave it off. Each extra lookup may delay the reply by
 up to 300 ms. A failed or timed-out lookup gives the ordinary discovery result. Inspect waits up to 300 ms for its
 record to be written, then can reply while the write finishes. To roll back, remove the setting or set it to `off`
 and recreate `research-mcp`. The switch requires no migration or tool-list refresh.
+
+Owner answer 482c (9 December 2026; built, not released): `ASKRIGOR_HEALTH_DECLARATION` in `runtime.env`, `off` (the
+default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. Where it holds, `inspect` asks the
+AI whether the research target touches health or safety, the registration's receipt signs the answer, and the final
+check leaves the health-only declarations out of research declared outside health and safety (`docs/final-check.md`);
+AskRigor's own planning call opens its rubric for questions in any field. Nothing is stored and no tool list changes;
+setting it to `off` (or removing it) and recreating the service is the rollback.
 
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
@@ -1586,6 +1600,21 @@ machine JSON.
   research closed; it does not restore anonymous access. Retain account and
   proposal rows for explicit review/deletion rather than deleting them during
   code rollback.
+- To roll back to a build before migration 0060, run the previous build's
+  `provision-research-review-role.sh` to restore EXECUTE for
+  `askrigor_research_review` on `inspect_atlas_cards(integer[])` and the
+  11-argument `decide_atlas_card_item` before starting the old service.
+  Before restarting, also run this as the migrator in `askrigor_living_evidence`.
+  The previous script leaves these three grants in place.
+
+  ```sql
+  REVOKE EXECUTE ON FUNCTION living_evidence.inspect_atlas_cards_with_role(integer[]),
+    living_evidence.decide_atlas_card_item_with_role(
+      integer, text, integer, text, text, text, timestamptz, uuid, jsonb, text, text, text, text),
+    living_evidence.atlas_published_positions(text[])
+  FROM askrigor_research_review;
+  ```
+
 - An image rollback below a free contributor notice that accounts have
   accepted holds that notice's account rows first and restores them once the
   newer image serves again: `research-use-notice-v4-hold.sql` and
