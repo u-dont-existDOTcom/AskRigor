@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ANSWER_READING_LABELS, BRACKET_ANALYSIS_WORDS, OWN_READINGS, OWN_READING_LABELS, VIDEO_READING_LABELS, bracketWords,
-  isOwnReading, ownBracketWords, sourceBracket
+  isOwnReading, ownBracketWords, receiptsShowSourceContent, sourceBracket
 } from "../apps/research-mcp/src/source-reading.js";
 
 // How each source was read, said beside the source (owner answer 493, 10 Dec 2026: 1c, 2b, 3b): one function gives a
@@ -93,6 +93,22 @@ describe("a source's bracket, from its verified receipts", () => {
       receipt("youtube_video_metadata", { video: "abcdefghijk" })])?.reading).toBe("video_record");
     // An audit that returned no comment read none of them.
     expect(sourceBracket([receipt("youtube_video_audit", { video: "abcdefghijk", shown: "0" })])).toBeUndefined();
+  });
+
+  it("only counts the community audit's shown comment videos, not every selected video", () => {
+    const shown = "abcdefghijk";
+    const unshown = "dQw4w9WgXcQ";
+    const audit = receipt("youtube_community_audit", { videos: [shown, unshown], read: [shown], lock: "pass" });
+    expect(sourceBracket([audit], { video: shown })?.words).toBe("some of its comments read, not audited");
+    expect(sourceBracket([audit], { video: unshown })).toBeUndefined();
+    expect(sourceBracket([audit, receipt("youtube_comments_read", { video: shown, records: 4 })], { video: unshown }))
+      .toBeUndefined();
+    expect(sourceBracket([audit, receipt("youtube_video_metadata", { video: unshown })], { video: unshown })?.reading)
+      .toBe("video_record");
+    expect(receiptsShowSourceContent([audit], shown)).toBe(true);
+    expect(receiptsShowSourceContent([audit], unshown)).toBe(false);
+    expect(sourceBracket([receipt("youtube_community_audit", { videos: [shown], read: [] })])).toBeUndefined();
+    expect(sourceBracket([receipt("youtube_community_audit", { videos: [shown] })])).toBeUndefined();
   });
 
   it("says how much another tool read, as unseen by AskRigor, instead of hiding it", () => {

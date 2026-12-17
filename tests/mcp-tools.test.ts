@@ -613,7 +613,7 @@ describe("AskRigor MCP tools", () => {
           `pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} This lock covers retrieving these YouTube comments only; other communities and the ` +
           "final check are separate. Note now what these comments show (benefit, no-effect and adverse reports), and " +
           `give it to finalize_research as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}` +
-          sayBeside("If the answer cites one of these videos", "its comments read, not audited")
+          sayBeside("If the answer cites one of the videos whose comments are shown here", "some of its comments read, not audited")
       });
       expectCommunityRemindersInTextOnly(result);
       expect(result.structuredContent).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(result.structuredContent));
@@ -826,7 +826,7 @@ describe("AskRigor MCP tools", () => {
     }
   });
 
-  it("signs as read only the videos whose comments fit the one-call audit view", async () => {
+  it.each([false, true])("signs and describes only videos with comments shown in the one-call audit (mixed: %s)", async (mixed) => {
     const { client, server } = await createInMemoryClient();
     const previousApiKey = process.env.YOUTUBE_API_KEY;
     const previousContinuationSecret = process.env.ASKRIGOR_YOUTUBE_CONTINUATION_SECRET;
@@ -839,7 +839,8 @@ describe("AskRigor MCP tools", () => {
       items: Array<{ id: Record<string, unknown>; snippet: Record<string, unknown> }>;
     };
     // One long comment per video (5,000 CJK characters, 15,000 bytes): three
-    // of them exceed the budget, so not even one per video fits.
+    // of them exceed the budget, so not even one per video fits. In the mixed case only the first
+    // video has a readable short comment; the others are listed but returned no comments.
     vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) => {
       const url = new URL(String(input));
       if (url.pathname.endsWith("/search")) {
@@ -857,6 +858,11 @@ describe("AskRigor MCP tools", () => {
         return Response.json({ ...video, items: [{ ...video.items[0], id: url.searchParams.get("id") }] });
       }
       const videoId = url.searchParams.get("videoId")!;
+      if (mixed && videoId !== videoIds[0]) {
+        return Response.json({
+          kind: "youtube#commentThreadListResponse", pageInfo: { totalResults: 0, resultsPerPage: 0 }, items: []
+        });
+      }
       return Response.json({
         kind: "youtube#commentThreadListResponse",
         pageInfo: { totalResults: 1, resultsPerPage: 1 },
@@ -870,7 +876,7 @@ describe("AskRigor MCP tools", () => {
               id: `UgxLong${videoId}`,
               snippet: {
                 videoId,
-                textDisplay: "睡眠".repeat(2_500),
+                textDisplay: mixed ? "I slept better." : "睡眠".repeat(2_500),
                 authorDisplayName: "Recorded Author",
                 authorChannelId: { value: "UC0123456789abcdefghijkl" },
                 likeCount: 0,
@@ -899,19 +905,27 @@ describe("AskRigor MCP tools", () => {
       expect(Buffer.byteLength(JSON.stringify(result), "utf8")).toBeLessThanOrEqual(40_000);
       const view = result.structuredContent as {
         research_receipt: string;
-        videos: Array<{ video_id: string; sample: { corpus_count: number; comments: unknown[] } }>;
+        videos: Array<{ video_id: string; sample?: { corpus_count: number; comments: unknown[] } }>;
       };
-      expect(view.videos.map(({ video_id, sample }) => [video_id, sample.corpus_count, sample.comments.length]))
-        .toEqual(videoIds.map((videoId) => [videoId, 1, 0]));
-      // The model saw no comment, so it is told where to read them, and the
-      // receipt asks finalize_research for no findings on them.
-      expect((result.content as unknown[])[0]).toEqual({
-        type: "text",
-        text: `YouTube community audit selected 3 video(s); comment retrieval api_visible_complete; YouTube comments lock pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} ` +
-          "No comment fitted in this view; read each video's comments with audit_youtube_video_community."
-      });
+      expect(view.videos.map(({ video_id }) => video_id)).toEqual(videoIds);
+      const text = (result.content as Array<{ text: string }>)[0]!.text;
+      if (mixed) {
+        expect(view.videos.map(({ sample }) => sample?.comments.length ?? 0)).toEqual([1, 0, 0]);
+        expect(text).toContain(sayBeside("If the answer cites one of the videos whose comments are shown here",
+          "some of its comments read, not audited"));
+        expect(text).not.toContain("If the answer cites one of these videos");
+        expect(text).not.toContain('"its comments read, not audited"');
+      } else {
+        expect(view.videos.map(({ video_id, sample }) => [video_id, sample?.corpus_count, sample?.comments.length]))
+          .toEqual(videoIds.map((videoId) => [videoId, 1, 0]));
+        // The model saw no comment, so it is told where to read them, and the
+        // receipt asks finalize_research for no findings on them.
+        expect(text).toBe(
+          `YouTube community audit selected 3 video(s); comment retrieval api_visible_complete; YouTube comments lock pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} ` +
+          "No comment fitted in this view; read each video's comments with audit_youtube_video_community.");
+      }
       expect(verifyResearchReceipt(view.research_receipt, { secret: "mcp-continuation-secret-value-32-bytes" }))
-        .toMatchObject({ ok: true, kind: "youtube_community_audit", claims: { videos: videoIds, read: [] } });
+        .toMatchObject({ ok: true, kind: "youtube_community_audit", claims: { videos: videoIds, read: mixed ? [videoIds[0]] : [] } });
     } finally {
       restoreEnvironment("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", previousContinuationSecret);
       restoreEnvironment("YOUTUBE_API_KEY", previousApiKey);
@@ -2114,7 +2128,7 @@ describe("AskRigor MCP tools", () => {
         type: "text",
         // 5 Nov 2026: comments that came back raise leads for studies, so the result asks for the loop.
         text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${COMMUNITY_LEADS_GUIDANCE}` +
-          sayBeside("If the answer cites this video", "its comments read, not audited")
+          sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
