@@ -1,0 +1,29 @@
+{
+  "purpose": "Owner answer 535 1a (17 Dec 2026): exact approved HRP read-depth sentence; final-check note is advisory only. Candidate for the confirmation try, not a release.",
+  "hrp": {
+    "from": {
+      "version": "20.6.54",
+      "revisionDate": "2026-12-03",
+      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+    },
+    "to": {
+      "version": "20.6.55",
+      "revisionDate": "2026-12-17",
+      "sha256": "1b47b0e56e56215c4e5b245b0ba1a12b470241cb7bc1899d7f94785767b73e53"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.54\" revisionDate=\"2026-12-03\"",
+        "<Protocol name=\"HRP\" version=\"20.6.55\" revisionDate=\"2026-12-17\""
+      ],
+      [
+        "<RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">",
+        "<RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Owner answer 535 1a (2026-12-17): StudyReadDepthDisclosure says to qualify reported statistical\n   results beside them when the analysis behind them was not seen or named. The final check's blocking scope is unchanged.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">"
+      ],
+      [
+        "   happened.\n   Say who paid for each key study,",
+        "   happened.\n   When you cite a study's p-values, intervals, adjusted estimates or 'significant' results without having read text that\n   names the analysis behind them, give them as reported and say beside them, or in the same table, that the analysis was\n   not seen or not named, so they are unchecked, and why that matters for this design when it does. Do not suggest an\n   error you have not seen.\n   Say who paid for each key study,"
+      ]
+    ]
+  }
+}
