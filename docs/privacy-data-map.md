@@ -3101,7 +3101,9 @@ be another model call, to the provider that reader already uses and with what it
 **What reaches the server.** Where the check is on for an account, the person's AI can send
 `later_inputs.sense_check` with the exact draft at finalization. It holds each reader's findings and verdicts, the
 company and optional model name the caller declares, a rubric identifier, and the literal input given to each
-reader, which repeats the question and the draft. A repair resends the previous answer, the entire previous
+reader, which repeats the question and the draft. Preparation or a mismatched second-reader binding returns only
+the neutral candidate IDs and already-grounded quotation strings as `second_candidates`, not another copy of
+the draft. It consumes no attempt and adds no sense-check history record. A repair resends the previous answer, the entire previous
 result, the revised answer and a short writer response to each active finding; `prepare_repair` returns the
 packet a repair reader should read. These packets are transient outputs, not new persistent records.
 

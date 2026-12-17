@@ -1848,7 +1848,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // with any other service (what finalize_research's description said as an order), in text and next_step.
       const notShared = plainGuidance && parsed.action === "inspect" && access.status === "ACTIVE" &&
         access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, healthRequest, firstLine,
+      // The complete instruction lives once under sense_check. Text-only clients receive that structured
+      // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
+      const senseReference = senseGuidance === undefined ? undefined
+        : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const findingsOnly = !primaryGates.subjectAllowed &&
@@ -1883,7 +1887,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, accessMessage, noticeMessage].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +

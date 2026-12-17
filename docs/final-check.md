@@ -1040,7 +1040,8 @@ The six stopping checks stay unchanged. Missing or malformed declarations, unkno
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` takes `off` (the default, also for any other value),
 `dev` (active development accounts) or `on` (every active account). No deployment sets it. Where it holds for an
 active account, `manage_research_access` action `inspect` returns the three reader prompts and an instruction
-under `sense_check`. The compact Gemini final check takes no declaration, so a connection with that check gets no
+under `sense_check`. The full instruction appears only in that structured field (copied as JSON for text-only
+clients); the inspect summary points to it without repeating it, and says it gives no permission to send the question, the draft or the research to another service. The compact Gemini final check takes no declaration, so a connection with that check gets no
 prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`. Where the switch does not
 hold for the account, or through that adapter, a `later_inputs.sense_check` sent anyway stays in the call, and the
 ordinary check answers it as any unknown later input: "later_inputs.sense_check: dropped. Unknown later input ...",
@@ -1074,6 +1075,16 @@ asking a model to calculate hashes. The initial JSON is `{question, question_sou
 one-based position in the first reply (`f1`, `f2`, `f3`). Keep those positions when skipping an unusable finding.
 Send only those IDs and exact quotation strings. The second reader's prompt calls the IDs and passages hints only
 and asks it to decide independently; it returns its verdicts with the supplied IDs.
+If the caller is unsure which findings are usable, it may first submit the passing draft with
+`later_inputs.sense_check: {mode: "prepare_second", first: ...}`. The result is `unavailable` with
+`reason_code: "second_input_ready"` and `second_candidates`, the exact neutral candidate array. Add that array
+as `candidates` to the same first-reader JSON object without changing its question, source or answer. An empty
+array needs no second reader. The result holds only that array: no reading, notes or copy of the draft.
+A second reply bound to the wrong candidate packet or rubric returns `unavailable` with `reason_code: "unbound_input"`
+and the same array; get a verdict on the corrected packet, or send `caller` with the first reply alone.
+Neither preparation nor a mismatched binding reserves the initial attempt; an already attempted check does not
+prepare a new packet. Send a bound second reply with the first in `caller` mode. If no independent verdict is
+available, `caller` with only the first reply still records the initial reading, with any unconfirmed flags open.
 
 `question_source` is `asked` or `research_target` on this route; `none` is not used. Supply the original question
 in `later_inputs.asked`; a target substituted for a missing question produces an explicit limit. The question
@@ -1087,7 +1098,7 @@ of a new draft. `rubric_id` is derived from all three actual prompt strings.
 
 ### What a repeated round does
 
-Every sense-check submission (`caller`, `prepare_repair` and `repair`) reruns `finalize_research`.
+Every sense-check submission (`caller`, `prepare_second`, `prepare_repair` and `repair`) reruns `finalize_research`.
 A pass with no next steps does not advance the round counter. For example, a first pass and its passing
 resubmission can both report round 1 of 10. The ordinary result still supplies the status, next steps and limits.
 The caller may resubmit the draft for the sense check after a pass. On resubmission:
