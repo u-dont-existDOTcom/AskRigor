@@ -33,7 +33,7 @@ import {
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
-  NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET, withQ535SavedNote,
+  NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET, Q535_SAVED_NOTE, withQ535SavedNote,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -961,6 +961,8 @@ describe("evidence explorer switch and text fallback", () => {
   // line, JSON payload, token and provider input as before. Neither real explorer setting is normalized.
   function withQ535WireNote(result: CallToolResult, savedName: "abstract" | "every reading"): CallToolResult {
     const previous = result.structuredContent as unknown as FinalizeResearchOutput;
+    // Once q535 lands in a replay base, its note, digest and exact wire are already present.
+    if (previous.notes?.includes(Q535_SAVED_NOTE)) return result;
     const expected = withQ535SavedNote(savedName, previous);
     const oldToken = previous.carry_forward!;
     const verified = verifyCarriedState(oldToken, { secret: SAVED_SECRET });
