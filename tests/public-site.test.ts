@@ -399,7 +399,8 @@ describe("AskRigor public site", () => {
     // people (design of 19 Nov 2026, section 6; Codex's red team: "Anthropic also receives that memory"); and, once,
     // the Claude session that reads disputes for the owner (Fable's recheck of B, change 5).
     // Owner answer 533 1a: the error-log maintainer login also shows Claude’s coordinator sessions search words.
-    expect(privacy.match(/Anthropic/gu)).toHaveLength(4);
+    // Its disclosure names Anthropic twice: the service and its own privacy terms.
+    expect(privacy.match(/Anthropic/gu)).toHaveLength(5);
     expect(privacy).toContain("AskRigor’s operator handles disputes with Claude, an AI model from Anthropic, which reads " +
       "disputes, with any link and email address given with them, for AskRigor’s owner.");
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
@@ -482,15 +483,19 @@ describe("AskRigor public site", () => {
     // Owner answer 533 1a: proposed notice words, subject to the owner's release-question approval.
     const disclosure = "<p>AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and " +
       "fix faults. The read-only maintainer login shows those sessions the search words the error log holds. These " +
-      "words enter Claude’s model context and are kept in the coordinator’s session transcripts for up to 30 days.</p>";
+      "words enter Claude’s model context, and Anthropic processes them under its own " +
+      '<a href="https://www.anthropic.com/legal/privacy">privacy terms</a>. The coordinator’s local session ' +
+      "transcripts are kept for up to 30 days.</p>";
     expect(privacy).toContain("AskRigor deletes each entry, and any copy it controls, within 30 days.</p>" + disclosure);
     expect(privacy.split(disclosure)).toHaveLength(2);
     const privacyDataMap = await readFile(rootFile("docs/privacy-data-map.md"), "utf8");
     const errorLogMap = privacyDataMap.split("## Research tool error log (")[1]?.split("\n## ")[0];
     expect(errorLogMap).toContain("Owner answer 533 1a keeps the retained search words visible to the login.");
     expect(errorLogMap).toContain("coordinator sessions with Claude (Anthropic): “These words enter Claude’s model " +
-      "context and are kept in the coordinator’s session transcripts for up to 30 days.” " +
-      "The 30 days describes the coordinator’s local transcripts.");
+      "context, and Anthropic processes them under its own [privacy terms](https://www.anthropic.com/legal/privacy). " +
+      "The coordinator’s local session transcripts are kept for up to 30 days.” " +
+      "The 30 days describes only the coordinator’s local transcripts; this notice makes no claim about " +
+      "Anthropic’s retention period.");
     expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
       '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
   });
