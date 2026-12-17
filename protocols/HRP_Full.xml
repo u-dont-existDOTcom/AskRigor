@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.54" revisionDate="2026-12-03" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-17" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -55,6 +55,12 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.55" priority="High">
+   Owner answers 491a and 496a of 10 December 2026, with 525.5a of 15 December and the corrected
+   spread wording in 531a of 16 December 2026, which supersedes 525.4a.
+   Replaced SpreadOfIndividualResults, added n_of_1_trial to StudyDesignCapabilityMatrix and added one sentence to
+   RechallengeWeight. All changes are outside the core, which is unchanged.
+  </Revision>
   <Revision version="20.6.54" priority="High">
    Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and
    presentation. The final check's blocking scope is unchanged.
@@ -4142,6 +4148,14 @@
    CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.
   </Design>
 
+  <Design id="n_of_1_trial">
+   A planned trial in one person, with repeated switches set by chance, each period long enough for the effect to
+   start and wear off, and ideally blinded, can show whether a treatment changes a measured result in that person
+   under the tested conditions, and a planned series analysed together can show an average and how much the people in
+   it differ; it can't show slow, preventive or lasting effects, effects in other people from one trial, or, when
+   unblinded, a cause beyond expectation for a result that expectation can move.
+  </Design>
+
   <Design id="bundle_or_program_evaluation">
    CanSupport: the effect of the tested bundle, schedule, implementation package, or program in the observed context.
    CannotAutomaticallySupport: the isolated contribution of each component, a different sequence or cumulative exposure, or transport to a materially different implementation system.
@@ -4326,12 +4340,23 @@
   </Rule>
 
   <Rule name="SpreadOfIndividualResults" priority="High">
-   When a trial reports how much individual results varied in each arm, such as the standard deviation of each arm's
-   change or individual results in a table, compare the arms. A clearly wider spread in the treated arm suggests people
-   respond differently, some much and some little or not at all; a similar spread suggests the average fits most people.
-   Say which, with the arms' sizes, and that chance and ordinary variation, which the control arm also shows, can make a
-   small trial look split. When individual results appear only in a figure the research could not read, say so rather
-   than infer a split.
+   When a randomized trial reports how much results varied in each arm, such as each arm's standard deviation of
+   the outcome or change (not its standard error) or individual results in a table, give both spreads with the
+   arms' sizes. Judge from the figures whether chance, outliers from chance or data errors, or differences between
+   the arms in measurement, dropout or allocation could plausibly account for a spread difference this large;
+   trials sized to compare averages can measure spreads imprecisely. A clear difference shows that the treatment
+   did not shift every measured result by the same amount on that scale. Say which causes remain possible and
+   which the trial's other data rule out: people's true effects differ, the effect is a constant percentage of
+   each person's untreated level, dosing or adherence varied, or the treatment changed how much each person's
+   measurements vary from one occasion to the next. A similar spread shows neither that people respond alike nor
+   that they differ on that scale. When the standard deviations clearly differ, the difference between them, with
+   its own uncertainty and biased upward when small relative to that uncertainty, estimates a lower bound on how
+   much each person's own treated-versus-untreated difference varies on that occasion and scale. Spreads alone
+   show neither who responds nor how many: subgroups defined before treatment usually estimate only which groups
+   gain more on average, and identifying individual responders usually needs enough repeated periods of each
+   treatment in the same people to separate response from variation between periods (one period of each, measured
+   once, cannot), which only treatments whose effect wears off allow. When individual results appear only in a
+   figure that could not be read, say so rather than guess the spread or a split into responders.
   </Rule>
 
   <Rule name="WordsAreNotSizes" priority="Critical">
@@ -4874,6 +4899,11 @@
   <Rule name="RechallengeWeight" priority="High">
    Repeated withdrawal and rechallenge with temporal specificity increases signal strength but does not eliminate
    confounding.
+   When the person knew what they were taking, the timing of starting and stopping can follow expectation, so, if
+   nothing else changed at the same times, it counts as strong only when the person couldn't tell (blinded, or unaware
+   of the exposure), or when the change is large and visible to others in something expectation or effort cannot
+   easily move (a rash, a lab value), not a vague feeling alone; a quick change adds weight, and so does a specific
+   reaction the person had no reason to expect.
   </Rule>
 
   <Rule name="ForumSignalDoesNotOverrideDirectEvidenceAutomatically" priority="Critical">
