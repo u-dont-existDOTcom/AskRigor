@@ -132,11 +132,11 @@ export type LeadReading = typeof LEAD_READINGS[number];
 const LEAD_READING_WORDS: Readonly<Record<LeadReading, string>> = {
   lead_abstract_readable: "only its abstract was readable",
   lead_part_readable: "only part of its text was readable",
-  lead_paywalled: "not read, its full text needs a login or a subscription",
+  lead_paywalled: "not read, a copy AskRigor found needs a login or a subscription",
   lead_fetch_blocked: "not read, a possible public copy was found but couldn't be fetched to check it",
-  lead_no_copy_found: "not read, no public full text was found after an exact search",
+  lead_no_copy_found: "not read, AskRigor's routes found no open copy",
   lead_identity_unverified: "not read, no copy found could be verified as the same paper",
-  lead_no_open_copy: "not read, no open full text was available"
+  lead_no_open_copy: "not read, AskRigor did not obtain its full text"
 };
 const LEAD_STATE_READINGS: Readonly<Record<string, LeadReading>> = {
   ABSTRACT_ONLY: "lead_abstract_readable", PARTIAL_TEXT_READABLE: "lead_part_readable",

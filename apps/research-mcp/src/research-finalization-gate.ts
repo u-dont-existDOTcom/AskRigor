@@ -3490,8 +3490,8 @@ export function finalizeResearch(
       if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
       leadSources.push(source.id);
       const limits: Record<string, CheckRule> = {
-        NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`no public full text was found after an exact search`,
-        PAYWALL_OR_LOGIN_REQUIRED: rule`its full text needs a login or a subscription`,
+        NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: rule`AskRigor's routes found no open copy`,
+        PAYWALL_OR_LOGIN_REQUIRED: rule`a copy AskRigor found needs a login or a subscription`,
         CANDIDATE_FOUND_FETCH_BLOCKED: rule`a possible public copy was found, but AskRigor could not fetch it to check it`,
         ABSTRACT_ONLY: rule`only its abstract was readable`,
         PARTIAL_TEXT_READABLE: rule`only part of its text was readable`,
@@ -3503,7 +3503,7 @@ export function finalizeResearch(
         continue;
       }
       const state = ids.map((candidate) => leadStates.get(candidate)).find((state) => state !== undefined);
-      const limit = state === undefined ? rule`no open full text was available` : limits[state] ?? rule`no open full text was available`;
+      const limit = state === undefined ? rule`AskRigor did not obtain its full text` : limits[state] ?? rule`AskRigor did not obtain its full text`;
       addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`);
       unreadStudies.set(id, state);
       continue;
@@ -7258,9 +7258,10 @@ function unreadStudiesCaveats(studies: ReadonlyMap<string, string | undefined>):
     const listed = links.length === 1 ? links[0]! : `${links.slice(0, -1).join(", ")} and ${links.at(-1)}`;
     // A study read through another tool was read: the sentence says by what, and that AskRigor did not audit it.
     if (reason === "OTHER_TOOL") return `${(links.length === 1 ? one : several).replace("{links}", () => listed)}.`;
+    const noCopy = reason === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH";
     return links.length === 1
-      ? `${one.replace("{links}", () => listed)}, so its methods were not checked.`
-      : `${several.replace("{links}", () => listed)}, so their methods were not checked.`;
+      ? `${one.replace("{links}", () => listed)}, so its methods were not checked${noCopy ? "; an open copy may still exist elsewhere" : ""}.`
+      : `${several.replace("{links}", () => listed)}, so their methods were not checked${noCopy ? "; open copies may still exist elsewhere" : ""}.`;
   });
 }
 
@@ -7271,7 +7272,14 @@ const UNREAD_STUDY_REASONS: Readonly<Record<string, readonly [string, string]>> 
     "AskRigor could not fetch the full text of {links} because a full-text service kept failing",
     "AskRigor could not fetch the full texts of {links} because full-text services kept failing"
   ],
-  UNAVAILABLE: ["The full text of {links} was not openly available", "The full texts of {links} were not openly available"],
+  NO_COPY_FOUND_AFTER_EXPANDED_SEARCH: [
+    "AskRigor's routes found no open copy of {links}", "AskRigor's routes found no open copies of {links}"
+  ],
+  PAYWALL_OR_LOGIN_REQUIRED: [
+    "AskRigor found the full text of {links} behind a login or subscription",
+    "AskRigor found the full texts of {links} behind logins or subscriptions"
+  ],
+  UNAVAILABLE: ["AskRigor did not obtain the full text of {links}", "AskRigor did not obtain the full texts of {links}"],
   OTHER_TOOL: [
     "One key study, {links}, was read through another tool, not audited by AskRigor",
     "Key studies {links} were read through another tool, not audited by AskRigor"

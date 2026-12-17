@@ -1673,12 +1673,12 @@ describe("finalize_research gate", () => {
     // A Spanish answer: the model quotes its own sentences for each finding and gives each caveat as the answer
     // states it. The gate checks that the answer shows them, as sentences of their own with the caveats' links;
     // whether they say what the findings and caveats say is the model's to answer for.
-    const leadCaveat = "The full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001) was not openly " +
-      "available, so its methods were not checked.";
+    const leadCaveat = "AskRigor did not obtain the full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001), " +
+      "so its methods were not checked.";
     const spanish = new Map([
       [FORUM_CAVEAT, "Los relatos de r/HipOA vienen de mi propia búsqueda web, que AskRigor no pudo verificar."],
-      [leadCaveat, "El texto completo de [este estudio](https://doi.org/10.1016/j.joca.2020.01.001) no estaba " +
-        "disponible en abierto, así que no se revisaron sus métodos."],
+      [leadCaveat, "AskRigor no obtuvo el texto completo de [este estudio](https://doi.org/10.1016/j.joca.2020.01.001), " +
+        "así que no se revisaron sus métodos."],
       [FIRST_PASS_LIMIT, "Esta fue una primera revisión: aún no se llegó a algunos estudios y comunidades."]
     ]);
     const lanes = "El ejercicio tiene la mejor evidencia para la artrosis de cadera. Quienes comentaron videos de " +
@@ -1725,7 +1725,7 @@ describe("finalize_research gate", () => {
     };
     const check = (input: Record<string, unknown>) => finalizeResearchRaw({ ...request, ...input }, options);
     const result = check({});
-    const citationNote = 'Cite "Study" (10.1016/j.joca.2020.01.001) as a lead: no open full text was available, so its methods were not audited.';
+    const citationNote = 'Cite "Study" (10.1016/j.joca.2020.01.001) as a lead: AskRigor did not obtain its full text, so its methods were not audited.';
     expect(result.notes).toContain(citationNote);
     expect(result.limits).not.toContain(citationNote);
     expect(result.limits).toEqual([FORUM_CAVEAT, leadCaveat, ...FIRST_PASS_CAVEATS]);
@@ -2117,10 +2117,12 @@ describe("finalize_research gate", () => {
   // was not unavailable (the 2026-10-15 owner regressions).
   const LEAD_LINK = "[this study](https://doi.org/10.1016/j.joca.2020.01.001)";
   it.each([
-    ["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "no public full text was found after an exact search",
-      `The full text of ${LEAD_LINK} was not openly available, so its methods were not checked.`],
-    ["PAYWALL_OR_LOGIN_REQUIRED", "its full text needs a login or a subscription",
-      `The full text of ${LEAD_LINK} was not openly available, so its methods were not checked.`],
+    ["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "AskRigor's routes found no open copy",
+      `AskRigor's routes found no open copy of ${LEAD_LINK}, so its methods were not checked; an open copy may still exist elsewhere.`],
+    ["PAYWALL_OR_LOGIN_REQUIRED", "a copy AskRigor found needs a login or a subscription",
+      `AskRigor found the full text of ${LEAD_LINK} behind a login or subscription, so its methods were not checked.`],
+    ["UNKNOWN_LEGACY_STATE", "AskRigor did not obtain its full text",
+      `AskRigor did not obtain the full text of ${LEAD_LINK}, so its methods were not checked.`],
     ["CANDIDATE_FOUND_FETCH_BLOCKED", "a possible public copy was found, but AskRigor could not fetch it to check it",
       `A public copy of ${LEAD_LINK} was found, but AskRigor could not fetch it, so its methods were not checked.`],
     ["ABSTRACT_ONLY", "only its abstract was readable",
@@ -2138,6 +2140,29 @@ describe("finalize_research gate", () => {
     expect(result.status).toBe("ready_with_limits");
     expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: ${limit}, so its methods were not audited.`);
     expect(result.limits).toContain(caveat);
+    expect(result.next_steps).toEqual([]);
+    expect([...result.notes, ...result.limits].join(" ")).not.toContain("not openly available");
+  });
+
+  it("groups only leads with the same observed limit, without claiming no open copy exists elsewhere", () => {
+    const ids = ["10.1000/no-copy-one", "10.1000/no-copy-two", "10.1000/paywall"];
+    const receipts = ids.map((doi, index) => sign("full_text_lead", {
+      doi, state: index === 2 ? "PAYWALL_OR_LOGIN_REQUIRED" : "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH"
+    }, options));
+    const result = finalizeResearch({
+      receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, ...receipts],
+      community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
+      key_sources: ids.map((id) => ({ id, read_depth: "inaccessible", answer_marker: "Study", status: "lead_only" }))
+    }, options);
+    expect(result.sources.lead_only).toEqual(ids);
+    expect(result.limits.filter((limit) => limit.startsWith("AskRigor's routes found no open "))).toEqual([
+      "AskRigor's routes found no open copies of [this study](https://doi.org/10.1000/no-copy-one) and " +
+      "[this study](https://doi.org/10.1000/no-copy-two), so their methods were not checked; open copies may still exist elsewhere."
+    ]);
+    expect(result.limits).toContain("AskRigor found the full text of [this study](https://doi.org/10.1000/paywall) " +
+      "behind a login or subscription, so its methods were not checked.");
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
   });
 
   // Owner answer 147a (2026-10-21, from UDA #411): a lead read through another of the app's full-text tools is
@@ -2155,10 +2180,10 @@ describe("finalize_research gate", () => {
     expect(read.sources.lead_only).toEqual([id]);
     expect(read.notes).toContain(`Cite ${id} as read through another tool, not audited by AskRigor.`);
     expect(read.limits).toContain(`One key study, ${LEAD_LINK}, was read through another tool, not audited by AskRigor.`);
-    expect(read.limits.join(" ")).not.toContain("was not openly available");
+    expect(read.limits.join(" ")).not.toContain("behind a login or subscription");
     for (const other of ["unavailable", "cost", "none"] as const) {
       const lead = check(other);
-      expect(lead.limits).toContain(`The full text of ${LEAD_LINK} was not openly available, so its methods were not checked.`);
+      expect(lead.limits).toContain(`AskRigor found the full text of ${LEAD_LINK} behind a login or subscription, so its methods were not checked.`);
       expect(lead.limits.join(" ")).not.toContain("read through another tool");
     }
   });
@@ -2181,8 +2206,8 @@ describe("finalize_research gate", () => {
       sign("full_text_lead", { pmid: "31234567", state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }, options)] }, options);
     expect(tried.status).toBe("ready_with_limits");
     expect(tried.sources.lead_only).toEqual(["PMID: 31234567"]);
-    expect(tried.limits).toContain("The full text of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/) was not " +
-      "openly available, so its methods were not checked.");
+    expect(tried.limits).toContain("AskRigor's routes found no open copy of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/), " +
+      "so its methods were not checked; an open copy may still exist elsewhere.");
     expect(JSON.stringify(tried)).not.toMatch(NO_DOI_WORDING);
   });
 
@@ -2370,7 +2395,7 @@ describe("finalize_research gate", () => {
     expect(result.limits).toEqual([
   "Comments on video bbbbbbbbbbb were only partly accessible; treat its community signal as bounded.",
   "Reports from this community come from my own web search, which AskRigor could not verify. Community: r/HipOA.",
-  "The full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001) was not openly available, so its methods were not checked.",
+  "AskRigor did not obtain the full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001), so its methods were not checked.",
   "Only the abstract of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/) was readable, so its methods were not checked.",
   "This was a first pass: some studies and communities were not reached yet.",
   "Some comments on [this video](https://www.youtube.com/watch?v=bbbbbbbbbbb) could not be read, so its comment evidence is incomplete."
@@ -2382,7 +2407,7 @@ describe("finalize_research gate", () => {
     // Retrieve the same sentences used by the drafts below from their new field.
     const caveats = [
       result.limits.find((text) => text.startsWith("Some comments on"))!,
-      result.limits.find((text) => text.startsWith("The full text of"))!,
+      result.limits.find((text) => text.startsWith("AskRigor did not obtain the full text of"))!,
       result.limits.find((text) => text.startsWith("Only the abstract of"))!,
       FIRST_PASS_LIMIT
     ];
@@ -2403,8 +2428,8 @@ describe("finalize_research gate", () => {
       finalizeResearchRaw({ ...request, answer_draft: [CLEAN_DRAFT, ...sentences].join(" ") }, options);
     // Qualifying one study does not stand for the other study's caveat, and other words are not the caveat.
     const studiesCaveat = caveats[2]!;
-    const oneStudy = "The full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001) was not openly " +
-      "available, so its methods were not checked.";
+    const oneStudy = "AskRigor did not obtain the full text of [this study](https://doi.org/10.1016/j.joca.2020.01.001), " +
+      "so its methods were not checked.";
     expectPassingLimits(answerWith(caveats[0]!, oneStudy, "The PubMed study was only an abstract."),
       ["Only the abstract of [this study](https://pubmed.ncbi.nlm.nih.gov/31234567/) was readable, so its methods were not checked."]);
     // A link's text may change, and formatting and line breaks do not matter.
@@ -2422,8 +2447,8 @@ describe("finalize_research gate", () => {
       receipts: [...request.receipts, sign("full_text_lead", { doi: parenthesized }, options)],
       key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: parenthesized, status: "lead_only" as const }]
     };
-    const parenthesizedCaveat = "The full text of [this study](https://doi.org/10.1016/s0140-6736%2820%2930183-5) was " +
-      "not openly available, so its methods were not checked.";
+    const parenthesizedCaveat = "AskRigor did not obtain the full text of [this study](https://doi.org/10.1016/s0140-6736%2820%2930183-5), " +
+      "so its methods were not checked.";
     expect(finalizeResearchRaw({ ...parenthesizedRequest, answer_draft: CLEAN_DRAFT }, options).limits)
       .toContain(parenthesizedCaveat);
     expect(finalizeResearchRaw({
