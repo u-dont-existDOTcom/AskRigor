@@ -1,4 +1,4 @@
-import { expectPassingLimits, advisoryNotes as allAdvisoryNotes, notesApartFromCommunityReminders as advisoryNotes, assertNextStepsContract, copiedLimitsNote, fixtureStudyLinks } from "./helpers/finalize-next-steps-contract.js";
+import { expectPassingLimits, advisoryNotes as allAdvisoryNotes, notesApartFromCommunityReminders, assertNextStepsContract, copiedLimitsNote, fixtureStudyLinks } from "./helpers/finalize-next-steps-contract.js";
 import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { readFile } from "node:fs/promises";
@@ -26,6 +26,16 @@ import {
   forumThreadDigest,
   protocolNamesFrom
 } from "../apps/research-mcp/src/research-finalization-gate.js";
+// These fixtures isolate the pre-existing gate rules. Q535's new advisory is asserted unfiltered in
+// source-reading.test.ts, including passing checks. Leave every other diagnostic in the exact expectations here.
+function advisoryNotes(result: ReturnType<typeof finalizeResearchUnwrapped>): string[] {
+  const statistics = new Set((result.source_reading ?? []).map(({ name }) =>
+    `If the answer cites p-values, intervals, adjusted estimates or 'significant' results from ${name}, and nothing you ` +
+    "read names the analysis behind them, say beside them, or in the same table, that the analysis was not seen, so they are " +
+    "unchecked; do not suggest an error."));
+  return notesApartFromCommunityReminders(result).filter(note => !statistics.has(note));
+}
+
 import {
   discoveryQueryDigest,
   issueResearchReceipt,

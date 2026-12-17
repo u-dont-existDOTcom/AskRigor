@@ -524,8 +524,19 @@ describe("evidence explorer replay", () => {
 
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
+    // The saved output stays historical. Q535 adds exactly one note for the abstract study and its carried digest.
+    // No other output or planned request may change.
+    const expected = structuredClone(saved[name]);
+    if (name === "abstract" || name === "every reading") {
+      const note = `If the answer cites p-values, intervals, adjusted estimates or 'significant' results from "Abstract study" (${ABSTRACT_PMID}), and nothing you ` +
+        "read names the analysis behind them, say beside them, or in the same table, that the analysis was not seen, so they are " +
+        "unchecked; do not suggest an error.";
+      const index = name === "abstract" ? 1 : 2;
+      expected.notes.splice(index, 0, note);
+      expected.carried.turn_notes.splice(index, 0, "07648ef16d4c");
+    }
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(saved[name]);
+      .toEqual(expected);
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
