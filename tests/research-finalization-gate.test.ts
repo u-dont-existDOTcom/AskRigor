@@ -2148,19 +2148,73 @@ describe("finalize_research gate", () => {
     expect([...result.notes, ...result.limits].join(" ")).not.toContain("not openly available");
   });
 
-  it("omits the public-copy search reminder after a lead's full-text read receipt", () => {
+  it.each(["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", "PAYWALL_OR_LOGIN_REQUIRED", "ABSTRACT_ONLY",
+    "PARTIAL_TEXT_READABLE", "CANDIDATE_FOUND_FETCH_BLOCKED", "IDENTITY_MISMATCH"])(
+    "reports a completed reading rather than the stale %s lead boundary, in either receipt order", (state) => {
+      const id = "10.1016/j.joca.2020.01.001";
+      const lead = sign("full_text_lead", { doi: id, state }, options);
+      const read = sign("full_text_read", { doi: id, content: "b".repeat(16) }, options);
+      const unrelatedId = "10.1000/unread-study";
+      const unrelated = sign("full_text_lead", { doi: unrelatedId, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }, options);
+      for (const receipts of [[lead, read], [read, lead]]) {
+        const result = finalizeResearch({
+          receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, ...receipts, unrelated],
+          community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
+          key_sources: [{ id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only" },
+            { id: unrelatedId, read_depth: "inaccessible", answer_marker: "Unread study", status: "lead_only" }]
+        }, options);
+        expect(result.status).toBe("ready_with_limits");
+        expect(result.sources.lead_only).toContain(id);
+        expect(result.sources.validated).not.toContain(id);
+        expect(result.source_reading).toContainEqual({ source: id, name: `"Study" (${id})`,
+          reading: "full_text_read", shown: true });
+        expect(result.notes.filter((note) => note.includes(`Cite "Study" (${id}) as a lead`))).toEqual([
+          `Cite "Study" (${id}) as a lead: its full text was read, but its methods were not audited by AskRigor.`
+        ]);
+        expect(result.limits.filter((limit) => limit.includes(LEAD_LINK))).toEqual([
+          `The full text of ${LEAD_LINK} was read, but its methods were not audited by AskRigor.`
+        ]);
+        expect(result.limits).toContain("AskRigor's routes found no open copy of " +
+          "[this study](https://doi.org/10.1000/unread-study) that they could read in full, " +
+          "so its methods were not checked; an open copy may still exist elsewhere.");
+        expect(result.notes).toContain(`Cite "Unread study" (${unrelatedId}) as a lead: AskRigor's routes found no open copy ` +
+          `they could read in full, so its methods were not audited. ${LEAD_SEARCH_REMINDER}`);
+        expect(result.next_steps).toEqual([]);
+      }
+    });
+
+  it("groups only the completed readings, with the same identifier links as the old lead caveats", () => {
+    const ids = ["10.1000/read-first", "10.1000/read-second"];
+    const receipts = ids.flatMap((doi) => [
+      sign("full_text_lead", { doi, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }, options),
+      sign("full_text_read", { doi, content: "c".repeat(16) }, options)
+    ]);
+    const result = finalizeResearch({
+      receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, ...receipts],
+      community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
+      key_sources: ids.map((id) => ({ id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only" }))
+    }, options);
+    expect(result.sources.lead_only).toEqual(ids);
+    expect(result.limits.filter((limit) => ids.some((id) => limit.includes(id)))).toEqual([
+      "The full texts of [this study](https://doi.org/10.1000/read-first) and " +
+      "[this study](https://doi.org/10.1000/read-second) were read, but their methods were not audited by AskRigor."
+    ]);
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("a completed reading beside a lead still cannot satisfy a declaration of a method audit", () => {
     const id = "10.1016/j.joca.2020.01.001";
     const lead = sign("full_text_lead", { doi: id, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }, options);
     const read = sign("full_text_read", { doi: id, content: "b".repeat(16) }, options);
     const result = finalizeResearch({
       receipts: [survey, emptySearch, repeatScout, videoA, videoB, study, lead, read],
       community_evidence: "researched", treatment_choice: "not_compared", research_target: TARGET,
-      key_sources: [{ id, read_depth: "full_text_read", answer_marker: "Study", status: "lead_only" }]
+      key_sources: [{ id, read_depth: "full_text_audited", answer_marker: "Study", status: "validated" }]
     }, options);
-    expect(result.notes).toContain(`Cite "Study" (${id}) as a lead: AskRigor's routes found no open copy they could read in full, ` +
-      "so its methods were not audited.");
-    expect(result.notes.join(" ")).not.toContain(LEAD_SEARCH_REMINDER);
-    expect(result.next_steps).toEqual([]);
+    expect(result.status).toBe("not_ready");
+    expect(result.sources.validated).not.toContain(id);
+    expect(result.next_steps).toContain(`Key source ${id} cannot support read_depth full_text_audited with these receipts; ` +
+      "give read_depth full_text_read, or pass its matching research_receipt.");
   });
 
   it("groups only leads with the same observed limit, without claiming no open copy exists elsewhere", () => {
