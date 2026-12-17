@@ -860,6 +860,29 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     expect(words("PROVIDER_UNAVAILABLE")).toContain("(AskRigor's receipts show: not read, AskRigor did not obtain its full text)");
   });
 
+  it.each([["NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", undefined, "full_text_read"],
+    ["PAYWALL_OR_LOGIN_REQUIRED", "client_search_index", "search_copy_read"]] as const)(
+    "the rendered panel agrees with a verified full reading beside a %s lead", (state, provider, reading) => {
+      const result = check({
+        receipts: [sign("full_text_lead", { doi: DOI, state }), sign("full_text_read", {
+          doi: DOI, content: "b".repeat(16), ...(provider === undefined ? {} : { retrieval_provider: provider })
+        })],
+        key_sources: [{ id: DOI, status: "lead_only", read_depth: "full_text_read", answer_marker: "Trial" }],
+        answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ANSWER_READING_LABELS[reading]}) compared two routines.`),
+        later_inputs: { source_reading: [entry(DOI, reading)] }
+      });
+      expect(result.status).toBe("ready_with_limits");
+      expect(result.next_steps).toEqual([]);
+      expect(result.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading, shown: true }]);
+      const panel = render(result);
+      expect(fold(panel, "What AskRigor checked").children.map(({ textContent }) => textContent))
+        .toContain(`What AskRigor read: "Trial" (${DOI}), ${ANSWER_READING_LABELS[reading]}.`);
+      expect(result.limits).toContain(`The full text of [this study](https://doi.org/${DOI}) was read, ` +
+        "but its methods were not audited by AskRigor.");
+      expect(panel.textContent).toContain("was read, but its methods were not audited by AskRigor.");
+      expect(panel.textContent).not.toMatch(/found no open copy|needs a login or a subscription/u);
+    });
+
   // Greptile's review of 12 Nov 2026: what another receipt shows read is still shown with such a lead beside it, and
   // no deeper than that receipt shows.
   it("lists under What AskRigor read the abstract a PubMed record gave the AI, with a lead beside it", () => {

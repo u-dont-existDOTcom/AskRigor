@@ -3345,9 +3345,8 @@ export function finalizeResearch(
   const studyLines = input.answer_draft === undefined ? [] : displayedProse(input.answer_draft, true)
     .flatMap((block) => block.split("\n"));
   const studyLinks = studyLines.flatMap(linksFor);
-  // Studies read only as leads: one limit each, and one caveat per reason that
-  // stopped the reading, from the state each full-text lead receipt signed.
-  const unreadStudies = new Map<string, string | undefined>();
+  // Leads: one caveat per reason from the signed lead, or the matching completed reading without an audit.
+  const unreadStudies = new Map<string, string | typeof FULL_READ_UNAUDITED | undefined>();
   // Owner answer 147a: a lead the model declares it read through another of this app's tools.
   const readThroughOtherTool = (sourceId: string, id: string): void => {
     addStep("declaration", rule`Cite ${sourceId} as read through another tool, not audited by AskRigor.`);
@@ -3509,10 +3508,17 @@ export function finalizeResearch(
         readings[index] = "other_tool";
         continue;
       }
+      // A matching completed reading supersedes the earlier acquisition boundary, not the missing audit.
+      // Keep the lead classification and the existing other-route and PubMed-copy checks.
+      if (fullReads.length > 0) {
+        addStep("declaration", rule`Cite ${keySourceName(source)} as a lead: its full text was read, but its methods were not audited by AskRigor.`);
+        unreadStudies.set(id, FULL_READ_UNAUDITED);
+        continue;
+      }
       const state = ids.map((candidate) => leadStates.get(candidate)).find((state) => state !== undefined);
       const limit = state === undefined ? rule`AskRigor did not obtain its full text` : limits[state] ?? rule`AskRigor did not obtain its full text`;
       const note = rule`Cite ${keySourceName(source)} as a lead: ${limit}, so its methods were not audited.`;
-      addStep("declaration", read ? note : joinRules(note, " ", leadSearchReminder));
+      addStep("declaration", joinRules(note, " ", leadSearchReminder));
       unreadStudies.set(id, state);
       continue;
     }
@@ -7245,12 +7251,15 @@ function statesCaveat(blocks: readonly string[], caveat: string): boolean {
 
 const videoLink = (video: string, text: string): string => `[${text}](https://www.youtube.com/watch?v=${video})`;
 
+// An internal reason, not a state that a full-text lead receipt can sign.
+const FULL_READ_UNAUDITED = Symbol("full_read_unaudited");
+
 /**
- * The one caveat for the key studies read only as leads, each linked by its
+ * The one caveat for unaudited key studies with a lead, each linked by its
  * identifier, so several leads read as one sentence rather than a run of
  * identical ones.
  */
-function unreadStudiesCaveats(studies: ReadonlyMap<string, string | undefined>): string[] {
+function unreadStudiesCaveats(studies: ReadonlyMap<string, string | typeof FULL_READ_UNAUDITED | undefined>): string[] {
   // A DOI may contain parentheses, which would end a Markdown link, and "<" or ">", which no link carries as they are.
   const link = (id: string) => `[this study](${isDoi(id)
     ? doiUrl(decodedDoi(id)).replace(/\(/gu, "%28").replace(/\)/gu, "%29")
@@ -7258,14 +7267,18 @@ function unreadStudiesCaveats(studies: ReadonlyMap<string, string | undefined>):
   // Studies whose lead receipt signed the same reason share one sentence, which
   // says what stopped the reading: a public copy read only in part is not one
   // that was unavailable (the 2026-10-15 owner regressions).
-  const groups = new Map<string, string[]>();
+  const groups = new Map<string | typeof FULL_READ_UNAUDITED, string[]>();
   for (const [id, state] of studies) {
-    const reason = state !== undefined && Object.hasOwn(UNREAD_STUDY_REASONS, state) ? state : "UNAVAILABLE";
+    const reason = state === FULL_READ_UNAUDITED || (state !== undefined && Object.hasOwn(UNREAD_STUDY_REASONS, state))
+      ? state : "UNAVAILABLE";
     groups.set(reason, [...groups.get(reason) ?? [], link(id)]);
   }
   return [...groups].map(([reason, links]) => {
-    const [one, several] = UNREAD_STUDY_REASONS[reason]!;
     const listed = links.length === 1 ? links[0]! : `${links.slice(0, -1).join(", ")} and ${links.at(-1)}`;
+    if (reason === FULL_READ_UNAUDITED) return links.length === 1
+      ? `The full text of ${listed} was read, but its methods were not audited by AskRigor.`
+      : `The full texts of ${listed} were read, but their methods were not audited by AskRigor.`;
+    const [one, several] = UNREAD_STUDY_REASONS[reason]!;
     // A study read through another tool was read: the sentence says by what, and that AskRigor did not audit it.
     if (reason === "OTHER_TOOL") return `${(links.length === 1 ? one : several).replace("{links}", () => listed)}.`;
     const mayExistElsewhere = reason === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" || reason === "PAYWALL_OR_LOGIN_REQUIRED";
