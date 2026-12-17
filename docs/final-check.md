@@ -236,8 +236,9 @@ The registration result does not say whether the plain answer came before the re
 their order from the signed receipts the app sends. It compares the plain answer only if it was registered before
 research began.
 
-Research outside health and safety (owner answer 482c, 9 December 2026; built behind `ASKRIGOR_HEALTH_DECLARATION`, off,
-not released). In a theoretical-physics research the final check asked for biomedical declarations, among them which
+Research outside health and safety (owner answer 482c, 9 December 2026; built behind `ASKRIGOR_HEALTH_DECLARATION`;
+released 17 December 2026 at `trial`, off for everyone but the owner's development accounts in a test window, owner
+answer 532 2a). In a theoretical-physics research the final check asked for biomedical declarations, among them which
 product each study tested and how a lab prepared samples (lesson 128). Where the switch holds for the account, `inspect`
 asks the AI to declare with `register_plain_answer`, and again with `finalize_research`, whether the research target
 touches health or safety (`later_inputs.health_question`: `touches_health_or_safety`, true or false, and, with false, a

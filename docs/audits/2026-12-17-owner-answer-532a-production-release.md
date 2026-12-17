@@ -1,6 +1,6 @@
 # Production release, 17 December 2026 (owner answer 532 1a and 2a: the next build, PR #712, migration 0060 and the site, with two trials on the development accounts)
 
-Status: **released** 2026-12-17 at 06:02 UTC (`RELEASE_OK 6c3c5b04f29af7134ccbe9f2d89f7d349b82e039`); the public site at 06:04 UTC; the last check passed at 06:05 UTC. This record's roadmap entry goes out with a later site install, from this record's merge ([Site deployed](#site-deployed)).
+Status: **released** 2026-12-17 at 06:02 UTC (`RELEASE_OK 6c3c5b04f29af7134ccbe9f2d89f7d349b82e039`); the public site at 06:04 UTC; the last check passed at 06:37 UTC, a read of the promotion timer's own runs ([Server](#server)). This record's roadmap entry goes out with a later site install, from this record's merge ([Site deployed](#site-deployed)).
 
 ## The owner's decisions
 
@@ -86,7 +86,8 @@ Changed from HRP 20.6.54 (2026-12-03, `68ec571fbb23f045587744b990be150ce9362fc17
   - the selector bound to the release image, so it now names `askrigor-research:6c3c5b04f29af7134ccbe9f2d89f7d349b82e039`;
   - the hardened oneshot run once by hand on the release image, after it served and passed its checks: `PROMOTION_ONESHOT_OK {"atlas_findings": "no_pending_promotion", "contribution": "no_pending_promotion"}`;
   - the timer started again, with its next trigger ahead: `PROMOTION_TIMER_OK next=Thu 2026-12-17 06:05:06 UTC`;
-  - `SELECTOR_BOUND askrigor-research:6c3c5b04f29af7134ccbe9f2d89f7d349b82e039; the oneshot ran once on it by hand; the timer is enabled and waiting again`.
+  - `SELECTOR_BOUND askrigor-research:6c3c5b04f29af7134ccbe9f2d89f7d349b82e039; the oneshot ran once on it by hand; the timer is enabled and waiting again`;
+  - after the release, a read-only read on the host by the deploying session at 06:37 UTC: `askrigor-research-promotion.timer` loaded, active, waiting and enabled, its next trigger at 06:40:02 UTC; the promotion service ran and finished at 06:25:10, 06:30:16 and 06:35:17 UTC, each time with both queues' admin receipts `status: complete`. The lines read held no earlier run, the one due at 06:05:06 UTC included.
 
 ## Quiet window
 
@@ -182,7 +183,7 @@ Apply checked each value above exactly, in `runtime.env` and in the running cont
 - **3a, the live Gemini video test.** Still to come: one public YouTube video outside health, from the owner's development account in ChatGPT.
 - **Either trial in a real chat:** not part of this release's checks.
 - **The release's answer changes in a real chat:** the "doesn't fit" line (#658), the claims of a video outside health (#702) and the save statuses (#704) were not observed by this release's checks.
-- **The RUNBOOK's check by hand afterwards** (the selector, the timer's state and its own run due at 06:05:06 UTC, the container's health): the kit holds no receipt of it.
+- **The rest of the RUNBOOK's check by hand afterwards:** the 06:37 UTC read ([Server](#server)) shows the timer and its runs from 06:25:10 UTC. No later read shows the selector or the container's health, and none shows the run due at 06:05:06 UTC.
 - **The lessons queue before the release:** the kit holds no `npm run lessons:status` receipt.
 - **This record's roadmap entry on the live site:** it goes out with a later site install.
 
@@ -204,7 +205,6 @@ Apply checked each value above exactly, in `runtime.env` and in the running cont
 - **The same-depth trial:** the measurement against the two controls before a release decision (owner answer 525.6a). The coordinator.
 - **The connector probe's missing notice:** find out why Claude Code's connector showed no stale-list notice for its list from before 13 December. That client still holds `ad0494d60fd2376b`; a refresh there is the owner's.
 - **The plugin:** package currency in Codex is unverified, with its registration missing since 7 December. Re-registering changes the owner's Codex profile, so it waits for him to ask.
-- **Pages still saying "not released":** `docs/final-check.md`, `docs/privacy-data-map.md` and `infra/living-evidence-production/README.md` still describe the health declaration as built and not released. The next documentation change gives them the trial's state.
 - **The roadmap entry** for 17 December reaches askrigor.com with the next site install.
 
 ## Switch report
