@@ -77,3 +77,23 @@ describe("follow-up F4: the number form must have a single declared reading", ()
     expect(compare("120例中45例（37.5%）有效。", "rate", ["45", "37.5", "120"])).toMatchObject({ outcome: "skip", detail: "ambiguous_numeric_neighbour" });
   });
 });
+
+describe("follow-up F5: sentence stops and declared coverage lists", () => {
+  it("recognizes a count at a sentence stop and leaves the decimal token whole", () => {
+    expect(compare("Response was seen in 45 (37.5%) of 120. 12 withdrew.", "rate", ["45", "37.5", "120"]).outcome).toBe("compatible");
+    expect(compare("A group of 120. 12 withdrew. Other report: 12 people.", "repeated_count", [
+      { printed: "12", start: 16 }, { printed: "12", start: 43 }
+    ]).outcome).toBe("compatible");
+    for (const text of ["Response 45 (37.5%) of 120.12.", "Response 45 (37.5%) of 120. 123 patients.", "Response 45 (37.5%) of 120. 12.3 people."])
+      expect(compare(text, "rate", ["45", "37.5", "120"]).outcome).toBe("skip");
+  });
+  it("only uses colon spacing for the declared coverage introduction, not a ratio", () => {
+    const confirmed = { partition_verified: true };
+    expect(compare("Randomised 200: 100 to drug, 99 to placebo.", "coverage", ["200", "100", "99"], confirmed)).toMatchObject({ outcome: "review", detail: "unaccounted_count" });
+    expect(compare("Randomised 200; 100 to drug, 99 to placebo.", "coverage", ["200", "100", "99"], confirmed)).toMatchObject({ outcome: "review", detail: "unaccounted_count" });
+    for (const text of ["200:100 to drug, 99 to placebo.", "200: 100, 99 to placebo.", "200: 100/99 to drug."])
+      expect(compare(text, "coverage", ["200", "100", "99"], confirmed).outcome).toBe("skip");
+    expect(compare("200: 100 to drug.", "repeated_count", ["200", "100"]).outcome).toBe("skip");
+    expect(compare("200: 100 to drug, 99 to placebo.", "coverage", ["200", "100", "99"]).outcome).toBe("skip");
+  });
+});

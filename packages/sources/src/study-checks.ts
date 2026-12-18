@@ -222,11 +222,17 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     const dashed = c.kind === "interval" && locations.length === 3 &&
       !("detail" in locations[1]) && !("detail" in locations[2]) &&
       exactPair(locations[1], locations[2], /^\s*[-–]\s*$/u);
+    // A declared coverage total followed by a colon, whitespace and its first
+    // selected part with following prose is a list introduction, not a generic ratio rule.
+    const colon = c.kind === "coverage" && locations.length >= 3 &&
+      !("detail" in locations[0]) && !("detail" in locations[1]) &&
+      exactPair(locations[0], locations[1], /^:\s+$/u) &&
+      /^\s+\p{L}/u.test(locations[1].source.slice(locations[1].start + locations[1].ref.printed.length));
     for (const [i, location] of locations.entries()) {
       if ("detail" in location) return skip(location.detail);
       const { ref, source, start } = location;
       const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
-        { left: dashed && i === 2, right: dashed && i === 1, meanSpread: c.kind === "mean_difference" && i < 2,
+        { left: (dashed && i === 2) || (colon && i === 1), right: (dashed && i === 1) || (colon && i === 0), meanSpread: c.kind === "mean_difference" && i < 2,
           decimalCommaVerified: c.decimal_comma_verified });
       if ("detail" in value) return skip(value.detail);
       const overlaps = evidence.some((other) => {

@@ -82,7 +82,17 @@ export function verifyStudyLiteral(
   // Fold compatibility punctuation at the boundaries only. Preserve source
   // offsets, signs, mathematical operators and the exact printed literal.
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
+  const prefix = text.slice(0, start);
   const suffix = text.slice(start + printed.length);
+  // A full stop immediately after a count, followed by whitespace, another
+  // whole count and a word, can end an ordinary sentence. Keep a possible
+  // broken three-digit group ambiguous, and never accept a partial decimal.
+  const sentenceAfter = role === "count" ? /^\.\s+(\p{Nd}+)(?=\s+\p{L})/u.exec(suffix) : null;
+  const sentenceBefore = role === "count" && /^\s+\p{L}/u.test(suffix) ? /(\p{Nd}+)\.\s+$/u.exec(prefix) : null;
+  const countBreak = (first: string, second: string) =>
+    !(withAsciiDigits(first).length <= 3 && withAsciiDigits(second).length === 3);
+  const afterStop = sentenceAfter !== null && countBreak(normalized, sentenceAfter[1]);
+  const beforeStop = sentenceBefore !== null && countBreak(sentenceBefore[1], normalized);
   // Mean ± spread is a complete printed form only for a selected mean, not
   // for the difference, a count or a lone numeric fragment. Check the spread's outer boundary too.
   const spread = pairedBoundary.meanSpread ? /^\s*±\s*((?:\p{Nd}+(?:[.,]\p{Nd}+)?|\.\p{Nd}+))/u.exec(suffix) : null;
@@ -90,8 +100,8 @@ export function verifyStudyLiteral(
     "value" in verifyStudyLiteral(suffix, spread[0].length - spread[1].length, spread[1], "number",
       decimalPointVerified, { left: true, decimalCommaVerified: pairedBoundary.decimalCommaVerified });
   if (
-    (!pairedBoundary.left && ambiguousLeft(punctuation(text.slice(0, start)))) ||
-    (!pairedBoundary.right && !completeSpread && ambiguousRight(punctuation(suffix), role))
+    (!pairedBoundary.left && !beforeStop && ambiguousLeft(punctuation(prefix))) ||
+    (!pairedBoundary.right && !afterStop && !completeSpread && ambiguousRight(punctuation(suffix), role))
   ) {
     return { detail: "ambiguous_numeric_neighbour" };
   }
