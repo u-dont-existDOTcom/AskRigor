@@ -1,3 +1,9 @@
+import type { AddressInfo } from "node:net";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
+import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { createJwtOAuthResourceServer, RESEARCH_USE_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService,
@@ -87,7 +93,7 @@ async function connector(params: { dev?: boolean; owner?: string; consent?: bool
     ? { u: "d".repeat(16), v: "page", e: "1", t: 200 }
     : { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 200 });
   const research = { ...input, research_depth: "deep", community_evidence: "researched", receipts: [registration, forum(true)] };
-  return { finalize, research, pending: { ...research, receipts: [registration, forum(false)],
+  return { service, finalize, research, pending: { ...research, receipts: [registration, forum(false)],
     later_inputs: { ...input.later_inputs, full_research_pending: [{ kind: "forum_page", index: 1 }] } }, lane, plan, fetch };
 }
 
@@ -115,6 +121,57 @@ describe("source-fit advisory through the registered finalizer and real client a
     expect(on.content.slice(0, -1)).toEqual(off.content.slice(0, -1));
     expect(clientResultBytes({ ...on, content: on.content.slice(0, -1) })).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
     expect(plan).not.toHaveBeenCalled(); expect(lane).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("accepts the exact advisory literal through the real authenticated HTTP server and SDK runtime validation", async () => {
+    const localFetch = globalThis.fetch;
+    const { service, research } = await connector();
+    for (const setting of ["ASKRIGOR_RESEARCH_PLANNER", "ASKRIGOR_RESEARCH_REVIEWER",
+      "ASKRIGOR_MEANING_JUDGE", "ASKRIGOR_SECOND_READER", "ASKRIGOR_FINDINGS_LIBRARY"]) vi.stubEnv(setting, "off");
+    const issuerUrl = new URL("https://identity.shadow.example/");
+    const resourceUrl = new URL("https://mcp.shadow.example/mcp/claude");
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    const jwk = { ...await exportJWK(publicKey), kid: "synthetic-shadow" };
+    const server = createAskRigorHttpServer({
+      publicServerEnabled: true, researchContributorAccessService: service,
+      oauthResourceServer: createJwtOAuthResourceServer({
+        issuerUrl, resourceUrl: new URL("https://mcp.shadow.example/mcp"),
+        jwks: createLocalJWKSet({ keys: [jwk] }), allowedClientIds: ["synthetic-client"],
+      }),
+      claudeOAuthResourceServer: createJwtOAuthResourceServer({
+        issuerUrl, resourceUrl, jwks: createLocalJWKSet({ keys: [jwk] }),
+        allowedClientIds: ["synthetic-client"],
+      }),
+    });
+    const client = new Client({ name: "synthetic-shadow-client", version: "1.0.0" });
+    try {
+      await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+      const base = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+      const outside = vi.fn(() => { throw Error("Outside request in synthetic shadow test"); });
+      vi.stubGlobal("fetch", (value: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(value instanceof Request ? value.url : value.toString());
+        return url.origin === base.origin ? localFetch(value, init) : outside();
+      });
+      const token = await new SignJWT({ iss: issuerUrl.href, aud: resourceUrl.href, sub: OWNER,
+        exp: Math.floor(Date.now() / 1000) + 300, client_id: "synthetic-client", scope: RESEARCH_USE_SCOPE,
+      }).setProtectedHeader({ alg: "RS256", kid: jwk.kid }).sign(privateKey);
+      await client.connect(new StreamableHTTPClientTransport(new URL("/mcp/claude", base), {
+        requestInit: { headers: { authorization: `Bearer ${token}` } },
+      }));
+      vi.stubEnv("ASKRIGOR_APIFY_SOURCE_FIT_SHADOW", "off");
+      const off = await client.callTool({ name: "finalize_research", arguments: research }) as CallToolResult;
+      vi.stubEnv("ASKRIGOR_APIFY_SOURCE_FIT_SHADOW", "dev");
+      const on = await client.callTool({ name: "finalize_research", arguments: research }) as CallToolResult;
+      expect(off.isError ?? false).toBe(false);
+      expect(off.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+      expect(on.isError ?? false).toBe(false);
+      expect(on.structuredContent?.source_fit_advisory).toEqual({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW });
+      expect(stripAdvisory(on)).toEqual(off);
+      expect(outside).not.toHaveBeenCalled();
+    } finally {
+      await client.close();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
   });
 
   it("leaves nonowner dev, unsigned, missing consent, nondev, wrong route, and Actions ordinary", async () => {
