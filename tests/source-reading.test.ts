@@ -207,6 +207,44 @@ const CASES: ReadonlyArray<Case> = [
   }, { status: "validated", read_depth: "atlas_checked" }, undefined, true]
 ];
 
+// Owner answer 535 1a. This is a note, not a draft-text or statistical-method check.
+const uncheckedStatisticsNote = (name: string) =>
+  `If the answer cites p-values, intervals, adjusted estimates or 'significant' results from ${name}, and nothing you ` +
+  "read names the analysis behind them, say beside them, or in the same table, that the analysis was not seen, so they are " +
+  "unchecked; do not suggest an error.";
+const statisticsNotes = (result: FinalizeResearchOutput) =>
+  advisoryNotes(result).filter(note => note.startsWith("If the answer cites p-values,"));
+
+describe("owner answer 535: unchecked statistical results", () => {
+  // On the first check, include a note for each study at a lower read depth, not just cited sources.
+  it.each(CASES)("first call: %s, only incomplete readings get the note", (reading, extra, source) => {
+    const result = check({ ...extra, key_sources: [{ id: DOI, answer_marker: "Trial", ...source }],
+      answer_draft: draft("A first draft without any study citations."), later_inputs: {} });
+    const expected = ["partial_text", "abstract_only", "conference_abstract", "secondary_only", "metadata_only",
+      "inaccessible", "route_error"].includes(reading) ? [uncheckedStatisticsNote(`"Trial" (${DOI})`)] : [];
+    expect(statisticsNotes(result)).toEqual(expected);
+    for (const note of expected) {
+      expect(result.next_steps).not.toContain(note);
+      expect(result.limits).not.toContain(note);
+    }
+  });
+
+  it("gives one note per key study, but not a fully read study or a partial web thread", () => {
+    const url = "https://example.org/invented-thread";
+    const result = check({ receipts: [PUBMED, COHORT], answer_draft: draft("A first draft without any study citations."), later_inputs: {},
+      key_sources: [{ id: DOI, status: "lead_only", read_depth: "abstract_only", answer_marker: "Trial" },
+        { id: OTHER_DOI, status: "lead_only", read_depth: "partial_text" },
+        { id: DOI.toUpperCase(), status: "lead_only", read_depth: "abstract_only" },
+        { id: url, status: "lead_only", read_depth: "partial_text" }] });
+    expect(statisticsNotes(result)).toEqual([uncheckedStatisticsNote(`"Trial" (${DOI})`),
+      uncheckedStatisticsNote(OTHER_DOI)]);
+    const read = check({ receipts: [audit], answer_draft: draft("A first draft without any study citations."), later_inputs: {},
+      key_sources: [{ id: DOI, status: "validated", read_depth: "abstract_only" }] });
+    expect(read.source_reading).toMatchObject([{ reading: "full_text_audited" }]);
+    expect(statisticsNotes(read)).toEqual([]);
+  });
+});
+
 describe("each reading, as the check verified it", () => {
   it.each(CASES)("%s: named up front, asked for beside a cited study, and met by the answer's words", (reading, extra, source, receipts, shown) => {
     // A reading through another tool says how much that tool read (owner answer 493 point 2), as its source declares.
@@ -226,6 +264,15 @@ describe("each reading, as the check verified it", () => {
     expect(met.next_steps).toEqual([]);
     expect(met.status).toMatch(/^ready/u);
     expect(advisoryNotes(met).join(" ")).not.toContain("source_reading");
+    const note = uncheckedStatisticsNote(`"Trial" (${DOI})`);
+    if (["partial_text", "abstract_only", "conference_abstract", "secondary_only", "metadata_only",
+      "inaccessible", "route_error"].includes(reading)) {
+      expect(statisticsNotes(met)).toEqual([note]);
+      expect(met.limits).not.toContain(note);
+      expect(met.next_steps).not.toContain(note);
+    } else {
+      expect(statisticsNotes(met)).toEqual([]);
+    }
     expect(met.source_reading).toEqual(blocked.source_reading);
   });
 

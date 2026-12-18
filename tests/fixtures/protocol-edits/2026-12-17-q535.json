@@ -1,0 +1,33 @@
+{
+  "purpose": "Owner answer 535 1a 2a (17 Dec 2026): exact approved HRP read-depth and public-copy search sentences; final-check note is advisory only. Candidate for the confirmation try, not a release.",
+  "hrp": {
+    "from": {
+      "version": "20.6.57",
+      "revisionDate": "2026-12-17",
+      "sha256": "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
+    },
+    "to": {
+      "version": "20.6.58",
+      "revisionDate": "2026-12-18",
+      "sha256": "5b090be804453a7bce73f23c2a95a8ff76f544a0ff020f29f96974f82bf0e4bb"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.57\" revisionDate=\"2026-12-17\"",
+        "<Protocol name=\"HRP\" version=\"20.6.58\" revisionDate=\"2026-12-18\""
+      ],
+      [
+        "<RevisionHistory>\n  <Revision version=\"20.6.57\" priority=\"Critical\">",
+        "<RevisionHistory>\n  <Revision version=\"20.6.58\" priority=\"High\">\n   Owner answer 535 1a 2a (2026-12-17): StudyReadDepthDisclosure says to qualify reported statistical\n   results beside them when the analysis behind them was not seen or named. MandatoryProviderNeutralFullTextEscalation\n   says to run the exact public-copy search before requesting a lead receipt and list only searches actually run.\n   The final check's blocking scope is unchanged.\n  </Revision>\n  <Revision version=\"20.6.57\" priority=\"Critical\">"
+      ],
+      [
+        "   happened.\n   Say who paid for each key study,",
+        "   happened.\n   When you cite a study's p-values, intervals, adjusted estimates or 'significant' results without having read text that\n   names the analysis behind them, give them as reported and say beside them, or in the same table, that the analysis was\n   not seen or not named, so they are unchecked, and why that matters for this design when it does. Do not suggest an\n   error you have not seen.\n   Say who paid for each key study,"
+      ],
+      [
+        "a validated audit receipt for each key study, or a lead receipt, which the server signs only after the exact\n   public-copy search is recorded and either no route failed or a full-text service still failed when tried again at\n   least a minute later; the answer then says the service failed, not that the study is unavailable.",
+        "a validated audit receipt for each key study, or a lead receipt. Run the exact public-copy search yourself\n   before asking for one, and list only the searches you ran: the server signs it once they are listed and either no\n   route failed or a full-text service still failed when tried again at least a minute later; the answer then says the service failed, not that the study is unavailable."
+      ]
+    ]
+  }
+}
