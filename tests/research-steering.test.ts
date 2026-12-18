@@ -1059,12 +1059,24 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       ...await plan(true, { steering_could_help: true })]) {
       expect(words).not.toContain("later_inputs.benchmark_comparison");
     }
-    for (const input of [{ action: "inspect" }, { action: "register_plain_answer", plainAnswer: PLAIN }]) {
-      const early = await manage({ ...input, later_inputs: { commercial_benchmark: true } });
+    const ask = await manage({ action: "plan_research", later_inputs: {
+      commercialBenchmark: true, researchMenu: menu({ steering_could_help: true }),
+    } });
+    const copy = youDecideLaterInputsSchema.parse(ask.structuredContent?.you_decide_later_inputs);
+    expect(copy.commercial_benchmark).toBe(true);
+    expect(copy.researchMenu).not.toHaveProperty("commercial_benchmark");
+    const proceed = await manage({ action: "plan_research", later_inputs: {
+      ...copy, researchMenu: { ...copy.researchMenu, person_answered: true },
+    } });
+    expect(proceed.structuredContent?.next_step).toContain("later_inputs.benchmark_comparison");
+    for (const [action, key] of [["inspect", "commercial_benchmark"], ["register_plain_answer", "commercial_benchmark"],
+      ["register_plain_answer", "commercialBenchmark"]]) {
+      const early = await manage({ action, ...(action === "inspect" ? {} : { plainAnswer: PLAIN }),
+        later_inputs: { [key]: true } });
       expect(early.isError).not.toBe(true);
       expect(early.structuredContent).toMatchObject({ ok: true });
       expect(text(early)).toContain("commercial_benchmark has no effect here");
-      if (input.action === "register_plain_answer") {
+      if (action === "register_plain_answer") {
         expect(early.structuredContent?.research_receipt).toEqual(expect.any(String));
       }
     }
@@ -3000,11 +3012,15 @@ describe("the light lane and the step aside of AskRigor's own plan (owner answer
         const planned = { about, searches: 1, asked, lane: "light" as const, later_inputs };
         const usual = { ...planned, lane: "research" as const };
         const kept = "(the plan is kept).";
+        const fullPlanOnly = "For surprising classifier comparisons add commercial_benchmark: true beside researchMenu. ";
+        for (const words of [plannedGuidance(framing, planned), plannedNextStep(framing, planned)]) {
+          expect(words).not.toContain("commercial_benchmark");
+        }
         expect(plannedGuidance(framing, planned)).toBe(plannedGuidance(framing, usual)
-          .replace(`${kept} `, `${kept} ${LIGHT_LANE_PLANNED} `));
+          .replace(fullPlanOnly, "").replace(`${kept} `, `${kept} ${LIGHT_LANE_PLANNED} `));
         const step = "with the same later_inputs.asked.";
         expect(plannedNextStep(framing, planned)).toBe(plannedNextStep(framing, usual)
-          .replace(step, `${step} ${LIGHT_LANE_PLANNED}`));
+          .replace(fullPlanOnly, "").replace(step, `${step} ${LIGHT_LANE_PLANNED}`));
         expect(plannedGuidance(framing, usual)).not.toContain(LIGHT_LANE_PLANNED);
         expect(plannedNextStep(framing, usual)).not.toContain(LIGHT_LANE_PLANNED);
       }

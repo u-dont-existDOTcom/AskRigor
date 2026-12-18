@@ -1034,7 +1034,7 @@ Each of one to six sets covers a binary outcome with a common positive denominat
 
 For a practical commercial decision, use exact product reviews in the buyer’s market and language. Keep dated company service and billing reports separate from product performance. Reviews can reveal experiences. They cannot establish their frequency, fraud or accuracy. When buyer evidence applies, matching uses the product label alone and preserves punctuation. Labels and coverage do not decide the arithmetic. With no benchmark, a partial match across several required products can still prompt a coverage reminder.
 
-On each `plan_research` call, including after an answer to a menu, `later_inputs.commercial_benchmark: true` beside `researchMenu` requests the shape on a full go-ahead. The menu reader also accepts `commercialBenchmark`. An early flag at registration has no effect beyond a short note. The flag is neither saved nor required for finalization. A caller who skips the check has no passing receipt.
+On each `plan_research` call, including after an answer to a menu, `later_inputs.commercial_benchmark: true` beside `researchMenu` requests the shape on a full go-ahead. The menu reader also accepts `commercialBenchmark`. An early flag in either spelling at registration has no effect beyond a short note. A flagged full menu carries the flag beside the signed menu in the copy for “you decide”. The flag is not a saved preference or a requirement for finalization. A caller who skips the check has no passing receipt.
 
 
 ## Reading depth on benefits and harms

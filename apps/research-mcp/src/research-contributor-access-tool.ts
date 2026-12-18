@@ -1293,6 +1293,15 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
 }): ResearchOperationHandler {
   return async (input, extra) => {
     const later = input.later_inputs;
+    // The menu reader handles aliases on plans. Normalize the same misplaced
+    // flag before validation on other actions so it cannot reject registration.
+    if (input.action !== "plan_research" && later && typeof later === "object" &&
+        !Array.isArray(later) && Object.hasOwn(later, "commercialBenchmark")) {
+      const { commercialBenchmark, ...rest } = later as Record<string, unknown>;
+      if (typeof commercialBenchmark === "boolean") {
+        return execute({ ...input, later_inputs: { commercial_benchmark: commercialBenchmark, ...rest } }, extra);
+      }
+    }
     if (input.action !== "plan_research" || later === null || typeof later !== "object" || Array.isArray(later) ||
         (later as Record<string, unknown>).health_question !== undefined) {
       return await execute(input, extra);
@@ -3051,7 +3060,7 @@ async function planResearchAction(
   const numbered = (plan.allocation ?? []).length > 0 || (plan.done ?? []).length > 0;
   // 12 Nov 2026: an ask hands over the "you decide" call ready to copy, in its text and as a runtime field, with
   // person_answered's placeholder in it, so the call copied as it is asks again.
-  const youDecide = youDecideLaterInputs(plan, result);
+  const youDecide = youDecideLaterInputs(plan, result, commercialBenchmark);
   // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, and a call that carries
   // the person's answer is kept while learn mode is on (menuChoiceOf decides whether it does), after the result.
   const learnMode = learningNow === undefined ? undefined : account.steering.learnMenuChoices;

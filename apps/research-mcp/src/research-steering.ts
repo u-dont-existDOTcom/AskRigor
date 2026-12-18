@@ -1331,6 +1331,11 @@ const doubtBeforePlan = (ownAi: boolean): string => ownAi
     "that claim before deep research. Follow the new registration's planning instructions."
   : DOUBT_BEFORE_PAID_PLAN;
 
+// Only the signed menu itself is fixed. Optional call flags sit beside it.
+function planFlags(planned: PlannedResearch): string {
+  return planned.lane === "light" ? "" : "For surprising classifier comparisons add commercial_benchmark: true beside researchMenu. ";
+}
+
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
 export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch, inlineInputs = true): string {
   return [
@@ -1349,9 +1354,9 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
     ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
     "Then call manage_research_access with action plan_research and " +
-      (inlineInputs ? "these later_inputs, which carry the plan, changing nothing but what the next sentence adds: " +
-        JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only what the next sentence adds.") + " " +
-      `${PERSON_GO_AHEAD_RULE} Otherwise AskRigor gives each task a time range and says whether to ask the person ` +
+      (inlineInputs ? "these later_inputs, changing only the go-ahead inside researchMenu: " +
+        JSON.stringify(planned.later_inputs) : "planned_later_inputs as given, changing only the go-ahead inside researchMenu.") + " " +
+      `${planFlags(planned)}${PERSON_GO_AHEAD_RULE} Otherwise AskRigor gives each task a time range and says whether to ask the person ` +
       "first; when it says to ask, your reply is the message it gives, and the turn ends there.",
     ...(planned.asked ? [] : ["This plan was made from your research target alone. Next time give later_inputs.asked " +
       "with the plain answer: the person's own words about the question, word for word."]),
@@ -1364,8 +1369,8 @@ export function plannedNextStep(framing: Framing | undefined, planned: PlannedRe
     (planned.ownAi === true ? "AskRigor checked the structure of your plan. " :
       "AskRigor planned this research itself: do not screen. ") +
     "Call action plan_research now with planned_later_inputs, " +
-    `as given, adding only a go-ahead as the next sentence says; its result says whether to ask the person first. ` +
-    `${PERSON_GO_AHEAD_RULE} ` +
+    `as given, changing only the go-ahead inside researchMenu. Its result says whether to ask the person first. ` +
+    `${planFlags(planned)}${PERSON_GO_AHEAD_RULE} ` +
     "research_plan.about says what the question " +
     "is about: if your plain answer or your research target rests on another reading, say so in one line at the " +
     "start of your reply, and when the research target itself names the wrong thing, register the plain answer " +
@@ -2243,6 +2248,7 @@ export function offersYouDecide(result: ResearchPlanResult): boolean {
  * the call is sent (PERSON_ANSWER_DECLARED).
  */
 export const youDecideLaterInputsSchema = z.object({
+  commercial_benchmark: z.literal(true).optional(),
   researchMenu: claimsResearchMenuSchema.extend({
     person_answered: z.literal(MENU_PLACEHOLDERS.person_answered),
   }).strict(),
@@ -2262,10 +2268,11 @@ export type YouDecideLaterInputs = z.output<typeof youDecideLaterInputsSchema>;
  * changed, so the copy sent as it is follows the rule alone: on a dev account a short menu that names no question
  * is handed back for it first, and one judged not steerable goes on with AskRigor's own tasks.
  */
-export function youDecideLaterInputs(plan: ResearchMenuInput, result: ResearchPlanResult):
+export function youDecideLaterInputs(plan: ResearchMenuInput, result: ResearchPlanResult, benchmark = false):
   YouDecideLaterInputs | undefined {
   if (!offersYouDecide(result)) return undefined;
-  return { researchMenu: {
+  const flag = benchmark && result.lane !== "light" ? { commercial_benchmark: true as const } : {};
+  return { ...flag, researchMenu: {
     research_target: plan.research_target,
     ...(plan.plain_answer_receipt === undefined ? {} : { plain_answer_receipt: plan.plain_answer_receipt }),
     ...(plan.steering_could_help === undefined ? {} : { steering_could_help: plan.steering_could_help }),
