@@ -82,6 +82,16 @@ describe("follow-up F4: the number form must have a single declared reading", ()
     });
     expect(compare("Of 1200, 450 (37.5%) responded.", "rate", ["450", "37.5", "1200"]).outcome).toBe("compatible");
   });
+  it("refuses both decimal conventions on a single check, even when the arithmetic would agree", () => {
+    const mixed = "Mean 1.234 vs 0,5, difference 0,734";
+    const both = { decimal_point_verified: true, decimal_comma_verified: true };
+    expect(compare(mixed, "mean_difference", ["1.234", "0,5", "0,734"], both)).toMatchObject({ outcome: "skip", detail: "conflicting_decimal_conventions" });
+    expect(compare(mixed, "mean_difference", ["1.234", "0,5", "0,734"], { decimal_comma_verified: true })).toMatchObject({ outcome: "skip", detail: "ambiguous_numeric_form" });
+    const ordinary = "Mean 12.4 vs 10.1, difference 2.3.";
+    expect(compare(ordinary, "mean_difference", ["12.4", "10.1", "2.3"], both).detail).toBe("conflicting_decimal_conventions");
+    expect(compare(ordinary, "mean_difference", ["12.4", "10.1", "2.3"], { decimal_point_verified: true, decimal_comma_verified: false }).outcome).toBe("compatible");
+    expect(compare("Sur 120 patients, 45 (37,5 %) ont répondu.", "rate", ["45", "37,5", "120"], { decimal_point_verified: false, decimal_comma_verified: true }).outcome).toBe("compatible");
+  });
   it("never guesses a decimal/thousands ambiguity or splits space groups and touching letters", () => {
     for (const source of ["1,234", "1,200", "1 200", "1\u00a0200", "1\u2009200", "1\u202f200"]) {
       expect(compare("Group " + source + "; other group 1500.", "repeated_count", [source, "1500"], { decimal_comma_verified: true })).toMatchObject({

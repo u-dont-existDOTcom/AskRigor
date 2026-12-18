@@ -35,5 +35,5 @@ Same draft at 789d232fb, exact-main comparison 3d17b6bf. These failures share th
 
 - [x] F2: detached dash touching upper numeral could be its sign; skip, preserve actual dash-paired limits and ordinary signed intervals.
 - [x] F5: require explicit per-reference sentence-stop declaration instead of assuming a decimal split is two counts.
-- [ ] F4: refuse both decimal conventions in a single check.
+- [x] F4: refuse both decimal conventions in a single check.
 - [ ] F8: distinct refusal when a supplied exact occurrence has an ambiguous numeric boundary; retain exact addressing.

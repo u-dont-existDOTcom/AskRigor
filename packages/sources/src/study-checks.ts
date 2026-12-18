@@ -61,7 +61,7 @@ export const STUDY_CHECK_GUIDANCE =
   "categories), repeated_count or repeated_fraction (two values), " +
   "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
   "Use only unweighted rates and customary two-sided intervals. Confirm disjoint, exhaustive groups with partition_verified:true for pooled_rate, partition_rate and coverage. " +
-  "Confirm the decimal convention (decimal_point_verified or decimal_comma_verified:true). Ambiguous comma-thousands forms (1,234), grouped spaces and numbers touching letters (45例) skip. Check any relevant Metascience Observatory lead " +
+  "Confirm at most one decimal convention (decimal_point_verified or decimal_comma_verified:true, never both). Ambiguous comma-thousands forms (1,234), grouped spaces and numbers touching letters (45例) skip. Check any relevant Metascience Observatory lead " +
   "separately against the original source. A within_one_last_digit note may indicate truncation but still needs review. Explain consequential differences without inferring misconduct.";
 
 const rate = z
@@ -201,6 +201,7 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     const skip = (detail: string): Result => ({ kind: c.kind, outcome: "skip", detail });
     if (digest !== input.source_content_sha256) return skip("source_changed");
     if (!c.same_basis_verified || !c.method_verified) return skip("unconfirmed_basis_or_method");
+    if (c.decimal_point_verified && c.decimal_comma_verified) return skip("conflicting_decimal_conventions");
     if ((c.kind === "pooled_rate" || c.kind === "partition_rate" || c.kind === "coverage") && !c.partition_verified)
       return skip("partition_not_established");
     // The table index and its flattened text can represent the very same observation.
