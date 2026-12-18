@@ -102,6 +102,23 @@ describe("source-fit shadow advisory", () => {
     expect(withApifySourceFitShadow(baseline, true, () => false)).toBe(baseline);
     expect(withApifySourceFitShadow(baseline, true, () => { throw Error("size unavailable"); })).toBe(baseline);
   });
+  it("recognizes exact static advisory copies after a JSON round trip without dropping other fields", () => {
+    const ordinary = checked();
+    for (const plain of [false, true]) {
+      const extended = withApifySourceFitShadow(ordinary, true, () => true, plain);
+      const copied = JSON.parse(JSON.stringify(extended)) as CallToolResult;
+      expect(copied.structuredContent?.source_fit_advisory).not.toBe(extended.structuredContent?.source_fit_advisory);
+      expect(withoutOversizeApifySourceFitShadow(copied, () => true)).toBe(copied);
+      expect(withoutOversizeApifySourceFitShadow(copied, () => false)).toEqual(ordinary);
+      const text = plain ? APIFY_SOURCE_FIT_SHADOW_PLAIN : APIFY_SOURCE_FIT_SHADOW;
+      for (const value of [{ reference: "source-fit-r2", text: text + " Other field." },
+        { reference: "source-fit-r2", text, extra: true }, { reference: "other", text }]) {
+        const unrelated = { ...ordinary, structuredContent: { ...ordinary.structuredContent, source_fit_advisory: value } };
+        expect(withoutOversizeApifySourceFitShadow(unrelated, () => { throw Error("must not measure"); })).toBe(unrelated);
+      }
+    }
+  });
+
   it("outer cap drops only the injected reference, preserving all other output", () => {
     const ordinary = checked();
     const extended = withApifySourceFitShadow(ordinary, true, () => true);

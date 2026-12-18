@@ -58,7 +58,13 @@ export function withApifySourceFitShadow(result: CallToolResult, enabled: boolea
 export function withoutOversizeApifySourceFitShadow(result: CallToolResult,
   fits: (candidate: CallToolResult) => boolean): CallToolResult {
   const value = result.structuredContent?.source_fit_advisory;
-  if (value !== advisory && value !== plainAdvisory) return result;
+  if (value === undefined) return result;
+  if (value !== advisory && value !== plainAdvisory) {
+    // A wrapper may copy the result. Accept only an exact static field, not a
+    // different reference, altered text or a field with additional properties.
+    const parsed = sourceFitAdvisorySchema.safeParse(value);
+    if (!parsed.success || (parsed.data.text !== advisory.text && parsed.data.text !== plainAdvisory.text)) return result;
+  }
   try { if (fits(result)) return result; } catch { /* Omit the optional block. */ }
   const { source_fit_advisory: _advisory, ...structuredContent } = result.structuredContent!;
   return { ...result, structuredContent };
