@@ -8,7 +8,7 @@ receipt or privacy wording fixes.
 * #680 points 1–3, 9–12: preserve literal bare URLs through Markdown emphasis;
   trim HTML href whitespace, distinguish readable Unicode addresses from
   adjacent prose without confusing a Latin prefix for a different link,
-  recognize multilingual punctuation and block boundaries, provide the
+  recognize exact boundaries without cutting valid multilingual punctuation, provide the
   bracket form for own-account-only answers, correct the unnecessary
   AskRigor-address note and give a recoverable overlength explanation.
   Registered final-check and rendered-link fixtures include each case.
@@ -36,3 +36,16 @@ Deferred: redesign of login privilege separation (owner's 533 decision),
 optional privilege hardening, owner judgment of whole-video wording, and
 repeated guidance token-cost redesign. No change to approved protocols,
 tool catalog or dependencies.
+
+### Coordinator FIX (1565b08a, seven points)
+
+- Preserve the complete candidate through the shared tokenizer; use only exact markup, declared or receipted
+  matches and Gemini's bound. An unresolved candidate gets a delimiter step, never a guessed unseen link.
+  Regressions: digit and slash receipts, Chinese-on-Chinese, Thai-on-Thai, Korean particles, six Wikipedia
+  en-dash titles, the Latin prefix, and a literal punctuation character inside a declared path.
+- Let Markdown pair closing emphasis markers in a span containing a bare URL; do not universally strip final
+  underscores or tildes. Test the exact underscore PubMed example as well as literal marker destinations.
+- Bring the exact-scope doc into agreement, clarify the partial trial-registration note and include official
+  alternate NCT address forms. Test with a completed-registration results flag, no returned results, and
+  exact/mismatched trial IDs.
+- Exercise the other-tool depth in the dev explorer through real finalization, not merely the panel formatter.

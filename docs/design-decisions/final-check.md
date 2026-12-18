@@ -139,3 +139,15 @@ the gate’s normalized visible text and link-target views, dropping matched ret
 carries only keyed fingerprints and lengths for up to five current and twenty earlier quotations, scoped
 to the account and research target; older fingerprint formats do not carry over. A masked prefix index and full-window rolling-hash pair filter candidate windows in bounded scans; only a matching full keyed quote digest establishes a match. A paraphrase or an omission can need review. A complete matching retraction removes the mark; a statement only partly taken back may still be listed without a matching quote, so the note asks the AI to check for that as well. An older receipt or a state at its size limit may have no fingerprints.
 No additional server storage, check round or reason to hold an answer. Off by default.
+
+## Bare address boundaries and recorded trial readings (18 Dec 2026, #728 review)
+
+An address's end is settled by exact syntax or an exact declared or receipted match with Gemini's bound, not by a
+list of scripts or punctuation. If adjoining prose and the path cannot be separated exactly, the final check asks
+for a delimiter without reporting the guessed candidate as unseen or including it in the count. Markdown's paired
+emphasis markers remain syntax; literal path characters stay intact. This supersedes the earlier punctuation
+and script-list heuristics. A fetched individual trial registration receives partial-reading credit, not credit
+for its posted results or an audit. The result instructs the AI to use its signed research receipt; an alternate
+official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
+not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
+tool-list change; the existing owner-approved reading rules are unchanged.

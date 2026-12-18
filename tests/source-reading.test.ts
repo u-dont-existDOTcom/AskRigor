@@ -5,10 +5,11 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
+import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
-  READ_DEPTH_VALUES, communitySkipCaveat, finalizeResearch, forumThreadDigest, type FinalizeResearchOutput
+  READ_DEPTH_VALUES, communitySkipCaveat, finalizeResearch, forumThreadDigest, resolvedEvidenceOf, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -457,6 +458,21 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       later_inputs: {}, answer_draft: draft(`${cited}.`) });
     expect(nothing.source_reading).toEqual([expect.not.objectContaining({ tool_read: expect.anything() })]);
     expect(readingSteps(nothing)).toEqual([missing(DOI, "other_tool")]);
+  });
+
+  it("carries another tool's reported partial depth through finalization to the dev explorer", () => {
+    const words = "part of the text read through another tool, not audited, unseen by AskRigor";
+    const result = finalizeResearch(input({ receipts: [LEAD],
+      key_sources: [{ id: DOI, status: "lead_only", read_depth: "partial_text", other_route: "read", answer_marker: "Trial" }],
+      answer_draft: draft("[Trial](https://doi.org/" + DOI + ") (" + words + ") compared two routines."),
+      later_inputs: { source_reading: [entry(DOI, "other_tool", words)] } }),
+    { secret: SECRET, evidenceExplorer: new WeakMap() });
+    expect(result.next_steps).toEqual([]);
+    expect(result.source_reading).toMatchObject([{ reading: "other_tool", tool_read: "partial_text" }]);
+    const papers = resolvedEvidenceOf(result);
+    expect(papers).toBeDefined();
+    expect(evidenceExplorerPanel(papers!).rows).toEqual([expect.objectContaining({ name: '"Trial" (' + DOI + ")",
+      recorded: "only its abstract was readable", reported: [words] })]);
   });
 
   it.each([["full_text_read", PUBMED], ["full_text_audited", LEAD]])("withholds other-tool words for unsupported depth %s", (depth, receipt) => {

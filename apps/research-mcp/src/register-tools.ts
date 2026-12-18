@@ -1868,7 +1868,7 @@ function defineResearchOperations(
           ? researchReceipt("clinical_trial_record", { nct: nct_id }) : undefined;
         return withResearchReceipt(clinicalTrialsToolResult(
           `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
-            (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "trial record read, not audited")}`),
+            (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "part of the trial record read, not its posted results, not audited")}`),
           content
         ), receipt);
       } catch (error) {

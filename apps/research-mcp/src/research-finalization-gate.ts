@@ -3901,11 +3901,12 @@ export function finalizeResearch(
     const threadReceipts = (digest: string) => verified.filter(({ kind, claims }) =>
       ((kind === "forum_thread_read" || kind === "forum_page_unread") && (claims.u === digest || claims.ur === digest)) ||
       (kind === "forum_search" && list(claims.u).includes(digest)));
-    const recordOf = (link: string): LinkRecord => {
+    const recordOf = (link: string, exact = false): LinkRecord => {
       const recorded = (receipts: readonly VerifiedReceipt[], atlasChecked = false, video?: string): LinkRecord => ({
         recorded: receipts.length > 0 || atlasChecked, read: atlasChecked || receiptsShowSourceContent(receipts, video)
       });
-      const key = input.key_sources.findIndex((source, index) =>
+      // A broad key-source citation match cannot settle an ambiguous bare address.
+      const key = exact ? -1 : input.key_sources.findIndex((source, index) =>
         keyStudyLinked(link, keyLinks[index]!.linkIds, keyLinks[index]!.linkPages) ||
         (threadReadHere(source.id) && comparableUrl(link) === comparableUrl(source.id)));
       if (key >= 0) {
@@ -3923,7 +3924,10 @@ export function finalizeResearch(
       const video = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)\//iu.test(link)
         ? parseVideoReference(link) : undefined;
       if (video !== undefined) return recorded(videoReceipts(video), false, video);
-      const trial = /^https?:\/\/(?:www\.)?clinicaltrials\.gov\/(?:study|ct2\/show)\/(NCT[0-9]{8})(?:[/?#]|$)/iu.exec(link)?.[1];
+      const trialMatch = /^https?:\/\/(?:(?:www|classic)\.)?clinicaltrials\.gov\/(?:study|show|ct2\/show(?:\/record)?)\/(NCT[0-9]{8})(?=[/?#]|$)/iu.exec(link);
+      // An ambiguous candidate with material past the exact trial address needs its own delimiter.
+      const trial = trialMatch === null || (exact && !/^\/?$/u.test(link.slice(trialMatch[0].length)))
+        ? undefined : trialMatch[1];
       if (trial !== undefined) {
         const fetched = verified.some(({ kind, claims }) => kind === "clinical_trial_record" &&
           text(claims.nct).toUpperCase() === trial.toUpperCase());

@@ -948,12 +948,21 @@ describe("the finalize_research tool", () => {
   it("gives what a fetched record registered beside its published data (fetch_clinical_trial)", async () => {
     const [studyBody, versionBody] = await Promise.all(["study-NCT01234567.json", "version.json"].map((name) =>
       readFile(new URL(`fixtures/clinical-trials/${name}`, import.meta.url), "utf8")));
+    const completed = JSON.parse(studyBody);
+    completed.protocolSection.statusModule.overallStatus = "COMPLETED";
+    completed.hasResults = true;
     vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) =>
-      new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody : studyBody, { status: 200 })));
+      new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody :
+        JSON.stringify(completed), { status: 200 })));
     const { result, body, text } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
     expect(result.isError).not.toBe(true);
     expect(body.data).not.toHaveProperty("registration");
-    expect(text).toContain("trial record read, not audited");
+    expect(text).toContain("part of the trial record read, not its posted results, not audited");
+    expect(body.data).toHaveProperty("has_results", true);
+    expect(body.data).toHaveProperty("status", "COMPLETED");
+    expect(body.data).not.toHaveProperty("results");
+    expect(body.data).not.toHaveProperty("description");
+    expect(body.data).not.toHaveProperty("eligibility");
     expect(verifyResearchReceipt(String(body.research_receipt), { secret: SECRET })).toMatchObject({
       ok: true, kind: "clinical_trial_record", claims: { nct: "NCT01234567" } });
     const failure = await call("fetch_clinical_trial", { nct_id: "NCT01234568" });

@@ -2,7 +2,7 @@ import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 
-import { BARE_SOURCE_URL, trimSentenceEnd } from "./bare-source-url.js";
+import { BARE_SOURCE_URL } from "./bare-source-url.js";
 import { LINK_CLOSE, LINK_OPEN, LINK_TARGET, NOT_PROSE } from "./displayed-prose.js";
 
 const markdown = new MarkdownIt({ html: true }).use(footnote);
@@ -19,12 +19,17 @@ markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) =>
   const start = state.pos - scheme.length;
   const matched = bare.exec(state.src.slice(start, state.posMax))?.[0];
   if (matched === undefined) return false;
-  let address = trimSentenceEnd(matched);
-  let delimiterStart = start;
-  while (delimiterStart > 0 && state.src[delimiterStart - 1] === "_") delimiterStart--;
-  const openingEmphasis = state.src.slice(delimiterStart, start);
-  if (openingEmphasis !== "" && address.endsWith(openingEmphasis)) {
-    address = address.slice(0, -openingEmphasis.length);
+  let address = matched;
+  // Leave a possible closing Markdown marker to markdown-it, which removes it only if paired with an opener.
+  // An unmatched marker or one inside the destination remains literal, including a final underscore or tilde.
+  const closing = /([*_~])[*_~]*(?=[.,;:!?"'\x60)\]]*$)/u.exec(matched);
+  if (closing !== null) {
+    const at = start + closing.index;
+    const marker = closing[1]!.charCodeAt(0);
+    if (state.delimiters.some((delimiter) => delimiter.marker === marker && delimiter.open) &&
+        state.scanDelims(at, marker !== "_".charCodeAt(0)).can_close) {
+      address = matched.slice(0, closing.index);
+    }
   }
   if (address.length <= scheme.length + 3) return false;
   state.pending += address.slice(scheme.length);
