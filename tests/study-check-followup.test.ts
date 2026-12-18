@@ -148,3 +148,27 @@ describe("follow-up F7: last printed digit of a mismatching percentage", () => {
     }
   });
 });
+
+describe("follow-up F8: exact 1-based occurrence or original UTF-16 offset", () => {
+  const text = "🧪 12 patients; 12 assessed.";
+  it("finds repeated printed numbers and retains exact evidence offsets, including astral text", () => {
+    const result = compare(text, "repeated_count", [{ printed: "12", occurrence: 1 }, { printed: "12", occurrence: 2 }]);
+    expect(result).toMatchObject({ outcome: "compatible", evidence: [{ start: 3, occurrence: 1 }, { start: 16, occurrence: 2 }] });
+    expect(compare(text, "repeated_count", [{ printed: "12", start: 3 }, { printed: "12", start: 16 }])).toMatchObject({
+      outcome: "compatible", evidence: [{ start: 3 }, { start: 16 }]
+    });
+    expect(compare(text, "repeated_count", [{ printed: "12", start: 3, occurrence: 1 }, { printed: "12", occurrence: 2 }]).outcome).toBe("compatible");
+  });
+  it("refuses ambiguous, miscopied, overlapping and partial occurrences", () => {
+    const second = { printed: "12", occurrence: 2 };
+    expect(compare(text, "repeated_count", ["12", second]).detail).toBe("supply_start_or_occurrence_for_repeated_literal");
+    expect(compare(text, "repeated_count", [{ printed: "12", start: 16, occurrence: 1 }, second]).detail).toBe("conflicting_numeric_location");
+    expect(compare(text, "repeated_count", [{ printed: "12", occurrence: 3 }, second]).detail).toBe("literal_not_at_position");
+    expect(compare(text, "repeated_count", [second, second]).detail).toBe("overlapping_locations");
+    const longer = "1123 baseline; 12 patients; 12 assessed.";
+    expect(compare(longer, "repeated_count", [{ printed: "12", occurrence: 1 }, { printed: "12", occurrence: 2 }]).detail).toBe("ambiguous_numeric_neighbour");
+    expect(compare(longer, "repeated_count", [{ printed: "12", occurrence: 2 }, { printed: "12", occurrence: 3 }]).outcome).toBe("compatible");
+    expect(compare("111 initial; 11 patients; 11 assessed.", "repeated_count", [{ printed: "11", occurrence: 2 }, { printed: "11", occurrence: 4 }]).outcome).toBe("skip");
+    expect(compare("111 initial; 11 patients; 11 assessed.", "repeated_count", [{ printed: "11", occurrence: 3 }, { printed: "11", occurrence: 4 }]).outcome).toBe("compatible");
+  });
+});

@@ -8,7 +8,11 @@ import { verifyStudyLiteral } from "./study-check-literal.js";
 // Runtime-only on a handle. Neither a copy of source text nor executable input
 // from a paper is accepted. The reader declares what each location means.
 const hash = z.string().regex(/^[a-f0-9]{64}$/u);
-const pointer = { printed: z.string().min(1).max(32), start: z.number().int().nonnegative().optional() };
+const pointer = {
+  printed: z.string().min(1).max(32),
+  start: z.number().int().nonnegative().optional(),
+  occurrence: z.number().int().positive().optional()
+};
 const reference = z.union([
   z.object({ block_id: z.string().min(1).max(64), ...pointer }).strict(),
   z.object({ table_id: z.string().min(1).max(64), cell: z.number().int().nonnegative(), ...pointer }).strict()
@@ -49,8 +53,8 @@ export const STUDY_CHECK_GUIDANCE =
   "set to {source_content_sha256,checks:[{kind," +
   "same_basis_verified:true,method_verified:true,refs}]}. Confirm roles, columns, units and notes first. " +
   "Use 1–4 checks with 2–12 refs each. Each ref needs printed (exact string without %), block_id or both table_id " +
-  "and cell, plus start (UTF-16 from 0 in the whole block or cell) " +
-  "if repeated. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
+  "and cell, plus occurrence (1-based exact substring, including overlaps) or start (UTF-16 from 0 in the whole block or cell) " +
+  "if repeated. Both must identify the same location if supplied. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
   "pooled_rate (three count/percent/size triples or three complete fraction/percent pairs, overall then two arms), partition_rate (count, percent, counts for all other " +
   "categories), repeated_count or repeated_fraction (two values), " +
   "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
@@ -215,9 +219,20 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       const source = material(ref);
       if (source === undefined) return { detail: "missing_or_ambiguous_source" };
       if (typeof source !== "string") return source;
+      if (ref.occurrence !== undefined) {
+        // Count every exact substring, not approximate matches or only the
+        // ones that look like whole numeric tokens. Verify the selected token
+        // and both boundaries afterward, as for a supplied offset.
+        let found = source.indexOf(ref.printed);
+        for (let n = 1; found >= 0 && n < ref.occurrence; n++)
+          found = source.indexOf(ref.printed, found + 1);
+        if (found < 0) return { detail: "literal_not_at_position" };
+        if (ref.start !== undefined && found !== ref.start) return { detail: "conflicting_numeric_location" };
+        return { ref, source, start: found };
+      }
       const start = ref.start ?? source.indexOf(ref.printed);
       if (ref.start === undefined && start >= 0 && source.indexOf(ref.printed, start + 1) !== -1)
-        return { detail: "supply_start_for_repeated_literal" };
+        return { detail: "supply_start_or_occurrence_for_repeated_literal" };
       return { ref, source, start };
     });
     // Only the two explicitly selected limits may share a dash. The estimate,
