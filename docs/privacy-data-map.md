@@ -2291,14 +2291,16 @@ While it is off, the pages show no participation form or sign-in link and keep n
   In the credit-visibility draft of 18 December 2026, only an authenticated
   owner account gets additional credit rows. The page reads the current UTC
   day's aggregate spend from the existing planner and reviewer state files
-  (where configured) and displays local cap, amount used or held and remaining
+  (where enabled) and displays local cap, amount used or held and remaining
   amount; a valid earlier UTC day means zero spent today. Missing, future-dated,
   malformed or unreadable values are labelled unknown.
   No account counts, digests, file paths, credentials or research content are
   returned. The existing Gemini ledgers are reused. Provider balances and
   inaccessible quotas are labelled unknown, not estimated from a cap. No new
-  requests to providers, ledger writes, storage, logs, payment data or other
-  account access are introduced by these rows. The private, no-store account
+  requests to providers, ledger writes, storage, new logging fields, payment data
+  or other account access are introduced by these rows. The monitor uses the
+  same process reviewer as the final check, including its existing configuration
+  checks and failure-class logging if initialized on this page. The private, no-store account
   page remains the only surface for this inventory.
 - **A participant's row** (`atlas_participants`, migration
   `0022_atlas_votes_comments`): the key, the tag, the random salt of their

@@ -1,4 +1,4 @@
-import { createResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
+import { createResearchReviewer, DEFAULT_DAILY_CAP_USD as DEFAULT_REVIEWER_DAILY_CAP_USD } from "../apps/research-mcp/src/research-reviewer.js";
 import { describe, expect, it, vi } from "vitest";
 import { dailyLedgerReading, localAllowance, ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
 
@@ -85,6 +85,9 @@ describe("private credit monitoring, no provider calls", () => {
         client: () => ({ messages: { create: () => { throw Error("unexpected model call"); } } }),
         log: () => {},
       });
+      if (reviewer.enabled && overrides.ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD === undefined) {
+        expect(reviewer.dailyCapUsd).toBe(DEFAULT_REVIEWER_DAILY_CAP_USD);
+      }
       read.mockClear();
       return ownerCreditRowsFromEnv({ ...input, researchReviewer: {
         on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
@@ -112,7 +115,7 @@ describe("private credit monitoring, no provider calls", () => {
     const input = {
       gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
       meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      researchReviewer: { on: true, dailyCapUsd: 3 }, youtube: false, ownerLibrary: false, redditReader: false,
+      researchReviewer: { on: true, dailyCapUsd: DEFAULT_REVIEWER_DAILY_CAP_USD }, youtube: false, ownerLibrary: false, redditReader: false,
     };
     const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fake-planner", ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fake-reviewer" };
     const localWords = (read: (file: string) => string) => ownerCreditRowsFromEnv(input, env, NOW, read)
@@ -128,7 +131,7 @@ describe("private credit monitoring, no provider calls", () => {
     const rows = ownerCreditRowsFromEnv({
       gemini: true, aiBudgetLeftNanoUsd: 1_000_000_000, videoSecondsLeft: 0,
       meaningJudge: { on: true, dailyCapUsd: 2 }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      researchReviewer: { on: true, dailyCapUsd: 3 }, youtube: true, ownerLibrary: true, redditReader: true,
+      researchReviewer: { on: true, dailyCapUsd: DEFAULT_REVIEWER_DAILY_CAP_USD }, youtube: true, ownerLibrary: true, redditReader: true,
     }, {
       ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "synthetic-planner",
       ASKRIGOR_RESEARCH_REVIEWER: "on",

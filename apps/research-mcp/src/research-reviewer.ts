@@ -316,7 +316,7 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">):
 const RESERVED_USD = 0.5;
 // Measured on the API on 13 November 2026 at medium effort: 23 to 39 seconds with one or two searches.
 const DEFAULT_TIMEOUT_SECONDS = 60;
-const DEFAULT_DAILY_CAP_USD = 3;
+export const DEFAULT_DAILY_CAP_USD = 3;
 const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // As the planner's: room to think, and a bound on what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
