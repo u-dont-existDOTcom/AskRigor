@@ -49,6 +49,18 @@ describe("source-fit shadow advisory", () => {
     }
   });
 
+  it("states disjoint first-established categories and the uncertainty fallback in both reference forms", () => {
+    for (const text of [APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN]) {
+      expect(text).toContain("first established case in this order");
+      expect([...text.matchAll(/(NO_GAIN|FREE_FIRST|ACCESS_BARRED|CONSIDER_CAPPED_SAMPLE|CANNOT_TELL) —/gu)]
+        .map(match => match[1])).toEqual(["NO_GAIN", "FREE_FIRST", "ACCESS_BARRED", "CONSIDER_CAPPED_SAMPLE", "CANNOT_TELL"]);
+      expect(text).toContain("a specific, relevant, permitted free source is known");
+      expect(text).toContain("a login-only group counts as barred");
+      expect(text).toContain("ordinary research actually examined the relevant free options");
+      expect(text).toContain("A lack of a free search alone is not FREE_FIRST or NO_GAIN");
+    }
+  });
+
   it("keeps the real serialized result within the client budget at the boundary", () => {
     const baseline = menu();
     const extra = clientResultBytes(withApifySourceFitShadow(baseline, true, () => true)) - clientResultBytes(baseline);

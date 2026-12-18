@@ -11,7 +11,7 @@ Test whether the person's own AI can identify **incremental** value from public 
 
 ## Semantic selection
 
-This retrospective judgment uses only the completed ordinary research. It considers whether first-hand platform-native observations could materially change an exact question's conclusion, qualification, or decision even when the baseline is adequate. Scope includes population/product/version, geography and time; possible incremental value includes counterexamples, missing experiences or unusual conditions, but these are not instructions to alter searches or source choice. If the source is inaccessible, wrong-scope, prohibited, or only repeats known material, skip. If fit or the free search is unresolved, free-first. If there is material residual value and an appropriately scoped public source, consider a capped sample *only in a later, separately approved trial*; never bypass denial, share private details, or spend on the strength of the advisory. Personal reports can identify hypotheses, failure modes or practice, not establish incidence, verified facts, causality or treatment effectiveness.
+This retrospective judgment uses only the completed ordinary research. It considers whether first-hand platform-native observations could materially change an exact question's conclusion, qualification, or decision even when the baseline is adequate. Scope includes population/product/version, geography and time; possible incremental value includes counterexamples, missing experiences or unusual conditions, but these are not instructions to alter searches or source choice. The first established category wins, in order. NO_GAIN: established lack of material incremental value for the exact outcome. FREE_FIRST: a material gap and a specific known permitted free source not resolved by the ordinary research (not an instruction to search it now). ACCESS_BARRED: material gap, no known unresolved permitted free path, all identified relevant public-post routes are known barred by access or privacy (a login-only group is barred). CONSIDER_CAPPED_SAMPLE: material gap, relevant free options actually examined and unresolved, a specific plausible exact public corpus with sufficient information to judge public fit and no known access/privacy bar; a later sample would need separate permission, cost limit and access checks. CANNOT_TELL: none established because material value, source fit, free options or access is uncertain. No free search alone does not mean FREE_FIRST. Personal reports can identify hypotheses, failure modes or practice, not establish incidence, verified facts, causality or treatment effectiveness.
 
 ## Tests and review
 
@@ -24,7 +24,7 @@ Recommended evaluation: compare frozen controls vs shadow on matched community-r
 
 ## Offline decision exercise and review
 
-Eight previously unseen synthetic question/baseline pairs were supplied by a separate reviewer agent, without labels. The implementing agent froze its hypothetical decisions before the reviewer revealed the labels; all eight agreed. No model API, search, scraper or external data was used for this exercise. Both agents are from the same model family; agreement on deliberately constructed cases is not evidence of real-world accuracy, live client compliance, additional retrieval or realized costs.
+Historical pre-review exercise (labels are those of the original three-way rubric, not evidence of the revised five-way rubric). Eight previously unseen synthetic question/baseline pairs were supplied by a separate reviewer agent, without labels. The implementing agent froze its hypothetical decisions before the reviewer revealed the labels; all eight agreed. No model API, search, scraper or external data was used for this exercise. Both agents are from the same model family; agreement on deliberately constructed cases is not evidence of real-world accuracy, live client compliance, additional retrieval or realized costs.
 
 | Case and supplied baseline | Frozen and reviewer verdict | Reason |
 |---|---|---|
@@ -48,9 +48,21 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 - [x] 1. Owner-attributed reference rather than orders, with the plain form.
 - [x] 2. No advice steering ordinary research.
 - [x] 3. Verdict only in private reply after final check, in no tool input.
-- [ ] 4. Disjoint verdicts and explicit uncertainty.
+- [x] 4. Disjoint verdicts and explicit uncertainty.
 - [ ] 5. Structured client delivery and precise owner/app scope.
 - [ ] 6. Post-check delivery and observable read without telemetry.
 - [ ] 7. Generic source language (no service name in the result).
 - [ ] 8. Source for original approval.
 - [ ] 9. Real composed-stack tests, registry, restack.
+
+
+### Revised category contrasts (illustrations, not a second model evaluation)
+| Observed ordinary baseline | Revised verdict |
+|---|---|
+| Exact current official limit known; reports cannot change the official fact | NO_GAIN |
+| A specific public/free exact-version issue tracker is known but unresolved; no extra search for this trial | FREE_FIRST |
+| Decision-relevant reports plausibly exist only in an identified login-only group; no known permissible free path remains | ACCESS_BARRED |
+| Exact free public sources already examined; unresolved version-specific failure, specific plausible public corpus without known bar | CONSIDER_CAPPED_SAMPLE |
+| An unresolved question with no evidence about a specific exact source or whether free options exist | CANNOT_TELL |
+| A suitable source might exist, but public access is uncertain; no known free path | CANNOT_TELL |
+These are definitions' boundary illustrations, not test of model accuracy. The frozen 24-question packet remains untouched and unrun.
