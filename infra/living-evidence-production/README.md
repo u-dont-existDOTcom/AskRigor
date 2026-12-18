@@ -34,7 +34,7 @@ Five independent random 32-byte hexadecimal passwords live only in:
 - /opt/askrigor/secrets/research-access-password
 - /opt/askrigor/secrets/research-review-password
 
-Both host files are root-owned, group 70, mode 0440 so the non-root PostgreSQL
+These five host files are root-owned, group 70, mode 0440 so the non-root PostgreSQL
 process can read the Compose bind-mounted secrets without making them
 world-readable. The evidence-gap role has `SELECT`, `INSERT`, and `UPDATE`
 only on `living_evidence.evidence_gap_submissions`; it has no access to other
@@ -1627,19 +1627,154 @@ machine JSON.
   loss as a declared durability limitation until a reviewed encrypted backup,
   restore, retention, and deletion design is activated.
 
-### Research error log (owner answers 432 and 433a)
+### Research error log (owner answers 432, 433a and 438a)
 
-Run migration `0045_research_error_log` before starting the image that writes the log. Run the research-access role provisioner after migration. The runtime can insert rows and delete expired rows using the timestamp, and it can update the account preference. The maintainer's read capability uses a separate restricted login that inherits the `askrigor_error_log_reader` group role. If the role did not exist at migration time, create the NOLOGIN role and grant it schema USAGE and SELECT on `living_evidence.research_error_log` using the database administrator. Reserve membership for maintainers.
+Run migration `0045_research_error_log` before starting the image that writes the
+log. The research-access role provisioner below grants the runtime permission
+to insert rows, delete expired rows using the timestamp, and update the account
+preference.
 
 The Atlas account page offers **Keep my failed searches**. The existing `ASKRIGOR_DEV_ACCOUNT_KEYS` starts those accounts on. `ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT` is off by default and accepts `enabled`. Explicit account preferences take priority. Release the approved privacy wording with the writer and set the effective date at release.
 
-Set `ASKRIGOR_ERROR_LOG_READER_DATABASE_URL` in the maintainer's host-side environment. Pass the reader two UTC timestamps.
+**Review before activation.** The optional maintainer provisioning below reconciles the shared reader group's
+grants. It restores the original error-log SELECT (0045, unconditional after the prerequisite migration), and
+restores the full-call-log SELECT and four read-only research-record function signatures only as their migrations
+become available (0054 and 0055).
+The hosted contributor-access PostgreSQL acceptance provisions the actual maintainer login and checks those
+readers on a disposable database; verify its result on the reviewed release candidate before activation.
+Keep the coordinator's two-mode container separate from the interactive terminal reader.
+
+Install the reviewed `provision-research-access-role.sh` and Compose overlay at
+the host paths under Reversible activation. Export `ASKRIGOR_RESEARCH_IMAGE`
+with the exact reviewed image, then run the following as root after migration.
+Replacing a single-file bind source can leave the running container on the old
+file. If the checksums differ, the command recreates only the PostgreSQL
+service, waits for health, and checks the mount again before provisioning. Plan
+for a brief database interruption if recreation is needed. The maintainer
+password file is generated once and reused on retry. Keep it out of the runtime
+environment and other services' mounts.
+
+The off-server locked copy (owner decision 508, #679) must include this
+root-only maintainer password as its seventh listed file. Merge this maintainer
+change before #679, which carries the matching backup/restore allowlist,
+manifest-count checks and runbook. Do not activate the off-server copy until
+this password is provisioned and the combined release candidate's real
+invented-data rehearsal has passed. No broader secrets-directory copy is needed.
 
 ```sh
-./node_modules/.bin/tsx scripts/read-research-error-log.mts 2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
+(
+  set +x
+  set -eu
+  umask 077
+  db_compose() {
+    docker compose --project-name askrigor \
+      -f /opt/askrigor/compose.yaml -f /opt/askrigor/compose.living-evidence.yaml "$@"
+  }
+  provisioner=/usr/local/bin/provision-research-access-role
+  host_sum=$(sha256sum /opt/askrigor/living-evidence/provision-research-access-role.sh)
+  mounted_sum=$(db_compose exec -T living-evidence-postgres sha256sum "$provisioner" </dev/null)
+  if [ "${mounted_sum%% *}" != "${host_sum%% *}" ]; then
+    db_compose up --detach --no-deps --force-recreate --pull never \
+      --timeout 60 --wait --wait-timeout 120 living-evidence-postgres
+    mounted_sum=$(db_compose exec -T living-evidence-postgres sha256sum "$provisioner" </dev/null)
+    if [ "${mounted_sum%% *}" != "${host_sum%% *}" ]; then
+      echo 'The mounted research-access provisioner differs from the installed host script' >&2
+      exit 1
+    fi
+  fi
+  db_compose exec -T living-evidence-postgres "$provisioner" </dev/null
+
+  password_file=/opt/askrigor/secrets/research-error-log-maintainer-password
+  if [ ! -e "$password_file" ]; then
+    temporary_password=$(mktemp "${password_file}.XXXXXX")
+    trap 'rm -f -- "$temporary_password"' EXIT
+    openssl rand -hex 32 > "$temporary_password"
+    chown root:root "$temporary_password"
+    ln -T -- "$temporary_password" "$password_file"
+  fi
+  test ! -L "$password_file"
+  test "$(stat -c '%u:%g:%a' -- "$password_file")" = '0:0:600'
+  db_compose exec -T living-evidence-postgres "$provisioner" --error-log-maintainer < "$password_file"
+)
 ```
 
-The script returns counts per UTC day, tool, error kind, source, app and outcome, plus the entries in the window. It uses a read-only snapshot and excludes expired rows. Use the terminal output for diagnosis and avoid capturing it in shared logs, reports or backups. Verify every configured logical database backup adds `--exclude-table-data=living_evidence.research_error_log` and check that volume snapshots and database statement logging exclude row payloads. The table is unlogged so WAL and PostgreSQL physical backups omit its contents. If rolling back to an image without the sweep, stop the writer and empty `living_evidence.research_error_log` using the database administrator. Keep the nullable account preference column. Verify expiry and role isolation before accepting the release.
+The provisioner gives `askrigor_error_log_maintainer` one inherited membership in
+the NOLOGIN `askrigor_error_log_reader` role and gives that role schema USAGE and
+SELECT on `living_evidence.research_error_log` and, if present, `research_full_call_log`, plus EXECUTE on the
+four research-record reading functions named below. It does not grant access to the underlying record tables.
+On this dedicated cluster it also
+removes PUBLIC connections to the `postgres` and `template1` maintenance
+databases and PUBLIC access to the large-object creation functions and both
+`pg_logical_emit_message` overloads in the application database. Continue using
+`askrigor_migrator` for database administration. Before accepting the release,
+verify the reader's SELECT and prove that application DML, persistent and
+temporary object creation, large-object creation, and both logical WAL message
+functions are denied in an explicit `READ WRITE` transaction. Verify that the
+login cannot read the account table or connect to the maintenance databases.
+
+Owner answer 533 2b keeps the coordinator Unix account as root. The fixed reader
+command is a convenience for using the read-only database login, not an access
+limit on the coordinator: root can read its password and has general host access.
+Install the reviewed `read-research-error-log.sh` as root-owned mode `0555` at
+`/opt/askrigor/living-evidence/read-research-error-log.sh`. Keep the password
+root-only, and keep the script's parent directories, both Compose files and their
+referenced configuration, `/opt/askrigor/.env` if present, and the image selector
+writable only by the host administrator. Bind `/opt/askrigor/living-evidence-image.env`
+to the exact reviewed image before running either reader. The
+`askrigor-error-log-coordinator` group and reviewed
+`askrigor-error-log-maintainer.sudoers` rule are optional for a future non-root
+coordinator account; do not create the group or install the rule for this release.
+
+From a fresh root coordinator session, verify that a date window works and an
+attempted Compose option such as `--entrypoint` is rejected by the fixed reader
+command. For private fault diagnosis, pass two UTC timestamps. The command starts a one-shot container on the private
+database network with the root-only password bind. It returns the counts and
+entries in a read-only snapshot that excludes expired rows. Keep that terminal
+output out of shared logs, reports and backups.
+
+```sh
+/opt/askrigor/living-evidence/read-research-error-log.sh \
+  2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
+```
+
+For the daily bug checker, install the reviewed
+`write-research-error-log-weekly.sh` as root-owned mode `0555` under
+`/opt/askrigor/living-evidence/` and the reviewed
+`askrigor-research-error-log-weekly.service` and `.timer` under
+`/etc/systemd/system/`. Start the service once, verify the resulting file and
+then enable the timer and verify its next run.
+
+```sh
+systemctl daemon-reload
+systemctl start askrigor-research-error-log-weekly.service
+stat -c '%U:%G %a %y %n' /var/lib/askrigor-research-error-log/weekly-counts.json
+systemctl enable --now askrigor-research-error-log-weekly.timer
+systemctl list-timers askrigor-research-error-log-weekly.timer
+```
+
+The timer runs Mondays UTC. It passes `--weekly`, which queries only counts
+over the preceding 168 hours, grouped by UTC day, tool, outcome, kind, source and
+app. It replaces `/var/lib/askrigor-research-error-log/weekly-counts.json`
+atomically on success, with owner `root:root` and mode `0600`. The coordinator
+uses `/opt/askrigor/living-evidence/read-research-error-log.sh --weekly` as root
+to read that exact report. The command prints its modification time on stderr
+and the aggregate JSON on stdout. Check that the report is from the expected
+weekly run before copying only the JSON to `askrigor/weekly-error-log-counts.json`
+in the private GitHub input already configured for the daily bug checker. If no
+private input is configured, retain the file on the server until the routine has
+one. Delivery uses a manual copy because the server's documented GitHub
+credentials have separate repository and purpose boundaries.
+
+Verify expiry, `--exclude-table-data=living_evidence.research_error_log` on
+configured logical backups, and that volume snapshots and database statement
+logging exclude row payloads. The table is unlogged so WAL and PostgreSQL
+physical backups omit its contents. To suspend 438a, stop and disable the
+weekly timer, remove the optional non-root coordinator sudoers rule if installed,
+then set the maintainer role `NOLOGIN` and terminate any open sessions for that
+exact role as the database administrator. Retain the root-only password and report. If
+rolling back to an image without the sweep, stop the writer and empty
+`living_evidence.research_error_log` using the database administrator. Keep
+the nullable account preference column.
 
 
 ### Guideline correction reports
@@ -1663,7 +1798,7 @@ have no direct SELECT, INSERT or DELETE grant on research_full_call_log. The tri
 turns the preference off or research access is revoked. Revocation clears a saved on choice and preserves a saved off
 choice. An ordinary account must opt in again after accepting research access again.
 
-PR #556's dedicated maintainer-login provisioning is not in this draft. If that provisioning is still absent, the
+If dedicated maintainer provisioning has not run, the
 database administrator must create the NOLOGIN role askrigor_error_log_reader if needed and the separate LOGIN
 askrigor_error_log_maintainer if needed. Set or rotate its password using a root-only file and a protected
 administrative session. The login inherits only askrigor_error_log_reader. Give the login CONNECT on the database,
@@ -1672,14 +1807,14 @@ living_evidence.research_full_call_log. The login must have no write grants, mem
 roles, or access to account tables. If the roles are made after migration, apply both table grants explicitly.
 Check these privileges before allowing a reader session.
 
-Run the reviewed reader on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
+Run `./node_modules/.bin/tsx scripts/read-research-error-log.mts` on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
 login. Its original FROM_UTC TO_UTC mode includes anonymous sign-in facts and counts. Each group reports the smallest,
 median and largest whole minutes past expiry when available. For the private log, pass
 full ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC, using the exact 64-digit account key or its unique 12-digit
 reference. Full rows require an interactive terminal. The reader marks days that reached the cap before those rows.
 The cap is 200 rows per ordinary opted-in account per UTC day and 2,000 per developer account per UTC day.
-Each payload is at most 256 KiB. If a future #556 wrapper is installed, leave its weekly
-output anonymous and use the terminal mode for the full log. Never redirect or forward full rows.
+Each payload is at most 256 KiB. Keep the coordinator's weekly output anonymous.
+Only the terminal reader supports full logs. Never redirect or forward full rows.
 
 Verify logical backups exclude table data for both tables. PostgreSQL physical backups omit unlogged contents.
 Raw database-volume snapshots can contain them and cannot be used as log-free backups. Ensure PostgreSQL logs do

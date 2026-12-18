@@ -141,6 +141,7 @@ async function main(): Promise<void> {
     requiredEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL"),
     requiredEnv("ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL"),
     requiredEnv("ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL"),
+    requiredEnv("ASKRIGOR_ERROR_LOG_MAINTAINER_DATABASE_URL"),
   );
 }
 
@@ -149,7 +150,9 @@ async function verify(
   accessUrl: string,
   reviewUrl: string,
   readerUrl: string,
+  maintainerUrl: string,
 ): Promise<void> {
+  const maintainer = new Pool({ connectionString: maintainerUrl });
   const admin = new Pool({ connectionString: adminUrl });
   const restricted = new Pool({ connectionString: accessUrl });
   const reviewRestricted = new Pool({ connectionString: reviewUrl });
@@ -507,7 +510,7 @@ async function verify(
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
-    await verifyFullCallLogs({ admin, restricted, checks, accessUrl });
+    await verifyFullCallLogs({ admin, restricted, maintainer, checks, accessUrl });
     // The public user count (the owner's request of 20 Nov 2026): two aggregates, on the access role.
     await verifyUserCounts({ admin, restricted, checks });
     // Owner answer 303a: learn mode, a dev account's own menu choices, and the plan's lane in the call record (0035).
@@ -787,6 +790,7 @@ async function verify(
       writer.close(),
       reviewStore.close(),
       store.close(),
+      maintainer.end(),
       reviewRestricted.end(),
       restricted.end(),
       admin.end(),
@@ -875,7 +879,7 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   const optedOut = key("opted-out");
   const absent = key("absent");
   const entry = { received_at: fresh, duration_ms: 20, tool: "search_pubmed",
-    outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
+    outcome: "error", app: "unknown", route: "/mcp/lean", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
     shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" },
   } satisfies ResearchErrorLogEntry;
   const preferenceCases = [
@@ -893,6 +897,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
     await expectPermissionDenied(() => restricted.query(`SELECT search_words FROM ${table}`));
     const current = await wordsAt(fresh);
     assert(current.rows.length === 1 && current.rows[0]?.search_words === null, "ERROR_LOG_INSERT_WRONG");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE received_at = $1`, [fresh])).rows[0]?.route === "/mcp/lean",
+      "ERROR_LOG_LEAN_ROUTE_WRONG");
 
     await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
       (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at, keep_failed_searches)
@@ -924,8 +930,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   }
 }
 
-async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; checks: string[]; accessUrl: string }): Promise<void> {
-  const { admin, restricted, checks, accessUrl } = context;
+async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; maintainer: Pool; checks: string[]; accessUrl: string }): Promise<void> {
+  const { admin, restricted, maintainer, checks, accessUrl } = context;
   const table = SCHEMA + ".research_full_call_log";
   const store = new PostgresResearchFullCallLogStore(restricted, SCHEMA);
   const accountStore = new PostgresResearchContributorAccessStore({ connectionString: accessUrl, schema: SCHEMA });
@@ -950,7 +956,9 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
       "(account_key,status,mode,activated_at,created_at,updated_at) " +
       "VALUES ($1,'ACTIVE','PAID_PRIVATE',$3,$3,$3),($2,'ACTIVE','PAID_PRIVATE',$3,$3,$3)", [key, dev, earlier]);
     assert(!await store.record(entry(key, earlier), false), "FULL_LOG_DEFAULT_OFF");
-    assert(await store.record(entry(dev, earlier), true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert(await store.record({ ...entry(dev, earlier), route: "/mcp/lean" }, true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE account_key = $1`, [dev])).rows[0]?.route === "/mcp/lean",
+      "FULL_LOG_LEAN_ROUTE_WRONG");
     assert(await service.setKeepFullCallLog(dev, false) && await count(dev) === 0, "FULL_LOG_OFF_DELETES");
     assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_EXPLICIT_OFF_OVERRIDES_DEV");
 
@@ -1004,14 +1012,23 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
     const storedText = JSON.stringify(stored);
     assert(!/synthetic-log-db-fixture|account_key|client_id|authorization|access_token/.test(storedText), "SIGN_IN_LOG_PRIVATE_FIELDS");
 
-    await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_reader')" +
-      " THEN CREATE ROLE askrigor_error_log_reader NOLOGIN; END IF; END $$");
-    await admin.query("GRANT USAGE ON SCHEMA " + SCHEMA + " TO askrigor_error_log_reader");
-    await admin.query("GRANT SELECT ON " + table + ", " + errorTable + " TO askrigor_error_log_reader");
-    const reader = await admin.connect();
+    const reader = await maintainer.connect();
     try {
+      assert((await reader.query("SELECT current_user AS name")).rows[0]?.name === "askrigor_error_log_maintainer",
+        "ACTUAL_MAINTAINER_LOGIN");
+      assert((await reader.query("SHOW default_transaction_read_only")).rows[0]?.default_transaction_read_only === "on",
+        "MAINTAINER_READ_ONLY_DEFAULT");
       await reader.query("BEGIN READ ONLY");
-      await reader.query("SET LOCAL ROLE askrigor_error_log_reader");
+      // Exercise all four inherited migration-0055 functions on the same login. The existing
+      // test data below exercises the error and full-call readers through their real CLI formatter.
+      const reference = key.slice(0, 12);
+      await reader.query(`SELECT * FROM ${SCHEMA}.resolve_research_record_account($1)`, [reference]);
+      const record = await reader.query(`SELECT ${SCHEMA}.list_research_record($1) AS record`, [key]);
+      assert(Array.isArray(record.rows[0]?.record.groups), "MAINTAINER_RECORD_LIST");
+      await reader.query(`SELECT * FROM ${SCHEMA}.read_research_record_steps($1,'all',NULL,NULL,NULL,NULL,10,0,NULL,false)`, [key]);
+      const hints = await reader.query(`SELECT * FROM ${SCHEMA}.research_record_hint_counts($1,$2,$3)`,
+        [key, earlier, new Date(Date.parse(devRow.received_at) + 1_000)]);
+      assert(hints.rowCount === 5, "MAINTAINER_RECORD_HINTS");
       const printed: string[] = [];
       const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
       await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
@@ -1034,6 +1051,21 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
         (line) => printed.push(line));
       assert(isDeepStrictEqual(printed, [capMessage]), "FULL_LOG_READER_CAP_NOTICE_WITHOUT_DISPLAYED_ROWS");
       await reader.query("COMMIT");
+      // Default read-only alone is insufficient: ask for a read-write transaction and prove
+      // the login lacks table writes, raw record access, record erasure and SET ROLE.
+      for (const sql of [
+        `UPDATE ${errorTable} SET duration_ms = 1 WHERE false`,
+        `DELETE FROM ${table} WHERE false`,
+        `SELECT * FROM ${SCHEMA}.research_record_steps LIMIT 0`,
+        `SELECT * FROM ${SCHEMA}.research_use_accounts LIMIT 0`,
+        `SELECT ${SCHEMA}.delete_research_record('invalid','all',NULL)`,
+        "SET ROLE askrigor_error_log_reader",
+      ]) {
+        await reader.query("BEGIN READ WRITE");
+        try { await expectPermissionDenied(() => reader.query(sql)); }
+        finally { await reader.query("ROLLBACK"); }
+      }
+      checks.push("maintainer_real_login_reconciles_error_full_call_and_four_record_reads_without_writes");
     } finally { reader.release(); }
 
     await service.revoke(subject);
@@ -1076,7 +1108,8 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const entry = { accountKey, receivedAt: at, tool: "manage_research_access", action: "inspect",
     route: "/mcp" as const, chatgpt: true, outcome: "answered" as const, code: null, durationMs: 400 };
   await record.record(entry);
-  await record.record({ ...entry, accountKey: otherKey });
+  await record.record({ ...entry, accountKey: otherKey, route: "/mcp/lean" });
+  assert((await record.list(otherKey, at))[0]?.route === "/mcp/lean", "CALL_RECORD_LEAN_ROUTE_WRONG");
   const snapshot = async () => JSON.stringify({
     rows: (await admin.query(`SELECT * FROM ${SCHEMA}.research_call_record ORDER BY account_key, received_at`)).rows,
     table: (await admin.query(`SELECT c.oid, c.relfilenode, c.relacl, a.attname, a.atttypid, a.attnotnull

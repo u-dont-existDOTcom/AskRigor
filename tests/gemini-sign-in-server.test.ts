@@ -466,9 +466,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const baselineResearch = await research();
     expect(JSON.parse(baselineResearch).result.structuredContent).toMatchObject({ provider: "openalex", access_status: "complete" });
     const baselineWithRun = await research("cached-run");
-    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument.
+    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument. W55
+    // point 3 (owner answer 493) adds one sentence to the search's text, Gemini's form ending at the answer's words: "If
+    // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
+    // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
+    // in these bytes changed (it was 3f520e14…464777d).
     expect(createHash("sha256").update(baselineResearch).digest("hex"))
-      .toBe("3f520e14b1d9a0f60744db8ed2eaa7c57a8bbfe3f1022287aa515d433464777d");
+      .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
     expect(createHash("sha256").update(baselineWithRun).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
@@ -574,9 +578,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact legacy SSE data including the check-fit result line (owner answer 483a).
+      // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("45d81bc04723488074bb81d69297e70b0addde34bd38535ddc5fb7057ad78cd9");
+        .toBe("c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71");
     }
   });
 
@@ -597,9 +601,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact legacy SSE data including the check-fit result line (owner answer 483a).
+    // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("604739b1cc13f9533678740c4ed60dc4919b48e601dffd06969c96956977c578");
+      .toBe("59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
     expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },

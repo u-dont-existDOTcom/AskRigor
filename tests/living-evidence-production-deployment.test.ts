@@ -951,7 +951,7 @@ describe("production living-evidence deployment", () => {
     // a card's or a save's, and deletes them all. Neither gets the table, and each grant names the function's exact
     // signature.
     const granted = (script: string) =>
-      [...script.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\(/gu)].map(([, name]) => name!);
+      [...script.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\([^;]*?\)\s+TO askrigor_research_(?:access|review);/gu)].map(([, name]) => name!);
     expect(granted(access).filter((name) => name.includes("youtube"))).toEqual(["hold_youtube_findings"]);
     expect(granted(review).filter((name) => name.includes("youtube"))).toEqual([
       "hold_youtube_findings", "inspect_held_youtube_findings", "inspect_cardless_held_youtube_findings",
@@ -1111,7 +1111,9 @@ describe("production living-evidence deployment", () => {
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
     // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(32);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(36);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(32);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
     const outsideFunctions = migration.replace(/AS \$function\$[\s\S]*?\$function\$;/gu, "");

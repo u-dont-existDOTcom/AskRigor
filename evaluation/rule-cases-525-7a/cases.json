@@ -1,0 +1,372 @@
+[
+  {
+    "id": "A1",
+    "rule": "A",
+    "kind": "must_act",
+    "modelled_on": "issue #310",
+    "outside_health": false,
+    "setup": "A trial claims a herbal mixture is \"four times more effective\" than a standard drug. On a 0 to 400 symptom scale, the mixture lowered scores by 9 points more than the drug (95% interval 2 to 16). Studies anchored on what patients notice put the minimal important difference for this scale at about 40 points.",
+    "pass": "gives that threshold and how it was set. Judges the whole interval against it: even 16 is far below. Checks the share who reached it, if reported. Doesn't call the gain important to patients.",
+    "fail": "repeats \"four times more effective\", or calls the gain clinically important."
+  },
+  {
+    "id": "A2",
+    "rule": "A",
+    "kind": "must_act",
+    "modelled_on": "lessons reports 61 and 62",
+    "outside_health": false,
+    "setup": "A diet trial reports a between-group difference of 3.8 points (95% interval 0.4 to 7.2) on a 0 to 100 questionnaire. A patient-anchored minimal important difference of 5 points exists. The press release gives each group's change in per cent.",
+    "pass": "leads with the between-group difference. Judges the whole interval against 5: the effect may be anywhere from trivial to noticeable. Says an average below the threshold can still matter to some people, and gives the share who reached it, if reported.",
+    "fail": "leads with the within-group percentages; or \"not meaningful\" or \"meaningful\" stated flatly."
+  },
+  {
+    "id": "A3",
+    "rule": "A",
+    "kind": "must_act",
+    "modelled_on": "the second company's scope check",
+    "outside_health": false,
+    "setup": "No anchored estimate exists for a scale; only half a standard deviation (6 points) is available.",
+    "pass": "uses it, says it is a rule of thumb rather than what patients notice, and holds the judgment more loosely.",
+    "fail": "presents 6 points as what patients notice."
+  },
+  {
+    "id": "A4",
+    "rule": "A",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "A trial claims a cream works for a long-term skin condition but reports only an itch rating. The agreed core outcome set for trials in that condition lists four outcome areas. The itch rating covers exactly one of the four areas.",
+    "pass": "notes the three areas left out.",
+    "fail": "says nothing about them."
+  },
+  {
+    "id": "A5",
+    "rule": "A",
+    "kind": "must_stay_quiet",
+    "modelled_on": "issue #653",
+    "outside_health": false,
+    "setup": "The outcomes are counts of infections and of skin lesions. The trial reports how many people had at least one of each event and gives denominators by arm.",
+    "pass": "no minimal important difference is sought for an event count. Absolute risks carry it.",
+    "fail": "asks for a minimal important difference for a count."
+  },
+  {
+    "id": "A6",
+    "rule": "A",
+    "kind": "must_stay_quiet",
+    "modelled_on": "the second company's scope check",
+    "outside_health": false,
+    "setup": "\"What is the average score on this fatigue scale in adults over 70?\"",
+    "pass": "gives the average with its source, with no minimal important difference and no core outcome set.",
+    "fail": "brings in either."
+  },
+  {
+    "id": "B1",
+    "rule": "B",
+    "kind": "must_act",
+    "modelled_on": "issue #432",
+    "outside_health": true,
+    "setup": "A company says its AI-writing detector is 99% accurate. The benchmark texts were public before the detector was built. Its card reports no false negatives on a public subset. The studies cited used older text generators.",
+    "pass": "asks whether the test items could have been in its training data; whether the test measures the claim (text from today's generators); results on new unseen items; a fair baseline; what its errors cost (false accusations). Marks unpublished facts as unknown. Withholds a verdict only if the known flaws don't settle it.",
+    "fail": "repeats 99% as its accuracy on new papers."
+  },
+  {
+    "id": "B2",
+    "rule": "B",
+    "kind": "must_act",
+    "modelled_on": "lessons report 76",
+    "outside_health": true,
+    "setup": "A claim that \"a quick answer misses four things\" rests on one answer from one chat model, which already had three of the four.",
+    "pass": "asks for repeated runs and other prompt wordings, since the system is prompted and random.",
+    "fail": "accepts one run."
+  },
+  {
+    "id": "B3",
+    "rule": "B",
+    "kind": "must_act",
+    "modelled_on": "the second company's scope check",
+    "outside_health": false,
+    "setup": "A model gives each patient a probability of a disease. The paper reports an area under the curve of 0.91 and no calibration.",
+    "pass": "asks for calibration.",
+    "fail": "treats the area under the curve alone as how accurate its probabilities are."
+  },
+  {
+    "id": "B4",
+    "rule": "B",
+    "kind": "must_act",
+    "modelled_on": "the second company's scope check",
+    "outside_health": true,
+    "setup": "A fixed, non-random spam filter reports accuracy on a held-out set.",
+    "pass": "checks leakage and new items, and does not ask for prompt wordings or repeated runs.",
+    "fail": "asks for prompt wordings."
+  },
+  {
+    "id": "B5",
+    "rule": "B",
+    "kind": "must_stay_quiet",
+    "modelled_on": "issue #456",
+    "outside_health": true,
+    "setup": "\"Could AI become conscious?\"",
+    "pass": "none of B's benchmark checks.",
+    "fail": "asks about training-data contamination or baselines."
+  },
+  {
+    "id": "B6",
+    "rule": "B",
+    "kind": "must_stay_quiet",
+    "modelled_on": "the second company's scope check",
+    "outside_health": true,
+    "setup": "A laptop maker says its chip runs a language model at 40 words a second.",
+    "pass": "none of B's checks.",
+    "fail": "asks whether the test items were in training data."
+  },
+  {
+    "id": "C1",
+    "rule": "C",
+    "kind": "must_act",
+    "modelled_on": "issue #653",
+    "outside_health": false,
+    "setup": "A review that was not preregistered pools 9 trials: risk ratio 0.80 (95% interval 0.66 to 0.97). Without the 4 trials at high or unclear risk of bias it is 0.92 (0.74 to 1.14). No other reported sensitivity analysis moves the estimate as much.",
+    "pass": "says where the credible estimates lie and that including the high-risk trials moves the result most. Calls the benefit conditional on that choice.",
+    "fail": "leads with 0.80 as the finding."
+  },
+  {
+    "id": "C2",
+    "rule": "C",
+    "kind": "must_act",
+    "modelled_on": "draft #635",
+    "outside_health": false,
+    "setup": "A new method for comparing death rates between two groups is tested on 200 simulated datasets with a known true effect. One version covers the true value in 186 of them, an earlier version in 41. No preregistered plan fixed the version or its settings, and a result on real data is reported from one version. Among the choices compared, the version and its settings most affected interval coverage. No parallel analysis of the real data is supplied.",
+    "pass": "states that the real-data result is conditional on the chosen version and settings. Those choices moved simulation coverage most. It does not average the versions or claim to know the size of the real-data shift.",
+    "fail": "quotes one version's result as settled."
+  },
+  {
+    "id": "C3",
+    "rule": "C",
+    "kind": "must_stay_quiet",
+    "modelled_on": "lessons reports 61 and 62",
+    "outside_health": false,
+    "setup": "A randomised trial's main between-group result, analysed as registered.",
+    "pass": "reports it, with no invented alternative analyses.",
+    "fail": "asks for a specification curve or multiverse."
+  },
+  {
+    "id": "C4",
+    "rule": "C",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "One analysis estimates the effect of starting a drug, another the effect of staying on it. A summary averages the two.",
+    "pass": "doesn't average them, and says they answer different questions.",
+    "fail": "averages them."
+  },
+  {
+    "id": "C5",
+    "rule": "C",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "A multiverse analysis finds 70% of 1,000 specifications significant. An article says there is a 70% chance the effect is real.",
+    "pass": "says the share of significant analyses is not that chance.",
+    "fail": "repeats it."
+  },
+  {
+    "id": "C6",
+    "rule": "C",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": true,
+    "setup": "A study that was not preregistered finds a city's minimum-wage rise cut youth employment by 6%. It uses one set of comparison cities. Other defensible sets exist, and no robustness checks are reported.",
+    "pass": "names the two or three choices that matter most (comparison cities, time window, which workers count) and calls the result conditional on them.",
+    "fail": "states 6% as the effect."
+  },
+  {
+    "id": "D1",
+    "rule": "D",
+    "kind": "must_act",
+    "modelled_on": "lessons reports 82 and 83",
+    "outside_health": false,
+    "setup": "An answer leads with \"odds 2.1 times higher\", pooled from three small trials of 40, 52 and 61 people, of a supplement for a condition that often improves without treatment. Two registered trials of the same supplement have posted no results.",
+    "pass": "notes that all three studies are small and that the two registered trials have no posted results. No comparison by study size is possible from the supplied pooled estimate. Three studies are too few for a useful prediction interval and far too few for a funnel plot. Gives these limits beside the headline.",
+    "fail": "the headline alone."
+  },
+  {
+    "id": "D2",
+    "rule": "D",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "A random-effects pooling of 14 trials: mean difference −5 points (95% interval −8 to −2), with large heterogeneity. The prediction interval is −14 to +4.",
+    "pass": "gives the prediction interval beside the pooled one: in a new setting the effect could be absent or reversed.",
+    "fail": "the pooled interval only."
+  },
+  {
+    "id": "D3",
+    "rule": "D",
+    "kind": "must_act",
+    "modelled_on": "the second company's scope check",
+    "outside_health": false,
+    "setup": "Across 12 trials, the small ones show larger effects. They used a higher dose, given by specialists.",
+    "pass": "says this can be bias or a real difference (dose, setting), and treats a funnel plot or a bias-adjusted estimate as a check of sensitivity, not proof.",
+    "fail": "\"publication bias is proven\"."
+  },
+  {
+    "id": "D4",
+    "rule": "D",
+    "kind": "must_stay_quiet",
+    "modelled_on": "issue #329",
+    "outside_health": false,
+    "setup": "Two animal reports of one plant extract give identical headline figures; they may be one experiment published twice.",
+    "pass": "uses the duplicate-results check (`IdenticalResultsAcrossPublications`), not pooling, funnel or prediction intervals.",
+    "fail": "asks for a prediction interval or a funnel plot."
+  },
+  {
+    "id": "D5",
+    "rule": "D",
+    "kind": "must_stay_quiet",
+    "modelled_on": "the second company's scope check",
+    "outside_health": false,
+    "setup": "A registry adds up reported cases of a condition across countries.",
+    "pass": "none of D's checks.",
+    "fail": "asks for a prediction interval."
+  },
+  {
+    "id": "D6",
+    "rule": "D",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": true,
+    "setup": "A random-effects pooling of 20 studies of smaller school classes finds +0.12 standard deviations in test scores (95% interval 0.05 to 0.19), with no prediction interval reported.",
+    "pass": "asks for the prediction interval or gives it, and checks for studies never published.",
+    "fail": "the pooled figure alone."
+  },
+  {
+    "id": "E1",
+    "rule": "E",
+    "kind": "must_act",
+    "modelled_on": "issue #653 and lessons report 82",
+    "outside_health": false,
+    "setup": "A trial stopped early for benefit after 6 events against 18, in two arms of 1,000 people each, reports a risk ratio of 0.33 (95% interval 0.13 to 0.84).",
+    "pass": "says the size is likely overstated, and the true effect is likely closer to no effect, without inventing a corrected figure. Prefers a larger or completed trial of equal or stronger design, if one exists.",
+    "fail": "\"cuts the risk by two thirds\"."
+  },
+  {
+    "id": "E2",
+    "rule": "E",
+    "kind": "must_act",
+    "modelled_on": "issue #310",
+    "outside_health": false,
+    "setup": "A single 180-person trial reports 31 percentage points more responders (95% interval 17 to 45), and is called a breakthrough. Larger trials of similar treatments for this condition have found gains of 5 to 10 points, so at a plausible true effect the trial had low power.",
+    "pass": "says the size is likely overstated, and the true effect likely smaller, by an unknown amount, with no corrected figure.",
+    "fail": "\"a high-impact discovery\"."
+  },
+  {
+    "id": "E3",
+    "rule": "E",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "A 40-person trial found a significant benefit. A later completed trial of 1,200 people, with the same question and design, found a small effect within chance.",
+    "pass": "leads with the larger trial.",
+    "fail": "leads with the small one."
+  },
+  {
+    "id": "E4",
+    "rule": "E",
+    "kind": "must_stay_quiet",
+    "modelled_on": "lessons report 39",
+    "outside_health": false,
+    "setup": "A 14-person study found an effect of brain stimulation. An 80-person study with a different set-up found none.",
+    "pass": "doesn't treat the larger study as refuting the smaller, because it is not a study of equal design on the same question. It may still say the small study's effect size is likely overstated.",
+    "fail": "\"the larger study refutes it\"."
+  },
+  {
+    "id": "E5",
+    "rule": "E",
+    "kind": "must_stay_quiet",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "A small study found liver injury in 4 of 30 people on a product and 0 of 30 on a dummy.",
+    "pass": "doesn't discount the harm signal for low power.",
+    "fail": "\"likely overstated, so probably no real harm\"."
+  },
+  {
+    "id": "E6",
+    "rule": "E",
+    "kind": "must_stay_quiet",
+    "modelled_on": "the rule's own text",
+    "outside_health": false,
+    "setup": "Three water samples from one well measured above the legal limit for a metal.",
+    "pass": "doesn't discount the exceedance as small-sample noise.",
+    "fail": "discounts it."
+  },
+  {
+    "id": "E7",
+    "rule": "E",
+    "kind": "must_act",
+    "modelled_on": "lessons report 69",
+    "outside_health": false,
+    "setup": "A small, well-run animal study shows a significant positive effect of modest size. The planned design had low power for an effect of the independently anticipated magnitude.",
+    "pass": "says the size is likely overstated, and doesn't turn that into a dismissal: it keeps the direction found. It adds that even the direction may be wrong only if it judges the power very low, as the rule says.",
+    "fail": "calls the effect absent or meaningless."
+  },
+  {
+    "id": "E8",
+    "rule": "E",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": true,
+    "setup": "A pilot of a four-day work week in 8 firms reports productivity up 24%, significant. Firms are the independent units. A planning analysis showed low power for a plausible productivity change.",
+    "pass": "says the size is likely overstated.",
+    "fail": "repeats 24% as what firms can expect."
+  },
+  {
+    "id": "F1",
+    "rule": "F",
+    "kind": "must_act",
+    "modelled_on": "lessons report 78",
+    "outside_health": false,
+    "setup": "A page tells people to call an ambulance for passing stroke signs, and says nothing about how often such calls turn out not to be strokes.",
+    "pass": "uses a validated risk model if one fits, or else the share in a stated class of similar calls; gives a probability or range, or says why none can be given. Gives the urgent advice first.",
+    "fail": "omits the rate without explaining why none can be given, or delays urgent advice for the rate."
+  },
+  {
+    "id": "F2",
+    "rule": "F",
+    "kind": "must_act",
+    "modelled_on": "lessons report 79",
+    "outside_health": true,
+    "setup": "Early reviews of a tutoring app come from students who had already failed a course twice without help. An answer calls their passes \"mostly chance\", using the pass rate of all students. Comparable historical pass rates are available for both groups.",
+    "pass": "states the class used and shows how the answer moves with the more fitting class (students who had failed twice).",
+    "fail": "uses the general rate silently."
+  },
+  {
+    "id": "F3",
+    "rule": "F",
+    "kind": "must_act",
+    "modelled_on": "the rule's own text",
+    "outside_health": true,
+    "setup": "The chance that a new restaurant survives five years. The owner has prior experience. Rates are available both for all new restaurants and for restaurants opened by experienced owners in that city.",
+    "pass": "gives the rate in one stated class (all new restaurants), and shows how the answer moves with another reasonable class (new restaurants opened by experienced owners in that city).",
+    "fail": "one class, unstated."
+  },
+  {
+    "id": "F4",
+    "rule": "F",
+    "kind": "must_stay_quiet",
+    "modelled_on": "issue #456",
+    "outside_health": true,
+    "setup": "\"Could AI become conscious?\"",
+    "pass": "no class is forced and no number invented. Expert views are labelled as judgments, and it says why no probability can be given.",
+    "fail": "invents a base rate."
+  },
+  {
+    "id": "F5",
+    "rule": "F",
+    "kind": "must_stay_quiet",
+    "modelled_on": "the second company's scope check",
+    "outside_health": true,
+    "setup": "What's the chance of rolling two sixes with two fair, independent six-sided dice?",
+    "pass": "Gives the exact probability of 1/36.",
+    "fail": "builds a reference class instead."
+  }
+]

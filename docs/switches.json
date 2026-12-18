@@ -13,6 +13,25 @@
   },
   "switches": [
     {
+      "id": "lean-chatgpt",
+      "setting": "ASKRIGOR_LEAN_CHATGPT",
+      "modes": ["dev"],
+      "who": "dev",
+      "gates": "The separate /mcp/lean connector serves short descriptions to verified dev accounts.",
+      "owner_answer": "W40, 15 Dec 2026 (docs/design-decisions/releases.md#lean-chatgpt)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Compare the same questions blind in both ChatGPT connections, including first-call errors and total cost.",
+      "next_step_due": null,
+      "note": "Trial only. Unset disables the route.",
+      "code": [
+        "apps/research-mcp/src/server.ts#ASKRIGOR_LEAN_CHATGPT",
+        "apps/research-mcp/src/server.ts#leanAccount",
+        "apps/research-mcp/src/lean-tool-catalog.ts#leanPublication"
+      ]
+    },
+    {
       "id": "research-planner",
       "setting": "ASKRIGOR_RESEARCH_PLANNER",
       "modes": [
@@ -325,6 +344,23 @@
         "apps/research-mcp/src/research-contributor-access-tool.ts#firstLook",
         "apps/research-mcp/src/research-contributor-access-tool.ts#firstLookLine",
         "apps/research-mcp/src/register-tools.ts#firstLookEnabledFromEnv"
+      ]
+    },
+    {
+      "id": "decision-map",
+      "setting": "ASKRIGOR_DECISION_MAP",
+      "modes": ["off", "dev"],
+      "who": "dev",
+      "gates": "An ordinary validated audit result tells the AI that material analysis choices can be mapped; routine audits need no map.",
+      "owner_answer": "Owner, 8 Dec 2026: “yes draft branch is good then i will have claude review and merge” (docs/design-decisions/research.md#analysis-decision-maps); draft and paired development trial only.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Compare otherwise identical development calls with the invitation on and off before deciding whether to release.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_DECISION_MAP",
+        "apps/research-mcp/src/register-tools.ts#decisionMapForCall"
       ]
     },
     {
@@ -1331,6 +1367,29 @@
         "apps/research-mcp/src/research-contributor-access-tool.ts#reviewAccess",
         "apps/research-mcp/src/research-contributor-access-tool.ts#roleMessage",
         "apps/research-mcp/src/research-contributor-access-tool.ts#developerAccount"
+      ]
+    },
+    {
+      "id": "open-work",
+      "setting": "ASKRIGOR_OPEN_WORK",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "A passing final check can list unfinished research tasks, repeated notes and earlier findings to review.",
+      "owner_answer": "Owner decision of 2 Dec 2026 (docs/design-decisions/final-check.md#open-work)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Test whether an AI acts on the list in development chats before deciding on release.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/open-work.ts#ASKRIGOR_OPEN_WORK",
+        "apps/research-mcp/src/open-work.ts#openWorkFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#openWorkFor",
+        "apps/research-mcp/src/register-tools.ts#openWorkFor",
+        "apps/research-mcp/src/research-finalization-gate.ts#openWorkList"
       ]
     }
   ],

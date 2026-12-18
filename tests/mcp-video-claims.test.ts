@@ -22,6 +22,7 @@ import {
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { BRACKET_FORM } from "../apps/research-mcp/src/source-reading.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 const SECRET = "video-claims-test-secret-0123456789abcdef";
@@ -315,6 +316,10 @@ describe("extract_youtube_video_claims", () => {
       `listed (${VIDEO}#1 to ${VIDEO}#2): each one assessed, limited with its reason, or unresolved, and says it is ` +
       "partial when any is not addressed. Give finalize_research each id's status in later_inputs.claim_coverage. " +
       "Until finalize_research checks the answer, it is unchecked.");
+    // W55 point 3 (owner answer 493): a whole-video reading says once how a video cited from it was read.
+    expect((done.result.content as Array<{ text: string }>)[0]!.text.endsWith("unchecked. " + OUTSIDE_HEALTH_GUIDANCE + " If the answer cites this " +
+      "video, say \"the video read by Gemini, not audited\" beside it in the answer, in the answer's language. " +
+      BRACKET_FORM)).toBe(true);
     // A time past the end is Gemini's mistake: flagged and linked to the start, never moved.
     expect(output.claims[1]).toMatchObject({
       start: "21:00", link: `https://www.youtube.com/watch?v=${VIDEO}`, time_outside_video: true
@@ -416,6 +421,8 @@ describe("extract_youtube_video_claims", () => {
     expect(done.result.structuredContent).toMatchObject({ status: "complete", mode: "moment", coverage: "partial",
       video: { duration: "15:00" }, moment: { start: "04:10", end: "04:40" } });
     expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video: part of the video only, not the whole.");
+    // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
+    expect(text(done)).not.toContain("the video read by Gemini");
     expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", n: 0 });
   });
 
@@ -428,6 +435,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output).toMatchObject({ status: "empty", mode: "claims", coverage: "whole_video", empty_reason: "no_claims_listed",
       spoken_language: "en", claims: [], video: { duration: "03:36" } });
     expect(output).not.toHaveProperty("speech");
+    expect(text(done)).not.toContain("the video read by Gemini, not audited");
     expect(text(done)).toMatch(/^Gemini read the whole video \(00:00 to 03:36\) and listed no health claim \(status empty: an empty reading, not a reading of what the video says\)/u);
     expect(text(done)).toContain("never say the video makes no claim, or what it says, from this result");
     expect(text(done)).toContain(OUTSIDE_HEALTH_GUIDANCE);
@@ -448,6 +456,7 @@ describe("extract_youtube_video_claims", () => {
       expect(done.result.structuredContent, language).toMatchObject({ status: "empty", coverage: "whole_video",
         empty_reason: "no_speech", speech: "none", claims: [] });
       expect(text(done), language).toMatch(/^Gemini read the whole video \(00:00 to 15:00\) and heard nobody speak/u);
+      expect(text(done)).not.toContain("the video read by Gemini, not audited");
       expect(text(done), language).not.toContain(OUTSIDE_HEALTH_GUIDANCE);
       expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_speech" });
     }

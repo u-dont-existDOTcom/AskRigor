@@ -1636,6 +1636,23 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(laterInputNames("manage_research_access")).toContain("asked");
   });
 
+  it("signs the planner's numbered task kinds and counts only in the development trial", async () => {
+    const { call } = await tool(memoryPlanner().planner);
+    async function receipt(subject: string) {
+      const result = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+        later_inputs: { asked: SOURCE.asked } }, subject);
+      const token = result.structuredContent!.research_receipt as string;
+      const verified = verifyResearchReceipt(token, { secret: SECRET });
+      if (!verified.ok) throw new Error(verified.reason);
+      return verified.claims;
+    }
+    vi.stubEnv("ASKRIGOR_OPEN_WORK", "off");
+    expect((await receipt("auth0|dev")).plan).toBeUndefined();
+    vi.stubEnv("ASKRIGOR_OPEN_WORK", "dev");
+    expect((await receipt("auth0|dev")).plan).toEqual(["study_search.2", "forum_thread.1", "other.1"]);
+    expect((await receipt("auth0|person")).plan).toBeUndefined();
+  });
+
   it("hands a dev account the plan as a menu ready for plan_research, which asks the planner's question", async () => {
     const memory = memoryPlanner();
     const { call, service } = await tool(memory.planner);

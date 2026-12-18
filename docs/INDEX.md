@@ -738,6 +738,8 @@ The coordinator must create that label in the repository before it can be used.
 
 ## Plans
 
+- [Optional analysis decision maps](superpowers/plans/2026-12-07-analysis-decision-map-prototype.md) and [draft status](state/2026-12-07-analysis-decision-map-prototype-CURRENT-STATE.md)
+
 - `WORK-QUEUE.md`: durable owner-facing future product and architecture
   questions; currently includes the cumulative living evidence repository
   brainstorm and its freshness, provenance, privacy, retention, and

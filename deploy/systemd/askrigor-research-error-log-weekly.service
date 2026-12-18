@@ -1,0 +1,39 @@
+[Unit]
+Description=Write AskRigor's weekly research error counts for the maintainer
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/askrigor/living-evidence-image.env
+Environment=DOCKER_CONFIG=/run/askrigor-research-error-log-weekly-docker
+RuntimeDirectory=askrigor-research-error-log-weekly-docker
+RuntimeDirectoryMode=0700
+StateDirectory=askrigor-research-error-log
+StateDirectoryMode=0700
+WorkingDirectory=/opt/askrigor
+ExecStartPre=-/usr/bin/docker rm -f askrigor-research-error-log-weekly
+ExecStart=/opt/askrigor/living-evidence/write-research-error-log-weekly.sh
+ExecStopPost=-/usr/bin/docker rm -f askrigor-research-error-log-weekly
+TimeoutStartSec=2min
+TimeoutStopSec=1min
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077

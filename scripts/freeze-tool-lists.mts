@@ -10,7 +10,8 @@ import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-contracts.js";
 
 export const FROZEN_TOOL_LIST_SURFACES = ["mcp", "claude", "gemini"] as const;
-export type FrozenSurface = typeof FROZEN_TOOL_LIST_SURFACES[number];
+export const FROZEN_FIXTURE_SURFACES = [...FROZEN_TOOL_LIST_SURFACES, "lean"] as const;
+export type FrozenSurface = typeof FROZEN_FIXTURE_SURFACES[number];
 export const TOOL_LIST_CHANGED_MESSAGE = "The served tool list differs from tests/fixtures/frozen-tool-lists. " +
   "The list may change (the owner lifted owner answer 189a's freeze on 22 Nov 2026), but each change costs every app " +
   "one Refresh and leaves open chats on the old list: batch changes into few releases, keep running versions and " +
@@ -20,7 +21,8 @@ export const TOOL_LIST_CHANGED_MESSAGE = "The served tool list differs from test
 /** Exactly the surface's served list, without running versions or the embedded tool_list_version value. */
 export function frozenSurfaceServer(surface: FrozenSurface): McpServer {
   return createAskRigorServer(surface === "gemini" ? "gemini" : "standard", {
-    mcpSurface: surface === "mcp" ? "/mcp" : surface === "claude" ? "/mcp/claude" : "/mcp/gemini",
+    mcpSurface: surface === "mcp" || surface === "lean" ? "/mcp" : surface === "claude" ? "/mcp/claude" : "/mcp/gemini",
+    ...(surface === "lean" ? { leanCatalog: true } : {}),
     ...(surface === "gemini" ? { geminiFinalCheckMode: "on" } : {}),
   });
 }
@@ -47,7 +49,7 @@ export const frozenToolListPath = (surface: FrozenSurface) =>
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const write = process.argv[2] === "--write";
   if (write) await mkdir(new URL("../tests/fixtures/frozen-tool-lists/", import.meta.url), { recursive: true });
-  for (const surface of FROZEN_TOOL_LIST_SURFACES) {
+  for (const surface of FROZEN_FIXTURE_SURFACES) {
     const tools = await servedToolList(frozenSurfaceServer(surface));
     if (write) await writeFile(frozenToolListPath(surface), `${JSON.stringify(tools, null, 2)}\n`);
     else if (!isDeepStrictEqual(JSON.parse(await readFile(frozenToolListPath(surface), "utf8")), tools)) {

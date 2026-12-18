@@ -11,12 +11,13 @@ import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./conn
 import { laterUserObservationSchema, openLeadsSchema, researchPlanSchema } from "./carried-state.js";
 import { communityLeadsSchema } from "./community-leads.js";
 import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
+import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
-import { sourceReadingInputSchema } from "./source-reading.js";
+import { sourceReadingInputSchema, sourceReadingQuoteSchema } from "./source-reading.js";
 import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
@@ -354,6 +355,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   validate_review_method_audit: {
+    audit: reviewMethodAuditSubmissionSchema,
+    review_decision_map: reviewMethodAuditSubmissionSchema.shape.review_decision_map,
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
         "nothing else.")
@@ -661,6 +664,20 @@ export function findingsSaveOff(raw: unknown): boolean {
 }
 
 /**
+ * Owner answer 493 1c (W55 point 5e, 10 Dec 2026): a source_reading entry left out for its shape (a field name the AI
+ * guessed, say) gets the three right fields once, after its field notes, as a source line does (owner answer 237a).
+ * Exact: the entry doesn't parse; no name is guessed.
+ */
+export const SOURCE_READING_SHAPE_NOTE = "source_reading: an entry was left out because of its shape. Give each entry " +
+  "with these three fields and no others: source (a key source's id as key_sources gives it, or a link or source " +
+  "marker exactly as answer_draft has it), reading (one of the readings named in the final-check step or the invalid-reading note), and quote (the answer's words " +
+  "saying how it was read, copied from answer_draft).";
+export function sourceReadingShapeNote(given: unknown): string | undefined {
+  return given !== undefined && (!Array.isArray(given) ||
+    given.some((entry) => !sourceReadingQuoteSchema.safeParse(entry).success)) ? SOURCE_READING_SHAPE_NOTE : undefined;
+}
+
+/**
  * The later inputs whose top-level form a final check falls back to when their later_inputs form doesn't parse (the
  * recheck of 5 Nov 2026): ones the check only reads, whose older form is harmless. Anything saved or published, a
  * findings card above all, never falls back (the third check of 5 Nov 2026: a corrected card's unusable later form gave
@@ -766,11 +783,38 @@ export function withLaterInputs(
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }
+      // The ordinary audit on the wire must retain its original contract. A review can carry the map separately.
+      if (tool === "validate_review_method_audit" && Object.hasOwn(raw, "review_decision_map")) {
+        return inputError(["review_decision_map: give it only in later_inputs.review_decision_map."]);
+      }
+      const mapName = tool === "validate_study_method_audit" ? "analysis_decision_map" :
+        tool === "validate_review_method_audit" ? "review_decision_map" : undefined;
+      if (mapName && raw.audit && typeof raw.audit === "object" && Object.hasOwn(raw.audit, mapName)) {
+        const scope = mapName === "analysis_decision_map" ? "individual_study" : "review_synthesis";
+        return inputError([`audit.${mapName}: ` + (mapName === "review_decision_map"
+          ? "send the map in later_inputs.review_decision_map with the ordinary audit. "
+          : "send the complete audit only in later_inputs.audit. ") +
+          `For material choices, include ${mapName} with map_version "1.0", scope "${scope}", targets, ` +
+          "decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest " +
+          "and universe_coverage. Link result rows by target_id and pipeline_id. Give analyst_provenance and " +
+          "cite blocks from this document. Omit the map for a routine audit."]);
+      }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {
         return inputError(problems.map(({ path, message }) => `${issuePath(path)}: ${message}`));
       }
       const merged = input as Record<string, unknown>;
+      if (tool === "validate_review_method_audit" && Object.hasOwn(merged, "review_decision_map")) {
+        const { audit, review_decision_map: map } = merged;
+        if (audit === null || typeof audit !== "object" || Array.isArray(audit)) {
+          return inputError(["later_inputs.review_decision_map: give the ordinary review audit too."]);
+        }
+        if (Object.hasOwn(audit, "review_decision_map")) {
+          return inputError(["later_inputs.review_decision_map: the map is also given inside the audit; give it only once."]);
+        }
+        merged.audit = { ...audit, review_decision_map: map };
+        delete merged.review_decision_map;
+      }
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);

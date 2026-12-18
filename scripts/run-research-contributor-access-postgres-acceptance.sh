@@ -16,10 +16,12 @@ openssl rand -hex 32 >"$temporary_dir/migrator-password"
 openssl rand -hex 32 >"$temporary_dir/access-password"
 openssl rand -hex 32 >"$temporary_dir/review-password"
 openssl rand -hex 32 >"$temporary_dir/reader-password"
+openssl rand -hex 32 >"$temporary_dir/maintainer-password"
 migrator_password="$(tr -d '\r\n' <"$temporary_dir/migrator-password")"
 access_password="$(tr -d '\r\n' <"$temporary_dir/access-password")"
 review_password="$(tr -d '\r\n' <"$temporary_dir/review-password")"
 reader_password="$(tr -d '\r\n' <"$temporary_dir/reader-password")"
+maintainer_password="$(tr -d '\r\n' <"$temporary_dir/maintainer-password")"
 
 docker run --detach --name "$container_name" \
   --env POSTGRES_DB=askrigor_living_evidence \
@@ -60,6 +62,9 @@ docker exec \
   --env ASKRIGOR_READER_PASSWORD_FILE=/tmp/reader-password \
   "$container_name" sh /tmp/init-reader
 
+# The shared diagnostic reader already exists on the deployed schema; migrations grant its existing privileges.
+docker exec "$container_name" psql -Xq -v ON_ERROR_STOP=1 -U askrigor_migrator -d askrigor_living_evidence \
+  -c 'CREATE ROLE askrigor_error_log_reader NOLOGIN'
 DATABASE_URL="$admin_url" npx tsx \
   scripts/research-contributor-access-postgres-acceptance.mts migrate
 
@@ -90,6 +95,17 @@ docker exec \
   --env ASKRIGOR_RESEARCH_REVIEW_PASSWORD_FILE=/tmp/review-password \
   "$container_name" sh /tmp/provision-research-review-role
 
+# Real maintainer provisioning after migration: run it twice to test reconciliation and retry, with synthetic
+# credentials passed only on stdin. Later readers must NOT repair privileges themselves.
+for attempt in 1 2; do
+  docker exec -i \
+    --env POSTGRES_USER=askrigor_migrator \
+    --env POSTGRES_DB=askrigor_living_evidence \
+    --env POSTGRES_PASSWORD_FILE=/tmp/migrator-password \
+    "$container_name" sh /tmp/provision-research-access-role --error-log-maintainer < "$temporary_dir/maintainer-password"
+done
+
+maintainer_url="postgresql://askrigor_error_log_maintainer:${maintainer_password}@127.0.0.1:${host_port}/askrigor_living_evidence"
 access_url="postgresql://askrigor_research_access:${access_password}@127.0.0.1:${host_port}/askrigor_living_evidence"
 review_url="postgresql://askrigor_research_review:${review_password}@127.0.0.1:${host_port}/askrigor_living_evidence"
 reader_url="postgresql://askrigor_reader:${reader_password}@127.0.0.1:${host_port}/askrigor_living_evidence"
@@ -97,6 +113,7 @@ DATABASE_URL="$admin_url" \
 ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
 ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL="$review_url" \
 ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL="$reader_url" \
+ASKRIGOR_ERROR_LOG_MAINTAINER_DATABASE_URL="$maintainer_url" \
   npx tsx scripts/research-contributor-access-postgres-acceptance.mts verify
 
 # Gemini's sign-in (owner answer 386b): its sealed rows as the research-access role, after the same provisioning.

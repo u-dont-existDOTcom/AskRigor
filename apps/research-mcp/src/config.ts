@@ -521,6 +521,11 @@ export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSIN
   return researchSwitchMode(value);
 }
 
+/** Optional decision-map invitation, only for development accounts during the paired trial. */
+export function decisionMapModeFromEnv(value = process.env.ASKRIGOR_DECISION_MAP): "off" | "dev" {
+  return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
 /**
  * Owner answer 482c: ASKRIGOR_HEALTH_DECLARATION, off (the default, and any other value), trial, dev or on
  * (research-trial.ts). Where it holds, inspect asks whether the research target touches health or safety, and the

@@ -19,6 +19,7 @@ import { RESEARCH_ACTION_RESPONSE_MAX_BYTES } from "../config.js";
 import { noteAdmittedDocument } from "../research-error-log-attempts.js";
 import {
   reviewMethodAuditReceiptSchema,
+  reviewMethodAuditPublishedSubmissionSchema,
   reviewMethodAuditSubmissionSchema,
   validateReviewMethodAudit
 } from "./review-method-audit.js";
@@ -335,7 +336,8 @@ export const studyMethodAuditRouteOutputSchema = z.object({
     context.addIssue({ code: "custom", message: "a fresh-audit boundary requires its reason and next capability" });
   }
 });
-const { publication_integrity_assessments: _runtimeIntegrityAssessments, ...publishedAuditReceiptShape } =
+const { publication_integrity_assessments: _runtimeIntegrityAssessments, analysis_decision_map: _runtimeMap,
+  ...publishedAuditReceiptShape } =
   studyMethodAuditReceiptSchema.shape;
 export const studyMethodAuditPublishedRouteOutputSchema = studyMethodAuditRouteOutputSchema.safeExtend({
   audit_receipt: z.object(publishedAuditReceiptShape).strict().extend({
@@ -347,6 +349,15 @@ export const reviewMethodAuditActionOutputSchema = z.object({
   audit_receipt: reviewMethodAuditReceiptSchema,
   coverage_receipt: auditCoverageSchema
 }).strict();
+// Keep map fields out of the wire catalog, including nested receipt schemas.
+export const reviewMethodAuditPublishedActionInputSchema = z.object({
+  document_handle: handleSchema,
+  audit: reviewMethodAuditPublishedSubmissionSchema
+}).strict();
+const { review_decision_map: _reviewMap, ...publishedReviewReceiptShape } = reviewMethodAuditReceiptSchema.shape;
+export const reviewMethodAuditPublishedActionOutputSchema = reviewMethodAuditActionOutputSchema.extend({
+  audit_receipt: z.object(publishedReviewReceiptShape).strict()
+});
 export const openFullTextActionErrorSchema = z.object({
   error: z.object({
     code: z.enum([
