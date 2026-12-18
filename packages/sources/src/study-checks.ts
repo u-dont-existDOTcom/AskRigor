@@ -206,20 +206,22 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       return skip("overlapping_locations");
     const evidence: Ref[] = [];
     const values: string[] = [];
-    const locations: Located[] = [];
-    for (const ref of c.refs) {
+    const locations = c.refs.map((ref): Located | { detail: string } => {
       const source = material(ref);
-      if (source === undefined) return skip("missing_or_ambiguous_source");
+      if (source === undefined) return { detail: "missing_or_ambiguous_source" };
       const start = ref.start ?? source.indexOf(ref.printed);
       if (ref.start === undefined && start >= 0 && source.indexOf(ref.printed, start + 1) !== -1)
-        return skip("supply_start_for_repeated_literal");
-      locations.push({ ref, source, start });
-    }
+        return { detail: "supply_start_for_repeated_literal" };
+      return { ref, source, start };
+    });
     // Only the two explicitly selected limits may share a dash. The estimate,
     // both outer boundaries and all other comparisons still use the normal checks.
     const dashed = c.kind === "interval" && locations.length === 3 &&
+      !("detail" in locations[1]) && !("detail" in locations[2]) &&
       exactPair(locations[1], locations[2], /^\s*[-–]\s*$/u);
-    for (const [i, { ref, source, start }] of locations.entries()) {
+    for (const [i, location] of locations.entries()) {
+      if ("detail" in location) return skip(location.detail);
+      const { ref, source, start } = location;
       const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
         { left: dashed && i === 2, right: dashed && i === 1 });
       if ("detail" in value) return skip(value.detail);
