@@ -35,7 +35,7 @@ The 14 drafts, each merged into the build at the reviewed head its merge commit 
 
 **On askrigor.com, with the site install**
 
-- #556's privacy words at `c7d3e7b6` (537 2a's words and 539 1a's three sentences) and `b5a7a7b6` (the providers list's test pin): the coordinator sessions and their full access to the server, their transcripts kept on the owner's computer without automatic deletion, error-log entries deleted from the server within 30 days, and Anthropic among the outside providers. The page says "Effective December 17, 2026".
+- #556's privacy words at `c7d3e7b6` (537 2a's words and 539 1a's three sentences) and `b5a7a7b6` (the providers list's test pin): the coordinator sessions and their full access to the server, their transcripts kept on the owner's computer without automatic deletion, error-log entries deleted from the server within 30 days, and Anthropic among the outside providers. The page went live saying "Effective December 17, 2026" ([Site deployed](#site-deployed)).
 
 **Only the owner would notice**
 
@@ -193,32 +193,32 @@ Apply checked each value above exactly, in `runtime.env` and in the running cont
 ### Not checked
 
 - **The lean list in the owner's ChatGPT:** the second connector isn't added yet, so `/mcp/lean` has served no real client. An account outside the development list was refused (403) only by the lean-gate probe on the same image before the release, not in production.
-- **The release's answer changes in a real chat:** the reading beside each source (#680), the nine method rules (#700, #708), the full-text next steps and limits (#715 to #723) and the video plan's hint (#725) were not observed by this release's checks.
+- **The release's answer changes in a real chat:** the reading beside each source (#680), the method rules' nine new or revised passages (#700, #708), the full-text next steps and limits (#715 to #723) and the video plan's hint (#725) were not observed by this release's checks.
 - **The check by hand afterwards:** the deploying session reported it at 02:20:00 UTC as the RUNBOOK expects (the selector, both timers, both services' last results, the container's label and health); its output is not in the kit. It ran before the promotion timer's first run on the release, due at 02:20:08 UTC, so no saved read shows that run.
 - **The weekly counts on schedule:** the first timed run is due on Mon 21 Dec 2026 at 00:00 UTC; the run by hand at 02:18 UTC wrote the report.
 - **The lessons queue before the release:** the kit holds no `npm run lessons:status` receipt.
-- **This record's roadmap entry on the live site:** it goes out with a later site install.
+- **This record's roadmap entry on the live site:** it goes out with a later site install, with the privacy page's corrected date.
 
 ## Site deployed
 
 - **When.** The site check before the install ran at 02:19:19 UTC (`SITE_BEFORE_RECORDED`). The install started at 02:19:25 UTC (the host's `date -u`); Caddy was recreated at 02:19:27, and the log closed with `SITE_HOST_INSTALL_DONE 3fca76b5b6744d75d7823c488193975a6286f358` (the laptop's copy at 02:19:30 UTC). `SITE_ACCEPTANCE_OK` at 02:19:47 UTC.
 - **Install.** The merge's `ops/public-site/install-public-site.sh` (SHA-256 `6277bcce32a23472cca939fc8c4272c442b86348f37aa28d89baf99dabb670d7`, unchanged since `6c3c5b04`), run from `/root/askrigor-release-3fca76b5b674` after the research server was confirmed on `3fca76b5` and askrigor.com on `aa40b6bb`, behind the quiet gate above. Only Caddy was recreated; `research-mcp` stayed up and healthy. Active release: `/opt/askrigor/site/releases/3fca76b5b6744d75d7823c488193975a6286f358`. The fingerprints of the Caddyfile (`9ae76626443304b3`) and `compose.site.yaml` (`5f679cf0e41e8274`) stayed as they were: no route changed.
 - **Archive.** `askrigor-site-3fca76b5b674.tar.gz`: 349,263 bytes, SHA-256 `73862a1bb3cf5c4b661f9122e9aa05590296dc191ee3b2fb9c7f811c8423a9cd`, made by the merge's own `scripts/create-public-site-archive.sh`, which validates the site first. Its tar equals `git archive` of `3fca76b5`'s `site` and `ops/public-site`.
-- **What changed live.** Only `/privacy`: 52,536 bytes (`3636ff08eb362852`) before, 53,393 bytes (`7d958cfecf01c593`) after, dated "Effective December 17, 2026". The other ten pages and `/robots.txt` are unchanged.
+- **What changed live.** Only `/privacy`: 52,536 bytes (`3636ff08eb362852`) before, 53,393 bytes (`7d958cfecf01c593`) after, dated "Effective December 17, 2026", the day its words were drafted; the pull request carrying this record dates it December 18, 2026, the day they went live. The other ten pages and `/robots.txt` are unchanged.
 - **Copy of the live site.** `/opt/askrigor/rollbacks/site-pre-537a-3fca76b5b674-20261218T021925Z`: `BACKUP_OK`, 18 files, `live-site.tar.gz` 337,186 bytes, SHA-256 `c80efc61fff252f319a0df7e99b1c14eee3d4bce9d90cedd4fd98932e679495a`.
 - **Checks** (from the laptop, after the install): the 11 pages and `/robots.txt` answer 200, byte for byte equal to the merge's files; the privacy page's date; the Atlas answers and the support redirects as before; `https://mcp.askrigor.com/healthz` 200 and `/version` on the release build.
 - **Rollback** (not run): `bash /root/askrigor-release-3fca76b5b674/site-install-host.sh rollback` installs `aa40b6bb`'s pages with the same installer and the 17 December roadmap install's archive (`askrigor-site-rollback-aa40b6bb5138.tar.gz`, 348,933 bytes, SHA-256 `7e144b78b648c20864f94926f42a4f66ef12fd0440237f5dc1ebebcd45e7c888`), as `aa40b6bb51384b7b8f13c352d5a94b399978159d-r2`.
-- **The roadmap.** This record's "18 December 2026" entry is in the pull request carrying this record; it reaches askrigor.com with the next site install from main.
+- **The roadmap.** This record's "18 December 2026" entry is in the pull request carrying this record, with the privacy page's corrected date; both reach askrigor.com with the next site install from main.
 
 ## Follow-ups
 
 - **The shorter ChatGPT list (owner answer 537 3a):** the owner adds a second AskRigor connector at `https://mcp.askrigor.com/mcp/lean` in his ChatGPT, signed in with his development account; then the same questions run through both connectors, judged blind, counting first-call errors and total cost. The owner, then the coordinator.
-- **The privacy page's date:** it says "Effective December 17, 2026", and its new words went live on 18 December at 02:19 UTC. Question 537's release-day steps dated it to the release day; a later site change can correct it. The coordinator.
+- **The privacy page's date:** it says "Effective December 17, 2026", and its new words went live on 18 December at 02:19 UTC. Question 537's release-day steps dated it to the release day. The pull request carrying this record corrects it to "Effective December 18, 2026", live with the roadmap's site install. The coordinator.
 - **The weekly counts:** check the first timed run on Mon 21 Dec 2026 at 00:00 UTC. The coordinator.
 - **The off-server copy of the database (#679, owner decision 508):** not in this release. It needs the owner's own steps, then #679 built and released after this one, since the README makes the maintainer's password one of the files it copies. The owner, then the coordinator.
 - **The plugin:** this release's package differs from the installed one (`SKILL.md`), and Codex's registration is missing. A reinstall changes the owner's Codex profile, so it waits for him to ask (owner answer 537 1a).
 - **The two trials of 17 December:** the outside-health declaration's real try and the same-depth measurement, as the 17 December record says. The coordinator.
-- **The roadmap entry** for 18 December reaches askrigor.com with the next site install.
+- **The roadmap entry** for 18 December reaches askrigor.com with the next site install, with the privacy page's date.
 
 ## Switch report
 
