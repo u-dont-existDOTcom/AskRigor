@@ -56,13 +56,14 @@ export const STUDY_CHECK_GUIDANCE =
   "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
   "Use only unweighted rates and customary two-sided intervals. Confirm disjoint, exhaustive groups with partition_verified:true for pooled_rate, partition_rate and coverage. " +
   "Confirm the decimal convention (decimal_point_verified or decimal_comma_verified:true). Ambiguous comma-thousands forms (1,234), grouped spaces and numbers touching letters (45例) skip. Check any relevant Metascience Observatory lead " +
-  "separately against the original source. Explain consequential differences without inferring misconduct.";
+  "separately against the original source. A within_one_last_digit note may indicate truncation but still needs review. Explain consequential differences without inferring misconduct.";
 
 const rate = z
   .object({
     calculated_percent: z.number(),
     at_total: z.enum(["fits", "tie", "mismatch"]),
-    possible_total: z.tuple([z.number(), z.number()]).nullable()
+    possible_total: z.tuple([z.number(), z.number()]).nullable(),
+    precision_note: z.literal("within_one_last_digit").optional()
   })
   .strict();
 const result = z

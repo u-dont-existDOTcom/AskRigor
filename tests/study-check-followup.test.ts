@@ -131,3 +131,20 @@ describe("follow-up F6: complete pooled fraction pairs", () => {
       ["60/200", "30", "40/100", { printed: "40", start: 31 }, "20/100", { printed: "20", start: 54 }]).detail).toBe("partition_not_established");
   });
 });
+
+describe("follow-up F7: last printed digit of a mismatching percentage", () => {
+  it.each([["2/3", "66.6"], ["7/150", "4.6"], ["2/3", "66.66"], ["1/8", "12.4"], ["1/8", "12.6"]])(
+    "retains review and distinguishes a small gap for %s at %s", (fraction, percent) => {
+      expect(compare("Events " + fraction + " (" + percent + "%).", "fraction_rate", [fraction, percent])).toMatchObject({
+        outcome: "review", detail: "rate_mismatch", rates: [{ at_total: "mismatch", possible_total: null, precision_note: "within_one_last_digit" }]
+      });
+    }
+  );
+  it("does not add a note for ordinary rates, half-unit ties or large mismatches", () => {
+    for (const [fraction, percent, outcome] of [["2/3", "66.7", "compatible"], ["1/8", "13", "rounding_boundary"], ["2/3", "63", "review"]]) {
+      const r = compare("Events " + fraction + " (" + percent + "%).", "fraction_rate", [fraction, percent]);
+      expect(r.outcome).toBe(outcome);
+      expect(r.rates?.[0]).not.toHaveProperty("precision_note");
+    }
+  });
+});

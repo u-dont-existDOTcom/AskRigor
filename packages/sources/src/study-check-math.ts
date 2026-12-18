@@ -7,6 +7,7 @@ interface Rate {
   calculated_percent: number;
   at_total: "fits" | "tie" | "mismatch";
   possible_total: Bounds | null;
+  precision_note?: "within_one_last_digit";
 }
 
 export interface StudyArithmeticResult {
@@ -39,6 +40,9 @@ function rate(c: bigint, cap: bigint, p: bigint, s: bigint): Rate {
   return {
     calculated_percent: (100 * Number(c)) / Number(cap),
     at_total: gap > cap ? "mismatch" : gap === cap ? "tie" : "fits",
+    // Greater than the half-unit rounding tolerance but no greater than one
+    // full unit of the last displayed digit. This may be truncation, not proof.
+    ...(gap > cap && gap <= 2n * cap ? { precision_note: "within_one_last_digit" as const } : {}),
     possible_total: lo <= hi ? [Number(lo), Number(hi)] : null
   };
 }

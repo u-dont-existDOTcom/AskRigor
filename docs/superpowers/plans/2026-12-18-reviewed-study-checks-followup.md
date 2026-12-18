@@ -8,7 +8,7 @@ Scope: Claude's #733 review, 18 Dec, comment 7830498260; base 3d17b6bf. One draf
 - [x] F4: conservative treatment and explicit docs/guidance for grouped numbers, commas, adjoining letters.
 - [x] F5: sentence/coverage delimiters, not ratios or partial numeric tokens.
 - [x] F6: pooled rates with explicit complete fractions and fixed denominators.
-- [ ] F7: distinguish one-last-digit gaps without clearing disagreement.
+- [x] F7: distinguish one-last-digit gaps without clearing disagreement.
 - [ ] F8: exact occurrence addressing and verified locations.
 - [ ] F9: measure real reading-result sizes, no code change.
 - [ ] F10: distinguish a handle acquired without study checks, with no cursor advance.
