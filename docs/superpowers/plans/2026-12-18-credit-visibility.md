@@ -42,3 +42,4 @@ No pricing, checkout configuration, new billing data retention, provider key, pu
 ## Claude round 3 review (#731)
 - [x] 1. The running planner and reviewer provide the read-only UTC-day amount, including reservations, even when a state-file save fails. The page never interprets their files. An uncertain starting amount stays unknown for that day; day rollover is not triggered by a display read. Tests cover real features with fake clients and absent parent, read-only, stale, writable and unconfigured persistence, plus owner-only invocation.
 - [x] 2. A single hasAmounts decision gates amount-specific limit text as well as ordering. No amounts are described for off, unconfigured, unknown, zero-cap or unavailable rows.
+- [x] 3. The common paid-feature row logic distinguishes a switched-on but unavailable planner or reviewer from an off switch.

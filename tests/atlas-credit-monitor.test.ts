@@ -186,7 +186,7 @@ describe("private credit monitoring, no provider calls", () => {
       [{ on: true, dailyCapUsd: 0, usedUsd: 0 }, {}],
       [{ on: true, dailyCapUsd: null, usedUsd: 1 }, {}],
       [{ on: true, dailyCapUsd: 3, usedUsd: -1 }, {}],
-      [{ on: false, dailyCapUsd: null, usedUsd: null }, { ASKRIGOR_RESEARCH_REVIEWER: "on" }],
+      [{ on: false, dailyCapUsd: null, usedUsd: null }, { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_REVIEWER: "on" }],
     ] as const) {
       const rows = ownerCreditRowsFromEnv({ ...input, researchPlanner: state, researchReviewer: state }, env);
       for (const id of ["credit-planner", "credit-reviewer"]) {
@@ -222,6 +222,28 @@ describe("private credit monitoring, no provider calls", () => {
     expect(scout(1).forYou).toBe("Low: less than $0.01 remaining; $50.00 used or reserved of $50.00.");
     expect(scout(0).forYou).toBe("Exhausted: $0.00 remaining; $50.00 used or reserved of $50.00.");
     expect(scout(1).limit).toContain("rounded to cents");
+  });
+
+  it("distinguishes a planner switched on but unable to start from an off planner", () => {
+    const env = { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fake-key" };
+    const credit = (settings: NodeJS.ProcessEnv, otherDailyCapUsd = 0, keyReadable = true) => {
+      const planner = createResearchPlanner({ env: settings, otherDailyCapUsd,
+        readFile: () => { if (!keyReadable) throw Error("synthetic failure"); return "synthetic-credential-for-atlas"; },
+        client: () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } }), log: () => {} });
+      return ownerCreditRowsFromEnv({
+        gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+        meaningJudge: { on: false, dailyCapUsd: null },
+        researchPlanner: { on: planner.enabled, dailyCapUsd: planner.dailyCapUsd ?? null, usedUsd: planner.spentTodayUsd?.() ?? null },
+        researchReviewer: { on: false, dailyCapUsd: null, usedUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+      }, settings).find(r => r.id === "credit-planner")!;
+    };
+    expect(credit({ ...env, ASKRIGOR_RESEARCH_PLANNER: "off" }).forYou).toBe("Off. No current spending allowance.");
+    for (const row of [credit(env, 3), credit(env, 0, false),
+      credit({ ...env, ASKRIGOR_RESEARCH_PLANNER_EFFORT: "invalid" })]) {
+      expect(row.forYou).toBe("The switch is on, but the planner is unavailable. Check its setup and the combined daily spending limits.");
+      expect(row.limit).not.toContain("rounded to cents");
+    }
+    expect(credit(env).forYou).toBe("Available: $3.00 remaining; $0.00 used or reserved of $3.00.");
   });
 
   it("uses the real reviewer's enabled state and cap, including off and zero-cap cases", () => {

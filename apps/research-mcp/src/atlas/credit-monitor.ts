@@ -49,8 +49,11 @@ function allowanceWords(cap: number, used: number | null, unit: (n: number) => s
     unit(cap) + ".", hasAmounts: true };
 }
 
-function dailyWords(on: boolean, cap: number | null, usedUsd: number | null): AllowanceWords {
-  if (!on) return noAmounts("Off. No current spending allowance.");
+function dailyWords(feature: "planner" | "reviewer", switchOn: boolean, on: boolean,
+  cap: number | null, usedUsd: number | null): AllowanceWords {
+  if (!on) return noAmounts(switchOn
+    ? "The switch is on, but the " + feature + " is unavailable. Check its setup and the combined daily spending limits."
+    : "Off. No current spending allowance.");
   if (cap === 0) return noAmounts("No daily allowance configured; nothing can be spent.");
   if (cap === null || usedUsd === null) return noAmounts("Unknown: AskRigor could not read today’s spending.");
   return allowanceWords(nanoUsd(cap), nanoUsd(usedUsd), usd);
@@ -82,12 +85,10 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
     else withoutAmounts.push(row(id, name, words.text, whoPays, limit));
   };
   localRow("planner", "Credits: research planner and dossier readings",
-      dailyWords(planner.on, planner.dailyCapUsd, planner.usedUsd), owner,
+      dailyWords("planner", env.ASKRIGOR_RESEARCH_PLANNER === "on", planner.on, planner.dailyCapUsd, planner.usedUsd), owner,
       "The daily limit resets at midnight UTC. Extra planning and dossier privacy/conflict readings count toward the same limit.", localUsd);
   localRow("reviewer", "Credits: independent draft review",
-      !reviewer.on && env.ASKRIGOR_RESEARCH_REVIEWER === "on"
-        ? noAmounts("The switch is on, but the reviewer is unavailable. Check its setup and the combined daily spending limits.")
-        : dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewer.usedUsd), owner,
+      dailyWords("reviewer", env.ASKRIGOR_RESEARCH_REVIEWER === "on", reviewer.on, reviewer.dailyCapUsd, reviewer.usedUsd), owner,
       "The daily limit resets at midnight UTC.", localUsd);
   localRow("gemini-scout", "Quota: Gemini video scout",
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
