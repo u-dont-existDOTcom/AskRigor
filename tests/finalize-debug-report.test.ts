@@ -99,7 +99,7 @@ describe("the final check's private debug report", () => {
     expect(result.notes).toContain("Try acquire_open_full_text for PMC5640576 with pmcid PMC5640576 before treating it as " +
       "lead_only; pass the research_receipt it returns. A lead receipt needs the public-copy search recorded: search for " +
       "the exact PMCID (or the PMID, when it has none) and the exact title, as the acquisition result lists them, then " +
-      "pass those searches as public_copy_search and any public copy found as candidate_urls.");
+      "pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.");
     expect(result.check_report!.limits).toEqual([]);
     expect(JSON.stringify(result.check_report)).not.toContain("PMC5640576");
     expect(result.bug_report).toContain("rule still unmet:");
@@ -165,6 +165,12 @@ describe("the final check's private debug report", () => {
     expect(verifyCheckReportToken(result.check_report_token!, SECRET)).toEqual(result.check_report);
     expect(result.check_report!.could_not[0]).toEqual({ kind: "answer_draft", consecutive_rounds: 3,
       rule: "corrections[0]'s wrong statement still appears in the answer outside its change sentence: correct it everywhere, including headings, tables and summaries.", omitted_characters: 0 });
+    const mechanism = "In a bug report, name the demonstrated mechanism and use a second case to test whether it transfers.";
+    expect(uncheckedAnswerInstructions(result)).toContain(mechanism);
+    expect(uncheckedAnswerInstructions(result)).toContain("general_lesson (up to 600 characters)");
+    expect(uncheckedAnswerInstructions(result)).toContain("synthetic_regression_example (up to 1,200 characters)");
+    expect(uncheckedAnswerInstructions({ ...result, check_report_token: undefined })).not.toContain(mechanism);
+    expect(JSON.stringify(result.check_report)).not.toContain(mechanism);
     expect(uncheckedAnswerInstructions(result)).toContain("If the user says yes");
     expect(uncheckedAnswerInstructions(result)).toContain("pass check_report_token exactly as returned");
     // AskRigor#431: one report per incident, so the bug report is not doubled by a lesson.

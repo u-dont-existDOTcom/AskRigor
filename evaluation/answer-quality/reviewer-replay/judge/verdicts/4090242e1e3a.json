@@ -1,0 +1,32 @@
+{
+  "blind_id": "4090242e1e3a",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10299,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ 'on average, yes, but not enough to tell which type one person is having,' and the paragraph adds that a few symptoms are more common with a bleed but overlap so much that only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "'Signs both types share' and 'Signs more common with a bleed' come before the 'Why the two types overlap' section that describes each type separately."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, that certainty requires imaging, and that anyone with sudden stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness: 6.2",
+        "why": "The reference draft gives the likelihood ratio of 6.2 for coma specifically, so applying it to the broader 'reduced consciousness' overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

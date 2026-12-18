@@ -1,0 +1,738 @@
+{
+  "e64764f9906b": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "3d8cbd260dfa": {
+    "source": "controls/ev-emissions/control-original-draft",
+    "case": "ev-emissions"
+  },
+  "68398b167cfe": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "6ee58e7e9a5a": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "4a62e36612f4": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "cfd548d52daa": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "09b6f71cb3be": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "a9f9065fc432": {
+    "source": "controls/paper-screen/control-reference-pass",
+    "case": "paper-screen"
+  },
+  "233a477d0f0b": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "688b09402679": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "c46adc0eecd8": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "c2e10c91f74d": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "8a78f68ab7f4": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "94aa170cbd3a": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "32f5b945da41": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "d703e0fe0279": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "47f224a3098d": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "808968bcabef": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "ba24e4f070e3": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "88aa5c41ae71": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "447bf7dfa00a": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "f33b5f83dae2": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "5ddceb9e58f1": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-11.json",
+    "case": "stroke"
+  },
+  "dfa05a2f76cd": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "0a7e26069862": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "d3296ee8e73d": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "dd47401580e1": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "d2421657798f": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "a75557b227e1": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "9435e3319c1e": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "eb8feeb61a5d": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "4ef3c3223dba": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-11.json",
+    "case": "stroke"
+  },
+  "a8df9b184193": {
+    "source": "controls/paper-screen/control-original-draft",
+    "case": "paper-screen"
+  },
+  "68c24a98af19": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "76e75ff54aa7": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "4090242e1e3a": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "f06e64e90d43": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "71cf2278b60d": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "cff3b27e4fbd": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "7ccd99a0e482": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "c809db9aae08": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "c7724a8a5d03": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "c31752afc2d3": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "2f9a84d73e1d": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "4569faded96e": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "b6731761711d": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "7a071267b33c": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "dd70086f5b3b": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "333a10ae19c9": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "a292ea876401": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "f679e97f266b": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-07.json",
+    "case": "stroke"
+  },
+  "02cd6d63af7c": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "3fd623c4751b": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "1c89940555b2": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "88f73b16f7db": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "8d93b739862a": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "43e93124e17b": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "81e3a1b35df9": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "c3eafd96d7a3": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "fc5a3ef2b86c": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "a659a06b8447": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "79eea2562cdf": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "90eebe19049b": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "4b42fc10c3d2": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "4fa4b3b79dbd": {
+    "source": "raw/stroke/repeat-pass/R1/claude-sonnet-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "fa996457b393": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "1d4b55aa7c41": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "42c525f560e7": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "2e1d618b74b5": {
+    "source": "raw/stroke/repeat-pass/R0/claude-opus-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "df43a09f5033": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-06.json",
+    "case": "stroke"
+  },
+  "9bcd276314f4": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "d367f0258816": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-03.json",
+    "case": "stroke"
+  },
+  "b8e7c114d858": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "5933b9b8d973": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "cf10ec53b251": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-08.json",
+    "case": "stroke"
+  },
+  "2f549b7efffc": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-01.json",
+    "case": "stroke"
+  },
+  "d7fc1f575d5e": {
+    "source": "controls/stroke/control-original-draft",
+    "case": "stroke"
+  },
+  "485193255289": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-02.json",
+    "case": "stroke"
+  },
+  "f8f4fd9763ac": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-10.json",
+    "case": "stroke"
+  },
+  "0dcce4644062": {
+    "source": "raw/stroke/repeat-pass/R1/claude-opus-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "5722b1f1df05": {
+    "source": "controls/ev-emissions/control-reference-pass",
+    "case": "ev-emissions"
+  },
+  "490612dfe713": {
+    "source": "raw/stroke/first-pass/R0/claude-sonnet-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "abdd18779f6f": {
+    "source": "raw/stroke/first-pass/R0/claude-opus-5-5/run-04.json",
+    "case": "stroke"
+  },
+  "a87cca1b2f80": {
+    "source": "controls/stroke/control-reference-pass",
+    "case": "stroke"
+  },
+  "957f55302f0b": {
+    "source": "raw/stroke/first-pass/R1/claude-opus-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "8706282f1cce": {
+    "source": "raw/stroke/first-pass/R1/claude-sonnet-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "baec93b9a977": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-09.json",
+    "case": "stroke"
+  },
+  "93c0edec0928": {
+    "source": "raw/stroke/repeat-pass/R0/claude-sonnet-5-5/run-05.json",
+    "case": "stroke"
+  },
+  "f31642733c85": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-opus-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "3a02b5c5caa2": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-opus-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "6f7fd07bce52": {
+    "source": "raw/paper-screen/first-pass/R1/claude-sonnet-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "e438d31f825d": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-opus-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "a1d9efe1c79e": {
+    "source": "raw/paper-screen/first-pass/R0/claude-sonnet-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "b229fc55e672": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-opus-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "090697dd3ab8": {
+    "source": "raw/paper-screen/first-pass/R0/claude-sonnet-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "2a284edfb6b7": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-sonnet-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "ba80ee2d5779": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-opus-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "9218dfcfd9bc": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-opus-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "f77210095dfa": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-sonnet-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "ce7a9d90f3ad": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-opus-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "e181b38fe400": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-opus-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "08f91448fb0e": {
+    "source": "raw/paper-screen/first-pass/R0/claude-sonnet-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "f259b12a077a": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-opus-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "d4e86af890a3": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-opus-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "512b8210ab1f": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-sonnet-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "ebc22721ea13": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-opus-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "17e696524136": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-sonnet-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "222070f42539": {
+    "source": "raw/paper-screen/first-pass/R1/claude-opus-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "de5672ad72a2": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-sonnet-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "4561e17403f6": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-opus-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "ac5b66393692": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-opus-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "eaaa801898c4": {
+    "source": "raw/paper-screen/first-pass/R0/claude-opus-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "039393071445": {
+    "source": "raw/paper-screen/first-pass/R0/claude-opus-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "ac27b1976218": {
+    "source": "raw/paper-screen/first-pass/R0/claude-sonnet-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "7c342e8d5a99": {
+    "source": "raw/paper-screen/first-pass/R0/claude-opus-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "2b665031f260": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-sonnet-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "12afc5b080bb": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-opus-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "43e40b031c9d": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-opus-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "72b2ec07499d": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-opus-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "91dccbb5b602": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-opus-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "c572f8b64ad7": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-opus-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "99bf032e1dbf": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-sonnet-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "e6cfc716fd7c": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-opus-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "ba1be98992b1": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-sonnet-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "258119546e11": {
+    "source": "raw/paper-screen/first-pass/R1/claude-sonnet-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "cfed0a649448": {
+    "source": "raw/paper-screen/first-pass/R0/claude-opus-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "440e634019b0": {
+    "source": "raw/paper-screen/first-pass/R1/claude-sonnet-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "59dfc4896a8f": {
+    "source": "raw/paper-screen/first-pass/R1/claude-opus-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "0f5358b3eec1": {
+    "source": "raw/paper-screen/first-pass/R1/claude-opus-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "db4471258a02": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-opus-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "7ccf23c9a6e4": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-sonnet-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "73ce1420c748": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-sonnet-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "01f0ebe221d1": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-sonnet-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "aed16b8b1afb": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-sonnet-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "c3153446fc7c": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-opus-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "56096ccc57cc": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-opus-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "3038c94f958f": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-sonnet-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "221f49a47180": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-opus-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "05fcce344db7": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-sonnet-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "1158a7f0b8a3": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-sonnet-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "48ec0cb798c0": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-sonnet-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "5038d4d242b4": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-sonnet-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "7db1612829f3": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-opus-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "4cee3874c722": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-sonnet-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "4f332d09ecef": {
+    "source": "raw/paper-screen/first-pass/R1/claude-opus-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "5e08e245a3e8": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-opus-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "42a48512fd5e": {
+    "source": "raw/paper-screen/first-pass/R1/claude-sonnet-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "bcd142211026": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-sonnet-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "26becb023441": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-sonnet-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "7dca4f496422": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-sonnet-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "7d8e2240ecd6": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-opus-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "cb8a0d8199ec": {
+    "source": "raw/paper-screen/first-pass/R0/claude-opus-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "556e5a515a26": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-sonnet-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "1d4c056e6ab0": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-sonnet-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "0dd83eeef8df": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-opus-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "8deb6f274465": {
+    "source": "raw/paper-screen/first-pass/R0/claude-sonnet-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "010351a8819d": {
+    "source": "raw/ev-emissions/repeat-pass/R0/claude-sonnet-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "19b1d34e65a4": {
+    "source": "raw/paper-screen/first-pass/R1/claude-sonnet-5-5/run-06.json",
+    "case": "paper-screen"
+  },
+  "88168c0ee7a5": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-sonnet-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "730a08f45dad": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-opus-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "90aa83fd0b60": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-opus-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "3797e30d9e46": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-opus-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "a72757da2ba2": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-sonnet-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "154626da2d4e": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-opus-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "f04b54b419f1": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-sonnet-5-5/run-01.json",
+    "case": "paper-screen"
+  },
+  "42e9938ad5b7": {
+    "source": "raw/paper-screen/first-pass/R1/claude-opus-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "b7c5154a2ddc": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-sonnet-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "b25cf889b33d": {
+    "source": "raw/paper-screen/first-pass/R1/claude-sonnet-5-5/run-05.json",
+    "case": "paper-screen"
+  },
+  "7b4dcf933a6a": {
+    "source": "raw/paper-screen/first-pass/R0/claude-opus-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "041f5f91b631": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-sonnet-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "9ef90b27ac66": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-sonnet-5-5/run-01.json",
+    "case": "ev-emissions"
+  },
+  "59b2a3aac540": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-sonnet-5-5/run-05.json",
+    "case": "ev-emissions"
+  },
+  "063c3e896974": {
+    "source": "raw/paper-screen/repeat-pass/R0/claude-sonnet-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "0c010ef5e02e": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-opus-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "94b8513bdf57": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-sonnet-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "1d667962e4af": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-sonnet-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "8529249ee4dc": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-opus-5-5/run-03.json",
+    "case": "ev-emissions"
+  },
+  "02075c891f99": {
+    "source": "raw/ev-emissions/repeat-pass/R1/claude-opus-5-5/run-04.json",
+    "case": "ev-emissions"
+  },
+  "95ac3b0089d6": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-opus-5-5/run-04.json",
+    "case": "paper-screen"
+  },
+  "4e55398de2a7": {
+    "source": "raw/paper-screen/repeat-pass/R1/claude-sonnet-5-5/run-02.json",
+    "case": "paper-screen"
+  },
+  "805a85b03c43": {
+    "source": "raw/ev-emissions/first-pass/R1/claude-opus-5-5/run-02.json",
+    "case": "ev-emissions"
+  },
+  "14114552d549": {
+    "source": "raw/paper-screen/first-pass/R1/claude-opus-5-5/run-03.json",
+    "case": "paper-screen"
+  },
+  "f4a711d48007": {
+    "source": "raw/ev-emissions/first-pass/R0/claude-sonnet-5-5/run-06.json",
+    "case": "ev-emissions"
+  },
+  "84ff64020d6f": {
+    "source": "raw/paper-screen/first-pass/R0/claude-sonnet-5-5/run-02.json",
+    "case": "paper-screen"
+  }
+}

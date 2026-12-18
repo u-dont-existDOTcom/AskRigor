@@ -98,6 +98,7 @@ describe("the sense-check switch", () => {
       for (const [subject, expected] of [[DEV, dev], [OTHER, other]] as const) {
         const inspect = await call("manage_research_access", { action: "inspect" }, subject);
         expect(inspect.structuredContent?.sense_check !== undefined).toBe(expected);
+        expect(rendered(inspect).includes("Sense-check reader guidance is in sense_check")).toBe(expected);
         const finalized = await call("finalize_research", withDeclaration(caller), subject);
         expect(finalized.structuredContent?.sense_check !== undefined).toBe(expected);
         if (!expected) expect(rendered(finalized)).not.toContain("Sense check");
@@ -170,10 +171,66 @@ describe("sense check at the ordinary final-check entry points", () => {
       instruction: expect.stringContaining("Fix each confirmed item or dispute it with a reason."),
     });
     const text = rendered(active);
+    expect(text).toContain("If the list is empty, no second reader is needed: send mode caller with first alone.");
     for (const part of ["prepare_repair", "repair_input", "later_inputs.asked", "The sense check uses readers you run"]) {
       expect(text).toContain(part);
     }
     expect(JSON.stringify(active)).not.toMatch(/venice|"mode":"server"/iu);
+  });
+
+  it("prepares the exact usable second-reader candidates and retries a mismatched packet without using the initial attempt", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
+    const call = server({ researchContributorAccessService: await accountService() });
+    const request = callerFor();
+    const originalFinding = request.first.findings[0]!;
+    const readings = { ...request.first, findings: [
+      { ...originalFinding, id: "bad", quotes: [{ role: "passage", text: "Absent quotation." }] },
+      originalFinding,
+    ] };
+    const candidate = { id: "f2", quotes: originalFinding.quotes.map(({ text }) => text) };
+    const baseline = await call("finalize_research", fullInput);
+    const finalize = (declaration: unknown) => call("finalize_research", {
+      ...withDeclaration(declaration), round_token: baseline.structuredContent!.round_token,
+      carried_state: baseline.structuredContent!.carry_forward,
+    });
+    const empty = await finalize({ mode: "prepare_second", first: { ...readings, findings: [readings.findings[0]!] } });
+    expect(empty.structuredContent?.sense_check).toMatchObject({
+      status: "unavailable", reason_code: "second_input_ready", second_candidates: [],
+      readers: [], fix: [], notes: [], limits: expect.arrayContaining([
+        "The first reading has no usable candidates, so no second reader is needed. No initial attempt was consumed; send mode caller with first alone to record the initial reading.",
+      ]),
+    });
+    expect(senseCheckHistory.size()).toBe(0);
+    const prepare = await finalize({ mode: "prepare_second", first: readings });
+    expect(prepare.structuredContent).toMatchObject({
+      status: baseline.structuredContent?.status, round: baseline.structuredContent?.round,
+      sense_check: { status: "unavailable", reason_code: "second_input_ready",
+        second_candidates: [candidate], readers: [], fix: [], notes: [], limits: expect.arrayContaining([
+          "The exact second-reader candidates are ready; no initial attempt was consumed. Add second_candidates as candidates to the unchanged first-reader input.",
+        ]) },
+    });
+    expect(senseCheckHistory.size()).toBe(0);
+    const wrong = await finalize({ mode: "caller", first: readings, second: request.second });
+    expect(wrong.structuredContent?.sense_check).toMatchObject({
+      status: "unavailable", reason_code: "unbound_input", second_candidates: [candidate],
+      readers: [], fix: [], notes: [],
+    });
+    expect(senseCheckHistory.size()).toBe(0);
+    const prepared = prepare.structuredContent!.sense_check as senseCheck.SenseCheckResult;
+    const corrected = { mode: "caller", first: readings, second: { ...request.second,
+      verdicts: [{ ...request.second.verdicts[0]!, id: "f2" }],
+      reader_input: JSON.stringify({ ...JSON.parse(readings.reader_input), candidates: prepared.second_candidates }),
+    } };
+    const accepted = await finalize(corrected);
+    expect(accepted.structuredContent?.sense_check).toMatchObject({
+      reason_code: "reviewed", fix: [{ id: "f2" }], notes: [{ id: "f1", status: "open" }],
+    });
+    expect(senseCheckHistory.size()).toBe(1);
+    const repeated = await finalize(corrected);
+    expect(repeated.structuredContent?.sense_check).toMatchObject({ reason_code: "already_attempted" });
+    const preparedAgain = await finalize({ mode: "prepare_second", first: readings });
+    expect(preparedAgain.structuredContent?.sense_check).toMatchObject({ reason_code: "already_attempted" });
+    expect(preparedAgain.structuredContent?.sense_check).not.toHaveProperty("second_candidates");
   });
 
   it("returns confirmed items without altering the ordinary check's status, required fixes or limits", async () => {
@@ -246,7 +303,8 @@ describe("sense check at the ordinary final-check entry points", () => {
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [DEV, OTHER]
       .map((subject) => researchAccountReference(service.accountKeyForSubject(subject))).join(","));
     const options = { researchContributorAccessService: service };
-    const answer = "The office opens at six.";
+    // Use the draft containing the candidate quotation: an unbound second reply must not reserve an attempt.
+    const answer = SENTENCE;
     const input = withDeclaration(callerFor(QUESTION, "asked", answer), { ...fullInput, answer_draft: answer });
     const blocked = await server(options)("finalize_research", { ...input, key_sources: blockedSources });
     expect(blocked.structuredContent?.status).toBe("not_ready");

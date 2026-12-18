@@ -38,7 +38,19 @@ const AGREEMENT = {
 const TRIAL = { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: true, minutes: 10 };
 const PLAN_TARGET = "Whether a synthetic example has enough supporting evidence to verify its conclusion";
 const accessSentence = "AskRigor research access is active in free contributor mode.";
-const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
+// W55 point 4 (owner answer 493): the first results also give the bracket's form, after what each source added.
+const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+  "In the answer's language, say how each source was read in parentheses right after its name or citation, at " +
+  "its first use as evidence (in its row in a table, in a short phrase when speaking): all of it; part of it, " +
+  "saying which part; only a summary of it or a search result, saying which; or not read for this answer. Name " +
+  "transcripts, captions, text missing figures or tables, cut-off pages and dataset queries as such. Sources " +
+  "named together and read the same way can share one note. Repeat it if a later claim relies on a different " +
+  "part or reading. A closing list cannot replace it. For a study, say which: the full text with its methods " +
+  "and results, extracted or partial text, the abstract, a conference abstract, only a search result, only a " +
+  "secondary description, or not read for this answer. Say whether its method audit was validated, or that it " +
+  "was not audited. When AskRigor has no record of the stated reading, add \"unseen by AskRigor\" to the note in " +
+  "the answer's language. " +
+  "This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
 
 beforeEach(() => {
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "off");
@@ -239,6 +251,16 @@ describe("the full-protocol inspect line", () => {
       research_target: PLAN_TARGET, plain_answer_receipt: registered.structuredContent?.research_receipt,
       steering_could_help: false, tasks: [{ task: "Check the origin of the example", kind: "study_search", could_change: "conclusion" }],
     } } });
+    const resumed = await call({ ...INSPECT, action: "plan_research", later_inputs: { researchMenu: {
+      research_target: PLAN_TARGET, plain_answer_receipt: registered.structuredContent?.research_receipt, done: [1],
+      steering_could_help: false, tasks: [{ task: "Check the origin of the example", kind: "study_search", could_change: "conclusion" }],
+    } } });
+    for (const plan of [planned, resumed]) {
+      expect(plan.isError, firstText(plan)).not.toBe(true);
+      const text = plan.content.filter((part) => part.type === "text").map((part) => part.text).join(" ");
+      expect(text).toContain('When AskRigor has no record of the stated reading, add "unseen by AskRigor"');
+      expect(text).toContain("to the note in the answer's language");
+    }
     for (const result of [registered, planned, await call({ ...INSPECT, action: "list_calls" })]) {
       expect(result.isError, firstText(result)).not.toBe(true);
       expect(result.structuredContent).not.toHaveProperty("full_protocol_line");

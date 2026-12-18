@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "first-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "153a3f8535e5c0ef4560edf4c2138a2200d2ceaf951acc744c292c913733f3c4",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:18:46.998Z",
+  "wall_ms": 16390,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Short answer: yes, on average, but not enough to tell which type one person is having.** Some signs are more common with a bleed, yet the two types overlap so much that symptoms cannot identify the type in an individual. Only a brain scan (CT or MRI) can tell them apart. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\\n\\n**Side by side**\\n\\n| | Ischemic (clot) | Hemorrhagic (bleed) |\\n|---|---|---|\\n| Sudden weakness or numbness of the face, arm or leg, usually on one side | Common | Common |\\n| Facial droop | Common | Common |\\n| Trouble speaking or understanding speech | Common | Common |\\n| Loss of vision in one or both eyes | Common | Common |\\n| Dizziness, loss of balance or trouble walking | Common | Common |\\n| Coma or reduced consciousness | Can occur | More likely (likelihood ratio 6.2 for coma) |\\n| Neck stiffness | Can occur | More likely (5.0) |\\n| Seizures along with the deficit | Can occur | More likely (4.7) |\\n| Diastolic blood pressure above 110 mm Hg | Can occur | More likely (4.3) |\\n| Vomiting | Can occur | More likely (3.0) |\\n| Headache | Can occur | More likely (2.9) |\\n| Bruit (whooshing sound) over the neck arteries | Points toward ischemic: a bleed less likely (0.12) | Less likely |\\n| Previous transient ischemic attack (\\\"mini-stroke\\\") | Points toward ischemic: a bleed less likely (0.34) | Less likely |\\n\\nA likelihood ratio above 1 makes a bleed more likely and one below 1 makes it less likely; the further from 1, the stronger the shift. None of these is strong enough on its own to settle the question.\\n\\n**Why they share the main symptoms.** Ischemic stroke (about 85% of strokes) happens when a clot blocks an artery supplying the brain; hemorrhagic stroke (about 15%) happens when a blood vessel in or around the brain bursts. Either way, the damaged brain area loses function suddenly, so both cause the same one-sided weakness, facial droop, speech and vision problems. Bleeds also raise pressure inside the skull and irritate the brain's lining, which is why headache, vomiting, reduced consciousness, seizures and neck stiffness are more common with them.\\n\\n**What the studies show.** The figures in the table come from a systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor). I did not check who funded this review. A Siriraj score above 1 raised the probability of hemorrhage and one below −1 lowered it, but 20% of patients scored in between, where the score did not help. Many patients had none of these findings, and the review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging.\\n\\nSo headache, vomiting, reduced consciousness and seizures are more common with hemorrhage, but they also occur in ischemic strokes, and many bleeds present without them. That is why emergency teams scan the brain before giving clot-dissolving treatment, which would be harmful in a bleed.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 15561,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.037066
+  },
+  "stderr_tail": ""
+}

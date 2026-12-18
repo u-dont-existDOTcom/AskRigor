@@ -1,0 +1,27 @@
+{
+  "blind_id": "f06e64e90d43",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8174,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms 'differ on average, but not enough to tell them apart in one person,' and the next sentences say some symptoms are more common with a bleed but overlap so much that only a scan can tell, which meets both parts of the criterion."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The side-by-side table comes before any per-type description and separates the shared signs (one-sided weakness, facial droop, speech and vision trouble, imbalance) from the features more common with hemorrhage (coma, neck stiffness, seizures, vomiting, headache)."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a CT or MRI can tell the types apart, urges immediate emergency care whatever the type, and warns against guessing the type from symptoms at home."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

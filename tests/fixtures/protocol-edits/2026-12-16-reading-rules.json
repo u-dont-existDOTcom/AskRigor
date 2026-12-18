@@ -1,13 +1,13 @@
 {
-  "purpose": "The W50 draft revised under owner answer 529a. Restore HRP 20.6.54 exactly from the independent 20.6.55 candidate.",
+  "purpose": "The W50 draft revised under owner answer 529a, restacked 18 December. Restore HRP 20.6.57 exactly from the independent 20.6.58 candidate.",
   "hrp": {
     "from": {
-      "version": "20.6.54",
-      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+      "version": "20.6.57",
+      "sha256": "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
     },
     "to": {
-      "version": "20.6.55",
-      "sha256": "f698b6925a5715fd59ea5364434ba078b5011025b23d569e41216b1a30806994"
+      "version": "20.6.58",
+      "sha256": "286c468bdd566c8c2fce9525d2d28e952a7789a95a3489755c3374ce19a44e55"
     },
     "edits": [
       [
@@ -27,12 +27,12 @@
         "   bias, and forum signal) belongs in a technical audit or debug export.\n  </Rule>\n\n  <Rule name=\"FiguresKeepWhatWasMeasured\" priority=\"Medium\">\n   A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative\n   to the treatment and to any event between them; show a time that was not measured as not measured, never as\n   zero or as an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs\n   or differences where the report gives them, and otherwise say on the figure that both sets come from the same\n   units. If the study tested paired readings as though the groups were unrelated, identify that error on the\n   figure itself even when the pairing is visible. Draw no comparison the reading did not support, and put a limit\n   that changes the reading on the figure itself. Where the drawing tool cannot show this, use a table or words\n   beside the figure.\n  </Rule>\n"
       ],
       [
-        "<Protocol name=\"HRP\" version=\"20.6.54\" revisionDate=\"2026-12-03\" fullName=\"",
-        "<Protocol name=\"HRP\" version=\"20.6.55\" revisionDate=\"2026-12-16\" fullName=\""
+        "<Protocol name=\"HRP\" version=\"20.6.57\" revisionDate=\"2026-12-17\" fullName=\"",
+        "<Protocol name=\"HRP\" version=\"20.6.58\" revisionDate=\"2026-12-18\" fullName=\""
       ],
       [
-        " <RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">",
-        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Owner answers 489a (10 December), 505 items 1a and 2a (12 December), and 529a (16 December 2026).\n   UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix\n   cover linked measurements and timing. DecisionImportantStudyAudit includes the assignment and analysis units.\n   FiguresKeepWhatWasMeasured in OutputFormatting keeps those links and times visible. Core and final checks are\n   unchanged.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">"
+        " <RevisionHistory>\n  <Revision version=\"20.6.57\" priority=\"Critical\">",
+        " <RevisionHistory>\n  <Revision version=\"20.6.58\" priority=\"High\">\n   Owner answers 489a (10 December), 505 items 1a and 2a (12 December), and 529a (16 December 2026).\n   UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix\n   cover linked measurements and timing. DecisionImportantStudyAudit includes the assignment and analysis units.\n   FiguresKeepWhatWasMeasured in OutputFormatting keeps those links and times visible. Core and final checks are\n   unchanged.\n  </Revision>\n  <Revision version=\"20.6.57\" priority=\"Critical\">"
       ]
     ]
   }

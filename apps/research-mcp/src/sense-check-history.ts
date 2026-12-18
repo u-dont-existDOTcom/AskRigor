@@ -20,9 +20,10 @@ interface RecordState {
   repair: boolean;
 }
 
+type InitialBlocked = { reason: "already_attempted" | "not_rechecked_revision" | "capacity"; outcome?: Outcome };
 export interface SenseCheckHistory {
-  begin(key: string, input: string): { id: string } |
-    { reason: "already_attempted" | "not_rechecked_revision" | "capacity"; outcome?: Outcome };
+  inspectInitial(key: string, input: string): InitialBlocked | undefined;
+  begin(key: string, input: string): { id: string } | InitialBlocked;
   finish(key: string, id: string, result: string, outcome: Exclude<Outcome, "pending">): void;
   inspectRepair(key: string, id: string, input: string, result: string): RepairCheck;
   repair(key: string, id: string, input: string, result: string):
@@ -58,13 +59,19 @@ export function createSenseCheckHistory({ now = () => Date.now(), ttlMs = 3_600_
     }
     return record.repair ? "repair_already_attempted" : "available";
   };
+  const inspectInitial = (key: string, input: string): InitialBlocked | undefined => {
+    sweep();
+    const record = records.get(key);
+    if (record !== undefined) return { reason: record.input === input ? "already_attempted" : "not_rechecked_revision",
+      outcome: record.outcome };
+    if (records.size >= capacity) return { reason: "capacity" };
+    return undefined;
+  };
   return {
+    inspectInitial,
     begin(key, input) {
-      sweep();
-      const record = records.get(key);
-      if (record !== undefined) return { reason: record.input === input ? "already_attempted" : "not_rechecked_revision",
-        outcome: record.outcome };
-      if (records.size >= capacity) return { reason: "capacity" };
+      const blocked = inspectInitial(key, input);
+      if (blocked !== undefined) return blocked;
       const id = randomUUID();
       records.set(key, { id, input, outcome: "pending", expires: now() + ttlMs, repair: false });
       schedule();

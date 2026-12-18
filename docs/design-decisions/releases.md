@@ -88,3 +88,11 @@ Not done: releasing an update without the owner's yes; merging one whose checks 
 **After each release the owner's regression list runs, a release waits while a run is going so the build under test doesn't change, and test runs never save or show cards.**\
 Why: a run is what shows whether fixes work in real conversations, and test cards aren't real findings.\
 Not done: calling a case fixed after one good run (it needs two passing runs in a row). · Decided: 24 Oct 2026 (test cards set aside, 171); 26 Oct (185b); 29 Oct (193a); 5 Nov (247a; test marker, 257a).
+
+<a id="lean-chatgpt"></a>
+
+**Lean ChatGPT descriptions (W40, 15 Dec 2026) • trial, not released.**
+
+The owner wants to compare the same 35 operations with shorter descriptions. Only `ASKRIGOR_LEAN_CHATGPT=dev` enables `/mcp/lean`, using the main OAuth resource and a verified research:use subject on the existing dev list. Every request, including discovery, checks membership. Keep the main access checks, receipt identity and review permissions. Record the actual trial route in the call record, error log, full call log and durable research record; apply migration 0062 before enabling the trial. No other switch value exposes the route.
+
+The candidate uses a separate version cache and fixture. Only error results (isError true) carry the original operation and displaced field instructions as reference text. Successful results keep their existing content, structured data and metadata. Count recovery text and first-call errors in the client comparison. Compare the same cases blind before considering release. Removing the setting closes the URL even to clients with cached lists. Rolling back to an older image leaves the newer lean rows in the call log: that image’s list_calls fails for accounts with lean rows until those rows age out (up to seven days).

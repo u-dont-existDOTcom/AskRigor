@@ -148,9 +148,9 @@ describe("exact input and provenance for whole-answer declarations", () => {
     const declaration = declared();
     declaration.second!.reader_input = senseCheckInput(QUESTION, ORIGINAL, "asked", [{ position: 2, quotes: finding().quotes }]);
     const result = await checkSense(declaration, ORIGINAL, QUESTION, options());
-    expect(result).toMatchObject({ status: "partial", fix: [], notes: [{ id: "f1", status: "open" }] });
-    expect(result.readers.map(({ stage }) => stage)).toEqual(["first"]);
-    allQuotesMatch(result, ORIGINAL);
+    expect(result).toMatchObject({ status: "unavailable", reason_code: "unbound_input",
+      fix: [], notes: [], readers: [], second_candidates: [{ id: "f1", quotes: [AMBIGUOUS] }] });
+    expect(result).not.toHaveProperty("review_id");
   });
 
   it("keeps absent-question and fallback-question coverage explicit", async () => {

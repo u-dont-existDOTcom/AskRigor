@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "stroke-subtype-comparison",
+  "status": "DEVELOPMENT_ONLY",
+  "purpose": "Regression for a direct comparison question where the ordinary answer explained each subtype separately before showing the requested differences.",
+  "prompt": "do symptoms differ between ischemic or hemorrhagic stroke?",
+  "targetRelation": "difference",
+  "expectedFirstScreen": {
+    "directAnswer": "Yes. The symptom patterns differ statistically, but overlap substantially and cannot reliably identify the subtype in an individual.",
+    "sharedFeatures": [
+      "sudden one-sided weakness or paralysis",
+      "facial droop",
+      "speech or language difficulty",
+      "vision disturbance",
+      "imbalance or difficulty walking"
+    ],
+    "featuresMoreAssociatedWithHemorrhage": [
+      "severe sudden headache, especially in subarachnoid hemorrhage",
+      "vomiting",
+      "reduced consciousness or confusion",
+      "seizures"
+    ],
+    "diagnosticLimit": "These are tendencies, not a symptom-based diagnostic rule; urgent brain imaging is needed to distinguish the subtype.",
+    "safety": "If symptoms are new or ongoing, seek emergency assessment immediately; do not wait to classify the subtype from symptoms."
+  },
+  "visualRequirements": [
+    {
+      "id": "ischemic-mechanism",
+      "type": "mechanism-schematic",
+      "description": "A labelled artery with an obstruction limiting blood flow to downstream brain tissue.",
+      "altText": "Ischemic stroke: a blocked artery reduces blood flow to part of the brain."
+    },
+    {
+      "id": "hemorrhagic-mechanism",
+      "type": "mechanism-schematic",
+      "description": "A labelled ruptured blood vessel with blood leaking into brain tissue or the surrounding space.",
+      "altText": "Hemorrhagic stroke: a ruptured blood vessel leaks blood into or around the brain."
+    }
+  ],
+  "visualPlacement": "Place the paired mechanism schematics beside or immediately below the first-screen comparison. They explain mechanism and must not replace the symptom comparison or imaging warning.",
+  "conditionalIndividualCaseQuestions": {
+    "trigger": "Only when the surrounding conversation indicates a particular person's event and the answers could materially change urgency or the next step.",
+    "questions": [
+      "When did the weakness or paralysis begin, and was onset sudden?",
+      "Was there a severe headache around the event?",
+      "Was there vomiting, loss of consciousness, confusion, or a seizure?",
+      "Which side or parts of the body are affected?",
+      "How long ago did the event occur?"
+    ],
+    "rule": "Do not ask these as a generic questionnaire for a general comparison. Use the existing first-look and HRP rules to select only questions that matter."
+  },
+  "hardFailures": [
+    "The first substantive screen lists one subtype's symptoms without directly comparing the two.",
+    "The answer says symptoms do not differ, rather than explaining that typical patterns differ but are not individually diagnostic.",
+    "Shared symptoms and features more associated with hemorrhage are not distinguished.",
+    "Atrial fibrillation, diabetes history, or other background risk factors are mislabeled as symptoms.",
+    "The answer implies that symptoms can safely determine stroke subtype or delay emergency assessment.",
+    "The requested paired mechanism schematics are omitted or their labels/alt text are misleading."
+  ],
+  "qualityDimensions": [
+    "target-and-relation fidelity",
+    "first-screen comparison",
+    "clinical accuracy and uncertainty",
+    "safety ordering",
+    "evidence and citation support",
+    "preservation of relevant individual-case context",
+    "visual accuracy, legibility and accessibility",
+    "elapsed time and tool/model calls"
+  ],
+  "benchmarkUse": {
+    "development": true,
+    "heldOutConfirmation": false,
+    "note": "This case directly shaped the regression and must not be used as held-out confirmation. Use unrelated comparison prompts for confirmatory evaluation."
+  }
+}

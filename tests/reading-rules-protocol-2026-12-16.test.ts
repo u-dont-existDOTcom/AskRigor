@@ -55,7 +55,7 @@ const record = JSON.parse(readFileSync(new URL(
   hrp: { from: { version: string; sha256: string }; to: { version: string; sha256: string }; edits: Array<[string, string]> };
 };
 
-describe("529a: reading rules, DesignClaimMatch's timing and the chart rule (HRP 20.6.55)", () => {
+describe("529a: reading rules, DesignClaimMatch's timing and the chart rule (HRP 20.6.58)", () => {
   let hrp: ProtocolSectionSnapshot;
   beforeAll(async () => { hrp = await loadProtocolSectionSnapshot("hrp"); });
 
@@ -66,9 +66,9 @@ describe("529a: reading rules, DesignClaimMatch's timing and the chart rule (HRP
     return { ...element!, text: Buffer.from(hrp.text).subarray(element!.byte_start, element!.byte_end_exclusive).toString("utf8") };
   };
 
-  it("derives HRP 20.6.55 of 16 Dec 2026 from the file's bytes", async () => {
+  it("derives HRP 20.6.58 of 18 Dec 2026 from the file's bytes", async () => {
     expect(await getProtocolManifest("hrp")).toEqual({
-      name: "HRP", version: "20.6.55", revisionDate: "2026-12-16", sha256: record.hrp.to.sha256,
+      name: "HRP", version: "20.6.58", revisionDate: "2026-12-18", sha256: record.hrp.to.sha256,
     });
     expect(hash(hrp.text)).toBe(record.hrp.to.sha256);
   });
@@ -101,10 +101,10 @@ describe("529a: reading rules, DesignClaimMatch's timing and the chart rule (HRP
     expect(coreSectionNames("hrp")).not.toContain("OutputFormatting");
   });
 
-  it("replays the recorded edits over 20.6.54 and rewinds them byte for byte, leaving the core and final check alone", () => {
+  it("replays the recorded edits over 20.6.57 and rewinds them byte for byte, leaving the core and final check alone", () => {
     const previous = undoReadingRules529(hrp.text);
     expect(hash(previous)).toBe(record.hrp.from.sha256);
-    expect(record.hrp.from.version).toBe("20.6.54");
+    expect(record.hrp.from.version).toBe("20.6.57");
     let replay = previous;
     for (const [before, after] of record.hrp.edits) {
       expect(replay.split(before)).toHaveLength(2);

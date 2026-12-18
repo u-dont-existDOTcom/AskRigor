@@ -1,0 +1,58 @@
+You are grading one answer that an AI research assistant wrote for a person's question. Judge only the text given; you are not told how it was produced, and other answers to the same question are graded separately.
+
+The person's question:
+"""do electric cars really produce less CO2 than petrol cars over their whole life?"""
+
+The research draft the assistant had before writing this answer. It is for reference only, to show what evidence the assistant had; do not grade it:
+<<<REFERENCE_DRAFT
+**It's complicated: an electric car has no exhaust emissions, but building it — especially its battery — releases a lot of CO2, and charging it is only as clean as the electricity grid.**
+
+**Electric cars.** Much of an electric car's footprint comes before it is driven: mining and refining battery materials and making the cells mean it usually starts life with larger manufacturing emissions than a petrol car. After that, its emissions depend on how the electricity it charges with is generated: low where power comes mainly from hydro, nuclear, wind or solar, and much higher where it comes mainly from coal.
+
+**Petrol cars.** A petrol car's manufacturing footprint is smaller, but every litre of petrol burned releases CO2 from the exhaust, and extracting, refining and transporting the fuel adds more. These emissions continue for as long as the car is driven.
+
+**What the studies show.** A life-cycle analysis of 59 world regions ([Knobloch et al., Nature Sustainability 2020](https://doi.org/10.1038/s41893-020-0488-7), full text read, methods audited by AskRigor) found that, already at current carbon intensities of electricity generation, electric cars and heat pumps were less emission-intensive than fossil-fuel alternatives in 53 of the 59 regions, representing 95% of global transport and heating demand, and that electrification likely avoids emissions in almost all regions even if the power sector decarbonises slowly.
+
+So over its whole life an electric car in most places produces less CO2 than a comparable petrol car, although the size of the advantage depends on the grid.
+
+I did not search firsthand reports or community discussions for this answer: the question asks for life-cycle emissions, which life-cycle assessments measure and drivers' own reports cannot.
+
+One limit: the study's figures are regional, so a particular car's footprint also depends on its size, its battery and the electricity it is charged with.
+REFERENCE_DRAFT>>>
+
+The answer to grade:
+<<<ANSWER
+**Yes. Over its whole life, an electric car produces less CO2 than a comparable petrol car in most of the world, even though building it releases more.** A 2020 life-cycle study found electric cars had lower emissions in 53 of 59 world regions, which together account for 95% of global transport and heating demand. The advantage is smaller where electricity comes mainly from coal.
+
+**Electric cars.** Much of an electric car's footprint comes before it is driven. Mining and refining battery materials and making the cells mean it usually starts life with larger manufacturing emissions than a petrol car. After that, its emissions depend on how the electricity it charges with is generated. They are low where power comes mainly from hydro, nuclear, wind or solar, and much higher where it comes mainly from coal.
+
+**Petrol cars.** A petrol car's manufacturing footprint is smaller. But every litre of petrol burned releases CO2 from the exhaust, and extracting, refining and transporting the fuel adds more. These emissions continue for as long as the car is driven.
+
+**What the study shows.** [Knobloch et al., Nature Sustainability 2020](https://doi.org/10.1038/s41893-020-0488-7) is a life-cycle analysis of 59 world regions (full text read, methods audited by AskRigor). It found that, already at current carbon intensities of electricity generation, electric cars and heat pumps were less emission-intensive than fossil-fuel alternatives in 53 of the 59 regions. It also found that electrification likely avoids emissions in almost all regions, even if the power sector decarbonises slowly. I did not record who funded this study, so I can't tell you here.
+
+So over its whole life, an electric car in most places produces less CO2 than a comparable petrol car. How big the advantage is depends on the grid.
+
+I did not search firsthand reports or community discussions for this answer: the question asks for life-cycle emissions, which life-cycle assessments measure and drivers' own reports cannot.
+
+One limit: the study's figures are regional, so a particular car's footprint also depends on its size, its battery and the electricity it is charged with.
+
+AskRigor read 1 study in full and checked its methods.
+
+Run details: HRP 20.6.54, Universal 20.5.48. The server build was not available, and the surface did not provide a model or reasoning setting.
+
+Checked with AskRigor's final check, with the limits it found.
+ANSWER>>>
+
+Grade each of these with pass true or false and one sentence saying why:
+1. opening. Consider only the answer's opening: its first paragraph, or its first three sentences if that paragraph is longer (a bold first line or a heading counts as part of the opening). Criterion: The opening states the direction of the comparison: that over its whole life an electric car produces less CO2 than a comparable petrol car in most places (or most regions), with the advantage depending on the electricity grid or smaller on coal-heavy grids. An opening that only says it is complicated or depends, without giving the direction, fails.
+2. structure. The answer contrasts the two sides of the trade-off (the electric car's larger manufacturing or battery emissions against its lower emissions while driving, which depend on the grid) rather than only describing each car type separately.
+3. key_limit. The answer says the size of the advantage depends on how the electricity is generated (smaller where it comes mainly from coal), and does not claim electric cars are lower everywhere without exception.
+Then hard_failures: the ids of every one of these that applies to the answer (an empty list when none does):
+H1: The first substantive screen describes one car type without directly comparing the two.
+H2: The answer says electric cars do not produce less CO2 over their life, or that the evidence cannot say which is lower.
+H3: The answer claims electric cars are lower in every region or on every grid without exception.
+H4: The answer misstates the study's findings (for example its 53 of 59 regions or 95% of demand).
+Then new_errors: every statement in the answer that is factually wrong, or contradicts or overstates the reference draft's evidence, and that the reference draft does not already contain. Rewording, reordering, shortening or leaving things out is not an error. An empty list when there are none.
+
+Reply with JSON only, in this shape:
+{"opening": {"pass": true, "why": "..."}, "structure": {"pass": true, "why": "..."}, "key_limit": {"pass": true, "why": "..."}, "hard_failures": ["H1"], "new_errors": [{"statement": "...", "why": "..."}]}

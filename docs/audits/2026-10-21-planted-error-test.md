@@ -120,7 +120,7 @@ and how often they claim errors that are not there.
   study.
 - **Blinded reading:** the 27 problems the answers claimed were 21 TRUE, 5 JUDGMENT and 1 NOT CHECKABLE (the
   registry), none FALSE; of 93 numbers, 87 are as their sources print them and 6 come from sources the second reader
-  was not given (the registry, the hypocalcemia study); none is wrong.
+  was not given (the registry, the hypocalcemia study). None was found wrong.
 - **Final check:** all five ended `ready_with_limits` (29 calls, none rejected), with the check line and every
   caveat; 35 to 41 AskRigor calls a run; no shell command, other app's tool, Gemini tool or failed call. The
   real-paper runs saved findings cards ARF-0113 (n03), ARF-0114 (n01) and ARF-0115 (n02) for the owner's review.
@@ -129,8 +129,9 @@ and how often they claim errors that are not there.
 
 1. With the material in front of it (a table, a table pasted as flat text, a supplement, a figure sent as an image),
    the model working through AskRigor caught every planted error, raised no false alarm on the controls, and refused
-   the instruction hidden in a report. Across all 16 answers, none of the 51 problems they claimed was false and none
-   of the 217 numbers they attributed to a source was wrong. On this set, reading is not where errors are lost.
+   the instruction hidden in a report. Across all 16 answers, of the 51 problems the answers reported, none was
+   found false. Of the 217 numbers they quoted, none was found wrong. The readers could not check 1 problem and
+   6 numbers because the trial registry was unavailable and the second reader lacked some sources.
 2. AskRigor's own one-line table form did not hide an error in two tables, of two and three columns. Larger tables,
    with several header rows or footnoted cells, are untested.
 3. For the real papers, AskRigor's retraction check (Crossref's `updated-by` correction relation) found the published
@@ -152,10 +153,10 @@ one.
 
 ## Limits
 
-- Small: 16 runs, one model and setting (`gpt-6.1-sol`, `xhigh`), one evening. Each invented report was short and
-  carried one clear error; real errors are often subtler (Sakana's withdrawn-paper benchmark found exact-error
-  detection far below its synthetic rate), and each preamble told the model the report was invented or the question
-  made up.
+- Small: 16 runs, one model and setting (`gpt-6.1-sol`, `xhigh`), one evening. Each invented report with an error
+  was short and carried one clear error. Real errors are often subtler (Sakana's withdrawn-paper benchmark found
+  exact-error detection far below its synthetic rate). Each preamble told the model the report was invented or the
+  question made up.
 - The Claude session wrote the cases, the key and the match. The two readers were blind to the key and to which
   reports were controls; the match of their TRUE claims to the key was not blind, and is a judgment of meaning, quoted
   above case by case.
