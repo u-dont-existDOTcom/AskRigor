@@ -441,7 +441,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(readingSteps(blocked)).toEqual([missing(DOI, "other_tool", TOOL_ABSTRACT)]);
     const line = sourceReadingGuidance(blocked.source_reading!);
     expect(line).toContain(`"Trial" (${DOI}), "${TOOL_ABSTRACT}" (other_tool)`);
-    expect(line).not.toContain(ANSWER_READING_LABELS.other_tool);
+    expect(line).not.toContain(`"${ANSWER_READING_LABELS.other_tool}" (other_tool)`);
     const unshownQuote = check({ receipts: [LEAD], key_sources: [{ id: DOI, ...lead }],
       answer_draft: draft(`${cited}.`), later_inputs: { source_reading: [entry(DOI, "other_tool", TOOL_ABSTRACT)] } });
     expect(readingSteps(unshownQuote)).toEqual([`source_reading's quote for ${DOI} is not in the answer: say beside ` +
@@ -581,8 +581,8 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     const beside = run([PUBMED, PART_LEAD], "full_text_read").next_steps;
     expect(beside).toEqual([claimsMore(DOI, "full_text_read", "partial_text", { leadOnly: true, read: "abstract_only",
       offer: false })]);
-    expect(beside.join(" ")).toContain("they show abstract_only (abstract only), and a full-text lead that found no " +
-      "more of it readable than partial_text (part of the text read), the most an entry may say.");
+    expect(beside.join(" ")).toContain("they show abstract_only (abstract only, not audited), and a full-text lead that found no " +
+      "more of it readable than partial_text (part of the text read, not audited), the most an entry may say.");
     expect(beside.join(" ")).not.toContain("no reading of it");
     // With the lead alone there is no reading to name.
     expect(run([PART_LEAD], "full_text_read").next_steps)
@@ -910,7 +910,7 @@ describe("the result names each reading up front, and the panel lists it", () =>
     expect(passed.status).toBe("ready_with_limits");
     const checked = fold(render(passed), "What AskRigor checked");
     expect(checked.children.map(({ textContent }) => textContent)).toContain(`What AskRigor read: "Trial" (${DOI}), ` +
-      `full text read, methods audited by AskRigor; ${PMID}, abstract only.`);
+      `full text read, methods audited by AskRigor; ${PMID}, abstract only, not audited.`);
     expect(checked.textContent).not.toContain("What the AI says it read");
     const blocked = check({ later_inputs: {} });
     expect(blocked.source_reading).toHaveLength(1);
@@ -1071,7 +1071,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
       expect(result.next_steps).toEqual([]);
       expect(result.source_reading).toEqual([{ source: DOI, name: `"Trial" (${DOI})`, reading: "abstract_only", shown: true }]);
       expect(fold(render(result), "What AskRigor checked").children.map(({ textContent }) => textContent))
-        .toContain(`What AskRigor read: "Trial" (${DOI}), abstract only.`);
+        .toContain(`What AskRigor read: "Trial" (${DOI}), abstract only, not audited.`);
     }
     // Part of the text is more than the record's abstract, and the lead gave the AI none of it.
     const part = run("PARTIAL_TEXT_READABLE", "partial_text");

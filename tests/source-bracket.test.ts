@@ -91,6 +91,9 @@ describe("a source's bracket, from its verified receipts", () => {
     // A reading of one moment is part of the video only, never the video read (W55 point 3).
     expect(sourceBracket([receipt("youtube_video_claims", { video: "abcdefghijk", mode: "moment" }),
       receipt("youtube_video_metadata", { video: "abcdefghijk" })])?.words).toBe("part of the video read by Gemini, not audited");
+    expect(sourceBracket([receipt("youtube_video_claims", { video: "abcdefghijk", mode: "moment" }),
+      receipt("youtube_comments_read", { video: "abcdefghijk", records: 3 })])?.words)
+      .toBe("part of the video read by Gemini and some of its comments read, not audited");
     // An audit that returned no comment read none of them.
     expect(sourceBracket([receipt("youtube_video_audit", { video: "abcdefghijk", shown: "0" })])).toBeUndefined();
   });

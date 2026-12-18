@@ -198,7 +198,10 @@ describe("1c's costs, shown", () => {
     const long = (source: string) => check({ answer_draft: draft(STUDY, "[Page](" + source + ") " + SEARCH_ONLY),
       later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
     passes(long(exact));
-    expect(held(long(exact + "a"))).toContain(exact + "a");
+    const step = held(long(exact + "a"));
+    expect(step).toContain(exact.slice(0, 160) + "…");
+    expect(step).toContain("address exceeds 2000 characters; use a shorter exact source link in answer_draft");
+    expect(step).not.toContain(exact + "a");
   });
 
   it("keeps the existing size note for a non-link source id", () => {
@@ -445,7 +448,7 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
     expect(result.next_steps).toEqual([`Key source ${DOI} cannot support read_depth full_text_audited with these ` +
       "receipts; give read_depth partial_text or another lower value reflecting what was read, or pass its matching " +
       `research_receipt.`, `source_reading gives ${DOI} the reading full_text_audited (${AUDITED}), more than this ` +
-      "call's receipts show: they show abstract_only (abstract only). Remove the source_reading entry claiming " +
+      "call's receipts show: they show abstract_only (abstract only, not audited). Remove the source_reading entry claiming " +
       `full_text_audited for ${DOI}, or change its reading to abstract_only, with the answer's words saying so, in its ` +
       "language, copied into its quote."]);
   });

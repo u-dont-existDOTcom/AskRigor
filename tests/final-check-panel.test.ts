@@ -520,6 +520,14 @@ const COUNTS = (audited: number, leads: number, communities: number) => `Key stu
 
 const OWN_SEARCH_RESULT = ownBracketWords("own_search_result");
 describe("evidence explorer replay", () => {
+  it("keeps the reported depth for another-tool readings and distinguishes receipts", () => {
+    const panel = evidenceExplorerPanel([{ id: "10.1000/synthetic", name: "Synthetic study",
+      reading: "found_in_search", ambiguous: false, declarations: ["other_tool"], unseenReadings: ["other_tool"],
+      otherToolReadings: ["partial_text"], matches: [] }]);
+    expect(panel.rows).toEqual([{ name: "Synthetic study", depth: "other", recorded: "only a search result",
+      reported: ["part of the text read through another tool, not audited, unseen by AskRigor"], quotes: [] }]);
+  });
+
   const REPORT = "I saw the summary of the trial.";
   const SENTENCE = "The cohort was followed for six months.";
   const CONCLUSION = "The finding needs replication in another cohort.";

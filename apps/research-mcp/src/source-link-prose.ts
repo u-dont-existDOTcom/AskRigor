@@ -20,8 +20,10 @@ markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) =>
   const matched = bare.exec(state.src.slice(start, state.posMax))?.[0];
   if (matched === undefined) return false;
   let address = trimSentenceEnd(matched);
-  const openingEmphasis = /_+$/u.exec(state.src.slice(0, start))?.[0];
-  if (openingEmphasis !== undefined && address.endsWith(openingEmphasis)) {
+  let delimiterStart = start;
+  while (delimiterStart > 0 && state.src[delimiterStart - 1] === "_") delimiterStart--;
+  const openingEmphasis = state.src.slice(delimiterStart, start);
+  if (openingEmphasis !== "" && address.endsWith(openingEmphasis)) {
     address = address.slice(0, -openingEmphasis.length);
   }
   if (address.length <= scheme.length + 3) return false;
