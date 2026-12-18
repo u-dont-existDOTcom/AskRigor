@@ -103,6 +103,7 @@ import {
 } from "@askrigor/protocol";
 import {
   acquireOpenFullText,
+  STUDY_CHECK_GUIDANCE,
   type AcquireOpenFullTextRuntime,
   hasFailedFullTextAcquisition,
   canSignFullTextLead,
@@ -356,6 +357,7 @@ import {
   continueOpenFullTextActionInputSchema,
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
+  StudyCheckSizeError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -5362,8 +5364,16 @@ function registerOpenFullTextMcpTools(
       outputSchema: availableOpenFullTextActionOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (input) => invokeOpenFullTextMcp("continue_open_full_text", input, undefined,
-      options.mcpSurface === "/mcp/gemini")
+    async (input, extra) => {
+      const requested = Object.hasOwn(input, "study_checks");
+      const enabled = requested && tableFactsModeFromEnv() === "dev" &&
+        tableFactsFor(options, extra as ResearchOperationExtra | undefined);
+      if (requested && !enabled) return { isError: true, content: [
+        { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
+      ] };
+      return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
+        options.mcpSurface === "/mcp/gemini");
+    }
   );
   registrar.registerTool(
     "validate_study_method_audit",
@@ -5494,7 +5504,9 @@ async function invokeOpenFullTextMcp(
   gemini = false,
   decisionMap = false
 ): Promise<CallToolResult> {
+  const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
+    studyChecksEnabled,
     ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
     acquire: (input, config) => acquireOpenFullText(input, config, runtime)
   });
@@ -5510,6 +5522,9 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
+    if (error instanceof StudyCheckSizeError) {
+      return { content: [{ type: "text", text: error.message }], isError: true };
+    }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
     const notValidated = `${operationId.replaceAll("_", " ")} did not validate the audit.`;
     // AskRigor#431: an audit whose source doesn't match the acquired document says which check failed and the values
@@ -5554,6 +5569,11 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
+      return { isError: true, content: [{ type: "text",
+        text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
+        _meta: { "askrigor/errorCode": code } };
+    }
     return {
       content: [{
         type: "text",
@@ -5614,7 +5634,9 @@ async function invokeOpenFullTextMcp(
   // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
-    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape;
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
+      ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
     content: [{
       type: "text",
