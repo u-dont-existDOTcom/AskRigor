@@ -1,3 +1,6 @@
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createResearchReviewer, DEFAULT_DAILY_CAP_USD as DEFAULT_REVIEWER_DAILY_CAP_USD } from "../apps/research-mcp/src/research-reviewer.js";
 import { describe, expect, it, vi } from "vitest";
 import { dailyLedgerReading, localAllowance, ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
@@ -27,6 +30,21 @@ describe("private credit monitoring, no provider calls", () => {
     const untouched = vi.fn(() => "{");
     expect(dailyLedgerReading(undefined, NOW, untouched)).toEqual({ state: "unknown" });
     expect(untouched).not.toHaveBeenCalled();
+  });
+
+  it("treats a configured missing state file as zero spent, but non-ENOENT reads as unknown", () => {
+    const dir = mkdtempSync(join(tmpdir(), "atlas-credit-monitor-"));
+    try {
+      // Real filesystem absence, before a first paid call; no ledger is created by the monitor.
+      const missing = join(dir, "not-yet-written.json");
+      expect(dailyLedgerReading(missing, NOW)).toEqual({ state: "current", usedUsd: 0 });
+      expect(existsSync(missing)).toBe(false);
+    } finally { rmSync(dir, { recursive: true }); }
+    const fail = (code: string) => () => { throw Object.assign(new Error("synthetic read failure"), { code }); };
+    expect(dailyLedgerReading("fake", NOW, fail("ENOENT"))).toEqual({ state: "current", usedUsd: 0 });
+    for (const code of ["EACCES", "EIO", "ENOTDIR", "EISDIR"]) {
+      expect(dailyLedgerReading("fake", NOW, fail(code))).toEqual({ state: "unknown" });
+    }
   });
 
   it("distinguishes zero, low, exhausted, overrun, unknown and invalid units", () => {
@@ -122,6 +140,10 @@ describe("private credit monitoring, no provider calls", () => {
       .filter(row => row.id === "credit-planner" || row.id === "credit-reviewer").map(row => row.forYou);
     expect(localWords(() => ledger("2026-09-02", 3))).toEqual(Array(2).fill(
       "Available: $3.00 remaining; $0.00 used or reserved of $3.00."));
+    expect(localWords(() => { throw Object.assign(Error("not yet written"), { code: "ENOENT" }); })).toEqual(
+      Array(2).fill("Available: $3.00 remaining; $0.00 used or reserved of $3.00."));
+    expect(localWords(() => { throw Object.assign(Error("cannot read"), { code: "EACCES" }); })).toEqual(
+      Array(2).fill("Unknown: AskRigor could not read today’s spending."));
     expect(localWords(() => ledger("2026-09-04", 1))).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
     expect(localWords(() => { throw Error("unreadable"); })).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
   });

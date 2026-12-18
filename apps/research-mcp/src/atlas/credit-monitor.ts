@@ -10,10 +10,18 @@ export type DailyLedgerReading = { state: "current"; usedUsd: number } | { state
 export function dailyLedgerReading(path: string | undefined, now: Date,
   read: (path: string) => string = (file) => readFileSync(file, "utf8")): DailyLedgerReading {
   if (!path?.trim()) return { state: "unknown" };
+  let text: string;
+  try { text = read(path.trim()); }
+  catch (error) {
+    // The planner and reviewer start at zero before their first state-file write.
+    // A missing configured file is different from a read/permission failure.
+    return error !== null && typeof error === "object" && "code" in error && error.code === "ENOENT"
+      ? { state: "current", usedUsd: 0 } : { state: "unknown" };
+  }
   try {
     // Read the fields common to the existing ledger and the account-ceiling-removal draft.
     // Account counts aren't needed for this monitor. Do not return or log them.
-    const snapshot = JSON.parse(read(path.trim())) as { schema_version?: unknown; utc_day?: unknown; spent_usd?: unknown } | null;
+    const snapshot = JSON.parse(text) as { schema_version?: unknown; utc_day?: unknown; spent_usd?: unknown } | null;
     if (snapshot?.schema_version !== 1 || typeof snapshot.utc_day !== "string" ||
       !/^\d{4}-\d{2}-\d{2}$/u.test(snapshot.utc_day) ||
       new Date(snapshot.utc_day).toISOString().slice(0, 10) !== snapshot.utc_day ||
