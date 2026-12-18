@@ -436,7 +436,7 @@ describe("AskRigor public site", () => {
       "Deletion is not automatic; a maintainer must act, so it may occur later.",
       "ARL-####",
       "request earlier deletion",
-      "OpenAI, GitHub, ChatGPT, and infrastructure providers",
+      "OpenAI, Anthropic, GitHub, ChatGPT, and infrastructure providers",
       "does not log full requests or responses, candidate content, or every call",
     ]) expect(html).toContain(fragment);
 
@@ -478,24 +478,38 @@ describe("AskRigor public site", () => {
       "account page. If your account has no saved choice, AskRigor's default setting can turn it on. " +
       "For other failed calls it keeps only the search's shape: which fields were filled, how many words, " +
       "and which filters. It keeps no search words for YouTube searches, or for a search whose destination AskRigor can't tell.");
-    expect(privacy).toContain("Only AskRigor's maintainers can read the error log, only to find and fix faults, and " +
-      "AskRigor deletes each entry, and any copy it controls, within 30 days.");
-    // Owner answer 533 1a: proposed notice words, subject to the owner's release-question approval.
-    const disclosure = "<p>AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and " +
-      "fix faults. The read-only maintainer login shows those sessions the search words the error log holds. These " +
-      "words enter Claude’s model context, and Anthropic processes them under its own " +
-      '<a href="https://www.anthropic.com/legal/privacy">privacy terms</a>. The coordinator’s local session ' +
-      "transcripts are kept for up to 30 days.</p>";
-    expect(privacy).toContain("AskRigor deletes each entry, and any copy it controls, within 30 days.</p>" + disclosure);
+    // Owner answers 533 and 537 2a; the three consistency edits are proposed in question 539 1a.
+    const deletion = "Only AskRigor's maintainers, and the coordinator sessions described next, can read the error log, " +
+      "only to find and fix faults, and AskRigor deletes each entry from its server within 30 days.";
+    const disclosure = "<p>AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and fix " +
+      "faults. The read-only maintainer login shows those sessions the error log’s entries, which can " +
+      "include people’s search words. These enter Claude’s model context, and Anthropic processes them " +
+      "under its own <a href=\"https://www.anthropic.com/legal/privacy\">privacy terms</a>. Those sessions " +
+      "also run with full access to AskRigor’s server, so other data kept there, such as the full call log " +
+      "and research record of an account that has them on, can enter Claude’s model context when a fault " +
+      "needs it. The coordinator’s session transcripts stay on the owner’s computer and are not deleted " +
+      "automatically, so what a session read can stay there after the server’s copy is deleted.</p>";
+    const deletionRequest = "every entry is deleted from the server within 30 days anyway.";
+    expect(privacy).toContain(deletion + "</p>" + disclosure);
     expect(privacy.split(disclosure)).toHaveLength(2);
+    expect(privacy).toContain(deletionRequest + "</p>");
+    expect(privacy).not.toContain("any copy it controls");
+    expect(privacy).not.toContain("every entry is deleted within 30 days anyway");
+    expect(privacy).not.toContain("transcripts are kept for up to 30 days");
     const privacyDataMap = await readFile(rootFile("docs/privacy-data-map.md"), "utf8");
     const errorLogMap = privacyDataMap.split("## Research tool error log (")[1]?.split("\n## ")[0];
     expect(errorLogMap).toContain("Owner answer 533 1a keeps the retained search words visible to the login.");
-    expect(errorLogMap).toContain("coordinator sessions with Claude (Anthropic): “These words enter Claude’s model " +
-      "context, and Anthropic processes them under its own [privacy terms](https://www.anthropic.com/legal/privacy). " +
-      "The coordinator’s local session transcripts are kept for up to 30 days.” " +
-      "The 30 days describes only the coordinator’s local transcripts; this notice makes no claim about " +
-      "Anthropic’s retention period.");
+    expect(errorLogMap).toContain(deletion);
+    expect(errorLogMap).toContain("AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and fix " +
+      "faults. The read-only maintainer login shows those sessions the error log’s entries, which can " +
+      "include people’s search words. These enter Claude’s model context, and Anthropic processes them " +
+      "under its own [privacy terms](https://www.anthropic.com/legal/privacy). Those sessions also run with " +
+      "full access to AskRigor’s server, so other data kept there, such as the full call log and research " +
+      "record of an account that has them on, can enter Claude’s model context when a fault needs it. The " +
+      "coordinator’s session transcripts stay on the owner’s computer and are not deleted automatically, so " +
+      "what a session read can stay there after the server’s copy is deleted.");
+    expect(errorLogMap).toContain(deletionRequest);
+    expect(errorLogMap).not.toContain("transcripts are kept for up to 30 days");
     expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
       '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
   });
