@@ -52,6 +52,28 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
       async()=>paid("signed","signed",{payment:"different"}))).rejects.toThrow();
     expect(await db.balance("signed")).toBe(100);
   });
+  it("restricted buyer and owner DB roles see only their authorized projections, not raw ledger or mutations",async()=>{
+    await fund("role-buyer"); await fund("role-other",73);
+    await db.provider("role-pool",100);
+    await db.withFixtureRole("buyer",async c=>{
+      expect((await c.query("SELECT * FROM credit_fixture.my_balance()")).rows).toEqual([{available:"100"}]);
+      for(const sql of ["SELECT * FROM credit_fixture.orders","SELECT * FROM credit_fixture.journal","SELECT * FROM credit_fixture.role_bindings",
+        "SELECT * FROM credit_fixture.provider_summary()","UPDATE credit_fixture.lots SET spent=0","SET SESSION AUTHORIZATION credit_fixture_owner","SET ROLE credit_fixture_owner"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+      await c.query("SET credit_fixture.account = 'role-other'");
+      expect((await c.query("SELECT * FROM credit_fixture.my_balance()")).rows).toEqual([{available:"100"}]);
+    });
+    await db.withFixtureRole("owner",async c=>{
+      expect((await c.query("SELECT * FROM credit_fixture.provider_summary() WHERE id='role-pool'")).rows).toEqual([{id:"role-pool",cap:"100",held:"0",spent:"0"}]);
+      for(const sql of ["SELECT * FROM credit_fixture.my_balance()","SELECT * FROM credit_fixture.orders",
+        "SELECT * FROM credit_fixture.payments","SELECT * FROM credit_fixture.journal","UPDATE credit_fixture.providers SET cap=9999"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+    });
+    expect(await db.balance("role-buyer")).toBe(100);
+    expect(await db.balance("role-other")).toBe(73);
+  });
   it("pending and out-of-order notifications don't grant or resurrect refunded units",async()=>{
     await db.order("orderly","orderly",500,"USD",100);
     await db.notice(signed({event:"orderly-1",payment:"pay-orderly"}),key,now,async()=>paid("orderly","orderly",{paid:false}));

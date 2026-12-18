@@ -1,5 +1,5 @@
 /** Test-only durable transaction contract. No server routes, production migrations or real payment API. */
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import pg from "pg";
 type Client=pg.PoolClient;
 export type Notice={event:string;payment:string};
@@ -28,18 +28,52 @@ CREATE TABLE allocations(op text REFERENCES ops(id),lot text REFERENCES lots(id)
 CREATE TABLE journal(id bigserial PRIMARY KEY,account text NOT NULL,kind text NOT NULL,reference text NOT NULL,details jsonb NOT NULL);
 CREATE FUNCTION append_only() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'append-only journal'; END $$;
 CREATE TRIGGER immutable_journal BEFORE UPDATE OR DELETE OR TRUNCATE ON journal FOR EACH STATEMENT EXECUTE FUNCTION append_only();
+CREATE TABLE role_bindings(subject name PRIMARY KEY,account text NOT NULL);
+INSERT INTO role_bindings VALUES('credit_fixture_buyer','role-buyer');
+CREATE FUNCTION my_balance() RETURNS TABLE(available bigint)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,credit_fixture AS $sql$
+  SELECT COALESCE(sum(GREATEST(o.units-l.spent-l.held-l.revoked,0)),0)::bigint
+  FROM credit_fixture.role_bindings b JOIN credit_fixture.orders o ON o.account=b.account
+  JOIN credit_fixture.lots l ON l.id=o.id WHERE b.subject=session_user
+$sql$;
+CREATE FUNCTION provider_summary() RETURNS TABLE(id text,cap bigint,held bigint,spent bigint)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,credit_fixture AS $sql$
+  SELECT p.id,p.cap,p.held,p.spent FROM credit_fixture.providers p
+$sql$;
+REVOKE ALL ON FUNCTION my_balance(),provider_summary() FROM PUBLIC;
+REVOKE ALL ON SCHEMA credit_fixture FROM PUBLIC;
 `;
 
 export class DurableCreditFixture {
   private pool:pg.Pool;
+  private port:number;
+  private rolePasswords={buyer:randomBytes(32).toString("hex"),owner:randomBytes(32).toString("hex")};
   constructor(url:string){
     const u=new URL(url);
     if(u.protocol!=="postgresql:"||u.hostname!=="127.0.0.1"||u.pathname!=="/askrigor_credit_fixture"||u.username!=="credit_fixture"||!u.port||u.search||u.hash||!/^[a-f0-9]{64}$/.test(u.password))
       throw Error("Only isolated loopback synthetic fixture database allowed");
-    this.pool=new pg.Pool({host:"127.0.0.1",port:Number(u.port),database:"askrigor_credit_fixture",user:"credit_fixture",password:u.password,ssl:false,max:12,connectionTimeoutMillis:3000,statement_timeout:10000});
+    this.port=Number(u.port);
+    this.pool=new pg.Pool({host:"127.0.0.1",port:this.port,database:"askrigor_credit_fixture",user:"credit_fixture",password:u.password,ssl:false,max:12,connectionTimeoutMillis:3000,statement_timeout:10000});
   }
   async close(){await this.pool.end();}
-  async install(){await this.pool.query(schema);}
+  async install(){
+    await this.pool.query(schema);
+    // Real separate fixture logins (not superuser SET ROLE): generated test-only passwords stay in memory.
+    for(const kind of ["buyer","owner"] as const){
+      const role="credit_fixture_"+kind;
+      await this.pool.query("CREATE ROLE "+role+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD '"+this.rolePasswords[kind]+"'");
+      await this.pool.query("GRANT USAGE ON SCHEMA credit_fixture TO "+role);
+    }
+    await this.pool.query("GRANT EXECUTE ON FUNCTION credit_fixture.my_balance() TO credit_fixture_buyer");
+    await this.pool.query("GRANT EXECUTE ON FUNCTION credit_fixture.provider_summary() TO credit_fixture_owner");
+  }
+  async withFixtureRole<T>(role:"buyer"|"owner",fn:(c:pg.Client)=>Promise<T>){
+    if(role!=="buyer"&&role!=="owner")throw Error("invalid fixture role");
+    const c=new pg.Client({host:"127.0.0.1",port:this.port,database:"askrigor_credit_fixture",user:"credit_fixture_"+role,
+      password:this.rolePasswords[role],ssl:false,connectionTimeoutMillis:3000,statement_timeout:10000});
+    await c.connect();
+    try{return await fn(c);}finally{await c.end();}
+  }
   private async tx<T>(fn:(c:Client)=>Promise<T>):Promise<T>{
     const c=await this.pool.connect();
     try{await c.query("BEGIN");await c.query("SET LOCAL search_path TO credit_fixture,pg_catalog");await c.query("SELECT id FROM mutex WHERE id=1 FOR UPDATE");
