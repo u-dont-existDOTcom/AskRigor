@@ -398,9 +398,9 @@ describe("AskRigor public site", () => {
     // Two AI readings by Anthropic, each disclosed once: this one, and Atlas Release B's reading for claims about named
     // people (design of 19 Nov 2026, section 6; Codex's red team: "Anthropic also receives that memory"); and, once,
     // the Claude session that reads disputes for the owner (Fable's recheck of B, change 5).
-    // Owner answer 533 1a: the error-log maintainer login also shows Claude’s coordinator sessions search words.
-    // Its disclosure names Anthropic twice: the service and its own privacy terms.
-    expect(privacy.match(/Anthropic/gu)).toHaveLength(5);
+    // Owner answers 533 1a and 537 2a: the coordinator disclosure names Anthropic twice, the service
+    // and its privacy terms. The provider list also names Anthropic once (537 2a).
+    expect(privacy.match(/Anthropic/gu)).toHaveLength(6);
     expect(privacy).toContain("AskRigor’s operator handles disputes with Claude, an AI model from Anthropic, which reads " +
       "disputes, with any link and email address given with them, for AskRigor’s owner.");
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
