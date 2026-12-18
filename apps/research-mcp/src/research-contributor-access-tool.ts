@@ -1106,17 +1106,27 @@ const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, th
   "means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and redirecting_questions, " +
   "up to three questions whose answers could change what to research (none when it is clear). The result says " +
   "whether to ask the person before researching. " +
-  "For practical commercial benchmarks within scope, check each exact product's main independent buyer reviews " +
-  "(e.g. Trustpilot) alongside performance tests. For surprising classifier comparisons, give plan_research " +
+  "For commercial benchmarks that could change a practical decision, check early where buyers in the person's " +
+  "market and language review each exact product and version (app stores, software sites or retailers). " +
+  "Keep company ratings separate as service evidence. Reviews show experiences, never their frequency or accuracy. " +
+  "For surprising classifier comparisons within scope, on each plan_research call set " +
   "later_inputs.commercial_benchmark true alongside researchMenu. " + FORM_PEOPLE_USE;
 
 // The model determines relevance. The final check compares only the declared figures.
-const BENCHMARK_CHECK = "For surprising commercial classifier comparisons within scope, check each product's " +
-  "independent reviews separately from performance. Compare versions, samples and thresholds. For one endpoint on " +
-  "the same inputs, give finalize_research later_inputs.benchmark_comparison as [{total (positive), " +
-  "negative_controls: boolean, periods_matched: boolean or null for one period, rows: [{product (same label as " +
-  "commercial_review_applicability), hits, percent (if shown, copy digits as decimal text), recount, rescored}]}]. Recount hits " +
-  "and rescore under a common alternative rule (null for unavailable recount or rescored). Report rank changes.";
+const BENCHMARK_SHAPE = "finalize_research later_inputs.benchmark_comparison takes one set per endpoint on the " +
+  "same inputs, as [{total (positives), negative_controls (boolean), periods_matched (boolean or null for one period), " +
+  "negatives?, rows: [{product, tested? (version, settings or period), hits, percent? (printed digits as text), " +
+  "recount, rescored, false_positives?, rescored_false_positives?}]}]. Unavailable recounts and rescored counts are null. ";
+const BENCHMARK_CHECK = BENCHMARK_SHAPE +
+  "Give each difference with paired uncertainty from item disagreements where available. Leave the order unresolved " +
+  "if uncertainty spans a tie or is unknown. Report every rule tried. Justify the alternative regardless of who " +
+  "benefits. Equal cutoffs can differ in calibration. Give false positives under each rule when negatives were " +
+  "tested and weigh error costs. Catch rate alone cannot establish accuracy.";
+const BENCHMARK_CHECK_PLAIN = BENCHMARK_SHAPE +
+  "Each difference needs paired uncertainty from item disagreements where available. The order is unresolved " +
+  "if uncertainty spans a tie or is unknown. The comparison covers every rule tried and why the alternative is " +
+  "defensible regardless of who benefits. Equal cutoffs can differ in calibration. Tested negatives call for false " +
+  "positives under each rule and the costs of errors. Catch rate alone cannot establish accuracy.";
 
 /**
  * Whether this connection's research calls will be accepted, and if not, why
@@ -1237,6 +1247,12 @@ export function createManageResearchAccessHandler(
  */
 function withToolListNotice(result: CallToolResult, input: Record<string, unknown>,
   toolListVersion: string | undefined, plain = false): CallToolResult {
+  // The flag often arrives with registration. Include this note in the same
+  // result used to budget core delivery, without refusing or changing the action.
+  if (input.action !== "plan_research" && input.commercial_benchmark !== undefined) {
+    result = withMenuReadingSentence(result,
+      "later_inputs.commercial_benchmark has no effect here. It applies on each plan_research call beside researchMenu.");
+  }
   const notice = toolListNotice(
     typeof input.tool_list_version === "string" ? input.tool_list_version : undefined,
     toolListVersion,
@@ -1544,9 +1560,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       }
       if (parsed.callsPage !== undefined) {
         return accessError("invalid_request", "later_inputs.callsPage goes only with action list_calls.");
-      }
-      if (parsed.commercial_benchmark !== undefined && parsed.action !== "plan_research") {
-        return accessError("invalid_request", "later_inputs.commercial_benchmark goes only with action plan_research.");
       }
       if (parsed.framing !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.framing goes only with action register_plain_answer.");
@@ -3058,8 +3071,8 @@ async function planResearchAction(
     ? [`later_inputs.researchMenu.allocation: not used; ${PERSON_ANSWER_DECLARED}, which the call did not give`,
       ...reportedProblems]
     : reportedProblems;
-  const benchmark = commercialBenchmark && result.next === "go_on" && result.lane !== "light" &&
-    result.target_matches_plain_answer !== false ? " " + BENCHMARK_CHECK : "";
+  const showBenchmark = commercialBenchmark && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false;
   // AskRigor#477 stage 1 (Codex's red team of the instruction proposal, items 1 and 3): a research plan that goes on,
   // not a light look-up's, for an account a dossier can be saved for, asks for the dossier before the first final check,
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
@@ -3068,6 +3081,7 @@ async function planResearchAction(
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+    const benchmark = showBenchmark ? " " + (plain ? BENCHMARK_CHECK_PLAIN : BENCHMARK_CHECK) : "";
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain) + benchmark;
     const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;

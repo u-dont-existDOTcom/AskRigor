@@ -498,6 +498,7 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
     return { later: {}, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
   }
   const given = later[menuKey];
+  let benchmark: boolean | undefined;
   const menu = isRecord(given) ? readMenu(given, `later_inputs.${menuKey}`, ignored, fields) : given;
   for (const [key, value] of Object.entries(later)) {
     if (key === menuKey) continue;
@@ -505,7 +506,12 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
     // A test run's marker goes on beside the menu (withResearchMenuReading), never inside it.
     if (name === "findings_save") continue;
     // Optional advice stays beside the menu and outside the signed task list.
-    if (key === "commercial_benchmark" && typeof value === "boolean") continue;
+    if (name === "commercial_benchmark" && typeof value === "boolean") {
+      // The exact spelling has priority if both forms arrive.
+      if (key === name || !Object.hasOwn(later, name)) benchmark = value;
+      else ignored.push(`later_inputs.${key}`);
+      continue;
+    }
     const field = name === "allocation" || name === "done" || name === "menu_digest" || name === "person_answered"
       ? name : MENU_ALIASES[name];
     if (field !== undefined && value === null) continue;
@@ -517,8 +523,7 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
       moved.push([`later_inputs.${key}`, `researchMenu.${field}`]);
     } else ignored.push(`later_inputs.${key}`);
   }
-  const advice = Object.hasOwn(later, "commercial_benchmark") && typeof later.commercial_benchmark === "boolean"
-    ? { commercial_benchmark: later.commercial_benchmark } : {};
+  const advice = benchmark === undefined ? {} : { commercial_benchmark: benchmark };
   return { later: { researchMenu: menu, ...advice }, menu, ignored, moved };
 }
 

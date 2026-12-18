@@ -1033,12 +1033,15 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const manage = await connect(surface, "auth0|person");
     const inspect = await manage({ action: "inspect" });
     for (const words of [text(inspect), String(inspect.structuredContent?.plain_answer_request)]) {
-      expect(words).toContain("main independent buyer reviews");
+      expect(words).toContain("market and language");
+      expect(words).toContain("company ratings separate as service evidence");
+      expect(words).toContain("on each plan_research call");
+      expect(words).not.toContain("Trustpilot");
       expect(words).toContain("later_inputs.commercial_benchmark");
     }
-    const plan = async (flag: boolean | undefined, changes: Partial<ResearchMenuInput> = {}) => {
+    const plan = async (flag: boolean | undefined, changes: Partial<ResearchMenuInput> = {}, camel = false) => {
       const result = await manage({ action: "plan_research", later_inputs: {
-        ...(flag === undefined ? {} : { commercial_benchmark: flag }),
+        ...(flag === undefined ? {} : { [camel ? "commercialBenchmark" : "commercial_benchmark"]: flag }),
         researchMenu: menu({ research_target: "How reliable are two commercial spam filters?",
           tasks: [{ task: "Compare both published test results", kind: "full_text", could_change: "conclusion" }],
           steering_could_help: false, ...changes }),
@@ -1046,15 +1049,25 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       expect(result.structuredContent).toMatchObject({ ok: true });
       return [text(result), String(result.structuredContent?.next_step)];
     };
-    for (const words of await plan(true)) {
-      expect(words).toContain("later_inputs.benchmark_comparison");
-      expect(words).toContain("same inputs");
+    for (const words of [...await plan(true), ...await plan(true, {}, true)]) {
+      for (const part of ["later_inputs.benchmark_comparison", "same inputs", "tested?", "false positives under each rule",
+        "paired uncertainty", "every rule tried", "regardless of who benefits", "calibration", "unresolved"]) {
+        expect(words).toContain(part);
+      }
     }
     for (const words of [...await plan(undefined), ...await plan(false), ...await plan(true, { lane: "light" }),
       ...await plan(true, { steering_could_help: true })]) {
       expect(words).not.toContain("later_inputs.benchmark_comparison");
     }
-    expect((await manage({ action: "inspect", later_inputs: { commercial_benchmark: true } })).isError).toBe(true);
+    for (const input of [{ action: "inspect" }, { action: "register_plain_answer", plainAnswer: PLAIN }]) {
+      const early = await manage({ ...input, later_inputs: { commercial_benchmark: true } });
+      expect(early.isError).not.toBe(true);
+      expect(early.structuredContent).toMatchObject({ ok: true });
+      expect(text(early)).toContain("commercial_benchmark has no effect here");
+      if (input.action === "register_plain_answer") {
+        expect(early.structuredContent?.research_receipt).toEqual(expect.any(String));
+      }
+    }
   });
 
   it.each(["/mcp", "/mcp/claude"] as const)("teaches the outside-health video input before the first planned reading on %s", async (surface) => {
