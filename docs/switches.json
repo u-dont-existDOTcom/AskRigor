@@ -7,9 +7,9 @@
     "code: cite file#symbol for the setting, function or check. Cite decisions by area file and stable ID, and records by heading or explicit anchor. Keep these names when moving text."
   ],
   "as_of": {
-    "main": "6c3c5b04",
-    "newest_release_record": "docs/audits/2026-12-17-owner-answer-532a-production-release.md",
-    "written": "2026-12-17, after the 17 Dec release"
+    "main": "3fca76b5",
+    "newest_release_record": "docs/audits/2026-12-18-owner-answer-537a-production-release.md",
+    "written": "2026-12-18, after the 18 Dec release"
   },
   "switches": [
     {
@@ -18,13 +18,13 @@
       "modes": ["dev"],
       "who": "dev",
       "gates": "The separate /mcp/lean connector serves short descriptions to verified dev accounts.",
-      "owner_answer": "W40, 15 Dec 2026 (docs/design-decisions/releases.md#lean-chatgpt)",
-      "since": null,
+      "owner_answer": "W40, 15 Dec 2026; owner answer 537 3a, 18 Dec 2026: open it for the owner's development accounts, for the blind comparison (docs/design-decisions/releases.md#lean-chatgpt)",
+      "since": "docs/audits/2026-12-18-owner-answer-537a-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no",
-      "next_step": "Compare the same questions blind in both ChatGPT connections, including first-call errors and total cost.",
+      "next_step": "The owner adds a second AskRigor connector at https://mcp.askrigor.com/mcp/lean in his ChatGPT, signed in with his development account; then compare the same questions blind in both ChatGPT connections, including first-call errors and total cost (docs/audits/2026-12-18-owner-answer-537a-production-release.md#follow-ups).",
       "next_step_due": null,
-      "note": "Trial only. Unset disables the route.",
+      "note": "Trial only. Unset disables the route. Released at dev on 18 Dec 2026 (owner answer 537 3a): only verified development accounts reach /mcp/lean (docs/audits/2026-12-18-owner-answer-537a-production-release.md#deployed-settings).",
       "code": [
         "apps/research-mcp/src/server.ts#ASKRIGOR_LEAN_CHATGPT",
         "apps/research-mcp/src/server.ts#leanAccount",
