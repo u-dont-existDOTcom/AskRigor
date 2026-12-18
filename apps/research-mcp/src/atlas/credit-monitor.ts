@@ -67,6 +67,7 @@ function allowanceWords(cap: number, used: number | null, unit: (n: number) => s
 
 function dailyWords(on: boolean, cap: number | null, reading: DailyLedgerReading): string {
   if (!on) return "Off according to current configuration; no current local allowance displayed.";
+  if (cap === 0) return "No daily allowance configured; nothing can be spent.";
   if (cap === null || reading.state !== "current") return "Unknown: no valid current-day local aggregate.";
   return allowanceWords(nanoUsd(cap), nanoUsd(reading.usedUsd), usd);
 }
@@ -77,6 +78,7 @@ export interface CreditMonitorInputs {
   videoSecondsLeft: number | null;
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
   researchPlanner: { on: boolean; dailyCapUsd: number | null };
+  researchReviewer: { on: boolean; dailyCapUsd: number | null };
   youtube: boolean;
   ownerLibrary: boolean;
   redditReader: boolean;
@@ -88,11 +90,10 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
   const planner = input.researchPlanner;
   const plannerReading = planner.on ? dailyLedgerReading(env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE, now, read) :
     { state: "unknown" } as const;
-  const reviewerOn = env.ASKRIGOR_RESEARCH_REVIEWER === "on";
-  const reviewerConfiguredCap = Number(env.ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD ?? 3);
-  const reviewerCap = Number.isFinite(reviewerConfiguredCap) && reviewerConfiguredCap >= 0 ? reviewerConfiguredCap : null;
-  const reviewerReading = reviewerOn ? dailyLedgerReading(env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE, now, read) :
-    { state: "unknown" } as const;
+  const reviewer = input.researchReviewer;
+  const reviewerReading = reviewer.on && reviewer.dailyCapUsd !== 0
+    ? dailyLedgerReading(env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE, now, read)
+    : { state: "unknown" } as const;
   return [
     row("claude-provider", "Credits: Anthropic API provider", unknown, owner,
       "Monthly provider allowance is separate from daily feature limits. Reconcile all charges to that workspace before topping up."),
@@ -100,8 +101,8 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       dailyWords(planner.on, planner.dailyCapUsd, plannerReading), owner,
       localUsd + " Resets at 00:00 UTC; plan additions and dossier privacy/conflict readings share the same ledger."),
     row("reviewer", "Credits: independent draft review",
-      dailyWords(reviewerOn, reviewerCap, reviewerReading), owner,
-      localUsd + " Resets at 00:00 UTC; The reviewer switch is on when a local reading is shown; its cap is not proof of effective route readiness."),
+      dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewerReading), owner,
+      localUsd + " Resets at 00:00 UTC."),
     row("meaning-judge", "Credits: meaning judge",
       input.meaningJudge.on ? "Unknown: usage is process-local, so this page cannot read a cross-process balance." : "Off according to current configuration.",
       owner, (input.meaningJudge.dailyCapUsd === null ? "" : "Configured daily cap: " + usd(nanoUsd(input.meaningJudge.dailyCapUsd)) + ". ") +

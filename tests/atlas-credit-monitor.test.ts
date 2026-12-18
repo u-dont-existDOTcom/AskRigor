@@ -1,3 +1,4 @@
+import { createResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import { describe, expect, it, vi } from "vitest";
 import { dailyLedgerReading, localAllowance, ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
 
@@ -42,7 +43,7 @@ describe("private credit monitoring, no provider calls", () => {
     const input = {
       gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
       meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      youtube: false, ownerLibrary: false, redditReader: false,
+      researchReviewer: { on: false, dailyCapUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
     };
     const words = (cap: number, spent: number) => ownerCreditRowsFromEnv(
       { ...input, researchPlanner: { on: true, dailyCapUsd: cap } },
@@ -58,12 +59,53 @@ describe("private credit monitoring, no provider calls", () => {
     expect(words(3, 0.004)).toContain("less than $0.01 used");
   });
 
+  it("uses the real reviewer's enabled state and cap, including off and zero-cap cases", () => {
+    const input = {
+      gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+      youtube: false, ownerLibrary: false, redditReader: false,
+    };
+    const env = { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fake-key",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fake-state" };
+    const read = vi.fn(() => ledger("2026-09-03", 1));
+    const row = (overrides: NodeJS.ProcessEnv, otherDailyCapUsd = 0, keyReadable = true) => {
+      const reviewer = createResearchReviewer({ env: { ...env, ...overrides }, otherDailyCapUsd,
+        readFile: path => {
+          if (path === "fake-key" && keyReadable) return "synthetic-credential-for-atlas";
+          throw Error("unreadable");
+        },
+        client: () => ({ messages: { create: () => { throw Error("unexpected model call"); } } }),
+        log: () => {},
+      });
+      read.mockClear();
+      return ownerCreditRowsFromEnv({ ...input, researchReviewer: {
+        on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
+      } }, env, NOW, read).find(row => row.id === "credit-reviewer")!.forYou;
+    };
+    for (const [overrides, other, keyReadable] of [
+      [{ ASKRIGOR_RESEARCH_REVIEWER: "off" }, 0, true],
+      [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "abc" }, 0, true],
+      [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "-1" }, 0, true],
+      [{ ASKRIGOR_RESEARCH_REVIEWER_EFFORT: "invalid" }, 0, true],
+      [{}, 7, true], [{}, 0, false],
+    ] as const) {
+      expect(row(overrides, other, keyReadable)).toMatch(/^Off/);
+      expect(read).not.toHaveBeenCalled();
+    }
+    for (const cap of ["0", ""]) {
+      expect(row({ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: cap })).toBe("No daily allowance configured; nothing can be spent.");
+      expect(read).not.toHaveBeenCalled();
+    }
+    expect(row({})).toBe("Available: $2.00 remaining; $1.00 used or reserved of $3.00.");
+    expect(row({ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "2" })).toContain("$1.00 remaining");
+  });
+
   it("shows explicitly separate pools, labels local values and never claims provider balance", () => {
     const reads: string[] = [];
     const rows = ownerCreditRowsFromEnv({
       gemini: true, aiBudgetLeftNanoUsd: 1_000_000_000, videoSecondsLeft: 0,
       meaningJudge: { on: true, dailyCapUsd: 2 }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      youtube: true, ownerLibrary: true, redditReader: true,
+      researchReviewer: { on: true, dailyCapUsd: 3 }, youtube: true, ownerLibrary: true, redditReader: true,
     }, {
       ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "synthetic-planner",
       ASKRIGOR_RESEARCH_REVIEWER: "on",

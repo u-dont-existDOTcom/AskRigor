@@ -25,7 +25,7 @@ import { redditReaderFromEnv, SEARCH_PAGE_SIZE } from "../reddit-reader-client.j
 import { isDevAccount } from "../research-contributor-access-tool.js";
 import { PLAIN_ANSWER_LIMITS } from "../research-finalization-gate.js";
 import { researchReceiptSecretFromEnv } from "../research-receipts.js";
-import { OWNER_DAILY_CEILING_WITH_REVIEW_USD } from "../research-reviewer.js";
+import { OWNER_DAILY_CEILING_WITH_REVIEW_USD, researchReviewerFromEnv } from "../research-reviewer.js";
 import { SHARED_ANSWER_DAILY_LIMIT, SHARED_ANSWER_RETENTION_DAYS, sharedAnswersFromEnv } from "../shared-answers.js";
 
 /**
@@ -563,6 +563,12 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       findingsLibrary,
       devOnlyFeatures,
     };
-    return includeOwnerCredits ? { ...features, ownerCreditRows: ownerCreditRowsFromEnv(features, env, now) } : features;
+    if (!includeOwnerCredits) return features;
+    // Use the exact same process instance and combined caps as register-tools' configuredReviewer.
+    const reviewer = researchReviewerFromEnv((judge.enabled ? judge.dailyCapUsd ?? 0 : 0) +
+      (planner.enabled ? planner.dailyCapUsd ?? 0 : 0));
+    return { ...features, ownerCreditRows: ownerCreditRowsFromEnv({
+      ...features, researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null },
+    }, env, now) };
   };
 }
