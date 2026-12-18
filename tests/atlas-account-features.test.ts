@@ -111,7 +111,7 @@ function featureOf(body: string, id: string): { on: string; forYou: string; whoP
 }
 
 /** The Atlas with the features runtime over an in-memory research access service, which records every account read. */
-async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; failing?: boolean } = {}) {
+async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; failing?: boolean; creditRequests?: boolean[] } = {}) {
   const store = new InMemoryResearchContributorAccessStore();
   const clock = { now: NOW };
   // The fixture's identity secret, so the key a sign-in seals is the key the service derives.
@@ -129,7 +129,10 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
         return await service.activeAccountByKey(accountKey);
       },
     },
-    server: async () => options.server ?? SERVER,
+    server: async (includeOwnerCredits) => {
+      options.creditRequests?.push(includeOwnerCredits === true);
+      return options.server ?? SERVER;
+    },
     ownerAccountKeys: new Set([service.accountKeyForSubject(OWNER)]),
     devAccountKeys: () => new Set((options.dev ?? []).map((subject) =>
       researchAccountReference(service.accountKeyForSubject(subject)))),
@@ -145,6 +148,27 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
 }
 
 describe("Your AskRigor features on the account page", () => {
+  it("requests and displays the credit inventory only for the signed-in owner, even if a dev account is active", async () => {
+    const creditRequests: boolean[] = [];
+    const privateRow: AtlasFeatureRow = { id: "credit-synthetic", name: "Credits: synthetic owner",
+      on: null, forYou: "Synthetic owner monitor", whoPays: "Owner", limit: "Synthetic local value" };
+    const { f, service } = await atlas({ dev: [SUBJECT], creditRequests,
+      server: { ...SERVER, ownerCreditRows: [privateRow] } });
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    await service.acceptFreeContributor(OWNER, agreement());
+    const signedOut = await f.get("/atlas/account");
+    expect(signedOut.body).not.toContain("Synthetic owner monitor");
+    expect(creditRequests).toEqual([]);
+    const ordinary = await f.get("/atlas/account", await f.signIn(SUBJECT));
+    expect(ordinary.body).not.toContain("Synthetic owner monitor");
+    expect(creditRequests).toEqual([false]);
+    const ownerPage = await f.get("/atlas/account", await f.signIn(OWNER));
+    expect(ownerPage.response.status).toBe(200);
+    expect(ownerPage.response.headers.get("cache-control")).toBe("private, no-store");
+    expect(ownerPage.body).toContain("Synthetic owner monitor");
+    expect(creditRequests).toEqual([false, true]);
+  });
+
   it("keeps a developer account's findings in the private review queue in the research-access row", async () => {
     const { f, service } = await atlas({ dev: [SUBJECT] });
     await service.acceptFreeContributor(SUBJECT, agreement());

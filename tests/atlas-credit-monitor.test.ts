@@ -1,0 +1,61 @@
+import { describe, expect, it, vi } from "vitest";
+import { dailyLedgerReading, localAllowance, ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
+
+const NOW = new Date("2026-09-03T12:00:00Z");
+const ledger = (day: string, spent: unknown) => JSON.stringify({
+  schema_version: 1, utc_day: day, spent_usd: spent, account_calls: { ["0".repeat(16)]: 1 },
+});
+
+describe("private credit monitoring, no provider calls", () => {
+  it("retains only a current-day aggregate from a known state version", () => {
+    const read = (day: string, spent: unknown) => () => ledger(day, spent);
+    expect(dailyLedgerReading("fake", NOW, read("2026-09-03", 1.25))).toEqual({ state: "current", usedUsd: 1.25 });
+    expect(dailyLedgerReading("fake", NOW, () => JSON.stringify({schema_version: 1, utc_day: "2026-09-03", spent_usd: 0})))
+      .toEqual({ state: "current", usedUsd: 0 });
+    for (const day of ["2026-09-02", "2026-09-04"]) {
+      expect(dailyLedgerReading("fake", NOW, read(day, 1.25))).toEqual({ state: "unknown" });
+    }
+    for (const spent of [-1, "1.25", null, Infinity]) {
+      expect(dailyLedgerReading("fake", NOW, read("2026-09-03", spent))).toEqual({ state: "unknown" });
+    }
+    expect(dailyLedgerReading("fake", NOW, () => "{")).toEqual({ state: "unknown" });
+    expect(dailyLedgerReading("fake", NOW, () => { throw Error("unreadable"); })).toEqual({ state: "unknown" });
+    expect(dailyLedgerReading("fake", NOW, () => '{"schema_version":2,"utc_day":"2026-09-03","spent_usd":1}'))
+      .toEqual({ state: "unknown" });
+    const untouched = vi.fn(() => "{");
+    expect(dailyLedgerReading(undefined, NOW, untouched)).toEqual({ state: "unknown" });
+    expect(untouched).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes zero, low, exhausted, overrun, unknown and invalid units", () => {
+    expect(localAllowance(10, 10)).toEqual({ state: "available", remaining: 10, used: 0 });
+    expect(localAllowance(10, 2)).toEqual({ state: "low", remaining: 2, used: 8 });
+    expect(localAllowance(10, 0)).toEqual({ state: "exhausted", remaining: 0, used: 10 });
+    expect(localAllowance(10, -1)).toEqual({ state: "exhausted", remaining: 0, used: 11 });
+    expect(localAllowance(0, 0)).toEqual({ state: "exhausted", remaining: 0, used: 0 });
+    for (const bad of [null, NaN, Infinity, 11]) expect(localAllowance(10, bad)).toEqual({ state: "unknown" });
+    expect(localAllowance(-1, 0)).toEqual({ state: "unknown" });
+  });
+
+  it("shows explicitly separate pools, labels local values and never claims provider balance", () => {
+    const reads: string[] = [];
+    const rows = ownerCreditRowsFromEnv({
+      gemini: true, aiBudgetLeftNanoUsd: 1_000_000_000, videoSecondsLeft: 0,
+      meaningJudge: { on: true, dailyCapUsd: 2 }, researchPlanner: { on: true, dailyCapUsd: 3 },
+      youtube: true, ownerLibrary: true, redditReader: true,
+    }, {
+      ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "synthetic-planner",
+      ASKRIGOR_RESEARCH_REVIEWER: "on",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "synthetic-reviewer",
+    }, NOW, (path) => { reads.push(path); return ledger("2026-09-03", path.endsWith("planner") ? 2.8 : 4); });
+    const byId = new Map(rows.map(row => [row.id, row]));
+    expect(reads).toEqual(["synthetic-planner", "synthetic-reviewer"]);
+    expect(byId.get("credit-claude-provider")?.forYou).toMatch(/unknown/i);
+    expect(byId.get("credit-planner")?.forYou).toMatch(/low.*\$0\.20 remaining/i);
+    expect(byId.get("credit-reviewer")?.forYou).toMatch(/exhausted.*\$0\.00 remaining/i);
+    expect(byId.get("credit-gemini-scout")?.forYou).toMatch(/low.*\$1\.00 remaining/i);
+    expect(byId.get("credit-gemini-video")?.forYou).toMatch(/exhausted.*0 seconds remaining/i);
+    for (const id of ["credit-meaning-judge","credit-person-reader","credit-second-reader","credit-youtube","credit-openalex","credit-infoaccess","credit-apify","credit-venice","credit-user-app","credit-user-balance"]) expect(byId.has(id),id).toBe(true);
+    expect(JSON.stringify(rows)).not.toMatch(/synthetic-(?:planner|reviewer)|0000000000000000|account_calls/);
+  });
+});

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { ownerCreditRowsFromEnv } from "./credit-monitor.js";
 
 import type {
   ActiveResearchAccount,
@@ -63,6 +64,8 @@ export interface AtlasServerFeatures {
    * (docs/switches.json) whose who is dev, in its order. Null or absent when the list is unavailable.
    */
   devOnlyFeatures?: readonly string[] | null;
+  /** Owner-only read-only credit inventory; never included in ordinary-account results. */
+  ownerCreditRows?: readonly AtlasFeatureRow[];
 }
 
 /** The signed-in person's research account, as inspect reports it, with its own switches. */
@@ -113,7 +116,7 @@ export interface AtlasFeaturesRuntime {
   /** The research access service's reads by account key: the connector's own, through the same access role. */
   research: Pick<ResearchContributorAccessService, "inspectByAccountKey" | "activeAccountByKey">;
   /** The server's features, read for each page. */
-  server: () => Promise<AtlasServerFeatures>;
+  server: (includeOwnerCredits?: boolean, now?: Date) => Promise<AtlasServerFeatures>;
   /** The research account keys of AskRigor's owner, derived once from the owner's subjects. */
   ownerAccountKeys: ReadonlySet<string>;
   /** The dev accounts' references, as the connector reads them. */
@@ -136,7 +139,8 @@ export async function loadAtlasAccountFeatures(runtime: AtlasFeaturesRuntime, ac
   Promise<AtlasAccountFeatures> {
   if (accountKey === null) return { state: "sign-in-again" };
   try {
-    const [account, server] = await Promise.all([researchAccountOf(runtime, accountKey), runtime.server()]);
+    const [account, server] = await Promise.all([researchAccountOf(runtime, accountKey),
+      runtime.server(runtime.ownerAccountKeys.has(accountKey), now)]);
     return { state: "shown", rows: atlasFeatureRows(account, server, now) };
   } catch {
     return { state: "unavailable" };
@@ -482,6 +486,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       limit: `The owner set a ceiling of ${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} a day for the paid Claude ` +
         "features together; the draft reviewer starts only if all their configured daily caps fit within it.",
     },
+    ...(account.owner ? server.ownerCreditRows ?? [] : []),
   ];
 }
 
@@ -525,7 +530,8 @@ function configured(read: () => unknown): boolean {
  * budget and the video ledger for each page (a ledger that cannot be read gives null), and the meaning judge and shared
  * answers from the process's own instances. No value of a secret leaves this function: only whether each is set.
  */
-export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env): () => Promise<AtlasServerFeatures> {
+export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env):
+  (includeOwnerCredits?: boolean, now?: Date) => Promise<AtlasServerFeatures> {
   const redditReader = configured(() => redditReaderFromEnv(env));
   const youtube = (env.YOUTUBE_API_KEY ?? "").trim() !== "";
   const ownerLibrary = configured(() => infoAccessClientFromEnv(env));
@@ -534,7 +540,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
   const gemini = (env.ASKRIGOR_GEMINI_API_KEY ?? "").trim() !== "" && geminiKeyDeclaredUnbilled(env) &&
     researchReceiptSecretFromEnv(env) !== undefined;
   const devOnlyFeatures = devOnlyFeaturesFromRegistry();
-  return async () => {
+  return async (includeOwnerCredits = false, now = new Date()) => {
     const [aiBudgetLeftNanoUsd, videoSecondsLeft] = gemini
       ? await Promise.all([
         geminiScoutBudgetLeftNanoUsd(env).catch(() => null),
@@ -543,7 +549,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       : [null, null];
     const judge = meaningJudgeFromEnv();
     const planner = researchPlannerFromEnv(judge.enabled ? judge.dailyCapUsd : undefined);
-    return {
+    const features: AtlasServerFeatures = {
       redditReader,
       youtube,
       gemini,
@@ -557,5 +563,6 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       findingsLibrary,
       devOnlyFeatures,
     };
+    return includeOwnerCredits ? { ...features, ownerCreditRows: ownerCreditRowsFromEnv(features, env, now) } : features;
   };
 }
