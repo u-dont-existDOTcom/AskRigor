@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   RELATED_PROPOSAL_KEY_KINDS,
@@ -359,7 +360,7 @@ const proposalPageCursorSchema = z.object({
   viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
   byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   mode: z.enum(["inspect", "decision"]),
-  check: z.string().regex(/^[a-f0-9]{12}$/u),
+  check: z.string().regex(/^[a-f0-9]{8}$/u),
 }).strict();
 type ProposalPageCursor = z.infer<typeof proposalPageCursorSchema>;
 
@@ -738,10 +739,11 @@ function successfulResult(
  */
 const OWNER_REVIEW_PAGE_BUDGET = MCP_RESULT_MAX_BYTES - 1_024;
 
-// A short transcription check, not an authorization token. The owner gate and current view hash still apply.
+// CRC32 detects a mistyped marker, not a password or authorization token. The owner gate and
+// full SHA-256 view identity still apply.
 function pageMarkerCheck(marker: Omit<ProposalPageCursor, "check">): string {
-  return createHash("sha256").update(JSON.stringify([marker.viewSha256, marker.byteStart, marker.mode]), "utf8")
-    .digest("hex").slice(0, 12);
+  return crc32(Buffer.from(JSON.stringify([marker.viewSha256, marker.byteStart, marker.mode]), "utf8"))
+    .toString(16).padStart(8, "0");
 }
 
 function pageOwnerReviewProposal(

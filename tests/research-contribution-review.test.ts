@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
@@ -303,7 +304,8 @@ describe("exact owner review proposal paging through the registered tool", () =>
     for (const marker of [
       { ...page.next!, byteStart: changedOffset },
       { ...page.next!, mode: "decision" },
-      { ...page.next!, check: "0".repeat(12) },
+      { ...page.next!, check: (page.next!.check[0] === "0" ? "1" : "0") + page.next!.check.slice(1) },
+      { ...page.next!, viewSha256: (page.viewSha256[0] === "0" ? "1" : "0") + page.viewSha256.slice(1) },
     ]) {
       expect((await review({ ...continuation, later_inputs: { reviewPage: marker } }, auth(OWNER))).structuredContent)
         .toMatchObject({ error: { code: "invalid_request", message: expect.stringContaining("marker check does not match") } });
@@ -312,7 +314,7 @@ describe("exact owner review proposal paging through the registered tool", () =>
     const middle = exact.findIndex((byte) => (byte & 0xc0) === 0x80);
     expect(middle).toBeGreaterThan(0);
     const middleMarker = { ...page.next!, byteStart: middle,
-      check: createHash("sha256").update(JSON.stringify([page.viewSha256, middle, page.next!.mode]), "utf8").digest("hex").slice(0, 12) };
+      check: crc32(Buffer.from(JSON.stringify([page.viewSha256, middle, page.next!.mode]), "utf8")).toString(16).padStart(8, "0") };
     expect((await review({ ...continuation, later_inputs: { reviewPage: middleMarker } }, auth(OWNER))).structuredContent)
       .toMatchObject({ error: { code: "invalid_request", message: expect.stringContaining("page offset is invalid") } });
     store.seed({ ...proposal, createdAt: "2026-09-01T02:58:00.000Z" });

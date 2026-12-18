@@ -29,9 +29,9 @@ UTF-8 JSON fragments in proposalPage, including the view digest, existing
 payload digest, proposal ID, byte boundaries and total size. Both structured data and text give the exact status nextCall and numeric
 contiguity instructions: start at zero, each start equals the preceding end,
 the final end equals totalBytes, and all view hashes match. Concatenate the
-fragments unchanged; no model-side SHA computation required. A 12-hex
+fragments unchanged; no model-side SHA computation required. An 8-hex CRC32
 transcription check binds the view hash, start and mode; it is not an
-authorization credential. Fragments cannot cut a UTF-8 scalar. Measure each client view as the other tools do, with 1 KiB headroom below
+authorization credential. The separate SHA-256 view identity remains unchanged. Fragments cannot cut a UTF-8 scalar. Measure each client view as the other tools do, with 1 KiB headroom below
 MCP_RESULT_MAX_BYTES for the unshaped text plus data (the text-only copy and
 structured-only view). Preserve the ChatGPT combined JSON size check; for other
 clients the whole shaped reply stays below 150,000 bytes. Every continuation reauthenticates against the
