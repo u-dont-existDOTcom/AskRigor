@@ -89,6 +89,21 @@ type Index = {
 };
 type Tables = { tables: Pick<TableFactsTable, "table_id" | "cells" | "decimal_mark" | "anchor_block_id">[] };
 
+function sameLocation(first: Ref, second: Ref): boolean {
+  return "block_id" in first
+    ? "block_id" in second && first.block_id === second.block_id
+    : "cell" in second && first.table_id === second.table_id && first.cell === second.cell;
+}
+
+type Located = { ref: Ref; source: string; start: number };
+
+function exactPair(left: Located, right: Located, gap: RegExp): boolean {
+  const end = left.start + left.ref.printed.length;
+  return sameLocation(left.ref, right.ref) && left.start >= 0 && right.start >= end &&
+    left.source.startsWith(left.ref.printed, left.start) && right.source.startsWith(right.ref.printed, right.start) &&
+    gap.test(left.source.slice(end, right.start));
+}
+
 function role(check: Check, i: number): Parameters<typeof verifyStudyLiteral>[3] {
   switch (check.kind) {
     case "rate":
@@ -191,20 +206,25 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       return skip("overlapping_locations");
     const evidence: Ref[] = [];
     const values: string[] = [];
-    for (const [i, ref] of c.refs.entries()) {
+    const locations: Located[] = [];
+    for (const ref of c.refs) {
       const source = material(ref);
       if (source === undefined) return skip("missing_or_ambiguous_source");
       const start = ref.start ?? source.indexOf(ref.printed);
       if (ref.start === undefined && start >= 0 && source.indexOf(ref.printed, start + 1) !== -1)
         return skip("supply_start_for_repeated_literal");
-      const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified);
+      locations.push({ ref, source, start });
+    }
+    // Only the two explicitly selected limits may share a dash. The estimate,
+    // both outer boundaries and all other comparisons still use the normal checks.
+    const dashed = c.kind === "interval" && locations.length === 3 &&
+      exactPair(locations[1], locations[2], /^\s*[-–]\s*$/u);
+    for (const [i, { ref, source, start }] of locations.entries()) {
+      const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
+        { left: dashed && i === 2, right: dashed && i === 1 });
       if ("detail" in value) return skip(value.detail);
       const overlaps = evidence.some((other) => {
-        const same =
-          "block_id" in ref
-            ? "block_id" in other && ref.block_id === other.block_id
-            : "cell" in other && ref.table_id === other.table_id && ref.cell === other.cell;
-        return same && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;
+        return sameLocation(ref, other) && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;
       });
       if (overlaps) return skip("overlapping_locations");
       evidence.push({ ...ref, start });

@@ -51,7 +51,8 @@ export function verifyStudyLiteral(
   start: number,
   printed: string,
   role: Role,
-  decimalPointVerified = false
+  decimalPointVerified = false,
+  pairedBoundary: { left?: boolean; right?: boolean } = {}
 ): StudyLiteralResult {
   if (
     !Number.isSafeInteger(start) ||
@@ -72,8 +73,8 @@ export function verifyStudyLiteral(
   // offsets, signs, mathematical operators and the exact printed literal.
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
   if (
-    ambiguousLeft(punctuation(text.slice(0, start))) ||
-    ambiguousRight(punctuation(text.slice(start + printed.length)), role)
+    (!pairedBoundary.left && ambiguousLeft(punctuation(text.slice(0, start)))) ||
+    (!pairedBoundary.right && ambiguousRight(punctuation(text.slice(start + printed.length)), role))
   ) {
     return { detail: "ambiguous_numeric_neighbour" };
   }

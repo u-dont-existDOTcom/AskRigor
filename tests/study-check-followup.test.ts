@@ -24,3 +24,18 @@ describe("follow-up F1: actionable literal refusals", () => {
     expect(compare("Mean 1.234, other 2.5; difference 3.5.", "mean_difference", ["1.234", "2.5", "3.5"])).toMatchObject({ outcome: "skip", detail: "ambiguous_numeric_form" });
   });
 });
+
+describe("follow-up F2: a dash between the declared interval limits", () => {
+  it.each(["–", "-", " – ", " - "])("admits only the exact pair joined by %s (main skipped it)", dash => {
+    expect(compare("HR 0.75 (95% CI 0.60" + dash + "0.94)", "interval", ["0.75", "0.60", "0.94"])).toMatchObject({ outcome: "compatible" });
+    expect(compare("HR 0.98 (95% CI 1.02" + dash + "1.30)", "interval", ["0.98", "1.02", "1.30"])).toMatchObject({ outcome: "review", detail: "outside_after_rounding" });
+  });
+  it("retains ordinary intervals, signed limits and compound-expression refusals", () => {
+    for (const s of ["0.60 to 0.94", "0.60, 0.94", "0.60; 0.94"])
+      expect(compare("HR 0.75 (" + s + ")", "interval", ["0.75", "0.60", "0.94"]).outcome).toBe("compatible");
+    expect(compare("difference −1.2 (−2.0–−0.4)", "interval", ["−1.2", "−2.0", "−0.4"]).outcome).toBe("compatible");
+    for (const s of ["0.60–0.94–1.2", "0.1–0.60–0.94", "0.60/0.94", "0.60±0.94"])
+      expect(compare("HR 0.75 (" + s + ")", "interval", ["0.75", "0.60", "0.94"]).outcome).toBe("skip");
+    expect(compare("0.60–0.94 and difference 0.34", "mean_difference", ["0.94", "0.60", "0.34"]).outcome).toBe("skip");
+  });
+});

@@ -41,7 +41,7 @@ Confirm the same basis and method only after checking meaning and roles. The ser
 | `partition_rate` | Count, percentage, counts of all remaining categories | The denominator is the sum of the selected count and its complements. |
 | `repeated_count` | Two counts | The same count in two places. |
 | `repeated_fraction` | Two complete fractions, or count, total, complete fraction | Compares counts only with the same positive denominator. |
-| `interval` | Estimate, lower limit, upper limit | For conventional two-sided intervals expected to contain the estimate. |
+| `interval` | Estimate, lower limit, upper limit | For conventional two-sided intervals expected to contain the estimate; a hyphen or en dash may separate the two exact selected limits in the same block or cell. |
 | `mean_difference` | First mean, second mean, reported difference | First minus second on the original scale, with printed rounding. |
 | `coverage` | Total, then the parts | Checks whether the category counts exhaust that total. |
 
