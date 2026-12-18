@@ -14,11 +14,14 @@ export function dailyLedgerReading(path: string | undefined, now: Date,
     // Read the fields common to the existing ledger and the account-ceiling-removal draft.
     // Account counts aren't needed for this monitor. Do not return or log them.
     const snapshot = JSON.parse(read(path.trim())) as { schema_version?: unknown; utc_day?: unknown; spent_usd?: unknown } | null;
-    if (snapshot?.schema_version !== 1 || snapshot.utc_day !== now.toISOString().slice(0, 10) ||
+    if (snapshot?.schema_version !== 1 || typeof snapshot.utc_day !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(snapshot.utc_day) ||
+      new Date(snapshot.utc_day).toISOString().slice(0, 10) !== snapshot.utc_day ||
+      snapshot.utc_day > now.toISOString().slice(0, 10) ||
       typeof snapshot.spent_usd !== "number" || !Number.isFinite(snapshot.spent_usd) || snapshot.spent_usd < 0) {
       return { state: "unknown" };
     }
-    return { state: "current", usedUsd: snapshot.spent_usd };
+    return { state: "current", usedUsd: snapshot.utc_day === now.toISOString().slice(0, 10) ? snapshot.spent_usd : 0 };
   } catch { return { state: "unknown" }; }
 }
 

@@ -7,12 +7,13 @@ const ledger = (day: string, spent: unknown) => JSON.stringify({
 });
 
 describe("private credit monitoring, no provider calls", () => {
-  it("retains only a current-day aggregate from a known state version", () => {
+  it("retains only a current-day aggregate, resetting a valid earlier day to zero", () => {
     const read = (day: string, spent: unknown) => () => ledger(day, spent);
     expect(dailyLedgerReading("fake", NOW, read("2026-09-03", 1.25))).toEqual({ state: "current", usedUsd: 1.25 });
     expect(dailyLedgerReading("fake", NOW, () => JSON.stringify({schema_version: 1, utc_day: "2026-09-03", spent_usd: 0})))
       .toEqual({ state: "current", usedUsd: 0 });
-    for (const day of ["2026-09-02", "2026-09-04"]) {
+    expect(dailyLedgerReading("fake", NOW, read("2026-09-02", 1.25))).toEqual({ state: "current", usedUsd: 0 });
+    for (const day of ["2026-09-04", "2026-02-30", "yesterday", "2026-9-2"]) {
       expect(dailyLedgerReading("fake", NOW, read(day, 1.25))).toEqual({ state: "unknown" });
     }
     for (const spent of [-1, "1.25", null, Infinity]) {

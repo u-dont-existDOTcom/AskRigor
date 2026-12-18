@@ -2292,7 +2292,8 @@ While it is off, the pages show no participation form or sign-in link and keep n
   owner account gets additional credit rows. The page reads the current UTC
   day's aggregate spend from the existing planner and reviewer state files
   (where configured) and displays local cap, amount used or held and remaining
-  amount; missing, stale, malformed or unreadable values are labelled unknown.
+  amount; a valid earlier UTC day means zero spent today. Missing, future-dated,
+  malformed or unreadable values are labelled unknown.
   No account counts, digests, file paths, credentials or research content are
   returned. The existing Gemini ledgers are reused. Provider balances and
   inaccessible quotas are labelled unknown, not estimated from a cap. No new
