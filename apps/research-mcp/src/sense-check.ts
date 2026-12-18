@@ -136,6 +136,11 @@ const CALLER_LINE = "The sense check uses readers you run. Start either reader o
   "a list of objects with id and quotes. Set id to f plus the finding's position in the original first reply, " +
   "starting at f1. Skip unusable findings without renumbering. Give only exact quotation strings in quotes. " +
   "Withhold the first reader's IDs, quote roles, classification, reason and proposed fix. " +
+  "If the usable candidates are unclear, submit the same passing draft with mode prepare_second and first alone " +
+  "(with the binding fields below). No initial attempt is consumed. Copy sense_check.second_candidates exactly " +
+  "as candidates into the first reader's literal JSON object, keeping its question, question_source and answer " +
+  "unchanged. If the list is empty, no second reader is needed: send mode caller with first alone. A mismatched second-reader input returns the " +
+  "same candidate list without consuming the attempt; correct the packet before getting and submitting a verdict. " +
   "Use an installed claude, codex or gemini CLI as a reader only if the person has authorized that provider to see " +
   "these words and you have checked that the run uses the person's subscription. Check as follows: for claude, " +
   "before supplying the question or draft, run claude auth status --json with empty stdin in the same execution environment " +
@@ -218,7 +223,7 @@ export const senseCheckResultSchema = z.strictObject({
   reason_code: z.enum(["reviewed", "invalid_declaration", "unbound_input", "reader_unavailable", "no_server_reader",
     "ordinary_not_ready", "research_pending",
     "already_attempted", "not_rechecked_revision", "capacity", "history_unavailable", "history_mismatch",
-    "repair_already_attempted", "invalid_repair_response", "repair_input_ready"]),
+    "repair_already_attempted", "invalid_repair_response", "repair_input_ready", "second_input_ready"]),
   draft_sha256: z.string(),
   input_sha256: z.string(),
   rubric_id: z.string(),
@@ -226,6 +231,7 @@ export const senseCheckResultSchema = z.strictObject({
   review_id: z.string().optional(),
   previous_outcome: z.enum(["pending", "complete", "partial", "unavailable"]).optional(),
   repair_input: z.string().optional(),
+  second_candidates: z.array(z.strictObject({ id, quotes: z.array(z.string()) })).optional(),
   // AskRigor reads nothing itself, so every reader is one the caller declares; the declaration is not authenticated.
   readers: z.array(z.strictObject({ stage: z.enum(["first", "second", "repair"]),
     origin: z.literal("caller_declared"), company, model: z.string().optional() })),
@@ -244,6 +250,7 @@ const repairFields = { prior_answer: z.string(), prior_result: senseCheckResultS
 const requestSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("caller"), first: senseCheckFirstReply.extend(binding),
     second: senseCheckSecondReply.extend(binding).optional() }),
+  z.strictObject({ mode: z.literal("prepare_second"), first: senseCheckFirstReply.extend(binding) }),
   z.strictObject({ mode: z.literal("prepare_repair"), ...repairFields }),
   z.strictObject({ mode: z.literal("repair"), ...repairFields, review: senseCheckRepairReply.extend(binding) }),
 ]);
@@ -291,10 +298,14 @@ export function splitSenseCheck(input: Record<string, unknown>): {
   return { ordinary: withoutLater, envelope };
 }
 
+function secondCandidates(candidates: Candidate[]) {
+  return candidates.map(({ position, quotes }) => ({ id: `f${position}`, quotes: quotes.map(({ text }) => text) }));
+}
+
 export function senseCheckInput(question: string | null, answer: string, source: QuestionSource = question === null ? "none" : "asked",
   candidates?: Candidate[]): string {
   return JSON.stringify({ question, question_source: source, answer, ...(candidates === undefined ? {} : {
-    candidates: candidates.map(({ position, quotes }) => ({ id: `f${position}`, quotes: quotes.map(({ text }) => text) })),
+    candidates: secondCandidates(candidates),
   }) });
 }
 
@@ -559,32 +570,55 @@ export async function checkSense(raw: unknown, answer: string, question: string 
     return result;
   }
   const history = options.history ?? senseCheckHistory;
+  const historyInput = senseDigest([SENSE_CHECK_RUBRIC_ID, result.input_sha256]);
+  const unavailable = (blocked: NonNullable<ReturnType<SenseCheckHistory["inspectInitial"]>>) => {
+    result.reason_code = blocked.reason;
+    if (blocked.outcome !== undefined) result.previous_outcome = blocked.outcome;
+    result.limits.push(blocked.reason === "capacity" ? "The sense-check history is full; no new reading was started."
+      : blocked.reason === "already_attempted" ? "The initial sense check was already attempted; this call did not recheck the answer."
+      : "This draft or question changed after the initial reading. It was not rechecked. Use the one bound repair check if available.");
+    return result;
+  };
   if (key !== undefined) {
-    const reservation = history.begin(key, senseDigest([SENSE_CHECK_RUBRIC_ID, result.input_sha256]));
-    if ("reason" in reservation) {
-      result.reason_code = reservation.reason;
-      if (reservation.outcome !== undefined) result.previous_outcome = reservation.outcome;
-      result.limits.push(reservation.reason === "capacity" ? "The sense-check history is full; no new reading was started."
-        : reservation.reason === "already_attempted" ? "The initial sense check was already attempted; this call did not recheck the answer."
-        : "This draft or question changed after the initial reading. It was not rechecked. Use the one bound repair check if available.");
-      return result;
+    const blocked = history.inspectInitial(key, historyInput);
+    if (blocked !== undefined) return unavailable(blocked);
+  }
+  const grounded = ground(caller.first, answer);
+  const candidates = grounded.flatMap(({ position, quotes, problem }) =>
+    quotes !== undefined && problem === undefined ? [{ position, quotes }] : []);
+  const secondReply = caller.mode === "caller" ? caller.second : undefined;
+  const mismatch = secondReply !== undefined &&
+    !bound(secondReply, senseCheckInput(question, answer, source, candidates));
+  if (caller.mode === "prepare_second" || mismatch) {
+    // Do not reserve an attempt for transport preparation or an unbound second packet. No reading is recorded,
+    // so return only the exact candidate array: no readers, notes, first diagnosis or copy of the draft.
+    result.second_candidates = secondCandidates(candidates);
+    if (caller.mode === "prepare_second") {
+      result.reason_code = "second_input_ready";
+      result.limits.push(candidates.length === 0
+        ? "The first reading has no usable candidates, so no second reader is needed. No initial attempt was consumed; send mode caller with first alone to record the initial reading."
+        : "The exact second-reader candidates are ready; no initial attempt was consumed. Add second_candidates as candidates to the unchanged first-reader input.");
+    } else {
+      result.reason_code = "unbound_input";
+      result.limits.push("The second reader's declared input or rubric does not match this draft and candidate quotations.");
+      result.limits.push("No initial attempt was consumed. Get a verdict on the corrected packet (second_candidates as candidates), or send mode caller with first alone to record a first-only reading.");
     }
+    return result;
+  }
+  if (key !== undefined) {
+    const reservation = history.begin(key, historyInput);
+    if ("reason" in reservation) return unavailable(reservation);
     result.review_id = reservation.id;
   }
   questionLimit(result);
   // Reserve before assessing and always finish the record. No raw drafts/results enter history.
   try {
     declaredReader(result, "first", caller.first);
-    const grounded = ground(caller.first, answer);
-    const candidates = grounded.flatMap(({ position, quotes, problem }) =>
-      quotes !== undefined && problem === undefined ? [{ position, quotes }] : []);
     let second: Second | undefined;
-    if (caller.second !== undefined) {
-      if (!bound(caller.second, senseCheckInput(question, answer, source, candidates))) {
-        result.limits.push("The second reader's declared input or rubric does not match this draft and candidate quotations.");
-      } else if (!independent(caller.first.company, caller.second.company)) {
+    if (secondReply !== undefined) {
+      if (!independent(caller.first.company, secondReply.company)) {
         result.limits.push("The declaration did not identify two different reader companies.");
-      } else { declaredReader(result, "second", caller.second); second = caller.second; }
+      } else { declaredReader(result, "second", secondReply); second = secondReply; }
     }
     return assess(result, caller.first, grounded, second);
   } finally {

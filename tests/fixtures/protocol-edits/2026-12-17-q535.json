@@ -2,23 +2,23 @@
   "purpose": "Owner answer 535 1a 2a (17 Dec 2026): exact approved HRP read-depth and public-copy search sentences; final-check note is advisory only. Candidate for the confirmation try, not a release.",
   "hrp": {
     "from": {
-      "version": "20.6.54",
-      "revisionDate": "2026-12-03",
-      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+      "version": "20.6.57",
+      "revisionDate": "2026-12-17",
+      "sha256": "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
     },
     "to": {
-      "version": "20.6.55",
-      "revisionDate": "2026-12-17",
-      "sha256": "ba21041a04ea2c70b93a67fb525c366c5f89af89a02b4c7830686535c8a4523c"
+      "version": "20.6.58",
+      "revisionDate": "2026-12-18",
+      "sha256": "5b090be804453a7bce73f23c2a95a8ff76f544a0ff020f29f96974f82bf0e4bb"
     },
     "edits": [
       [
-        "<Protocol name=\"HRP\" version=\"20.6.54\" revisionDate=\"2026-12-03\"",
-        "<Protocol name=\"HRP\" version=\"20.6.55\" revisionDate=\"2026-12-17\""
+        "<Protocol name=\"HRP\" version=\"20.6.57\" revisionDate=\"2026-12-17\"",
+        "<Protocol name=\"HRP\" version=\"20.6.58\" revisionDate=\"2026-12-18\""
       ],
       [
-        "<RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">",
-        "<RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Owner answer 535 1a 2a (2026-12-17): StudyReadDepthDisclosure says to qualify reported statistical\n   results beside them when the analysis behind them was not seen or named. MandatoryProviderNeutralFullTextEscalation\n   says to run the exact public-copy search before requesting a lead receipt and list only searches actually run.\n   The final check's blocking scope is unchanged.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">"
+        "<RevisionHistory>\n  <Revision version=\"20.6.57\" priority=\"Critical\">",
+        "<RevisionHistory>\n  <Revision version=\"20.6.58\" priority=\"High\">\n   Owner answer 535 1a 2a (2026-12-17): StudyReadDepthDisclosure says to qualify reported statistical\n   results beside them when the analysis behind them was not seen or named. MandatoryProviderNeutralFullTextEscalation\n   says to run the exact public-copy search before requesting a lead receipt and list only searches actually run.\n   The final check's blocking scope is unchanged.\n  </Revision>\n  <Revision version=\"20.6.57\" priority=\"Critical\">"
       ],
       [
         "   happened.\n   Say who paid for each key study,",

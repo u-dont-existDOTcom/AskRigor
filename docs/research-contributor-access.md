@@ -680,7 +680,7 @@ do; and `finalize_research` says every round, in its text and in `other_provider
 tool list and every structured field but `other_providers` are the same either way; with the switch off every text is as
 before (`tests/plain-guidance.test.ts` compares each with main's).
 
-### The health-and-safety declaration (owner answer 482c, 9 December 2026; built, switched off, not released)
+### The health-and-safety declaration (owner answer 482c, 9 December 2026; released 17 December 2026 at `trial`, owner answer 532 2a)
 
 Where `ASKRIGOR_HEALTH_DECLARATION` holds for the account, `inspect` asks for `later_inputs.health_question` with
 `register_plain_answer`, and again with `finalize_research` (`HEALTH_QUESTION_REQUEST` in

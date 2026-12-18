@@ -661,9 +661,11 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
 
     // Pass the ordinary W33 quota and byte limit on this same UTC day, retaining the complete old-limit-plus payload.
     for (let i = 6; i <= 206; i++) assert.equal(await store.append(call(ordinary, i, time), false), true);
-    const large = { ...call(ordinary, 207, time), result: { text: "synthetic ☕".repeat(30_000) } };
+    const large = { ...call(ordinary, 207, time), route: "/mcp/lean", result: { text: "synthetic ☕".repeat(30_000) } };
     assert.equal(await store.append(large, false), true);
-    assert.deepEqual((await store.steps(ordinary, "all", { from: large.receivedAt }))[0]?.result, large.result);
+    const largeStep = (await store.steps(ordinary, "all", { from: large.receivedAt }))[0];
+    assert.deepEqual(largeStep?.result, large.result);
+    assert.equal(largeStep?.route, "/mcp/lean");
     const failed = call(ordinary, 208, time);
     await assert.rejects(store.append({ ...failed, outcome: "invalid-for-test" }, false), { code: "23514" });
     await store.noteFailure(ordinary, false, failed.receivedAt, failed.callId);

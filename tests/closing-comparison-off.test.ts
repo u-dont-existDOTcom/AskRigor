@@ -7,18 +7,18 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { comparable, OFF_CASES, OPTIONS, withQ535SavedNote } from "./helpers/closing-comparison-cases.js";
+import { comparable, expectedLeadSearchWording, OFF_CASES, OPTIONS, withQ535SavedNote } from "./helpers/closing-comparison-cases.js";
 
 const FIXTURE = new URL("./fixtures/closing-comparison-off.json", import.meta.url);
 
 describe("owner answer 416a's switch, off", () => {
-  it("preserves the exact pre-switch result apart from the later owner-approved q535 note", () => {
+  it("preserves the exact pre-switch result apart from the approved lead-search wording and q535 note", () => {
     const results = Object.fromEntries(OFF_CASES.map(({ name, call }) =>
       [name, comparable(finalizeResearch(call, OPTIONS) as unknown as Record<string, unknown>)]));
     const written = `${JSON.stringify(results, null, 2)}\n`;
-    const saved = JSON.parse(readFileSync(FIXTURE, "utf8"));
+    const saved = JSON.parse(readFileSync(FIXTURE, "utf8")) as Record<string, Record<string, unknown>>;
     const expected = Object.fromEntries(Object.entries(saved).map(([name, result]) =>
-      [name, withQ535SavedNote(name, result as Parameters<typeof withQ535SavedNote>[1])]));
+      [name, withQ535SavedNote(name, expectedLeadSearchWording(result) as Parameters<typeof withQ535SavedNote>[1])]));
     expect(written).toBe(`${JSON.stringify(expected, null, 2)}\n`);
   });
 });

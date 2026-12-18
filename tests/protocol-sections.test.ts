@@ -11,6 +11,7 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoSixMethodRules } from "./helpers/undo-six-method-rules.js";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
@@ -244,7 +245,10 @@ describe("protocol sections", () => {
     const summary = (sections: typeof hrp.sections, name: string) =>
       sections.find((section) => section.name === name)!.summary;
 
-    expect(summary(hrp.sections, "StatisticalAndClinicalInterpretation")).toMatch(/^Rules: HardOutcomesFirst, AbsoluteImpact, /u);
+    const prior = protocolSections("hrp", undoSixMethodRules(hrp.text));
+    expect(summary(prior, "StatisticalAndClinicalInterpretation")).toMatch(/^Rules: HardOutcomesFirst, AbsoluteImpact, /u);
+    expect(summary(hrp.sections, "StatisticalAndClinicalInterpretation"))
+      .toMatch(/^Rules: HardOutcomesFirst, MinimalImportantDifferenceAndCoreOutcomes, AbsoluteImpact, /u);
     expect(summary(hrp.sections, "ResearchQuestionAndEstimandGate")).toMatch(/^Rules: OrchestrationHandoff, /u);
     // Its first activation belongs to the nested task_mode_integration block.
     expect(summary(universal.sections, "reasoning_selection"))

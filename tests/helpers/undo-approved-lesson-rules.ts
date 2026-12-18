@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { undoQ535Hrp } from "./undo-q535.js";
+
+import { undoSpreadAndOnePersonTrials } from "./undo-spread-and-one-person-trials.js";
 
 export function undoApprovedLessonRules(text: string): string {
-  text = undoQ535Hrp(text);
+  text = undoSpreadAndOnePersonTrials(text);
   const current = '<Protocol name="HRP" version="20.6.54" revisionDate="2026-12-03"';
   if (!text.includes(current)) return text;
   const record = JSON.parse(readFileSync(new URL("../fixtures/protocol-edits/2026-12-02-approved-lesson-rules.json",

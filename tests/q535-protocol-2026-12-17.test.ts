@@ -41,7 +41,7 @@ describe("Owner answer 535 (draft for confirmation try)", () => {
     expect(manifest).toMatchObject(hrp.to);
     expect(hash(text)).toBe(hrp.to.sha256);
     const prior = undoQ535Hrp(text);
-    expect(hash(prior)).toBe("68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad");
+    expect(hash(prior)).toBe("55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46");
     expect(undoQ535Hrp(prior)).toBe(prior);
     expect(hrp.edits).toHaveLength(4);
     let replay = prior;
@@ -60,7 +60,7 @@ describe("Owner answer 535 (draft for confirmation try)", () => {
         expect(bytes(text, section)).toBe(old);
       }
     }
-    expect(await getProtocolManifest("universal")).toMatchObject({ version: "20.5.49",
-      sha256: "86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31" });
+    expect(await getProtocolManifest("universal")).toMatchObject({ version: "20.5.50",
+      sha256: "c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5" });
   });
 });

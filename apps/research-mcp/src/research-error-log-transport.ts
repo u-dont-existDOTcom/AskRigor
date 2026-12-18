@@ -3,7 +3,7 @@ import type { ServerResponse } from "node:http";
 import { researchRecordMessage, researchRecordReplyText, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
 import type {
   ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore, ResearchFullCallLogEntry,
-  ResearchFullCallLogStore, SignInChallenge, SignInLogFacts,
+  ResearchFullCallLogStore, ResearchLogRoute, SignInChallenge, SignInLogFacts,
 } from "@askrigor/evidence-repository";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
@@ -13,7 +13,7 @@ import {
 import { buildResearchErrorLogEntry, sdkValidationFailure } from "./research-error-log-entry.js";
 import { keepFailedSearchesByDefault } from "./failed-search-preference.js";
 import { observeSearchAttempts, type SearchDiagnostics } from "./research-error-log-attempts.js";
-import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
+import { RESEARCH_OPERATIONS } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
 import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
@@ -120,7 +120,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
 
   constructor(
     private readonly store: ResearchErrorLogStore | undefined,
-    private readonly route: McpSurface,
+    private readonly route: ResearchLogRoute,
     private readonly access?: ResearchContributorAccessService,
     private readonly httpTiming?: { receivedAt: Date; started: number },
     private readonly fullLog?: ResearchFullCallLogStore,

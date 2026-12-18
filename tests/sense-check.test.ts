@@ -87,8 +87,7 @@ describe("the person's AI as the sense-check reader", () => {
     const answer = quotes.join(" ");
     const declaration = declared(answer, [flag(kind, quotes, term)], [review(kind)], "openai", []);
     const result = await checkSense(declaration, answer, question);
-    expect(result).toMatchObject({ status: "partial", fix: [], notes: [{ status: "open" }],
-      readers: [{ stage: "first", origin: "caller_declared" }] });
+    expect(result).toMatchObject({ status: "unavailable", reason_code: "unbound_input", fix: [], notes: [], readers: [] });
     expect(result.limits).toContain("The second reader's declared input or rubric does not match this draft and candidate quotations.");
   });
 
