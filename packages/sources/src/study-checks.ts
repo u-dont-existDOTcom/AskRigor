@@ -258,7 +258,13 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
         { left: (dashed && i === 2) || (colon && i === 1), right: (dashed && i === 1) || (colon && i === 0), meanSpread: c.kind === "mean_difference" && i < 2,
           decimalCommaVerified: c.decimal_comma_verified, sentenceStopVerified: ref.sentence_stop_verified });
-      if ("detail" in value) return skip(value.detail);
+      if ("detail" in value) {
+        // Exact substring occurrence numbers include partial numeric tokens.
+        // Preserve the address and refuse its boundary; never silently advance
+        // to the next occurrence that would happen to parse.
+        return skip(ref.occurrence !== undefined && value.detail === "ambiguous_numeric_neighbour"
+          ? "ambiguous_numeric_occurrence_boundary" : value.detail);
+      }
       const overlaps = evidence.some((other) => {
         return sameLocation(ref, other) && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;
       });

@@ -36,4 +36,16 @@ Same draft at 789d232fb, exact-main comparison 3d17b6bf. These failures share th
 - [x] F2: detached dash touching upper numeral could be its sign; skip, preserve actual dash-paired limits and ordinary signed intervals.
 - [x] F5: require explicit per-reference sentence-stop declaration instead of assuming a decimal split is two counts.
 - [x] F4: refuse both decimal conventions in a single check.
-- [ ] F8: distinct refusal when a supplied exact occurrence has an ambiguous numeric boundary; retain exact addressing.
+- [x] F8: distinct refusal when a supplied exact occurrence has an ambiguous numeric boundary; retain exact addressing.
+
+Replay: 42 targeted rows on exact main source (all four imported files byte-compared with git show 3d17b6bf), reviewed head and final candidate. All nine previously non-skipping main controls are byte-identical; 15 targeted rows change from the reviewed head, only the named points and new explicit sentence-stop inputs. The original 56-line coordinator replay retains every previously non-skipping main sentence outcome/arithmetic; only the formerly implicit sentence-stop acceptance changes from the reviewed head. F8 deliberately does not auto-select the only parseable occurrence: explicit occurrence numbers keep their original substring semantics. Final six-file focused gate: 87 passed.
+
+F9 measurement refreshed solely because the necessary review repair changes the guidance text. Replayed the identical three already cached public PMC source XML files (same three SHA-256s above) in the same in-memory MCP harness; no new fetch or paid call, no product change for the measurement. Exact pages/segments/tables and route count remain unchanged. Results are actual UTF-8 serialized CallToolResult bytes, not estimates:
+
+| PMCID | First result, trial → dev | All results, trial → dev | Largest continuation (both) |
+|---|---:|---:|---:|
+| PMC12837986 | 75,826 → 81,583 | 178,937 → 184,694 | 74,410 |
+| PMC12788596 | 37,465 → 43,222 | 37,465 → 43,222 | none |
+| PMC12833218 | 73,872 → 79,629 | 267,963 → 273,720 | 75,072 |
+
+Updated guidance adds 1,919 structured bytes, 3,838 literal text-block bytes, and 5,757 serialized first-result bytes per paper, or 552 bytes more than the previous draft. No continuation increase. Largest route count 33,935 unchanged; largest actual MCP result 81,583. The earlier figures above describe the earlier head, not this new one. Temporary measurement harness removed again.

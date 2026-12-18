@@ -208,6 +208,18 @@ describe("follow-up F8: exact 1-based occurrence or original UTF-16 offset", () 
     });
     expect(compare(text, "repeated_count", [{ printed: "12", start: 3, occurrence: 1 }, { printed: "12", occurrence: 2 }]).outcome).toBe("compatible");
   });
+  it("names the reviewed partial occurrence, without selecting a later standalone number", () => {
+    const source = "Of 112 patients, 12 (10.7%) responded.";
+    expect(compare(source, "rate", [{ printed: "12", occurrence: 1 }, "10.7", "112"])).toMatchObject({
+      outcome: "skip", detail: "ambiguous_numeric_occurrence_boundary"
+    });
+    expect(compare(source, "rate", [{ printed: "12", occurrence: 2 }, "10.7", "112"])).toMatchObject({
+      outcome: "compatible", evidence: [{ start: source.lastIndexOf("12"), occurrence: 2 }, { printed: "10.7" }, { printed: "112" }]
+    });
+    expect(compare(source, "rate", [{ printed: "12", start: source.indexOf("12") }, "10.7", "112"]).detail).toBe("ambiguous_numeric_neighbour");
+    expect(compare(source, "rate", [{ printed: "12", start: source.lastIndexOf("12") }, "10.7", "112"]).outcome).toBe("compatible");
+    expect(compare(source, "rate", ["12", "10.7", "112"]).detail).toBe("supply_start_or_occurrence_for_repeated_literal");
+  });
   it("refuses ambiguous, miscopied, overlapping and partial occurrences", () => {
     const second = { printed: "12", occurrence: 2 };
     expect(compare(text, "repeated_count", ["12", second]).detail).toBe("supply_start_or_occurrence_for_repeated_literal");
@@ -215,7 +227,7 @@ describe("follow-up F8: exact 1-based occurrence or original UTF-16 offset", () 
     expect(compare(text, "repeated_count", [{ printed: "12", occurrence: 3 }, second]).detail).toBe("literal_not_at_position");
     expect(compare(text, "repeated_count", [second, second]).detail).toBe("overlapping_locations");
     const longer = "1123 baseline; 12 patients; 12 assessed.";
-    expect(compare(longer, "repeated_count", [{ printed: "12", occurrence: 1 }, { printed: "12", occurrence: 2 }]).detail).toBe("ambiguous_numeric_neighbour");
+    expect(compare(longer, "repeated_count", [{ printed: "12", occurrence: 1 }, { printed: "12", occurrence: 2 }]).detail).toBe("ambiguous_numeric_occurrence_boundary");
     expect(compare(longer, "repeated_count", [{ printed: "12", occurrence: 2 }, { printed: "12", occurrence: 3 }]).outcome).toBe("compatible");
     expect(compare("111 initial; 11 patients; 11 assessed.", "repeated_count", [{ printed: "11", occurrence: 2 }, { printed: "11", occurrence: 4 }]).outcome).toBe("skip");
     expect(compare("111 initial; 11 patients; 11 assessed.", "repeated_count", [{ printed: "11", occurrence: 3 }, { printed: "11", occurrence: 4 }]).outcome).toBe("compatible");
