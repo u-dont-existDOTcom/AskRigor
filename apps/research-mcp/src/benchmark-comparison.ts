@@ -9,13 +9,17 @@ const count = z.number().int().nonnegative();
 export const benchmarkComparisonSchema = z.array(z.object({
   total: count.positive(),
   negative_controls: z.boolean(),
+  negatives: count.positive().optional(),
   periods_matched: z.boolean().nullable(),
   rows: z.array(z.object({
     product: z.string().trim().min(1).max(200),
+    tested: z.string().trim().min(1).max(200).optional(),
     hits: count,
     percent: z.string().max(10).regex(/^(?:100(?:\.0{1,6})?|(?:0|[1-9]\d?)(?:\.\d{1,6})?)$/u).optional(),
     recount: count.nullable(),
     rescored: count.nullable(),
+    false_positives: count.nullable().optional(),
+    rescored_false_positives: count.nullable().optional(),
   }).strict()).min(2).max(6),
 }).strict()).min(1).max(6);
 
@@ -27,80 +31,133 @@ function rateMatches(hits: number, total: number, percent: string): boolean {
   return 2n * (error < 0n ? -error : error) <= BigInt(total);
 }
 
-// Unlike broad ingredient names, a benchmark names exact products. Preserve punctuation
-// (e.g. C and C++), including in non-English labels. Never infer identity from substrings.
+// normalizeProductName groups product families for product_corpora. Its punctuation
+// removal would silently count C reviews for C++. Here exact declared labels matter
+// for review coverage only. Tested configurations never need a separate buyer page.
 const label = (s: string) => s.normalize("NFC").trim().toLowerCase();
 
 type Input = Pick<FinalizeResearchInput, "benchmark_comparison" | "commercial_review_applicability" |
   "not_relevant_basis" | "community_evidence" | "answer_draft">;
 type Search = NonNullable<FinalizeResearchInput["community_searches"]>[number];
 
-export function benchmarkNotes(input: Input, mappedReviews: readonly Search[]): CheckRule[] {
-  const sets = input.benchmark_comparison;
+type Comparison = NonNullable<Input["benchmark_comparison"]>[number];
+
+// Arithmetic is independent of buyer evidence. A family can have many tested versions or periods.
+function reviewNotes(input: Input, mappedReviews: readonly Search[]): CheckRule[] {
   const commercial = input.commercial_review_applicability;
-  const products = commercial?.status === "required" ? commercial.products ?? [] : [];
+  if (commercial?.status !== "required" || input.not_relevant_basis === "emergency_before_triage") return [];
+  const labels = (commercial.products ?? []).map(label);
   const notes: CheckRule[] = [];
+  for (const [i, set] of (input.benchmark_comparison ?? []).entries()) {
+    if (set.rows.some((row) => !labels.includes(label(row.product)))) {
+      notes.push(rule`Benchmark ${i + 1} has a product label missing from commercial_review_applicability.products. Check which reviews apply. Record the tested version, settings or period in tested.`);
+    }
+  }
+  if (!labels.length) return notes;
   const reviewed = new Set(mappedReviews.flatMap((site) => (site.review_corpora ?? [])
     .filter((row) => row.item_identity !== undefined && row.item_identity.exact_product > 0 &&
       row.item_identity.exact_product + row.item_identity.variant_unresolved +
         row.item_identity.other_variant_excluded === row.reviews_read)
     .map((row) => label(row.product))));
-  const labels = products.map(label);
-  // Without the optional table, only flag an asymmetric exact match. A general product
-  // class can legitimately be represented by several more specific formulations.
-  const partial = labels.some((name) => reviewed.has(name)) && labels.some((name) => !reviewed.has(name));
-  if (input.not_relevant_basis !== "emergency_before_triage" && (sets || partial)) {
-    if (labels.length < 2 || input.community_evidence !== "researched") {
-      notes.push(rule`For a practical commercial benchmark, declare both products in commercial_review_applicability and look for each one's independent buyer reviews within the requested scope.`);
-    } else {
-      const missing = labels.flatMap((name, i) => reviewed.has(name) ? [] : [i + 1]);
-      if (missing.length) {
-        notes.push(rule`No matching exact-product reviews were declared on a mapped site for product positions ${missing.join(", ")}. Check labels and coverage or explain any access or scope limit. One product's reviews cannot represent another.`);
-      }
+  // Without a table, only an asymmetric exact match warrants this coverage reminder.
+  const missing = labels.flatMap((name, i) => reviewed.has(name) ? [] : [i + 1]);
+  if (missing.length && (input.benchmark_comparison || missing.length < labels.length)) {
+    notes.push(rule`No matching exact-product reviews were declared on a mapped site for product positions ${missing.join(", ")}. Check labels and coverage or explain any access or scope limit. One product's reviews cannot represent another.`);
+  }
+  return notes;
+}
+
+// Half up for a suggested correction. rateMatches above also accepts ties rounded down.
+function rateText(hits: number, total: number, places: number): string {
+  const den = BigInt(total);
+  const n = (BigInt(hits) * 100n * 10n ** BigInt(places) + den / 2n) / den;
+  const digits = String(n).padStart(places + 1, "0");
+  return places ? digits.slice(0, -places) + "." + digits.slice(-places) : digits;
+}
+
+function rowNotes(set: Comparison, index: number, printed: ReadonlySet<string> | undefined): CheckRule[] {
+  const notes: CheckRule[] = [];
+  const { rows, total } = set;
+  for (const [j, row] of rows.entries()) {
+    const where = rule`Benchmark ${index}, row ${j + 1}`;
+    const { hits, recount, rescored, percent } = row;
+    if ([hits, recount, rescored].some((n) => n !== null && n > total)) {
+      notes.push(rule`${where} has a count above the shared denominator. Check the sample.`);
+    }
+    if (recount !== null && recount !== hits) {
+      notes.push(rule`${where} disagrees with the recount (${hits} reported, ${recount} recounted). Reconcile the records before ranking.`);
+    }
+    if (percent === undefined || hits > total) continue;
+    if (!rateMatches(hits, total, percent)) {
+      const corrected = rateText(hits, total, percent.split(".")[1]?.length ?? 0);
+      notes.push(rule`${where} has a percentage inconsistent with its counts. ${hits} of ${total} gives ${corrected}% at that precision. Check the draft and source.`);
+    } else if (printed && !printed.has(percent)) {
+      notes.push(rule`${where} has a percentage missing at that precision. ${hits} of ${total} gives ${percent}%. The draft shows no ${percent} at that precision. Correct any wrong rate. Omit percent only if the draft gives no rate for this product.`);
     }
   }
-  if (!sets) return notes;
-  // Match printed precision across scripts. Only presence is checked here. Which number
-  // belongs to which product, and whether it is a rate, remain the caller's judgment.
+  return notes;
+}
+
+// Differences are first row minus second. Recount discrepancies affect only the
+// disputed rows. Marginal counts cannot supply paired uncertainty or establish a leader.
+function orderNotes(set: Comparison, index: number): CheckRule[] {
+  const changes: string[] = [];
+  const { rows, total } = set;
+  for (const [j, a] of rows.entries()) {
+    const first = a.recount ?? a.hits;
+    if (first > total || a.rescored === null || a.rescored > total) continue;
+    for (let k = j + 1; k < rows.length; k++) {
+      const b = rows[k]!;
+      const second = b.recount ?? b.hits;
+      if (second > total || b.rescored === null || b.rescored > total) continue;
+      if (label(a.product) === label(b.product)) continue;
+      const before = first - second;
+      const after = a.rescored - b.rescored;
+      if (Math.sign(before) === Math.sign(after)) continue;
+      const basis = first !== a.hits || second !== b.hits ? " using the recount" : "";
+      changes.push(`rows ${j + 1} minus ${k + 1}${basis}, ${before} to ${after}`);
+    }
+  }
+  if (!changes.length) return [];
+  return [rule`Benchmark ${index} raw order or tie changes under rescoring (${changes.join("; ")} catches on ${total} items). The leader is unresolved from totals alone. Give paired uncertainty for each difference using item disagreements when available. If uncertainty covers a tie, leave the order unresolved. Report all rules tried and justify the alternative regardless of who benefits. Equal cutoffs can differ in calibration. Give false positives under each rule if tested. Catch rate alone cannot establish accuracy.`];
+}
+
+function controlNotes(set: Comparison, index: number): CheckRule[] {
+  const { negatives, rows } = set;
+  const counts = rows.flatMap((row) => [row.false_positives, row.rescored_false_positives]);
+  if (!set.negative_controls) {
+    return [negatives !== undefined || counts.some((n) => n != null)
+      ? rule`Benchmark ${index} reports negative data despite declaring no negative controls. Reconcile the declaration.`
+      : rule`Benchmark ${index} has no negative controls. Its hit rate cannot establish false positives or overall accuracy.`];
+  }
+  if (negatives !== undefined && counts.some((n) => n != null && n > negatives)) {
+    return [rule`Benchmark ${index} has false positives above the negative sample size. Check both scoring rules.`];
+  }
+  if (negatives === undefined || counts.some((n) => n == null)) {
+    return [rule`Benchmark ${index} tested negatives. Give false positives and denominators under each rule or explain the gap. A catch-rate lead cannot establish an accuracy lead.`];
+  }
+  const comparisons = rows.map((row, j) => `row ${j + 1}, ${row.false_positives} to ${row.rescored_false_positives}`);
+  return [rule`Benchmark ${index} false positives on ${negatives} negatives, original to alternative (${comparisons.join("; ")}). Weigh the cost of each error alongside catch rates.`];
+}
+
+export function benchmarkNotes(input: Input, mappedReviews: readonly Search[]): CheckRule[] {
+  const notes = reviewNotes(input, mappedReviews);
+  if (!input.benchmark_comparison) return notes;
+  // Check presence only. Assigning a printed figure to a particular row still needs a reader.
   const printed = input.answer_draft === undefined ? undefined : new Set(
     withAsciiDigits(input.answer_draft.normalize("NFKC")).replace(/[,·٫]/gu, ".").match(/\d+(?:\.\d+)?/gu));
-  for (const [i, set] of sets.entries()) {
-    const { rows, total } = set;
-    const names = rows.map((row) => label(row.product));
-    const matched = new Set(names).size === names.length && names.every((name) => labels.includes(name));
-    if (!matched) {
-      notes.push(rule`Benchmark ${i + 1} needs distinct product labels matching commercial_review_applicability.products.`);
+  for (const [i, set] of input.benchmark_comparison.entries()) {
+    const { rows } = set;
+    const identities = rows.map((row) => JSON.stringify([label(row.product), label(row.tested ?? "")]));
+    if (new Set(identities).size !== rows.length) {
+      notes.push(rule`Benchmark ${i + 1} repeats a product and tested identity. Specify the distinct versions, settings or periods in tested.`);
     }
-    let consistent = matched;
-    for (const [j, row] of rows.entries()) {
-      if ([row.hits, row.recount, row.rescored].some((n) => n !== null && n > total)) {
-        notes.push(rule`Benchmark ${i + 1}, row ${j + 1} has a count above the shared denominator. Check the sample.`);
-        consistent = false;
-      }
-      if (row.recount !== null && row.recount !== row.hits) {
-        notes.push(rule`Benchmark ${i + 1}, row ${j + 1} disagrees with the recount. Reconcile the original records before ranking.`);
-        consistent = false;
-      }
-      if (row.percent !== undefined && !rateMatches(row.hits, total, row.percent)) {
-        notes.push(rule`Benchmark ${i + 1}, row ${j + 1} has a percentage inconsistent with its counts at the precision shown.`);
-        consistent = false;
-      } else if (row.percent !== undefined && printed && !printed.has(row.percent)) {
-        notes.push(rule`Benchmark ${i + 1}, row ${j + 1} declares a percentage missing at that precision in the draft. Copy the printed rate or omit percent if none is shown.`);
-        consistent = false;
-      }
-    }
+    notes.push(...rowNotes(set, i + 1, printed), ...orderNotes(set, i + 1), ...controlNotes(set, i + 1));
     if (rows.some((row) => row.recount === null)) {
       notes.push(rule`Benchmark ${i + 1} lacks a complete recount. Identify which totals rely on the publisher.`);
     }
     if (rows.some((row) => row.rescored === null)) {
       notes.push(rule`Benchmark ${i + 1} lacks a complete alternative scoring comparison. Explain what could be tested on identical inputs.`);
-    }
-    if (consistent && rows.some(({ hits, rescored }, j) => rescored !== null && rows.slice(j + 1).some((b) =>
-      b.rescored !== null && Math.sign(hits - b.hits) !== Math.sign(rescored - b.rescored)))) {
-      notes.push(rule`Benchmark ${i + 1} changes order or tie under the alternative scoring rule on the same inputs. Show both results and explain the scoring dependence.`);
-    }
-    if (!set.negative_controls) {
-      notes.push(rule`Benchmark ${i + 1} has no negative controls. Its hit rate cannot establish false positives or overall accuracy.`);
     }
     if (set.periods_matched === false) {
       notes.push(rule`Benchmark ${i + 1} compares periods without a confirmed match. Check versions, cohorts, settings and repeated inputs before attributing the change.`);

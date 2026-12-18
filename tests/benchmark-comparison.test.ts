@@ -34,7 +34,7 @@ const notes = (set: TestSet, names = products) => benchmarkNotes({
   commercial_review_applicability: { status: "required", products: names },
   community_evidence: "researched", benchmark_comparison: [set],
 }, [reviews(names)]).map((note) => note.text);
-const stable = { ...sample, periods_matched: null, negative_controls: true,
+const stable = { ...sample, periods_matched: null, negative_controls: false,
   rows: sample.rows.map((row) => ({ ...row, rescored: row.hits })) };
 function request(comparison: unknown, search: ReviewSearch = reviews([products[0]])) {
   return {
@@ -53,42 +53,139 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("matched product benchmarks", () => {
   it("flags changed inputs, missing negative controls and an order reversal independently", () => {
-    expect(notes(sample)).toEqual([expect.stringContaining("changes order"), expect.stringContaining("negative controls"),
+    expect(notes(sample)).toEqual([expect.stringContaining("raw order"), expect.stringContaining("negative controls"),
       expect.stringContaining("without a confirmed match")]);
-    expect(notes(stable)).toEqual([]);
+    expect(notes(stable)).toEqual([expect.stringContaining("negative controls")]);
   });
 
-  it("transfers to spam filters and notices a tie even with large numbers of messages", () => {
+  it("leaves a one-message difference unresolved when rescoring makes a tie", () => {
     const names = ["Courrier direct", "Filtre local"];
     const rows = names.map((product, i) => ({ product, hits: 100001 + i, recount: 100001 + i, rescored: 100000 }));
-    expect(notes({ ...stable, total: 200000, rows }, names)).toEqual([expect.stringContaining("order or tie")]);
+    const finding = notes({ ...stable, total: 200000, rows }, names)[0]!;
+    expect(finding).toContain("-1 to 0 catches on 200000");
+    expect(finding).toContain("leader is unresolved");
+    expect(finding).toContain("paired uncertainty");
   });
 
-  it("catches one item and a wrong percentage even with plausible totals, withholding the disputed order", () => {
+  const diagnostics = (set: TestSet) => notes(set).filter((text) => !text.includes("no negative controls"));
+
+  it("checks counts and percentages separately from rescoring", () => {
     const [a, b] = sample.rows;
-    expect(notes({ ...stable, rows: [{ ...a, recount: a.hits + 1 }, { ...b, percent: "76.7" }] }))
-      .toEqual([expect.stringContaining("disagrees with the recount")]);
-    expect(notes({ ...stable, rows: [{ ...a, percent: "80.8" }, { ...b, percent: "76.70" }] }))
-      .toEqual([expect.stringContaining("percentage inconsistent")]);
-    expect(notes({ ...stable, rows: [{ ...a, rescored: 398 }, b] })).toEqual([expect.stringContaining("above")]);
+    expect(diagnostics({ ...stable, rows: [{ ...a, recount: a.hits + 1 }, { ...b, percent: "76.7" }] }))
+      .toEqual([expect.stringContaining("disagrees with the recount"), expect.stringContaining("using the recount, 14 to -12")]);
+    expect(diagnostics({ ...stable, rows: [{ ...a, percent: "80.8" }, { ...b, percent: "76.70" }] }))
+      .toEqual([expect.stringContaining("percentage inconsistent"), expect.stringContaining("raw order")]);
+    expect(diagnostics({ ...stable, rows: [{ ...a, rescored: 398 }, b] })).toEqual([expect.stringContaining("above")]);
   });
 
   it("uses the exact rounding interval, including ties, and preserves unavailable counts", () => {
     const rows = products.map((product, i) => ({ product, hits: 1, percent: String(12 + i), recount: 1, rescored: 1 }));
-    expect(notes({ ...stable, total: 8, rows })).toEqual([]);
-    expect(notes({ ...stable, total: 8, rows: [{ ...rows[0], recount: null, rescored: null }, rows[1]] }))
+    expect(diagnostics({ ...stable, total: 8, rows })).toEqual([]);
+    expect(diagnostics({ ...stable, total: 8, rows: [{ ...rows[0], recount: null, rescored: null }, rows[1]] }))
       .toEqual([expect.stringContaining("lacks a complete recount"), expect.stringContaining("alternative scoring")]);
   });
 
   it("checks the draft separately from the table, retaining printed precision and other scripts", () => {
     const check = (answer_draft: string) => finalizeResearch({ ...request([sample]), answer_draft }, { secret });
-    expect(check("A 80,76 % B ٧٦٫٦٦٪").notes?.join(" ")).toContain("changes order");
+    expect(check("A 80,76 % B ٧٦٫٦٦٪").notes?.join(" ")).toContain("raw order");
     for (const text of ["A 80.760% B 76.66%", "A 256 of 317 (83.1%) B 76.66%"]) {
       const result = check(text);
       expect(result.notes?.join(" ")).toContain("missing at that precision");
-      expect(result.notes?.join(" ")).not.toContain("changes order");
+      expect(result.notes?.join(" ")).toContain("256 of 317 gives 80.76%");
+      expect(result.notes?.join(" ")).toContain("raw order");
     }
   });
+
+  it("preserves the raw change on the first passing check beside a label or precision correction", () => {
+    const rows = [
+      { product: "Detector A v3", hits: 83, recount: 83, percent: "83", rescored: 64 },
+      { product: "Detector B", hits: 78, recount: 78, percent: "78", rescored: 69 },
+    ];
+    const input = request([{ ...stable, total: 100, rows }], reviews(["Detector A", "Detector B"]));
+    const result = finalizeResearch({ ...input, commercial_review_applicability: {
+      status: "required", products: ["Detector A", "Detector B"] },
+      answer_draft: "Detector A caught 83.0%. Detector B caught 78%." }, { secret });
+    expect(result.status).toMatch(/^ready/);
+    expect(result.next_steps).toEqual([]);
+    const advice = result.notes?.join(" ");
+    for (const words of ["product label missing", "missing at that precision", "raw order", "5 to -5 catches",
+      "item disagreements", "all rules tried", "regardless of who benefits", "calibration", "false positives"]) {
+      expect(advice).toContain(words);
+    }
+    expect(notes({ ...sample, rows: [{ ...sample.rows[0], percent: "83.1" }, sample.rows[1]] }).join(" "))
+      .toContain("raw order");
+  });
+
+  it("compares a valid recount instead of a disputed count and skips pairs with unusable counts", () => {
+    const [a, b] = sample.rows;
+    for (const hits of [220, 318]) {
+      const corrected = notes({ ...sample, rows: [{ ...a, hits }, b] }).join(" ");
+      expect(corrected).toContain("disagrees with the recount");
+      expect(corrected).toContain("using the recount, 13 to -12");
+    }
+    for (const bad of [{ recount: 318 }, { hits: 318, recount: null }, { rescored: 318 }, { recount: 220 }]) {
+      expect(notes({ ...sample, rows: [{ ...a, ...bad }, b] }).join(" ")).not.toContain("raw order");
+    }
+    // A third, unusable row cannot hide a valid comparison between the other two.
+    const third = { ...a, product: "C", rescored: 318 };
+    expect(notes({ ...sample, rows: [a, b, third] }).join(" ")).toContain("raw order");
+  });
+
+  it("keeps false positives on the common negatives separate from catches", () => {
+    const set = { ...sample, negative_controls: true, negatives: 50,
+      rows: sample.rows.map((row, i) => ({ ...row, false_positives: i, rescored_false_positives: i ? 8 : 1 })) };
+    const result = notes(set).join(" ");
+    expect(result).toContain("false positives on 50 negatives");
+    expect(result).toContain("row 2, 1 to 8");
+    expect(result).toContain("Catch rate alone cannot establish accuracy");
+    expect(notes({ ...set, rows: sample.rows }).join(" ")).toContain("under each rule or explain the gap");
+    expect(notes({ ...set, negatives: 5 }).join(" ")).toContain("above the negative sample");
+    expect(notes({ ...set, negative_controls: false }).join(" ")).toContain("despite declaring no negative");
+  });
+
+  it("keeps two periods of one product separate without inferring a pairwise lead", () => {
+    const rows = [17, 96].map((hits, i) => ({ product: products[0], tested: i ? "v3 May" : "v2 April",
+      hits, percent: String(hits), recount: hits, rescored: i ? 10 : 19 }));
+    const set = { ...sample, rows, total: 100 };
+    const result = finalizeResearch({ ...request([set]), answer_draft: "The rates were 17% and 96%.",
+      commercial_review_applicability: { status: "required", products: [products[0]] } }, { secret });
+    const advice = result.notes?.join(" ");
+    expect(advice).toContain("without a confirmed match");
+    expect(advice).not.toMatch(/raw order|product label missing|repeats a product|declare both products/);
+    expect(notes({ ...set, rows: [rows[0], rows[0]] }).join(" ")).toContain("repeats a product");
+    const tested = sample.rows.map((row) => ({ ...row, tested: "v3 (April)" }));
+    expect(notes({ ...sample, rows: tested }).join(" ")).not.toContain("product label missing");
+  });
+
+  it("checks open classifiers when buyer evidence is excluded or unrequested", () => {
+    for (const scope of [{ status: "not_applicable", reason: "Open-source filters, no buyer decision." }, undefined]) {
+      const result = finalizeResearch({ ...request([sample]), commercial_review_applicability: scope,
+        principal_communities: [], community_searches: [], community_evidence: "not_relevant",
+        question_about: "other", not_relevant_basis: "no_real_world_outcome", not_relevant_reason: "Software test." },
+      { secret });
+      const advice = result.notes?.join(" ");
+      expect(advice).toContain("raw order");
+      expect(advice).not.toMatch(/declare both products|product label missing|product positions/);
+    }
+  });
+
+  it.each([["Linen A", "Linen B", false], ["Magnesium tablets A", "Magnesium tablets B", true]] as const)(
+    "without a benchmark, %s gets only a coverage reminder if the other product is missing", (a, b, health) => {
+      const names = [a, b];
+      const question = `Compare buyer experience with ${a} and ${b}.`;
+      for (const covered of [names, [a]]) {
+        const base = request(undefined, reviews(covered));
+        const result = finalizeResearch({ ...base,
+          later_inputs: { ...base.later_inputs, health_question: { touches_health_or_safety: health,
+            reason: health ? "Compare supplement experiences." : "Compare household linens." } },
+          research_target: question, receipts: [atlasLookupFixture(question, { secret })],
+          answer_draft: `Review coverage for ${a} and ${b} is limited.`,
+          commercial_review_applicability: { status: "required", products: names } }, { secret });
+        const advice = result.notes?.join(" ") ?? "";
+        expect(advice).not.toMatch(/benchmark|rescoring|paired uncertainty|negative controls/i);
+        expect(advice.includes("product positions 2.")).toBe(covered.length === 1);
+      }
+    });
 
   it("refuses zero denominators, negative counts and out-of-range percentages without inventing data", () => {
     for (const bad of [{ ...sample, total: 0 }, { ...sample, total: 4.5 },
@@ -98,7 +195,7 @@ describe("matched product benchmarks", () => {
     }
     const rejected = finalizeResearch(request([{ ...sample, total: 0 }]), { secret });
     expect(rejected.notes?.join(" ")).toContain("benchmark_comparison");
-    expect(rejected.notes?.join(" ")).not.toContain("changes order");
+    expect(rejected.notes?.join(" ")).not.toContain("raw order");
   });
 
   it("distinguishes exact reviews from similar labels, unresolved items and inaccessible pages", () => {
@@ -106,8 +203,8 @@ describe("matched product benchmarks", () => {
     expect(check(reviews(products))).not.toContain("No matching exact-product reviews");
     expect(check(reviews(["Detector A", products[1]]))).toContain("product positions 1.");
     const other = { ...sample, rows: [sample.rows[0], { ...sample.rows[1], product: "Unknown" }] };
-    expect(notes(other)).toContainEqual(expect.stringContaining("distinct product labels"));
-    expect(notes(other).join(" ")).not.toContain("changes order");
+    expect(notes(other)).toContainEqual(expect.stringContaining("product label missing"));
+    expect(notes(other).join(" ")).toContain("raw order");
     const variant = reviews(products);
     variant.review_corpora![1].item_identity = { exact_product: 0, variant_unresolved: 8, other_variant_excluded: 0 };
     expect(check(variant)).toContain("product positions 2.");
@@ -160,7 +257,7 @@ describe("matched product benchmarks", () => {
       } });
       expect(spam.isError).not.toBe(true);
       const filterNotes = (spam.structuredContent as FinalizeResearchOutput).notes?.join(" ");
-      expect(filterNotes).toContain("changes order");
+      expect(filterNotes).toContain("raw order");
       expect(filterNotes).toContain("negative controls");
       expect(filterNotes).not.toContain("product positions");
       const baseline = await check(undefined);
@@ -169,12 +266,12 @@ describe("matched product benchmarks", () => {
       expect(result.status).toBe(baseline.status);
       expect(result.next_steps).toEqual([]);
       expect(result.finalization_receipt).toEqual(expect.any(String));
-      expect(result.notes?.join(" ")).toContain("changes order");
+      expect(result.notes?.join(" ")).toContain("raw order");
       expect(result.notes?.join(" ")).toContain("product positions 2.");
       expect(result.notes?.join(" ")).not.toContain("fraud");
       const malformed = await check([{ ...sample, rows: [{ ...sample.rows[0], percent: "101" }, sample.rows[1]] }]);
       expect(malformed.notes?.join(" ")).toContain("whole benchmark_comparison was set aside");
-      expect(malformed.notes?.join(" ")).not.toContain("changes order");
+      expect(malformed.notes?.join(" ")).not.toContain("raw order");
       expect(malformed.status).toBe(baseline.status);
     } finally { await client.close(); await server.close(); }
   });

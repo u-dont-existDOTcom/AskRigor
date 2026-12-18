@@ -162,9 +162,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
     benchmark_comparison: benchmarkComparisonSchema.optional().describe(
-      "Advisory matched commercial test sets. Each has a common total, negative_controls, periods_matched " +
-      "(null for a single period), and rows per product with hits, optional printed percent as decimal text, " +
-      "recount under the original rule and rescored hits on identical inputs. Give null for unavailable counts."),
+      "Advisory classifier test sets. Each has a common positive total, negative_controls, periods_matched " +
+      "(null for one period), optional negatives and rows with product, optional tested identity, hits, " +
+      "optional printed percent as decimal text, recount and rescored hits on identical inputs. Optional " +
+      "false_positives and rescored_false_positives refer to the shared negatives. Null for unavailable counts."),
     material_identity: materialIdentitySchema.optional().describe(
       "For results where exact material identity could change the comparison, declare the links from species or product " +
       "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
