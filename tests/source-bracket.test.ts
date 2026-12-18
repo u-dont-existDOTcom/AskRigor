@@ -90,7 +90,7 @@ describe("a source's bracket, from its verified receipts", () => {
       .toBe("only a search result");
     // A reading of one moment is part of the video only, never the video read (W55 point 3).
     expect(sourceBracket([receipt("youtube_video_claims", { video: "abcdefghijk", mode: "moment" }),
-      receipt("youtube_video_metadata", { video: "abcdefghijk" })])?.reading).toBe("video_record");
+      receipt("youtube_video_metadata", { video: "abcdefghijk" })])?.words).toBe("part of the video read by Gemini, not audited");
     // An audit that returned no comment read none of them.
     expect(sourceBracket([receipt("youtube_video_audit", { video: "abcdefghijk", shown: "0" })])).toBeUndefined();
   });
@@ -128,8 +128,8 @@ describe("a source's bracket, from its verified receipts", () => {
 
   it("gives the declared readings only where AskRigor's records show nothing, marked as unseen by AskRigor", () => {
     expect(OWN_READINGS.map((reading) => OWN_READING_LABELS[reading])).toEqual([
-      "not read for this answer", "only a search result", "only a summary of it", "part of it", "part of it, examined, not audited",
-      "all of it",
+      "not read for this answer", "only a search result", "only a summary of it", "part of it, not audited", "part of it, examined, not audited",
+      "all of it, not audited",
       "all of it, examined, not audited"]);
     expect(sourceBracket([], { own: "own_search_result" })).toEqual({ reading: "own_search_result", vouched: "ai",
       words: "only a search result, unseen by AskRigor" });

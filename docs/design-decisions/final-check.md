@@ -18,6 +18,18 @@ Not done: a reader on AskRigor's side (a request for one gets a sentence saying 
 Owner answer 519a (12 Dec 2026) approves the six rule passages. State all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer. Sources named together and read the same way can share one note. For a study, include only a search result and not read for this answer among the possibilities, and say whether its method audit was validated, or that it was not audited. The mark belongs in AskRigor’s guidance and results. The existing read-depth check uses entries, quoted words and receipts. It cannot verify a reading for which it has no record. Under answer 493, each link or ChatGPT marker with no record needs an entry, even a shop link. A named source without a link can pass. A reported examination is distinct from a validated method audit. Answer 515a (12 Dec 2026) approves `markdown-it-footnote` 4.0.0 and `parse5` 8.0.1 for reading links.\
 Not done: 1a (leave sources AskRigor has no record of as they were) and 1b (ask for their readings in a note only); 2a (no rule change, the result texts only) and 2c (2b plus a sentence in HRP's always-loaded core, paid for by cutting other text there); 3a (only what AskRigor's records show in the bracket). Open: the placement hold, whether the check may hold an answer back when the bracket isn't beside the source, decided after the measurement on saved drafts; not built, not even behind a switch. Gemini's final check is unchanged. · Decided: 10 Dec 2026 (owner answer 493).
 
+Follow-up after #726, 18 Dec: keep bare web addresses intact before Markdown
+emphasis, preserve explicit link destinations, distinguish adjacent unspaced
+prose from internationalized addresses without allowing an ASCII prefix to
+stand for a different link, and name a full internationalized address when
+the check asks for its entry. The actual fetched ClinicalTrials.gov registration
+has an NCT-only reading receipt and a record-read bracket, not a paper audit;
+search listings remain search-only. The panel unifies its AI-account notes,
+counts checked Atlas sources and read trial registrations, and uses the
+same reading/audit words as the tool results; a video moment never means
+the whole video. None of these repairs changes the six blocking rules,
+approved protocol text, or published tool list.
+
 <a id="six-blocking-checks"></a>
 
 **Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\

@@ -7,7 +7,7 @@ import {
   communitySkipCaveat, finalizeResearch, finalizeResearchOutputSchema, parseFinalizeResearchInput, studyMapRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOptions
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
 import { lookUpQuotes, quoteCache, type SourceLineTexts } from "../apps/research-mcp/src/source-lines.js";
@@ -950,9 +950,15 @@ describe("the finalize_research tool", () => {
       readFile(new URL(`fixtures/clinical-trials/${name}`, import.meta.url), "utf8")));
     vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) =>
       new Response(new URL(String(input)).pathname === "/api/v2/version" ? versionBody : studyBody, { status: 200 })));
-    const { result, body } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
+    const { result, body, text } = await call("fetch_clinical_trial", { nct_id: "NCT01234567" });
     expect(result.isError).not.toBe(true);
     expect(body.data).not.toHaveProperty("registration");
+    expect(text).toContain("trial record read, not audited");
+    expect(verifyResearchReceipt(String(body.research_receipt), { secret: SECRET })).toMatchObject({
+      ok: true, kind: "clinical_trial_record", claims: { nct: "NCT01234567" } });
+    const failure = await call("fetch_clinical_trial", { nct_id: "NCT01234568" });
+    expect(failure.result.isError).toBe(true);
+    expect(failure.body).not.toHaveProperty("research_receipt");
     expect(body.registration).toMatchObject({ first_submitted: "2024-12-02",
       primary_outcomes: [{ measure: "Change in the example score", time_frame: "12 weeks" }],
       sites: { count: 2, countries: ["Exampleland", "Sampleland"] } });

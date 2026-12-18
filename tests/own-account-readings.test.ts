@@ -9,6 +9,8 @@ import { askRigorAddress, checkOwnAccountReadings, draftLinks } from "../apps/re
 import {
   communitySkipCaveat, finalizeResearch, forumThreadDigest, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { sourceLinkProse } from "../apps/research-mcp/src/source-link-prose.js";
+import { BRACKET_FORM } from "../apps/research-mcp/src/full-protocol.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   ANSWER_READING_LABELS, OWN_READING_LABELS, OWN_READINGS, ownBracketWords
@@ -227,12 +229,13 @@ describe("1c's costs, shown", () => {
       .toContain(BLOG);
   });
 
-  it("directs alternate addresses to the recorded address and explains a fetched trial without a receipt", () => {
+  it("directs alternate addresses to the recorded address and asks for the fetched trial receipt", () => {
     const trial = "https://clinicaltrials.gov/study/NCT01234567";
     const step = held(check({ answer_draft: draft(STUDY, "[Publisher](" + BLOG + ") and [trial](" + trial + ").") }));
     expect(step).toContain("use the address AskRigor's result gave");
     expect(step).toContain("fetch_clinical_trial");
-    expect(step).toContain("what you read in the returned record");
+    expect(step).toContain("pass the research_receipt from fetch_clinical_trial");
+    expect(step).toContain(BRACKET_FORM);
   });
 
   it("keeps the deepest shown reading for a repeated link in either order and notes the choice", () => {
@@ -261,10 +264,73 @@ describe("1c's costs, shown", () => {
     const answer_draft = draft(STUDY, "See " + BLOG + suffix + " " + SEARCH_ONLY);
     const step = held(check({ answer_draft }));
     expect(step).toContain(BLOG);
-    expect(step).not.toContain(BLOG + suffix);
+    if (suffix === "によると") expect(step).toContain(BLOG + suffix);
+    else expect(step).not.toContain(BLOG + suffix);
     const result = check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) });
     passes(result);
     expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([BLOG]);
+  });
+
+  it.each(["https://example.com/docs/_v1_/guide", "https://example.com/a*b*c",
+    "https://example.com/x?var=_one_&y=two", "https://example.com/wiki/Foo_(bar)_and_(baz)"])(
+    "preserves a bare source address through the actual final check: %s", (source) => {
+      const answer_draft = draft(STUDY, `See ${source}. ${SEARCH_ONLY}`);
+      expect(held(check({ answer_draft }))).toContain(source);
+      const result = check({ answer_draft, later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+      passes(result);
+      expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
+    });
+
+  it.each(["—", "–", "…", "؟", "؛", "।"])("separates bare addresses from adjacent punctuation %s", (suffix) => {
+    const answer_draft = draft(STUDY, `See ${BLOG}${suffix}next ${SEARCH_ONLY}`);
+    const result = check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(result);
+    expect(result.own_reading?.readings[0]?.source).toBe(BLOG);
+  });
+
+  it("does not mistake a declared Latin prefix for a longer internationalized address", () => {
+    const short = "https://de.wikipedia.org/wiki/Auto";
+    const long = short + "bahnbrücke";
+    const answer_draft = draft(STUDY, short, long, SEARCH_ONLY);
+    const first = check({ answer_draft, later_inputs: withEntries({ source: short, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    expect(held(first)).toContain(long);
+    expect(first.own_reading?.linked).toBe(3);
+    const result = check({ answer_draft, later_inputs: withEntries(...[short, long].map((source) =>
+      ({ source, reading: "own_search_result", quote: SEARCH_ONLY }))) });
+    passes(result);
+    expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([short, long]);
+  });
+
+  it.each(["https://example.com/München", "https://example.com/Santé", "https://example.com/ビタミンD",
+    "https://example.com/カルシウム", "https://example.com/العربية"])(
+    "names a complete standalone non-ASCII address and accepts it without rewriting: %s", (source) => {
+      const answer_draft = draft(STUDY, source + " " + SEARCH_ONLY);
+      expect(held(check({ answer_draft }))).toContain(source);
+      passes(check({ answer_draft, later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) }));
+    });
+
+  it("trims clickable HTML href space and keeps neighboring HTML blocks separate", () => {
+    const answer_draft = draft(STUDY, `<a href=" ${BLOG} ">Blog</a> ${SEARCH_ONLY}`);
+    expect(held(check({ answer_draft }))).toContain(BLOG);
+    passes(check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) }));
+    expect(draftLinks(sourceLinkProse(`<section>${BLOG}</section><section>words</section>`))).toEqual([BLOG]);
+  });
+
+  it("does not reinterpret code, explicit link labels, or Markdown link destinations as bare sources", () => {
+    expect(draftLinks(sourceLinkProse("See \`https://code.example/a*b*c\` and " +
+      `[https://label.example/a*b*c](${BLOG}) and <https://angle.example/_x_>.`)))
+      .toEqual([BLOG, "https://angle.example/_x_"]);
+    expect(draftLinks(sourceLinkProse(`_${BLOG}_ and **${BLOG}**`))).toEqual([BLOG, BLOG]);
+  });
+
+  it("explains an overlong link and an unnecessary AskRigor declaration", () => {
+    const long = "https://example.com/" + "x".repeat(2100);
+    expect(held(check({ answer_draft: draft(STUDY, long) }))).toContain("address exceeds 2000 characters");
+    const source = "https://askrigor.com/atlas/findings/P-1001";
+    const result = check({ answer_draft: draft(STUDY, source, SEARCH_ONLY),
+      later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(result);
+    expect(advisoryNotes(result)).toContain(`source_reading gives ${source} the declared reading own_search_result, which is an AskRigor address and needs no entry: leave it out.`);
   });
 
   it("uses the declared boundary in a Unicode path and keeps exact mixed-script destinations intact", () => {
@@ -290,7 +356,16 @@ describe("1c's costs, shown", () => {
     const links = [BLOG, BLOG + "#part"];
     const result = check({ answer_draft: draft(STUDY, ...links, SEARCH_ONLY),
       later_inputs: withEntries(...links.map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY }))) });
-    expect(render(result)).toContain("AskRigor read part or all of 1 of the 3 links in this answer.");
+    expect(render(result)).toContain("AskRigor read part or all of the sources at 1 of this answer's 3 links.");
+  });
+
+  it("speaks plainly when no linked source was read and gives bracket form even without key studies", () => {
+    const result = check({ receipts: [], key_sources: [], answer_draft: draft(BLOG, SHOP, SEARCH_ONLY),
+      later_inputs: { source_reading: [BLOG, SHOP].map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY })) } });
+    passes(result);
+    expect(render(result)).toContain("AskRigor has no record of reading the sources at this answer's 2 links.");
+    const blocked = check({ receipts: [], key_sources: [], answer_draft: draft(BLOG), later_inputs: {} });
+    expect(held(blocked).split(BRACKET_FORM)).toHaveLength(2);
   });
 
   it("names at most 60 sources in its step and counts the rest", () => {
@@ -341,7 +416,7 @@ describe("3b: examined, not audited, is a declaration unseen by AskRigor", () =>
     });
     passes(result);
     const shown = render(result);
-    expect(shown).toContain("AskRigor read part or all of 1 of the 2 links in this answer.");
+    expect(shown).toContain("AskRigor read part or all of the sources at 1 of this answer's 2 links.");
     const apart = shown.find((line) => line.startsWith("What the AI says it read"));
     expect(apart).toBe("What the AI says it read: " +
       `${BLOG}, part of it, examined, not audited, unseen by AskRigor.`);
@@ -438,6 +513,21 @@ describe("the rest of the entries", () => {
     expect(ownSteps(result)).toEqual([]);
     // Only the audited paper and the thread contributed content.
     expect(result.own_reading).toMatchObject({ linked: 4, read: 2 });
+  });
+
+  it("counts only the exact fetched registration as read, without an unseen declaration", () => {
+    const source = "https://clinicaltrials.gov/study/NCT01234567";
+    const other = "https://clinicaltrials.gov/study/NCT01234568";
+    const receipts = [audit, sign("clinical_trial_record", { nct: "NCT01234567" })];
+    const result = check({ receipts, answer_draft: draft(STUDY, source, other) });
+    expect(held(result)).toContain(other);
+    expect(held(result)).not.toContain(source);
+    expect(result.own_reading).toMatchObject({ linked: 3, read: 2 });
+    const valid = check({ receipts, answer_draft: draft(STUDY, source) });
+    passes(valid);
+    expect(valid.own_reading).toEqual({ linked: 2, read: 2, readings: [] });
+    const bad = check({ receipts: [audit, receipts[1]!.slice(0, -1)], answer_draft: draft(STUDY, source) });
+    expect(held(bad)).toContain(source);
   });
 
   it("counts a paper as read from its abstract or deeper, even when a DOI lookup accompanied it", () => {

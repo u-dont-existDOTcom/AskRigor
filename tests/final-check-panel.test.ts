@@ -562,7 +562,7 @@ describe("evidence explorer replay", () => {
     const { evidence_explorer, ...rest } = replayExplorer(call, SAVED_OPTIONS);
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer?.rows).toEqual([
-      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read", reported: ["full text read"], quotes: [] },
+      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read, not audited", reported: ["full text read, not audited"], quotes: [] },
       { name: `"Linked trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor", reported: [], quotes: [] },
       { name: `"Atlas-only cohort" (${atlasOnly})`, depth: "other", recorded: "from a checked Atlas finding", reported: [], quotes: [] },
     ]);
@@ -595,8 +595,8 @@ describe("evidence explorer replay", () => {
     });
     expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
     expect(result.evidence_explorer?.rows).toEqual([
-      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "only its title and record read"], quotes: [
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only, not audited",
+        reported: ["abstract only, not audited", "only its title and record read, not audited"], quotes: [
           "Source line 1: Sentence found in the source’s abstract (Results).",
           "Source line 2: Conclusion found in the source’s abstract (Conclusion).",
         ] },
@@ -638,7 +638,7 @@ describe("evidence explorer replay", () => {
         recorded: "full text read, methods audited by AskRigor", reported: ["full text read, methods audited by AskRigor"],
         quotes: ["Source line 1: Sentence found in the source’s full text (Results)."] },
       { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", ambiguous: true,
-        recorded: "abstract only", reported: ["abstract only"],
+        recorded: "abstract only, not audited", reported: ["abstract only, not audited"],
         quotes: ["Source line 2: Sentence found in the source’s abstract (Methods)."] },
     ]);
     const explorer = fold(render(result), "What AskRigor checked").all("section")[0]!;
@@ -675,8 +675,8 @@ describe("evidence explorer replay", () => {
     const grouped = replayExplorer(call, options);
     expect(grouped.status, grouped.next_steps.join("\n")).toBe("ready_with_limits");
     expect(grouped.evidence_explorer?.rows).toEqual([
-      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
-        reported: ["abstract only", "only a search result"], quotes: [] },
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only, not audited",
+        reported: ["abstract only, not audited", "only a search result"], quotes: [] },
     ]);
     const linkedSeed = comparisonCall([], undefined);
     const linked = replayExplorer({ ...linkedSeed,
@@ -693,7 +693,7 @@ describe("evidence explorer replay", () => {
     expect(linked.status, linked.next_steps.join("\n")).toBe("ready_with_limits");
     expect(linked.plain_answer_note).toContain(ABSTRACT_SENTENCE);
     expect(linked.evidence_explorer?.rows).toEqual([
-      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only", reported: [],
+      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only, not audited", reported: [],
         quotes: ["Claim 0 · Closing comparison sentence found in the source’s abstract (Results)."] },
     ]);
   });
@@ -804,8 +804,8 @@ describe("evidence explorer replay", () => {
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer?.rows).toEqual([
       { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
-        reported: ["abstract only"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
-      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only", reported: ["abstract only"], quotes: [] },
+        reported: ["abstract only, not audited"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
+      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only, not audited", reported: ["abstract only, not audited"], quotes: [] },
       { name: '"Linked only" (10.1000/linked-only)', depth: "other", recorded: "not looked up by AskRigor", reported: [], quotes: [] },
     ]);
 
@@ -828,7 +828,7 @@ describe("evidence explorer replay", () => {
     buttons[0]!.click();
     const detail = fold(explorer, '"Audited trial"');
     expect(detail.all("p").map(({ textContent }) => textContent)).toEqual([
-      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only",
+      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only, not audited",
       "Source line 1: Sentence found in the source’s full text (Results <b>table</b>).",
     ]);
     expect(root.all("b")).toEqual([]);
@@ -1362,7 +1362,7 @@ describe("evidence explorer switch and text fallback", () => {
     const run = await compareSwitch(call, runtime, baseline);
     expect(run.abstract).toEqual([[ABSTRACT_PMID]]);
     expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [
-      { depth: "abstract_only", recorded: "abstract only",
+      { depth: "abstract_only", recorded: "abstract only, not audited",
         quotes: matches ? ["Source line 1: Sentence found in the source’s abstract (Results)."] : [] },
     ], plain_text: expect.stringContaining("Abstract only (1) · Other (0)") });
   });

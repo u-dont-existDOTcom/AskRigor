@@ -2,13 +2,37 @@ import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 
+import { BARE_SOURCE_URL, trimSentenceEnd } from "./bare-source-url.js";
 import { LINK_CLOSE, LINK_OPEN, LINK_TARGET, NOT_PROSE } from "./displayed-prose.js";
 
 const markdown = new MarkdownIt({ html: true }).use(footnote);
 // Entries use the spelling in the answer, including Unicode and percent escapes.
 markdown.normalizeLink = (url) => url;
+// markdown-it's text rule stops at the colon after the scheme. Consume the remaining bare address as
+// literal text before emphasis/escape rules can alter its path. Link labels/destinations, HTML and code
+// keep their own parsing; silent link-label scanning must still see the closing bracket.
+const bare = new RegExp(`^${BARE_SOURCE_URL}`, "iu");
+markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) => {
+  if (silent || state.linkLevel > 0 || state.src[state.pos] !== ":") return false;
+  const scheme = /https?$/iu.exec(state.pending)?.[0];
+  if (scheme === undefined) return false;
+  const start = state.pos - scheme.length;
+  const matched = bare.exec(state.src.slice(start, state.posMax))?.[0];
+  if (matched === undefined) return false;
+  let address = trimSentenceEnd(matched);
+  const openingEmphasis = /_+$/u.exec(state.src.slice(0, start))?.[0];
+  if (openingEmphasis !== undefined && address.endsWith(openingEmphasis)) {
+    address = address.slice(0, -openingEmphasis.length);
+  }
+  if (address.length <= scheme.length + 3) return false;
+  state.pending += address.slice(scheme.length);
+  state.pos = start + address.length;
+  return true;
+});
 
-const blocks = new Set(["p", "div", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "br"]);
+
+const blocks = new Set(["p", "div", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "td", "th", "br", "summary", "details", "dt", "dd", "figcaption", "tr", "caption",
+  "hr", "section", "article", "header", "footer"]);
 const omitted = new Set(["code", "pre", "img", "script", "style", "template", "textarea"]);
 const clean = (text: string) => text.replace(/[\u0000\u0002-\u0005]/gu, "\uFFFD");
 
@@ -54,7 +78,7 @@ export function sourceLinkProse(draft: string): string[] {
         if (href !== undefined) {
           insideAnchor = true;
           parts.push(LINK_OPEN);
-          stack.push({ after: clean(href) });
+          stack.push({ after: clean(href.trim()) });
         }
       }
       for (let index = node.childNodes.length - 1; index >= 0; index--) stack.push(node.childNodes[index]!);

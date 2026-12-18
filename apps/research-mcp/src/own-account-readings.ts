@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { BARE_SOURCE_URL, trimSentenceEnd } from "./bare-source-url.js";
+import { BRACKET_FORM } from "./full-protocol.js";
 import { atlasOrigin } from "./atlas/lookup-tool.js";
 import { joinRules, rule, type CheckRule } from "./check-rules.js";
 import { untraceableCitationMarkers } from "./citation-markers.js";
@@ -93,17 +95,6 @@ export function askRigorAddress(link: string, atlasPublicOrigin?: string): boole
 
 // The marks a placeholder for a marked link takes while bare addresses are found around it (never in a shown line).
 const PLACE = "\u0005";
-// A bare address ends before the punctuation that ends its sentence, as the gate trims a link's end (trimLinkEnd).
-function trimSentenceEnd(link: string): string {
-  let end = link;
-  for (let previous = ""; previous !== end;) {
-    previous = end;
-    end = end.replace(/[.,;:!?"'*`\]]+$/u, "");
-    if (end.endsWith(")") && (end.match(/\)/gu) ?? []).length > (end.match(/\(/gu) ?? []).length) end = end.slice(0, -1);
-  }
-  return end;
-}
-
 /**
  * Every web address the draft's shown lines link, in order: a Markdown link's destination exactly as written (whatever
  * follows it, in any script), and a bare address up to whitespace or a prose delimiter. Full-width punctuation can
@@ -129,9 +120,9 @@ export function draftLinks(lines: readonly string[],
         at = end;
       } else if (character !== PLACE) parts.push(character);
     }
-    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|https?://[^\\s<>\\u0000\\p{Pi}\\p{Pf}،${PLACE}（）［］｛｝〈〉《》「」『』【】〔〕、。，．！？：；]+`, "giu");
+    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|${BARE_SOURCE_URL}`, "giu");
     for (const [found, index] of parts.join("").matchAll(pattern)) {
-      const link = index === undefined ? resolveBare(trimSentenceEnd(found)) : marked[Number(index)]!;
+      const link = index === undefined ? resolveBare(trimSentenceEnd(found)) : marked[Number(index)]!.trim();
       if (/^https?:\/\/[^\s]/iu.test(link)) links.push(link);
     }
   }
@@ -146,7 +137,7 @@ export function draftLinks(lines: readonly string[],
 export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck {
   const own = input.entries.filter((entry) => isOwnReading(entry.reading));
   const declared = [...new Set(own.map(({ source }) => source.trim()))].sort((a, b) => b.length - a.length);
-  const ambiguous = new Map<string, string>();
+  const ambiguous = new Set<string>();
   const records = new Map<string, LinkRecord>();
   const record = (link: string) => {
     if (!records.has(link)) records.set(link, input.recordOf(link));
@@ -163,10 +154,27 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     }
     const firstNonAscii = link.slice(from).search(/[^\x00-\x7f]/u);
     if (firstNonAscii < 0 || record(link).recorded) return link;
-    const boundary = declared.find((source) => source.length >= from && link.startsWith(source) &&
+    // Adjacent unspaced prose is plausible at a transition into a no-space script, not within a Latin word
+    // with diacritics. Never let a declared ASCII prefix swallow part of a longer internationalized word.
+    const scripts = [/\p{Script=Han}/u, /\p{Script=Hiragana}/u, /\p{Script=Katakana}/u,
+      /\p{Script=Thai}/u, /\p{Script=Lao}/u, /\p{Script=Khmer}/u, /\p{Script=Myanmar}/u];
+    const proseBoundary = (offset: number): boolean => {
+      if (offset < from + firstNonAscii || offset <= from || offset >= link.length) return false;
+      const left = [...link.slice(0, offset)].at(-1) ?? "";
+      const right = [...link.slice(offset)][0] ?? "";
+      return scripts.some((script) => script.test(right) && !script.test(left));
+    };
+    const boundary = declared.find((source) => link.startsWith(source) && proseBoundary(source.length) &&
       !askRigorAddress(source, input.atlasPublicOrigin) && !record(source).recorded);
     if (boundary !== undefined) return boundary;
-    ambiguous.set(link, link.slice(0, from + firstNonAscii));
+    let previous = "";
+    for (const character of link.slice(from)) {
+      if (previous !== "" && scripts.some((script) => script.test(character) && !script.test(previous))) {
+        ambiguous.add(link);
+        break;
+      }
+      previous = character;
+    }
     return link;
   };
   const links = [...new Set(draftLinks(input.lines, resolveBare))]
@@ -188,8 +196,12 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
         rule`source_reading gives multiple entries for ${source}. The check kept the deepest reading shown in the answer: ${shown.reading}.`);
       continue;
     }
+    if (kind === "link" && source.length > SOURCE_READING_LIMITS.linkCharacters) {
+      missing.push(rule`${source.slice(0, 160)}… (address exceeds ${SOURCE_READING_LIMITS.linkCharacters} characters; use a shorter exact source link in answer_draft)`);
+      continue;
+    }
     if (ambiguous.has(source)) {
-      missing.push(rule`bare address beginning ${ambiguous.get(source)}… (put the exact address in angle brackets to separate it from adjacent words)`);
+      missing.push(rule`${source} (if prose follows this address without a space, put the exact address in angle brackets)`);
       continue;
     }
     missing.push(given.length === 0 ? rule`${source}` : rule`${source} (its entry's quote is not in the answer)`);
@@ -202,7 +214,9 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   for (const entry of own) {
     const source = entry.source.trim();
     if (named.has(source)) continue;
-    notes.push(links.includes(source)
+    notes.push(askRigorAddress(source, input.atlasPublicOrigin)
+      ? rule`source_reading gives ${source} the declared reading ${entry.reading}, which is an AskRigor address and needs no entry: leave it out.`
+      : links.includes(source)
       ? joinRules(rule`source_reading gives ${source} the declared reading ${entry.reading}, but AskRigor has a record `,
         "of it: say beside it the reading AskRigor's result names, and leave the entry out.")
       : input.keySource?.(source) === true
@@ -223,7 +237,8 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft. Add "unseen by AskRigor" to the note `,
     "in the answer's language.",
     " If a link is another address of a source AskRigor read, use the address AskRigor's result gave.",
-    " If fetch_clinical_trial returned the trial and this step names it, say what you read in the returned record.",
+    " If the source is a trial registration, pass the research_receipt from fetch_clinical_trial when it returned that record.",
+    " " + BRACKET_FORM,
     unrecorded.some(({ kind }) => kind === "marker")
       ? " Replace each ChatGPT source marker with its source's link and give the entry for that link." : "");
   const linked = links.length;
