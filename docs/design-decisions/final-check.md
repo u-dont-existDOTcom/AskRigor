@@ -144,7 +144,7 @@ No additional server storage, check round or reason to hold an answer. Off by de
 
 When text follows a bare address with no space, AskRigor does not guess where the address ends.
 It accepts an exactly declared address and otherwise asks for angle brackets.
-Markdown's paired emphasis markers remain syntax; literal path characters stay intact.
+Markdown's paired emphasis markers remain syntax; literal path characters stay intact. Round 3 restores main's Markdown escape and entity decoding in those addresses, using the parser's own rules for escaped characters.
 The coordinator's 18 Dec round-2 decision retains main's end-of-address behaviour; the proposed new rule and separate
 delimiter step are not part of this draft. A fetched individual trial registration receives partial-reading credit, not credit
 for its posted results or an audit. The result instructs the AI to use its signed research receipt; an alternate

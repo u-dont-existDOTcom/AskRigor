@@ -291,6 +291,46 @@ describe("1c's costs, shown", () => {
       expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
     });
 
+  // Round 3: replay the visible address and the actual signed-receipt final check on main.
+  it.each([
+    ["See https://en.wikipedia.org/wiki/Mercury\\_(planet) for more.", "https://en.wikipedia.org/wiki/Mercury_(planet)"],
+    ["See https://example.org/q?a=1&amp;b=2 for more.", "https://example.org/q?a=1&b=2"],
+    ["See https://example.org/\\~user/page for more.", "https://example.org/~user/page"],
+    ["See https://example.org/a\\*b for more.", "https://example.org/a*b"],
+    ["*See https://example.org/a\\*b* for more.", "https://example.org/a*b"],
+    ["See https://example.org/a\\[b](c) for more.", "https://example.org/a[b](c)"]
+  ])("decodes Markdown bare-address escapes as main does: %s", (body, source) => {
+    expect(draftLinks(sourceLinkProse(body))).toEqual([source]);
+    const result = check({ answer_draft: draft(STUDY, body, SEARCH_ONLY),
+      later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(result);
+    expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
+  });
+
+  it("decodes Markdown bare-address escapes as main does: an escaped star is not part of a closing run", () => {
+    const body = "*See https://example.org/a\\** for more.";
+    // The first star is text; the second closes emphasis. Main still trims a trailing literal star.
+    expect(sourceLinkProse(body)[0]).toBe("See https://example.org/a* for more.");
+    const source = "https://example.org/a";
+    expect(draftLinks(sourceLinkProse(body))).toEqual([source]);
+    const result = check({ answer_draft: draft(STUDY, body, SEARCH_ONLY),
+      later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(result);
+    expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
+  });
+
+  it.each([
+    ["See https://example.org/a\\<mark> for more.", "See https://example.org/a<mark> for more.", "https://example.org/a"],
+    ["*See https://example.org/a\\\\* for more.", "See https://example.org/a\\ for more.", "https://example.org/a\\"]
+  ])("decodes Markdown bare-address escapes as main does at the span limit: %s", (body, visible, source) => {
+    expect(sourceLinkProse(body)[0]).toBe(visible);
+    expect(draftLinks(sourceLinkProse(body))).toEqual([source]);
+    const result = check({ answer_draft: draft(STUDY, body, SEARCH_ONLY),
+      later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(result);
+    expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
+  });
+
   it("pins main's accepted Latin prefix limit instead of adding a new cut test", () => {
     const short = "https://de.wikipedia.org/wiki/Auto";
     const long = short + "bahnbrücke";

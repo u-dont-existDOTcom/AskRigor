@@ -15,8 +15,8 @@ const constructRules = probeMarkdown.inline.ruler.getRules("");
 // Entries use the spelling in the answer, including Unicode and percent escapes.
 markdown.normalizeLink = (url) => url;
 // markdown-it's text rule stops at the colon after the scheme. Consume the remaining bare address as
-// literal text before emphasis/escape rules can alter its path. Link labels/destinations, HTML and code
-// keep their own parsing; silent link-label scanning must still see the closing bracket.
+// literal text before emphasis rules can alter its path, then decode Markdown escapes and entities.
+// Link labels/destinations, HTML and code keep their own parsing; silent link-label scanning must still see the closing bracket.
 const bare = new RegExp(`^${VERBATIM_BARE_URL}`, "iu");
 markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) => {
   if (silent || state.linkLevel > 0 || state.src[state.pos] !== ":") return false;
@@ -27,17 +27,32 @@ markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) =>
   if (matched === undefined) return false;
   let length = matched.length;
   const saved = state.pos;
+  let lastEscaped = -1;
   for (let offset = scheme.length + 3; offset < matched.length; offset++) {
     const at = start + offset;
     const marker = state.src.charCodeAt(at);
+    // Use markdown-it's own escape semantics, consuming both characters so an escaped
+    // marker cannot close emphasis or start a construct. Consuming pairs preserves backslash parity.
+    if (marker === 0x5c && at + 1 < state.posMax && state.md.utils.isMdAsciiPunct(state.src.charCodeAt(at + 1))) {
+      // If an escape pair straddles the literal span, leave both characters to the parser.
+      if (offset + 1 === matched.length) {
+        length = offset;
+        break;
+      }
+      lastEscaped = at + 1;
+      offset++;
+      continue;
+    }
     // Leave closing marker runs to markdown-it wherever its delimiter rule can pair them.
-    if ((marker === 0x2a || marker === 0x5f || marker === 0x7e) && state.src.charCodeAt(at - 1) !== marker &&
+    if ((marker === 0x2a || marker === 0x5f || marker === 0x7e) &&
+        (state.src.charCodeAt(at - 1) !== marker || lastEscaped === at - 1) &&
         state.delimiters.some((delimiter) => delimiter.marker === marker && delimiter.open) &&
         state.scanDelims(at, marker !== 0x5f).can_close) {
       length = offset;
       break;
     }
     // Silent parser rules decide whether Markdown begins here; address punctuation alone does not.
+    // Probes can revisit the rest of the bounded draft (quadratic for pathological repeated starts).
     state.pos = at;
     let parses: boolean;
     try {
@@ -52,7 +67,7 @@ markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) =>
   }
   const address = matched.slice(0, length);
   if (address.length <= scheme.length + 3) return false;
-  state.pending += address.slice(scheme.length);
+  state.pending += state.md.utils.unescapeAll(address).slice(scheme.length);
   state.pos = start + address.length;
   return true;
 });

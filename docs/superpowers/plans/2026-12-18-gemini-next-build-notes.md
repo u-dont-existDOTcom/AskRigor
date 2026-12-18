@@ -40,8 +40,9 @@ tool catalog or dependencies.
 - Round 2 supersedes round 1's proposed address-end rule; keep main 3d17b6bf's candidate pattern, exact declared
   boundary and existing angle-brackets request. When text follows a bare address with no space, AskRigor does not
   guess where the address ends. It accepts an exactly declared address and otherwise asks for angle brackets.
-  Pin the review's cases to main's outcome, not the withdrawn rule. Joined-address inference, Markdown escapes
-  inside bare addresses and broad key-source DOI lookups are deferred to a separately reviewed task.
+  Pin the review's cases to main's outcome, not the withdrawn rule. Joined-address inference and broad
+  key-source DOI lookups are deferred to a separately reviewed task. Round 3 restores main's Markdown escape
+  and entity decoding inside bare addresses using markdown-it itself; escaped characters are never syntax markers.
 - Let Markdown pair closing emphasis markers in a span containing a bare URL; do not universally strip final
   underscores or tildes. Test the exact underscore PubMed example as well as literal marker destinations.
 - Bring the exact-scope doc into agreement, clarify the partial trial-registration note and include official

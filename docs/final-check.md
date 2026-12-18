@@ -652,6 +652,7 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   When text follows a bare address with no space, AskRigor does not guess where the address ends.
   It accepts an exactly declared address and otherwise asks for angle brackets.
   Markdown emphasis delimiters are parsed as Markdown, but literal underscores, asterisks and tildes in addresses stay intact.
+  Markdown backslash escapes and entities in bare addresses are decoded as in rendered text.
 - **What it doesn't catch.** A source named without a link or marker can pass without a reading. The quoted words are
   the AI's declaration. The check verifies their presence in the answer.
   The check compares declarations and receipts. It does not search the draft for the English mark. Where the words sit is not checked: readings in one
