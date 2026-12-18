@@ -452,6 +452,29 @@
       ]
     },
     {
+      "id": "apify-source-fit-shadow",
+      "setting": "ASKRIGOR_APIFY_SOURCE_FIT_SHADOW",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Only the authenticated connector owner on the development-account list receives a decision-only advisory after an ordinary non-light research menu; it cannot fetch, disclose or spend.",
+      "owner_answer": "Owner approved the bounded shadow draft, 18 Dec 2026 (docs/design-decisions/research.md#apify-source-fit-shadow).",
+      "since": null,
+      "finished": "untested",
+      "paid": "No server model or scraping call; the person's AI evaluates the hypothetical recommendation.",
+      "next_step": "Review offline tests and the held-out shadow evaluation before any separately approved activation.",
+      "next_step_due": null,
+      "note": "Off by default; exact owner subject also required. No public mode or production setting change.",
+      "code": [
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#apifySourceFitEnabledFor",
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#withApifySourceFitShadow",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#apify-source-fit-shadow",
+        "apps/research-mcp/src/register-tools.ts#apifySourceFitFor"
+      ]
+    },
+    {
       "id": "sense-check",
       "setting": "ASKRIGOR_SENSE_CHECK",
       "modes": [

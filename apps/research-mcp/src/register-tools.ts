@@ -36,6 +36,7 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
+import { apifySourceFitEnabledFor } from "./apify-source-fit-shadow.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
   senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -2600,6 +2601,7 @@ function defineResearchOperations(
       // The review of 12 Nov 2026: plan_research's menu digest, keyed like the research receipts.
       menuDigestSecret: () => researchReceiptSecretFromEnv(),
       devAccountKeys: () => devAccountKeysFromEnv(),
+      apifySourceFitFor: apifySourceFitEnabledFor,
       // Owner answer 298b: AskRigor's own planning call, for dev accounts. Its daily cap and the meaning judge's
       // together stay within the owner's USD 3 a day, or it stays off.
       researchPlanner: () => configuredPlanner(options),

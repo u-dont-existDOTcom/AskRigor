@@ -1,5 +1,12 @@
 ## Research and sources
 
+<a id="apify-source-fit-shadow"></a>
+
+**Test an optional Apify source-fit advisory without using Apify.**
+
+The owner approved building a default-off, owner-only shadow on 18 December 2026. A source-fit check must not treat an adequate ordinary answer as proof that platform-native material cannot add a material exception. Prefer free exact-scope evidence and counterexamples, then consider a hypothetical capped sample only if a material gap remains. The owner's existing AI makes the judgment; no new server model call, scrape, disclosure, spend, gate, or change to ordinary research requirements. The experiment is restricted to the authenticated connector owner on the existing dev list; release, activation and any real paid sample remain separate decisions. Its result is advisory only, not collected in new logs or published research. See the draft implementation plan.
+
+
 <a id="six-method-rules"></a>
 
 **Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**

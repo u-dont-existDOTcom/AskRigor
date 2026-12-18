@@ -900,3 +900,35 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
   });
 });
+
+describe("Apify source-fit shadow on a research menu (offline)", () => {
+  async function run(dev: boolean, owner: boolean, enabled: boolean, accepted = true, ask = false) {
+    const { service } = fixture();
+    if (accepted) await service.acceptFreeContributor(SUBJECT, agreement());
+    const handler = createManageResearchAccessHandler({
+      service,
+      devAccountKeys: () => new Set(dev ? [researchAccountReference(service.accountKeyForSubject(SUBJECT))] : []),
+      apifySourceFitFor: (subject) => enabled && owner && subject === SUBJECT,
+    });
+    const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+    return execute({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: "Is the synthetic method practical?",
+      steering_choice: ask ? "Which use matters to you?" : "none", steering_could_help: ask,
+      tasks: [{ task: "Read the original report", kind: "full_text", could_change: "conclusion" }],
+    } } }, { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT } } });
+  }
+
+  it("adds one separate text block only for authorized owner development research", async () => {
+    const off = await run(true, true, false);
+    const on = await run(true, true, true);
+    expect(off.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+    expect(on.structuredContent).toEqual(off.structuredContent);
+    expect(on.content.slice(0, -1)).toEqual(off.content);
+    expect(on.content.at(-1)).toMatchObject({ type: "text", text: expect.stringContaining("Apify source-fit shadow") });
+    expect(await run(true, false, true)).toEqual(off);
+    expect(await run(false, true, true)).toEqual(await run(false, true, false));
+    expect(await run(true, true, true, false)).toEqual(await run(true, true, false, false));
+    expect(await run(true, true, true, true, true)).toEqual(await run(true, true, false, true, true));
+  });
+});
