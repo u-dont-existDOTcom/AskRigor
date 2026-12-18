@@ -21,6 +21,7 @@ import { sourceReadingInputSchema, sourceReadingQuoteSchema } from "./source-rea
 import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
+import { benchmarkComparisonSchema } from "./benchmark-comparison.js";
 import { materialIdentitySchema } from "./material-identities.js";
 import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
@@ -160,6 +161,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
     balance: balanceSchema.optional(),
     full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
     community_reading: communityReadingSchema.optional(),
+    benchmark_comparison: benchmarkComparisonSchema.optional().describe(
+      "Advisory matched commercial test sets. Each has a common total, negative_controls, periods_matched " +
+      "(null for a single period), and rows per product with hits, optional printed percent as decimal text, " +
+      "recount under the original rule and rescored hits on identical inputs. Give null for unavailable counts."),
     material_identity: materialIdentitySchema.optional().describe(
       "For results where exact material identity could change the comparison, declare the links from species or product " +
       "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +

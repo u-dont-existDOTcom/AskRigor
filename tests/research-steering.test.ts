@@ -590,6 +590,13 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(words).toContain("A new fork that could change the conclusion comes back to the person through the menu: " +
       "call plan_research again with done, the new task and this result's menu_digest, leaving allocation out, and its " +
       "result says whether to ask now.");
+    for (const result of [allocated, autonomous]) {
+      for (const message of [planResearchText(result, new Set()), planNextStep(result)]) {
+        expect(message).toContain("later_inputs.benchmark_comparison");
+        expect(message).toContain("same inputs");
+      }
+    }
+    expect(asked).not.toContain("later_inputs.benchmark_comparison");
     expect(planResearchText(autonomous, new Set())).not.toContain("A new fork");
     for (const part of ["Before each task", WORDS_ARE_NOT_SIZES, adjustmentGuidance("flagged"),
       "later_inputs.community_leads"]) {
@@ -2800,7 +2807,7 @@ describe("the light lane and the step aside of AskRigor's own plan (owner answer
   // Sentences of the usual go-ahead that are not exported on their own.
   const TASK_PROGRESS_WORDS = "Before each task, say in one line what you will read, how deep, and why.";
   const NEW_FORK_WORDS = "A new fork that could change the conclusion comes back to the person through the menu";
-  const LEFT_OUT = [PEOPLE_TASK_MISSING, READING_FIRST, TASK_PROGRESS_WORDS, NEW_FORK_WORDS, WORDS_ARE_NOT_SIZES,
+  const LEFT_OUT = ["later_inputs.benchmark_comparison", PEOPLE_TASK_MISSING, READING_FIRST, TASK_PROGRESS_WORDS, NEW_FORK_WORDS, WORDS_ARE_NOT_SIZES,
     "Go on now:", "The person chose autonomous research", "If the person stops you or changes direction",
     "Leads between people's reports and studies", adjustmentGuidance("flagged"), adjustmentGuidance("all")];
 
