@@ -3945,7 +3945,9 @@ function defineResearchOperations(
         : result as unknown as Record<string, unknown>;
       // The trial is retrospective: only a completed, passing ordinary check on the intended owner's Claude route.
       // No new planning/read call, receipt, or change to the checked answer. In particular, a passing check with
-      // full research outstanding is not the end of the research.
+      // full research outstanding is not the end of the research. This gate uses the handler's
+      // own pending-work state before any optional lane lookup; the advisory helper independently
+      // checks the shaped result so a future caller cannot attach it to an unfinished check.
       let sourceFit = false;
       try {
         // switch: apify-source-fit-shadow
@@ -3961,6 +3963,8 @@ function defineResearchOperations(
           }
         }
       } catch { /* The optional trial cannot fail an ordinary check. */ }
+      // First size guard: do not attach to an already-full ordinary result (including an evidence panel).
+      // The outer registration wrapper rechecks deliberately, after any diagnostics/reminders it adds.
       const withSourceFit = (ordinary: CallToolResult) => withApifySourceFitShadow(ordinary, sourceFit,
         (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       if (explorerEnabled) {
@@ -6126,6 +6130,8 @@ function collectResearchOperations(
           return account === undefined ? result : remind(result, account.accountKey);
         };
       const ordinaryExecute = withPlainFinalizeReminder(guardedExecute, options);
+      // Second size guard, intentionally redundant if no wrapper expands the result: the inner
+      // finalizer cannot see the later additions. Drop only the optional advisory, not ordinary output.
       const finalExecute: ResearchOperationHandler = name === "finalize_research"
         ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
           (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
