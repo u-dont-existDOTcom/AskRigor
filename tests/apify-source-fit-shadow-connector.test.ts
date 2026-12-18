@@ -225,13 +225,10 @@ describe("source-fit advisory through the registered finalizer and real client a
     const off = await finalize("off", stale);
     const on = await finalize("dev", stale);
     expect(JSON.stringify(off)).toContain("older than the tools AskRigor now serves");
-    if (["ready", "ready_with_limits"].includes(String(off.structuredContent?.status)) &&
-        off.structuredContent?.full_research_next === undefined) {
-      expect(on.structuredContent?.source_fit_advisory).toBeDefined();
-      expect(stripAdvisory(on)).toEqual(off);
-    } else {
-      expect(on).toEqual(off);
-    }
+    expect(off.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+    expect(off.structuredContent?.full_research_next).toBeUndefined();
+    expect(on.structuredContent?.source_fit_advisory).toEqual({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW });
+    expect(stripAdvisory(on)).toEqual(off);
   });
   it("keeps the entire ordinary result when a large diagnostic leaves no room for the optional field", async () => {
     const { finalize, research } = await connector();
