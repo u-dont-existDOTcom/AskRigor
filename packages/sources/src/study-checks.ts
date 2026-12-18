@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AuditableDocumentBlock, AuditableDocumentIndex } from "./auditable-document-index.js";
 import type { TableFactsTable } from "./publisher-table-facts.js";
 import { studyArithmetic, type StudyArithmeticResult } from "./study-check-math.js";
-import { studyLiteral } from "./study-check-literal.js";
+import { verifyStudyLiteral } from "./study-check-literal.js";
 
 // Runtime-only on a handle. Neither a copy of source text nor executable input
 // from a paper is accepted. The reader declares what each location means.
@@ -89,7 +89,7 @@ type Index = {
 };
 type Tables = { tables: Pick<TableFactsTable, "table_id" | "cells" | "decimal_mark" | "anchor_block_id">[] };
 
-function role(check: Check, i: number): Parameters<typeof studyLiteral>[3] {
+function role(check: Check, i: number): Parameters<typeof verifyStudyLiteral>[3] {
   switch (check.kind) {
     case "rate":
     case "pooled_rate":
@@ -197,8 +197,8 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       const start = ref.start ?? source.indexOf(ref.printed);
       if (ref.start === undefined && start >= 0 && source.indexOf(ref.printed, start + 1) !== -1)
         return skip("supply_start_for_repeated_literal");
-      const value = studyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified);
-      if (value === undefined) return skip("unverified_numeric_literal");
+      const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified);
+      if ("detail" in value) return skip(value.detail);
       const overlaps = evidence.some((other) => {
         const same =
           "block_id" in ref
@@ -208,7 +208,7 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       });
       if (overlaps) return skip("overlapping_locations");
       evidence.push({ ...ref, start });
-      values.push(value);
+      values.push(value.value);
     }
     const checked = calculate(c, values);
     return checked.outcome === "skip" ? skip(checked.detail) : { kind: c.kind, ...checked, evidence };

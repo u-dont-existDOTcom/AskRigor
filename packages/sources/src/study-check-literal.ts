@@ -42,13 +42,17 @@ function ambiguousRight(suffix: string, role: Role): boolean {
  * excludes any percent sign. This checks adjacent syntax only. The reviewer
  * supplies the unit and the link between observations.
  */
-export function studyLiteral(
+export type StudyLiteralResult =
+  | { value: string }
+  | { detail: "literal_not_at_position" | "unsupported_numeric_form" | "ambiguous_numeric_form" | "ambiguous_numeric_neighbour" };
+
+export function verifyStudyLiteral(
   text: string,
   start: number,
   printed: string,
   role: Role,
   decimalPointVerified = false
-): string | undefined {
+): StudyLiteralResult {
   if (
     !Number.isSafeInteger(start) ||
     start < 0 ||
@@ -56,14 +60,14 @@ export function studyLiteral(
     printed.length > 32 ||
     !text.startsWith(printed, start)
   )
-    return undefined;
+    return { detail: "literal_not_at_position" };
   // Some signed intervals use an en dash. The same glyph between values
   // is a range separator and must fail the boundary checks.
   const normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
   const grammar = role === "count" ? integer : role === "fraction" ? fraction : decimal;
-  if (!grammar.test(normalized)) return undefined;
+  if (!grammar.test(normalized)) return { detail: "unsupported_numeric_form" };
   // A single separator before a three-digit group can also mark thousands.
-  if (!decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return undefined;
+  if (!decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return { detail: "ambiguous_numeric_form" };
   // Fold compatibility punctuation at the boundaries only. Preserve source
   // offsets, signs, mathematical operators and the exact printed literal.
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
@@ -71,8 +75,16 @@ export function studyLiteral(
     ambiguousLeft(punctuation(text.slice(0, start))) ||
     ambiguousRight(punctuation(text.slice(start + printed.length)), role)
   ) {
-    return undefined;
+    return { detail: "ambiguous_numeric_neighbour" };
   }
   const result = normalized.replace(/^([+-]?)\./u, (_, sign: string) => sign + "0.");
-  return result.length <= 32 ? result : undefined;
+  return result.length <= 32 ? { value: result } : { detail: "unsupported_numeric_form" };
+}
+
+/** Keep the value-only helper for callers that do not need a refusal reason. */
+export function studyLiteral(
+  text: string, start: number, printed: string, role: Role, decimalPointVerified = false
+): string | undefined {
+  const result = verifyStudyLiteral(text, start, printed, role, decimalPointVerified);
+  return "value" in result ? result.value : undefined;
 }
