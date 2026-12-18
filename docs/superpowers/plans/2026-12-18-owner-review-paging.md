@@ -6,9 +6,11 @@ Follow up on #651, now in main. Large valid filed proposals must not be refused
 or have fields silently omitted. Measure the existing registered owner-review
 tool on main 3fca76b5 first. The filed synthetic at-cap study and review-map
 fixtures yielded respectively 25,988 and 25,178 UTF-8 bytes of proposal JSON.
-The old unshaped result measurement was 26,160 and 25,350; the actual
-text-client shape (text plus structured payload) was 52,241 and 50,621.
-Thus the prior unshaped assertion alone did not guarantee the client limit.
+The result before the additional text copy measured 26,160 and 25,350.
+The earlier 52,241 and 50,621 figures counted both representations together;
+they were not the text-only view. As documented in docs/claude-connector.md,
+both at-cap proposals fit each client view and must remain whole. Only truly
+oversized proposals page; the large no-map review exercises that path.
 These measurements use actually staged, validated and filed test proposals,
 not a sample of production data; no production access was used.
 
@@ -18,9 +20,10 @@ Small proposals retain the original result. Oversized proposals return exact
 UTF-8 JSON fragments in proposalPage, including the view digest, existing
 payload digest, proposal ID, byte boundaries and total size. Copy next into
 later_inputs.reviewPage on status with the same ID; concatenate in byte order
-and verify the view digest. Fragments cannot cut a UTF-8 scalar. Measure the
-actual client-shaped result and its JSON serialization, with 1 KiB headroom
-below MCP_RESULT_MAX_BYTES. Every continuation reauthenticates against the
+and verify the view digest. Fragments cannot cut a UTF-8 scalar. Measure each client view as the other tools do, with 1 KiB headroom below
+MCP_RESULT_MAX_BYTES for the unshaped text plus data (the text-only copy and
+structured-only view). Preserve the ChatGPT combined JSON size check; for other
+clients the whole shaped reply stays below 150,000 bytes. Every continuation reauthenticates against the
 existing owner grant and rereads the proposal, without caching or persisting
 anything. If the view changes, discard fragments and start again. Decisions
 retain their existing reviewed-payload digest checks; subsequent pages of

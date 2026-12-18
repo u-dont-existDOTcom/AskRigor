@@ -1,6 +1,7 @@
 import { DECISION_MAP_MAX_BYTES } from "@askrigor/contracts";
-import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
+import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
@@ -764,8 +765,9 @@ describe("the server sends a free contributor's validated analyses when the fina
     if (map || largeReview) {
       // The owner gets the actual filed proposal, including every unabridged field, through ordinary owner review.
       const ownerStore = new InMemoryResearchContributionReviewStore([store.inserted[0]!]);
+      const ownerService = new ResearchContributionReviewService(ownerStore);
       const ownerReview = createResearchContributionReviewHandler({
-        service: new ResearchContributionReviewService(ownerStore), allowedReviewerSubjects: new Set(["auth0|owner"]),
+        service: ownerService, allowedReviewerSubjects: new Set(["auth0|owner"]),
       });
       const ownerAuth = {
         authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["cases:review"],
@@ -773,30 +775,51 @@ describe("the server sends a free contributor's validated analyses when the fina
       };
       const proposalId = store.inserted[0]!.proposalId;
       let inspected = await ownerReview({ action: "inspect", proposalId }, ownerAuth);
-      let json = "";
-      let viewSha256: string | undefined;
-      for (let i = 0; i < 32; i++) {
-        expect(inspected.isError).not.toBe(true);
+      if (map) {
+        // #651's actual staged at-cap fixtures must retain each unchanged view, including text.
+        const expected = {
+          content: [{ type: "text" as const, text: "Loaded the proposal for owner review; it remains non-authoritative and pending." }],
+          structuredContent: { ok: true, outcome: "pending_review", proposal: await ownerService.inspect(proposalId),
+            canonicalEvidenceChangedByThisCall: false },
+        };
+        expect(inspected).toEqual(expected);
         const shaped = resultForClient("review_research_contribution", inspected, false);
-        expect(clientResultBytes(shaped)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-        expect(Buffer.byteLength(JSON.stringify(shaped))).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-        const page = inspected.structuredContent?.proposalPage as { json: string; byteStart: number;
-          totalBytes: number; viewSha256: string; next?: unknown } | undefined;
-        expect(page).toBeDefined(); // These fixtures really exceed the text-client limit after copying.
-        expect(page!.byteStart).toBe(Buffer.byteLength(json));
-        if (viewSha256 !== undefined) expect(page!.viewSha256).toBe(viewSha256);
-        viewSha256 = page!.viewSha256;
-        json += page!.json;
-        if (page!.next === undefined) { expect(Buffer.byteLength(json)).toBe(page!.totalBytes); break; }
-        inspected = await ownerReview({ action: "status", proposalId, reviewPage: page!.next }, ownerAuth);
-      }
-      expect(createHash("sha256").update(json, "utf8").digest("hex")).toBe(viewSha256);
-      expect(JSON.parse(json)).toMatchObject({ payload: store.inserted[0]!.payload });
-      if (largeReview) {
-        const payload = store.inserted[0]!.payload as { analysis: { sections: { content: string }[] } };
-        const envelope = JSON.parse(payload.analysis.sections[0]!.content);
-        expect(envelope.audit_receipt.program_fingerprints).toEqual(review!.audit.program_fingerprints);
-        expect(envelope.audit_receipt).not.toHaveProperty("review_decision_map");
+        expect(shaped).toEqual(resultForClient("review_research_contribution", expected, false));
+        const views = clientViewBytes(shaped, "review_research_contribution");
+        expect(views.chatGpt).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+        expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+        expect(await ownerReview({ action: "inspect", proposalId }, { ...ownerAuth, _meta: { "openai/locale": "en" } }))
+          .toEqual(expected);
+      } else {
+        let json = "";
+        let viewSha256: string | undefined;
+        for (let i = 0; i < 32; i++) {
+          expect(inspected.isError).not.toBe(true);
+          const shaped = resultForClient("review_research_contribution", inspected, false);
+          const views = clientViewBytes(shaped, "review_research_contribution");
+          expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+          expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+          expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+          const page = inspected.structuredContent?.proposalPage as { json: string; byteStart: number;
+            totalBytes: number; viewSha256: string; next?: unknown } | undefined;
+          expect(page).toBeDefined(); // The large no-map review genuinely exceeds the per-view limit.
+          expect(page!.byteStart).toBe(Buffer.byteLength(json));
+          if (viewSha256 !== undefined) expect(page!.viewSha256).toBe(viewSha256);
+          viewSha256 = page!.viewSha256;
+          json += page!.json;
+          if (page!.next === undefined) { expect(Buffer.byteLength(json)).toBe(page!.totalBytes); break; }
+          inspected = await ownerReview({ action: "status", proposalId, reviewPage: page!.next }, ownerAuth);
+        }
+        expect(createHash("sha256").update(json, "utf8").digest("hex")).toBe(viewSha256);
+        expect(JSON.parse(json)).toMatchObject({ payload: store.inserted[0]!.payload });
+        if (largeReview) {
+          const payload = store.inserted[0]!.payload as { analysis: { sections: { content: string }[] } };
+          const envelope = JSON.parse(payload.analysis.sections[0]!.content);
+          expect(envelope.audit_receipt.program_fingerprints).toEqual(review!.audit.program_fingerprints);
+          expect(envelope.audit_receipt).not.toHaveProperty("review_decision_map");
+        }
       }
     }
 

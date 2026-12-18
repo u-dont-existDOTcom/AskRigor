@@ -19,7 +19,8 @@ import {
 } from "../packages/evidence-repository/src/index.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
-import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { resultForClient } from "../apps/research-mcp/src/tool-result.js";
+import { clientViewBytes, CLAUDE_CODE_INLINE_CHARACTERS, CLAUDE_APP_RESULT_CHARACTERS } from "./helpers/text-payload.js";
 import { createResearchContributionReviewHandler, researchContributionReviewRuntimeOutputSchema } from
   "../apps/research-mcp/src/research-contribution-review-tool.js";
 
@@ -220,8 +221,14 @@ describe("exact owner review proposal paging through the registered tool", () =>
     while (true) {
       expect(response.isError).not.toBe(true);
       expect(output.safeParse(response.structuredContent).success).toBe(true);
-      expect(clientResultBytes(response)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
-      expect(Buffer.byteLength(JSON.stringify(response))).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      if (chatGpt) {
+        expect(Buffer.byteLength(JSON.stringify(response))).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      } else {
+        const views = clientViewBytes(response, "review_research_contribution");
+        expect(views.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(views.structured).toBeLessThanOrEqual(CLAUDE_CODE_INLINE_CHARACTERS);
+        expect(views.whole).toBeLessThanOrEqual(CLAUDE_APP_RESULT_CHARACTERS);
+      }
       expect(response.structuredContent).not.toHaveProperty("proposal");
       const page = response.structuredContent!.proposalPage as Page;
       expect(page.proposalId).toBe(proposal.proposalId);
@@ -251,9 +258,16 @@ describe("exact owner review proposal paging through the registered tool", () =>
 
   it("keeps small results unchanged; rejects unauthorized, stale or decision-bearing continuations without mutation", async () => {
     const small = fixture();
-    const smallResult = await registered(small.service).review({ action: "inspect" }, auth(OWNER));
-    expect(smallResult.structuredContent?.proposal).toEqual(await small.service.inspect(small.proposal.proposalId));
-    expect(smallResult.structuredContent).not.toHaveProperty("proposalPage");
+    const expected = {
+      content: [{ type: "text" as const, text: "Loaded the proposal for owner review; it remains non-authoritative and pending." }],
+      structuredContent: { ok: true, outcome: "pending_review",
+        proposal: await small.service.inspect(small.proposal.proposalId), canonicalEvidenceChangedByThisCall: false },
+    };
+    for (const chatGpt of [false, true]) {
+      const extra = { ...auth(OWNER), ...(chatGpt ? { _meta: { "openai/locale": "en" } } : {}) };
+      const smallResult = await registered(small.service).review({ action: "inspect" }, extra);
+      expect(smallResult).toEqual(resultForClient("review_research_contribution", expected, chatGpt));
+    }
     const { proposal, service, store } = largeFixture();
     const { review } = registered(service);
     const first = await review({ action: "inspect" }, auth(OWNER));

@@ -721,8 +721,8 @@ function successfulResult(
 
 /**
  * Keep ordinary results as they were when they fit the actual client. Otherwise page the exact normalized proposal
- * JSON (all fields, including payload, related, preflight and promotion). Bound both the model-visible text plus
- * structured payload and its serialized tool result; reserve 1 KiB for outer transport/wrapper metadata.
+ * JSON (all fields, including payload, related, preflight and promotion). Bound the client-visible view: ChatGPT takes both original parts, other clients take the text copy or data.
+ * Reserve 1 KiB for outer transport/wrapper metadata; the full non-ChatGPT wire reply fits the 150 KB app limit.
  * A cursor binds the view hash and UTF-8 offset, not an array index or a mutable cache. Every status call reauthorizes
  * the owner and rereads the proposal. If the view changed, the old pages cannot be mixed with the new view.
  */
@@ -732,9 +732,12 @@ function pageOwnerReviewProposal(
   full: CallToolResult, chatGpt: boolean, mode: ProposalPageCursor["mode"], cursor?: ProposalPageCursor,
 ): CallToolResult {
   const sizeFits = (result: CallToolResult): boolean => {
+    // The unshaped size counts the payload once: it bounds the text copy and the structured-only view separately.
+    // Claude Code reads only structuredContent; Claude apps taking both have a 150,000-character limit.
+    if (clientResultBytes(result) > OWNER_REVIEW_PAGE_BUDGET) return false;
     const shaped = resultForClient("review_research_contribution", result, chatGpt);
-    return clientResultBytes(shaped) <= OWNER_REVIEW_PAGE_BUDGET &&
-      Buffer.byteLength(JSON.stringify(shaped), "utf8") <= OWNER_REVIEW_PAGE_BUDGET;
+    return Buffer.byteLength(JSON.stringify(shaped), "utf8") <=
+      (chatGpt ? OWNER_REVIEW_PAGE_BUDGET : 150_000);
   };
   if (cursor === undefined && sizeFits(full)) return full;
 
