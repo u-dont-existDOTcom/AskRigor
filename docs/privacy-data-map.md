@@ -2290,11 +2290,13 @@ While it is off, the pages show no participation form or sign-in link and keep n
   read, the page says so and shows none.
   In the credit-visibility draft of 18 December 2026, only an authenticated
   owner account gets additional credit rows. The page reads the current UTC
-  day's aggregate spend from the existing planner and reviewer state files
-  (where enabled) and displays local cap, amount used or held and remaining
-  amount; a valid earlier UTC day or a configured file not yet present (ENOENT)
-  means zero recorded spending today. An unconfigured file, future-dated or
-  malformed values, and other read failures are labelled unknown.
+  day's aggregate spend from the same running planner and reviewer that serve
+  calls (where enabled), including reservations, not their state files. The display
+  neither re-reads their files nor starts a new day's count; a valid earlier day or a running feature
+  with nothing spent today means zero. An unreadable or malformed starting count
+  is unknown for that day. Failed saves do not make the displayed count stale
+  while the same process runs; a restart can lose unsaved counts. The amount
+  is not a provider bill.
   No account counts, digests, file paths, credentials or research content are
   returned. The existing Gemini ledgers are reused. Provider balances and
   inaccessible quotas are labelled unknown, not estimated from a cap. No new

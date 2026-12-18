@@ -1,37 +1,6 @@
-import { readFileSync } from "node:fs";
-
 import { GEMINI_VIDEO_DAILY_LIMIT_SECONDS } from "../gemini-video-ledger.js";
 import { MONTHLY_AI_BUDGET_NANO_USD } from "../lessons/ai-budget.js";
 import type { AtlasFeatureRow } from "./account-features.js";
-
-/** Existing ledger's aggregate only; no account digests, paths, content or secrets escape the read. */
-export type DailyLedgerReading = { state: "current"; usedUsd: number } | { state: "unknown" };
-
-export function dailyLedgerReading(path: string | undefined, now: Date,
-  read: (path: string) => string = (file) => readFileSync(file, "utf8")): DailyLedgerReading {
-  if (!path?.trim()) return { state: "unknown" };
-  let text: string;
-  try { text = read(path.trim()); }
-  catch (error) {
-    // The planner and reviewer start at zero before their first state-file write.
-    // A missing configured file is different from a read/permission failure.
-    return error !== null && typeof error === "object" && "code" in error && error.code === "ENOENT"
-      ? { state: "current", usedUsd: 0 } : { state: "unknown" };
-  }
-  try {
-    // Read the fields common to the existing ledger and the account-ceiling-removal draft.
-    // Account counts aren't needed for this monitor. Do not return or log them.
-    const snapshot = JSON.parse(text) as { schema_version?: unknown; utc_day?: unknown; spent_usd?: unknown } | null;
-    if (snapshot?.schema_version !== 1 || typeof snapshot.utc_day !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/u.test(snapshot.utc_day) ||
-      new Date(snapshot.utc_day).toISOString().slice(0, 10) !== snapshot.utc_day ||
-      snapshot.utc_day > now.toISOString().slice(0, 10) ||
-      typeof snapshot.spent_usd !== "number" || !Number.isFinite(snapshot.spent_usd) || snapshot.spent_usd < 0) {
-      return { state: "unknown" };
-    }
-    return { state: "current", usedUsd: snapshot.utc_day === now.toISOString().slice(0, 10) ? snapshot.spent_usd : 0 };
-  } catch { return { state: "unknown" }; }
-}
 
 export type LocalAllowance = { state: "unknown" } |
   { state: "available" | "low" | "exhausted"; remaining: number; used: number };
@@ -80,11 +49,11 @@ function allowanceWords(cap: number, used: number | null, unit: (n: number) => s
     unit(cap) + ".", hasAmounts: true };
 }
 
-function dailyWords(on: boolean, cap: number | null, reading: DailyLedgerReading): AllowanceWords {
+function dailyWords(on: boolean, cap: number | null, usedUsd: number | null): AllowanceWords {
   if (!on) return noAmounts("Off. No current spending allowance.");
   if (cap === 0) return noAmounts("No daily allowance configured; nothing can be spent.");
-  if (cap === null || reading.state !== "current") return noAmounts("Unknown: AskRigor could not read today’s spending.");
-  return allowanceWords(nanoUsd(cap), nanoUsd(reading.usedUsd), usd);
+  if (cap === null || usedUsd === null) return noAmounts("Unknown: AskRigor could not read today’s spending.");
+  return allowanceWords(nanoUsd(cap), nanoUsd(usedUsd), usd);
 }
 
 export interface CreditMonitorInputs {
@@ -92,34 +61,28 @@ export interface CreditMonitorInputs {
   aiBudgetLeftNanoUsd: number | null;
   videoSecondsLeft: number | null;
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
-  researchPlanner: { on: boolean; dailyCapUsd: number | null };
-  researchReviewer: { on: boolean; dailyCapUsd: number | null };
+  researchPlanner: { on: boolean; dailyCapUsd: number | null; usedUsd: number | null };
+  researchReviewer: { on: boolean; dailyCapUsd: number | null; usedUsd: number | null };
   youtube: boolean;
   ownerLibrary: boolean;
   redditReader: boolean;
 }
 
 /** Owner only, called on demand from the private account page. No network, payments, ledger mutations or new records. */
-export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.ProcessEnv, now: Date,
-  read?: (path: string) => string): AtlasFeatureRow[] {
+export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.ProcessEnv): AtlasFeatureRow[] {
   const planner = input.researchPlanner;
-  const plannerReading = planner.on ? dailyLedgerReading(env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE, now, read) :
-    { state: "unknown" } as const;
   const reviewer = input.researchReviewer;
-  const reviewerReading = reviewer.on && reviewer.dailyCapUsd !== 0
-    ? dailyLedgerReading(env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE, now, read)
-    : { state: "unknown" } as const;
   const withAmounts: AtlasFeatureRow[] = [];
   const withoutAmounts: AtlasFeatureRow[] = [];
   const localRow = (id: string, name: string, words: AllowanceWords, whoPays: string, limit: string) =>
     (words.hasAmounts ? withAmounts : withoutAmounts).push(row(id, name, words.text, whoPays, limit));
   localRow("planner", "Credits: research planner and dossier readings",
-      dailyWords(planner.on, planner.dailyCapUsd, plannerReading), owner,
+      dailyWords(planner.on, planner.dailyCapUsd, planner.usedUsd), owner,
       localUsd + " Resets at midnight UTC. Extra planning and dossier privacy/conflict readings count toward the same limit.");
   localRow("reviewer", "Credits: independent draft review",
       !reviewer.on && env.ASKRIGOR_RESEARCH_REVIEWER === "on"
         ? noAmounts("The switch is on, but the reviewer is unavailable. Check its setup and the combined daily spending limits.")
-        : dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewerReading), owner,
+        : dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewer.usedUsd), owner,
       localUsd + " Resets at midnight UTC.");
   localRow("gemini-scout", "Quota: Gemini video scout",
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,

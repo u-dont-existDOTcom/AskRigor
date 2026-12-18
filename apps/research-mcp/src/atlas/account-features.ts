@@ -540,7 +540,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
   const gemini = (env.ASKRIGOR_GEMINI_API_KEY ?? "").trim() !== "" && geminiKeyDeclaredUnbilled(env) &&
     researchReceiptSecretFromEnv(env) !== undefined;
   const devOnlyFeatures = devOnlyFeaturesFromRegistry();
-  return async (includeOwnerCredits = false, now = new Date()) => {
+  return async (includeOwnerCredits = false) => {
     const [aiBudgetLeftNanoUsd, videoSecondsLeft] = gemini
       ? await Promise.all([
         geminiScoutBudgetLeftNanoUsd(env).catch(() => null),
@@ -568,7 +568,10 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
     const reviewer = researchReviewerFromEnv((judge.enabled ? judge.dailyCapUsd ?? 0 : 0) +
       (planner.enabled ? planner.dailyCapUsd ?? 0 : 0));
     return { ...features, ownerCreditRows: ownerCreditRowsFromEnv({
-      ...features, researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null },
-    }, env, now) };
+      ...features,
+      researchPlanner: { ...features.researchPlanner, usedUsd: planner.spentTodayUsd?.() ?? null },
+      researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
+        usedUsd: reviewer.spentTodayUsd?.() ?? null },
+    }, env) };
   };
 }

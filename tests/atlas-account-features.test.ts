@@ -181,30 +181,30 @@ describe("Your AskRigor features on the account page", () => {
   it("runs the real server credit gate and reads the two aggregates only for the owner", async () => {
     const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fixture-planner",
       ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fixture-reviewer" };
-    const client = () => ({ messages: { create: () => { throw Error("unexpected model call"); } } });
+    const client = () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } });
+    const read = vi.fn((path: string) => path === "fixture-key" ? "synthetic-credential-for-atlas" :
+      JSON.stringify({ schema_version: 1, utc_day: "2026-09-03", spent_usd: path === env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE ? 2.4 : 0.01,
+        account_calls: { ["1".repeat(16)]: 19 } }));
+    const clock = () => Date.parse("2026-09-03T12:00:00Z");
     const planner = plannerRuntime.createResearchPlanner({
       env: { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
-        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "3" },
-      readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "3", ...env },
+      readFile: read, now: clock, client, log: () => {},
     });
     const reviewer = reviewerRuntime.createResearchReviewer({
-      env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key" },
-      otherDailyCapUsd: 3, readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+      env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key", ...env },
+      otherDailyCapUsd: 3, readFile: read, now: clock, client, log: () => {},
     });
     expect(planner.enabled).toBe(true);
     expect(reviewer.enabled).toBe(true);
     const judgeGetter = vi.spyOn(judgeRuntime, "meaningJudgeFromEnv").mockReturnValue(createMeaningJudge({ env: {} }));
     const plannerGetter = vi.spyOn(plannerRuntime, "researchPlannerFromEnv").mockReturnValue(planner);
     const reviewerGetter = vi.spyOn(reviewerRuntime, "researchReviewerFromEnv").mockReturnValue(reviewer);
-    const reads: string[] = [];
-    const realMonitor = creditMonitor.ownerCreditRowsFromEnv;
-    const monitor = vi.spyOn(creditMonitor, "ownerCreditRowsFromEnv").mockImplementation((input, settings, now) =>
-      realMonitor(input, settings, now, path => {
-        reads.push(path);
-        return JSON.stringify({ schema_version: 1, utc_day: now.toISOString().slice(0, 10),
-          spent_usd: path === env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE ? 2.4 : 0.01,
-          account_calls: { ["1".repeat(16)]: 19 } });
-      }));
+    expect(read.mock.calls).toEqual([["fixture-key"], ["fixture-planner"], ["fixture-key"], ["fixture-reviewer"]]);
+    read.mockClear();
+    const plannerSpend = vi.spyOn(planner, "spentTodayUsd");
+    const reviewerSpend = vi.spyOn(reviewer, "spentTodayUsd");
+    const monitor = vi.spyOn(creditMonitor, "ownerCreditRowsFromEnv");
     try {
       // No replacement server features: the actual server construction executes in the route.
       const requests: boolean[] = [];
@@ -217,7 +217,9 @@ describe("Your AskRigor features on the account page", () => {
       expect(requests).toEqual([false]);
       expect(monitor).not.toHaveBeenCalled();
       expect(reviewerGetter).not.toHaveBeenCalled();
-      expect(reads).toEqual([]);
+      expect(read).not.toHaveBeenCalled();
+      expect(plannerSpend).not.toHaveBeenCalled();
+      expect(reviewerSpend).not.toHaveBeenCalled();
       for (const page of [signedOut, ordinary]) {
         expect(page.body).not.toContain("Provider balances are not visible here.");
         expect(page.body).not.toContain('id="feature-credit-');
@@ -226,13 +228,17 @@ describe("Your AskRigor features on the account page", () => {
       expect(requests).toEqual([false, true]);
       expect(monitor).toHaveBeenCalledTimes(1);
       expect(reviewerGetter).toHaveBeenCalledExactlyOnceWith(3);
-      expect(reads).toEqual([env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE, env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE]);
+      expect(read).not.toHaveBeenCalled();
+      expect(plannerSpend).toHaveBeenCalledTimes(1);
+      expect(reviewerSpend).toHaveBeenCalledTimes(1);
       expect(ownerPage.response.headers.get("cache-control")).toBe("private, no-store");
       expect(ownerPage.body).toContain("Provider balances are not visible here.");
       expect(featureOf(ownerPage.body, "credit-planner").forYou).toBe("Low: $0.60 remaining; $2.40 used or reserved of $3.00.");
       expect(featureOf(ownerPage.body, "credit-reviewer").forYou).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
       expect(ownerPage.body).not.toMatch(/fixture-(?:planner|reviewer)|1111111111111111|account_calls|synthetic-credential/);
     } finally {
+      plannerSpend.mockRestore();
+      reviewerSpend.mockRestore();
       monitor.mockRestore();
       reviewerGetter.mockRestore();
       plannerGetter.mockRestore();

@@ -1,9 +1,11 @@
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
+import { createResearchPlanner, replaceFile, type ResearchPlannerClient } from "../apps/research-mcp/src/research-planner.js";
 import { createResearchReviewer, DEFAULT_DAILY_CAP_USD as DEFAULT_REVIEWER_DAILY_CAP_USD } from "../apps/research-mcp/src/research-reviewer.js";
 import { describe, expect, it, vi } from "vitest";
-import { dailyLedgerReading, localAllowance, ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
+import { localAllowance, ownerCreditRowsFromEnv } from "../apps/research-mcp/src/atlas/credit-monitor.js";
 
 const NOW = new Date("2026-09-03T12:00:00Z");
 const ledger = (day: string, spent: unknown) => JSON.stringify({
@@ -11,41 +13,121 @@ const ledger = (day: string, spent: unknown) => JSON.stringify({
 });
 
 describe("private credit monitoring, no provider calls", () => {
-  it("retains only a current-day aggregate, resetting a valid earlier day to zero", () => {
-    const read = (day: string, spent: unknown) => () => ledger(day, spent);
-    expect(dailyLedgerReading("fake", NOW, read("2026-09-03", 1.25))).toEqual({ state: "current", usedUsd: 1.25 });
-    expect(dailyLedgerReading("fake", NOW, () => JSON.stringify({schema_version: 1, utc_day: "2026-09-03", spent_usd: 0})))
-      .toEqual({ state: "current", usedUsd: 0 });
-    expect(dailyLedgerReading("fake", NOW, read("2026-09-02", 1.25))).toEqual({ state: "current", usedUsd: 0 });
-    for (const day of ["2026-09-04", "2026-02-30", "yesterday", "2026-9-2"]) {
-      expect(dailyLedgerReading("fake", NOW, read(day, 1.25))).toEqual({ state: "unknown" });
-    }
-    for (const spent of [-1, "1.25", null, Infinity]) {
-      expect(dailyLedgerReading("fake", NOW, read("2026-09-03", spent))).toEqual({ state: "unknown" });
-    }
-    expect(dailyLedgerReading("fake", NOW, () => "{")).toEqual({ state: "unknown" });
-    expect(dailyLedgerReading("fake", NOW, () => { throw Error("unreadable"); })).toEqual({ state: "unknown" });
-    expect(dailyLedgerReading("fake", NOW, () => '{"schema_version":2,"utc_day":"2026-09-03","spent_usd":1}'))
-      .toEqual({ state: "unknown" });
-    const untouched = vi.fn(() => "{");
-    expect(dailyLedgerReading(undefined, NOW, untouched)).toEqual({ state: "unknown" });
-    expect(untouched).not.toHaveBeenCalled();
-  });
+  for (const feature of ["planner", "reviewer"] as const) {
+    it(`reads ${feature}'s restored count or Unknown, never re-reading or rolling the ledger`, () => {
+      const prefix = "ASKRIGOR_RESEARCH_" + feature.toUpperCase();
+      const env = { [prefix]: "on", [prefix + "_KEY_FILE"]: "fake-key", [prefix + "_STATE_FILE"]: "fake-state" };
+      const create = feature === "planner" ? createResearchPlanner : createResearchReviewer;
+      for (const [saved, expected] of [
+        [ledger("2026-09-03", 1.25), 1.25], [ledger("2026-09-02", 1.25), 0],
+        [ledger("2026-09-04", 1), null], [ledger("2026-02-30", 1), null],
+        [ledger("2026-09-03", -1), null], [ledger("2026-09-03", "1"), null],
+        ["{", null], ["ENOENT", 0], ["EACCES", null], ["EIO", null],
+      ] as const) {
+        let now = NOW.getTime();
+        const readFile = vi.fn((file: string) => {
+          if (file === "fake-key") return "synthetic-credential-for-atlas";
+          if (["ENOENT", "EACCES", "EIO"].includes(saved)) throw Object.assign(Error("synthetic failure"), { code: saved });
+          return saved;
+        });
+        const writeFile = vi.fn();
+        const running = create({ env, now: () => now, readFile, writeFile,
+          client: () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } }), log: () => {} });
+        expect(running.enabled).toBe(true);
+        expect(running.spentTodayUsd?.(), saved).toBe(expected);
+        expect(running.spentTodayUsd?.(), saved).toBe(expected);
+        now += 24 * 60 * 60 * 1000;
+        expect(running.spentTodayUsd?.(), saved).toBe(0);
+        // A read across midnight doesn't turn the accounting day or erase today's old data.
+        now = NOW.getTime();
+        expect(running.spentTodayUsd?.(), saved).toBe(expected);
+        expect(writeFile).not.toHaveBeenCalled();
+        expect(readFile.mock.calls).toEqual([["fake-key"], ["fake-state"]]);
+      }
+    });
+  }
 
-  it("treats a configured missing state file as zero spent, but non-ENOENT reads as unknown", () => {
-    const dir = mkdtempSync(join(tmpdir(), "atlas-credit-monitor-"));
-    try {
-      // Real filesystem absence, before a first paid call; no ledger is created by the monitor.
-      const missing = join(dir, "not-yet-written.json");
-      expect(dailyLedgerReading(missing, NOW)).toEqual({ state: "current", usedUsd: 0 });
-      expect(existsSync(missing)).toBe(false);
-    } finally { rmSync(dir, { recursive: true }); }
-    const fail = (code: string) => () => { throw Object.assign(new Error("synthetic read failure"), { code }); };
-    expect(dailyLedgerReading("fake", NOW, fail("ENOENT"))).toEqual({ state: "current", usedUsd: 0 });
-    for (const code of ["EACCES", "EIO", "ENOTDIR", "EISDIR"]) {
-      expect(dailyLedgerReading("fake", NOW, fail(code))).toEqual({ state: "unknown" });
+  // Both production accounting paths, with a fake client and real files. Simulate EACCES at
+  // the writer boundary when a directory has no write bits, even when CI runs as root.
+  for (const feature of ["planner", "reviewer"] as const) {
+    for (const condition of ["missing-parent", "read-only", "stale", "writable", "no-file"] as const) {
+      it(`shows the running ${feature} spend despite ${condition} persistence, without writing on read`, async () => {
+        const dir = mkdtempSync(join(tmpdir(), "atlas-live-spend-"));
+        const parent = join(dir, "state");
+        const path = join(parent, "counts.json");
+        let now = NOW.getTime();
+        const logs: string[] = [];
+        try {
+          if (condition !== "missing-parent") mkdirSync(parent);
+          if (condition === "read-only") chmodSync(parent, 0o555);
+          const prefix = "ASKRIGOR_RESEARCH_" + feature.toUpperCase();
+          const env = { [prefix]: "on", [prefix + "_KEY_FILE"]: "fake-key",
+            [prefix + "_DAILY_CAP_USD"]: "3",
+            ...(condition === "no-file" ? {} : { [prefix + "_STATE_FILE"]: path }) };
+          const readFile = vi.fn((file: string) => file === "fake-key" ? "synthetic-credential-for-atlas" : readFileSync(file, "utf8"));
+          const writeFile = vi.fn((file: string, content: string) => {
+            if (existsSync(parent) && !(statSync(parent).mode & 0o222))
+              throw Object.assign(Error("synthetic EACCES"), { code: "EACCES" });
+            replaceFile(file, content);
+          });
+          const client: ResearchPlannerClient = { beta: { messages: { create: vi.fn(async () => ({
+            id: "synthetic", model: "claude-opus-5-5", stop_reason: "end_turn",
+            content: [
+              { type: "server_tool_use", id: "search", name: "web_search", input: { query: "seed oil" } },
+              { type: "text", text: JSON.stringify(feature === "planner" ? {
+                about: "Compare seed oil and tea.", steering_choice: "none",
+                tasks: [{ task: "Read the comparison", kind: "study_search", could_change: "conclusion", sources: 2 }],
+              } : { gaps: [] }) },
+            ],
+            usage: { input_tokens: 15000, output_tokens: 0, cache_creation_input_tokens: 0,
+              cache_read_input_tokens: 0, server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } },
+          } as unknown as Anthropic.Beta.BetaMessage)) } } };
+          const deps = { env, now: () => now, readFile, writeFile, client: () => client, log: (line: string) => logs.push(line) };
+          const planner = feature === "planner" ? createResearchPlanner(deps) : undefined;
+          const reviewer = feature === "reviewer" ? createResearchReviewer(deps) : undefined;
+          const running = (planner ?? reviewer)!;
+          expect(running.enabled).toBe(true);
+          const row = () => ownerCreditRowsFromEnv({
+            gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+            meaningJudge: { on: false, dailyCapUsd: null },
+            researchPlanner: { on: planner !== undefined, dailyCapUsd: planner?.dailyCapUsd ?? null, usedUsd: planner?.spentTodayUsd?.() ?? null },
+            researchReviewer: { on: reviewer !== undefined, dailyCapUsd: reviewer?.dailyCapUsd ?? null, usedUsd: reviewer?.spentTodayUsd?.() ?? null },
+            youtube: false, ownerLibrary: false, redditReader: false,
+          }, env).find(r => r.id === "credit-" + feature)!;
+          const checkRead = (used: string) => {
+            const writes = writeFile.mock.calls.length, reads = readFile.mock.calls.length;
+            expect(row().forYou).toContain(used + " used or reserved");
+            expect(writeFile).toHaveBeenCalledTimes(writes);
+            expect(readFile).toHaveBeenCalledTimes(reads);
+          };
+          // Initially nothing spent, even in the absence of a configured state file.
+          checkRead("$0.00");
+          const calls = condition === "stale" ? 3 : 1;
+          for (let i = 0; i < calls; i++) {
+            const source = { asked: "Compare seed oil and tea " + i, researchTarget: "Compare seed oil and tea " + i, quickAnswer: "The comparison was not measured.", claims: [] };
+            const pending = planner ? planner.plan(source, "account-" + i) :
+              reviewer!.review({ ...source, answer: "The comparison was not measured." }, "account-" + i);
+            // The in-flight reservation is part of the same running total.
+            checkRead("$" + (i * 0.07 + (planner ? 0.12 : 0.5)).toFixed(2));
+            const call = await pending;
+            expect(call.costUsd).toBeCloseTo(0.07, 9);
+            if (i === 0 && condition === "stale") chmodSync(parent, 0o555);
+          }
+          expect(client.beta.messages.create).toHaveBeenCalledTimes(calls);
+          if (condition === "stale" || condition === "writable") {
+            expect(JSON.parse(readFileSync(path, "utf8")).spent_usd).toBeCloseTo(0.07, 9);
+          } else expect(existsSync(path)).toBe(false);
+          expect(logs.includes("state_write_failed")).toBe(["missing-parent", "read-only", "stale"].includes(condition));
+          checkRead(condition === "stale" ? "$0.21" : "$0.07");
+          now += 24 * 60 * 60 * 1000;
+          checkRead("$0.00");
+        } finally {
+          if (existsSync(parent)) chmodSync(parent, 0o755);
+          rmSync(dir, { recursive: true, force: true });
+        }
+      });
     }
-  });
+  }
 
   it("distinguishes zero, low, exhausted, overrun, unknown and invalid units", () => {
     expect(localAllowance(10, 0)).toEqual({ state: "available", remaining: 10, used: 0 });
@@ -60,12 +142,11 @@ describe("private credit monitoring, no provider calls", () => {
   it("labels exact 80% and cent boundaries using whole nano-dollars", () => {
     const input = {
       gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
-      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      researchReviewer: { on: false, dailyCapUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3, usedUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null, usedUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
     };
     const words = (cap: number, spent: number) => ownerCreditRowsFromEnv(
-      { ...input, researchPlanner: { on: true, dailyCapUsd: cap } },
-      { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fake" }, NOW, () => ledger("2026-09-03", spent),
+      { ...input, researchPlanner: { on: true, dailyCapUsd: cap, usedUsd: spent } }, {},
     ).find(row => row.id === "credit-planner")!.forYou;
     for (const [cap, spent] of [[3, 2.4], [6, 4.8], [7, 5.6], [2, 1.6]]) {
       expect(words(cap!, spent!)).toMatch(/^Low:/);
@@ -84,9 +165,9 @@ describe("private credit monitoring, no provider calls", () => {
     expect(words(3, 0.004)).toContain("less than $0.01 used");
     const video = ownerCreditRowsFromEnv({
       gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: 23600,
-      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
-      researchReviewer: { on: false, dailyCapUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
-    }, {}, NOW);
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, usedUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null, usedUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+    }, {});
     expect(video[0]?.id).toBe("credit-gemini-video");
     expect(video[0]?.forYou).toBe("Available: 6 hours 33 minutes 20 seconds remaining; 1 hour 26 minutes 40 seconds used or reserved of 8 hours.");
 
@@ -95,10 +176,10 @@ describe("private credit monitoring, no provider calls", () => {
   it("shows only dollars and cents for a Gemini allowance with one nano-dollar left", () => {
     const input = {
       gemini: true, aiBudgetLeftNanoUsd: 1, videoSecondsLeft: null,
-      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
-      researchReviewer: { on: false, dailyCapUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, usedUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null, usedUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
     };
-    const scout = (left: number) => ownerCreditRowsFromEnv({ ...input, aiBudgetLeftNanoUsd: left }, {}, NOW)
+    const scout = (left: number) => ownerCreditRowsFromEnv({ ...input, aiBudgetLeftNanoUsd: left }, {})
       .find(row => row.id === "credit-gemini-scout")!;
     expect(scout(1).forYou).toBe("Low: less than $0.01 remaining; $50.00 used or reserved of $50.00.");
     expect(scout(0).forYou).toBe("Exhausted: $0.00 remaining; $50.00 used or reserved of $50.00.");
@@ -108,7 +189,7 @@ describe("private credit monitoring, no provider calls", () => {
   it("uses the real reviewer's enabled state and cap, including off and zero-cap cases", () => {
     const input = {
       gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
-      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, usedUsd: null },
       youtube: false, ownerLibrary: false, redditReader: false,
     };
     const env = { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fake-key",
@@ -116,11 +197,13 @@ describe("private credit monitoring, no provider calls", () => {
     const read = vi.fn(() => ledger("2026-09-03", 1));
     const row = (overrides: NodeJS.ProcessEnv, otherDailyCapUsd = 0, keyReadable = true) => {
       const reviewer = createResearchReviewer({ env: { ...env, ...overrides }, otherDailyCapUsd,
+        now: () => NOW.getTime(),
         readFile: path => {
           if (path === "fake-key" && keyReadable) return "synthetic-credential-for-atlas";
+          if (path === "fake-state") return read();
           throw Error("unreadable");
         },
-        client: () => ({ messages: { create: () => { throw Error("unexpected model call"); } } }),
+        client: () => ({ beta: { messages: { create: () => { throw Error("unexpected model call"); } } } }),
         log: () => {},
       });
       if (reviewer.enabled && overrides.ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD === undefined) {
@@ -129,7 +212,8 @@ describe("private credit monitoring, no provider calls", () => {
       read.mockClear();
       return ownerCreditRowsFromEnv({ ...input, researchReviewer: {
         on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
-      } }, { ...env, ...overrides }, NOW, read).find(row => row.id === "credit-reviewer")!.forYou;
+        usedUsd: reviewer.spentTodayUsd?.() ?? null,
+      } }, { ...env, ...overrides }).find(row => row.id === "credit-reviewer")!.forYou;
     };
     expect(row({ ASKRIGOR_RESEARCH_REVIEWER: "off" })).toBe("Off. No current spending allowance.");
     expect(read).not.toHaveBeenCalled();
@@ -150,33 +234,26 @@ describe("private credit monitoring, no provider calls", () => {
     expect(row({ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "2" })).toContain("$1.00 remaining");
   });
 
-  it("shows both earlier-day allowances as unused and future/unreadable amounts as unknown", () => {
-    const input = {
+  it("labels an unavailable running aggregate Unknown on either row", () => {
+    const rows = ownerCreditRowsFromEnv({
       gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
-      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      researchReviewer: { on: true, dailyCapUsd: DEFAULT_REVIEWER_DAILY_CAP_USD }, youtube: false, ownerLibrary: false, redditReader: false,
-    };
-    const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fake-planner", ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fake-reviewer" };
-    const localWords = (read: (file: string) => string) => ownerCreditRowsFromEnv(input, env, NOW, read)
-      .filter(row => row.id === "credit-planner" || row.id === "credit-reviewer").map(row => row.forYou);
-    expect(localWords(() => ledger("2026-09-02", 3))).toEqual(Array(2).fill(
-      "Available: $3.00 remaining; $0.00 used or reserved of $3.00."));
-    expect(localWords(() => { throw Object.assign(Error("not yet written"), { code: "ENOENT" }); })).toEqual(
-      Array(2).fill("Available: $3.00 remaining; $0.00 used or reserved of $3.00."));
-    expect(localWords(() => { throw Object.assign(Error("cannot read"), { code: "EACCES" }); })).toEqual(
-      Array(2).fill("Unknown: AskRigor could not read today’s spending."));
-    expect(localWords(() => ledger("2026-09-04", 1))).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
-    expect(localWords(() => { throw Error("unreadable"); })).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
+      meaningJudge: { on: false, dailyCapUsd: null },
+      researchPlanner: { on: true, dailyCapUsd: 3, usedUsd: null },
+      researchReviewer: { on: true, dailyCapUsd: 3, usedUsd: null },
+      youtube: false, ownerLibrary: false, redditReader: false,
+    }, {});
+    expect(rows.filter(r => r.id === "credit-planner" || r.id === "credit-reviewer").map(r => r.forYou))
+      .toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
   });
 
   it("describes only the meaning judge configured limit, not spending numbers the row cannot read", () => {
     const input = {
       gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
-      researchPlanner: { on: false, dailyCapUsd: null }, researchReviewer: { on: false, dailyCapUsd: null },
+      researchPlanner: { on: false, dailyCapUsd: null, usedUsd: null }, researchReviewer: { on: false, dailyCapUsd: null, usedUsd: null },
       youtube: false, ownerLibrary: false, redditReader: false,
     };
     const judge = (on: boolean, dailyCapUsd: number | null) =>
-      ownerCreditRowsFromEnv({ ...input, meaningJudge: { on, dailyCapUsd } }, {}, NOW)
+      ownerCreditRowsFromEnv({ ...input, meaningJudge: { on, dailyCapUsd } }, {})
         .find(row => row.id === "credit-meaning-judge")!;
     expect(judge(true, 2).forYou).toBe("Unknown: AskRigor cannot read the total spent today for this feature.");
     expect(judge(true, 2).limit).toBe("Daily spending limit: $2.00. This is AskRigor’s configured limit, not the amount spent or a provider balance.");
@@ -187,18 +264,16 @@ describe("private credit monitoring, no provider calls", () => {
   });
 
   it("shows explicitly separate pools, labels local values and never claims provider balance", () => {
-    const reads: string[] = [];
     const rows = ownerCreditRowsFromEnv({
       gemini: true, aiBudgetLeftNanoUsd: 1_000_000_000, videoSecondsLeft: 0,
-      meaningJudge: { on: true, dailyCapUsd: 2 }, researchPlanner: { on: true, dailyCapUsd: 3 },
-      researchReviewer: { on: true, dailyCapUsd: DEFAULT_REVIEWER_DAILY_CAP_USD }, youtube: true, ownerLibrary: true, redditReader: true,
+      meaningJudge: { on: true, dailyCapUsd: 2 }, researchPlanner: { on: true, dailyCapUsd: 3, usedUsd: 2.8 },
+      researchReviewer: { on: true, dailyCapUsd: DEFAULT_REVIEWER_DAILY_CAP_USD, usedUsd: 4 }, youtube: true, ownerLibrary: true, redditReader: true,
     }, {
       ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "synthetic-planner",
       ASKRIGOR_RESEARCH_REVIEWER: "on",
       ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "synthetic-reviewer",
-    }, NOW, (path) => { reads.push(path); return ledger("2026-09-03", path.endsWith("planner") ? 2.8 : 4); });
+    });
     const byId = new Map(rows.map(row => [row.id, row]));
-    expect(reads).toEqual(["synthetic-planner", "synthetic-reviewer"]);
     expect(rows.slice(0, 4).map(row => row.id)).toEqual(["credit-planner", "credit-reviewer", "credit-gemini-scout", "credit-gemini-video"]);
     expect(rows).toHaveLength(13);
     for (const id of ["credit-apify", "credit-development", "credit-user-app", "credit-user-balance"]) expect(byId.has(id)).toBe(false);
