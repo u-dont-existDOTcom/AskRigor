@@ -1,5 +1,5 @@
 import { DECISION_MAP_MAX_BYTES } from "@askrigor/contracts";
-import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { z } from "zod";
@@ -628,13 +628,23 @@ describe("the server sends a free contributor's validated analyses when the fina
     }
   });
 
-  it.each(["ordinary study", "study map", "review map"] as const)("holds the %s at the method check and files it once at a passing final check", async (scenario) => {
+  it.each(["ordinary study", "study map", "review map", "large no-map review"] as const)("holds the %s at the method check and files it once at a passing final check", async (scenario) => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
-    const review = scenario === "review map" ? await reviewIndexAndAudit() : undefined;
+    const largeReview = scenario === "large no-map review";
+    const review = scenario === "review map" || largeReview ? await reviewIndexAndAudit() : undefined;
+    if (largeReview && review) {
+      // A valid no-map review with many program entries, the failure class that motivated paging.
+      const ordinary = review.audit.program_fingerprints[0]!;
+      review.audit.program_fingerprints = Array.from({ length: 8 }, (_, i) => ({
+        ...ordinary, label: "Synthetic program " + i,
+        components: Array.from({ length: 30 }, (_, j) => ("Synthetic component " + i + "." + j + " " + "details ".repeat(14)).trimEnd()),
+        co_interventions: Array.from({ length: 30 }, (_, j) => ("Synthetic co-intervention " + i + "." + j + " " + "details ".repeat(14)).trimEnd()),
+      }));
+    }
     const index = review?.index ?? studyIndex("A full text read to the end for this test.");
     const doi = index.source.doi!;
     const tool = review ? "validate_review_method_audit" : "validate_study_method_audit";
-    const map = scenario === "ordinary study" ? undefined : review
+    const map = scenario === "ordinary study" || largeReview ? undefined : review
       ? reviewDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id)
       : analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[0]!.block_id);
     if (map) mapAtByteLimit(map);
@@ -651,7 +661,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       .coverage_receipt.document_handle;
     const submit = (submitted = map) => call(tool, {
       document_handle: handle,
-      ...(review ? { audit: review.audit, later_inputs: { review_decision_map: submitted } }
+      ...(review ? { audit: review.audit, ...(submitted ? { later_inputs: { review_decision_map: submitted } } : {}) }
         : submitted ? { later_inputs: { audit: { ...studyAudit(index), analysis_decision_map: submitted } } }
         : { audit: studyAudit(index) }),
     }, "auth0|free");
@@ -750,20 +760,44 @@ describe("the server sends a free contributor's validated analyses when the fina
         sha256: createHash("sha256").update(JSON.stringify(persisted), "utf8").digest("hex"),
       });
 
-      // The owner gets the actual filed proposal, including the unabridged map, through the ordinary owner review.
+    }
+    if (map || largeReview) {
+      // The owner gets the actual filed proposal, including every unabridged field, through ordinary owner review.
       const ownerStore = new InMemoryResearchContributionReviewStore([store.inserted[0]!]);
       const ownerReview = createResearchContributionReviewHandler({
         service: new ResearchContributionReviewService(ownerStore), allowedReviewerSubjects: new Set(["auth0|owner"]),
       });
-      const inspected = await ownerReview({ action: "inspect", proposalId: store.inserted[0]!.proposalId }, {
+      const ownerAuth = {
         authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["cases:review"],
           expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: "auth0|owner" } },
-      });
-      expect(inspected.isError).not.toBe(true);
-      expect(inspected.structuredContent?.proposal).toMatchObject({ payload: store.inserted[0]!.payload });
-      // clientResultBytes measures the result before client shaping, including the JSON copy for text clients once.
-      // Both at-cap fixtures fit the limit; ordinary proposals are unbounded, so this is not a universal guarantee.
-      expect(clientResultBytes(inspected)).toBeLessThan(MCP_RESULT_MAX_BYTES);
+      };
+      const proposalId = store.inserted[0]!.proposalId;
+      let inspected = await ownerReview({ action: "inspect", proposalId }, ownerAuth);
+      let json = "";
+      let viewSha256: string | undefined;
+      for (let i = 0; i < 32; i++) {
+        expect(inspected.isError).not.toBe(true);
+        const shaped = resultForClient("review_research_contribution", inspected, false);
+        expect(clientResultBytes(shaped)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        expect(Buffer.byteLength(JSON.stringify(shaped))).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+        const page = inspected.structuredContent?.proposalPage as { json: string; byteStart: number;
+          totalBytes: number; viewSha256: string; next?: unknown } | undefined;
+        expect(page).toBeDefined(); // These fixtures really exceed the text-client limit after copying.
+        expect(page!.byteStart).toBe(Buffer.byteLength(json));
+        if (viewSha256 !== undefined) expect(page!.viewSha256).toBe(viewSha256);
+        viewSha256 = page!.viewSha256;
+        json += page!.json;
+        if (page!.next === undefined) { expect(Buffer.byteLength(json)).toBe(page!.totalBytes); break; }
+        inspected = await ownerReview({ action: "status", proposalId, reviewPage: page!.next }, ownerAuth);
+      }
+      expect(createHash("sha256").update(json, "utf8").digest("hex")).toBe(viewSha256);
+      expect(JSON.parse(json)).toMatchObject({ payload: store.inserted[0]!.payload });
+      if (largeReview) {
+        const payload = store.inserted[0]!.payload as { analysis: { sections: { content: string }[] } };
+        const envelope = JSON.parse(payload.analysis.sections[0]!.content);
+        expect(envelope.audit_receipt.program_fingerprints).toEqual(review!.audit.program_fingerprints);
+        expect(envelope.audit_receipt).not.toHaveProperty("review_decision_map");
+      }
     }
 
     // Sent analyses are no longer held: a second final check files nothing.

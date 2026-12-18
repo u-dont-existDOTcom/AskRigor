@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   RELATED_PROPOSAL_KEY_KINDS,
@@ -40,7 +41,8 @@ import { atlasReportsSchema } from "./atlas/report-review.js";
 import { atlasGlanceSchema } from "./atlas/glance-review.js";
 import { atlasPublicationsSchema, topicPrivacyPreviewSchema } from "./atlas/publication-review.js";
 import type { AtlasNewsReviewStore } from "@askrigor/evidence-repository";
-import type { AtlasNewsMode } from "./config.js";
+import { MCP_RESULT_MAX_BYTES, type AtlasNewsMode } from "./config.js";
+import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
 import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
 import { laterInputShape } from "./later-inputs.js";
@@ -353,7 +355,26 @@ const sharedAnswerSummarySchema = z.object({
 }).strict();
 
 /** The review tool's results as the server checks them: the published fields and the shared answers' (200a). */
+const proposalPageCursorSchema = z.object({
+  viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  mode: z.enum(["inspect", "decision"]),
+}).strict();
+type ProposalPageCursor = z.infer<typeof proposalPageCursorSchema>;
+
 export const researchContributionReviewRuntimeOutputSchema = researchContributionReviewOutputSchema.safeExtend({
+  // An oversized exact proposal view is returned as UTF-8 JSON fragments, never as a truncated proposal object.
+  // Runtime-only, using the existing later_inputs envelope and status action; no catalog refresh.
+  proposalPage: z.object({
+    proposalId: z.string().uuid(),
+    payloadSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+    byteStart: z.number().int().nonnegative(),
+    byteEndExclusive: z.number().int().positive(),
+    totalBytes: z.number().int().positive(),
+    json: z.string().min(1),
+    next: proposalPageCursorSchema.optional(),
+  }).strict().optional(),
   // Owner answers 229a and 231a: keep_for_research, show_on_pages and list_kept, runtime-only (owner answer 189a).
   kept: atlasKeptSchema.optional(),
   // Owner answer 229a: place_items and list_unplaced, runtime-only (owner answer 189a).
@@ -429,6 +450,10 @@ export function createResearchContributionReviewHandler(
     // Recheck the parsed action as well: an input normalization must not widen a delegated grant.
     const reviewerRole = authorizeOwnerReview(extra, options, parsed);
     if (typeof reviewerRole !== "string") return reviewerRole;
+    if (parsed.reviewPage !== undefined && parsed.action !== "status") {
+      return reviewError("invalid_request", "Use later_inputs.reviewPage only with status and the returned proposalId. " +
+        "No review decision was recorded.");
+    }
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
     }
@@ -493,7 +518,11 @@ export function createResearchContributionReviewHandler(
             decision: parsed.action === "accept" ? "ACCEPT" : "REJECT",
             reason: parsed.reason!,
           })
-        : await options.service.inspect(parsed.proposalId, { canonical: options.canonical });
+        : await options.service.inspect(parsed.proposalId, {
+            // A decision response has the store's view, not the later canonical preflight. Continue read-only,
+            // reproducing that view if it is still current; never repeat the decision to get a later page.
+            canonical: parsed.reviewPage?.mode === "decision" ? undefined : options.canonical,
+          });
       if (proposal === null) {
         if (parsed.action === "status") {
           return reviewError(
@@ -530,7 +559,10 @@ export function createResearchContributionReviewHandler(
               : outcome === "withdrawn"
                 ? "The contributor withdrew this proposal before review."
                 : "Loaded the proposal for owner review; it remains non-authoritative and pending.";
-      return successfulResult(`${text}${reviewAidText(proposal)}`, { outcome, proposal });
+      const result = successfulResult(`${text}${reviewAidText(proposal)}`, { outcome, proposal });
+      return pageOwnerReviewProposal(result, isChatGptCall(extra),
+        parsed.reviewPage?.mode ?? (parsed.action === "accept" || parsed.action === "reject" ? "decision" : "inspect"),
+        parsed.reviewPage);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return reviewError("invalid_request", "The owner-review request is invalid.");
@@ -685,6 +717,83 @@ function successfulResult(
       canonicalEvidenceChangedByThisCall: false,
     }),
   };
+}
+
+/**
+ * Keep ordinary results as they were when they fit the actual client. Otherwise page the exact normalized proposal
+ * JSON (all fields, including payload, related, preflight and promotion). Bound both the model-visible text plus
+ * structured payload and its serialized tool result; reserve 1 KiB for outer transport/wrapper metadata.
+ * A cursor binds the view hash and UTF-8 offset, not an array index or a mutable cache. Every status call reauthorizes
+ * the owner and rereads the proposal. If the view changed, the old pages cannot be mixed with the new view.
+ */
+const OWNER_REVIEW_PAGE_BUDGET = MCP_RESULT_MAX_BYTES - 1_024;
+
+function pageOwnerReviewProposal(
+  full: CallToolResult, chatGpt: boolean, mode: ProposalPageCursor["mode"], cursor?: ProposalPageCursor,
+): CallToolResult {
+  const sizeFits = (result: CallToolResult): boolean => {
+    const shaped = resultForClient("review_research_contribution", result, chatGpt);
+    return clientResultBytes(shaped) <= OWNER_REVIEW_PAGE_BUDGET &&
+      Buffer.byteLength(JSON.stringify(shaped), "utf8") <= OWNER_REVIEW_PAGE_BUDGET;
+  };
+  if (cursor === undefined && sizeFits(full)) return full;
+
+  const fields = full.structuredContent!;
+  const proposal = proposalSchema.parse(fields.proposal);
+  const json = Buffer.from(JSON.stringify(proposal), "utf8");
+  const viewSha256 = createHash("sha256").update(json).digest("hex");
+  const byteStart = cursor?.byteStart ?? 0;
+  // The caller already has the proposal ID and must pass it to status. A changed view (including related or
+  // promotion state) needs a fresh inspection rather than a page that would silently splice incompatible bytes.
+  if (cursor !== undefined && cursor.viewSha256 !== viewSha256) {
+    return reviewError("payload_mismatch", "The proposal review view changed since the previous page. " +
+      "Discard its fragments and call status with this proposalId without later_inputs.reviewPage to start again. " +
+      "This status call recorded no decision.");
+  }
+  const continuationByte = (offset: number): boolean => offset < json.length && (json[offset]! & 0xc0) === 0x80;
+  if (byteStart >= json.length || continuationByte(byteStart)) {
+    return reviewError("invalid_request", "The proposal review page offset is invalid. Copy proposalPage.next unchanged, " +
+      "or call status without it to start again.");
+  }
+  const make = (byteEndExclusive: number): CallToolResult => {
+    const next = byteEndExclusive < json.length ? { viewSha256, byteStart: byteEndExclusive, mode } : undefined;
+    const page = { proposalId: proposal.proposalId, payloadSha256: proposal.payloadSha256, viewSha256,
+      byteStart, byteEndExclusive, totalBytes: json.length, json: json.subarray(byteStart, byteEndExclusive).toString("utf8"),
+      ...(next === undefined ? {} : { next }) };
+    const summary = full.content[0]?.type === "text" ? full.content[0].text : "";
+    return {
+      content: [{ type: "text", text: summary + " This proposal is paged, not truncated. " +
+        "The exact proposal JSON fragment is proposalPage.json; collect fragments in byte order with the same " +
+        "viewSha256 and concatenate unchanged. " +
+        (next === undefined ? "This is the final fragment; verify all bytes were received." +
+            (mode === "decision" ? " The decision has already been recorded." : " Do so before deciding.")
+          : "Read the next fragment: call review_research_contribution with action status, this proposalPage.proposalId, " +
+            "and later_inputs.reviewPage equal to proposalPage.next. " +
+            (mode === "decision" ? "The decision has already been recorded; do not repeat it."
+              : "Do not decide until every fragment was read.")) }],
+      structuredContent: researchContributionReviewRuntimeOutputSchema.parse({
+        ok: fields.ok, outcome: fields.outcome, canonicalEvidenceChangedByThisCall: false, proposalPage: page,
+      }),
+    };
+  };
+  // Each nonempty candidate ends at a Unicode scalar boundary. Search the bounded window by serialized bytes;
+  // a single code point plus the fixed envelope always fits, even for JSON-escaped quotes and control characters.
+  let lo = byteStart + 1;
+  let hi = Math.min(json.length, byteStart + OWNER_REVIEW_PAGE_BUDGET);
+  let best: CallToolResult | undefined;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    let end = mid;
+    while (end > byteStart && continuationByte(end)) end--;
+    if (end === byteStart) { lo = mid + 1; continue; }
+    const candidate = make(end);
+    if (sizeFits(candidate)) { best = candidate; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  // Fixed, bounded summary and per-page metadata leave room for at least one JSON code point; no valid proposal
+  // is refused on size. If the invariant ever changes, fail as a server fault rather than silently drop bytes.
+  if (best === undefined) throw new Error("OWNER_REVIEW_PAGE_ENVELOPE_TOO_LARGE");
+  return best;
 }
 
 function oauthError(

@@ -430,6 +430,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    reviewPage: z.object({
+      viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+      byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+      mode: z.enum(["inspect", "decision"]),
+    }).strict().optional().describe("With status and the exact proposalId, copy proposalPage.next unchanged to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
