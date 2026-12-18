@@ -41,6 +41,8 @@ describe("source-fit shadow advisory", () => {
     expect(plain.content.at(-1)).toEqual({ type: "text", text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
     for (const text of [APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN]) {
       expect(text).toContain("owner");
+      expect(text).toContain("based only on evidence and searches from the ordinary completed research");
+      expect(text).not.toMatch(/synonyms|local names|negative or exception searches|prefer exact-scope/iu);
       expect(text).not.toMatch(/(?:^|[.!?]\s+)(?:Identify|Look for|Prefer|Do not|State|Give|Call)\b/u);
     }
   });

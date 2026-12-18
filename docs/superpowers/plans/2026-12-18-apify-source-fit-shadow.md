@@ -11,7 +11,7 @@ Test whether the person's own AI can identify **incremental** value from public 
 
 ## Semantic selection
 
-Identify the exact question and population/product/version/geography/time. Consider whether first-hand platform-native observations can change a relevant conclusion, qualification, or next decision even when baseline sources are adequate. Look for counterexamples, missing experiences and exceptional conditions, not just more corroboration. Prefer the free, lawful, exact-scope source; reword with synonyms/local names and search adverse/negative/exception directions under the ordinary approved research. If the source is inaccessible, wrong-scope, prohibited, or only repeats known material, skip. If fit or the free search is unresolved, free-first. If there is material residual value and an appropriately scoped public source, consider a capped sample *only in a later, separately approved trial*; never bypass denial, share private details, or spend on the strength of the advisory. Personal reports can identify hypotheses, failure modes or practice, not establish incidence, verified facts, causality or treatment effectiveness.
+This retrospective judgment uses only the completed ordinary research. It considers whether first-hand platform-native observations could materially change an exact question's conclusion, qualification, or decision even when the baseline is adequate. Scope includes population/product/version, geography and time; possible incremental value includes counterexamples, missing experiences or unusual conditions, but these are not instructions to alter searches or source choice. If the source is inaccessible, wrong-scope, prohibited, or only repeats known material, skip. If fit or the free search is unresolved, free-first. If there is material residual value and an appropriately scoped public source, consider a capped sample *only in a later, separately approved trial*; never bypass denial, share private details, or spend on the strength of the advisory. Personal reports can identify hypotheses, failure modes or practice, not establish incidence, verified facts, causality or treatment effectiveness.
 
 ## Tests and review
 
@@ -46,7 +46,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 
 ## Claude round 1 fix ledger (18 Dec)
 - [x] 1. Owner-attributed reference rather than orders, with the plain form.
-- [ ] 2. No advice steering ordinary research.
+- [x] 2. No advice steering ordinary research.
 - [ ] 3. Verdict only in private reply after final check, in no tool input.
 - [ ] 4. Disjoint verdicts and explicit uncertainty.
 - [ ] 5. Structured client delivery and precise owner/app scope.
