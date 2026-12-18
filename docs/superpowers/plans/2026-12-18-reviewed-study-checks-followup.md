@@ -10,7 +10,21 @@ Scope: Claude's #733 review, 18 Dec, comment 7830498260; base 3d17b6bf. One draf
 - [x] F6: pooled rates with explicit complete fractions and fixed denominators.
 - [x] F7: distinguish one-last-digit gaps without clearing disagreement.
 - [x] F8: exact occurrence addressing and verified locations.
-- [ ] F9: measure real reading-result sizes, no code change.
+- [x] F9: measure real reading-result sizes, no code change.
 - [ ] F10: distinguish a handle acquired without study checks, with no cursor advance.
 
 Use the review's real requestStudyChecks probe on exact main and each candidate, and pin ordinary and failing forms at the consumer seam. Push/comment each point after focused tests and private-map check; one full local gate with maxWorkers=2/flock at the end. Coordinator reviews; production stays off. UDA live root/index and applicable development, test-budget, durable handoff and isolation patterns activated by AGENTS.md. Lesson disposition follows actual evidence; no new assurance or scientific policy.
+
+### F9 measurement (18 Dec 2026; no product code change)
+
+The first three papers in the previously committed W48 selection, PMC12837986, PMC12788596 and PMC12833218, were replayed from real PMC open-data JATS v1 files (Europe PMC returned HTTP 500; public S3 copies from `https://pmc-oa-opendata.s3.amazonaws.com/PMCID.1/PMCID.1.xml`, PMCID confirmed in each article). SHA-256 of source bytes respectively: `02685f1e97795d5d0366882f8fdcfe6a3c66c200341becbf14125eaf9f21c02b`, `11b980626231ac5f6fddb68dda72589e22588dfc6718502128406950c91fa955`, `fdd6687207ee8136e129c378547a33a30685bc2850c5a3e445e78b244bd511`.
+
+Used the existing table-facts tool-chain test harness (in-memory standard MCP server and client, real acquisition and continuation, provider fetch mocked to the same XML; no live AskRigor or paid call). Compared a table-facts-on trial window (no study-check guidance) to eligible dev mode (same tables plus guidance). Read to the end in both modes and asserted equal block/segment/text/hash sequences. Measured UTF-8 bytes, not token estimates: JSON.stringify of actual CallToolResult (includes structured result plus text copies), structured JSON, and sum of literal text-block bytes. Each mode gave the same page count and cell index availability.
+
+| PMCID | Pages / segments / tables | First result, trial → dev (bytes) | All result JSON, trial → dev (bytes) | First structured / text bytes, trial → dev | Largest continuation JSON (both) | Largest page under route's count (both) |
+|---|---:|---:|---:|---:|---:|---:|
+| PMC12837986 | 3 / 57 / 2 | 75,826 → 81,031 | 178,937 → 184,142 | 35,971 / 37,607 → 37,706 / 41,077 | 74,410 | 33,935 |
+| PMC12788596 | 1 / 19 / 2 | 37,465 → 42,670 | 37,465 → 42,670 | 17,176 / 19,379 → 18,911 / 22,849 | none | 14,854 |
+| PMC12833218 | 4 / 64 / 5 | 73,872 → 79,077 | 267,963 → 273,168 | 35,558 / 37,122 → 37,293 / 40,592 | 75,072 | 33,692 |
+
+The final guidance at F8 adds 1,735 UTF-8 bytes to structured content, 3,470 literal text-block bytes, and 5,205 bytes to serialized first/tool-reading total per paper. It is absent from continuations. The 34,000-byte route count is unchanged and not the actual MCP envelope size; the largest observed serialized result is 81,031 bytes. This is three real papers on a local standard surface, not a production latency/token estimate or proof for every paper/client. The temporary measurement harness was removed; this record is the only committed F9 change.
