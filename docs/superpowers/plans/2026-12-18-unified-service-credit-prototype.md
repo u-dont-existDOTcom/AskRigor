@@ -36,6 +36,7 @@ Prototype reserves all needed provider pools and the account's quoted credit amo
 ## Verification and next steps
 
 - Test-first tests failed for absent fixtures, then passed. Added cancellation/duplicate dispatch regressions failed before repair; then green.
-- Build with Node 24.18.0; 10 wallet tests, 4 provider-interpretation tests, 17 existing registry tests passed (31 total). Test files only, no runtime use.
-- Future: independent review before live billing, PostgreSQL transactional proof of concurrent reservations and webhook validation, verify provider-specific commercial eligibility and current pricing, select initial optional services with measured cost/quality, decide pack terms/refunds/retention with owner. No publication/activation/merger/real provider call/payments in this draft.
+- Build with Node 24.18.0; 11 wallet tests, 4 provider-interpretation tests, 17 existing registry tests passed (32 total). Test files only, no runtime use.
+- Independent same-family read-only source review of initial prototype found no blockers; aggregate integer overflow regression added, failed before repair, then green. Pending checkout attempts require canonical real order binding; OpenAlex values are provider-reported, not a derived formula whose prepaid semantics are unverified.
+- Future: cross-family review before live billing, PostgreSQL transactional proof of concurrent reservations and webhook validation, verify provider-specific commercial eligibility and current pricing, select initial optional services with measured cost/quality, decide pack terms/refunds/retention with owner. No publication/activation/merger/real provider call/payments in this draft.
 - Apify shadow remains distinct (#730, checks green): actual paired app trial must run on an isolated owner-only advisory build, decision-only, zero external retrieval; no production activation. No such isolated app endpoint was verified in this turn.

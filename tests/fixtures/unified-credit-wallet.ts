@@ -57,9 +57,16 @@ export class SandboxWallet {
     demand(!this.payments.has(payment.paymentId) || this.payments.get(payment.paymentId) === order.id);
     demand(!this.orderPayments.has(order.id) || this.orderPayments.get(order.id) === payment.paymentId);
     if (payment.state === "pending") return;
+    const lot = this.lots.get(payment.paymentId);
+    if (payment.state === "paid" && !lot && !this.reversed.has(payment.paymentId)) {
+      let total = order.units;
+      for (const existing of this.lots.values()) if (existing.order.account === order.account) {
+        demand(existing.order.units <= Number.MAX_SAFE_INTEGER - total);
+        total += existing.order.units;
+      }
+    }
     this.payments.set(payment.paymentId, order.id);
     this.orderPayments.set(order.id, payment.paymentId);
-    const lot = this.lots.get(payment.paymentId);
     if (payment.state === "reversed") {
       this.reversed.add(payment.paymentId);
       if (lot) lot.reversed = true;

@@ -39,6 +39,14 @@ describe("offline unified AskRigor service credit contract", () => {
     expect(() => w.applyPayment({ ...paid, orderId:"other", account:"bob" })).toThrow();
     expect(w.balance("bob").available).toBe(0);
   });
+  it("rejects a second grant that would exceed the exact integer range without mutating either order", () => {
+    const w = build();
+    w.addOrder({...order, units:Number.MAX_SAFE_INTEGER});
+    w.applyPayment(paid);
+    w.addOrder({...order, id:"order-b", units:1});
+    expect(() => w.applyPayment({...paid, orderId:"order-b", paymentId:"payment-b"})).toThrow();
+    expect(w.balance("alice").available).toBe(Number.MAX_SAFE_INTEGER);
+  });
   it("reserves multi-provider capacity atomically and rejects unapproved service/price/account/overspend", async () => {
     const w = funded();
     expect(() => w.reserve("alice","bad","unknown",1)).toThrow();
