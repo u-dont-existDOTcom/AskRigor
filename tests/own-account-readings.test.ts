@@ -15,7 +15,6 @@ import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts
 import {
   ANSWER_READING_LABELS, OWN_READING_LABELS, OWN_READINGS, ownBracketWords
 } from "../apps/research-mcp/src/source-reading.js";
-import { placementBareAddress } from "../apps/research-mcp/src/source-placement.js";
 import { bareAddressCases, supplementalBareAddressCases, type BareAddressCase } from "./fixtures/bare-address-round2.js";
 import { SOURCE_READING_SHAPE_NOTE } from "../apps/research-mcp/src/later-inputs.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
@@ -60,14 +59,11 @@ const held = (result: FinalizeResearchOutput) => {
   expect(result.next_step_kinds![result.next_steps.indexOf(ownSteps(result)[0]!)]).toBe("answer_draft");
   return ownSteps(result)[0]!;
 };
-const needsDelimiter = (result: FinalizeResearchOutput) => {
-  expect(result.status).toBe("not_ready");
-  expect(ownSteps(result)).toEqual([]);
-  const step = result.next_steps.find((step) => step.includes("Put the exact address in angle brackets"));
-  expect(step).toBeDefined();
+const needsAngles = (result: FinalizeResearchOutput) => {
+  const step = held(result);
+  expect(step).toContain("put the exact address in angle brackets");
   expect(step).not.toContain("unseen by AskRigor");
-  expect(result.next_step_kinds![result.next_steps.indexOf(step!)]).toBe("answer_draft");
-  return step!;
+  return step;
 };
 const passes = (result: FinalizeResearchOutput) => {
   expect(result.status).not.toBe("not_ready");
@@ -274,11 +270,12 @@ describe("1c's costs, shown", () => {
       later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) }));
   });
 
-  it.each(["によると", "”", "،"])("keeps the bare address before adjacent prose or punctuation %s", (suffix) => {
+  it.each(["によると", "”", "،"])("uses main's bare-address handling before adjacent prose or punctuation %s", (suffix) => {
     const answer_draft = draft(STUDY, "See " + BLOG + suffix + " " + SEARCH_ONLY);
     const unresolved = check({ answer_draft });
-    expect(needsDelimiter(unresolved)).toContain(BLOG + suffix);
-    expect(unresolved.own_reading).toEqual({ linked: 1, read: 1, readings: [] });
+    const step = suffix === "によると" ? needsAngles(unresolved) : held(unresolved);
+    expect(step).toContain(BLOG);
+    expect(unresolved.own_reading?.linked).toBe(2);
     const result = check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) });
     passes(result);
     expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([BLOG]);
@@ -286,39 +283,29 @@ describe("1c's costs, shown", () => {
 
   it.each(["https://example.com/docs/_v1_/guide", "https://example.com/a*b*c",
     "https://example.com/x?var=_one_&y=two", "https://example.com/wiki/Foo_(bar)_and_(baz)"])(
-    "preserves a bare source address through the actual final check: %s", (source) => {
+    "preserves literal Markdown path characters through the actual final check: %s", (source) => {
       const answer_draft = draft(STUDY, `See ${source}. ${SEARCH_ONLY}`);
-      expect(needsDelimiter(check({ answer_draft }))).toContain(source + ".");
+      expect(held(check({ answer_draft }))).toContain(source);
       const result = check({ answer_draft, later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
       passes(result);
       expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
     });
 
-  it.each(["—", "–", "…", "؟", "؛", "।"])("separates bare addresses from adjacent punctuation %s", (suffix) => {
-    const answer_draft = draft(STUDY, `See ${BLOG}${suffix}next ${SEARCH_ONLY}`);
-    const result = check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) });
-    passes(result);
-    expect(result.own_reading?.readings[0]?.source).toBe(BLOG);
-  });
-
-  it("does not mistake a declared Latin prefix for a longer internationalized address", () => {
+  it("pins main's accepted Latin prefix limit instead of adding a new cut test", () => {
     const short = "https://de.wikipedia.org/wiki/Auto";
     const long = short + "bahnbrücke";
-    const answer_draft = draft(STUDY, short, long, SEARCH_ONLY);
-    const first = check({ answer_draft, later_inputs: withEntries({ source: short, reading: "own_search_result", quote: SEARCH_ONLY }) });
-    expect(needsDelimiter(first)).toContain(long);
-    expect(first.own_reading?.linked).toBe(2);
-    const result = check({ answer_draft, later_inputs: withEntries(...[short, long].map((source) =>
-      ({ source, reading: "own_search_result", quote: SEARCH_ONLY }))) });
+    const result = check({ answer_draft: draft(STUDY, short, long, SEARCH_ONLY),
+      later_inputs: withEntries({ source: short, reading: "own_search_result", quote: SEARCH_ONLY }) });
     passes(result);
-    expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([short, long]);
+    expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([short]);
+    expect(result.own_reading?.linked).toBe(2);
   });
 
   it.each(["https://example.com/München", "https://example.com/Santé", "https://example.com/ビタミンD",
     "https://example.com/カルシウム", "https://example.com/العربية"])(
-    "names a complete standalone non-ASCII address and accepts it without rewriting: %s", (source) => {
+    "accepts an exactly declared standalone non-ASCII address without rewriting: %s", (source) => {
       const answer_draft = draft(STUDY, source + " " + SEARCH_ONLY);
-      expect(needsDelimiter(check({ answer_draft }))).toContain(source);
+      held(check({ answer_draft }));
       passes(check({ answer_draft, later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) }));
     });
 
@@ -327,64 +314,68 @@ describe("1c's costs, shown", () => {
     ["见", "https://zh.example.org/法令", "指出该研究"],
     ["ดู ", "https://th.example.org/วิตามินดี", "ช่วยได้"],
     ["자세한 내용은 ", "https://example.org/page", "에서 확인하세요"]
-  ])("settles adjacent prose with an exact declaration in %s", (before, source, after) => {
+  ])("uses main's exact declarations with no receipt in %s", (before, source, after) => {
     const answer_draft = draft(STUDY, before + source + after, SEARCH_ONLY);
-    const unresolved = check({ answer_draft });
-    expect(needsDelimiter(unresolved)).toContain(source + after.split(" ")[0]);
-    expect(unresolved.own_reading?.linked).toBe(1);
+    needsAngles(check({ answer_draft }));
     const result = check({ answer_draft, later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
     passes(result);
     expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
   });
 
-  it("does not mark the fetched Japanese trial or the audited Chinese PubMed source unseen", () => {
+  it("requests angle brackets for the fetched trial before Japanese prose without attributing an unseen reading", () => {
     const trial = "https://clinicaltrials.gov/study/NCT01234567";
-    const paper = "https://pubmed.ncbi.nlm.nih.gov/12345678/";
-    const receipts = [audit, sign("clinical_trial_record", { nct: "NCT01234567" }),
-      sign("study_audit", { pmid: "12345678", content: "b".repeat(16) })];
-    const result = check({ receipts, answer_draft: draft(STUDY, "根拠は" + trial + "によると、",
-      "见" + paper + "指出该研究") });
-    passes(result);
-    expect(result.own_reading).toEqual({ linked: 3, read: 3, readings: [] });
-  });
-
-  it("asks for a delimiter instead of using a receipt for a shorter, different path", () => {
-    const source = "https://clinicaltrials.gov/study/NCT01234567suffix";
     const receipts = [audit, sign("clinical_trial_record", { nct: "NCT01234567" })];
-    const result = check({ receipts, answer_draft: draft(STUDY, "根拠は" + source + "によると、") });
-    expect(needsDelimiter(result)).toContain(source + "によると、");
-    expect(result.own_reading).toEqual({ linked: 1, read: 1, readings: [] });
-  });
-
-  it("asks for a delimiter when a receipt's canonicalization cannot settle two spellings", () => {
-    const source = "https://forum.example.org/t/invented-routine/42";
-    const receipts = [audit, sign("forum_thread_read", { u: forumThreadDigest(source), n: 900, v: "page", e: "1",
-      pv: "0", pa: "0" })];
-    // The forum receipt compares both spellings as one thread, not as evidence of the exact address's end.
-    expect(forumThreadDigest(source + ".")).toBe(forumThreadDigest(source));
-    const result = check({ receipts, answer_draft: draft(STUDY, source + ".") });
-    expect(needsDelimiter(result)).toContain(source + ".");
-    expect(result.own_reading).toEqual({ linked: 1, read: 1, readings: [] });
-    const fixed = check({ receipts, answer_draft: draft(STUDY, "<" + source + ">.") });
+    const result = check({ receipts, answer_draft: draft(STUDY, "根拠は" + trial + "によると、") });
+    expect(needsAngles(result)).toContain(trial);
+    expect(result.own_reading?.readings).toEqual([]);
+    expect(render(result).join(" ")).not.toContain(trial + ", ");
+    const fixed = check({ receipts, answer_draft: draft(STUDY, "根拠は<" + trial + ">によると、") });
     passes(fixed);
     expect(fixed.own_reading).toEqual({ linked: 2, read: 2, readings: [] });
   });
 
+  it("requests angle brackets for an audited PubMed link before Chinese prose", () => {
+    const paper = "https://pubmed.ncbi.nlm.nih.gov/12345678/";
+    const receipts = [audit, sign("study_audit", { pmid: "12345678", content: "b".repeat(16) })];
+    expect(needsAngles(check({ receipts, answer_draft: draft(STUDY, "见" + paper + "指出该研究") }))).toContain(paper);
+    const fixed = check({ receipts, answer_draft: draft(STUDY, "见<" + paper + ">指出该研究") });
+    passes(fixed);
+    expect(fixed.own_reading).toEqual({ linked: 2, read: 2, readings: [] });
+  });
+
+  it("does not use a receipt for a shorter, different NCT path", () => {
+    const source = "https://clinicaltrials.gov/study/NCT01234567suffix";
+    const receipts = [audit, sign("clinical_trial_record", { nct: "NCT01234567" })];
+    const result = check({ receipts, answer_draft: draft(STUDY, "根拠は" + source + "によると、") });
+    expect(needsAngles(result)).toContain(source);
+    expect(result.own_reading).toEqual({ linked: 2, read: 1, readings: [] });
+  });
+
+  it("keeps main's ordinary full-stop reading of a receipted thread", () => {
+    const source = "https://forum.example.org/t/invented-routine/42";
+    const receipts = [audit, sign("forum_thread_read", { u: forumThreadDigest(source), n: 900, v: "page", e: "1",
+      pv: "0", pa: "0" })];
+    expect(forumThreadDigest(source + ".")).toBe(forumThreadDigest(source));
+    const result = check({ receipts, answer_draft: draft(STUDY, source + ".") });
+    passes(result);
+    expect(result.own_reading).toEqual({ linked: 2, read: 2, readings: [] });
+  });
+
   it.each(["Guillain–Barré_syndrome", "Ehlers–Danlos_syndromes", "Creutzfeldt–Jakob_disease",
     "Epstein–Barr_virus", "Stevens–Johnson_syndrome", "Mann–Whitney_U_test"])(
-    "keeps a Wikipedia en-dash destination whole: %s", (title) => {
+    "keeps main's whole Wikipedia en-dash address: %s", (title) => {
       const source = "https://en.wikipedia.org/wiki/" + title;
       const answer_draft = draft(STUDY, "See " + source + " for background.", SEARCH_ONLY);
-      expect(needsDelimiter(check({ answer_draft }))).toContain(source);
+      expect(held(check({ answer_draft }))).toContain(source);
       const result = check({ answer_draft, later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
       passes(result);
       expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
     });
 
   it.each(["—", "…", "،", "؟", "؛", "।", "。", "”"])(
-    "preserves punctuation inside an exactly declared address: %s", (mark) => {
+    "preserves punctuation inside an explicit Markdown destination: %s", (mark) => {
       const source = "https://example.org/a" + mark + "b";
-      const result = check({ answer_draft: draft(STUDY, source, SEARCH_ONLY),
+      const result = check({ answer_draft: draft(STUDY, `[Page](${source})`, SEARCH_ONLY),
         later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
       passes(result);
       expect(result.own_reading?.readings).toEqual([{ source, kind: "link", reading: "own_search_result" }]);
@@ -669,9 +660,10 @@ describe("any language and field", () => {
     const law = "https://law.example.org/法令/17";
     const quote = "検索結果のみ、AskRigorは未確認";
     const answer_draft = draft(STUDY, `法律の本文 ${law}（${quote}）によると必要です。参照先は${law}。以上。`);
-    const missing = needsDelimiter(check({ answer_draft }));
-    expect(missing).toContain(law + "（");
-    expect(missing).toContain(law + "。以上。");
+    const missing = held(check({ answer_draft }));
+    expect(missing).toContain(law);
+    expect(missing).not.toContain(law + "（");
+    expect(missing).not.toContain(law + "。以上。");
     const result = check({ answer_draft, later_inputs: withEntries({ source: law, reading: "own_search_result", quote }) });
     passes(result);
     expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([law]);
@@ -731,44 +723,27 @@ describe("round 2 bare addresses", () => {
     });
   };
 
-  // Point A is held pending the coordinator's confirmation; exercise all cases independent of
-  // the two-spelling outcome and entry wording now. The full fixture table also pins the A cases.
-  const independent = [
-    ...bareAddressCases.filter(({ name }) =>
-      /^(?:#(?:10|11|12|13|14|15|17|18|19|20|21|27|29|33|34|36|37|39|41|42|45|46) |1[abdef] |2a |C[1-8] |B[12] |M[1-6] |S3 )/u.test(name)),
-    ...supplementalBareAddressCases.filter(({ name }) =>
-      /^(?:same-script |language .*: declared$|1c |2c |6a |6b |zh declared|zh comma|ja fetched trial|ja PubMed|hi danda declared|ar question mark declared|ru comma and space declared|th space)/u.test(name))
-  ];
-  it.each(independent)("$name", (row) => {
-    const first = round2(row);
-    if (row.missing.length === 0) passes(first);
+  // Pin main's resolver, not the discarded proposal. The only parser differences retained here
+  // are the separately reviewed literal Markdown-path/construct handling.
+  it.each([...bareAddressCases, ...supplementalBareAddressCases])("$name", (row) => {
+    const result = round2(row);
+    if (row.outcome === "pass") passes(result);
     else {
-      const step = held(first);
-      for (const source of row.missing) expect(step).toContain(source);
-      passes(round2(row, row.missing));
+      const step = held(result);
+      expect(step).toContain(row.stepPrefix);
+      if (row.outcome === "angles") expect(step).toContain("put the exact address in angle brackets");
+      else expect(step).not.toContain("put the exact address in angle brackets");
     }
-    expect(first.own_reading?.linked).toBe(row.links + 1);
+    expect(result.own_reading?.linked ?? 0).toBe(row.linked);
+    expect(result.own_reading?.read ?? 0).toBe(row.read);
+    expect(result.own_reading?.readings.map(({ source }) => source) ?? []).toEqual(row.readings);
   });
-
-  it.each(bareAddressCases.filter(({ name }) => /^(?:#43 |#44 |B3 |S[12] )/u.test(name)))(
-    "settled first address never hides the next address or cuts an ASCII word: $name", (row) => {
-      const first = round2(row);
-      expect(first.status).toBe("not_ready");
-      // At this checkpoint the wording of the missing-source step is held for A. The false
-      // pass itself must be gone, and an exact declaration must repair the answer.
-      expect(first.next_steps.some((step) => step.includes("address"))).toBe(true);
-      const repaired = round2(row, row.missing);
-      passes(repaired);
-      expect(repaired.own_reading?.linked).toBe(row.links + 1);
-      expect(repaired.own_reading?.readings.map(({ source }) => source)).toEqual(expect.arrayContaining(row.missing));
-    });
 });
 
 describe("the links 1c reads", () => {
   it("takes a Markdown destination exactly and trims a bare candidate for the placement measure", () => {
     expect(draftLinks(["\u0002ブログ\u0003https://blog.example.org/a\u0004（検索結果のみ）",
-      "See https://plain.example.net/b. Or \u0002https://label.example.com\u0003https://target.example.com/c\u0004."],
-    (candidate) => placementBareAddress(candidate)))
+      "See https://plain.example.net/b. Or \u0002https://label.example.com\u0003https://target.example.com/c\u0004."]))
       .toEqual(["https://blog.example.org/a", "https://plain.example.net/b", "https://target.example.com/c"]);
   });
 });

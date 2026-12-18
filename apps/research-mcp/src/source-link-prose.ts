@@ -2,7 +2,7 @@ import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 
-import { BARE_SOURCE_URL } from "./bare-source-url.js";
+import { VERBATIM_BARE_URL } from "./bare-source-url.js";
 import { LINK_CLOSE, LINK_OPEN, LINK_TARGET, NOT_PROSE } from "./displayed-prose.js";
 
 const makeMarkdown = () => new MarkdownIt({ html: true }).use(footnote);
@@ -17,7 +17,7 @@ markdown.normalizeLink = (url) => url;
 // markdown-it's text rule stops at the colon after the scheme. Consume the remaining bare address as
 // literal text before emphasis/escape rules can alter its path. Link labels/destinations, HTML and code
 // keep their own parsing; silent link-label scanning must still see the closing bracket.
-const bare = new RegExp(`^${BARE_SOURCE_URL}`, "iu");
+const bare = new RegExp(`^${VERBATIM_BARE_URL}`, "iu");
 markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) => {
   if (silent || state.linkLevel > 0 || state.src[state.pos] !== ":") return false;
   const scheme = /https?$/iu.exec(state.pending)?.[0];

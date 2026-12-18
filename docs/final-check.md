@@ -649,13 +649,9 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   Inline links, full (`[report][1]`), collapsed (`[report][]`) and shortcut (`[report]`) references, links in cited
   footnotes and block quotes, HTML anchor destinations and bare addresses all count. An image's address, an address
   inside code, an unused definition and an address without a scheme (such as `www.example.org/page`) are excluded.
-  A bare address's end is settled only by a structural delimiter (use angle brackets or a Markdown link), or
-  an exact declared or receipted address matching at that position. When a trailing letter/mark run contains
-  non-ASCII text, a shorter match must reach at least its first non-ASCII letter (Gemini's bound). No list of
-  scripts or punctuation decides where a bare address ends, and no character valid inside an address ends one.
-  When no exact match settles an ambiguous candidate, the check asks the AI to delimit the address. It does not
-  count that candidate as a link or label a guessed address “unseen by AskRigor”. Matched Markdown emphasis
-  delimiters are parsed as Markdown, but literal underscores, asterisks and tildes in addresses stay intact.
+  When text follows a bare address with no space, AskRigor does not guess where the address ends.
+  It accepts an exactly declared address and otherwise asks for angle brackets.
+  Markdown emphasis delimiters are parsed as Markdown, but literal underscores, asterisks and tildes in addresses stay intact.
 - **What it doesn't catch.** A source named without a link or marker can pass without a reading. The quoted words are
   the AI's declaration. The check verifies their presence in the answer.
   The check compares declarations and receipts. It does not search the draft for the English mark. Where the words sit is not checked: readings in one

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BARE_SOURCE_URL, bareBoundaryBound, declaredBareAddress } from "./bare-source-url.js";
+import { BARE_SOURCE_URL, trimSentenceEnd } from "./bare-source-url.js";
 import { BRACKET_FORM } from "./full-protocol.js";
 import { atlasOrigin } from "./atlas/lookup-tool.js";
 import { joinRules, rule, type CheckRule } from "./check-rules.js";
@@ -57,7 +57,7 @@ export interface OwnAccountInput {
   /** The draft's shown lines, as sourceLinkProse gives them with their links marked (draftLinks reads them). */
   lines: readonly string[];
   /** A link's record (recordOf), for a link that isn't AskRigor's own address or the Atlas's. */
-  recordOf: (link: string, exact?: boolean) => LinkRecord;
+  recordOf: (link: string) => LinkRecord;
   /** Whether the draft shows these words, as the check's other declared quotes are looked up. */
   shown: (quote: string) => boolean;
   /** later_inputs.source_reading's entries, as given. */
@@ -97,13 +97,13 @@ export function askRigorAddress(link: string, atlasPublicOrigin?: string): boole
 const PLACE = "\u0005";
 /**
  * Every web address the draft's shown lines link, in order: a Markdown link's destination exactly as written (whatever
- * follows it, in any script), and maximal bare candidates up to a structural delimiter. The resolver settles
- * ambiguous candidates, and scanning resumes from a settled end. Without a resolver this only enumerates candidates
- * (for fixtures).
+ * follows it, in any script), and a bare address up to whitespace or a prose delimiter. Full-width punctuation can
+ * separate the address from the next clause without a space. Unicode letters in the address itself stay intact.
+ * Scanning resumes after a shorter exactly declared address.
  * A link's own text is not read for addresses, as the check reads links (linkTargets).
  */
 export function draftLinks(lines: readonly string[],
-  resolveBare: (address: string) => string | undefined = (address) => address): string[] {
+  resolveBare: (address: string) => string = (address) => address): string[] {
   const links: string[] = [];
   for (const line of lines) {
     const marked: string[] = [];
@@ -126,8 +126,8 @@ export function draftLinks(lines: readonly string[],
     for (let found; (found = pattern.exec(text)) !== null;) {
       const index = found[1];
       const candidate = found[0];
-      const link = index === undefined ? resolveBare(candidate) : marked[Number(index)]!.trim();
-      if (link !== undefined && /^https?:\/\/[^\s]/iu.test(link)) {
+      const link = index === undefined ? resolveBare(trimSentenceEnd(candidate)) : marked[Number(index)]!.trim();
+      if (/^https?:\/\/[^\s]/iu.test(link)) {
         links.push(link);
         // A settled shorter address leaves neighboring prose, which may include another address.
         if (index === undefined && link.length < candidate.length) pattern.lastIndex = found.index + link.length;
@@ -145,30 +145,28 @@ export function draftLinks(lines: readonly string[],
 export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck {
   const own = input.entries.filter((entry) => isOwnReading(entry.reading));
   const declared = [...new Set(own.map(({ source }) => source.trim()))].sort((a, b) => b.length - a.length);
-  const ambiguous = new Set<string>();
+  const ambiguous = new Map<string, string>();
   const records = new Map<string, LinkRecord>();
   const record = (link: string) => {
     if (!records.has(link)) records.set(link, input.recordOf(link));
     return records.get(link)!;
   };
-  // Class rule: only an explicit delimiter (handled by draftLinks), or an exact declared or receipted
-  // address matching here with Gemini's bound settles an ambiguous bare address. No script or punctuation
-  // list decides where it ends; no character valid inside an address ends one. If neither settles it, ask
-  // the AI to delimit it and never classify a guessed address as unseen or count it as a link.
-  const resolveBare = (candidate: string): string | undefined => {
-    const bound = bareBoundaryBound(candidate);
-    if (declared.includes(candidate) || bound === undefined || askRigorAddress(candidate, input.atlasPublicOrigin)) return candidate;
-    const exact = declaredBareAddress(candidate, declared, bound);
-    if (exact !== undefined) return exact;
-    // The bound can itself match an exact recorded identity (e.g. an NCT or PMID followed by prose).
-    // Do not search arbitrary substrings. A receipt's canonicalization may match both spellings;
-    // in that case it has not settled the end, so request a delimiter.
-    const prefix = candidate.slice(0, bound);
-    const fullRecord = input.recordOf(candidate, true).recorded;
-    const prefixRecord = input.recordOf(prefix, true).recorded;
-    if (fullRecord !== prefixRecord) return fullRecord ? candidate : prefix;
-    ambiguous.add(candidate);
-    return undefined;
+  const resolveBare = (link: string): string => {
+    // A trailing run of letters can belong to an internationalized URL or to adjacent prose.
+    // Use an exact declaration to separate them. A prefix can never earn credit for a recorded source.
+    if (!/[^\x00-\x7f]/u.test(link) || declared.includes(link)) return link;
+    let from = link.length;
+    for (const character of [...link].reverse()) {
+      if (!/[\p{L}\p{M}]/u.test(character)) break;
+      from -= character.length;
+    }
+    const firstNonAscii = link.slice(from).search(/[^\x00-\x7f]/u);
+    if (firstNonAscii < 0 || record(link).recorded) return link;
+    const boundary = declared.find((source) => source.length >= from && link.startsWith(source) &&
+      !askRigorAddress(source, input.atlasPublicOrigin) && !record(source).recorded);
+    if (boundary !== undefined) return boundary;
+    ambiguous.set(link, link.slice(0, from + firstNonAscii));
+    return link;
   };
   const links = [...new Set(draftLinks(input.lines, resolveBare))]
     .filter((link) => !askRigorAddress(link, input.atlasPublicOrigin));
@@ -179,6 +177,7 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   const notes: CheckRule[] = [];
   const readings: OwnReadingCheck[] = [];
   const missing: CheckRule[] = [];
+  let missingExact = 0;
   for (const { source, kind } of unrecorded) {
     const given = own.filter((entry) => entry.source.trim() === source);
     const shown = given.filter((entry) => input.shown(entry.quote)).sort((a, b) =>
@@ -189,6 +188,11 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
         rule`source_reading gives multiple entries for ${source}. The check kept the deepest reading shown in the answer: ${shown.reading}.`);
       continue;
     }
+    if (ambiguous.has(source)) {
+      missing.push(rule`bare address beginning ${ambiguous.get(source)}… (put the exact address in angle brackets to separate it from adjacent words)`);
+      continue;
+    }
+    missingExact++;
     if (kind === "link" && source.length > SOURCE_READING_LIMITS.linkCharacters) {
       missing.push(rule`${source.slice(0, 160)}… (address exceeds ${SOURCE_READING_LIMITS.linkCharacters} characters; use a shorter exact source link in answer_draft)`);
       continue;
@@ -216,31 +220,21 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
         "link it or hold it as a source marker: give the link or marker exactly as answer_draft has it, or leave the ",
         "entry out."));
   }
-  const unreadStep = missing.length === 0 ? undefined : joinRules(
+  const step = missing.length === 0 ? undefined : joinRules(
     rule`The answer uses ${missing.length === 1 ? rule`a source` : rule`${missing.length} sources`} AskRigor has no `,
     rule`record of: ${joinRules(...missing.slice(0, NAMED).flatMap((name, index) => index === 0 ? [name]
       : [rule`; `, name]))}`,
     missing.length > NAMED ? rule`, and ${missing.length - NAMED} more` : rule``,
     rule`. For each, say beside it how you read it, in the answer's language, and give later_inputs.source_reading `,
     rule`an entry {source, reading, quote}: source the link exactly as answer_draft has it; reading one of `,
-    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft. Add "unseen by AskRigor" to the note `,
-    "in the answer's language.",
+    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft.`,
+    missingExact === 0 ? "" : ambiguous.size === 0 ? ` Add "unseen by AskRigor" to the note in the answer's language.`
+      : ` For exact addresses still without a record, add "unseen by AskRigor" to the note in the answer's language.`,
     " If a link is another address of a source AskRigor read, use the address AskRigor's result gave.",
     " If the source is a trial registration, pass the research_receipt from fetch_clinical_trial when it returned that record.",
-    " " + BRACKET_FORM,
+    missingExact === 0 ? "" : " " + BRACKET_FORM,
     unrecorded.some(({ kind }) => kind === "marker")
       ? " Replace each ChatGPT source marker with its source's link and give the entry for that link." : "");
-  const candidates = [...ambiguous];
-  const delimiterStep = candidates.length === 0 ? undefined : joinRules(
-    rule`The end of ${candidates.length === 1 ? rule`this bare address` : rule`these ${candidates.length} bare addresses`} is not settled: `,
-    joinRules(...candidates.slice(0, NAMED).flatMap((source, index) => [
-      ...(index === 0 ? [] : [rule`; `]),
-      rule`${source.length > SOURCE_READING_LIMITS.linkCharacters ? source.slice(0, 160) + "…" : source}`
-    ])),
-    candidates.length > NAMED ? rule`, and ${candidates.length - NAMED} more` : rule``,
-    ". Put the exact address in angle brackets or use a Markdown link. The check has not classified these candidates as read or unread.");
-  const step = unreadStep === undefined ? delimiterStep : delimiterStep === undefined ? unreadStep
-    : joinRules(unreadStep, " ", delimiterStep);
   const linked = links.length;
   const read = links.filter((link) => record(link).read).length;
   return {

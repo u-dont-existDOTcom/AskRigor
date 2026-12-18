@@ -6,9 +6,7 @@ gemini-726.md and gemini-556.md. Do not reopen the already released comments
 receipt or privacy wording fixes.
 
 * #680 points 1–3, 9–12: preserve literal bare URLs through Markdown emphasis;
-  trim HTML href whitespace, distinguish readable Unicode addresses from
-  adjacent prose without confusing a Latin prefix for a different link,
-  recognize exact boundaries without cutting valid multilingual punctuation, provide the
+  trim HTML href whitespace, keep main's bare-address boundary behaviour (see the round-2 decision below), provide the
   bracket form for own-account-only answers, correct the unnecessary
   AskRigor-address note and give a recoverable overlength explanation.
   Registered final-check and rendered-link fixtures include each case.
@@ -39,10 +37,11 @@ tool catalog or dependencies.
 
 ### Coordinator FIX (1565b08a, seven points)
 
-- Preserve the complete candidate through the shared tokenizer; use only exact markup, declared or receipted
-  matches and Gemini's bound. An unresolved candidate gets a delimiter step, never a guessed unseen link.
-  Regressions: digit and slash receipts, Chinese-on-Chinese, Thai-on-Thai, Korean particles, six Wikipedia
-  en-dash titles, the Latin prefix, and a literal punctuation character inside a declared path.
+- Round 2 supersedes round 1's proposed address-end rule; keep main 3d17b6bf's candidate pattern, exact declared
+  boundary and existing angle-brackets request. When text follows a bare address with no space, AskRigor does not
+  guess where the address ends. It accepts an exactly declared address and otherwise asks for angle brackets.
+  Pin the review's cases to main's outcome, not the withdrawn rule. Joined-address inference, Markdown escapes
+  inside bare addresses and broad key-source DOI lookups are deferred to a separately reviewed task.
 - Let Markdown pair closing emphasis markers in a span containing a bare URL; do not universally strip final
   underscores or tildes. Test the exact underscore PubMed example as well as literal marker destinations.
 - Bring the exact-scope doc into agreement, clarify the partial trial-registration note and include official

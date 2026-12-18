@@ -142,11 +142,11 @@ No additional server storage, check round or reason to hold an answer. Off by de
 
 ## Bare address boundaries and recorded trial readings (18 Dec 2026, #728 review)
 
-An address's end is settled by exact syntax or an exact declared or receipted match with Gemini's bound, not by a
-list of scripts or punctuation. If adjoining prose and the path cannot be separated exactly, the final check asks
-for a delimiter without reporting the guessed candidate as unseen or including it in the count. Markdown's paired
-emphasis markers remain syntax; literal path characters stay intact. This supersedes the earlier punctuation
-and script-list heuristics. A fetched individual trial registration receives partial-reading credit, not credit
+When text follows a bare address with no space, AskRigor does not guess where the address ends.
+It accepts an exactly declared address and otherwise asks for angle brackets.
+Markdown's paired emphasis markers remain syntax; literal path characters stay intact.
+The coordinator's 18 Dec round-2 decision retains main's end-of-address behaviour; the proposed new rule and separate
+delimiter step are not part of this draft. A fetched individual trial registration receives partial-reading credit, not credit
 for its posted results or an audit. The result instructs the AI to use its signed research receipt; an alternate
 official trial address naming the exact NCT ID counts too. Checked Atlas findings count earlier recorded reading,
 not reading in this call. The dev explorer preserves the depth reported through another tool. No protocol or
