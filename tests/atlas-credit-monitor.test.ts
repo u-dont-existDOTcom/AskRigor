@@ -154,6 +154,7 @@ describe("private credit monitoring, no provider calls", () => {
     }
     expect(words(3, 0.01)).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
     expect(words(3, 2.99)).toBe("Low: $0.01 remaining; $2.99 used or reserved of $3.00.");
+    expect(words(3, 0.375)).toBe("Available: $2.62 remaining; $0.38 used or reserved of $3.00.");
     expect(words(3, 0.37245)).toBe("Available: $2.63 remaining; $0.37 used or reserved of $3.00.");
     expect(words(3, 2.996)).toBe("Low: less than $0.01 remaining; $3.00 used or reserved of $3.00.");
     expect(words(3, 2.994999999)).toBe("Low: less than $0.01 remaining; $2.99 used or reserved of $3.00.");
@@ -163,6 +164,21 @@ describe("private credit monitoring, no provider calls", () => {
     expect(words(3, 2.4)).toBe("Low: $0.60 remaining; $2.40 used or reserved of $3.00.");
     expect(words(3, 3)).toBe("Exhausted: $0.00 remaining; $3.00 used or reserved of $3.00.");
     expect(words(3, 0.004)).toContain("less than $0.01 used");
+    // All half-cent steps, including fractional-cent caps: displayed dollar figures
+    // add up when both components are numeric; statuses still use exact nano-units.
+    for (const cap of [3, 3.005]) {
+      for (let halfCents = 0; halfCents <= cap * 200 + 2; halfCents++) {
+        const spent = halfCents / 200;
+        const line = words(cap, spent);
+        const amounts = line.match(/: \$(\d+\.\d{2}) remaining; \$(\d+\.\d{2}) used or reserved of \$(\d+\.\d{2})\./);
+        if (amounts && spent <= cap) {
+          const cents = amounts.slice(1).map(s => Math.round(Number(s) * 100));
+          expect(cents[0]! + cents[1]!, line).toBe(cents[2]);
+        }
+        const expected = spent >= cap ? "Exhausted" : 5 * Math.round(spent * 1e9) >= 4 * Math.round(cap * 1e9) ? "Low" : "Available";
+        expect(line, `${cap}/${spent}`).toMatch(new RegExp("^" + expected + ":"));
+      }
+    }
     const video = ownerCreditRowsFromEnv({
       gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: 23600,
       meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, usedUsd: null },
@@ -222,6 +238,7 @@ describe("private credit monitoring, no provider calls", () => {
     expect(scout(1).forYou).toBe("Low: less than $0.01 remaining; $50.00 used or reserved of $50.00.");
     expect(scout(0).forYou).toBe("Exhausted: $0.00 remaining; $50.00 used or reserved of $50.00.");
     expect(scout(1).limit).toContain("rounded to cents");
+    expect(scout(49_625_000_000).forYou).toBe("Available: $49.62 remaining; $0.38 used or reserved of $50.00.");
   });
 
   it("distinguishes a planner switched on but unable to start from an off planner", () => {

@@ -18,12 +18,19 @@ export function localAllowance(cap: number, used: number | null): LocalAllowance
 }
 
 const nanoUsd = (amount: number) => Math.round(amount * 1e9);
+const CENT_NANO_USD = 10_000_000;
+const subCent = (amount: number) => amount > 0 && amount < CENT_NANO_USD;
+const roundedCents = (amount: number) => Math.floor(amount / CENT_NANO_USD) +
+  (amount % CENT_NANO_USD >= CENT_NANO_USD / 2 ? 1 : 0);
+const formatCents = (cents: number) => "$" + Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
 function usd(amount: number): string {
-  if (amount > 0 && amount < 10_000_000) return "less than $0.01";
-  // Round only the displayed amount to the nearest cent, half up. The
-  // allowance labels still use exact integer nano-dollars above.
-  const cents = Math.floor(amount / 10_000_000) + (amount % 10_000_000 >= 5_000_000 ? 1 : 0);
-  return "$" + Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+  return subCent(amount) ? "less than $0.01" : formatCents(roundedCents(amount));
+}
+function usdRemaining(cap: number, used: number, remaining: number): string {
+  // Keep true zero and positive sub-cent values distinct. Otherwise, use the
+  // difference of the displayed cent values, not a second independent rounding.
+  return remaining === 0 || subCent(remaining) || subCent(used)
+    ? usd(remaining) : formatCents(roundedCents(cap) - roundedCents(used));
 }
 function seconds(amount: number): string {
   const parts = [[Math.floor(amount / 3600), "hour"], [Math.floor(amount % 3600 / 60), "minute"],
@@ -32,7 +39,7 @@ function seconds(amount: number): string {
 }
 const owner = "AskRigor’s owner, not individual research users.";
 const unknown = "Provider balance unknown. Confirm the actual balance in the provider's account dashboard.";
-const localUsd = "Today’s spending recorded by the running feature, including money set aside for calls. Dollar amounts are rounded to cents. A restart can lose unsaved counts. These are not a provider bill or credit balance.";
+const localUsd = "Today’s spending recorded by the running feature, including money set aside for calls. Dollar amounts are rounded to cents; when all are shown as dollar figures, the displayed remainder is the limit minus the displayed usage (never below zero). A restart can lose unsaved counts. These are not a provider bill or credit balance.";
 
 function row(id: string, name: string, forYou: string, whoPays: string, limit: string): AtlasFeatureRow {
   return { id: "credit-" + id, name, on: null, forYou, whoPays, limit };
@@ -41,12 +48,14 @@ function row(id: string, name: string, forYou: string, whoPays: string, limit: s
 type AllowanceWords = { text: string; hasAmounts: boolean };
 const noAmounts = (text: string): AllowanceWords => ({ text, hasAmounts: false });
 
-function allowanceWords(cap: number, used: number | null, unit: (n: number) => string): AllowanceWords {
+function allowanceWords(cap: number, used: number | null, unit: "usd" | "seconds"): AllowanceWords {
   const status = localAllowance(cap, used);
   if (status.state === "unknown") return noAmounts("Unknown: AskRigor could not read its current usage.");
   const label = status.state[0]!.toUpperCase() + status.state.slice(1);
-  return { text: label + ": " + unit(status.remaining) + " remaining; " + unit(status.used) + " used or reserved of " +
-    unit(cap) + ".", hasAmounts: true };
+  const format = unit === "usd" ? usd : seconds;
+  const remaining = unit === "usd" ? usdRemaining(cap, status.used, status.remaining) : format(status.remaining);
+  return { text: label + ": " + remaining + " remaining; " + format(status.used) + " used or reserved of " +
+    format(cap) + ".", hasAmounts: true };
 }
 
 function dailyWords(feature: "planner" | "reviewer", switchOn: boolean, on: boolean,
@@ -56,7 +65,7 @@ function dailyWords(feature: "planner" | "reviewer", switchOn: boolean, on: bool
     : "Off. No current spending allowance.");
   if (cap === 0) return noAmounts("No daily allowance configured; nothing can be spent.");
   if (cap === null || usedUsd === null) return noAmounts("Unknown: AskRigor could not read today’s spending.");
-  return allowanceWords(nanoUsd(cap), nanoUsd(usedUsd), usd);
+  return allowanceWords(nanoUsd(cap), nanoUsd(usedUsd), "usd");
 }
 
 export interface CreditMonitorInputs {
@@ -92,13 +101,13 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       "The daily limit resets at midnight UTC.", localUsd);
   localRow("gemini-scout", "Quota: Gemini video scout",
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
-        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, usd) : noAmounts("Not set up with a Gemini key that has billing turned off."),
+        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, "usd") : noAmounts("Not set up with a Gemini key that has billing turned off."),
       "Free Gemini access shared by AskRigor users.",
       "AskRigor’s local limit starts over at midnight UTC on the first of each month. Check Google AI Studio usage and limits.",
-      "AskRigor counts what these searches would cost if billed. Dollar amounts are rounded to cents.");
+      "AskRigor counts what these searches would cost if billed. Dollar amounts are rounded to cents; when all are shown as dollar figures, the displayed remainder is the limit minus the displayed usage (never below zero).");
   localRow("gemini-video", "Quota: Gemini video reading",
       input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
-        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, seconds) : noAmounts("Not set up with a Gemini key that has billing turned off."),
+        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, "seconds") : noAmounts("Not set up with a Gemini key that has billing turned off."),
       "Free Gemini access shared by AskRigor users.", "AskRigor’s daily video time limit starts over at midnight Pacific time. Check Google AI Studio usage and limits.");
   return [
     ...withAmounts, ...withoutAmounts,
