@@ -29,6 +29,6 @@ No pricing, checkout configuration, new billing data retention, provider key, pu
 - [x] 2. Integer-unit threshold and amount display.
 - [x] 3. Real reviewer state and cap.
 - [x] 4. Provider balances not visible; numbered rows first; omit unbuilt rows.
-- [ ] 5. Plain wording.
+- [x] 5. Plain wording.
 - [ ] 6. Real gate and edge tests.
 - [ ] 7. Shared default cap and main restack.

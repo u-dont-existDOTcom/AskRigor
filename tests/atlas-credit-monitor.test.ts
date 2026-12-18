@@ -57,6 +57,14 @@ describe("private credit monitoring, no provider calls", () => {
     expect(words(3, 2.99)).toBe("Low: $0.01 remaining; $2.99 used or reserved of $3.00.");
     expect(words(3, 2.996)).toBe("Low: less than $0.01 remaining; $2.996 used or reserved of $3.00.");
     expect(words(3, 0.004)).toContain("less than $0.01 used");
+    const video = ownerCreditRowsFromEnv({
+      gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: 23600,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+    }, {}, NOW);
+    expect(video[0]?.id).toBe("credit-gemini-video");
+    expect(video[0]?.forYou).toBe("Available: 6 hours 33 minutes 20 seconds remaining; 1 hour 26 minutes 40 seconds used or reserved of 8 hours.");
+
   });
 
   it("uses the real reviewer's enabled state and cap, including off and zero-cap cases", () => {
@@ -124,6 +132,7 @@ describe("private credit monitoring, no provider calls", () => {
     expect(byId.get("credit-gemini-scout")?.forYou).toMatch(/low.*\$1\.00 remaining/i);
     expect(byId.get("credit-gemini-video")?.forYou).toMatch(/exhausted.*0 seconds remaining/i);
     for (const id of ["credit-meaning-judge","credit-person-reader","credit-second-reader","credit-youtube","credit-openalex","credit-infoaccess","credit-venice"]) expect(byId.has(id),id).toBe(true);
+    expect(JSON.stringify(rows)).not.toMatch(/process-local|priced-equivalent|retail user|DIEM|Reconcile all charges|route readiness/);
     expect(JSON.stringify(rows)).not.toMatch(/synthetic-(?:planner|reviewer)|0000000000000000|account_calls/);
   });
 });
