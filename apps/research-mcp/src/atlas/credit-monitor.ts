@@ -117,7 +117,7 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       "Shared rate-limited reader.", "Rate limits are not purchased USD credits."),
     row("apify", "Credits: Apify", "External account; no AskRigor balance or execution route in this build.", "Account that owns the provider credit.",
       "The separate shadow advisory is decision-only. Check provider allowance before any independently approved sample."),
-    row("venice", "Credits: Venice", "External account; proposed route is separate from this build.", "Account that owns the provider credit.",
+    row("venice", "Credits: Venice", "Provider balance unknown. Generic second reader may use Venice; the proposed dedicated route is separate.", "Account that owns the provider credit.",
       "Daily credit, DIEM and USD are different funding sources; don't pool them with Claude provider credit."),
     row("user-app", "Credits: AI apps and external research tools", "Unknown: these are separately owned subscriptions or tool allowances.",
       "The account owner of each app or integration.", "Check those apps' own billing/settings. AskRigor does not have their balances or authorize using their credentials."),
