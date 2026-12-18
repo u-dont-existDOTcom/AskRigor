@@ -2,8 +2,9 @@
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import pg from "pg";
 import { readFileSync } from "node:fs";
+import type { ProcessorSnapshot } from "./stripe-credit-reconciliation.js";
 type Client=pg.PoolClient;
-const roles=["buyer","owner","writerBuyer","payment","worker"] as const;
+const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment"] as const;
 type Role=typeof roles[number];
 export type Notice={event:string;payment:string};
 export type Canonical={payment:string;order:string;account:string;currency:string;amountMinor:number;revision:number;paid:boolean;refundedUnits:number};
@@ -21,7 +22,7 @@ CREATE TABLE mutex(id integer PRIMARY KEY CHECK(id=1)); INSERT INTO mutex VALUES
 CREATE TABLE orders(seq bigserial UNIQUE,id text PRIMARY KEY,account text NOT NULL,amount bigint NOT NULL CHECK(amount>0),currency text NOT NULL,units bigint NOT NULL CHECK(units>0));
 CREATE TABLE payments(id text PRIMARY KEY,order_id text UNIQUE REFERENCES orders(id),revision bigint NOT NULL,paid boolean NOT NULL,refunded bigint NOT NULL CHECK(refunded>=0));
 CREATE TABLE notifications(id text PRIMARY KEY,payment text NOT NULL);
-CREATE TABLE lots(id text PRIMARY KEY REFERENCES orders(id),spent bigint NOT NULL DEFAULT 0 CHECK(spent>=0),held bigint NOT NULL DEFAULT 0 CHECK(held>=0),revoked bigint NOT NULL DEFAULT 0 CHECK(revoked>=0));
+CREATE TABLE lots(id text PRIMARY KEY REFERENCES orders(id),spent bigint NOT NULL DEFAULT 0 CHECK(spent>=0),held bigint NOT NULL DEFAULT 0 CHECK(held>=0),revoked bigint NOT NULL DEFAULT 0 CHECK(revoked>=0),review_hold boolean NOT NULL DEFAULT false);
 CREATE TABLE providers(id text PRIMARY KEY,cap bigint NOT NULL CHECK(cap>=0),held bigint NOT NULL DEFAULT 0 CHECK(held>=0),spent bigint NOT NULL DEFAULT 0 CHECK(spent>=0));
 CREATE TABLE quotes(id text PRIMARY KEY,units bigint NOT NULL CHECK(units>0),holds jsonb NOT NULL);
 CREATE TABLE ops(id text PRIMARY KEY,account text NOT NULL,quote text NOT NULL REFERENCES quotes(id),price bigint NOT NULL,holds jsonb NOT NULL,
@@ -36,7 +37,7 @@ CREATE FUNCTION my_balance() RETURNS TABLE(available bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,credit_fixture AS $sql$
   SELECT COALESCE(sum(GREATEST(o.units-l.spent-l.held-l.revoked,0)),0)::bigint
   FROM credit_fixture.role_bindings b JOIN credit_fixture.orders o ON o.account=b.account
-  JOIN credit_fixture.lots l ON l.id=o.id WHERE b.subject=session_user
+  JOIN credit_fixture.lots l ON l.id=o.id WHERE b.subject=session_user AND NOT l.review_hold
 $sql$;
 CREATE FUNCTION provider_summary() RETURNS TABLE(id text,cap bigint,held bigint,spent bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,credit_fixture AS $sql$
@@ -67,6 +68,7 @@ export class DurableCreditFixture {
       await this.pool.query("GRANT USAGE ON SCHEMA credit_fixture TO "+role);
     }
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./durable-credit-writer.sql",import.meta.url),"utf8"));
+    await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-reconciliation.sql",import.meta.url),"utf8"));
   }
   async withFixtureRole<T>(role:Role,fn:(c:pg.Client)=>Promise<T>){
     if(!roles.includes(role))throw Error("invalid fixture role");
@@ -104,9 +106,16 @@ export class DurableCreditFixture {
     const p=await lookup(notice.payment);
     if(!p||p.payment!==notice.payment||!id(p.order)||!id(p.account)||!positive(p.amountMinor)||!positive(p.revision)||typeof p.paid!=="boolean"||!nat(p.refundedUnits)||(!p.paid&&p.refundedUnits!==0))throw Error("canonical data rejected");
     await this.withFixtureRole("payment",async c=>{
-      await c.query("SELECT credit_fixture.apply_verified_payment($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+      await c.query("SELECT credit_fixture.apply_synthetic_payment($1,$2,$3,$4,$5,$6,$7,$8,$9)",
         [notice.event,p.payment,p.order,p.account,p.currency,p.amountMinor,p.revision,p.paid,p.refundedUnits]);
     });
+  }
+  async registerProcessorAttempt(order:string,intent:string){
+    await this.tx(c=>c.query("INSERT INTO processor_attempts(intent,order_id) VALUES($1,$2)",[intent,order]));
+  }
+  async applyProcessorSnapshot(p:ProcessorSnapshot){
+    return this.withFixtureRole("stripePayment",async c=>(await c.query("SELECT credit_fixture.reconcile_processor_snapshot($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result",
+      [p.event,p.intent,p.currency,p.amount,p.received,p.paid,p.refundedMinor,p.charge,p.review])).rows[0].result);
   }
   private async reserveTx(c:Client,account:string,op:string,quote:string,price:number){
     if(!positive(price)||!id(account)||!id(op)||!id(quote))throw Error("quote mismatch");
@@ -119,7 +128,7 @@ export class DurableCreditFixture {
     if(typeof usable!=="boolean"||!amounts(actual))throw Error("invalid settlement");
     await this.tx(c=>c.query("SELECT credit_fixture.worker_finish($1,$2,$3,$4)",[account,id,usable,JSON.stringify(actual)]));
   }
-  async balance(account:string){return this.tx(async c=>n((await c.query("SELECT COALESCE(sum(GREATEST(o.units-l.spent-l.held-l.revoked,0)),0) AS total FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1",[account])).rows[0].total));}
+  async balance(account:string){return this.tx(async c=>n((await c.query("SELECT COALESCE(sum(GREATEST(o.units-l.spent-l.held-l.revoked,0)),0) AS total FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1 AND NOT l.review_hold",[account])).rows[0].total));}
   async debt(account:string){return this.tx(async c=>n((await c.query("SELECT COALESCE(sum(GREATEST(l.spent+l.revoked-o.units,0)),0) AS total FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1",[account])).rows[0].total));}
   async poolView(id:string){return this.tx(async c=>{const p=(await c.query("SELECT held,spent FROM providers WHERE id=$1",[id])).rows[0];return{held:n(p.held),spent:n(p.spent)};});}
   async journalCount(account:string,kind:string){return this.tx(async c=>n((await c.query("SELECT count(*) AS total FROM journal WHERE account=$1 AND kind=$2",[account,kind])).rows[0].total));}

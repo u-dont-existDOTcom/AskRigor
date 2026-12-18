@@ -29,7 +29,7 @@ BEGIN
     IF NOT FOUND OR pool.held::numeric+pool.spent+h.value::bigint>pool.cap THEN RAISE EXCEPTION 'insufficient provider capacity'; END IF;
   END LOOP;
   INSERT INTO ops(id,account,quote,price,holds) VALUES(p_op,p_account,p_quote,p_price,q.holds);
-  FOR l IN SELECT lots.*,orders.units FROM lots JOIN orders ON orders.id=lots.id WHERE account=p_account ORDER BY orders.seq LOOP
+  FOR l IN SELECT lots.*,orders.units FROM lots JOIN orders ON orders.id=lots.id WHERE account=p_account AND NOT lots.review_hold ORDER BY orders.seq LOOP
     take:=LEAST(needed,GREATEST(0,l.units-l.spent-l.revoked-l.held));
     IF take>0 THEN
       INSERT INTO allocations VALUES(p_op,l.id,take);
@@ -168,4 +168,4 @@ GRANT EXECUTE ON FUNCTION my_balance() TO credit_fixture_buyer,credit_fixture_wr
 GRANT EXECUTE ON FUNCTION provider_summary() TO credit_fixture_owner;
 GRANT EXECUTE ON FUNCTION buyer_reserve(text,text,bigint),buyer_cancel(text) TO credit_fixture_buyer,credit_fixture_writerbuyer;
 GRANT EXECUTE ON FUNCTION worker_claim(text,text),worker_finish(text,text,boolean,jsonb) TO credit_fixture_worker;
-GRANT EXECUTE ON FUNCTION apply_verified_payment(text,text,text,text,text,bigint,bigint,boolean,bigint) TO credit_fixture_payment;
+-- Shared payment helper stays private; adapter-specific entry points are assigned separately.

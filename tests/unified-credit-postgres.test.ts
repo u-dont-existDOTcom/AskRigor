@@ -1,4 +1,6 @@
 import { createHmac } from "node:crypto";
+import Stripe from "stripe";
+import { reconcileStripeFixture, type Snapshot, type SignedEvent } from "./fixtures/stripe-credit-reconciliation.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { DurableCreditFixture, type Canonical, type Notice } from "./fixtures/durable-credit-postgres.js";
 
@@ -23,6 +25,58 @@ async function setup(id:string, units=100, providerCap=100) {
   await db.provider(id+"-a",providerCap); await db.provider(id+"-b",providerCap);
   await db.quote(id+"-quote",30,{[id+"-a"]:10,[id+"-b"]:25});
 }
+const stripeSecret="whsec_public_fixture_only_not_live";
+const stripeNow=1_800_000_000;
+function stripeEvent(event:string,intent:string,kind="payment_intent.succeeded",patch:Record<string,unknown>={},timestamp=stripeNow):SignedEvent{
+  const object=kind.startsWith("payment_intent.")?{id:intent,object:"payment_intent",status:"succeeded"}:
+    kind.startsWith("charge.dispute.")?{id:"du_fixture",object:"dispute",payment_intent:intent}:
+    kind.startsWith("refund.")?{id:"re_fixture",object:"refund",payment_intent:intent}:{id:"ch_fixture",object:"charge",payment_intent:intent};
+  const raw=Buffer.from(JSON.stringify({id:event,object:"event",type:kind,livemode:false,created:1,data:{object},...patch}));
+  return {raw,header:Stripe.webhooks.generateTestHeaderString({payload:raw.toString(),secret:stripeSecret,timestamp})};
+}
+function stripeSnapshot(intent:string,patch:Partial<Snapshot>={}):Snapshot{
+  return {intent:{id:intent,livemode:false,amount:100,amount_received:100,currency:"usd",status:"succeeded",latest_charge:"ch_"+intent},
+    charge:{id:"ch_"+intent,payment_intent:intent,livemode:false,amount:100,amount_captured:100,amount_refunded:0,currency:"usd",paid:true,captured:true,disputed:false},
+    refunds:[],refundsComplete:true,disputes:[],disputesComplete:true,...patch};
+}
+function refunded(intent:string,amount:number,patch:Partial<Snapshot>={}):Snapshot{
+  const s=stripeSnapshot(intent);
+  return {...s,charge:{...s.charge!,amount_refunded:amount},refunds:[{id:"re_"+intent,payment_intent:intent,charge:s.charge!.id,currency:"usd",amount,status:"succeeded"}],...patch};
+}
+describe("official Stripe SDK offline notification boundary",()=>{
+  it("rejects tampering, old/future signatures, live/connected accounts and unsupported events before any lookup/write",async()=>{
+    const evt=stripeEvent("evt_signed","pi_signed");
+    let reads=0,writes=0;
+    const reconcile=(e:SignedEvent)=>reconcileStripeFixture(e,stripeSecret,stripeNow,async()=>{reads++;return stripeSnapshot("pi_signed");},async()=>{writes++;return "accepted";});
+    for(const bad of [{...evt,raw:Buffer.concat([evt.raw,Buffer.from(" ")])},{...evt,header:"t=1800000000,v1="+ "0".repeat(64)},
+      stripeEvent("evt_old","pi_signed","payment_intent.succeeded",{},stripeNow-301),
+      stripeEvent("evt_future","pi_signed","payment_intent.succeeded",{},stripeNow+301),
+      stripeEvent("evt_live","pi_signed","payment_intent.succeeded",{livemode:true}),
+      stripeEvent("evt_connect","pi_signed","payment_intent.succeeded",{account:"acct_other"}),
+      stripeEvent("evt_unknown","pi_signed","invoice.paid")]){
+      await expect(reconcile(bad)).rejects.toThrow();
+    }
+    expect([reads,writes]).toEqual([0,0]);
+    expect(await reconcile({...evt,header:evt.header+",v1="+ "0".repeat(64)})).toBe("accepted");
+    expect([reads,writes]).toEqual([1,1]);
+  });
+  it("does not trust the signed payload as the current payment or accept incomplete canonical receipts",async()=>{
+    const evt=stripeEvent("evt_current","pi_current");
+    let values:unknown[]=[];
+    const rec=(s:Snapshot)=>reconcileStripeFixture(evt,stripeSecret,stripeNow,async()=>s,async x=>{values.push(x);return "recorded";});
+    const base=stripeSnapshot("pi_current");
+    for(const bad of [stripeSnapshot("pi_wrong"),{...base,intent:{...base.intent,livemode:true}},
+      {...base,intent:{...base.intent,amount_received:99}}, {...base,charge:{...base.charge!,payment_intent:"pi_wrong"}},
+      {...base,refundsComplete:false},{...base,disputesComplete:false},
+      refunded("pi_current",10,{refunds:[{id:"re_wrong",payment_intent:"pi_wrong",charge:base.charge!.id,currency:"usd",amount:10,status:"succeeded"}]})]){
+      await expect(rec(bad)).rejects.toThrow();
+    }
+    expect(values).toHaveLength(0);
+    const pending={...base,intent:{...base.intent,status:"processing",amount_received:0,latest_charge:null},charge:null};
+    await rec(pending);expect(values[0]).toMatchObject({paid:false,received:0});
+    await rec(refunded("pi_current",33));expect(values[1]).toMatchObject({paid:true,refundedMinor:33});
+  });
+});
 describe("synthetic fixture connection isolation",()=>{
   it("rejects host/database/user query overrides and non-loopback URLs before connecting",()=>{
     const base="postgresql://credit_fixture:"+"a".repeat(64)+"@127.0.0.1:12345/askrigor_credit_fixture";
@@ -96,8 +150,8 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
       }
     });
     await db.withFixtureRole("payment",async c=>{
-      await expect(c.query("SELECT credit_fixture.apply_verified_payment('fake-event','fake-pay','writer-buyer','writer-other','USD',500,1,true,0)")).rejects.toThrow(/order mismatch/i);
-      await expect(c.query("SELECT credit_fixture.apply_verified_payment('fake-event','fake-pay','writer-buyer','writer-buyer','USD',500,1,true,0)")).rejects.toThrow(/binding collision/i);
+      await expect(c.query("SELECT credit_fixture.apply_synthetic_payment('fake-event','fake-pay','writer-buyer','writer-other','USD',500,1,true,0)")).rejects.toThrow(/order mismatch/i);
+      await expect(c.query("SELECT credit_fixture.apply_synthetic_payment('fake-event','fake-pay','writer-buyer','writer-buyer','USD',500,1,true,0)")).rejects.toThrow(/binding collision/i);
       for(const sql of ["SELECT * FROM credit_fixture.orders","UPDATE credit_fixture.payments SET paid=true",
         "SELECT credit_fixture.worker_claim('writer-buyer','role-write')",
         "SELECT credit_fixture.reserve_internal('writer-buyer','forged-write','writer-buyer-quote',30)"]){
@@ -127,6 +181,82 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
       await c.query("SELECT credit_fixture.buyer_cancel('role-cancel')");
     });
     expect(await db.balance("writer-buyer")).toBe(70);
+  });
+  it("official signed notifications reconcile registered attempts, exact cumulative money refunds and replacements",async()=>{
+    await db.order("stripe-order","stripe-user",100,"USD",7);
+    await db.registerProcessorAttempt("stripe-order","pi_first");
+    await db.registerProcessorAttempt("stripe-order","pi_replacement");
+    const call=(e:SignedEvent,s:Snapshot)=>reconcileStripeFixture(e,stripeSecret,stripeNow,async()=>s,x=>db.applyProcessorSnapshot(x));
+    const first=stripeSnapshot("pi_first");
+    await call(stripeEvent("evt_first_pending","pi_first"),{...first,intent:{...first.intent,status:"processing",amount_received:0,latest_charge:null},charge:null});
+    expect(await db.balance("stripe-user")).toBe(0);
+    const success=stripeEvent("evt_replacement","pi_replacement");
+    await Promise.all(Array.from({length:6},()=>call(success,stripeSnapshot("pi_replacement"))));
+    expect(await db.balance("stripe-user")).toBe(7);expect(await db.journalCount("stripe-user","grant")).toBe(1);
+    expect(await call(stripeEvent("evt_first_also_paid","pi_first"),first)).toBe("manual_review");
+    expect(await db.balance("stripe-user")).toBe(7);
+    await expect(call(stripeEvent("evt_replacement","pi_first"),first)).rejects.toThrow(/event collision/);
+    const noRefund=stripeSnapshot("pi_replacement");
+    await call(stripeEvent("evt_pending_refund","pi_replacement","refund.updated"),{...noRefund,refunds:[{id:"re_pending",payment_intent:"pi_replacement",charge:noRefund.charge!.id,currency:"usd",amount:33,status:"pending"}]});
+    expect(await db.balance("stripe-user")).toBe(7);
+    await call(stripeEvent("evt_refund33","pi_replacement","charge.refunded"),refunded("pi_replacement",33));
+    expect(await db.balance("stripe-user")).toBe(5);
+    const next=refunded("pi_replacement",67);
+    await call(stripeEvent("evt_refund67","pi_replacement","refund.updated"),{...next,refunds:[{...next.refunds[0],amount:33},{...next.refunds[0],id:"re_second",amount:34}]});
+    expect(await db.balance("stripe-user")).toBe(3);
+    // Old snapshot cannot resurrect revoked units; repeated notice may fetch newer canonical state.
+    expect(await call(success,stripeSnapshot("pi_replacement"))).toBe("stale");
+    expect(await db.balance("stripe-user")).toBe(3);
+    await call(success,refunded("pi_replacement",100));
+    expect(await db.balance("stripe-user")).toBe(0);expect(await db.journalCount("stripe-user","grant")).toBe(1);
+    await expect(call(stripeEvent("evt_unknown","pi_unregistered"),stripeSnapshot("pi_unregistered"))).rejects.toThrow(/attempt/);
+  });
+  it("disputed canonical purchase suspends only that lot and abandons pending work without granting again",async()=>{
+    await db.order("stripe-dispute","stripe-disputer",100,"USD",70);await db.registerProcessorAttempt("stripe-dispute","pi_dispute");
+    await db.order("stripe-independent","stripe-disputer",100,"USD",25);await db.registerProcessorAttempt("stripe-independent","pi_independent");
+    const call=(e:SignedEvent,s:Snapshot)=>reconcileStripeFixture(e,stripeSecret,stripeNow,async()=>s,x=>db.applyProcessorSnapshot(x));
+    await call(stripeEvent("evt_d_paid","pi_dispute"),stripeSnapshot("pi_dispute"));
+    await call(stripeEvent("evt_i_paid","pi_independent"),stripeSnapshot("pi_independent"));
+    await db.provider("stripe-dispute-pool",50);await db.quote("stripe-dispute-quote",30,{"stripe-dispute-pool":10});
+    await db.reserve("stripe-disputer","stripe-disputed-op","stripe-dispute-quote",30);
+    await db.dispatch("stripe-disputer","stripe-disputed-op");
+    const s=stripeSnapshot("pi_dispute");
+    expect(await call(stripeEvent("evt_d_dispute","pi_dispute","charge.dispute.created"),{...s,charge:{...s.charge!,disputed:true},disputes:[{id:"du_dispute",payment_intent:"pi_dispute",charge:s.charge!.id,currency:"usd",amount:100,status:"needs_response"}]})).toBe("manual_review");
+    expect(await db.balance("stripe-disputer")).toBe(25);
+    expect(await db.dispatch("stripe-disputer","stripe-disputed-op")).toBe(false);
+    expect(await db.poolView("stripe-dispute-pool")).toEqual({held:10,spent:0});
+    await db.finish("stripe-disputer","stripe-disputed-op",true,{"stripe-dispute-pool":4});
+    expect(await db.balance("stripe-disputer")).toBe(25);
+    expect(await call(stripeEvent("evt_d_late","pi_dispute"),s)).toBe("manual_review");
+    expect(await db.balance("stripe-disputer")).toBe(25);
+    await expect(db.reserve("stripe-disputer","stripe-disputed-op2","stripe-dispute-quote",30)).rejects.toThrow(/insufficient customer/);
+    await db.withFixtureRole("buyer",async c=>{
+      await expect(c.query("SELECT * FROM credit_fixture.processor_attempts")).rejects.toThrow(/permission denied/i);
+      await expect(c.query("SELECT credit_fixture.reconcile_processor_snapshot('evt_forged','pi_dispute','USD',100,100,true,0,'ch_pi_dispute',false)")).rejects.toThrow(/permission denied/i);
+    });
+  });
+  it("a captured but disputed first attempt blocks automatic grant from a second captured attempt; new adapter cannot bypass reconciliation",async()=>{
+    await db.order("stripe-review-first","stripe-review-first",100,"USD",7);
+    await db.registerProcessorAttempt("stripe-review-first","pi_review_first");
+    await db.registerProcessorAttempt("stripe-review-first","pi_review_second");
+    const call=(e:SignedEvent,s:Snapshot)=>reconcileStripeFixture(e,stripeSecret,stripeNow,async()=>s,x=>db.applyProcessorSnapshot(x));
+    const s=stripeSnapshot("pi_review_first");
+    expect(await call(stripeEvent("evt_review_first","pi_review_first","charge.dispute.created"),{...s,charge:{...s.charge!,disputed:true},disputes:[{id:"du_first",payment_intent:"pi_review_first",charge:s.charge!.id,currency:"usd",amount:100,status:"lost"}]})).toBe("manual_review");
+    expect(await call(stripeEvent("evt_review_second","pi_review_second"),stripeSnapshot("pi_review_second"))).toBe("manual_review");
+    expect(await db.balance("stripe-review-first")).toBe(0);
+    await db.withFixtureRole("stripePayment",async c=>{
+      for(const sql of ["SELECT * FROM credit_fixture.processor_attempts","UPDATE credit_fixture.lots SET review_hold=false",
+        "SELECT credit_fixture.apply_verified_payment('fake','forged','stripe-review-first','stripe-review-first','USD',100,1,true,0)",
+        "SELECT credit_fixture.worker_claim('stripe-review-first','stripe-forged')"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+    });
+    await db.withFixtureRole("payment",async c=>{
+      await expect(c.query("SELECT credit_fixture.reconcile_processor_snapshot('evt_forged','pi_review_first','USD',100,100,true,0,'ch_pi_review_first',false)")).rejects.toThrow(/permission denied/i);
+      await expect(c.query("SELECT credit_fixture.apply_verified_payment('forged-event','forged-pay','stripe-review-first','stripe-review-first','USD',100,1,true,0)")).rejects.toThrow(/permission denied/i);
+      await expect(c.query("SELECT credit_fixture.apply_synthetic_payment('forged-event','forged-pay','stripe-review-first','stripe-review-first','USD',100,1,true,0)")).rejects.toThrow(/processor-managed order/i);
+
+    });
   });
   it("pending and out-of-order notifications don't grant or resurrect refunded units",async()=>{
     await db.order("orderly","orderly",500,"USD",100);
@@ -224,6 +354,13 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
 describe.skipIf(!url || phase !== "restart")("same PostgreSQL database after actual restart",()=>{
   beforeAll(()=>{db=new DurableCreditFixture(url!);});
   afterAll(async()=>{await db?.close();});
+  it("payment grants, cumulative refund and dispute lot restriction persist after actual server restart",async()=>{
+    expect(await db.balance("stripe-user")).toBe(0);
+    expect(await db.journalCount("stripe-user","grant")).toBe(1);
+    expect(await db.balance("stripe-disputer")).toBe(25);
+    expect(await db.journalCount("stripe-disputer","review_hold")).toBe(1);
+    expect(await db.balance("stripe-review-first")).toBe(0);
+  });
   it("committed hold and dispatch survive restart, uncertain retry cannot dispatch twice",async()=>{
     expect(await db.balance("crash")).toBe(70);
     expect(await db.poolView("crash-b")).toEqual({held:25,spent:0});
