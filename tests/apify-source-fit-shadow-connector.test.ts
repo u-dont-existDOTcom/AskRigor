@@ -209,6 +209,18 @@ describe("source-fit advisory through the registered finalizer and real client a
     expect(refusal).toEqual(await finalize("off", blocked));
   });
 
+  it("attaches on a passing completed check with no declared depth or known lane", async () => {
+    const { finalize, lane, fetch } = await connector();
+    const off = await finalize("off", input);
+    const on = await finalize("dev", input);
+    expect(off.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+    expect(off.structuredContent?.full_research_next).toBeUndefined();
+    expect(on.structuredContent?.source_fit_advisory).toEqual({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW });
+    expect(stripAdvisory(on)).toEqual(off);
+    expect(lane).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it.each(["light", "aside"] as const)("does not attach on an already requested %s lane", async laneName => {
     const { finalize, research, lane, plan } = await connector({ lane: laneName });
     const off = await finalize("off", research);
