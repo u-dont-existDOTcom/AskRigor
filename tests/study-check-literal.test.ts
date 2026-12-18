@@ -87,3 +87,11 @@ describe("reviewer-selected printed numbers", () => {
     }
   });
 });
+
+it("does not split numeric punctuation in other writing systems", () => {
+  for (const separator of ["．","，","：","﹒","﹐","﹕"]) {
+    const s = "１" + separator + "５";
+    expect(read(s,"１")).toBeUndefined();
+    expect(read(s,"５")).toBeUndefined();
+  }
+});

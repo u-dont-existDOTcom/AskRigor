@@ -27,7 +27,7 @@ export const studyCheckInput = z.object({
 
 export const STUDY_CHECK_GUIDANCE =
   "Save your first reading. For a material claim, check the same group, outcome and time across sections. " +
-  "Optional continue_open_full_text later_inputs.study_checks takes {source_content_sha256,checks:[{kind," +
+  "After reading all text pages, optional continue_open_full_text later_inputs.study_checks takes {source_content_sha256,checks:[{kind," +
   "same_basis_verified:true,method_verified:true,refs}]}. Confirm roles, columns, units and notes first. " +
   "Each ref needs printed (exact string without %), block_id or table_id and cell, plus start (UTF-16 from 0) " +
   "if repeated. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
@@ -53,7 +53,7 @@ type Ref = z.output<typeof reference>;
 type Result = z.output<typeof result>;
 type Index = {source: Pick<AuditableDocumentIndex["source"],"content_sha256">,
   blocks: Pick<AuditableDocumentBlock,"block_id"|"text"|"text_sha256">[]};
-type Tables = { tables: Pick<TableFactsTable,"table_id"|"cells">[] };
+type Tables = { tables: Pick<TableFactsTable,"table_id"|"cells"|"decimal_mark"|"anchor_block_id">[] };
 
 function role(check: Check, i:number): Parameters<typeof studyLiteral>[3] {
   switch(check.kind) {
@@ -100,6 +100,9 @@ export function requestStudyChecks(index:Index, tables:Tables|undefined, input:z
     if ("block_id" in ref) return blocks.get(ref.block_id);
     const candidates=tables?.tables.filter(t=>t.table_id===ref.table_id);
     if (candidates?.length!==1) return undefined;
+    const mark=candidates[0].decimal_mark;
+    if (ref.printed.includes(".") && (mark?.kind==="conflicting" ||
+        (mark?.kind==="decided" && mark.mark!=="."))) return undefined;
     const cell=candidates[0].cells[ref.cell];
     if (!cell || cell.index!==ref.cell || cell.unreadable_number || cell.footnotes?.length ||
         (cell.number_text !== undefined && cell.number_text!==cell.text)) return undefined;
@@ -112,6 +115,10 @@ export function requestStudyChecks(index:Index, tables:Tables|undefined, input:z
     if (!c.same_basis_verified || !c.method_verified) return skip("unconfirmed_basis_or_method");
     if ((c.kind==="pooled_rate" || c.kind==="coverage") && !c.partition_verified)
       return skip("partition_not_established");
+    // The table index and its flattened text can represent the very same observation.
+    const ids=new Set(c.refs.flatMap(r=>"block_id" in r ? [r.block_id] : []));
+    if (ids.size && tables?.tables.some(t=>t.anchor_block_id && ids.has(t.anchor_block_id) &&
+        c.refs.some(r=>"table_id" in r && r.table_id===t.table_id))) return skip("overlapping_locations");
     const evidence:Ref[]=[];
     const values:string[]=[];
     for (const [i,ref] of c.refs.entries()) {

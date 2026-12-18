@@ -1,4 +1,4 @@
-import { TABLE_FIGURE_GUIDANCE, tableFiguresOutputSchema, type TableFactsDocument, type TableFactsTable } from "@askrigor/sources";
+import { TABLE_FIGURE_GUIDANCE, studyCheckOutput, tableFiguresOutputSchema, type TableFactsDocument, type TableFactsTable } from "@askrigor/sources";
 import { z } from "zod";
 
 export { TABLE_FIGURE_GUIDANCE };
@@ -33,6 +33,7 @@ export const tableFactsPageSchema = z
 export type TableFactsPage = z.output<typeof tableFactsPageSchema>;
 export const TABLE_FACTS_OUTPUT_SHAPE = {
   table_facts: tableFactsPageSchema.optional(),
+  study_checks: studyCheckOutput.optional(),
   table_figures: tableFiguresOutputSchema.optional()
 };
 

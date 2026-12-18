@@ -47,7 +47,11 @@ export function studyLiteral(text: string, start: number, printed: string, role:
   if (!grammar.test(normalized)) return undefined;
   // A single separator before a three-digit group can also mark thousands.
   if (!decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return undefined;
-  if (ambiguousLeft(text.slice(0, start)) || ambiguousRight(text.slice(start + printed.length), role)) {
+  // Fold compatibility punctuation at the boundaries only. Preserve source
+  // offsets, signs, mathematical operators and the exact printed literal.
+  const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, p => p.normalize("NFKC"));
+  if (ambiguousLeft(punctuation(text.slice(0, start))) ||
+      ambiguousRight(punctuation(text.slice(start + printed.length)), role)) {
     return undefined;
   }
   const result = normalized.replace(/^([+-]?)\./u, (_, sign: string) => sign + "0.");

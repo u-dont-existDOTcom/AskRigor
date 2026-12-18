@@ -65,3 +65,23 @@ describe("study comparisons require exact evidence in the admitted source", () =
     expect(run([{...rate,refs:[{...text("5"),start:9},text("72"),cell("9",1)]}])[0].outcome).toBe("skip");
   });
 });
+
+it("never treats a cell and its containing table block as two accounts of the same number", () => {
+  const docs = {tables:[{...table,anchor_block_id:next.block_id}]};
+  const pair = [text("9",next),cell("9",1)];
+  for (const refs of [pair,[...pair].reverse()]) {
+    expect(run([{kind:"repeated_count",...reading,refs}],index,docs)[0].outcome).toBe("skip");
+  }
+});
+
+it("respects a table's conflicting or contrary decimal conventions", () => {
+  const sample = {...table,cells:table.cells.map(c=>c.index===3 ? {...c,text:"1.125"} : c)};
+  const mean = {kind:"mean_difference",...reading,decimal_point_verified:true,refs:[cell("1.125"),text("3",next),text("2",next)]};
+  const test = (decimal_mark: {kind:"decided",mark:string}|{kind:"conflicting",marks:string[]})=>{
+    const docs={tables:[{...sample,decimal_mark}]};
+    return run([mean],index,docs)[0].outcome;
+  };
+  expect(test({kind:"decided",mark:","})).toBe("skip");
+  expect(test({kind:"conflicting",marks:[",","."]})).toBe("skip");
+  expect(test({kind:"decided",mark:"."})).toBe("review");
+});

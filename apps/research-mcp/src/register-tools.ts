@@ -103,6 +103,7 @@ import {
 } from "@askrigor/protocol";
 import {
   acquireOpenFullText,
+  STUDY_CHECK_GUIDANCE,
   type AcquireOpenFullTextRuntime,
   hasFailedFullTextAcquisition,
   canSignFullTextLead,
@@ -5357,8 +5358,16 @@ function registerOpenFullTextMcpTools(
       outputSchema: availableOpenFullTextActionOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (input) => invokeOpenFullTextMcp("continue_open_full_text", input, undefined,
-      options.mcpSurface === "/mcp/gemini")
+    async (input, extra) => {
+      const requested = Object.hasOwn(input, "study_checks");
+      const enabled = requested && tableFactsModeFromEnv() === "dev" &&
+        tableFactsFor(options, extra as ResearchOperationExtra | undefined);
+      if (requested && !enabled) return { isError: true, content: [
+        { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
+      ] };
+      return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
+        options.mcpSurface === "/mcp/gemini");
+    }
   );
   registrar.registerTool(
     "validate_study_method_audit",
@@ -5489,7 +5498,9 @@ async function invokeOpenFullTextMcp(
   gemini = false,
   decisionMap = false
 ): Promise<CallToolResult> {
+  const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
+    studyChecksEnabled,
     ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
     acquire: (input, config) => acquireOpenFullText(input, config, runtime)
   });
@@ -5609,7 +5620,9 @@ async function invokeOpenFullTextMcp(
   // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
-    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape;
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
+      ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
     content: [{
       type: "text",
