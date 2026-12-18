@@ -886,6 +886,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
         expect(words).toContain(WORDS_ARE_NOT_SIZES);
       }
       expect(framingGuidance(steering, undefined)).toContain(PEOPLE_FIRST_WHEN_USED);
+      expect(framingGuidance(steering, undefined)).toContain("main independent buyer reviews");
     }
   });
 

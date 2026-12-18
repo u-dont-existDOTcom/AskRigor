@@ -1087,11 +1087,14 @@ export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
  * to 9 calls, and none of the 21 turns ended with the question AskRigor said to ask, so the screen says how short it is
  * and that an ask ends the turn, before the model starts it.
  */
+const BENCHMARK_SCREEN = "For practical commercial benchmark comparisons within scope, look early for each exact " +
+  "product's main independent buyer reviews (such as Trustpilot where relevant) alongside the tests. ";
+
 const screenFirst = (accounting: boolean, plain = false): string =>
   "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
   "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
-  (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
+  (accounting ? CLAIMS_AT_THE_SCREEN : "") + BENCHMARK_SCREEN + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
   WORDS_ARE_NOT_SIZES + " Then call " +
   "manage_research_access with action plan_research and " + researchMenuShape(accounting) + " AskRigor gives each task a time " +

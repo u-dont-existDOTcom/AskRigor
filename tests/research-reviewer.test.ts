@@ -219,7 +219,9 @@ describe("AskRigor's own review of a draft: the call", () => {
       usage: { input: 6_000, output: 900, cacheWrite: 1_000, cacheRead: 15_000, searches: 2 } });
     expect(made.logs).toEqual([]);
     // The rubric is the owner's, with its version, and the schema names every kind a gap may have.
-    expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-12-02.1");
+    expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-12-18.1");
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("missing buyer evidence for either product");
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("mistakes a catch rate for accuracy");
     // AskRigor-lessons#116: a review relabelled claims found eligible as claims paid and offered an older cut-off as
     // current; a figure it gives keeps its source's status, group, denominator and date.
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("When a gap gives a figure, in any of its fields, keep what its source says it counts: the same " +
