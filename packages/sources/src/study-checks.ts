@@ -52,7 +52,7 @@ export const STUDY_CHECK_GUIDANCE =
   "if repeated. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
   "pooled_rate (three rate triples, overall then two arms), partition_rate (count, percent, counts for all other " +
   "categories), repeated_count or repeated_fraction (two values), " +
-  "interval (estimate, lower, upper), mean_difference (first, second, raw difference), coverage (total, parts). " +
+  "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
   "Use only unweighted rates and customary two-sided intervals. Confirm disjoint, exhaustive groups with partition_verified:true for pooled_rate, partition_rate and coverage. " +
   "Use decimal_point_verified:true only for a confirmed decimal point. Check any relevant Metascience Observatory lead " +
   "separately against the original source. Explain consequential differences without inferring misconduct.";
@@ -223,7 +223,7 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       if ("detail" in location) return skip(location.detail);
       const { ref, source, start } = location;
       const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
-        { left: dashed && i === 2, right: dashed && i === 1 });
+        { left: dashed && i === 2, right: dashed && i === 1, meanSpread: c.kind === "mean_difference" && i < 2 });
       if ("detail" in value) return skip(value.detail);
       const overlaps = evidence.some((other) => {
         return sameLocation(ref, other) && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;

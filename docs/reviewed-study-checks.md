@@ -42,7 +42,7 @@ Confirm the same basis and method only after checking meaning and roles. The ser
 | `repeated_count` | Two counts | The same count in two places. |
 | `repeated_fraction` | Two complete fractions, or count, total, complete fraction | Compares counts only with the same positive denominator. |
 | `interval` | Estimate, lower limit, upper limit | For conventional two-sided intervals expected to contain the estimate; a hyphen or en dash may separate the two exact selected limits in the same block or cell. |
-| `mean_difference` | First mean, second mean, reported difference | First minus second on the original scale, with printed rounding. |
+| `mean_difference` | First mean, second mean, reported difference | First minus second on the original scale, with printed rounding. A mean may be followed by a complete ± spread; select the mean, not the spread. |
 | `coverage` | Total, then the parts | Checks whether the category counts exhaust that total. |
 
 For `pooled_rate`, `partition_rate` and `coverage`, set `partition_verified` to true only after confirming disjoint, exhaustive parts. A question allowing multiple responses may fail that condition. All rate checks require unweighted percentages. A dot followed by three digits can be ambiguous. Use `decimal_point_verified` only after verifying the decimal convention. An explicitly conflicting table convention still prevents a calculation. Unsupported separators, partial expressions, overlapping locations and changed source versions can all lead to a skip.

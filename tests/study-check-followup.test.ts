@@ -39,3 +39,18 @@ describe("follow-up F2: a dash between the declared interval limits", () => {
     expect(compare("0.60–0.94 and difference 0.34", "mean_difference", ["0.94", "0.60", "0.34"]).outcome).toBe("skip");
   });
 });
+
+describe("follow-up F3: mean ± spread", () => {
+  it.each(["±", " ± "])("checks means followed by %s without reading the spread as a mean", join => {
+    const sentence = "Mean 12.4" + join + "3.1 vs 10.1" + join + "2.8, difference 2.3.";
+    expect(compare(sentence, "mean_difference", ["12.4", "10.1", "2.3"])).toMatchObject({ outcome: "compatible" });
+    expect(compare(sentence, "mean_difference", ["3.1", "2.8", "2.3"]).outcome).toBe("skip");
+  });
+  it("retains ordinary means and refuses a missing, ambiguous or compound spread or difference", () => {
+    expect(compare("Mean (SD) 12.4 (3.1) vs 10.1 (2.8); difference 2.3.", "mean_difference", ["12.4", "10.1", "2.3"]).outcome).toBe("compatible");
+    for (const spread of ["", "1.234", "3.1e2", "3.1±1", "3.1/2", "−3.1"])
+      expect(compare("Mean 12.4±" + spread + " vs 10.1, difference 2.3.", "mean_difference", ["12.4", "10.1", "2.3"]).outcome).toBe("skip");
+    expect(compare("Mean 12.4 vs 10.1, difference 2.3±3.1.", "mean_difference", ["12.4", "10.1", "2.3"]).outcome).toBe("skip");
+    expect(compare("HR 0.75±0.08 (0.60, 0.94)", "interval", ["0.75", "0.60", "0.94"]).outcome).toBe("skip");
+  });
+});

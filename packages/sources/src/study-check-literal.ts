@@ -52,7 +52,7 @@ export function verifyStudyLiteral(
   printed: string,
   role: Role,
   decimalPointVerified = false,
-  pairedBoundary: { left?: boolean; right?: boolean } = {}
+  pairedBoundary: { left?: boolean; right?: boolean; meanSpread?: boolean } = {}
 ): StudyLiteralResult {
   if (
     !Number.isSafeInteger(start) ||
@@ -72,9 +72,16 @@ export function verifyStudyLiteral(
   // Fold compatibility punctuation at the boundaries only. Preserve source
   // offsets, signs, mathematical operators and the exact printed literal.
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
+  const suffix = text.slice(start + printed.length);
+  // Mean ± spread is a complete printed form only for a selected mean, not
+  // for the difference, a count or a lone numeric fragment. Check the spread's outer boundary too.
+  const spread = pairedBoundary.meanSpread ? /^\s*±\s*((?:\p{Nd}+(?:\.\p{Nd}+)?|\.\p{Nd}+))/u.exec(suffix) : null;
+  const completeSpread = spread !== null &&
+    "value" in verifyStudyLiteral(suffix, spread[0].length - spread[1].length, spread[1], "number",
+      decimalPointVerified, { left: true });
   if (
     (!pairedBoundary.left && ambiguousLeft(punctuation(text.slice(0, start)))) ||
-    (!pairedBoundary.right && ambiguousRight(punctuation(text.slice(start + printed.length)), role))
+    (!pairedBoundary.right && !completeSpread && ambiguousRight(punctuation(suffix), role))
   ) {
     return { detail: "ambiguous_numeric_neighbour" };
   }
