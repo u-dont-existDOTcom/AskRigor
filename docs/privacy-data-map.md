@@ -2288,6 +2288,23 @@ While it is off, the pages show no participation form or sign-in link and keep n
   other identifier; nothing is stored or logged, and no other account is read.
   A reader who is not signed in gets no features; when the account cannot be
   read, the page says so and shows none.
+  In the credit-visibility draft of 18 December 2026, only an authenticated
+  owner account gets additional credit rows. The page reads the current UTC
+  day's aggregate spend from the same running planner and reviewer that serve
+  calls (where enabled), including reservations, not their state files. The display
+  neither re-reads their files nor starts a new day's count; a valid earlier day or a running feature
+  with nothing spent today means zero. An unreadable or malformed starting count
+  is unknown for that day. Failed saves do not make the displayed count stale
+  while the same process runs; a restart can lose unsaved counts. The amount
+  is not a provider bill.
+  No account counts, digests, file paths, credentials or research content are
+  returned. The existing Gemini ledgers are reused. Provider balances and
+  inaccessible quotas are labelled unknown, not estimated from a cap. No new
+  requests to providers, ledger writes, storage, new logging fields, payment data
+  or other account access are introduced by these rows. The monitor uses the
+  same process reviewer as the final check, including its existing configuration
+  checks and failure-class logging if initialized on this page. The private, no-store account
+  page remains the only surface for this inventory.
 - **A participant's row** (`atlas_participants`, migration
   `0022_atlas_votes_comments`): the key, the tag, the random salt of their
   comments' marks, the display name chosen with the first comment, whether and
