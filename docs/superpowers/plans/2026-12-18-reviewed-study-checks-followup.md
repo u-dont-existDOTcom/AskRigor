@@ -34,6 +34,6 @@ The final guidance at F8 adds 1,735 UTF-8 bytes to structured content, 3,470 lit
 Same draft at 789d232fb, exact-main comparison 3d17b6bf. These failures share the problem that a separator's shape does not determine a number's meaning; refuse ambiguity or require exact confirmation, not language-specific heuristics. One full gate after scoped red/green replay.
 
 - [x] F2: detached dash touching upper numeral could be its sign; skip, preserve actual dash-paired limits and ordinary signed intervals.
-- [ ] F5: require explicit per-reference sentence-stop declaration instead of assuming a decimal split is two counts.
+- [x] F5: require explicit per-reference sentence-stop declaration instead of assuming a decimal split is two counts.
 - [ ] F4: refuse both decimal conventions in a single check.
 - [ ] F8: distinct refusal when a supplied exact occurrence has an ambiguous numeric boundary; retain exact addressing.

@@ -11,7 +11,8 @@ const hash = z.string().regex(/^[a-f0-9]{64}$/u);
 const pointer = {
   printed: z.string().min(1).max(32),
   start: z.number().int().nonnegative().optional(),
-  occurrence: z.number().int().positive().optional()
+  occurrence: z.number().int().positive().optional(),
+  sentence_stop_verified: z.enum(["before", "after"]).optional()
 };
 const reference = z.union([
   z.object({ block_id: z.string().min(1).max(64), ...pointer }).strict(),
@@ -54,7 +55,8 @@ export const STUDY_CHECK_GUIDANCE =
   "same_basis_verified:true,method_verified:true,refs}]}. Confirm roles, columns, units and notes first. " +
   "Use 1–4 checks with 2–12 refs each. Each ref needs printed (exact string without %), block_id or both table_id " +
   "and cell, plus occurrence (1-based exact substring, including overlaps) or start (UTF-16 from 0 in the whole block or cell) " +
-  "if repeated. Both must identify the same location if supplied. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
+  "if repeated. Both must identify the same location if supplied. A dot and space between counts can be a split decimal; only after checking the actual sentence stop set that count ref's sentence_stop_verified to before or after. " +
+  "Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
   "pooled_rate (three count/percent/size triples or three complete fraction/percent pairs, overall then two arms), partition_rate (count, percent, counts for all other " +
   "categories), repeated_count or repeated_fraction (two values), " +
   "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
@@ -254,7 +256,7 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       const { ref, source, start } = location;
       const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
         { left: (dashed && i === 2) || (colon && i === 1), right: (dashed && i === 1) || (colon && i === 0), meanSpread: c.kind === "mean_difference" && i < 2,
-          decimalCommaVerified: c.decimal_comma_verified });
+          decimalCommaVerified: c.decimal_comma_verified, sentenceStopVerified: ref.sentence_stop_verified });
       if ("detail" in value) return skip(value.detail);
       const overlaps = evidence.some((other) => {
         return sameLocation(ref, other) && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;

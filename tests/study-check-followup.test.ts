@@ -4,7 +4,7 @@ import { requestStudyChecks, studyCheckInput, studyCheckOutput } from "../packag
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const verified = { same_basis_verified: true, method_verified: true };
-type Pointer = string | { printed: string; start?: number; occurrence?: number };
+type Pointer = string | { printed: string; start?: number; occurrence?: number; sentence_stop_verified?: "before" | "after" };
 
 function compare(text: string, kind: string, pointers: Pointer[], more: Record<string, unknown> = {}) {
   const block = { block_id: "direct_000001_" + sha(text).slice(0, 12), text, text_sha256: sha(text) };
@@ -97,13 +97,34 @@ describe("follow-up F4: the number form must have a single declared reading", ()
 });
 
 describe("follow-up F5: sentence stops and declared coverage lists", () => {
-  it("recognizes a count at a sentence stop and leaves the decimal token whole", () => {
-    expect(compare("Response was seen in 45 (37.5%) of 120. 12 withdrew.", "rate", ["45", "37.5", "120"]).outcome).toBe("compatible");
+  it("requires an exact declared sentence stop and leaves the decimal token whole", () => {
+    const actual = "Response was seen in 45 (37.5%) of 120. 12 withdrew.";
+    expect(compare(actual, "rate", ["45", "37.5", "120"])).toMatchObject({ outcome: "skip", detail: "unconfirmed_sentence_stop" });
+    expect(compare(actual, "rate", ["45", "37.5", { printed: "120", sentence_stop_verified: "after" }]).outcome).toBe("compatible");
+    expect(compare(actual, "rate", ["45", "37.5", { printed: "120", sentence_stop_verified: "before" }]).detail).toBe("unconfirmed_sentence_stop");
     expect(compare("A group of 120. 12 withdrew. Other report: 12 people.", "repeated_count", [
-      { printed: "12", start: 16 }, { printed: "12", start: 43 }
+      { printed: "12", start: 16, sentence_stop_verified: "before" }, { printed: "12", start: 43 }
     ]).outcome).toBe("compatible");
     for (const text of ["Response 45 (37.5%) of 120.12.", "Response 45 (37.5%) of 120. 123 patients.", "Response 45 (37.5%) of 120. 12.3 people."])
       expect(compare(text, "rate", ["45", "37.5", "120"]).outcome).toBe("skip");
+  });
+  it("never infers a sentence boundary in the reviewed split decimals (even with a numeric convention)", () => {
+    const split = "The mean was 3. 5 patients left, of 50 (10%).";
+    for (const pointer of [{ printed: "5", occurrence: 1 }, { printed: "5", start: 16 }]) {
+      expect(compare(split, "rate", [pointer, "10", "50"])).toMatchObject({ outcome: "skip", detail: "unconfirmed_sentence_stop" });
+      expect(compare(split, "rate", [pointer, "10", "50"], { decimal_point_verified: true }).detail).toBe("unconfirmed_sentence_stop");
+    }
+    const both = "A mean of 3. 5 patients per site; 3 of 5 (60%) sites.";
+    const first3 = { printed: "3", occurrence: 1 } as const;
+    const first5 = { printed: "5", occurrence: 1 } as const;
+    expect(compare(both, "rate", [first3, "60", first5]).detail).toBe("unconfirmed_sentence_stop");
+    expect(compare(both, "rate", [{ ...first3, sentence_stop_verified: "after" }, "60", first5]).detail).toBe("unconfirmed_sentence_stop");
+    // The declaration is not a general bypass for operator/decimal neighbours.
+    expect(compare("Response 45 (37.5%) of 120.12 patients.", "rate", ["45", "37.5", { printed: "120", sentence_stop_verified: "after" }]).outcome).toBe("skip");
+    expect(compare("Response 45 (37.5%) of 120. 123 patients.", "rate", ["45", "37.5", { printed: "120", sentence_stop_verified: "after" }]).outcome).toBe("skip");
+    const zero = "A mean of 0. 12 patients per site; 12 of 20 (60%) sites.";
+    expect(compare(zero, "rate", [{ printed: "12", occurrence: 1 }, "60", "20"]).detail).toBe("unconfirmed_sentence_stop");
+    expect(compare("Response 45 (37.5%) of 120 patients. 12 withdrew.", "rate", ["45", "37.5", "120"]).outcome).toBe("compatible");
   });
   it("only uses colon spacing for the declared coverage introduction, not a ratio", () => {
     const confirmed = { partition_verified: true };

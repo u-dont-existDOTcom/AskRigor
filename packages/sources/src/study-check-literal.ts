@@ -44,7 +44,7 @@ function ambiguousRight(suffix: string, role: Role): boolean {
  */
 export type StudyLiteralResult =
   | { value: string }
-  | { detail: "literal_not_at_position" | "unsupported_numeric_form" | "ambiguous_numeric_form" | "ambiguous_numeric_neighbour" };
+  | { detail: "literal_not_at_position" | "unsupported_numeric_form" | "ambiguous_numeric_form" | "ambiguous_numeric_neighbour" | "unconfirmed_sentence_stop" };
 
 export function verifyStudyLiteral(
   text: string,
@@ -52,7 +52,7 @@ export function verifyStudyLiteral(
   printed: string,
   role: Role,
   decimalPointVerified = false,
-  pairedBoundary: { left?: boolean; right?: boolean; meanSpread?: boolean; decimalCommaVerified?: boolean } = {}
+  pairedBoundary: { left?: boolean; right?: boolean; meanSpread?: boolean; decimalCommaVerified?: boolean; sentenceStopVerified?: "before" | "after" } = {}
 ): StudyLiteralResult {
   if (
     !Number.isSafeInteger(start) ||
@@ -84,13 +84,17 @@ export function verifyStudyLiteral(
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
   const prefix = text.slice(0, start);
   const suffix = text.slice(start + printed.length);
-  // A full stop immediately after a count, followed by whitespace, another
-  // whole count and a word, can end an ordinary sentence. Keep a possible
-  // broken three-digit group ambiguous, and never accept a partial decimal.
+  // A dot and space between two counts can be a sentence stop or a
+  // split decimal. The shape alone cannot establish meaning. The reader
+  // must confirm which adjacent stop is real; still refuse a possible
+  // broken three-digit group and any partial decimal.
   const sentenceAfter = role === "count" ? /^\.\s+(\p{Nd}+)(?=\s+\p{L})/u.exec(suffix) : null;
   const sentenceBefore = role === "count" && /^\s+\p{L}/u.test(suffix) ? /(\p{Nd}+)\.\s+$/u.exec(prefix) : null;
   const countBreak = (first: string, second: string) =>
     !(withAsciiDigits(first).length <= 3 && withAsciiDigits(second).length === 3);
+  if ((sentenceAfter !== null && pairedBoundary.sentenceStopVerified !== "after") ||
+      (sentenceBefore !== null && pairedBoundary.sentenceStopVerified !== "before"))
+    return { detail: "unconfirmed_sentence_stop" };
   const afterStop = sentenceAfter !== null && countBreak(normalized, sentenceAfter[1]);
   const beforeStop = sentenceBefore !== null && countBreak(sentenceBefore[1], normalized);
   // Mean ± spread is a complete printed form only for a selected mean, not
