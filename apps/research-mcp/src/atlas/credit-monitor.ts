@@ -32,7 +32,7 @@ function seconds(amount: number): string {
 }
 const owner = "AskRigor’s owner, not individual research users.";
 const unknown = "Provider balance unknown. Confirm the actual balance in the provider's account dashboard.";
-const localUsd = "Today’s recorded spending, including money set aside for calls. Dollar amounts are rounded to cents. These numbers may be out of date. They are not a provider bill or credit balance.";
+const localUsd = "Today’s spending recorded by the running feature, including money set aside for calls. Dollar amounts are rounded to cents. A restart can lose unsaved counts. These are not a provider bill or credit balance.";
 
 function row(id: string, name: string, forYou: string, whoPays: string, limit: string): AtlasFeatureRow {
   return { id: "credit-" + id, name, on: null, forYou, whoPays, limit };
@@ -74,21 +74,27 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
   const reviewer = input.researchReviewer;
   const withAmounts: AtlasFeatureRow[] = [];
   const withoutAmounts: AtlasFeatureRow[] = [];
-  const localRow = (id: string, name: string, words: AllowanceWords, whoPays: string, limit: string) =>
-    (words.hasAmounts ? withAmounts : withoutAmounts).push(row(id, name, words.text, whoPays, limit));
+  // One decision controls both the placement and descriptions of displayed amounts.
+  const localRow = (id: string, name: string, words: AllowanceWords, whoPays: string, limit: string,
+    amountNote = "") => {
+    if (words.hasAmounts) withAmounts.push(row(id, name, words.text, whoPays,
+      amountNote ? amountNote + " " + limit : limit));
+    else withoutAmounts.push(row(id, name, words.text, whoPays, limit));
+  };
   localRow("planner", "Credits: research planner and dossier readings",
       dailyWords(planner.on, planner.dailyCapUsd, planner.usedUsd), owner,
-      localUsd + " Resets at midnight UTC. Extra planning and dossier privacy/conflict readings count toward the same limit.");
+      "The daily limit resets at midnight UTC. Extra planning and dossier privacy/conflict readings count toward the same limit.", localUsd);
   localRow("reviewer", "Credits: independent draft review",
       !reviewer.on && env.ASKRIGOR_RESEARCH_REVIEWER === "on"
         ? noAmounts("The switch is on, but the reviewer is unavailable. Check its setup and the combined daily spending limits.")
         : dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewer.usedUsd), owner,
-      localUsd + " Resets at midnight UTC.");
+      "The daily limit resets at midnight UTC.", localUsd);
   localRow("gemini-scout", "Quota: Gemini video scout",
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
         input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, usd) : noAmounts("Not set up with a Gemini key that has billing turned off."),
       "Free Gemini access shared by AskRigor users.",
-      "AskRigor counts what these searches would cost if billed. Dollar amounts are rounded to cents. Its limit starts over at midnight UTC on the first of each month. Check Google AI Studio usage and limits.");
+      "AskRigor’s local limit starts over at midnight UTC on the first of each month. Check Google AI Studio usage and limits.",
+      "AskRigor counts what these searches would cost if billed. Dollar amounts are rounded to cents.");
   localRow("gemini-video", "Quota: Gemini video reading",
       input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
         input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, seconds) : noAmounts("Not set up with a Gemini key that has billing turned off."),

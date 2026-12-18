@@ -173,6 +173,44 @@ describe("private credit monitoring, no provider calls", () => {
 
   });
 
+  it("only describes displayed amounts in the planner, reviewer, and scout limits", () => {
+    const input = {
+      gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, usedUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null, usedUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+    };
+    const noAmountDescriptions = /Today’s recorded spending|Today’s spending recorded|including money set aside|rounded to cents|these numbers|what these searches would cost/i;
+    for (const [state, env] of [
+      [{ on: false, dailyCapUsd: null, usedUsd: null }, {}],
+      [{ on: true, dailyCapUsd: 3, usedUsd: null }, {}],
+      [{ on: true, dailyCapUsd: 0, usedUsd: 0 }, {}],
+      [{ on: true, dailyCapUsd: null, usedUsd: 1 }, {}],
+      [{ on: true, dailyCapUsd: 3, usedUsd: -1 }, {}],
+      [{ on: false, dailyCapUsd: null, usedUsd: null }, { ASKRIGOR_RESEARCH_REVIEWER: "on" }],
+    ] as const) {
+      const rows = ownerCreditRowsFromEnv({ ...input, researchPlanner: state, researchReviewer: state }, env);
+      for (const id of ["credit-planner", "credit-reviewer"]) {
+        const row = rows.find(r => r.id === id)!;
+        expect(row.forYou).not.toContain("used or reserved of");
+        expect(row.limit, id + ": " + row.forYou).not.toMatch(noAmountDescriptions);
+      }
+    }
+    for (const [gemini, aiBudgetLeftNanoUsd] of [[false, null], [true, null], [true, -Infinity]] as const) {
+      const row = ownerCreditRowsFromEnv({ ...input, gemini, aiBudgetLeftNanoUsd }, {}).find(r => r.id === "credit-gemini-scout")!;
+      expect(row.forYou).not.toContain("used or reserved of");
+      expect(row.limit).not.toMatch(noAmountDescriptions);
+      expect(row.limit).toContain("Google AI Studio");
+    }
+    const state = { on: true, dailyCapUsd: 3, usedUsd: 1 };
+    const rows = ownerCreditRowsFromEnv({ ...input, gemini: true, aiBudgetLeftNanoUsd: 1,
+      researchPlanner: state, researchReviewer: state }, {});
+    for (const id of ["credit-planner", "credit-reviewer", "credit-gemini-scout"]) {
+      const row = rows.find(r => r.id === id)!;
+      expect(row.forYou).toContain("used or reserved of");
+      expect(row.limit).toContain("rounded to cents");
+    }
+  });
+
   it("shows only dollars and cents for a Gemini allowance with one nano-dollar left", () => {
     const input = {
       gemini: true, aiBudgetLeftNanoUsd: 1, videoSecondsLeft: null,
