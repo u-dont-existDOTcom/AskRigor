@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import {
   acquireOpenFullText,
-  requestTableFigures, tableFigureRequestsSchema,
+  requestTableFigures, tableFigureRequestsSchema, requestStudyChecks, studyCheckInput, studyCheckOutput,
   publicBasisSchema,
   type AcquireOpenFullTextRuntime,
   acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema,
@@ -104,7 +104,10 @@ export const acquireOpenFullTextRuntimeInputSchema = acquireOpenFullTextActionIn
 export const continueOpenFullTextActionInputSchema = z.object({
   document_handle: handleSchema
 }).strict();
-const continueOpenFullTextRuntimeInputSchema = continueOpenFullTextActionInputSchema.extend({ table_figures: tableFigureRequestsSchema });
+const continueOpenFullTextRuntimeInputSchema = continueOpenFullTextActionInputSchema.extend({
+  table_figures: tableFigureRequestsSchema,
+  study_checks: studyCheckInput.optional()
+});
 const blockSegmentSchema = z.object({
   block_id: z.string().regex(/^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$/u),
   segment_number: z.number().int().positive(),
@@ -382,6 +385,8 @@ export interface CreateOpenFullTextActionRoutesOptions {
    * it is; otherwise the rest of the document is paged as today. Left out, it is off.
    */
   tableFactsSwitchOn?: () => boolean;
+  // Server-only. Both the issuing and continuing calls must be eligible.
+  studyChecksEnabled?: boolean;
   studyAuditReuse?: {
     reader: StudyAuditReuseReader;
     currentProtocolManifests: () => Promise<ProtocolManifest[]>;
@@ -492,7 +497,8 @@ export function createOpenFullTextExecutor(
         data.document_index,
         page.cursor,
         advertisedVersionId,
-        tables
+        tables,
+        options.studyChecksEnabled
       );
       const output = availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
       noteAdmittedDocument(data.document_index);
@@ -500,15 +506,20 @@ export function createOpenFullTextExecutor(
       return { ...withBoundary, ...fields };
     },
     async continue(input) {
-      const { document_handle: parsedHandle, table_figures: requests } = continueOpenFullTextRuntimeInputSchema.parse(input);
+      const { document_handle: parsedHandle, table_figures: requests, study_checks: checks } = continueOpenFullTextRuntimeInputSchema.parse(input);
       const state = store.claim(parsedHandle);
       try {
         const { table_facts: stored, ...source } = state;
         const tables = options.tableFactsSwitchOn?.() === true ? stored : undefined;
-        if (state.cursor.exhausted && !requests && !(tables && tables.table < tables.tables.length)) {
+        if (checks) {
+          if (!options.studyChecksEnabled || !state.study_checks_enabled) throw new OpenFullTextHandleError();
+          if (!state.cursor.exhausted) throw new OpenFullTextNotReadError();
+        }
+        if (state.cursor.exhausted && !requests && !checks && !(tables && tables.table < tables.tables.length)) {
           throw new OpenFullTextAlreadyExhaustedError();
         }
-        const { page, fields } = readingPage(state.index, state.cursor, RESPONSE_PAGE_CHARACTERS, tables, requests, false);
+        const { page, fields } = readingPage(state.index, state.cursor, RESPONSE_PAGE_CHARACTERS,
+          tables, requests, false, checks ? requestStudyChecks(state.index, tables, checks) : undefined);
         store.replace(parsedHandle, { ...source, cursor: page.cursor, ...(tables ? { table_facts:tables } : {}) });
         const output = availableOutput({
           ...(state.index.source.doi === undefined ? {} : { requested_doi: state.index.source.doi }),
@@ -827,9 +838,10 @@ function readingPage(
   budget: number,
   tables: TableFactsHandleState | undefined,
   requests: z.output<typeof tableFigureRequestsSchema>,
-  first: boolean
+  first: boolean,
+  checked?: z.output<typeof studyCheckOutput>
 ) {
-  if (!tables && !requests) return { page: pageFrom(index, cursor, budget), fields: {} };
+  if (!tables && !requests && !checked) return { page: pageFrom(index, cursor, budget), fields: {} };
 
   let start = cursor;
   if (cursor.exhausted) {
@@ -849,9 +861,14 @@ function readingPage(
     block,
     block.text.slice(start.character_offset, start.character_offset + SEGMENT_CHARACTERS)
   );
+  // The continuation must include one real segment. Account for the actual
+  // requested fields, with no reserve for unrequested figures. A refusal
+  // rolls the handle back rather than dropping evidence or advancing a page.
+  if (checked) budget -= serializedSize({ study_checks: checked }) + 1;
   const figures = requests ? requestTableFigures(tables, requests, budget - nextCost - 512) : undefined;
   const remaining = budget - (figures ? serializedSize({ table_figures: figures }) + 1 : 0);
-  const payload = tableIndexPage(tables, remaining - nextCost, first, cursor.exhausted && !requests);
+  if (checked && remaining < nextCost) throw new StudyCheckSizeError();
+  const payload = tableIndexPage(tables, remaining - nextCost, first, cursor.exhausted && !requests && !checked);
   const page = pageFrom(
     index,
     start,
@@ -861,7 +878,7 @@ function readingPage(
   if (cursor.exhausted) page.cursor = cursor;
   return {
     page,
-    fields: { ...(payload ? { table_facts: payload } : {}), ...(figures ? { table_figures: figures } : {}) }
+    fields: { ...(checked ? { study_checks: checked } : {}), ...(payload ? { table_facts: payload } : {}), ...(figures ? { table_figures: figures } : {}) }
   };
 }
 
@@ -1020,5 +1037,10 @@ function createAuditHash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 }
 
+export class StudyCheckSizeError extends Error {
+  constructor() {
+    super("Not enough space beside a source segment for these checks. Request fewer figures or inspect the printed values directly.");
+  }
+}
 class OpenFullTextNotReadError extends Error {}
 class OpenFullTextAlreadyExhaustedError extends Error {}
