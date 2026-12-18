@@ -117,7 +117,9 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       dailyWords(planner.on, planner.dailyCapUsd, plannerReading), owner,
       localUsd + " Resets at midnight UTC. Extra planning and dossier privacy/conflict readings count toward the same limit.");
   localRow("reviewer", "Credits: independent draft review",
-      dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewerReading), owner,
+      !reviewer.on && env.ASKRIGOR_RESEARCH_REVIEWER === "on"
+        ? noAmounts("The switch is on, but the reviewer is unavailable. Check its setup and the combined daily spending limits.")
+        : dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewerReading), owner,
       localUsd + " Resets at midnight UTC.");
   localRow("gemini-scout", "Quota: Gemini video scout",
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,

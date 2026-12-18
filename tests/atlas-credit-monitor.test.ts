@@ -129,16 +129,17 @@ describe("private credit monitoring, no provider calls", () => {
       read.mockClear();
       return ownerCreditRowsFromEnv({ ...input, researchReviewer: {
         on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
-      } }, env, NOW, read).find(row => row.id === "credit-reviewer")!.forYou;
+      } }, { ...env, ...overrides }, NOW, read).find(row => row.id === "credit-reviewer")!.forYou;
     };
+    expect(row({ ASKRIGOR_RESEARCH_REVIEWER: "off" })).toBe("Off. No current spending allowance.");
+    expect(read).not.toHaveBeenCalled();
     for (const [overrides, other, keyReadable] of [
-      [{ ASKRIGOR_RESEARCH_REVIEWER: "off" }, 0, true],
       [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "abc" }, 0, true],
       [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "-1" }, 0, true],
       [{ ASKRIGOR_RESEARCH_REVIEWER_EFFORT: "invalid" }, 0, true],
       [{}, 7, true], [{}, 0, false],
     ] as const) {
-      expect(row(overrides, other, keyReadable)).toMatch(/^Off/);
+      expect(row(overrides, other, keyReadable)).toBe("The switch is on, but the reviewer is unavailable. Check its setup and the combined daily spending limits.");
       expect(read).not.toHaveBeenCalled();
     }
     for (const cap of ["0", ""]) {
