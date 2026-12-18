@@ -459,7 +459,7 @@
         "dev"
       ],
       "who": "dev",
-      "gates": "Only the authenticated connector owner on the development-account list receives a decision-only advisory after an ordinary non-light research menu; it cannot fetch, disclose or spend.",
+      "gates": "Only the authenticated connector owner on the development-account list receives the runtime-only decision advisory on /mcp/claude after a completed passing finalize_research result (no pending work, short lookup, or known light/aside lane); not Actions, never in the plan; no fetch, disclosure or spend.",
       "owner_answer": "Chat “Apify Research Rule,” 18 Dec 2026 02:46:32 UTC: owner “yes” to the immediately preceding owner-only shadow build proposal, not activation (docs/design-decisions/research.md#apify-source-fit-shadow).",
       "since": null,
       "finished": "untested",
@@ -470,8 +470,9 @@
       "code": [
         "apps/research-mcp/src/apify-source-fit-shadow.ts#apifySourceFitEnabledFor",
         "apps/research-mcp/src/apify-source-fit-shadow.ts#withApifySourceFitShadow",
-        "apps/research-mcp/src/research-contributor-access-tool.ts#apify-source-fit-shadow",
-        "apps/research-mcp/src/register-tools.ts#apifySourceFitFor"
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#withoutOversizeApifySourceFitShadow",
+        "apps/research-mcp/src/register-tools.ts#apify-source-fit-shadow",
+        "apps/research-mcp/src/register-tools.ts#withoutOversizeApifySourceFitShadow"
       ]
     },
     {

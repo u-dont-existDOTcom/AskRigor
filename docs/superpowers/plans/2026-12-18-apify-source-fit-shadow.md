@@ -39,9 +39,9 @@ Historical pre-review exercise (labels are those of the original three-way rubri
 
 Two diagnostic-inspired synthetic replays: (1) an otherwise adequate product guide with a decision-changing unusual failure still unresolved after free exact-scope searches merits hypothetical capped consideration if the public corpus is a plausible exact fit; (2) a platform corpus containing only reports from an adjacent version yields no strict incremental evidence and does not justify repeating the same sample. These replays exercise the source-fit and residual-value distinction, not independent retrieval.
 
-The reviewer checked the pushed implementation and found two consequential integration edge cases: optional setting evaluation could throw, and the research-menu reading wrapper could add its correction after the initial size check. Fix both by falling back to ordinary output and omitting solely the static optional block if final corrected content exceeds the budget. Confirm the boundary and reproduce the latter failure before the fix. No new telemetry; host storage is outside the advisory's control. A shadow-only verdict belongs only in the reply after final check, never in any tool input or submitted/public record.
+The reviewer checked the original (now superseded) menu-stage implementation and found two consequential integration edge cases: optional setting evaluation could throw, and the research-menu reading wrapper could add its correction after the initial size check. Both fallback principles are retained at the finalizer stage: return ordinary output, omitting solely the static optional field if the complete output exceeds the budget. The menu now carries no field at all. No new telemetry; host storage is outside the advisory's control. A shadow-only verdict belongs only in the reply after final check, never in any tool input or submitted/public record.
 
-Next: evaluate actual caller responses against matched baseline on an explicitly authorized, no-external-call shadow trial; pre-register the sample and judge unintended tool use, scope, false triggers/misses, latency and compliance with required existing steps. A later paid retrieval experiment, if chosen, is a separate approval.
+After the offline decision packet: evaluate actual caller responses against matched baseline on an explicitly authorized, no-external-call shadow trial; pre-register the sample and judge unintended tool use, scope, false triggers/misses, latency and compliance with required existing steps. A later paid retrieval experiment, if chosen, is a separate approval.
 
 
 ## Claude round 1 fix ledger (18 Dec)
@@ -53,7 +53,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 - [x] 6. Post-check delivery and observable read without telemetry.
 - [x] 7. Generic source language (no service name in the result).
 - [x] 8. Source for original approval.
-- [ ] 9. Real composed-stack tests, registry, restack.
+- [x] 9. Real composed-stack tests, registry, restack.
 
 
 ### Revised category contrasts (illustrations, not a second model evaluation)

@@ -3941,12 +3941,12 @@ function defineResearchOperations(
       // W45: the same rule in the structured content, for an app that hands its model only that.
       const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
         : result as unknown as Record<string, unknown>;
-      // switch: apify-source-fit-shadow
       // The trial is retrospective: only a completed, passing ordinary check on the intended owner's Claude route.
       // No new planning/read call, receipt, or change to the checked answer. In particular, a passing check with
       // full research outstanding is not the end of the research.
       let sourceFit = false;
       try {
+        // switch: apify-source-fit-shadow
         if (devResearcher && options.mcpSurface === "/mcp/claude" &&
             (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
             (result.status === "ready" || result.status === "ready_with_limits") &&
