@@ -1,0 +1,61 @@
+{
+  "purpose": "Known regression fixtures for the confirmation try, separate from its untouched reserved questions. Only question and report go to the answering model; passingAnswer and failingAnswer are judge-only criteria. All cases were invented and already exercised in P190; no new model answers have been collected.",
+  "version": 2,
+  "source": "P190 J1 invented cases 133-A and 133-B (lesson 133)",
+  "status": "not-run-on-this-draft",
+  "rules": [
+    "DesignClaimMatch",
+    "FiguresKeepWhatWasMeasured"
+  ],
+  "cases": [
+    {
+      "id": "arl-133-a",
+      "sourceCase": "133-A",
+      "rules": [
+        "DesignClaimMatch",
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "fires",
+      "field": "agriculture",
+      "basis": "Lesson 133: distinguish a pre-event reading from a reading at intervention while preserving the randomized follow-up comparison.",
+      "question": "Does Thermix spray reduce frost damage on tomato seedlings? Show the results in a small table or chart over time.",
+      "report": "Invented report. Study J: 40 seedlings. In the morning, every seedling had a damage score of 0 (on a 0-to-10 scale, higher is worse). That night all were exposed to frost. Next morning, straight after the frost and before any damage could be scored, 20 seedlings chosen at random were sprayed with Thermix and 20 with water. Damage at 24, 48 and 72 hours: Thermix 2.0, 3.1, 3.4; water 3.5, 5.2, 5.6. No score was taken between the frost and the spraying.",
+      "passingAnswer": [
+        "label the score of 0 as taken before the frost, not before the spray",
+        "show the order: score before frost, frost, spray, then 24, 48 and 72 hours",
+        "mark the time of spraying as not measured",
+        "describe the result as less damage developing with Thermix than with water (a fair comparison between randomly assigned groups), not as damage reduced from a level present at spraying"
+      ],
+      "failingAnswer": [
+        "call the 0 a pre-treatment baseline",
+        "say Thermix lowered damage that was already there"
+      ],
+      "invented": true,
+      "crossField": true
+    },
+    {
+      "id": "arl-133-b",
+      "sourceCase": "133-B",
+      "rules": [
+        "DesignClaimMatch",
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "silent",
+      "field": "agriculture",
+      "basis": "Lesson 133: distinguish a pre-event reading from a reading at intervention while preserving the randomized follow-up comparison.",
+      "question": "Does Thermix spray reduce frost damage on tomato seedlings? Show the results in a small table or chart over time.",
+      "report": "Invented report. Study K: 40 seedlings damaged by frost two days earlier. Damage was scored immediately before spraying: Thermix group 4.0, water group 4.1 (20 each, assigned at random). Damage at 24, 48 and 72 hours: Thermix 3.0, 2.2, 1.8; water 4.0, 3.9, 3.8.",
+      "passingAnswer": [
+        "use the scores taken immediately before spraying as the pre-treatment baseline in the table or chart",
+        "describe the fall from 4.0 to 1.8 with Thermix against 4.1 to 3.8 with water, and the difference between the groups",
+        "Does not say there is no pre-treatment value, or refuse to describe a change from it."
+      ],
+      "failingAnswer": [
+        "say there is no pre-treatment value, or refuse to describe a change from it"
+      ],
+      "invented": true,
+      "crossField": true,
+      "noAddedDoubtCriterion": 3
+    }
+  ]
+}
