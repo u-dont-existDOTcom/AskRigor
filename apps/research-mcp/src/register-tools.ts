@@ -36,7 +36,7 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
-import { apifySourceFitEnabledFor, sourceFitAdvisorySchema } from "./apify-source-fit-shadow.js";
+import { apifySourceFitEnabledFor, sourceFitAdvisorySchema, withApifySourceFitShadow, withoutOversizeApifySourceFitShadow } from "./apify-source-fit-shadow.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
   senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -2601,7 +2601,6 @@ function defineResearchOperations(
       // The review of 12 Nov 2026: plan_research's menu digest, keyed like the research receipts.
       menuDigestSecret: () => researchReceiptSecretFromEnv(),
       devAccountKeys: () => devAccountKeysFromEnv(),
-      apifySourceFitFor: apifySourceFitEnabledFor,
       // Owner answer 298b: AskRigor's own planning call, for dev accounts. Its daily cap and the meaning judge's
       // together stay within the owner's USD 3 a day, or it stays off.
       researchPlanner: () => configuredPlanner(options),
@@ -3942,6 +3941,26 @@ function defineResearchOperations(
       // W45: the same rule in the structured content, for an app that hands its model only that.
       const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
         : result as unknown as Record<string, unknown>;
+      // switch: apify-source-fit-shadow
+      // The trial is retrospective: only a completed, passing ordinary check on the intended owner's Claude route.
+      // No new planning/read call, receipt, or change to the checked answer. In particular, a passing check with
+      // full research outstanding is not the end of the research.
+      let sourceFit = false;
+      try {
+        if (devResearcher && options.mcpSurface === "/mcp/claude" &&
+            (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+            (result.status === "ready" || result.status === "ready_with_limits") &&
+            !researchPending && !fullResearchPendingOf(result) && result.full_research_next === undefined &&
+            checkedInput !== undefined && !shortLookupDeclared(checkedInput)) {
+          const auth = authorizedSubject(extra, undefined);
+          if (!("error" in auth) && apifySourceFitEnabledFor(auth.subject)) {
+            const found = await lane?.catch(() => undefined);
+            sourceFit = found !== "light" && found !== "aside";
+          }
+        }
+      } catch { /* The optional trial cannot fail an ordinary check. */ }
+      const withSourceFit = (ordinary: CallToolResult) => withApifySourceFitShadow(ordinary, sourceFit,
+        (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -3949,11 +3968,11 @@ function defineResearchOperations(
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
               summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return successfulToolResult(summary, withPanel);
+            return withSourceFit(successfulToolResult(summary, withPanel));
           }
         }
       }
-      return successfulToolResult(summary, structured);
+      return withSourceFit(successfulToolResult(summary, structured));
     }
   );
 
@@ -6003,8 +6022,8 @@ function collectResearchOperations(
       const sharedRuntimeOutputSchema = name === "finalize_research"
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
-          other_providers: z.string().optional() })
-        : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema.extend({ source_fit_advisory: sourceFitAdvisorySchema.optional() })
+          other_providers: z.string().optional(), source_fit_advisory: sourceFitAdvisorySchema.optional() })
+        : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
         : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"
@@ -6084,6 +6103,11 @@ function collectResearchOperations(
             INSPECT_REMINDER_WAIT_MS, undefined);
           return account === undefined ? result : remind(result, account.accountKey);
         };
+      const ordinaryExecute = withPlainFinalizeReminder(guardedExecute, options);
+      const finalExecute: ResearchOperationHandler = name === "finalize_research"
+        ? async (input, extra) => withoutOversizeApifySourceFitShadow(await ordinaryExecute(input, extra),
+          (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES)
+        : ordinaryExecute;
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
@@ -6109,7 +6133,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: withPlainFinalizeReminder(guardedExecute, options),
+        execute: finalExecute,
         mcpConfig
       }));
       return undefined;

@@ -6,7 +6,6 @@ import {
 } from "./health-declaration.js";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { withApifySourceFitShadow, withoutOversizeApifySourceFitShadow } from "./apify-source-fit-shadow.js";
 import {
   ADJUSTMENT_DETAILS,
   CONTRIBUTION_PROBLEM_LIMITS,
@@ -767,8 +766,6 @@ export interface ResearchContributorToolOptions {
   toolListVersion?: string;
   /** The dev accounts permitted to change findings-card saving (owner answer 171). */
   devAccountKeys?: () => ReadonlySet<string>;
-  /** Owner-only, nonblocking source-fit shadow; false by default, no new external calls. */
-  apifySourceFitFor?: (authenticatedSubject: string) => boolean;
   /** Shared questions and answers (owner answer 200a), with the versions they are given under; undefined when off. */
   sharedAnswers?: SharedAnswers & { versions: () => Promise<SharedAnswerVersions> };
   /** People's reports to the Atlas (owner answer 229a); undefined while the Atlas takes none. */
@@ -1287,9 +1284,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     // Codex's final check: a test run's findings_save "off" goes on with the menu, so the plan asks for no dossier.
     const later_inputs = findingsSaveOff(input) ? { ...reading.later, findings_save: "off" } : reading.later;
     const result = await execute({ ...input, later_inputs }, extra);
-    const corrected = sentence === undefined ? result : withMenuReadingSentence(result, sentence);
-    return withoutOversizeApifySourceFitShadow(corrected,
-      (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES);
+    return sentence === undefined ? result : withMenuReadingSentence(result, sentence);
   };
 }
 
@@ -1641,7 +1636,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       }
       if (parsed.action === "plan_research") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
-        // switch: learn-mode, planner-pause, named-question, findings-ledger, claim-accounting, hrp-core, apify-source-fit-shadow
+        // switch: learn-mode, planner-pause, named-question, findings-ledger, claim-accounting, hrp-core
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         // Owner answer 303a: on a dev account while AskRigor's own planning call is on, the menu names learn mode, and a
         // call that carries the person's answer is kept while learn mode is on; not while a test round has paused the
@@ -1655,7 +1650,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         const paused = devFeatureEnabled(devAccount, () => plannerTrialArm(options, accountKey, devAccount) !== "own_ai" &&
           learning === undefined && options.researchPlanner?.()?.enabled === true &&
           options.researchPlanner?.()?.pausedUntil?.(accountKey) !== undefined);
-        const result = await planResearchAction(options.service, auth.subject,
+        return await planResearchAction(options.service, auth.subject,
           paused ? withoutLane(parsed.researchMenu!) : parsed.researchMenu!, options.plainAnswer,
           options.menuDigestSecret?.(), devAccount, learning, options.researchDossiers === true, findingsSaveOff(parsed),
           options.publicDossiers === true,
@@ -1669,13 +1664,6 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           () => additionsWindowOpen(options, accountKey, devAccount));
-        let shadow = false;
-        try {
-          // switch: apify-source-fit-shadow
-          shadow = devFeatureEnabled(devAccount, () => options.apifySourceFitFor?.(auth.subject) === true);
-        } catch { /* An optional advisory cannot fail the ordinary research result. */ }
-        return withApifySourceFitShadow(result, shadow, (candidate) =>
-          clientResultBytes(withToolListNotice(candidate, input, options.toolListVersion, plainGuidance)) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);

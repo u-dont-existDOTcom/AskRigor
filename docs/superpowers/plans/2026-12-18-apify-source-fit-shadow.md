@@ -5,7 +5,7 @@
 Test whether the person's own AI can identify **incremental** value from public platform-native material across research domains. A previous paired diagnostic found that ordinary sources could answer a question adequately while missing material exceptions; a platform reader also returned reports about adjacent, not exact, versions. These are design motivations, not estimates of general effect.
 
 - Default off; require both the authenticated connector-owner subject and existing developer-account enrollment. No public mode. No settings changed in production.
-- Add only an optional advisory to successful non-light research menus, after the normal result, within the existing response-size limit. The calling AI evaluates it after the ordinary research; no added server model call, tool, execution path, raw payload or new telemetry.
+- Add only an optional advisory after a completed passing final check (ready or ready_with_limits), with no pending full research or remaining steps, not a declared short look-up or a known light/aside lane, on the dedicated Claude route (not Actions). The planning result is unchanged. The calling AI evaluates the advisory after the ordinary research; no added server model call, tool, execution path, raw payload or new telemetry.
 - Existing plan, protocol, permissions, final check, and mandatory research (including Forum Signal) remain intact. A shadow result is not permission to fetch, transmit, or spend; do not perform any additional action solely for the shadow assessment.
 - The optional verdict belongs only in a separate note in the owner's private reply after the completed final check, outside the checked answer and without changing its required closing lines. It belongs in no tool input, including answer_draft, later_inputs.research_note, findings cards, dossiers, lesson reports and later calls. No new persistent storage; the app can retain its own chat, and AskRigor cannot guarantee that a misbehaving caller honors the reference. If the text does not fit, omit it rather than dropping any existing material.
 
@@ -15,7 +15,7 @@ This retrospective judgment uses only the completed ordinary research. It consid
 
 ## Tests and review
 
-- [ ] Red/green: authenticated owner + developer + exact flag; ordinary, non-owner developer, malformed/off flags, missing consent, and non-go-on or light result. Compare all original content and structured content byte-for-byte and enforce size limit.
+- [ ] Red/green: authenticated owner + developer + exact flag; ordinary, non-owner developer, malformed/off flags, missing consent, and nonpassing, pending, short look-up, known light/aside or other route result. Compare all original content and structured content byte-for-byte and enforce size limit.
 - [ ] Synthetic semantic cases: official specification, niche local practice, rare exact-version malfunction, repeated generic complaints, niche craft advice, localized dialect, high-stakes causation, access refusal, scope mismatch; separate recommendation quality from deterministic code tests.
 - [ ] Independent read of diff and test gaps, targeted tests and switch registry check. No live provider tests or paid calls.
 - [ ] Before any activation: review the held-out outcomes, agree metrics and test window with owner; never enable for other accounts without a separate decision.
@@ -50,7 +50,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 - [x] 3. Verdict only in private reply after final check, in no tool input.
 - [x] 4. Disjoint verdicts and explicit uncertainty.
 - [x] 5. Structured client delivery and precise owner/app scope.
-- [ ] 6. Post-check delivery and observable read without telemetry.
+- [x] 6. Post-check delivery and observable read without telemetry.
 - [ ] 7. Generic source language (no service name in the result).
 - [ ] 8. Source for original approval.
 - [ ] 9. Real composed-stack tests, registry, restack.
@@ -70,3 +70,8 @@ These are definitions' boundary illustrations, not test of model accuracy. The f
 
 ### Intended trial client and account (not activated)
 The coordinator's private 18 Dec review establishes that the Claude connector's authenticated login matches the configured owner subject, and that the owner's ChatGPT uses a different login. The trial target is Claude Code on the owner's matching Claude connector login, on the dedicated Claude MCP surface (`/mcp/claude`), with that account still enrolled in the existing dev list. No subject, email or account reference is recorded in this public plan. The live app's route/login and what its model actually reads must be confirmed in a separately authorized isolated rehearsal, not assumed from source code. The runtime-only `structuredContent.source_fit_advisory` field reaches structured-only readers; the ordinary text-client adapter copies its JSON for text-only readers. No extra text copy or published tools/list field, no public mode. Existing result fields stay exact and the budget includes the structured copy. This drafting round uses only synthetic local clients.
+
+### Delivery and observation
+The optional field is appended only after the completed ordinary final check and its output construction, including the optional evidence panel. A final outer budget check omits only the field if it no longer fits. The existing planner's lane, if already requested, may exclude light/aside; this trial makes no additional lane or model call. The ordinary plan never contains this reference.
+
+For a separately approved isolated rehearsal, the observer compares the model-visible tool result (present, not delivered, or omitted for size, with the paired ordinary result/cap) and the final private reply. The note's marker is source-fit-r2: followed by a verdict and short reason, or source-fit-r2: READ_DECLINED for an explicit read acknowledgment without a verdict. Presence of a marker is a reported read, not proof of comprehension; no marker is unconfirmed, not refusal. A result unavailable to the model is a delivery miss, not a verdict miss. No new stored record, tool input or logging is needed. The frozen 24-question packet with independent model families and adjudication is the preferred first evaluation of judgment quality; a later live-client trial measures delivery/adherence, not accuracy. Neither has been run here.

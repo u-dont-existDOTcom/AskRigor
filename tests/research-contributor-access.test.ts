@@ -5,7 +5,7 @@ import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   deterministicUuid,
@@ -901,66 +901,40 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
   });
 });
 
-describe("Apify source-fit shadow on a research menu (offline)", () => {
-  async function run(dev: boolean, owner: boolean, enabled: boolean, accepted = true, ask = false, gateThrows = false) {
-    const { service } = fixture();
-    if (accepted) await service.acceptFreeContributor(SUBJECT, agreement());
-    const handler = createManageResearchAccessHandler({
-      service,
-      devAccountKeys: () => new Set(dev ? [researchAccountReference(service.accountKeyForSubject(SUBJECT))] : []),
-      apifySourceFitFor: (subject) => {
-        if (gateThrows) throw Error("synthetic optional setting failure");
-        return enabled && owner && subject === SUBJECT;
-      },
-    });
-    const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
-    return execute({ action: "plan_research", later_inputs: { researchMenu: {
-      research_target: "Is the synthetic method practical?",
-      steering_choice: ask ? "Which use matters to you?" : "none", steering_could_help: ask,
-      tasks: [{ task: "Read the original report", kind: "full_text", could_change: "conclusion" }],
-    } } }, { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
-      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT } } });
+describe("source-fit trial leaves the actual research menu unchanged", () => {
+  async function run(enabled: boolean, correction: boolean, notice: boolean) {
+    vi.stubEnv("ASKRIGOR_APIFY_SOURCE_FIT_SHADOW", enabled ? "dev" : "off");
+    vi.stubEnv("ASKRIGOR_OAUTH_ALLOWED_SUBJECT", SUBJECT);
+    try {
+      const { service } = fixture();
+      await service.acceptFreeContributor(SUBJECT, agreement());
+      const toolListVersion = notice ? "1a2b3c4d5e6f7a8b" : undefined;
+      const handler = createManageResearchAccessHandler({
+        service, toolListVersion,
+        devAccountKeys: () => new Set([researchAccountReference(service.accountKeyForSubject(SUBJECT))]),
+      });
+      const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
+      return await withResearchMenuReading(execute, { toolListVersion })({
+        action: "plan_research",
+        later_inputs: { researchMenu: {
+          research_target: "Is the synthetic method practical?",
+          steering_choice: "none", steering_could_help: false,
+          tasks: [{ task: "Read the original report", kind: "full_text", could_change: "conclusion" }],
+          ...(correction ? { ignored_field: "synthetic" } : {}),
+        } },
+      }, { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+        expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT } } });
+    } finally { vi.unstubAllEnvs(); }
   }
 
-  it("adds one separate structured field only for authorized owner development research", async () => {
-    const off = await run(true, true, false);
-    const on = await run(true, true, true);
-    expect(off.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
-    expect(on.content).toEqual(off.content);
-    expect(on.structuredContent).toEqual({ ...off.structuredContent,
-      source_fit_advisory: { reference: "source-fit-r2", text: expect.stringContaining("Apify source-fit advisory") } });
-    expect(await run(true, false, true)).toEqual(off);
-    expect(await run(false, true, true)).toEqual(await run(false, true, false));
-    expect(await run(true, true, true, false)).toEqual(await run(true, true, false, false));
-    const waiting = await run(true, true, false, true, true);
-    expect(waiting.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
-    expect(await run(true, true, true, true, true)).toEqual(waiting);
-    expect(await run(true, true, true, true, false, true)).toEqual(off);
-  });
-});
-
-describe("source-fit shadow size after menu correction", () => {
-  it("keeps the final correction and drops only the optional block at the client cap", async () => {
-    const { withApifySourceFitShadow } = await import("../apps/research-mcp/src/apify-source-fit-shadow.js");
-    const base = { content: [{ type: "text" as const, text: "" }],
-      structuredContent: { ok: true, researchMenu: { next: "go_on" } } };
-    const additional = clientResultBytes(withApifySourceFitShadow(base, true, () => true)) - clientResultBytes(base);
-    const nearCap = { ...base, content: [{ type: "text" as const,
-      text: "x".repeat(MCP_RESULT_MAX_BYTES - additional - clientResultBytes(base)) }] };
-    const fits = (candidate: typeof base) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES;
-    const withShadow = withApifySourceFitShadow(nearCap, true, (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES);
-    expect(clientResultBytes(withShadow)).toBe(MCP_RESULT_MAX_BYTES);
-    expect(fits(nearCap)).toBe(true);
-
-    const input = { action: "plan_research", later_inputs: { researchMenu: {
-      research_target: "Synthetic target", steering_choice: "none", steering_could_help: false,
-      tasks: [{ task: "Read the original report", kind: "full_text", could_change: "conclusion" }],
-      ignored_field: "synthetic",
-    } } };
-    const normal = await withResearchMenuReading(async () => nearCap, {})(input);
-    expect(normal.content.length).toBeGreaterThan(nearCap.content.length);
-    expect(clientResultBytes(normal)).toBeLessThan(MCP_RESULT_MAX_BYTES);
-    const corrected = await withResearchMenuReading(async () => withShadow, {})(input);
-    expect(corrected).toEqual(normal);
+  it("matches switch off through the composed handler with and without corrections and tool-list notices", async () => {
+    const base = await run(false, false, false);
+    expect(base.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+    for (const correction of [false, true]) for (const notice of [false, true]) {
+      const off = await run(false, correction, notice);
+      expect(await run(true, correction, notice)).toEqual(off);
+      expect(off.structuredContent?.source_fit_advisory).toBeUndefined();
+      expect(off.content.length).toBe(base.content.length + Number(correction) + Number(notice));
+    }
   });
 });

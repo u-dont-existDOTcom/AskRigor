@@ -17,7 +17,7 @@ const SHADOW_VERDICTS =
   "ACCESS_BARRED — a material gap remains, there is no known permitted free path still to resolve, and all identified relevant public-post routes are known to be forbidden by access or privacy rules (a login-only group counts as barred); " +
   "CONSIDER_CAPPED_SAMPLE — a material gap remains, ordinary research actually examined the relevant free options without resolving it, and there is a specific plausible exact public corpus with no known access or privacy bar and sufficient information to assess its public fit; separate prior permission, cost limit and access checks would still be required for any later sample; " +
   "CANNOT_TELL — the ordinary research leaves material value, source fit, free options or access uncertain so none of the preceding cases is established. A lack of a free search alone is not FREE_FIRST or NO_GAIN. " +
-  "A short reason and source type without private details accompanies the verdict. Reports may reveal experiences and hypotheses; anecdotes alone cannot establish incidence, verified facts or treatment effects. The advisory authorizes no extra research, tool invocation, disclosure, permission request, spend or bypass of access refusals. The ordinary steps, including Forum Signal, remain unchanged. The owner's optional trial verdict belongs only in a separate note in the reply after the completed final check, outside the checked answer and without changing its required closing lines. It belongs in no tool input, including the answer_draft sent to finalize_research, later_inputs.research_note, findings cards, dossiers, lesson reports or any later call.";
+  "A short reason and source type without private details accompanies the verdict. Reports may reveal experiences and hypotheses; anecdotes alone cannot establish incidence, verified facts or treatment effects. The advisory authorizes no extra research, tool invocation, disclosure, permission request, spend or bypass of access refusals. The ordinary steps, including Forum Signal, remain unchanged. The owner's optional trial verdict belongs only in a separate note in the reply after the completed final check, outside the checked answer and without changing its required closing lines. It belongs in no tool input, including the answer_draft sent to finalize_research, later_inputs.research_note, findings cards, dossiers, lesson reports or any later call. The optional note begins with source-fit-r2: followed by the verdict and short reason; source-fit-r2: READ_DECLINED acknowledges reading without giving a verdict. No marker means an unconfirmed read, not a refusal.";
 
 
 export const APIFY_SOURCE_FIT_SHADOW = [
@@ -41,16 +41,19 @@ const plainAdvisory = Object.freeze({ reference: "source-fit-r2", text: APIFY_SO
 /** Do not displace, modify or truncate required output for this optional advisory. */
 export function withApifySourceFitShadow(result: CallToolResult, enabled: boolean,
   fits: (candidate: CallToolResult) => boolean, plainGuidance = false): CallToolResult {
-  if (!enabled || result.isError || result.structuredContent?.ok !== true) return result;
-  const menu = result.structuredContent.researchMenu as { next?: unknown; lane?: unknown } | undefined;
-  if (menu?.next !== "go_on" || menu.lane === "light" || Object.hasOwn(result.structuredContent, "source_fit_advisory")) return result;
+  const checked = result.structuredContent;
+  if (!enabled || result.isError || checked === undefined ||
+      (checked.status !== "ready" && checked.status !== "ready_with_limits") ||
+      typeof checked.check_line !== "string" || checked.full_research_next !== undefined ||
+      !Array.isArray(checked.next_steps) || checked.next_steps.length !== 0 ||
+      Object.hasOwn(checked, "source_fit_advisory")) return result;
   const candidate: CallToolResult = { ...result, structuredContent: {
     ...result.structuredContent, source_fit_advisory: plainGuidance ? plainAdvisory : advisory,
   } };
   try { return fits(candidate) ? candidate : result; } catch { return result; }
 }
 
-/** Recheck after outer corrections; only remove the static advisory we actually added. */
+/** Recheck after outer wrappers; only remove the static advisory we actually added. */
 export function withoutOversizeApifySourceFitShadow(result: CallToolResult,
   fits: (candidate: CallToolResult) => boolean): CallToolResult {
   const value = result.structuredContent?.source_fit_advisory;
