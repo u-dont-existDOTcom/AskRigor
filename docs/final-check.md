@@ -1020,6 +1020,23 @@ relevant threads in full, continue when `more` or `next_page` is present, count 
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
 
+## Classifier benchmarks
+
+For a surprising comparison, the caller can send `later_inputs.benchmark_comparison` to `finalize_research`. This works with or without a planning flag and independently of the buyer-review declaration. The check gives advice in `notes`. It adds no blocking step or round. A passing check can be the last check of the turn, so it reports a raw change in order alongside any label or percentage errors on that same call.
+
+Each of one to six sets covers a binary outcome with a common positive denominator, `total`. Use two to six rows. Each row names a `product` and optionally `tested` for its exact version, settings or period. These together distinguish rows. Use `hits` for the original count, `recount` for a separate count under that rule and `rescored` for the count under a defensible alternative on the same items. Use null for an unavailable recount or rescore. State the reason for every rule tried, independently of which product it favors. Equal cutoffs can differ in calibration.
+
+- Where the draft prints a percentage, copy the digits including trailing zeros into `percent` as decimal text with a point and up to six fractional digits. The check allows either rounding at an exact half. It checks the printed precision and gives the rate the counts imply. A number found anywhere in the draft cannot establish which product it describes. The caller still checks the words beside it.
+- `periods_matched` is null for a single period. For several periods, set it to false unless the cohorts, versions, settings and repeated inputs are comparable. Compare one product over time by giving separate `tested` values. No product ranking follows from those rows. If periods have different totals, keep their denominators separate. Do not force them into a common set.
+- `negative_controls` says whether genuine negatives were tested. Where available, give the common `negatives` denominator and each row’s `false_positives` and `rescored_false_positives`. Compare both kinds of error and what each costs. Catch rates on positives alone cannot establish accuracy.
+- Differences are first row minus second in catches on the common set. A valid recount replaces a disputed original count for that comparison. Unusable counts exclude only affected pairs. An observed reversal or tie is a sensitivity finding. Marginal counts alone leave the leader unresolved. Give uncertainty for each difference using paired disagreements where available, accounting for repeated source items. An interval that includes a tie cannot resolve that order.
+- A malformed table is set aside as a unit with a note. Other checks still run. A missing table leaves its arithmetic unchecked.
+
+For a practical commercial decision, use exact product reviews in the buyer’s market and language. Keep dated company service and billing reports separate from product performance. Reviews can reveal experiences. They cannot establish their frequency, fraud or accuracy. When buyer evidence applies, matching uses the product label alone and preserves punctuation. Labels and coverage do not decide the arithmetic. With no benchmark, a partial match across several required products can still prompt a coverage reminder.
+
+On each `plan_research` call, including after an answer to a menu, `later_inputs.commercial_benchmark: true` beside `researchMenu` requests the shape on a full go-ahead. The menu reader also accepts `commercialBenchmark`. An early flag at registration has no effect beyond a short note. The flag is neither saved nor required for finalization. A caller who skips the check has no passing receipt.
+
+
 ## Reading depth on benefits and harms
 
 Owner answer 525.6a adds a development-account trial. The server setting `ASKRIGOR_SAME_DEPTH` defaults to off. In trial mode a development account can set `sameDepth` in its test window. Both dev and on remain confined to development accounts.
