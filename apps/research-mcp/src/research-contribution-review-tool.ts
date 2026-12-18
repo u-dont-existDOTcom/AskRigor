@@ -46,7 +46,7 @@ import { MCP_RESULT_MAX_BYTES, type AtlasNewsMode } from "./config.js";
 import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
 import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
-import { laterInputShape } from "./later-inputs.js";
+import { laterInputShape, proposalPageCursorSchema } from "./later-inputs.js";
 import { CASE_REVIEW_SCOPE } from "./oauth-resource-server.js";
 import { ownerReviewGates } from "./oauth-resource-server.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
@@ -356,12 +356,6 @@ const sharedAnswerSummarySchema = z.object({
 }).strict();
 
 /** The review tool's results as the server checks them: the published fields and the shared answers' (200a). */
-const proposalPageCursorSchema = z.object({
-  viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
-  byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-  mode: z.enum(["inspect", "decision"]),
-  check: z.string().regex(/^[a-f0-9]{8}$/u),
-}).strict();
 type ProposalPageCursor = z.infer<typeof proposalPageCursorSchema>;
 
 export const researchContributionReviewRuntimeOutputSchema = researchContributionReviewOutputSchema.safeExtend({
