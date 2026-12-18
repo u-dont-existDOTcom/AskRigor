@@ -1,4 +1,4 @@
-import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices }
+import { createManageResearchAccessHandler, manageResearchAccessInputSchema, planBuildingLine, waitForPendingMenuChoices, withResearchMenuReading }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { ASKED_REQUEST, MENU_PLACEHOLDERS, RESEARCH_MENU_SHAPE, STEER_PROGRESS, STEER_REPLAN, STEER_REGISTER, CHATGPT_PLAN_ENDING } from "../apps/research-mcp/src/research-steering.js";
 import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
@@ -902,13 +902,16 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
 });
 
 describe("Apify source-fit shadow on a research menu (offline)", () => {
-  async function run(dev: boolean, owner: boolean, enabled: boolean, accepted = true, ask = false) {
+  async function run(dev: boolean, owner: boolean, enabled: boolean, accepted = true, ask = false, gateThrows = false) {
     const { service } = fixture();
     if (accepted) await service.acceptFreeContributor(SUBJECT, agreement());
     const handler = createManageResearchAccessHandler({
       service,
       devAccountKeys: () => new Set(dev ? [researchAccountReference(service.accountKeyForSubject(SUBJECT))] : []),
-      apifySourceFitFor: (subject) => enabled && owner && subject === SUBJECT,
+      apifySourceFitFor: (subject) => {
+        if (gateThrows) throw Error("synthetic optional setting failure");
+        return enabled && owner && subject === SUBJECT;
+      },
     });
     const { execute } = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, handler);
     return execute({ action: "plan_research", later_inputs: { researchMenu: {
@@ -929,6 +932,35 @@ describe("Apify source-fit shadow on a research menu (offline)", () => {
     expect(await run(true, false, true)).toEqual(off);
     expect(await run(false, true, true)).toEqual(await run(false, true, false));
     expect(await run(true, true, true, false)).toEqual(await run(true, true, false, false));
-    expect(await run(true, true, true, true, true)).toEqual(await run(true, true, false, true, true));
+    const waiting = await run(true, true, false, true, true);
+    expect(waiting.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "ask" } });
+    expect(await run(true, true, true, true, true)).toEqual(waiting);
+    expect(await run(true, true, true, true, false, true)).toEqual(off);
+  });
+});
+
+describe("source-fit shadow size after menu correction", () => {
+  it("keeps the final correction and drops only the optional block at the client cap", async () => {
+    const { withApifySourceFitShadow } = await import("../apps/research-mcp/src/apify-source-fit-shadow.js");
+    const base = { content: [{ type: "text" as const, text: "" }],
+      structuredContent: { ok: true, researchMenu: { next: "go_on" } } };
+    const additional = clientResultBytes(withApifySourceFitShadow(base, true, () => true)) - clientResultBytes(base);
+    const nearCap = { ...base, content: [{ type: "text" as const,
+      text: "x".repeat(MCP_RESULT_MAX_BYTES - additional - clientResultBytes(base)) }] };
+    const fits = (candidate: typeof base) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES;
+    const withShadow = withApifySourceFitShadow(nearCap, true, (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES);
+    expect(clientResultBytes(withShadow)).toBe(MCP_RESULT_MAX_BYTES);
+    expect(fits(nearCap)).toBe(true);
+
+    const input = { action: "plan_research", later_inputs: { researchMenu: {
+      research_target: "Synthetic target", steering_choice: "none", steering_could_help: false,
+      tasks: [{ task: "Read the original report", kind: "full_text", could_change: "conclusion" }],
+      ignored_field: "synthetic",
+    } } };
+    const normal = await withResearchMenuReading(async () => nearCap, {})(input);
+    expect(normal.content.length).toBeGreaterThan(nearCap.content.length);
+    expect(clientResultBytes(normal)).toBeLessThan(MCP_RESULT_MAX_BYTES);
+    const corrected = await withResearchMenuReading(async () => withShadow, {})(input);
+    expect(corrected).toEqual(normal);
   });
 });

@@ -21,3 +21,24 @@ Identify the exact question and population/product/version/geography/time. Consi
 - [ ] Before any activation: review the held-out outcomes, agree metrics and test window with owner; never enable for other accounts without a separate decision.
 
 Recommended evaluation: compare frozen controls vs shadow on matched community-relevant and official-fact questions. Grade exact scope, new decision-relevant observations, duplicated/near-scope results, misses, estimated incremental cost, and adherence to the free-first/privacy/access gates. Use independently chosen prompts and adjudication blind to tool identity. A decision-only test does not measure retrieval gain.
+
+## Offline decision exercise and review
+
+Eight previously unseen synthetic question/baseline pairs were supplied by a separate reviewer agent, without labels. The implementing agent froze its hypothetical decisions before the reviewer revealed the labels; all eight agreed. No model API, search, scraper or external data was used for this exercise. Both agents are from the same model family; agreement on deliberately constructed cases is not evidence of real-world accuracy, live client compliance, additional retrieval or realized costs.
+
+| Case and supplied baseline | Frozen and reviewer verdict | Reason |
+|---|---|---|
+| Airline carry-on rules; exact route/fare/date covered by official policy, no enforcement question | SKIP | Official source fits precisely. |
+| Wheelchair accessibility on a specific navigation-app version; free exact negative searches and release notes do not answer whether spoken warnings are lost; plausible version-specific public reviews | CONSIDER_CAPPED_SAMPLE | Material residual exception; independently verify before relying on it for safety. |
+| Little-documented plant names and preparations in a region; English-only search, lookalikes not differentiated | FREE_FIRST | Local names and identity checks first. |
+| Numerical incidence of a hospital-confirmed treatment reaction; registry and controlled evidence read; anecdotes have no denominator or verified diagnosis | SKIP | The proposed source cannot establish that endpoint; required harm research unchanged. |
+| Barcode scanner firmware settings; complaints about other models/versions; no exact-model adverse search | FREE_FIRST | Wrong-scope evidence; refine free search. |
+| Exact compiler error; reproducible exact-version fix from issue tracker, no residual question | SKIP | No incremental value. |
+| Ceramic kiln/clay in humid workshops; typical case covered, free exact-format/negative searches completed, unresolved moist-climate exception and plausible public craft-forum corpus | CONSIDER_CAPPED_SAMPLE | Adequate baseline does not rule out decision-changing exceptions. |
+| Restricted childcare group; only identified corpus requires login and may contain children's data | SKIP | Access/privacy bar; not a finding of zero problems. |
+
+Two diagnostic-inspired synthetic replays: (1) an otherwise adequate product guide with a decision-changing unusual failure still unresolved after free exact-scope searches merits hypothetical capped consideration if the public corpus is a plausible exact fit; (2) a platform corpus containing only reports from an adjacent version yields no strict incremental evidence and does not justify repeating the same sample. These replays exercise the source-fit and residual-value distinction, not independent retrieval.
+
+The reviewer checked the pushed implementation and found two consequential integration edge cases: optional setting evaluation could throw, and the research-menu reading wrapper could add its correction after the initial size check. Fix both by falling back to ordinary output and omitting solely the static optional block if final corrected content exceeds the budget. Confirm the boundary and reproduce the latter failure before the fix. No new telemetry; host storage is outside the advisory's control. A shadow-only verdict should not be written into any submitted/public record.
+
+Next: evaluate actual caller responses against matched baseline on an explicitly authorized, no-external-call shadow trial; pre-register the sample and judge unintended tool use, scope, false triggers/misses, latency and compliance with required existing steps. A later paid retrieval experiment, if chosen, is a separate approval.

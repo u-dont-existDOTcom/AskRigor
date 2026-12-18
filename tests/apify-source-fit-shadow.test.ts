@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { apifySourceFitEnabledFor, APIFY_SOURCE_FIT_SHADOW, withApifySourceFitShadow }
   from "../apps/research-mcp/src/apify-source-fit-shadow.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 
 const owner = "auth0|synthetic-owner";
 const env = { ASKRIGOR_OAUTH_ALLOWED_SUBJECT: owner, ASKRIGOR_APIFY_SOURCE_FIT_SHADOW: "dev" };
@@ -31,6 +33,19 @@ describe("source-fit shadow advisory", () => {
     expect(changed.structuredContent).toBe(baseline.structuredContent);
     expect(changed.content).toEqual([...baseline.content, { type: "text", text: APIFY_SOURCE_FIT_SHADOW }]);
     expect(JSON.stringify(baseline)).toBe(original);
+  });
+
+  it("keeps the real serialized result within the client budget at the boundary", () => {
+    const baseline = menu();
+    const extra = clientResultBytes(withApifySourceFitShadow(baseline, true, () => true)) - clientResultBytes(baseline);
+    const nearLimit = (bytes: number): CallToolResult => ({ ...baseline, content: [{ type: "text",
+      text: "x".repeat(bytes - clientResultBytes({ ...baseline, content: [{ type: "text", text: "" }] })) }] });
+    const fits = (candidate: CallToolResult) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES;
+    const justFits = nearLimit(MCP_RESULT_MAX_BYTES - extra);
+    expect(clientResultBytes(withApifySourceFitShadow(justFits, true, fits))).toBe(MCP_RESULT_MAX_BYTES);
+    const oneOver = nearLimit(MCP_RESULT_MAX_BYTES - extra + 1);
+    expect(withApifySourceFitShadow(oneOver, true, fits)).toBe(oneOver);
+    expect(fits(oneOver)).toBe(true);
   });
 
   it("does not change disabled, ask, light, error, missing-menu or too-large results", () => {

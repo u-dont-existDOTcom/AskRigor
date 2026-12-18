@@ -6,7 +6,7 @@ import {
 } from "./health-declaration.js";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { withApifySourceFitShadow } from "./apify-source-fit-shadow.js";
+import { withApifySourceFitShadow, withoutOversizeApifySourceFitShadow } from "./apify-source-fit-shadow.js";
 import {
   ADJUSTMENT_DETAILS,
   CONTRIBUTION_PROBLEM_LIMITS,
@@ -1287,7 +1287,9 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     // Codex's final check: a test run's findings_save "off" goes on with the menu, so the plan asks for no dossier.
     const later_inputs = findingsSaveOff(input) ? { ...reading.later, findings_save: "off" } : reading.later;
     const result = await execute({ ...input, later_inputs }, extra);
-    return sentence === undefined ? result : withMenuReadingSentence(result, sentence);
+    const corrected = sentence === undefined ? result : withMenuReadingSentence(result, sentence);
+    return withoutOversizeApifySourceFitShadow(corrected,
+      (candidate) => clientResultBytes(candidate) <= MCP_RESULT_MAX_BYTES);
   };
 }
 
@@ -1667,8 +1669,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           () => additionsWindowOpen(options, accountKey, devAccount));
-        // switch: apify-source-fit-shadow
-        const shadow = devFeatureEnabled(devAccount, () => options.apifySourceFitFor?.(auth.subject) === true);
+        let shadow = false;
+        try {
+          // switch: apify-source-fit-shadow
+          shadow = devFeatureEnabled(devAccount, () => options.apifySourceFitFor?.(auth.subject) === true);
+        } catch { /* An optional advisory cannot fail the ordinary research result. */ }
         return withApifySourceFitShadow(result, shadow, (candidate) =>
           clientResultBytes(withToolListNotice(candidate, input, options.toolListVersion, plainGuidance)) <= MCP_RESULT_MAX_BYTES);
       }
