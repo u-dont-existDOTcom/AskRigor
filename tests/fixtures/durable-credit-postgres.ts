@@ -1,7 +1,10 @@
 /** Test-only durable transaction contract. No server routes, production migrations or real payment API. */
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import pg from "pg";
+import { readFileSync } from "node:fs";
 type Client=pg.PoolClient;
+const roles=["buyer","owner","writerBuyer","payment","worker"] as const;
+type Role=typeof roles[number];
 export type Notice={event:string;payment:string};
 export type Canonical={payment:string;order:string;account:string;currency:string;amountMinor:number;revision:number;paid:boolean;refundedUnits:number};
 type Amounts=Record<string,number>;
@@ -10,7 +13,6 @@ function nat(x:unknown):x is number{return typeof x==="number"&&Number.isSafeInt
 function positive(x:unknown):x is number{return nat(x)&&x>0;}
 function id(x:unknown):x is string{return typeof x==="string"&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);}
 function amounts(x:unknown):x is Amounts{return !!x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length>0&&Object.entries(x).every(([k,v])=>id(k)&&nat(v));}
-function identical(a:Amounts,b:Amounts){return Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([k,v])=>Object.hasOwn(b,k)&&b[k]===v);}
 function n(x:unknown):number{const v=Number(x);if(!nat(v))throw Error("amount outside exact range");return v;}
 const schema=`
 CREATE SCHEMA credit_fixture;
@@ -47,7 +49,7 @@ REVOKE ALL ON SCHEMA credit_fixture FROM PUBLIC;
 export class DurableCreditFixture {
   private pool:pg.Pool;
   private port:number;
-  private rolePasswords={buyer:randomBytes(32).toString("hex"),owner:randomBytes(32).toString("hex")};
+  private rolePasswords=Object.fromEntries(roles.map(r=>[r,randomBytes(32).toString("hex")])) as Record<Role,string>;
   constructor(url:string){
     const u=new URL(url);
     if(u.protocol!=="postgresql:"||u.hostname!=="127.0.0.1"||u.pathname!=="/askrigor_credit_fixture"||u.username!=="credit_fixture"||!u.port||u.search||u.hash||!/^[a-f0-9]{64}$/.test(u.password))
@@ -59,17 +61,16 @@ export class DurableCreditFixture {
   async install(){
     await this.pool.query(schema);
     // Real separate fixture logins (not superuser SET ROLE): generated test-only passwords stay in memory.
-    for(const kind of ["buyer","owner"] as const){
-      const role="credit_fixture_"+kind;
+    for(const kind of roles){
+      const role="credit_fixture_"+kind.toLowerCase();
       await this.pool.query("CREATE ROLE "+role+" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD '"+this.rolePasswords[kind]+"'");
       await this.pool.query("GRANT USAGE ON SCHEMA credit_fixture TO "+role);
     }
-    await this.pool.query("GRANT EXECUTE ON FUNCTION credit_fixture.my_balance() TO credit_fixture_buyer");
-    await this.pool.query("GRANT EXECUTE ON FUNCTION credit_fixture.provider_summary() TO credit_fixture_owner");
+    await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./durable-credit-writer.sql",import.meta.url),"utf8"));
   }
-  async withFixtureRole<T>(role:"buyer"|"owner",fn:(c:pg.Client)=>Promise<T>){
-    if(role!=="buyer"&&role!=="owner")throw Error("invalid fixture role");
-    const c=new pg.Client({host:"127.0.0.1",port:this.port,database:"askrigor_credit_fixture",user:"credit_fixture_"+role,
+  async withFixtureRole<T>(role:Role,fn:(c:pg.Client)=>Promise<T>){
+    if(!roles.includes(role))throw Error("invalid fixture role");
+    const c=new pg.Client({host:"127.0.0.1",port:this.port,database:"askrigor_credit_fixture",user:"credit_fixture_"+role.toLowerCase(),
       password:this.rolePasswords[role],ssl:false,connectionTimeoutMillis:3000,statement_timeout:10000});
     await c.connect();
     try{return await fn(c);}finally{await c.end();}
@@ -79,9 +80,6 @@ export class DurableCreditFixture {
     try{await c.query("BEGIN");await c.query("SET LOCAL search_path TO credit_fixture,pg_catalog");await c.query("SELECT id FROM mutex WHERE id=1 FOR UPDATE");
       const result=await fn(c);await c.query("COMMIT");return result;
     }catch(e){await c.query("ROLLBACK").catch(()=>undefined);throw e;}finally{c.release();}
-  }
-  private async record(c:Client,account:string,kind:string,ref:string,detail:unknown={}){
-    await c.query("INSERT INTO journal(account,kind,reference,details) VALUES($1,$2,$3,$4)",[account,kind,ref,JSON.stringify(detail)]);
   }
   async order(order:string,account:string,amount:number,currency:string,units:number){
     if(!id(order)||!id(account)||!positive(amount)||currency!=="USD"||!positive(units)) throw Error("invalid fixture order");
@@ -105,86 +103,21 @@ export class DurableCreditFixture {
     if(!id(notice.event)||!id(notice.payment))throw Error("invalid notification");
     const p=await lookup(notice.payment);
     if(!p||p.payment!==notice.payment||!id(p.order)||!id(p.account)||!positive(p.amountMinor)||!positive(p.revision)||typeof p.paid!=="boolean"||!nat(p.refundedUnits)||(!p.paid&&p.refundedUnits!==0))throw Error("canonical data rejected");
-    await this.tx(async c=>{
-      const order=(await c.query("SELECT * FROM orders WHERE id=$1",[p.order])).rows[0];
-      if(!order||order.account!==p.account||order.currency!==p.currency||n(order.amount)!==p.amountMinor||p.refundedUnits>n(order.units))throw Error("order mismatch");
-      const existingEvent=(await c.query("SELECT payment FROM notifications WHERE id=$1",[notice.event])).rows[0];
-      if(existingEvent&&existingEvent.payment!==p.payment)throw Error("event collision");
-      const old=(await c.query("SELECT * FROM payments WHERE id=$1 OR order_id=$2",[p.payment,p.order])).rows;
-      if(old.length>1||(old[0]&&(old[0].id!==p.payment||old[0].order_id!==p.order)))throw Error("payment binding collision");
-      const prior=old[0];
-      if(prior&&p.revision===n(prior.revision)&&(prior.paid!==p.paid||n(prior.refunded)!==p.refundedUnits))throw Error("same revision conflict");
-      if(!existingEvent)await c.query("INSERT INTO notifications VALUES($1,$2)",[notice.event,p.payment]);
-      if(prior&&p.revision<=n(prior.revision))return;
-      if(prior&&(prior.paid&&!p.paid||p.refundedUnits<n(prior.refunded)))throw Error("nonmonotonic canonical state");
-      if(!prior)await c.query("INSERT INTO payments VALUES($1,$2,$3,$4,$5)",[p.payment,p.order,p.revision,p.paid,p.refundedUnits]);
-      else await c.query("UPDATE payments SET revision=$2,paid=$3,refunded=$4 WHERE id=$1",[p.payment,p.revision,p.paid,p.refundedUnits]);
-      if(p.paid&&!prior?.paid){
-        const total=(await c.query("SELECT COALESCE(sum(o.units),0) AS total FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1",[p.account])).rows[0].total;
-        if(BigInt(total)+BigInt(order.units)>BigInt(Number.MAX_SAFE_INTEGER))throw Error("aggregate overflow");
-        await c.query("INSERT INTO lots(id) VALUES($1)",[p.order]);await this.record(c,p.account,"grant",p.order,{units:n(order.units)});
-      }
-      if(p.paid&&p.refundedUnits>(prior?n(prior.refunded):0)){
-        const affected=(await c.query("SELECT o.* FROM allocations a JOIN ops o ON a.op=o.id WHERE a.lot=$1 AND NOT o.closed AND NOT o.abandoned",[p.order])).rows;
-        for(const op of affected)await this.abandonTx(c,op);
-        await c.query("UPDATE lots SET revoked=$2 WHERE id=$1",[p.order,p.refundedUnits]);
-        await this.record(c,p.account,"reversal",p.order,{cumulativeRevoked:p.refundedUnits});
-      }
+    await this.withFixtureRole("payment",async c=>{
+      await c.query("SELECT credit_fixture.apply_verified_payment($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        [notice.event,p.payment,p.order,p.account,p.currency,p.amountMinor,p.revision,p.paid,p.refundedUnits]);
     });
   }
   private async reserveTx(c:Client,account:string,op:string,quote:string,price:number){
-    const q=(await c.query("SELECT * FROM quotes WHERE id=$1",[quote])).rows[0];
-    if(!q||!positive(price)||n(q.units)!==price||!id(op))throw Error("quote mismatch");
-    const old=(await c.query("SELECT * FROM ops WHERE id=$1",[op])).rows[0];
-    if(old){if(old.account!==account||old.quote!==quote||n(old.price)!==price)throw Error("operation binding collision");return "duplicate";}
-    const lots=(await c.query("SELECT l.*,o.units FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1 ORDER BY o.seq",[account])).rows;
-    const allocations:Array<{id:string;units:number}>=[];let needed=price;
-    for(const lot of lots){const take=Math.min(needed,Math.max(0,n(lot.units)-n(lot.spent)-n(lot.revoked)-n(lot.held)));
-      if(take>0){allocations.push({id:lot.id,units:take});needed-=take;}if(!needed)break;}
-    if(needed)throw Error("insufficient customer credits");
-    const holds:Amounts=q.holds;
-    for(const [key,amount] of Object.entries(holds)){
-      const pool=(await c.query("SELECT * FROM providers WHERE id=$1",[key])).rows[0];
-      if(!pool||BigInt(pool.held)+BigInt(pool.spent)+BigInt(amount)>BigInt(pool.cap))throw Error("insufficient provider capacity");
-    }
-    await c.query("INSERT INTO ops(id,account,quote,price,holds) VALUES($1,$2,$3,$4,$5)",[op,account,quote,price,JSON.stringify(holds)]);
-    for(const a of allocations){await c.query("INSERT INTO allocations VALUES($1,$2,$3)",[op,a.id,a.units]);await c.query("UPDATE lots SET held=held+$2 WHERE id=$1",[a.id,a.units]);}
-    for(const [key,amount] of Object.entries(holds))await c.query("UPDATE providers SET held=held+$2 WHERE id=$1",[key,amount]);
-    await this.record(c,account,"reserve",op,{price,holds,allocations});return "reserved";
+    if(!positive(price)||!id(account)||!id(op)||!id(quote))throw Error("quote mismatch");
+    return (await c.query("SELECT credit_fixture.reserve_internal($1,$2,$3,$4) AS result",[account,op,quote,price])).rows[0].result;
   }
   async reserve(account:string,op:string,quote:string,price:number){return this.tx(c=>this.reserveTx(c,account,op,quote,price));}
-  private async owned(c:Client,account:string,id:string){const op=(await c.query("SELECT * FROM ops WHERE id=$1",[id])).rows[0];if(!op||op.account!==account)throw Error("invalid operation");return op;}
-  async dispatch(account:string,id:string){return this.tx(async c=>{
-    const op=await this.owned(c,account,id);if(op.dispatched||op.abandoned||op.closed)return false;
-    await c.query("UPDATE ops SET dispatched=true WHERE id=$1",[id]);await this.record(c,account,"dispatch",id);return true;
-  });}
-  private async releaseUser(c:Client,op:Record<string,any>,charge:boolean){
-    const rows=(await c.query("SELECT * FROM allocations WHERE op=$1",[op.id])).rows;
-    for(const a of rows)await c.query("UPDATE lots SET held=held-$2,spent=spent+$3 WHERE id=$1",[a.lot,n(a.units),charge?n(a.units):0]);
-  }
-  private async abandonTx(c:Client,op:Record<string,any>){
-    if(op.closed||op.abandoned)return;
-    await this.releaseUser(c,op,false);
-    if(!op.dispatched)for(const [key,amount] of Object.entries(op.holds as Amounts))await c.query("UPDATE providers SET held=held-$2 WHERE id=$1",[key,amount]);
-    await c.query("UPDATE ops SET abandoned=true,closed=NOT dispatched WHERE id=$1",[op.id]);
-    await this.record(c,op.account,"abandon",op.id,{providerUncertain:op.dispatched});
-  }
-  async abandon(account:string,id:string){await this.tx(async c=>{await this.abandonTx(c,await this.owned(c,account,id));});}
+  async dispatch(account:string,id:string){return this.tx(async c=>(await c.query("SELECT credit_fixture.worker_claim($1,$2) AS ok",[account,id])).rows[0].ok);}
+  async abandon(account:string,id:string){await this.tx(c=>c.query("SELECT credit_fixture.abandon_internal($1,$2)",[account,id]));}
   async finish(account:string,id:string,usable:boolean,actual:Amounts){
     if(typeof usable!=="boolean"||!amounts(actual))throw Error("invalid settlement");
-    await this.tx(async c=>{
-      const op=await this.owned(c,account,id);
-      if(op.closed){if(op.actual&&op.usable===usable&&identical(op.actual,actual))return;throw Error("conflicting or undispatched completion");}
-      if(!op.dispatched||!identical(Object.fromEntries(Object.keys(op.holds).map(k=>[k,0])),Object.fromEntries(Object.keys(actual).map(k=>[k,0]))))throw Error("incomplete actuals");
-      if(!op.abandoned)await this.releaseUser(c,op,usable);
-      for(const [key,value] of Object.entries(actual)){
-        const pool=(await c.query("SELECT spent FROM providers WHERE id=$1",[key])).rows[0];
-        if(!pool||BigInt(pool.spent)+BigInt(value)>BigInt(Number.MAX_SAFE_INTEGER))throw Error("provider cost overflow");
-        await c.query("UPDATE providers SET held=held-$2,spent=spent+$3 WHERE id=$1",[key,op.holds[key],value]);
-      }
-      await c.query("UPDATE ops SET closed=true,actual=$2,usable=$3 WHERE id=$1",[id,JSON.stringify(actual),usable]);
-      await this.record(c,account,"settle",id,{actual,charged:usable&&!op.abandoned?n(op.price):0});
-    });
+    await this.tx(c=>c.query("SELECT credit_fixture.worker_finish($1,$2,$3,$4)",[account,id,usable,JSON.stringify(actual)]));
   }
   async balance(account:string){return this.tx(async c=>n((await c.query("SELECT COALESCE(sum(GREATEST(o.units-l.spent-l.held-l.revoked,0)),0) AS total FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1",[account])).rows[0].total));}
   async debt(account:string){return this.tx(async c=>n((await c.query("SELECT COALESCE(sum(GREATEST(l.spent+l.revoked-o.units,0)),0) AS total FROM lots l JOIN orders o ON o.id=l.id WHERE o.account=$1",[account])).rows[0].total));}

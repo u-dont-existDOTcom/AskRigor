@@ -53,7 +53,7 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     expect(await db.balance("signed")).toBe(100);
   });
   it("restricted buyer and owner DB roles see only their authorized projections, not raw ledger or mutations",async()=>{
-    await fund("role-buyer"); await fund("role-other",73);
+    await fund("role-buyer",100); await fund("role-other",73);
     await db.provider("role-pool",100);
     await db.withFixtureRole("buyer",async c=>{
       expect((await c.query("SELECT * FROM credit_fixture.my_balance()")).rows).toEqual([{available:"100"}]);
@@ -73,6 +73,60 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     });
     expect(await db.balance("role-buyer")).toBe(100);
     expect(await db.balance("role-other")).toBe(73);
+  });
+  it("buyer, payment and execution logins can only perform their own transaction commands",async()=>{
+    await setup("writer-buyer",100); await setup("writer-other",73);
+    await db.reserve("writer-other","other-owned","writer-other-quote",30);
+    await db.withFixtureRole("writerBuyer",async c=>{
+      await expect(c.query("SELECT credit_fixture.buyer_reserve('role-write','writer-buyer-quote',29)")).rejects.toThrow(/quote/i);
+      expect((await c.query("SELECT credit_fixture.buyer_reserve('role-write','writer-buyer-quote',30) AS result")).rows).toEqual([{result:"reserved"}]);
+      expect((await c.query("SELECT credit_fixture.buyer_reserve('role-write','writer-buyer-quote',30) AS result")).rows).toEqual([{result:"duplicate"}]);
+      await c.query("SET credit_fixture.account='writer-other'");
+      await c.query("CREATE TEMP TABLE role_bindings(subject name,account text)");
+      await c.query("INSERT INTO pg_temp.role_bindings VALUES(session_user,'writer-other')");
+      await c.query("SET search_path=pg_temp,public");
+      await expect(c.query("SELECT credit_fixture.buyer_cancel('other-owned')")).rejects.toThrow(/invalid operation/i);
+      await expect(c.query("SELECT credit_fixture.buyer_reserve('other-owned','writer-other-quote',30)")).rejects.toThrow(/collision/i);
+      expect((await c.query("SELECT * FROM credit_fixture.my_balance()")).rows).toEqual([{available:"70"}]);
+      for(const sql of ["SELECT credit_fixture.reserve_internal('writer-other','forged-write','writer-other-quote',30)",
+        "SELECT credit_fixture.apply_verified_payment('fake-event','fake-pay','writer-buyer','writer-buyer','USD',500,1,true,0)",
+        "SELECT credit_fixture.worker_claim('writer-buyer','role-write')","UPDATE credit_fixture.lots SET spent=0",
+        "SET ROLE credit_fixture_writer_definer","CREATE TABLE credit_fixture.injected(x int)"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+    });
+    await db.withFixtureRole("payment",async c=>{
+      await expect(c.query("SELECT credit_fixture.apply_verified_payment('fake-event','fake-pay','writer-buyer','writer-other','USD',500,1,true,0)")).rejects.toThrow(/order mismatch/i);
+      await expect(c.query("SELECT credit_fixture.apply_verified_payment('fake-event','fake-pay','writer-buyer','writer-buyer','USD',500,1,true,0)")).rejects.toThrow(/binding collision/i);
+      for(const sql of ["SELECT * FROM credit_fixture.orders","UPDATE credit_fixture.payments SET paid=true",
+        "SELECT credit_fixture.worker_claim('writer-buyer','role-write')",
+        "SELECT credit_fixture.reserve_internal('writer-buyer','forged-write','writer-buyer-quote',30)"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+    });
+    await db.withFixtureRole("worker",async c=>{
+      expect((await c.query("SELECT credit_fixture.worker_claim('writer-buyer','role-write') AS ok")).rows).toEqual([{ok:true}]);
+      expect((await c.query("SELECT credit_fixture.worker_claim('writer-buyer','role-write') AS ok")).rows).toEqual([{ok:false}]);
+      await expect(c.query("SELECT credit_fixture.worker_claim('writer-other','role-write')")).rejects.toThrow(/invalid operation/i);
+      for(const sql of ["SELECT * FROM credit_fixture.payments","UPDATE credit_fixture.providers SET spent=0",
+        "SELECT credit_fixture.apply_verified_payment('fake-event','fake-pay','writer-buyer','writer-buyer','USD',500,1,true,0)"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+      for(const actual of [{"writer-buyer-a":5,"writer-buyer-b":-1},{"writer-buyer-a":5,"writer-buyer-b":1.5},{"writer-buyer-a":5,"writer-buyer-b":"15"},{"writer-buyer-a":5,"wrong":15}]){
+        await expect(c.query("SELECT credit_fixture.worker_finish('writer-buyer','role-write',true,$1)",[JSON.stringify(actual)])).rejects.toThrow();
+      }
+      await c.query("SELECT credit_fixture.worker_finish('writer-buyer','role-write',true,$1)",[JSON.stringify({"writer-buyer-a":5,"writer-buyer-b":15})]);
+    });
+    expect(await db.balance("writer-buyer")).toBe(70);
+    expect(await db.balance("writer-other")).toBe(43);
+    expect(await db.poolView("writer-other-a")).toEqual({held:10,spent:0});
+    expect(await db.poolView("writer-buyer-b")).toEqual({held:0,spent:15});
+    await db.withFixtureRole("writerBuyer",async c=>{
+      await c.query("SELECT credit_fixture.buyer_reserve('role-cancel','writer-buyer-quote',30)");
+      await c.query("SELECT credit_fixture.buyer_cancel('role-cancel')");
+      await c.query("SELECT credit_fixture.buyer_cancel('role-cancel')");
+    });
+    expect(await db.balance("writer-buyer")).toBe(70);
   });
   it("pending and out-of-order notifications don't grant or resurrect refunded units",async()=>{
     await db.order("orderly","orderly",500,"USD",100);
