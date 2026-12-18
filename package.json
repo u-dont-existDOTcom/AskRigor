@@ -73,7 +73,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
-    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/ext-apps": "2.1.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "fast-xml-parser": "5.12.1",
     "jose": "6.3.1",
