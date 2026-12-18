@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import Stripe from "stripe";
+import { acceptStripeNotice, processStripeInboxOnce } from "./fixtures/stripe-credit-inbox.js";
 import { reconcileStripeFixture, type Snapshot, type SignedEvent } from "./fixtures/stripe-credit-reconciliation.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { DurableCreditFixture, type Canonical, type Notice } from "./fixtures/durable-credit-postgres.js";
@@ -258,6 +259,173 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
 
     });
   });
+  it("durably accepts only verified registered events, retries temporary lookup and ledger failures, and grants once",async()=>{
+    await db.order("inbox-order","inbox-user",100,"USD",7);
+    await db.registerProcessorAttempt("inbox-order","pi_inbox",true);
+    await expect(db.registerProcessorAttempt("inbox-order","pi_inbox_direct")).rejects.toThrow(/mode/i);
+    const e=stripeEvent("evt_inbox","pi_inbox");
+    const accept=(x:SignedEvent)=>acceptStripeNotice(x,stripeSecret,stripeNow,db);
+    await expect(accept({...e,raw:Buffer.concat([e.raw,Buffer.from(" ")])})).rejects.toThrow();
+    await expect(accept(stripeEvent("evt_missing","pi_unregistered"))).rejects.toThrow(/attempt/i);
+    const admitted=await Promise.all(Array.from({length:5},()=>accept(e)));
+    expect(admitted.filter(x=>x==="queued")).toHaveLength(1);
+    expect(admitted.filter(x=>x==="duplicate")).toHaveLength(4);
+    await expect(accept(stripeEvent("evt_inbox","pi_inbox","payment_intent.processing"))).rejects.toThrow(/collision/i);
+    await expect(reconcileStripeFixture(e,stripeSecret,stripeNow,async()=>stripeSnapshot("pi_inbox"),x=>db.applyProcessorSnapshot(x))).rejects.toThrow(/inbox/i);
+    expect(await db.balance("inbox-user")).toBe(0);
+    let tick=stripeNow,lookups=0;
+    const run=(f:()=>Promise<Snapshot>)=>processStripeInboxOnce(db,async()=>{lookups++;return f();},()=>tick);
+    expect(await run(async()=>{throw Error("sensitive provider detail");})).toBe("retry");
+    expect(await run(async()=>stripeSnapshot("pi_inbox"))).toBe("empty");
+    expect(lookups).toBe(1);
+    tick+=5;
+    const base=stripeSnapshot("pi_inbox");
+    expect(await run(async()=>({...base,intent:{...base.intent,amount:99,amount_received:99},charge:{...base.charge!,amount:99,amount_captured:99}}))).toBe("retry");
+    expect(await db.balance("inbox-user")).toBe(0);
+    tick+=10;
+    expect(await run(async()=>base)).toBe("granted");
+    expect(await db.balance("inbox-user")).toBe(7);
+    expect(await accept(e)).toBe("duplicate");
+    expect(await run(async()=>base)).toBe("empty");
+    expect(await db.journalCount("inbox-user","grant")).toBe(1);
+  });
+  it("exhausted incoherent receipt becomes an attention item; only reviewer can requeue technical failure",async()=>{
+    await db.order("inbox-review","inbox-review",100,"USD",9);
+    await db.registerProcessorAttempt("inbox-review","pi_inbox_review",true);
+    const e=stripeEvent("evt_inbox_review","pi_inbox_review");
+    await acceptStripeNotice(e,stripeSecret,stripeNow,db);
+    let tick=stripeNow;
+    const bad=async()=>({...stripeSnapshot("pi_inbox_review"),refundsComplete:false});
+    expect(await processStripeInboxOnce(db,bad,()=>tick)).toBe("retry");
+    tick+=5;expect(await processStripeInboxOnce(db,bad,()=>tick)).toBe("retry");
+    tick+=10;expect(await processStripeInboxOnce(db,bad,()=>tick)).toBe("manual_review");
+    expect(await db.balance("inbox-review")).toBe(0);
+    expect(await db.inboxAttention(tick)).toEqual(expect.arrayContaining([expect.objectContaining({reason:"invalid_receipt",count:"1"})]));
+    expect(await db.inboxReviewItems()).toEqual(expect.arrayContaining([expect.objectContaining({event:"evt_inbox_review",intent:"pi_inbox_review",reason:"invalid_receipt"})]));
+    await db.withFixtureRole("buyer",async c=>{
+      for(const sql of ["SELECT * FROM credit_fixture.processor_inbox","SELECT * FROM credit_fixture.inbox_attention(1800000015)","SELECT credit_fixture.requeue_inbox('evt_inbox_review',1800000015)"]){
+        await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      }
+    });
+    await db.withFixtureRole("owner",async c=>{
+      await expect(c.query("SELECT * FROM credit_fixture.inbox_review_items()")).rejects.toThrow(/permission denied/i);
+      await expect(c.query("SELECT credit_fixture.requeue_inbox('evt_inbox_review',1800000015)")).rejects.toThrow(/permission denied/i);
+    });
+    expect(await db.requeueInbox("evt_inbox_review",tick)).toBe("queued");
+    expect(await db.requeueInbox("evt_inbox_review",tick)).toBe("not_reviewable");
+    expect(await db.inboxAudit("evt_inbox_review")).toEqual(expect.arrayContaining([expect.objectContaining({transition:"requeued",reason:"invalid_receipt",actor:"credit_fixture_stripereview"})]));
+    expect(await processStripeInboxOnce(db,async()=>stripeSnapshot("pi_inbox_review"),()=>tick)).toBe("granted");
+    expect(await db.balance("inbox-review")).toBe(9);
+  });
+  it("success receipt that is still pending retries, and an expired lease cannot finish or fail newer work",async()=>{
+    await db.order("inbox-lease","inbox-lease",100,"USD",11);
+    await db.registerProcessorAttempt("inbox-lease","pi_inbox_lease",true);
+    await acceptStripeNotice(stripeEvent("evt_inbox_lease","pi_inbox_lease"),stripeSecret,stripeNow,db);
+    let tick=stripeNow;
+    const base=stripeSnapshot("pi_inbox_lease");
+    expect(await processStripeInboxOnce(db,async()=>({...base,intent:{...base.intent,status:"processing",amount_received:0,latest_charge:null},charge:null}),()=>tick)).toBe("retry");
+    tick+=5;
+    const claims=await Promise.all(Array.from({length:6},()=>db.claimInbox(tick)));
+    const lease=claims.find(Boolean)!;
+    expect(claims.filter(Boolean)).toHaveLength(1);
+    tick+=30;
+    const next=(await db.claimInbox(tick))!;
+    expect(next.event).toBe(lease.event);
+    expect(next.generation).toBeGreaterThan(lease.generation);
+    const snap={event:"evt_inbox_lease",intent:"pi_inbox_lease",currency:"USD",amount:100,received:100,paid:true,refundedMinor:0,charge:"ch_pi_inbox_lease",review:false};
+    expect(await db.finishInbox(lease,snap,tick)).toBe("lease_lost");
+    expect(await db.failInbox(lease,"lookup_unavailable",tick)).toBe("lease_lost");
+    expect(await db.finishInbox(next,snap,tick)).toBe("granted");
+    expect(await db.finishInbox(next,snap,tick)).toBe("lease_lost");
+    expect(await db.balance("inbox-lease")).toBe(11);
+  });
+  it("a dispute receipt must be coherent and review hold cannot be requeued to release by technical reviewer",async()=>{
+    await db.order("inbox-dispute","inbox-dispute",100,"USD",13);
+    await db.registerProcessorAttempt("inbox-dispute","pi_inbox_dispute",true);
+    await acceptStripeNotice(stripeEvent("evt_inbox_dispute_paid","pi_inbox_dispute"),stripeSecret,stripeNow,db);
+    expect(await processStripeInboxOnce(db,async()=>stripeSnapshot("pi_inbox_dispute"),()=>stripeNow)).toBe("granted");
+    await acceptStripeNotice(stripeEvent("evt_inbox_dispute","pi_inbox_dispute","charge.dispute.created"),stripeSecret,stripeNow,db);
+    expect(await processStripeInboxOnce(db,async()=>stripeSnapshot("pi_inbox_dispute"),()=>stripeNow)).toBe("retry");
+    const base=stripeSnapshot("pi_inbox_dispute");
+    const s={...base,charge:{...base.charge!,disputed:true},disputes:[{id:"du_fixture",payment_intent:"pi_inbox_dispute",charge:base.charge!.id,currency:"usd",amount:100,status:"needs_response"}]};
+    expect(await processStripeInboxOnce(db,async()=>s,()=>stripeNow+5)).toBe("manual_review");
+    expect(await db.balance("inbox-dispute")).toBe(0);
+    expect(await db.requeueInbox("evt_inbox_dispute",stripeNow+5)).toBe("not_reviewable");
+  });
+  it("authenticated refund hints require the current canonical receipt to catch up, without trusting hints as funds",async()=>{
+    await db.order("inbox-refund","inbox-refund",100,"USD",20);await db.registerProcessorAttempt("inbox-refund","pi_inbox_refund",true);
+    const intent="pi_inbox_refund",base=stripeSnapshot(intent);
+    await acceptStripeNotice(stripeEvent("evt_inbox_refund_paid",intent),stripeSecret,stripeNow,db);
+    expect(await processStripeInboxOnce(db,async()=>base,()=>stripeNow)).toBe("granted");
+    const signal=(event:string,amount:number)=>stripeEvent(event,intent,"charge.refunded",{data:{object:{object:"charge",id:base.charge!.id,payment_intent:intent,amount_refunded:amount}}});
+    await acceptStripeNotice(signal("evt_inbox_refund_first",25),stripeSecret,stripeNow,db);
+    expect(await processStripeInboxOnce(db,async()=>refunded(intent,25),()=>stripeNow)).toBe("refund");
+    expect(await db.balance("inbox-refund")).toBe(15);
+    await acceptStripeNotice(signal("evt_inbox_refund_second",50),stripeSecret,stripeNow,db);
+    expect(await processStripeInboxOnce(db,async()=>refunded(intent,25),()=>stripeNow)).toBe("retry");
+    expect(await db.balance("inbox-refund")).toBe(15);
+    expect(await processStripeInboxOnce(db,async()=>refunded(intent,50),()=>stripeNow+5)).toBe("refund");
+    expect(await db.balance("inbox-refund")).toBe(10);
+    const s=refunded(intent,50);
+    const newRefund={id:"re_inbox_later",payment_intent:intent,charge:base.charge!.id,currency:"usd",amount:25,status:"pending"};
+    const event=stripeEvent("evt_inbox_refund_terminal",intent,"refund.updated",{data:{object:{object:"refund",id:newRefund.id,payment_intent:intent,status:"succeeded"}}});
+    await acceptStripeNotice(event,stripeSecret,stripeNow+5,db);
+    expect(await processStripeInboxOnce(db,async()=>({...s,refunds:[...s.refunds,newRefund]}),()=>stripeNow+5)).toBe("retry");
+    expect(await processStripeInboxOnce(db,async()=>({...s,charge:{...s.charge!,amount_refunded:75},refunds:[...s.refunds,{...newRefund,status:"succeeded"}]}),()=>stripeNow+10)).toBe("refund");
+    expect(await db.balance("inbox-refund")).toBe(5);
+  });
+  it("an overdue inbox is visible even if no worker runs, and crashed leases reach review after bounded claims",async()=>{
+    await db.order("inbox-overdue","inbox-overdue",100,"USD",5);await db.registerProcessorAttempt("inbox-overdue","pi_inbox_overdue",true);
+    await acceptStripeNotice(stripeEvent("evt_inbox_overdue","pi_inbox_overdue"),stripeSecret,stripeNow,db);
+    expect(await db.inboxAttention(stripeNow+31)).toEqual(expect.arrayContaining([expect.objectContaining({reason:"queued_overdue",count:"1"})]));
+    const first=(await db.claimInbox(stripeNow+31))!;
+    expect(await db.inboxAttention(stripeNow+61)).toEqual(expect.arrayContaining([expect.objectContaining({reason:"lease_overdue",count:"1"})]));
+    expect((await db.claimInbox(stripeNow+61))?.event).toBe(first.event);
+    expect((await db.claimInbox(stripeNow+91))?.event).toBe(first.event);
+    expect(await db.claimInbox(stripeNow+121)).toBeNull();
+    expect(await db.inboxAttention(stripeNow+121)).toEqual(expect.arrayContaining([expect.objectContaining({reason:"lease_expired",count:"1"})]));
+    expect(await db.requeueInbox(first.event,stripeNow+121)).toBe("queued");
+    const last=(await db.claimInbox(stripeNow+121))!;
+    expect(last.generation).toBeGreaterThan(first.generation);
+    expect(await db.failInbox(first,"lookup_unavailable",stripeNow+121)).toBe("lease_lost");
+    expect(await db.finishInbox(last,{event:last.event,intent:last.intent,currency:"USD",amount:100,received:100,paid:true,refundedMinor:0,charge:"ch_pi_inbox_overdue",review:false},stripeNow+121)).toBe("granted");
+  });
+  it("lookup deadline aborts an unresponsive adapter; committed grant survives lost acknowledgement",async()=>{
+    await db.order("inbox-deadline","inbox-deadline",100,"USD",19);await db.registerProcessorAttempt("inbox-deadline","pi_inbox_deadline",true);
+    await acceptStripeNotice(stripeEvent("evt_inbox_deadline","pi_inbox_deadline"),stripeSecret,stripeNow,db);
+    let signal:AbortSignal|undefined;
+    expect(await processStripeInboxOnce(db,async(_intent,s)=>{signal=s;return new Promise<Snapshot>(()=>{});},()=>stripeNow,10)).toBe("retry");
+    expect(signal?.aborted).toBe(true);
+    const port={enqueueInbox:db.enqueueInbox.bind(db),claimInbox:db.claimInbox.bind(db),failInbox:db.failInbox.bind(db),finishInbox:async(...args:Parameters<typeof db.finishInbox>)=>{await db.finishInbox(...args);throw Error("simulated lost commit acknowledgement");}};
+    expect(await processStripeInboxOnce(port,async()=>stripeSnapshot("pi_inbox_deadline"),()=>stripeNow+5)).toBe("lease_lost");
+    expect(await db.balance("inbox-deadline")).toBe(19);
+    expect(await db.journalCount("inbox-deadline","grant")).toBe(1);
+    expect(await db.claimInbox(stripeNow+60)).toBeNull();
+  });
+  it("ingress, reconciliation and technical review roles cannot cross transaction boundaries",async()=>{
+    const enqueue="SELECT credit_fixture.enqueue_inbox('evt_forged','pi_inbox','payment_intent.succeeded','pi_inbox',NULL,NULL,1800000000)";
+    const claim="SELECT * FROM credit_fixture.claim_inbox(1800000000)";
+    const finish="SELECT credit_fixture.finish_inbox('evt_inbox',1,1800000000,'pi_inbox','USD',100,100,true,0,'ch_pi_inbox',false)";
+    const requeue="SELECT credit_fixture.requeue_inbox('evt_inbox',1800000000)";
+    const review="SELECT * FROM credit_fixture.inbox_review_items()";
+    const shared="SELECT credit_fixture.reconcile_processor_snapshot_internal('evt_forged','pi_inbox','USD',100,100,true,0,'ch_pi_inbox',false)";
+    for(const [role,denied] of [["stripeIngress",[claim,finish,requeue,review]],["stripeReconcile",[enqueue,requeue,review]],["stripeReview",[enqueue,claim,finish]]] as const){
+      await db.withFixtureRole(role,async c=>{
+        for(const sql of [...denied,shared,"SELECT * FROM credit_fixture.processor_inbox","UPDATE credit_fixture.processor_inbox SET state='applied'","DELETE FROM credit_fixture.processor_inbox_audit","SET ROLE credit_fixture_writer_definer"]){
+          await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+        }
+      });
+    }
+    await expect(acceptStripeNotice(stripeEvent("evt_missing_hint","pi_inbox_refund","charge.refunded"),stripeSecret,stripeNow,db)).rejects.toThrow(/hint/i);
+    expect(await db.balance("inbox-user")).toBe(7);
+  });
+  it("leave a claimed inbox item unresolved for actual restart recovery",async()=>{
+    await db.order("inbox-restart","inbox-restart",100,"USD",17);await db.registerProcessorAttempt("inbox-restart","pi_inbox_restart",true);
+    await acceptStripeNotice(stripeEvent("evt_inbox_restart","pi_inbox_restart"),stripeSecret,stripeNow,db);
+    const claim=await db.claimInbox(stripeNow);
+    expect(claim?.event).toBe("evt_inbox_restart");
+    expect(await db.balance("inbox-restart")).toBe(0);
+  });
   it("pending and out-of-order notifications don't grant or resurrect refunded units",async()=>{
     await db.order("orderly","orderly",500,"USD",100);
     await db.notice(signed({event:"orderly-1",payment:"pay-orderly"}),key,now,async()=>paid("orderly","orderly",{paid:false}));
@@ -354,6 +522,15 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
 describe.skipIf(!url || phase !== "restart")("same PostgreSQL database after actual restart",()=>{
   beforeAll(()=>{db=new DurableCreditFixture(url!);});
   afterAll(async()=>{await db?.close();});
+  it("a claimed verified notification survives restart and a new restricted worker reclaims and grants exactly once",async()=>{
+    expect(await db.balance("inbox-restart")).toBe(0);
+    expect(await db.claimInbox(stripeNow+29)).toBeNull();
+    expect(await processStripeInboxOnce(db,async()=>stripeSnapshot("pi_inbox_restart"),()=>stripeNow+30)).toBe("granted");
+    expect(await db.balance("inbox-restart")).toBe(17);
+    expect(await db.journalCount("inbox-restart","grant")).toBe(1);
+    expect(await acceptStripeNotice(stripeEvent("evt_inbox_restart","pi_inbox_restart"),stripeSecret,stripeNow+30,db)).toBe("duplicate");
+    expect(await db.claimInbox(stripeNow+35)).toBeNull();
+  });
   it("payment grants, cumulative refund and dispute lot restriction persist after actual server restart",async()=>{
     expect(await db.balance("stripe-user")).toBe(0);
     expect(await db.journalCount("stripe-user","grant")).toBe(1);

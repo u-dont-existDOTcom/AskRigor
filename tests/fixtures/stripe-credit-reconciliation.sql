@@ -1,13 +1,13 @@
 -- Test-only authoritative snapshot reconciliation; zero real processor API calls.
 CREATE TABLE processor_attempts(
   intent text PRIMARY KEY CHECK(intent ~ '^pi_[a-zA-Z0-9_]+$'),order_id text NOT NULL REFERENCES orders(id),
-  charge text UNIQUE,refunded_minor bigint NOT NULL DEFAULT 0 CHECK(refunded_minor>=0),review_reason text
+  inbox_only boolean NOT NULL DEFAULT false,charge text UNIQUE,refunded_minor bigint NOT NULL DEFAULT 0 CHECK(refunded_minor>=0),review_reason text
 );
 CREATE TABLE processor_events(event text PRIMARY KEY,intent text NOT NULL REFERENCES processor_attempts(intent));
 GRANT SELECT,INSERT ON processor_events TO credit_fixture_writer_definer;
 GRANT SELECT,UPDATE ON processor_attempts TO credit_fixture_writer_definer;
 
-CREATE FUNCTION reconcile_processor_snapshot(p_event text,p_intent text,p_currency text,p_amount bigint,p_received bigint,p_paid boolean,p_refund bigint,p_charge text,p_review boolean) RETURNS text
+CREATE FUNCTION reconcile_processor_snapshot_internal(p_event text,p_intent text,p_currency text,p_amount bigint,p_received bigint,p_paid boolean,p_refund bigint,p_charge text,p_review boolean) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 DECLARE a processor_attempts%ROWTYPE; o orders%ROWTYPE; prior payments%ROWTYPE; prior_event text; affected record; rev bigint; units bigint;
 BEGIN
@@ -56,10 +56,10 @@ BEGIN
 END $fn$;
 
 GRANT CREATE ON SCHEMA credit_fixture TO credit_fixture_writer_definer;
-ALTER FUNCTION reconcile_processor_snapshot(text,text,text,bigint,bigint,boolean,bigint,text,boolean) OWNER TO credit_fixture_writer_definer;
+ALTER FUNCTION reconcile_processor_snapshot_internal(text,text,text,bigint,bigint,boolean,bigint,text,boolean) OWNER TO credit_fixture_writer_definer;
 REVOKE CREATE ON SCHEMA credit_fixture FROM credit_fixture_writer_definer;
-REVOKE ALL ON FUNCTION reconcile_processor_snapshot(text,text,text,bigint,bigint,boolean,bigint,text,boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION reconcile_processor_snapshot(text,text,text,bigint,bigint,boolean,bigint,text,boolean) TO credit_fixture_stripepayment;
+REVOKE ALL ON FUNCTION reconcile_processor_snapshot_internal(text,text,text,bigint,bigint,boolean,bigint,text,boolean) FROM PUBLIC;
+-- Reconciliation helper is private; only adapter-specific entry points can call it.
 
 -- Keep the old mock envelope regression route, but prevent it bypassing the new
 -- processor-managed order boundary. The underlying ledger helper stays private.

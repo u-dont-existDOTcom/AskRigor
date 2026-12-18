@@ -1,10 +1,11 @@
 /** Test-only durable transaction contract. No server routes, production migrations or real payment API. */
-import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import pg from "pg";
 import { readFileSync } from "node:fs";
-import type { ProcessorSnapshot } from "./stripe-credit-reconciliation.js";
+import type { ProcessorSnapshot, VerifiedNotice } from "./stripe-credit-reconciliation.js";
+import type { InboxLease, InboxFailure } from "./stripe-credit-inbox.js";
 type Client=pg.PoolClient;
-const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment"] as const;
+const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview"] as const;
 type Role=typeof roles[number];
 export type Notice={event:string;payment:string};
 export type Canonical={payment:string;order:string;account:string;currency:string;amountMinor:number;revision:number;paid:boolean;refundedUnits:number};
@@ -50,12 +51,14 @@ REVOKE ALL ON SCHEMA credit_fixture FROM PUBLIC;
 export class DurableCreditFixture {
   private pool:pg.Pool;
   private port:number;
-  private rolePasswords=Object.fromEntries(roles.map(r=>[r,randomBytes(32).toString("hex")])) as Record<Role,string>;
+  private rolePasswords:Record<Role,string>;
   constructor(url:string){
     const u=new URL(url);
     if(u.protocol!=="postgresql:"||u.hostname!=="127.0.0.1"||u.pathname!=="/askrigor_credit_fixture"||u.username!=="credit_fixture"||!u.port||u.search||u.hash||!/^[a-f0-9]{64}$/.test(u.password))
       throw Error("Only isolated loopback synthetic fixture database allowed");
     this.port=Number(u.port);
+    // Derived ONLY from random isolated fixture seed; allows actual restricted logins after restart. Not production credentials.
+    this.rolePasswords=Object.fromEntries(roles.map(r=>[r,createHmac("sha256",u.password).update("fixture-role:"+r).digest("hex")])) as Record<Role,string>;
     this.pool=new pg.Pool({host:"127.0.0.1",port:this.port,database:"askrigor_credit_fixture",user:"credit_fixture",password:u.password,ssl:false,max:12,connectionTimeoutMillis:3000,statement_timeout:10000});
   }
   async close(){await this.pool.end();}
@@ -69,6 +72,7 @@ export class DurableCreditFixture {
     }
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./durable-credit-writer.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-reconciliation.sql",import.meta.url),"utf8"));
+    await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-inbox.sql",import.meta.url),"utf8"));
   }
   async withFixtureRole<T>(role:Role,fn:(c:pg.Client)=>Promise<T>){
     if(!roles.includes(role))throw Error("invalid fixture role");
@@ -110,13 +114,33 @@ export class DurableCreditFixture {
         [notice.event,p.payment,p.order,p.account,p.currency,p.amountMinor,p.revision,p.paid,p.refundedUnits]);
     });
   }
-  async registerProcessorAttempt(order:string,intent:string){
-    await this.tx(c=>c.query("INSERT INTO processor_attempts(intent,order_id) VALUES($1,$2)",[intent,order]));
+  async registerProcessorAttempt(order:string,intent:string,inboxOnly=false){
+    await this.tx(async c=>{
+      if((await c.query("SELECT 1 FROM processor_attempts WHERE order_id=$1 AND inbox_only<>$2",[order,inboxOnly])).rowCount)throw Error("mixed processor attempt mode");
+      await c.query("INSERT INTO processor_attempts(intent,order_id,inbox_only) VALUES($1,$2,$3)",[intent,order,inboxOnly]);
+    });
   }
   async applyProcessorSnapshot(p:ProcessorSnapshot){
     return this.withFixtureRole("stripePayment",async c=>(await c.query("SELECT credit_fixture.reconcile_processor_snapshot($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result",
       [p.event,p.intent,p.currency,p.amount,p.received,p.paid,p.refundedMinor,p.charge,p.review])).rows[0].result);
   }
+  async enqueueInbox(v:VerifiedNotice,now:number){
+    return this.withFixtureRole("stripeIngress",async c=>(await c.query("SELECT credit_fixture.enqueue_inbox($1,$2,$3,$4,$5,$6,$7) AS result",[v.event,v.intent,v.kind,v.objectId,v.hintMinor,v.hintStatus,now])).rows[0].result as string);
+  }
+  async claimInbox(now:number):Promise<InboxLease|null>{
+    return this.withFixtureRole("stripeReconcile",async c=>{const row=(await c.query("SELECT * FROM credit_fixture.claim_inbox($1)",[now])).rows[0];return row?{event:row.event,intent:row.intent,kind:row.kind,objectId:row.object_id,hintMinor:row.hint_minor===null?null:n(row.hint_minor),hintStatus:row.hint_status,generation:row.generation}:null;});
+  }
+  async failInbox(lease:InboxLease,reason:InboxFailure,now:number){
+    return this.withFixtureRole("stripeReconcile",async c=>(await c.query("SELECT credit_fixture.fail_inbox($1,$2,$3,$4) AS result",[lease.event,lease.generation,reason,now])).rows[0].result as string);
+  }
+  async finishInbox(lease:InboxLease,p:ProcessorSnapshot,now:number){
+    if(p.event!==lease.event||p.intent!==lease.intent)throw Error("snapshot/lease mismatch");
+    return this.withFixtureRole("stripeReconcile",async c=>(await c.query("SELECT credit_fixture.finish_inbox($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) AS result",[lease.event,lease.generation,now,p.intent,p.currency,p.amount,p.received,p.paid,p.refundedMinor,p.charge,p.review])).rows[0].result as string);
+  }
+  async inboxAttention(now:number){return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.inbox_attention($1)",[now])).rows);}
+  async inboxReviewItems(){return this.withFixtureRole("stripeReview",async c=>(await c.query("SELECT * FROM credit_fixture.inbox_review_items()")).rows);}
+  async requeueInbox(event:string,now:number){return this.withFixtureRole("stripeReview",async c=>(await c.query("SELECT credit_fixture.requeue_inbox($1,$2) AS result",[event,now])).rows[0].result as string);}
+  async inboxAudit(event:string){return this.tx(async c=>(await c.query("SELECT generation,transition,reason,actor FROM processor_inbox_audit WHERE event=$1 ORDER BY at_tick,generation",[event])).rows);}
   private async reserveTx(c:Client,account:string,op:string,quote:string,price:number){
     if(!positive(price)||!id(account)||!id(op)||!id(quote))throw Error("quote mismatch");
     return (await c.query("SELECT credit_fixture.reserve_internal($1,$2,$3,$4) AS result",[account,op,quote,price])).rows[0].result;

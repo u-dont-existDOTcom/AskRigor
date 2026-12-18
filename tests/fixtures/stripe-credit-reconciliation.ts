@@ -19,7 +19,8 @@ function nat(x:unknown):x is number{return typeof x==="number"&&Number.isSafeInt
 function positive(x:unknown):x is number{return nat(x)&&x>0;}
 function id(x:unknown,prefix:string):x is string{return typeof x==="string"&&x.startsWith(prefix)&&x.length<=100&&/^[a-zA-Z0-9_]+$/.test(x)&&x.length>prefix.length;}
 function object(x:unknown):Record<string,unknown>{if(!x||typeof x!=="object"||Array.isArray(x))throw Error("malformed processor object");return x as Record<string,unknown>;}
-function verifyNotification(e:SignedEvent,secret:string,now:number){
+export type VerifiedNotice={event:string;intent:string;kind:string;objectId:string;hintMinor:number|null;hintStatus:string|null};
+export function verifyNotification(e:SignedEvent,secret:string,now:number):VerifiedNotice{
   if(!Buffer.isBuffer(e.raw)||e.raw.length===0||e.raw.length>128*1024||typeof e.header!=="string"||e.header.length>4096||!positive(now)||now>Math.floor(Number.MAX_SAFE_INTEGER/1000))throw Error("invalid notification");
   // SDK authenticates the raw bytes. Its age tolerance checks old timestamps; the fixture also rejects far-future and ambiguous timestamps.
   const times=e.header.split(",").filter(x=>x.startsWith("t=")).map(x=>x.slice(2));
@@ -31,13 +32,15 @@ function verifyNotification(e:SignedEvent,secret:string,now:number){
   const intent=kind==="payment_intent"?data.id:data.payment_intent;
   if(!id(intent,"pi_"))throw Error("notification lacks bound payment intent");
   // Never use the event payload's status, amount, timestamp or metadata as a payment receipt.
-  return {event:value.id,intent};
+  return {event:value.id,intent,kind:value.type,objectId:data.id as string,
+    hintMinor:kind==="charge"&&positive(data.amount_refunded)?data.amount_refunded:null,
+    hintStatus:kind==="refund"&&typeof data.status==="string"&&refundStatuses.has(data.status)?data.status:null};
 }
-function canonical(s:Snapshot,notice:{event:string;intent:string}):ProcessorSnapshot{
+export function canonical(s:Snapshot,notice:{event:string;intent:string}):ProcessorSnapshot{
   const i=s?.intent;
   if(!i||i.id!==notice.intent||i.livemode!==false||!positive(i.amount)||!nat(i.amount_received)||i.amount_received>i.amount||typeof i.currency!=="string"||!/^[a-z]{3}$/.test(i.currency)||
     s.refundsComplete!==true||s.disputesComplete!==true||!Array.isArray(s.refunds)||!Array.isArray(s.disputes))throw Error("invalid canonical intent or incomplete adjustment lists");
-  const common={...notice,currency:i.currency.toUpperCase(),amount:i.amount,received:i.amount_received};
+  const common={event:notice.event,intent:notice.intent,currency:i.currency.toUpperCase(),amount:i.amount,received:i.amount_received};
   if(i.status!=="succeeded"){
     if(!pendingStatuses.has(i.status))throw Error("unsupported intent status");
     return {...common,paid:false,refundedMinor:0,charge:null,review:false};
