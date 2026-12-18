@@ -26,7 +26,7 @@ No pricing, checkout configuration, new billing data retention, provider key, pu
 
 ## Claude round 1 review (#731)
 - [x] 1. Valid earlier UTC day resets to zero; future/malformed/unreadable stay unknown.
-- [ ] 2. Integer-unit threshold and amount display.
+- [x] 2. Integer-unit threshold and amount display.
 - [ ] 3. Real reviewer state and cap.
 - [ ] 4. Provider balances not visible; numbered rows first; omit unbuilt rows.
 - [ ] 5. Plain wording.

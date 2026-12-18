@@ -29,15 +29,25 @@ export type LocalAllowance = { state: "unknown" } |
   { state: "available" | "low" | "exhausted"; remaining: number; used: number };
 
 /** Low means at least 80% of a local allowance used; no automatic action or provider-credit inference. */
-export function localAllowance(cap: number, remaining: number | null): LocalAllowance {
-  if (!Number.isFinite(cap) || cap < 0 || remaining === null || !Number.isFinite(remaining) || remaining > cap) {
+export function localAllowance(cap: number, used: number | null): LocalAllowance {
+  // All inputs are whole native units: nano-dollars or seconds. Compare the
+  // integer remainder against one fifth of the cap, without a floating USD subtraction.
+  if (!Number.isSafeInteger(cap) || cap < 0 || used === null || !Number.isSafeInteger(used) || used < 0) {
     return { state: "unknown" };
   }
-  return { state: remaining <= 0 ? "exhausted" : remaining <= cap / 5 ? "low" : "available",
-    remaining: Math.max(0, remaining), used: cap - remaining };
+  const remaining = Math.max(0, cap - used);
+  return { state: remaining === 0 ? "exhausted" : remaining <= Math.floor(cap / 5) ? "low" : "available",
+    remaining, used };
 }
 
-const usd = (amount: number) => amount > 0 && amount < 0.01 ? "less than $0.01" : "$" + amount.toFixed(2);
+const nanoUsd = (amount: number) => Math.round(amount * 1e9);
+function usd(amount: number): string {
+  if (amount > 0 && amount < 10_000_000) return "less than $0.01";
+  // Show fractional cents rather than round the used amount up to the cap.
+  const whole = Math.floor(amount / 1e9);
+  const fraction = String(amount % 1e9).padStart(9, "0").replace(/0+$/u, "").padEnd(2, "0");
+  return "$" + whole + "." + fraction;
+}
 const seconds = (amount: number) => amount.toLocaleString("en-US") + " seconds";
 const owner = "AskRigor owner; this is not a retail user balance.";
 const unknown = "Provider balance unknown. Confirm the actual balance in the provider's account dashboard.";
@@ -47,8 +57,8 @@ function row(id: string, name: string, forYou: string, whoPays: string, limit: s
   return { id: "credit-" + id, name, on: null, forYou, whoPays, limit };
 }
 
-function allowanceWords(cap: number, remaining: number | null, unit: (n: number) => string): string {
-  const status = localAllowance(cap, remaining);
+function allowanceWords(cap: number, used: number | null, unit: (n: number) => string): string {
+  const status = localAllowance(cap, used);
   if (status.state === "unknown") return "Unknown: no valid current local balance.";
   const label = status.state[0]!.toUpperCase() + status.state.slice(1);
   return label + ": " + unit(status.remaining) + " remaining; " + unit(status.used) + " used or reserved of " +
@@ -58,7 +68,7 @@ function allowanceWords(cap: number, remaining: number | null, unit: (n: number)
 function dailyWords(on: boolean, cap: number | null, reading: DailyLedgerReading): string {
   if (!on) return "Off according to current configuration; no current local allowance displayed.";
   if (cap === null || reading.state !== "current") return "Unknown: no valid current-day local aggregate.";
-  return allowanceWords(cap, cap - reading.usedUsd, usd);
+  return allowanceWords(nanoUsd(cap), nanoUsd(reading.usedUsd), usd);
 }
 
 export interface CreditMonitorInputs {
@@ -94,7 +104,7 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       localUsd + " Resets at 00:00 UTC; The reviewer switch is on when a local reading is shown; its cap is not proof of effective route readiness."),
     row("meaning-judge", "Credits: meaning judge",
       input.meaningJudge.on ? "Unknown: usage is process-local, so this page cannot read a cross-process balance." : "Off according to current configuration.",
-      owner, (input.meaningJudge.dailyCapUsd === null ? "" : "Configured daily cap: " + usd(input.meaningJudge.dailyCapUsd) + ". ") +
+      owner, (input.meaningJudge.dailyCapUsd === null ? "" : "Configured daily cap: " + usd(nanoUsd(input.meaningJudge.dailyCapUsd)) + ". ") +
       localUsd + " No reliable aggregate reader here."),
     row("person-reader", "Credits: Atlas named-person reading",
       "Unknown: the private database budget has no authorized balance reader on this page.", owner,
@@ -103,12 +113,13 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       env.ASKRIGOR_SECOND_READER === "on" ? "Switch on; effective configuration and usage unknown (usage is process-local)." : "Off according to current configuration.",
       owner, "Its configured provider and daily limits are separate; check provider funding and invoices."),
     row("gemini-scout", "Quota: Gemini video scout",
-      input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD / 1e9,
-        input.aiBudgetLeftNanoUsd === null ? null : input.aiBudgetLeftNanoUsd / 1e9, usd) : "Not configured for the unbilled route.",
+      input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
+        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, usd) : "Not configured for the unbilled route.",
       "Shared unbilled Gemini route, not purchased user dollars.",
       "Local priced-equivalent monthly allowance (00:00 UTC on the first day), not a provider invoice. " + unknown),
     row("gemini-video", "Quota: Gemini video reading",
-      input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS, input.videoSecondsLeft, seconds) : "Not configured for the unbilled route.",
+      input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
+        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, seconds) : "Not configured for the unbilled route.",
       "Shared unbilled Gemini route.", "Local daily video duration resets at midnight Pacific time. " + unknown),
     row("youtube", "Quota: YouTube API", input.youtube ? "Remaining API units unknown; consult the Google quota dashboard." : "No key configured here.", "Shared free quota.",
       "Daily API units are distinct from Gemini video time. Reset at midnight Pacific time; consult Google quota."),

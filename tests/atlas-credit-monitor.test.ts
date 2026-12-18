@@ -29,13 +29,33 @@ describe("private credit monitoring, no provider calls", () => {
   });
 
   it("distinguishes zero, low, exhausted, overrun, unknown and invalid units", () => {
-    expect(localAllowance(10, 10)).toEqual({ state: "available", remaining: 10, used: 0 });
-    expect(localAllowance(10, 2)).toEqual({ state: "low", remaining: 2, used: 8 });
-    expect(localAllowance(10, 0)).toEqual({ state: "exhausted", remaining: 0, used: 10 });
-    expect(localAllowance(10, -1)).toEqual({ state: "exhausted", remaining: 0, used: 11 });
+    expect(localAllowance(10, 0)).toEqual({ state: "available", remaining: 10, used: 0 });
+    expect(localAllowance(10, 8)).toEqual({ state: "low", remaining: 2, used: 8 });
+    expect(localAllowance(10, 10)).toEqual({ state: "exhausted", remaining: 0, used: 10 });
+    expect(localAllowance(10, 11)).toEqual({ state: "exhausted", remaining: 0, used: 11 });
     expect(localAllowance(0, 0)).toEqual({ state: "exhausted", remaining: 0, used: 0 });
-    for (const bad of [null, NaN, Infinity, 11]) expect(localAllowance(10, bad)).toEqual({ state: "unknown" });
+    for (const bad of [null, NaN, Infinity, -1, 0.5]) expect(localAllowance(10, bad)).toEqual({ state: "unknown" });
     expect(localAllowance(-1, 0)).toEqual({ state: "unknown" });
+  });
+
+  it("labels exact 80% and cent boundaries using whole nano-dollars", () => {
+    const input = {
+      gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3 },
+      youtube: false, ownerLibrary: false, redditReader: false,
+    };
+    const words = (cap: number, spent: number) => ownerCreditRowsFromEnv(
+      { ...input, researchPlanner: { on: true, dailyCapUsd: cap } },
+      { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fake" }, NOW, () => ledger("2026-09-03", spent),
+    ).find(row => row.id === "credit-planner")!.forYou;
+    for (const [cap, spent] of [[3, 2.4], [6, 4.8], [7, 5.6], [2, 1.6]]) {
+      expect(words(cap!, spent!)).toMatch(/^Low:/);
+      expect(words(cap!, spent! - 0.000000001)).toMatch(/^Available:/);
+    }
+    expect(words(3, 0.01)).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
+    expect(words(3, 2.99)).toBe("Low: $0.01 remaining; $2.99 used or reserved of $3.00.");
+    expect(words(3, 2.996)).toBe("Low: less than $0.01 remaining; $2.996 used or reserved of $3.00.");
+    expect(words(3, 0.004)).toContain("less than $0.01 used");
   });
 
   it("shows explicitly separate pools, labels local values and never claims provider balance", () => {
