@@ -391,6 +391,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     researchMenu: claimsResearchMenuSchema.optional()
       .describe("With plan_research, after a quick screen: the research target, the next tasks with their kind and " +
         "what each could change, and the person's allocation once given."),
+    commercial_benchmark: z.boolean().optional()
+      .describe("With plan_research, true for guidance on surprising commercial classifier comparisons."),
     // Owner answer 298b (13 Nov 2026): the person's own words, for AskRigor's own planning call on a dev account. Read
     // in memory for that call only; never signed, stored or logged.
     // Round 7 (13 Nov 2026): four of the five chats first sent them as a list, one message each, and were refused

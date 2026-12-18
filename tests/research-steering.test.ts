@@ -590,13 +590,6 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(words).toContain("A new fork that could change the conclusion comes back to the person through the menu: " +
       "call plan_research again with done, the new task and this result's menu_digest, leaving allocation out, and its " +
       "result says whether to ask now.");
-    for (const result of [allocated, autonomous]) {
-      for (const message of [planResearchText(result, new Set()), planNextStep(result)]) {
-        expect(message).toContain("later_inputs.benchmark_comparison");
-        expect(message).toContain("same inputs");
-      }
-    }
-    expect(asked).not.toContain("later_inputs.benchmark_comparison");
     expect(planResearchText(autonomous, new Set())).not.toContain("A new fork");
     for (const part of ["Before each task", WORDS_ARE_NOT_SIZES, adjustmentGuidance("flagged"),
       "later_inputs.community_leads"]) {
@@ -893,7 +886,6 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
         expect(words).toContain(WORDS_ARE_NOT_SIZES);
       }
       expect(framingGuidance(steering, undefined)).toContain(PEOPLE_FIRST_WHEN_USED);
-      expect(framingGuidance(steering, undefined)).toContain("main independent buyer reviews");
     }
   });
 
@@ -1033,6 +1025,36 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     const spent = await plan({ allocation: [{ task: 1, minutes: 5 }], done: [1] });
     expect(spent.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
     expect(text(spent)).toContain("1. Read the 2018 cohort's full text: could change the conclusion; about 1 to 3 min (done).");
+  });
+
+  it.each(["/mcp", "/mcp/claude"] as const)("limits benchmark instructions to declared comparisons going ahead on %s", async (surface) => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect(surface, "auth0|person");
+    const inspect = await manage({ action: "inspect" });
+    for (const words of [text(inspect), String(inspect.structuredContent?.plain_answer_request)]) {
+      expect(words).toContain("main independent buyer reviews");
+      expect(words).toContain("later_inputs.commercial_benchmark");
+    }
+    const plan = async (flag: boolean | undefined, changes: Partial<ResearchMenuInput> = {}) => {
+      const result = await manage({ action: "plan_research", later_inputs: {
+        ...(flag === undefined ? {} : { commercial_benchmark: flag }),
+        researchMenu: menu({ research_target: "How reliable are two commercial spam filters?",
+          tasks: [{ task: "Compare both published test results", kind: "full_text", could_change: "conclusion" }],
+          steering_could_help: false, ...changes }),
+      } });
+      expect(result.structuredContent).toMatchObject({ ok: true });
+      return [text(result), String(result.structuredContent?.next_step)];
+    };
+    for (const words of await plan(true)) {
+      expect(words).toContain("later_inputs.benchmark_comparison");
+      expect(words).toContain("same inputs");
+    }
+    for (const words of [...await plan(undefined), ...await plan(false), ...await plan(true, { lane: "light" }),
+      ...await plan(true, { steering_could_help: true })]) {
+      expect(words).not.toContain("later_inputs.benchmark_comparison");
+    }
+    expect((await manage({ action: "inspect", later_inputs: { commercial_benchmark: true } })).isError).toBe(true);
   });
 
   it.each(["/mcp", "/mcp/claude"] as const)("teaches the outside-health video input before the first planned reading on %s", async (surface) => {
@@ -2807,7 +2829,7 @@ describe("the light lane and the step aside of AskRigor's own plan (owner answer
   // Sentences of the usual go-ahead that are not exported on their own.
   const TASK_PROGRESS_WORDS = "Before each task, say in one line what you will read, how deep, and why.";
   const NEW_FORK_WORDS = "A new fork that could change the conclusion comes back to the person through the menu";
-  const LEFT_OUT = ["later_inputs.benchmark_comparison", PEOPLE_TASK_MISSING, READING_FIRST, TASK_PROGRESS_WORDS, NEW_FORK_WORDS, WORDS_ARE_NOT_SIZES,
+  const LEFT_OUT = [PEOPLE_TASK_MISSING, READING_FIRST, TASK_PROGRESS_WORDS, NEW_FORK_WORDS, WORDS_ARE_NOT_SIZES,
     "Go on now:", "The person chose autonomous research", "If the person stops you or changes direction",
     "Leads between people's reports and studies", adjustmentGuidance("flagged"), adjustmentGuidance("all")];
 

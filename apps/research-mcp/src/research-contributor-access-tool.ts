@@ -1105,7 +1105,18 @@ export const CALL_RECORD_SENTENCE = "When the person asks whether AskRigor recei
 const FRAMING_REQUEST = "With it, give later_inputs.framing: likely_question, the question the person most likely " +
   "means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and redirecting_questions, " +
   "up to three questions whose answers could change what to research (none when it is clear). The result says " +
-  "whether to ask the person before researching. " + FORM_PEOPLE_USE;
+  "whether to ask the person before researching. " +
+  "For practical commercial benchmarks within scope, check each exact product's main independent buyer reviews " +
+  "(e.g. Trustpilot) alongside performance tests. For surprising classifier comparisons, give plan_research " +
+  "later_inputs.commercial_benchmark true alongside researchMenu. " + FORM_PEOPLE_USE;
+
+// The model determines relevance. The final check compares only the declared figures.
+const BENCHMARK_CHECK = "For surprising commercial classifier comparisons within scope, check each product's " +
+  "independent reviews separately from performance. Compare versions, samples and thresholds. For one endpoint on " +
+  "the same inputs, give finalize_research later_inputs.benchmark_comparison as [{total (positive), " +
+  "negative_controls: boolean, periods_matched: boolean or null for one period, rows: [{product (same label as " +
+  "commercial_review_applicability), hits, percent (if shown, copy digits as decimal text), recount, rescored}]}]. Recount hits " +
+  "and rescore under a common alternative rule (null for unavailable recount or rescored). Report rank changes.";
 
 /**
  * Whether this connection's research calls will be accepted, and if not, why
@@ -1534,6 +1545,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (parsed.callsPage !== undefined) {
         return accessError("invalid_request", "later_inputs.callsPage goes only with action list_calls.");
       }
+      if (parsed.commercial_benchmark !== undefined && parsed.action !== "plan_research") {
+        return accessError("invalid_request", "later_inputs.commercial_benchmark goes only with action plan_research.");
+      }
       if (parsed.framing !== undefined && parsed.action !== "register_plain_answer") {
         return accessError("invalid_request", "later_inputs.framing goes only with action register_plain_answer.");
       }
@@ -1663,7 +1677,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount));
+          () => additionsWindowOpen(options, accountKey, devAccount), parsed.commercial_benchmark);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2938,6 +2952,7 @@ async function planResearchAction(
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
   additionsActive?: () => boolean,
+  commercialBenchmark = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3043,6 +3058,8 @@ async function planResearchAction(
     ? [`later_inputs.researchMenu.allocation: not used; ${PERSON_ANSWER_DECLARED}, which the call did not give`,
       ...reportedProblems]
     : reportedProblems;
+  const benchmark = commercialBenchmark && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false ? " " + BENCHMARK_CHECK : "";
   // AskRigor#477 stage 1 (Codex's red team of the instruction proposal, items 1 and 3): a research plan that goes on,
   // not a light look-up's, for an account a dossier can be saved for, asks for the dossier before the first final check,
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
@@ -3052,7 +3069,7 @@ async function planResearchAction(
   // sentence to load it.
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain);
+      problems, learnMode, chatGpt, plain) + benchmark;
     const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
     const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
@@ -3076,7 +3093,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${benchmark}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,

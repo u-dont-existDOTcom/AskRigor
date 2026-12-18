@@ -504,6 +504,8 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
     const name = snakeKey(key);
     // A test run's marker goes on beside the menu (withResearchMenuReading), never inside it.
     if (name === "findings_save") continue;
+    // Optional advice stays beside the menu and outside the signed task list.
+    if (key === "commercial_benchmark" && typeof value === "boolean") continue;
     const field = name === "allocation" || name === "done" || name === "menu_digest" || name === "person_answered"
       ? name : MENU_ALIASES[name];
     if (field !== undefined && value === null) continue;
@@ -515,7 +517,9 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
       moved.push([`later_inputs.${key}`, `researchMenu.${field}`]);
     } else ignored.push(`later_inputs.${key}`);
   }
-  return { later: { researchMenu: menu }, menu, ignored, moved };
+  const advice = Object.hasOwn(later, "commercial_benchmark") && typeof later.commercial_benchmark === "boolean"
+    ? { commercial_benchmark: later.commercial_benchmark } : {};
+  return { later: { researchMenu: menu, ...advice }, menu, ignored, moved };
 }
 
 /** What the result says about a menu read so (one sentence), or nothing when it was read as given. */
@@ -1082,17 +1086,6 @@ export const researchMenuShape = (accounting: boolean): string =>
   "field: allocation and done come only after the person answers or stops you, and menu_digest, as the last " +
   "plan_research result gave it, on every call after the first.";
 export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
-const BENCHMARK_SCREEN = "For practical commercial benchmark comparisons within scope, look early for each exact " +
-  "product's main independent buyer reviews (such as Trustpilot where relevant) alongside the tests. ";
-
-// The model determines relevance. The final check compares only the declared figures.
-const BENCHMARK_CHECK = "For surprising commercial classifier comparisons within scope, check each product's " +
-  "independent reviews separately from performance. Compare versions, samples and thresholds. For one endpoint on " +
-  "the same inputs, give finalize_research later_inputs.benchmark_comparison as [{total (positive), " +
-  "negative_controls: boolean, periods_matched: boolean or null for one period, rows: [{product (same label as " +
-  "commercial_review_applicability), hits, percent (if shown, copy digits as decimal text), recount, rescored}]}]. Recount hits " +
-  "and rescore under a common alternative rule (null for unavailable recount or rescored). Report rank changes.";
-
 /**
  * The screen, then the menu. The timing runs of 10 Nov 2026 (Codex, the 284 rule on the live build): the screens took 4
  * to 9 calls, and none of the 21 turns ended with the question AskRigor said to ask, so the screen says how short it is
@@ -1102,7 +1095,7 @@ const screenFirst = (accounting: boolean, plain = false): string =>
   "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
   "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
-  (accounting ? CLAIMS_AT_THE_SCREEN : "") + BENCHMARK_SCREEN + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
+  (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
   WORDS_ARE_NOT_SIZES + " Then call " +
   "manage_research_access with action plan_research and " + researchMenuShape(accounting) + " AskRigor gives each task a time " +
@@ -2478,7 +2471,6 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
         : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
       WORDS_ARE_NOT_SIZES,
-      BENCHMARK_CHECK,
       "Leads between people's reports and studies are part of the research when the question has both: when the " +
         "screen found something in people's reports that studies could check, or a study finding that people's " +
         "reports could check, and no task covers it, add that task (loop people_to_studies or studies_to_people), " +
@@ -2567,5 +2559,5 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
     ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +
-    ` ${BENCHMARK_CHECK}` + notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);
+    notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);
 }
