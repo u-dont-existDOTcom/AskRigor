@@ -460,7 +460,7 @@
       ],
       "who": "dev",
       "gates": "Only the authenticated connector owner on the development-account list receives a decision-only advisory after an ordinary non-light research menu; it cannot fetch, disclose or spend.",
-      "owner_answer": "Owner approved the bounded shadow draft, 18 Dec 2026 (docs/design-decisions/research.md#apify-source-fit-shadow).",
+      "owner_answer": "Chat “Apify Research Rule,” 18 Dec 2026 02:46:32 UTC: owner “yes” to the immediately preceding owner-only shadow build proposal, not activation (docs/design-decisions/research.md#apify-source-fit-shadow).",
       "since": null,
       "finished": "untested",
       "paid": "No server model or scraping call; the person's AI evaluates the hypothetical recommendation.",

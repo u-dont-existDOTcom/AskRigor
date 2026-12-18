@@ -52,7 +52,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 - [x] 5. Structured client delivery and precise owner/app scope.
 - [x] 6. Post-check delivery and observable read without telemetry.
 - [x] 7. Generic source language (no service name in the result).
-- [ ] 8. Source for original approval.
+- [x] 8. Source for original approval.
 - [ ] 9. Real composed-stack tests, registry, restack.
 
 
@@ -77,3 +77,5 @@ The optional field is appended only after the completed ordinary final check and
 For a separately approved isolated rehearsal, the observer compares the model-visible tool result (present, not delivered, or omitted for size, with the paired ordinary result/cap) and the final private reply. The note's marker is source-fit-r2: followed by a verdict and short reason, or source-fit-r2: READ_DECLINED for an explicit read acknowledgment without a verdict. Presence of a marker is a reported read, not proof of comprehension; no marker is unconfirmed, not refusal. A result unavailable to the model is a delivery miss, not a verdict miss. No new stored record, tool input or logging is needed. The frozen 24-question packet with independent model families and adjudication is the preferred first evaluation of judgment quality; a later live-client trial measures delivery/adherence, not accuracy. Neither has been run here.
 
 Both runtime reference forms use generic public-post source terminology; neither names a service or suggests invoking its connector. The internal switch and plan retain their historical names for maintainers.
+
+Approval provenance: chat “Apify Research Rule,” 18 Dec 2026, owner “yes” at 02:46:32 UTC to the preceding 02:33:01 UTC proposal for “on your account only, in shadow mode” asking “Do you approve implementing this limited test?” Recovered from the original conversation exchange; a direct chat permalink was not returned. This is build-only, not activation or a paid sample.
