@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the off-server AskRigor database copy every hour
+
+[Timer]
+OnCalendar=*-*-* *:40:00 UTC
+Persistent=true
+Unit=askrigor-offsite-backup-freshness.service
+
+[Install]
+WantedBy=timers.target

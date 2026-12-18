@@ -1,0 +1,31 @@
+[Unit]
+Description=Report an off-server backup failure to AskRigor's daily bug checker
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+StateDirectory=askrigor-offsite-backup-alert
+StateDirectoryMode=0700
+LoadCredential=issue-token:/etc/askrigor/research-record-backup-issue-token
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ExecStart=/opt/askrigor/living-evidence/monitor-offsite-backup.sh alert
+Restart=on-failure
+RestartSec=30min

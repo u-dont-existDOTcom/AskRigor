@@ -709,7 +709,8 @@ The coordinator must create that label in the repository before it can be used.
   production requirements
 - `../infra/living-evidence-production/README.md`: private VPS PostgreSQL,
   SELECT-only reader, curated stdin import, activation, acceptance, and rollback
-  runbook for production study-audit read-through
+  runbook for production study-audit read-through, and the off-server locked
+  daily copy ([owner decision 501b](design-decisions/privacy.md#offsite-backup)): install, owner steps and restore test
 - `privacy-data-map.md`: data classes, flows, exclusions, and handling
 - `owner-regressions.md`: the owner's reported regressions as synthetic prompts with pass criteria, run at
   every release and reported in three stages (loaded, executed, finalized)
