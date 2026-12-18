@@ -7,7 +7,7 @@ Test whether the person's own AI can identify **incremental** value from public 
 - Default off; require both the authenticated connector-owner subject and existing developer-account enrollment. No public mode. No settings changed in production.
 - Add only an optional advisory to successful non-light research menus, after the normal result, within the existing response-size limit. The calling AI evaluates it after the ordinary research; no added server model call, tool, execution path, raw payload or new telemetry.
 - Existing plan, protocol, permissions, final check, and mandatory research (including Forum Signal) remain intact. A shadow result is not permission to fetch, transmit, or spend; do not perform any additional action solely for the shadow assessment.
-- Ask the owner's AI to report a short hypothetical verdict in the private conversation, not in findings cards, dossiers or lesson reports. No new persistent storage. If the text does not fit, omit it rather than dropping any existing material.
+- The optional verdict belongs only in a separate note in the owner's private reply after the completed final check, outside the checked answer and without changing its required closing lines. It belongs in no tool input, including answer_draft, later_inputs.research_note, findings cards, dossiers, lesson reports and later calls. No new persistent storage; the app can retain its own chat, and AskRigor cannot guarantee that a misbehaving caller honors the reference. If the text does not fit, omit it rather than dropping any existing material.
 
 ## Semantic selection
 
@@ -39,7 +39,7 @@ Eight previously unseen synthetic question/baseline pairs were supplied by a sep
 
 Two diagnostic-inspired synthetic replays: (1) an otherwise adequate product guide with a decision-changing unusual failure still unresolved after free exact-scope searches merits hypothetical capped consideration if the public corpus is a plausible exact fit; (2) a platform corpus containing only reports from an adjacent version yields no strict incremental evidence and does not justify repeating the same sample. These replays exercise the source-fit and residual-value distinction, not independent retrieval.
 
-The reviewer checked the pushed implementation and found two consequential integration edge cases: optional setting evaluation could throw, and the research-menu reading wrapper could add its correction after the initial size check. Fix both by falling back to ordinary output and omitting solely the static optional block if final corrected content exceeds the budget. Confirm the boundary and reproduce the latter failure before the fix. No new telemetry; host storage is outside the advisory's control. A shadow-only verdict should not be written into any submitted/public record.
+The reviewer checked the pushed implementation and found two consequential integration edge cases: optional setting evaluation could throw, and the research-menu reading wrapper could add its correction after the initial size check. Fix both by falling back to ordinary output and omitting solely the static optional block if final corrected content exceeds the budget. Confirm the boundary and reproduce the latter failure before the fix. No new telemetry; host storage is outside the advisory's control. A shadow-only verdict belongs only in the reply after final check, never in any tool input or submitted/public record.
 
 Next: evaluate actual caller responses against matched baseline on an explicitly authorized, no-external-call shadow trial; pre-register the sample and judge unintended tool use, scope, false triggers/misses, latency and compliance with required existing steps. A later paid retrieval experiment, if chosen, is a separate approval.
 
@@ -47,7 +47,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 ## Claude round 1 fix ledger (18 Dec)
 - [x] 1. Owner-attributed reference rather than orders, with the plain form.
 - [x] 2. No advice steering ordinary research.
-- [ ] 3. Verdict only in private reply after final check, in no tool input.
+- [x] 3. Verdict only in private reply after final check, in no tool input.
 - [ ] 4. Disjoint verdicts and explicit uncertainty.
 - [ ] 5. Structured client delivery and precise owner/app scope.
 - [ ] 6. Post-check delivery and observable read without telemetry.
