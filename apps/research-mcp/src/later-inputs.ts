@@ -434,7 +434,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
       byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
       mode: z.enum(["inspect", "decision"]),
-    }).strict().optional().describe("With status and the exact proposalId, copy proposalPage.next unchanged to read the next exact JSON fragment."),
+      check: z.string().regex(/^[a-f0-9]{12}$/u),
+    }).strict().optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()

@@ -359,6 +359,7 @@ const proposalPageCursorSchema = z.object({
   viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
   byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   mode: z.enum(["inspect", "decision"]),
+  check: z.string().regex(/^[a-f0-9]{12}$/u),
 }).strict();
 type ProposalPageCursor = z.infer<typeof proposalPageCursorSchema>;
 
@@ -373,7 +374,12 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
     byteEndExclusive: z.number().int().positive(),
     totalBytes: z.number().int().positive(),
     json: z.string().min(1),
+    guidance: z.string(),
     next: proposalPageCursorSchema.optional(),
+    nextCall: z.object({
+      action: z.literal("status"), proposalId: z.string().uuid(),
+      later_inputs: z.object({ reviewPage: proposalPageCursorSchema }).strict(),
+    }).strict().optional(),
   }).strict().optional(),
   // Owner answers 229a and 231a: keep_for_research, show_on_pages and list_kept, runtime-only (owner answer 189a).
   kept: atlasKeptSchema.optional(),
@@ -453,6 +459,10 @@ export function createResearchContributionReviewHandler(
     if (parsed.reviewPage !== undefined && parsed.action !== "status") {
       return reviewError("invalid_request", "Use later_inputs.reviewPage only with status and the returned proposalId. " +
         "No review decision was recorded.");
+    }
+    if (parsed.reviewPage !== undefined && parsed.reviewPage.check !== pageMarkerCheck(parsed.reviewPage)) {
+      return reviewError("invalid_request", "The proposal review page marker check does not match. " +
+        "Copy the exact proposalPage.nextCall from the previous result, or call status without the marker to restart.");
     }
     if (isSharedAnswerReviewAction(parsed.action)) {
       return sharedAnswerReview(options.sharedAnswers, parsed.action, parsed.sharedAnswerId);
@@ -728,6 +738,12 @@ function successfulResult(
  */
 const OWNER_REVIEW_PAGE_BUDGET = MCP_RESULT_MAX_BYTES - 1_024;
 
+// A short transcription check, not an authorization token. The owner gate and current view hash still apply.
+function pageMarkerCheck(marker: Omit<ProposalPageCursor, "check">): string {
+  return createHash("sha256").update(JSON.stringify([marker.viewSha256, marker.byteStart, marker.mode]), "utf8")
+    .digest("hex").slice(0, 12);
+}
+
 function pageOwnerReviewProposal(
   full: CallToolResult, chatGpt: boolean, mode: ProposalPageCursor["mode"], cursor?: ProposalPageCursor,
 ): CallToolResult {
@@ -759,21 +775,23 @@ function pageOwnerReviewProposal(
       "or call status without it to start again.");
   }
   const make = (byteEndExclusive: number): CallToolResult => {
-    const next = byteEndExclusive < json.length ? { viewSha256, byteStart: byteEndExclusive, mode } : undefined;
+    const marker = { viewSha256, byteStart: byteEndExclusive, mode };
+    const next = byteEndExclusive < json.length ? { ...marker, check: pageMarkerCheck(marker) } : undefined;
+    const nextCall = next === undefined ? undefined : { action: "status" as const, proposalId: proposal.proposalId,
+      later_inputs: { reviewPage: next } };
+    const guidance = "Collect proposalPage.json unchanged, with the same viewSha256. First byteStart must be 0; " +
+      "each next byteStart must equal the previous byteEndExclusive, and the last byteEndExclusive must equal totalBytes. " +
+      "If any number or viewSha256 disagrees, discard fragments and call status with this proposalId and no reviewPage. " +
+      (nextCall === undefined ? "This is the final fragment. " :
+        "Call review_research_contribution with proposalPage.nextCall exactly as given. ") +
+      (mode === "decision" ? "The decision has already been recorded; do not repeat it."
+        : "Do not decide until all fragments have been read.");
     const page = { proposalId: proposal.proposalId, payloadSha256: proposal.payloadSha256, viewSha256,
       byteStart, byteEndExclusive, totalBytes: json.length, json: json.subarray(byteStart, byteEndExclusive).toString("utf8"),
-      ...(next === undefined ? {} : { next }) };
+      guidance, ...(next === undefined ? {} : { next, nextCall }) };
     const summary = full.content[0]?.type === "text" ? full.content[0].text : "";
     return {
-      content: [{ type: "text", text: summary + " This proposal is paged, not truncated. " +
-        "The exact proposal JSON fragment is proposalPage.json; collect fragments in byte order with the same " +
-        "viewSha256 and concatenate unchanged. " +
-        (next === undefined ? "This is the final fragment; verify all bytes were received." +
-            (mode === "decision" ? " The decision has already been recorded." : " Do so before deciding.")
-          : "Read the next fragment: call review_research_contribution with action status, this proposalPage.proposalId, " +
-            "and later_inputs.reviewPage equal to proposalPage.next. " +
-            (mode === "decision" ? "The decision has already been recorded; do not repeat it."
-              : "Do not decide until every fragment was read.")) }],
+      content: [{ type: "text", text: summary + " This proposal is paged, not truncated. " + guidance }],
       structuredContent: researchContributionReviewRuntimeOutputSchema.parse({
         ok: fields.ok, outcome: fields.outcome, canonicalEvidenceChangedByThisCall: false, proposalPage: page,
       }),
