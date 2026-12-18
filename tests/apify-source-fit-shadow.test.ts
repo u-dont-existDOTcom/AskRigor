@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apifySourceFitEnabledFor, APIFY_SOURCE_FIT_SHADOW, withApifySourceFitShadow }
+import { apifySourceFitEnabledFor, APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN, withApifySourceFitShadow }
   from "../apps/research-mcp/src/apify-source-fit-shadow.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
@@ -33,6 +33,16 @@ describe("source-fit shadow advisory", () => {
     expect(changed.structuredContent).toBe(baseline.structuredContent);
     expect(changed.content).toEqual([...baseline.content, { type: "text", text: APIFY_SOURCE_FIT_SHADOW }]);
     expect(JSON.stringify(baseline)).toBe(original);
+  });
+
+  it("uses the owner's reference language, including the plain form", () => {
+    const baseline = menu();
+    const plain = withApifySourceFitShadow(baseline, true, () => true, true);
+    expect(plain.content.at(-1)).toEqual({ type: "text", text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
+    for (const text of [APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN]) {
+      expect(text).toContain("owner");
+      expect(text).not.toMatch(/(?:^|[.!?]\s+)(?:Identify|Look for|Prefer|Do not|State|Give|Call)\b/u);
+    }
   });
 
   it("keeps the real serialized result within the client budget at the boundary", () => {

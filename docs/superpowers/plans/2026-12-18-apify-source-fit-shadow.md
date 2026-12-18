@@ -42,3 +42,15 @@ Two diagnostic-inspired synthetic replays: (1) an otherwise adequate product gui
 The reviewer checked the pushed implementation and found two consequential integration edge cases: optional setting evaluation could throw, and the research-menu reading wrapper could add its correction after the initial size check. Fix both by falling back to ordinary output and omitting solely the static optional block if final corrected content exceeds the budget. Confirm the boundary and reproduce the latter failure before the fix. No new telemetry; host storage is outside the advisory's control. A shadow-only verdict should not be written into any submitted/public record.
 
 Next: evaluate actual caller responses against matched baseline on an explicitly authorized, no-external-call shadow trial; pre-register the sample and judge unintended tool use, scope, false triggers/misses, latency and compliance with required existing steps. A later paid retrieval experiment, if chosen, is a separate approval.
+
+
+## Claude round 1 fix ledger (18 Dec)
+- [x] 1. Owner-attributed reference rather than orders, with the plain form.
+- [ ] 2. No advice steering ordinary research.
+- [ ] 3. Verdict only in private reply after final check, in no tool input.
+- [ ] 4. Disjoint verdicts and explicit uncertainty.
+- [ ] 5. Structured client delivery and precise owner/app scope.
+- [ ] 6. Post-check delivery and observable read without telemetry.
+- [ ] 7. Generic source language (no service name in the result).
+- [ ] 8. Source for original approval.
+- [ ] 9. Real composed-stack tests, registry, restack.

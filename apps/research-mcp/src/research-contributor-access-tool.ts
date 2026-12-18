@@ -1675,7 +1675,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           shadow = devFeatureEnabled(devAccount, () => options.apifySourceFitFor?.(auth.subject) === true);
         } catch { /* An optional advisory cannot fail the ordinary research result. */ }
         return withApifySourceFitShadow(result, shadow, (candidate) =>
-          clientResultBytes(withToolListNotice(candidate, input, options.toolListVersion, plainGuidance)) <= MCP_RESULT_MAX_BYTES);
+          clientResultBytes(withToolListNotice(candidate, input, options.toolListVersion, plainGuidance)) <= MCP_RESULT_MAX_BYTES, plainGuidance);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);

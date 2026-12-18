@@ -928,7 +928,7 @@ describe("Apify source-fit shadow on a research menu (offline)", () => {
     expect(off.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
     expect(on.structuredContent).toEqual(off.structuredContent);
     expect(on.content.slice(0, -1)).toEqual(off.content);
-    expect(on.content.at(-1)).toMatchObject({ type: "text", text: expect.stringContaining("Apify source-fit shadow") });
+    expect(on.content.at(-1)).toMatchObject({ type: "text", text: expect.stringContaining("Apify source-fit advisory") });
     expect(await run(true, false, true)).toEqual(off);
     expect(await run(false, true, true)).toEqual(await run(false, true, false));
     expect(await run(true, true, true, false)).toEqual(await run(true, true, false, false));
