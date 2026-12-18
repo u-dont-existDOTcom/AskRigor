@@ -73,7 +73,14 @@ describe("private credit monitoring, no provider calls", () => {
     }
     expect(words(3, 0.01)).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
     expect(words(3, 2.99)).toBe("Low: $0.01 remaining; $2.99 used or reserved of $3.00.");
-    expect(words(3, 2.996)).toBe("Low: less than $0.01 remaining; $2.996 used or reserved of $3.00.");
+    expect(words(3, 0.37245)).toBe("Available: $2.63 remaining; $0.37 used or reserved of $3.00.");
+    expect(words(3, 2.996)).toBe("Low: less than $0.01 remaining; $3.00 used or reserved of $3.00.");
+    expect(words(3, 2.994999999)).toBe("Low: less than $0.01 remaining; $2.99 used or reserved of $3.00.");
+    expect(words(3, 2.995)).toBe("Low: less than $0.01 remaining; $3.00 used or reserved of $3.00.");
+    // Rounding may display the same cents on either side of 80%, never merge their exact statuses.
+    expect(words(3, 2.399999999)).toBe("Available: $0.60 remaining; $2.40 used or reserved of $3.00.");
+    expect(words(3, 2.4)).toBe("Low: $0.60 remaining; $2.40 used or reserved of $3.00.");
+    expect(words(3, 3)).toBe("Exhausted: $0.00 remaining; $3.00 used or reserved of $3.00.");
     expect(words(3, 0.004)).toContain("less than $0.01 used");
     const video = ownerCreditRowsFromEnv({
       gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: 23600,
@@ -83,6 +90,19 @@ describe("private credit monitoring, no provider calls", () => {
     expect(video[0]?.id).toBe("credit-gemini-video");
     expect(video[0]?.forYou).toBe("Available: 6 hours 33 minutes 20 seconds remaining; 1 hour 26 minutes 40 seconds used or reserved of 8 hours.");
 
+  });
+
+  it("shows only dollars and cents for a Gemini allowance with one nano-dollar left", () => {
+    const input = {
+      gemini: true, aiBudgetLeftNanoUsd: 1, videoSecondsLeft: null,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null }, youtube: false, ownerLibrary: false, redditReader: false,
+    };
+    const scout = (left: number) => ownerCreditRowsFromEnv({ ...input, aiBudgetLeftNanoUsd: left }, {}, NOW)
+      .find(row => row.id === "credit-gemini-scout")!;
+    expect(scout(1).forYou).toBe("Low: less than $0.01 remaining; $50.00 used or reserved of $50.00.");
+    expect(scout(0).forYou).toBe("Exhausted: $0.00 remaining; $50.00 used or reserved of $50.00.");
+    expect(scout(1).limit).toContain("rounded to cents");
   });
 
   it("uses the real reviewer's enabled state and cap, including off and zero-cap cases", () => {

@@ -51,10 +51,10 @@ export function localAllowance(cap: number, used: number | null): LocalAllowance
 const nanoUsd = (amount: number) => Math.round(amount * 1e9);
 function usd(amount: number): string {
   if (amount > 0 && amount < 10_000_000) return "less than $0.01";
-  // Show fractional cents rather than round the used amount up to the cap.
-  const whole = Math.floor(amount / 1e9);
-  const fraction = String(amount % 1e9).padStart(9, "0").replace(/0+$/u, "").padEnd(2, "0");
-  return "$" + whole + "." + fraction;
+  // Round only the displayed amount to the nearest cent, half up. The
+  // allowance labels still use exact integer nano-dollars above.
+  const cents = Math.floor(amount / 10_000_000) + (amount % 10_000_000 >= 5_000_000 ? 1 : 0);
+  return "$" + Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
 }
 function seconds(amount: number): string {
   const parts = [[Math.floor(amount / 3600), "hour"], [Math.floor(amount % 3600 / 60), "minute"],
@@ -63,7 +63,7 @@ function seconds(amount: number): string {
 }
 const owner = "AskRigor’s owner, not individual research users.";
 const unknown = "Provider balance unknown. Confirm the actual balance in the provider's account dashboard.";
-const localUsd = "Today’s recorded spending, including money set aside for calls. These numbers may be out of date. They are not a provider bill or credit balance.";
+const localUsd = "Today’s recorded spending, including money set aside for calls. Dollar amounts are rounded to cents. These numbers may be out of date. They are not a provider bill or credit balance.";
 
 function row(id: string, name: string, forYou: string, whoPays: string, limit: string): AtlasFeatureRow {
   return { id: "credit-" + id, name, on: null, forYou, whoPays, limit };
@@ -123,7 +123,7 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
         input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, usd) : noAmounts("Not set up with a Gemini key that has billing turned off."),
       "Free Gemini access shared by AskRigor users.",
-      "AskRigor counts what these searches would cost if billed. Its limit starts over at midnight UTC on the first of each month. Check Google AI Studio usage and limits.");
+      "AskRigor counts what these searches would cost if billed. Dollar amounts are rounded to cents. Its limit starts over at midnight UTC on the first of each month. Check Google AI Studio usage and limits.");
   localRow("gemini-video", "Quota: Gemini video reading",
       input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
         input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, seconds) : noAmounts("Not set up with a Gemini key that has billing turned off."),
