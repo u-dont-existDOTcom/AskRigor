@@ -11,6 +11,14 @@ The earlier 52,241 and 50,621 figures counted both representations together;
 they were not the text-only view. As documented in docs/claude-connector.md,
 both at-cap proposals fit each client view and must remain whole. Only truly
 oversized proposals page; the large no-map review exercises that path.
+Measured again through the actual filed fixtures after the fix (UTF-8 bytes):
+
+| Filed fixture | ChatGPT combined | Text only | Structured only | Whole non-ChatGPT |
+|---|---:|---:|---:|---:|
+| At-cap study map | 26,220 | 26,160 | 26,081 | 55,687 |
+| At-cap review map | 25,410 | 25,350 | 25,271 | 53,659 |
+
+Both return the original, whole proposal and text.
 These measurements use actually staged, validated and filed test proposals,
 not a sample of production data; no production access was used.
 

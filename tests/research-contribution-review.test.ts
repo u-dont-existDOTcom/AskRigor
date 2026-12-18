@@ -13,6 +13,7 @@ import {
   prepareResearchContributionProposal,
   promotionFailureCode,
   sha256,
+  type CanonicalIdentityReader,
   type ContributionPrivacyBoundary,
   type LivingEvidenceContribution,
   type ResearchContributionProposalRecord,
@@ -246,8 +247,18 @@ describe("exact owner review proposal paging through the registered tool", () =>
       bytes += Buffer.byteLength(page.json);
       expect(page.byteEndExclusive).toBe(bytes);
       expect(++count).toBeLessThan(150);
-      if (!page.next) { expect(bytes).toBe(page.totalBytes); break; }
-      response = await review({ action: "status", proposalId: page.proposalId, later_inputs: { reviewPage: page.next } }, extra);
+      expect(page.guidance).toContain("First byteStart must be 0");
+      expect(page.guidance).toContain("each next byteStart must equal the previous byteEndExclusive");
+      expect(page.guidance).toContain("the last byteEndExclusive must equal totalBytes");
+      if (!page.next) {
+        expect(page.nextCall).toBeUndefined();
+        expect(bytes).toBe(page.totalBytes);
+        break;
+      }
+      // A structured-only client has no summary text. Use exactly the call the data part returned.
+      expect(page.guidance).toContain("Call review_research_contribution with proposalPage.nextCall exactly as given");
+      expect(page.nextCall).toEqual({ action: "status", proposalId: page.proposalId, later_inputs: { reviewPage: page.next } });
+      response = await review(page.nextCall!, extra);
     }
     expect(count).toBeGreaterThan(1);
     expect(createHash("sha256").update(joined, "utf8").digest("hex")).toBe(hash);
@@ -281,13 +292,96 @@ describe("exact owner review proposal paging through the registered tool", () =>
       reason: "Must not record a decision from a page request." }, auth(OWNER))).isError).toBe(true);
     expect((await service.inspect(proposal.proposalId))?.status).toBe("PENDING_REVIEW");
     const wrongOffset = { ...continuation, later_inputs: { reviewPage: { ...page.next!, byteStart: page.totalBytes } } };
-    expect((await review(wrongOffset, auth(OWNER))).structuredContent).toMatchObject({ error: { code: "invalid_request" } });
+    expect((await review(wrongOffset, auth(OWNER))).structuredContent).toMatchObject({
+      error: { code: "invalid_request", message: expect.stringContaining("marker check does not match") },
+    });
+    const exact = Buffer.from(JSON.stringify(await service.inspect(proposal.proposalId)), "utf8");
+    // A wrong but valid scalar boundary must still be refused by the transcription check.
+    let changedOffset = page.next!.byteStart + 1;
+    while ((exact[changedOffset]! & 0xc0) === 0x80) changedOffset++;
+    expect(changedOffset).toBeLessThan(exact.length);
+    for (const marker of [
+      { ...page.next!, byteStart: changedOffset },
+      { ...page.next!, mode: "decision" },
+      { ...page.next!, check: "0".repeat(12) },
+    ]) {
+      expect((await review({ ...continuation, later_inputs: { reviewPage: marker } }, auth(OWNER))).structuredContent)
+        .toMatchObject({ error: { code: "invalid_request", message: expect.stringContaining("marker check does not match") } });
+    }
+    // Recompute a valid check for a deliberately invalid offset: this exercises the independent UTF-8 guard.
+    const middle = exact.findIndex((byte) => (byte & 0xc0) === 0x80);
+    expect(middle).toBeGreaterThan(0);
+    const middleMarker = { ...page.next!, byteStart: middle,
+      check: createHash("sha256").update(JSON.stringify([page.viewSha256, middle, page.next!.mode]), "utf8").digest("hex").slice(0, 12) };
+    expect((await review({ ...continuation, later_inputs: { reviewPage: middleMarker } }, auth(OWNER))).structuredContent)
+      .toMatchObject({ error: { code: "invalid_request", message: expect.stringContaining("page offset is invalid") } });
     store.seed({ ...proposal, createdAt: "2026-09-01T02:58:00.000Z" });
     const stale = await review(continuation, auth(OWNER));
     expect(stale.structuredContent).toMatchObject({ error: { code: "payload_mismatch" } });
     const restarted = await review({ action: "status", proposalId: proposal.proposalId }, auth(OWNER));
     expect((restarted.structuredContent!.proposalPage as Page).byteStart).toBe(0);
     expect((restarted.structuredContent!.proposalPage as Page).viewSha256).not.toBe(page.viewSha256);
+  });
+
+  it("rereads canonical preflight for every pending page but continues the accepted store view without it", async () => {
+    const { proposal, service } = largeFixture();
+    const payload = proposal.payload as LivingEvidenceContribution;
+    const state: Awaited<ReturnType<CanonicalIdentityReader["readCanonicalIdentity"]>> = {
+      idempotency: null, manifests: [], run: null, topics: [], questions: [], frontiers: [], lanes: [],
+      contributionIds: [], passIds: [], candidates: [], candidateVersions: [], trails: [], trailVersions: [],
+      identifierCandidates: [], sourceVersions: [], freshnessPolicies: [], analysisVersionIds: [], claims: [],
+      topicLink: null, receiptVersions: [],
+      sourceFamilies: [{
+        familyId: "33333333-3333-4333-a333-333333333333", sourceKind: "study", identityHash: "2".repeat(64),
+        displayTitle: "A canonical title the payload does not repeat", identifiers: [{ scheme: "doi", value: "10.0000/owner-review" }],
+      }],
+      analyses: [{
+        analysisId: payload.analysis.analysisId, analysisKind: "study_method_audit", topicId: null,
+        sourceFamilyId: "33333333-3333-4333-a333-333333333333",
+      }],
+    };
+    let reads = 0;
+    const canonical: CanonicalIdentityReader = { readCanonicalIdentity: async () => { reads++; return state; } };
+    const review = createResearchContributionReviewHandler({ service, canonical, allowedReviewerSubjects: new Set([OWNER]) });
+    const expected = await service.inspect(proposal.proposalId, { canonical });
+    expect(expected?.preflight).not.toBeNull();
+    expect(expected?.related.canonical).not.toBeNull();
+    reads = 0;
+    async function collect(first: CallToolResult, mode: "inspect" | "decision") {
+      let response = first;
+      let json = "";
+      let count = 0;
+      for (;;) {
+        expect(response.isError).not.toBe(true);
+        const page = response.structuredContent!.proposalPage as Page;
+        expect(page.byteStart).toBe(Buffer.byteLength(json, "utf8"));
+        json += page.json;
+        expect(++count).toBeLessThan(150);
+        if (!page.next) {
+          expect(page.byteEndExclusive).toBe(page.totalBytes);
+          break;
+        }
+        expect(page.next.mode).toBe(mode);
+        const nextCall = page.nextCall!;
+        // This is the handler below the registered later_inputs adapter, so flatten that same one field.
+        response = await review({ action: nextCall.action, proposalId: nextCall.proposalId,
+          reviewPage: nextCall.later_inputs.reviewPage }, auth(OWNER));
+      }
+      expect(count).toBeGreaterThan(1);
+      return { view: JSON.parse(json), count };
+    }
+    const pending = await collect(await review({ action: "inspect", proposalId: proposal.proposalId }, auth(OWNER)), "inspect");
+    expect(pending.view).toEqual(expected);
+    expect(reads).toBe(pending.count);
+    reads = 0;
+    const accepted = await collect(await review({ action: "accept", proposalId: proposal.proposalId,
+      expectedPayloadSha256: proposal.payloadSha256, reason: "Reviewed every byte." }, auth(OWNER)), "decision");
+    expect(accepted.view).toEqual(await service.inspect(proposal.proposalId));
+    expect(accepted.view).toMatchObject({ status: "ACCEPTED", preflight: null, related: { canonical: null },
+      promotion: { status: "PENDING" } });
+    expect(reads).toBe(0);
+    expect((await service.inspect(proposal.proposalId, { canonical }))?.preflight).not.toBeNull();
+    expect(reads).toBe(1);
   });
 
   it("pages a large decision acknowledgement with read-only status, preserving the promotion intent", async () => {
