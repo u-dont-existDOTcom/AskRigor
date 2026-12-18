@@ -68,6 +68,8 @@ describe("source-fit shadow advisory", () => {
       expect(text).toContain("a login-only group counts as barred");
       expect(text).toContain("ordinary research actually examined the relevant free options");
       expect(text).toContain("A lack of a free search alone is not FREE_FIRST or NO_GAIN");
+      expect(text).toContain("a specific usable free route to the missing evidence counts as a free source");
+      expect(text).toContain("not an unresolved free source merely because its individual posts are free");
     }
   });
 
