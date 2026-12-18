@@ -36,5 +36,5 @@ No pricing, checkout configuration, new billing data retention, provider key, pu
 ## Claude round 2 review (#731)
 - [x] 1. A configured missing file (ENOENT) reads zero; no other error becomes zero. Both row outputs and a real absent file tested.
 - [x] 2. Display dollars and cents (nearest cent, half up; positive amounts below a cent say less than $0.01). Statuses still use exact integer nano-dollars; rounding is disclosed, and video units unchanged. Tests pin both review examples and adjacent thresholds.
-- [ ] 3. Meaning-judge limit describes only displayed information.
+- [x] 3. Meaning-judge text describes only the configured daily limit, or its unknown/off state; spending remains unknown. No ledger or provider balance inferred. Tests cover enabled, unknown cap, and off.
 - [ ] Optional: say when the reviewer switch is on but the runtime is off.

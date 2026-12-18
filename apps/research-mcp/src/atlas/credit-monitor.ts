@@ -132,8 +132,10 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
     ...withAmounts, ...withoutAmounts,
     row("meaning-judge", "Credits: meaning judge",
       input.meaningJudge.on ? "Unknown: AskRigor cannot read the total spent today for this feature." : "Off.",
-      owner, (input.meaningJudge.dailyCapUsd === null ? "" : "Daily spending limit: " + usd(nanoUsd(input.meaningJudge.dailyCapUsd)) + ". ") +
-      localUsd),
+      owner, !input.meaningJudge.on ? "No current spending allowance while off." :
+        input.meaningJudge.dailyCapUsd === null ? "Daily spending limit unknown." :
+          "Daily spending limit: " + usd(nanoUsd(input.meaningJudge.dailyCapUsd)) +
+          ". This is AskRigor’s configured limit, not the amount spent or a provider balance."),
     row("person-reader", "Credits: Atlas named-person reading",
       "Unknown: this page cannot read how much has been spent on named-person readings.", owner,
       "Money set aside for readings and final charges are recorded separately. This page cannot tell whether the feature is on or how much credit remains at the provider."),

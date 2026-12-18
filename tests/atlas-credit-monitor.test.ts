@@ -168,6 +168,23 @@ describe("private credit monitoring, no provider calls", () => {
     expect(localWords(() => { throw Error("unreadable"); })).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
   });
 
+  it("describes only the meaning judge configured limit, not spending numbers the row cannot read", () => {
+    const input = {
+      gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+      researchPlanner: { on: false, dailyCapUsd: null }, researchReviewer: { on: false, dailyCapUsd: null },
+      youtube: false, ownerLibrary: false, redditReader: false,
+    };
+    const judge = (on: boolean, dailyCapUsd: number | null) =>
+      ownerCreditRowsFromEnv({ ...input, meaningJudge: { on, dailyCapUsd } }, {}, NOW)
+        .find(row => row.id === "credit-meaning-judge")!;
+    expect(judge(true, 2).forYou).toBe("Unknown: AskRigor cannot read the total spent today for this feature.");
+    expect(judge(true, 2).limit).toBe("Daily spending limit: $2.00. This is AskRigor’s configured limit, not the amount spent or a provider balance.");
+    expect(judge(true, null).limit).toBe("Daily spending limit unknown.");
+    expect(judge(false, null).forYou).toBe("Off.");
+    expect(judge(false, null).limit).toBe("No current spending allowance while off.");
+    expect(judge(false, 2).limit).toBe(judge(false, null).limit);
+  });
+
   it("shows explicitly separate pools, labels local values and never claims provider balance", () => {
     const reads: string[] = [];
     const rows = ownerCreditRowsFromEnv({
