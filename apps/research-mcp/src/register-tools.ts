@@ -1864,10 +1864,15 @@ function defineResearchOperations(
         // Owner answer 249a, runtime only (owner answer 189a): what the record registered, beside the published data.
         const { registration, ...trial } = result.data;
         const content = { ...result, data: trial, ...(registration === undefined ? {} : { registration }) };
-        return clinicalTrialsToolResult(
-          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.`,
+        // A returned registration is a record read here, not a paper or an audited trial.
+        const receipt = result.access_status === "api_visible_complete" && result.error === undefined &&
+          result.pagination.returned === 1 && result.primary_identifier === nct_id
+          ? researchReceipt("clinical_trial_record", { nct: nct_id }) : undefined;
+        return withResearchReceipt(clinicalTrialsToolResult(
+          `ClinicalTrials.gov study ${nct_id} retrieval finished with access status ${result.access_status}.` +
+            (receipt === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialRecord, "part of the trial record read, not its posted results, not audited")}`),
           content
-        );
+        ), receipt);
       } catch (error) {
         return clinicalTrialsToolResult(
           `ClinicalTrials.gov study ${nct_id} retrieval failed; access status error.`,
@@ -6034,7 +6039,8 @@ function collectResearchOperations(
           candidate_list: callerListOutputSchema.optional(),
           candidate_list_issues: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional()
         })
-        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend(CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE)
+        : name === "fetch_clinical_trial" ? publishedOutputSchema.extend({
+            ...CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE, ...RESEARCH_RECEIPT_OUTPUT_SHAPE })
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === "validate_review_method_audit" ? reviewMethodAuditActionOutputSchema.extend({
