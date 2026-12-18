@@ -38,7 +38,8 @@ function seconds(amount: number): string {
   return parts.filter(([n]) => n > 0).map(([n, label]) => n + " " + label + (n === 1 ? "" : "s")).join(" ") || "0 seconds";
 }
 const owner = "AskRigor’s owner, not individual research users.";
-const unknown = "Provider balance unknown. Confirm the actual balance in the provider's account dashboard.";
+const unknown = "Provider balance unknown. Confirm the actual balance in the provider’s account dashboard.";
+const geminiUnavailable = "Gemini is unavailable here. Check the key, the no-billing declaration and the reading receipt setup.";
 const localUsd = "Today’s spending recorded by the running feature, including money set aside for calls. Dollar amounts are rounded to cents; when all are shown as dollar figures, the displayed remainder is the limit minus the displayed usage (never below zero). A restart can lose unsaved counts. These are not a provider bill or credit balance.";
 
 function row(id: string, name: string, forYou: string, whoPays: string, limit: string): AtlasFeatureRow {
@@ -101,19 +102,22 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       "The daily limit resets at midnight UTC.", localUsd);
   localRow("gemini-scout", "Quota: Gemini video scout",
       input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
-        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, "usd") : noAmounts("Not set up with a Gemini key that has billing turned off."),
+        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, "usd") : noAmounts(geminiUnavailable),
       "Free Gemini access shared by AskRigor users.",
       "AskRigor’s local limit starts over at midnight UTC on the first of each month. Check Google AI Studio usage and limits.",
       "AskRigor counts what these searches would cost if billed. Dollar amounts are rounded to cents; when all are shown as dollar figures, the displayed remainder is the limit minus the displayed usage (never below zero).");
   localRow("gemini-video", "Quota: Gemini video reading",
       input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
-        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, "seconds") : noAmounts("Not set up with a Gemini key that has billing turned off."),
+        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, "seconds") : noAmounts(geminiUnavailable),
       "Free Gemini access shared by AskRigor users.", "AskRigor’s daily video time limit starts over at midnight Pacific time. Check Google AI Studio usage and limits.");
   return [
     ...withAmounts, ...withoutAmounts,
     row("meaning-judge", "Credits: meaning judge",
-      input.meaningJudge.on ? "Unknown: AskRigor cannot read the total spent today for this feature." : "Off.",
+      !input.meaningJudge.on ? "Off." : input.meaningJudge.dailyCapUsd === 0
+        ? "No daily allowance configured; nothing can be spent."
+        : "Unknown: AskRigor cannot read the total spent today for this feature.",
       owner, !input.meaningJudge.on ? "No current spending allowance while off." :
+        input.meaningJudge.dailyCapUsd === 0 ? "No daily spending allowance configured." :
         input.meaningJudge.dailyCapUsd === null ? "Daily spending limit unknown." :
           "Daily spending limit: " + usd(nanoUsd(input.meaningJudge.dailyCapUsd)) +
           ". This is AskRigor’s configured limit, not the amount spent or a provider balance."),

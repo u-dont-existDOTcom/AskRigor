@@ -569,9 +569,9 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       (planner.enabled ? planner.dailyCapUsd ?? 0 : 0));
     return { ...features, ownerCreditRows: ownerCreditRowsFromEnv({
       ...features,
-      researchPlanner: { ...features.researchPlanner, usedUsd: planner.spentTodayUsd?.() ?? null },
+      researchPlanner: { ...features.researchPlanner, usedUsd: planner.enabled && planner.dailyCapUsd !== 0 ? planner.spentTodayUsd?.() ?? null : null },
       researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null,
-        usedUsd: reviewer.spentTodayUsd?.() ?? null },
+        usedUsd: reviewer.enabled && reviewer.dailyCapUsd !== 0 ? reviewer.spentTodayUsd?.() ?? null : null },
     }, env) };
   };
 }

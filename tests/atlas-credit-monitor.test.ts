@@ -335,6 +335,8 @@ describe("private credit monitoring, no provider calls", () => {
     expect(judge(true, 2).forYou).toBe("Unknown: AskRigor cannot read the total spent today for this feature.");
     expect(judge(true, 2).limit).toBe("Daily spending limit: $2.00. This is AskRigor’s configured limit, not the amount spent or a provider balance.");
     expect(judge(true, null).limit).toBe("Daily spending limit unknown.");
+    expect(judge(true, 0).forYou).toBe("No daily allowance configured; nothing can be spent.");
+    expect(judge(true, 0).limit).toBe("No daily spending allowance configured.");
     expect(judge(false, null).forYou).toBe("Off.");
     expect(judge(false, null).limit).toBe("No current spending allowance while off.");
     expect(judge(false, 2).limit).toBe(judge(false, null).limit);

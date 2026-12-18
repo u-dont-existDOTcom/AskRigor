@@ -44,3 +44,4 @@ No pricing, checkout configuration, new billing data retention, provider key, pu
 - [x] 2. A single hasAmounts decision gates amount-specific limit text as well as ordering. No amounts are described for off, unconfigured, unknown, zero-cap or unavailable rows.
 - [x] 3. The common paid-feature row logic distinguishes a switched-on but unavailable planner or reviewer from an off switch.
 - [x] 4. Rounded numeric remaining equals the shown cap minus the shown used amount (not below zero). Exact statuses and positive sub-cent wording stay unchanged; video time stays in whole seconds.
+- [x] 5. Gemini setup text covers the receipt configuration as well as the unbilled key; no zero-cap usage snapshot is requested; zero-cap meaning judge states nothing can be spent; curly apostrophe.

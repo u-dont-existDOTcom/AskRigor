@@ -236,6 +236,20 @@ describe("Your AskRigor features on the account page", () => {
       expect(featureOf(ownerPage.body, "credit-planner").forYou).toBe("Low: $0.60 remaining; $2.40 used or reserved of $3.00.");
       expect(featureOf(ownerPage.body, "credit-reviewer").forYou).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
       expect(ownerPage.body).not.toMatch(/fixture-(?:planner|reviewer)|1111111111111111|account_calls|synthetic-credential/);
+      // No aggregate requested where a running planner has a zero cap.
+      const zeroPlanner = plannerRuntime.createResearchPlanner({
+        env: { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
+          ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0" },
+        readFile: read, now: clock, client, log: () => {},
+      });
+      const zeroSpend = vi.spyOn(zeroPlanner, "spentTodayUsd");
+      plannerGetter.mockReturnValue(zeroPlanner);
+      read.mockClear();
+      const zeroPage = await f.get("/atlas/account", await f.signIn(OWNER));
+      expect(featureOf(zeroPage.body, "credit-planner").forYou).toBe("No daily allowance configured; nothing can be spent.");
+      expect(zeroSpend).not.toHaveBeenCalled();
+      expect(read).not.toHaveBeenCalled();
+
     } finally {
       plannerSpend.mockRestore();
       reviewerSpend.mockRestore();
@@ -678,6 +692,13 @@ describe("the features from the server's settings", () => {
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
         aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null, accountDailyCalls: null },
         ownerLibrary: false, sharedAnswers: false, findingsLibrary: false, devOnlyFeatures: REGISTRY_DEV_ONLY });
+      // A valid unbilled key without the receipt secret does not imply a problem with the key.
+      const missingReceipt = await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_FINALIZATION_SIGNING_SECRET: undefined })(true);
+      expect(missingReceipt.gemini).toBe(false);
+      for (const id of ["credit-gemini-scout", "credit-gemini-video"]) {
+        expect(missingReceipt.ownerCreditRows?.find(r => r.id === id)?.forYou)
+          .toBe("Gemini is unavailable here. Check the key, the no-billing declaration and the reading receipt setup.");
+      }
       // A ledger in an unsafe place cannot be read: null, and the page says so.
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_AI_BUDGET_LEDGER: "relative/ai-budget.json" })())
         .toMatchObject({ gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });
