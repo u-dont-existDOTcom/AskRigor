@@ -21,13 +21,13 @@ const SHADOW_VERDICTS =
 
 
 export const APIFY_SOURCE_FIT_SHADOW = [
-  "Apify source-fit advisory — reference for the owner's optional decision-only trial. The question after ordinary research is whether additional public platform-native reports could materially change a conclusion, qualification or decision, even if the baseline is adequate.",
+  "Public-post source-fit advisory — reference for the owner's optional decision-only trial. The question after ordinary research is whether additional public platform-native reports could materially change a conclusion, qualification or decision, even if the baseline is adequate.",
   SHADOW_CRITERIA,
   SHADOW_VERDICTS,
 ].join("\n");
 
 export const APIFY_SOURCE_FIT_SHADOW_PLAIN = [
-  "Apify source-fit advisory — the owner is testing whether public posts could add something important after the usual research, even if the answer is already adequate. This is optional and does not authorize any action.",
+  "Public-post source-fit advisory — the owner is testing whether public posts could add something important after the usual research, even if the answer is already adequate. This is optional and does not authorize any action.",
   SHADOW_CRITERIA,
   SHADOW_VERDICTS,
 ].join("\n");

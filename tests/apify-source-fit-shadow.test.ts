@@ -47,6 +47,8 @@ describe("source-fit shadow advisory", () => {
     expect(plain.structuredContent?.source_fit_advisory).toEqual({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
     for (const text of [APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN]) {
       expect(text).toContain("owner");
+      expect(text).toContain("Public-post source-fit advisory");
+      expect(text).not.toMatch(/apify/iu);
       expect(text).toContain("source-fit-r2: READ_DECLINED");
       expect(text).toContain("No marker means an unconfirmed read, not a refusal");
       expect(text).toContain("only in a separate note in the reply after the completed final check");

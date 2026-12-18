@@ -51,7 +51,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 - [x] 4. Disjoint verdicts and explicit uncertainty.
 - [x] 5. Structured client delivery and precise owner/app scope.
 - [x] 6. Post-check delivery and observable read without telemetry.
-- [ ] 7. Generic source language (no service name in the result).
+- [x] 7. Generic source language (no service name in the result).
 - [ ] 8. Source for original approval.
 - [ ] 9. Real composed-stack tests, registry, restack.
 
@@ -75,3 +75,5 @@ The coordinator's private 18 Dec review establishes that the Claude connector's 
 The optional field is appended only after the completed ordinary final check and its output construction, including the optional evidence panel. A final outer budget check omits only the field if it no longer fits. The existing planner's lane, if already requested, may exclude light/aside; this trial makes no additional lane or model call. The ordinary plan never contains this reference.
 
 For a separately approved isolated rehearsal, the observer compares the model-visible tool result (present, not delivered, or omitted for size, with the paired ordinary result/cap) and the final private reply. The note's marker is source-fit-r2: followed by a verdict and short reason, or source-fit-r2: READ_DECLINED for an explicit read acknowledgment without a verdict. Presence of a marker is a reported read, not proof of comprehension; no marker is unconfirmed, not refusal. A result unavailable to the model is a delivery miss, not a verdict miss. No new stored record, tool input or logging is needed. The frozen 24-question packet with independent model families and adjudication is the preferred first evaluation of judgment quality; a later live-client trial measures delivery/adherence, not accuracy. Neither has been run here.
+
+Both runtime reference forms use generic public-post source terminology; neither names a service or suggests invoking its connector. The internal switch and plan retain their historical names for maintainers.
