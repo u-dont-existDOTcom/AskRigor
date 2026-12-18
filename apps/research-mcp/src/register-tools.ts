@@ -585,6 +585,23 @@ function protocolPageRanges(parts: readonly ProtocolPart[], page: ReturnType<typ
   });
 }
 
+// The reader decides whether a study claim depends on awareness. The server never infers this
+// from a question or answer. On a combined request, show it only where the selected section ends (DesignClaimMatch).
+function designReadingAid(
+  protocol: ProtocolName, selector: string | undefined, sections: readonly ProtocolSection[], ranges: readonly ByteRange[]
+): string {
+  const name = "StudyDesignCapabilityMatrix";
+  if (protocol !== "hrp" || !selector?.split(",").some((part) => part.trim() === name)) return "";
+  const design = sections.find((section) => section.name === name);
+  if (!design || !ranges.some(([, end]) => end === design.byte_end_exclusive)) return "";
+  return "\nAskRigor study design note (not part of HRP's text). When a claim depends on what participants noticed or knew, the design " +
+    "can show what was checked and what remains unknown. Hiding the purpose of a study does not show whether " +
+    "participants noticed the exposure. A conspicuous cue makes recognition likely without measuring it. " +
+    "An unclear cue leaves recognition open. A claim that awareness " +
+    "explains or changes an exposure's effect needs evidence that the effect exists, from a comparison that " +
+    "holds other conditions constant, in the same study or another.";
+}
+
 /** A receipt for one page requires that page to contain every core section in full. */
 function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivered: readonly ByteRange[]): boolean {
   const core = sections.filter((section) => section.core);
@@ -1531,7 +1548,8 @@ function defineResearchOperations(
                 (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+              designReadingAid(protocol, section, sections, ranges),
             {
               ok: true,
               protocol,
@@ -1591,9 +1609,9 @@ function defineResearchOperations(
         }
         const textPage = protocolTextPage(scope, requestedPage);
         const offset = span?.byte_start ?? 0;
+        const ranges: ByteRange[] = [[offset + textPage.byte_start, offset + textPage.byte_end_exclusive]];
         (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
-          protocol, version: manifest.version, sha256: manifest.sha256,
-          ranges: [[offset + textPage.byte_start, offset + textPage.byte_end_exclusive]],
+          protocol, version: manifest.version, sha256: manifest.sha256, ranges,
         });
         const label = target !== undefined
           ? `${manifest.name} section ${target.name}`
@@ -1610,7 +1628,8 @@ function defineResearchOperations(
               (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
-            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
+            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`) +
+            designReadingAid(protocol, target?.name, sections, ranges),
           {
             ok: true,
             protocol,
