@@ -28,3 +28,12 @@ Used the existing table-facts tool-chain test harness (in-memory standard MCP se
 | PMC12833218 | 4 / 64 / 5 | 73,872 → 79,077 | 267,963 → 273,168 | 35,558 / 37,122 → 37,293 / 40,592 | 75,072 | 33,692 |
 
 The final guidance at F8 adds 1,735 UTF-8 bytes to structured content, 3,470 literal text-block bytes, and 5,205 bytes to serialized first/tool-reading total per paper. It is absent from continuations. The 34,000-byte route count is unchanged and not the actual MCP envelope size; the largest observed serialized result is 81,031 bytes. This is three real papers on a local standard surface, not a production latency/token estimate or proof for every paper/client. The temporary measurement harness was removed; this record is the only committed F9 change.
+
+### Review round 1 fix (Claude #735 comment 7835818119)
+
+Same draft at 789d232fb, exact-main comparison 3d17b6bf. These failures share the problem that a separator's shape does not determine a number's meaning; refuse ambiguity or require exact confirmation, not language-specific heuristics. One full gate after scoped red/green replay.
+
+- [x] F2: detached dash touching upper numeral could be its sign; skip, preserve actual dash-paired limits and ordinary signed intervals.
+- [ ] F5: require explicit per-reference sentence-stop declaration instead of assuming a decimal split is two counts.
+- [ ] F4: refuse both decimal conventions in a single check.
+- [ ] F8: distinct refusal when a supplied exact occurrence has an ambiguous numeric boundary; retain exact addressing.

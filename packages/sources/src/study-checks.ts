@@ -237,9 +237,12 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     });
     // Only the two explicitly selected limits may share a dash. The estimate,
     // both outer boundaries and all other comparisons still use the normal checks.
+    // A separated dash touching the following number can be its leading sign;
+    // do not consume it as the separator. A compact range, or a dash with
+    // whitespace after it, already has a separate delimiter.
     const dashed = c.kind === "interval" && locations.length === 3 &&
       !("detail" in locations[1]) && !("detail" in locations[2]) &&
-      exactPair(locations[1], locations[2], /^\s*[-–]\s*$/u);
+      exactPair(locations[1], locations[2], /^(?:[-–]\s*|\s+[-–]\s+)$/u);
     // A declared coverage total followed by a colon, whitespace and its first
     // selected part with following prose is a list introduction, not a generic ratio rule.
     const colon = c.kind === "coverage" && locations.length >= 3 &&

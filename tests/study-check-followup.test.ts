@@ -30,6 +30,24 @@ describe("follow-up F2: a dash between the declared interval limits", () => {
     expect(compare("HR 0.75 (95% CI 0.60" + dash + "0.94)", "interval", ["0.75", "0.60", "0.94"])).toMatchObject({ outcome: "compatible" });
     expect(compare("HR 0.98 (95% CI 1.02" + dash + "1.30)", "interval", ["0.98", "1.02", "1.30"])).toMatchObject({ outcome: "review", detail: "outside_after_rounding" });
   });
+  it("never consumes a detached leading sign as a separator between limits", () => {
+    for (const sign of ["-", "–", "−"]) {
+      const text = "difference -0.5 (95% CI -1.50 " + sign + "0.94)";
+      expect(compare(text, "interval", ["-0.5", "-1.50", "0.94"])).toMatchObject({
+        outcome: "skip", detail: "ambiguous_numeric_neighbour"
+      });
+      expect(compare(text, "interval", ["-0.5", "-1.50", sign + "0.94"])).toMatchObject({
+        outcome: "skip", detail: "ambiguous_numeric_neighbour"
+      });
+    }
+    for (const sep of [" to ", " - ", " – ", "-", "–", "- ", "– "]) {
+      expect(compare("difference -0.5 (95% CI -1.50" + sep + "-0.94)", "interval", ["-0.5", "-1.50", "-0.94"])).toMatchObject({
+        outcome: "review", detail: "outside_after_rounding"
+      });
+    }
+    for (const sep of [" -", " –"])
+      expect(compare("HR 0.75 (0.60" + sep + "0.94)", "interval", ["0.75", "0.60", "0.94"]).outcome).toBe("skip");
+  });
   it("retains ordinary intervals, signed limits and compound-expression refusals", () => {
     for (const s of ["0.60 to 0.94", "0.60, 0.94", "0.60; 0.94"])
       expect(compare("HR 0.75 (" + s + ")", "interval", ["0.75", "0.60", "0.94"]).outcome).toBe("compatible");
