@@ -3,7 +3,7 @@
 export const BARE_SOURCE_URL = String.raw`https?://[^\s<>\u0000-\u0005]+`;
 
 // A possible sentence suffix is a reason to ask for a delimiter, never a reason to cut an address.
-function possibleSentenceEnd(link: string): number {
+export function possibleSentenceEnd(link: string): number {
   let end = link.length;
   let balance = 0;
   for (const character of link) {
@@ -19,18 +19,22 @@ function possibleSentenceEnd(link: string): number {
   return end;
 }
 
-/** Gemini's bound: a shorter exact match must reach the first non-ASCII letter in the trailing letter/mark
- * run. If punctuation interrupts the run, keep the candidate intact and allow an exact match at or after
- * its first non-ASCII character. An ASCII sentence suffix likewise gives only a bound, not a destination. */
+/** Gemini's earliest possible end: the first non-ASCII character or the start of the final ASCII
+ * sentence marks, whichever comes first. The bound is not itself a settled address. */
 export function bareBoundaryBound(candidate: string): number | undefined {
   const end = possibleSentenceEnd(candidate);
-  let from = end;
-  for (const character of [...candidate.slice(0, end)].reverse()) {
-    if (!/[\p{L}\p{M}]/u.test(character)) break;
-    from -= character.length;
-  }
-  const first = candidate.slice(from, end).search(/[^\x00-\x7f]/u);
-  if (first >= 0) return from + first;
   const nonAscii = candidate.search(/[^\x00-\x7f]/u);
-  return nonAscii >= 0 ? nonAscii : end < candidate.length ? end : undefined;
+  const bound = Math.min(nonAscii >= 0 ? nonAscii : Infinity, end < candidate.length ? end : Infinity);
+  return Number.isFinite(bound) ? bound : undefined;
+}
+
+/** A shorter known address must not cut between two ASCII letters or digits (Auto|bahnbrücke). */
+export function splitsAsciiWord(candidate: string, at: number): boolean {
+  return /[A-Za-z0-9]/u.test(candidate[at - 1] ?? "") && /[A-Za-z0-9]/u.test(candidate[at] ?? "");
+}
+
+/** A declaration already gives the exact end; test the longest first and apply the bound at the cut. */
+export function declaredBareAddress(candidate: string, declared: readonly string[], bound: number): string | undefined {
+  return declared.find((source) => source.length >= bound && candidate.startsWith(source) &&
+    !splitsAsciiWord(candidate, source.length));
 }

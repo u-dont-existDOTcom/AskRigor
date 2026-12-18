@@ -5,7 +5,13 @@ import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { BARE_SOURCE_URL } from "./bare-source-url.js";
 import { LINK_CLOSE, LINK_OPEN, LINK_TARGET, NOT_PROSE } from "./displayed-prose.js";
 
-const markdown = new MarkdownIt({ html: true }).use(footnote);
+const makeMarkdown = () => new MarkdownIt({ html: true }).use(footnote);
+const markdown = makeMarkdown();
+// Use the same parser's named rules, via the public Ruler API, to probe genuine inline constructs.
+// A second ruler selects the probes without disabling any rules of the renderer.
+const probeMarkdown = makeMarkdown();
+probeMarkdown.inline.ruler.enableOnly(["link", "image", "backticks", "footnote_ref", "footnote_inline", "autolink", "html_inline"]);
+const constructRules = probeMarkdown.inline.ruler.getRules("");
 // Entries use the spelling in the answer, including Unicode and percent escapes.
 markdown.normalizeLink = (url) => url;
 // markdown-it's text rule stops at the colon after the scheme. Consume the remaining bare address as
@@ -19,18 +25,32 @@ markdown.inline.ruler.before("emphasis", "verbatim_bare_url", (state, silent) =>
   const start = state.pos - scheme.length;
   const matched = bare.exec(state.src.slice(start, state.posMax))?.[0];
   if (matched === undefined) return false;
-  let address = matched;
-  // Leave a possible closing Markdown marker to markdown-it, which removes it only if paired with an opener.
-  // An unmatched marker or one inside the destination remains literal, including a final underscore or tilde.
-  const closing = /([*_~])[*_~]*(?=[.,;:!?"'\x60)\]]*$)/u.exec(matched);
-  if (closing !== null) {
-    const at = start + closing.index;
-    const marker = closing[1]!.charCodeAt(0);
-    if (state.delimiters.some((delimiter) => delimiter.marker === marker && delimiter.open) &&
-        state.scanDelims(at, marker !== "_".charCodeAt(0)).can_close) {
-      address = matched.slice(0, closing.index);
+  let length = matched.length;
+  const saved = state.pos;
+  for (let offset = scheme.length + 3; offset < matched.length; offset++) {
+    const at = start + offset;
+    const marker = state.src.charCodeAt(at);
+    // Leave closing marker runs to markdown-it wherever its delimiter rule can pair them.
+    if ((marker === 0x2a || marker === 0x5f || marker === 0x7e) && state.src.charCodeAt(at - 1) !== marker &&
+        state.delimiters.some((delimiter) => delimiter.marker === marker && delimiter.open) &&
+        state.scanDelims(at, marker !== 0x5f).can_close) {
+      length = offset;
+      break;
+    }
+    // Silent parser rules decide whether Markdown begins here; address punctuation alone does not.
+    state.pos = at;
+    let parses: boolean;
+    try {
+      parses = constructRules.some((rule) => rule(state, true));
+    } finally {
+      state.pos = saved;
+    }
+    if (parses) {
+      length = offset;
+      break;
     }
   }
+  const address = matched.slice(0, length);
   if (address.length <= scheme.length + 3) return false;
   state.pending += address.slice(scheme.length);
   state.pos = start + address.length;

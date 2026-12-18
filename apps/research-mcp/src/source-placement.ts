@@ -1,3 +1,4 @@
+import { bareBoundaryBound, declaredBareAddress, possibleSentenceEnd } from "./bare-source-url.js";
 import { untraceableCitationMarkers } from "./citation-markers.js";
 import { displayedProse } from "./displayed-prose.js";
 import { askRigorAddress, draftLinks } from "./own-account-readings.js";
@@ -108,6 +109,19 @@ export interface DraftPlacement {
 
 const isLink = (source: string): boolean => /^https?:\/\//iu.test(source);
 
+/** Measurement only: without receipts, prefer an exact declaration; otherwise retain main's
+ * prior placement-measure trimming approximation, so distinct Unicode paths do not collapse to
+ * one host. This heuristic never classifies a source, enters the final check or holds an answer. */
+export function placementBareAddress(candidate: string, declared: readonly string[] = []): string {
+  const bound = bareBoundaryBound(candidate);
+  if (bound === undefined) return candidate;
+  const exact = declaredBareAddress(candidate, declared, bound);
+  if (exact !== undefined) return exact;
+  const separator = candidate.search(/[\p{Pi}\p{Pf}،（）［］｛｝〈〉《》「」『』【】〔〕、。，．！？：；]/u);
+  const run = separator < 0 ? candidate : candidate.slice(0, separator);
+  return run.slice(0, possibleSentenceEnd(run));
+}
+
 /** The sources a saved draft uses as evidence, each with its labels and reading words, and where its reading sits. */
 export function draftPlacement(draft: PlacementDraft, index = 0, atlasPublicOrigin?: string): DraftPlacement {
   const text = draft.answer_draft;
@@ -119,7 +133,8 @@ export function draftPlacement(draft: PlacementDraft, index = 0, atlasPublicOrig
   const keySources = draft.key_sources ?? [];
   const keyLinked = (link: string) => keySources.some(({ id }) => id.trim() !== "" &&
     link.toLowerCase().includes(id.trim().toLowerCase()));
-  const links = [...new Set(draftLinks(displayedProse(text, true)))]
+  const declared = [...new Set(entries.map(({ source }) => source.trim()))].sort((a, b) => b.length - a.length);
+  const links = [...new Set(draftLinks(displayedProse(text, true), (candidate) => placementBareAddress(candidate, declared)))]
     .filter((link) => !askRigorAddress(link, atlasPublicOrigin));
   const unrecorded = draft.unrecorded ?? [...links.filter((link) => !keyLinked(link)),
     ...untraceableCitationMarkers(text)];

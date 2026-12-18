@@ -15,6 +15,8 @@ import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts
 import {
   ANSWER_READING_LABELS, OWN_READING_LABELS, OWN_READINGS, ownBracketWords
 } from "../apps/research-mcp/src/source-reading.js";
+import { placementBareAddress } from "../apps/research-mcp/src/source-placement.js";
+import { bareAddressCases, supplementalBareAddressCases, type BareAddressCase } from "./fixtures/bare-address-round2.js";
 import { SOURCE_READING_SHAPE_NOTE } from "../apps/research-mcp/src/later-inputs.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 
@@ -699,11 +701,75 @@ describe("any language and field", () => {
   });
 });
 
+// Round 2: use real signed receipts and the actual finalization gate rather than a URL/receipt-store sketch.
+describe("round 2 bare addresses", () => {
+  const forum = "https://forum.example.org/t/invented-routine/42";
+  const reddit = "https://www.reddit.com/r/supplements/comments/abc123/magnesium_and_sleep/";
+  const publisherDOI = "10.1056/nejmoa2034577";
+  const round2 = ({ name, body, declared }: BareAddressCase, added: readonly string[] = []) => {
+    const receipts = [audit, sign("study_audit", { pmid: "12345678", content: "b".repeat(16) }),
+      sign("study_audit", { doi: "10.1016/j.cell.2020.01.001", content: "c".repeat(16) }),
+      sign("study_audit", { pmcid: "PMC1234567", content: "d".repeat(16) }),
+      ...(!name.startsWith("1c ") ? [
+        sign("literature_search", { src: "ctgov", q: "x", ret: 1, ids: ["NCT01234567"] }),
+        ...(/^#(?:20|21|22) /u.test(name) ? [] : [sign("clinical_trial_record", { nct: "NCT01234567" })])
+      ] : []),
+      sign("youtube_video_metadata", { video: "dQw4w9WgXcQ", access: "complete" }),
+      ...[forum, reddit, "https://forum.example.org/t/法令/42"].map((source) => sign("forum_thread_read", { u: forumThreadDigest(source),
+        n: 900, v: "page", e: "1", pv: "0", pa: "0" }))];
+    const entries = [...new Set([...declared, ...added])].map((source) =>
+      ({ source, reading: "own_search_result", quote: SEARCH_ONLY }));
+    const key = name.startsWith("#28 ");
+    if (key) receipts.push(sign("study_audit", { doi: publisherDOI, content: "e".repeat(16) }));
+    return check({ receipts, answer_draft: draft(STUDY, body, SEARCH_ONLY,
+      ...(key ? ["Other study (" + AUDITED + ")."] : [])),
+      later_inputs: withEntries(...entries, ...(key ? [{ source: publisherDOI, reading: "full_text_audited", quote: AUDITED }] : [])),
+      ...(key ? { key_sources: [
+        { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: publisherDOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Other study" }
+      ] } : {})
+    });
+  };
+
+  // Point A is held pending the coordinator's confirmation; exercise all cases independent of
+  // the two-spelling outcome and entry wording now. The full fixture table also pins the A cases.
+  const independent = [
+    ...bareAddressCases.filter(({ name }) =>
+      /^(?:#(?:10|11|12|13|14|15|17|18|19|20|21|27|29|33|34|36|37|39|41|42|45|46) |1[abdef] |2a |C[1-8] |B[12] |M[1-6] |S3 )/u.test(name)),
+    ...supplementalBareAddressCases.filter(({ name }) =>
+      /^(?:same-script |language .*: declared$|1c |2c |6a |6b |zh declared|zh comma|ja fetched trial|ja PubMed|hi danda declared|ar question mark declared|ru comma and space declared|th space)/u.test(name))
+  ];
+  it.each(independent)("$name", (row) => {
+    const first = round2(row);
+    if (row.missing.length === 0) passes(first);
+    else {
+      const step = held(first);
+      for (const source of row.missing) expect(step).toContain(source);
+      passes(round2(row, row.missing));
+    }
+    expect(first.own_reading?.linked).toBe(row.links + 1);
+  });
+
+  it.each(bareAddressCases.filter(({ name }) => /^(?:#43 |#44 |B3 |S[12] )/u.test(name)))(
+    "settled first address never hides the next address or cuts an ASCII word: $name", (row) => {
+      const first = round2(row);
+      expect(first.status).toBe("not_ready");
+      // At this checkpoint the wording of the missing-source step is held for A. The false
+      // pass itself must be gone, and an exact declaration must repair the answer.
+      expect(first.next_steps.some((step) => step.includes("address"))).toBe(true);
+      const repaired = round2(row, row.missing);
+      passes(repaired);
+      expect(repaired.own_reading?.linked).toBe(row.links + 1);
+      expect(repaired.own_reading?.readings.map(({ source }) => source)).toEqual(expect.arrayContaining(row.missing));
+    });
+});
+
 describe("the links 1c reads", () => {
-  it("takes a Markdown link's destination exactly, whatever follows it, and a bare address to its space", () => {
+  it("takes a Markdown destination exactly and trims a bare candidate for the placement measure", () => {
     expect(draftLinks(["\u0002ブログ\u0003https://blog.example.org/a\u0004（検索結果のみ）",
-      "See https://plain.example.net/b. Or \u0002https://label.example.com\u0003https://target.example.com/c\u0004."]))
-      .toEqual(["https://blog.example.org/a", "https://plain.example.net/b.", "https://target.example.com/c"]);
+      "See https://plain.example.net/b. Or \u0002https://label.example.com\u0003https://target.example.com/c\u0004."],
+    (candidate) => placementBareAddress(candidate)))
+      .toEqual(["https://blog.example.org/a", "https://plain.example.net/b", "https://target.example.com/c"]);
   });
 });
 

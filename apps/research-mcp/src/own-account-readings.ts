@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BARE_SOURCE_URL, bareBoundaryBound } from "./bare-source-url.js";
+import { BARE_SOURCE_URL, bareBoundaryBound, declaredBareAddress } from "./bare-source-url.js";
 import { BRACKET_FORM } from "./full-protocol.js";
 import { atlasOrigin } from "./atlas/lookup-tool.js";
 import { joinRules, rule, type CheckRule } from "./check-rules.js";
@@ -98,7 +98,8 @@ const PLACE = "\u0005";
 /**
  * Every web address the draft's shown lines link, in order: a Markdown link's destination exactly as written (whatever
  * follows it, in any script), and maximal bare candidates up to a structural delimiter. The resolver settles
- * ambiguous candidates; without a resolver this only enumerates candidates (for measurements and fixtures).
+ * ambiguous candidates, and scanning resumes from a settled end. Without a resolver this only enumerates candidates
+ * (for fixtures).
  * A link's own text is not read for addresses, as the check reads links (linkTargets).
  */
 export function draftLinks(lines: readonly string[],
@@ -121,9 +122,16 @@ export function draftLinks(lines: readonly string[],
       } else if (character !== PLACE) parts.push(character);
     }
     const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|${BARE_SOURCE_URL}`, "giu");
-    for (const [found, index] of parts.join("").matchAll(pattern)) {
-      const link = index === undefined ? resolveBare(found) : marked[Number(index)]!.trim();
-      if (link !== undefined && /^https?:\/\/[^\s]/iu.test(link)) links.push(link);
+    const text = parts.join("");
+    for (let found; (found = pattern.exec(text)) !== null;) {
+      const index = found[1];
+      const candidate = found[0];
+      const link = index === undefined ? resolveBare(candidate) : marked[Number(index)]!.trim();
+      if (link !== undefined && /^https?:\/\/[^\s]/iu.test(link)) {
+        links.push(link);
+        // A settled shorter address leaves neighboring prose, which may include another address.
+        if (index === undefined && link.length < candidate.length) pattern.lastIndex = found.index + link.length;
+      }
     }
   }
   return links;
@@ -150,7 +158,7 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   const resolveBare = (candidate: string): string | undefined => {
     const bound = bareBoundaryBound(candidate);
     if (declared.includes(candidate) || bound === undefined || askRigorAddress(candidate, input.atlasPublicOrigin)) return candidate;
-    const exact = declared.find((source) => source.length >= bound && candidate.startsWith(source));
+    const exact = declaredBareAddress(candidate, declared, bound);
     if (exact !== undefined) return exact;
     // The bound can itself match an exact recorded identity (e.g. an NCT or PMID followed by prose).
     // Do not search arbitrary substrings. A receipt's canonicalization may match both spellings;
