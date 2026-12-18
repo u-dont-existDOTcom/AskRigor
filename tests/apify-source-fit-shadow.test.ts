@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apifySourceFitEnabledFor, APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN, withApifySourceFitShadow }
   from "../apps/research-mcp/src/apify-source-fit-shadow.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 
 const owner = "auth0|synthetic-owner";
@@ -25,20 +25,25 @@ describe("source-fit shadow advisory", () => {
     expect(apifySourceFitEnabledFor(owner, { ...env, ASKRIGOR_OAUTH_ALLOWED_SUBJECT: undefined })).toBe(false);
   });
 
-  it("adds just advisory text without mutating the plan or prior content", () => {
+  it("adds just one structured advisory field without mutating the plan or prior content", () => {
     const baseline = menu();
     const original = JSON.stringify(baseline);
     const changed = withApifySourceFitShadow(baseline, true, () => true);
     expect(changed).not.toBe(baseline);
-    expect(changed.structuredContent).toBe(baseline.structuredContent);
-    expect(changed.content).toEqual([...baseline.content, { type: "text", text: APIFY_SOURCE_FIT_SHADOW }]);
+    expect(changed.content).toBe(baseline.content);
+    expect(changed.structuredContent).toEqual({ ...baseline.structuredContent,
+      source_fit_advisory: { reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW } });
+    const copied = resultForClient("manage_research_access", changed, false).content.at(-1);
+    expect(copied?.type).toBe("text");
+    expect(JSON.parse((copied as { text: string }).text)).toEqual(changed.structuredContent);
+    expect(resultForClient("manage_research_access", changed, true)).toBe(changed);
     expect(JSON.stringify(baseline)).toBe(original);
   });
 
   it("uses the owner's reference language, including the plain form", () => {
     const baseline = menu();
     const plain = withApifySourceFitShadow(baseline, true, () => true, true);
-    expect(plain.content.at(-1)).toEqual({ type: "text", text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
+    expect(plain.structuredContent?.source_fit_advisory).toEqual({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
     for (const text of [APIFY_SOURCE_FIT_SHADOW, APIFY_SOURCE_FIT_SHADOW_PLAIN]) {
       expect(text).toContain("owner");
       expect(text).toContain("only in a separate note in the reply after the completed final check");

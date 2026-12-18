@@ -36,7 +36,7 @@ import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
-import { apifySourceFitEnabledFor } from "./apify-source-fit-shadow.js";
+import { apifySourceFitEnabledFor, sourceFitAdvisorySchema } from "./apify-source-fit-shadow.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
   senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -6004,7 +6004,7 @@ function collectResearchOperations(
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional() })
-        : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
+        : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema.extend({ source_fit_advisory: sourceFitAdvisorySchema.optional() })
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
         : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"

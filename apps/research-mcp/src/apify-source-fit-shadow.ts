@@ -1,4 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { z } from "zod";
 
 /** Exact owner login, in addition to the handler's existing authenticated dev-account gate. No public mode. */
 export function apifySourceFitEnabledFor(subject: string, env = process.env): boolean {
@@ -31,25 +32,30 @@ export const APIFY_SOURCE_FIT_SHADOW_PLAIN = [
   SHADOW_VERDICTS,
 ].join("\n");
 
-// Static block identities: even identical ordinary text is never removed.
-const shadowBlock = Object.freeze({ type: "text" as const, text: APIFY_SOURCE_FIT_SHADOW });
-const plainShadowBlock = Object.freeze({ type: "text" as const, text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
-const isShadowBlock = (block: CallToolResult["content"][number]) => block === shadowBlock || block === plainShadowBlock;
+// The runtime field is copied into text by resultForClient where needed. No separate
+// duplicate text block, and no change to the published tool-list schema.
+export const sourceFitAdvisorySchema = z.object({ reference: z.literal("source-fit-r2"), text: z.string() }).strict();
+const advisory = Object.freeze({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW });
+const plainAdvisory = Object.freeze({ reference: "source-fit-r2", text: APIFY_SOURCE_FIT_SHADOW_PLAIN });
 
 /** Do not displace, modify or truncate required output for this optional advisory. */
 export function withApifySourceFitShadow(result: CallToolResult, enabled: boolean,
   fits: (candidate: CallToolResult) => boolean, plainGuidance = false): CallToolResult {
   if (!enabled || result.isError || result.structuredContent?.ok !== true) return result;
   const menu = result.structuredContent.researchMenu as { next?: unknown; lane?: unknown } | undefined;
-  if (menu?.next !== "go_on" || menu.lane === "light") return result;
-  const candidate: CallToolResult = { ...result, content: [...result.content, plainGuidance ? plainShadowBlock : shadowBlock] };
+  if (menu?.next !== "go_on" || menu.lane === "light" || Object.hasOwn(result.structuredContent, "source_fit_advisory")) return result;
+  const candidate: CallToolResult = { ...result, structuredContent: {
+    ...result.structuredContent, source_fit_advisory: plainGuidance ? plainAdvisory : advisory,
+  } };
   try { return fits(candidate) ? candidate : result; } catch { return result; }
 }
 
-/** Recheck after outer menu-reading corrections have added required text and structured problems. */
+/** Recheck after outer corrections; only remove the static advisory we actually added. */
 export function withoutOversizeApifySourceFitShadow(result: CallToolResult,
   fits: (candidate: CallToolResult) => boolean): CallToolResult {
-  if (!result.content.some(isShadowBlock)) return result;
+  const value = result.structuredContent?.source_fit_advisory;
+  if (value !== advisory && value !== plainAdvisory) return result;
   try { if (fits(result)) return result; } catch { /* Omit the optional block. */ }
-  return { ...result, content: result.content.filter((block) => !isShadowBlock(block)) };
+  const { source_fit_advisory: _advisory, ...structuredContent } = result.structuredContent!;
+  return { ...result, structuredContent };
 }

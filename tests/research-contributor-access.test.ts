@@ -922,13 +922,13 @@ describe("Apify source-fit shadow on a research menu (offline)", () => {
       expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject: SUBJECT } } });
   }
 
-  it("adds one separate text block only for authorized owner development research", async () => {
+  it("adds one separate structured field only for authorized owner development research", async () => {
     const off = await run(true, true, false);
     const on = await run(true, true, true);
     expect(off.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
-    expect(on.structuredContent).toEqual(off.structuredContent);
-    expect(on.content.slice(0, -1)).toEqual(off.content);
-    expect(on.content.at(-1)).toMatchObject({ type: "text", text: expect.stringContaining("Apify source-fit advisory") });
+    expect(on.content).toEqual(off.content);
+    expect(on.structuredContent).toEqual({ ...off.structuredContent,
+      source_fit_advisory: { reference: "source-fit-r2", text: expect.stringContaining("Apify source-fit advisory") } });
     expect(await run(true, false, true)).toEqual(off);
     expect(await run(false, true, true)).toEqual(await run(false, true, false));
     expect(await run(true, true, true, false)).toEqual(await run(true, true, false, false));

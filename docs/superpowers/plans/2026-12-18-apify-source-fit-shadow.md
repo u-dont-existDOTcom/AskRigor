@@ -49,7 +49,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 - [x] 2. No advice steering ordinary research.
 - [x] 3. Verdict only in private reply after final check, in no tool input.
 - [x] 4. Disjoint verdicts and explicit uncertainty.
-- [ ] 5. Structured client delivery and precise owner/app scope.
+- [x] 5. Structured client delivery and precise owner/app scope.
 - [ ] 6. Post-check delivery and observable read without telemetry.
 - [ ] 7. Generic source language (no service name in the result).
 - [ ] 8. Source for original approval.
@@ -66,3 +66,7 @@ Next: evaluate actual caller responses against matched baseline on an explicitly
 | An unresolved question with no evidence about a specific exact source or whether free options exist | CANNOT_TELL |
 | A suitable source might exist, but public access is uncertain; no known free path | CANNOT_TELL |
 These are definitions' boundary illustrations, not test of model accuracy. The frozen 24-question packet remains untouched and unrun.
+
+
+### Intended trial client and account (not activated)
+The coordinator's private 18 Dec review establishes that the Claude connector's authenticated login matches the configured owner subject, and that the owner's ChatGPT uses a different login. The trial target is Claude Code on the owner's matching Claude connector login, on the dedicated Claude MCP surface (`/mcp/claude`), with that account still enrolled in the existing dev list. No subject, email or account reference is recorded in this public plan. The live app's route/login and what its model actually reads must be confirmed in a separately authorized isolated rehearsal, not assumed from source code. The runtime-only `structuredContent.source_fit_advisory` field reaches structured-only readers; the ordinary text-client adapter copies its JSON for text-only readers. No extra text copy or published tools/list field, no public mode. Existing result fields stay exact and the budget includes the structured copy. This drafting round uses only synthetic local clients.
