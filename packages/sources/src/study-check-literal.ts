@@ -1,0 +1,55 @@
+import { PERCENT_SIGNS, withAsciiDigits } from "./publisher-table-numbers.js";
+
+type Role = "count" | "percent" | "number" | "fraction";
+const integer = /^(?:0|[1-9]\d*)$/u;
+const fraction = /^(?:0|[1-9]\d*)\/(?:0|[1-9]\d*)$/u;
+const decimal = /^[+-]?(?:(?:0|[1-9]\d*)(?:\.\d+)?|\.\d+)$/u;
+
+// Exclude the pipe separating cells in a text table. An equals sign is accepted
+// only to the left, for assignments such as n=40.
+const operator = /^(?!\|)[\p{Sm}\p{Pd}\p{Cf}*/^·⋅‰‱%٪％／]/u;
+
+function ambiguousLeft(prefix: string): boolean {
+  if (/[\p{L}\p{M}_.]$/u.test(prefix)) return true;
+  let left = prefix.trimEnd();
+  if (left.endsWith("=")) left = left.slice(0, -1).trimEnd();
+  const last = left.match(/.$/u)?.[0] ?? "";
+  if (operator.test(last) || /\p{N}$/u.test(left) || left.endsWith("^{")) return true;
+  // A comma followed by whitespace can separate values in ordinary prose.
+  if (left.endsWith(",") && !prefix.endsWith(",")) return false;
+  return /[,:.’'٫٬xXeE]$/u.test(left) && /\p{N}$/u.test(left.slice(0, -1).trimEnd());
+}
+
+function ambiguousRight(suffix: string, role: Role): boolean {
+  if (/^[\p{L}\p{M}_]/u.test(suffix)) return true;
+  let right = suffix.trimStart();
+  if (/^\^\{[A-Za-z]\}/u.test(right)) right = right.slice(4).trimStart();
+  if (PERCENT_SIGNS.has(right.charAt(0))) {
+    if (role === "count" || role === "fraction") return true;
+    right = right.slice(1).trimStart();
+  }
+  return operator.test(right) || /^\p{N}/u.test(right) || /^,\p{N}/u.test(right) ||
+    /^[:.’'٫٬]\s*\p{N}/u.test(right) || /^[xXeE]\s*[-+−–]?\p{N}/u.test(right);
+}
+
+/**
+ * Check a reviewer-selected literal at a zero-based UTF-16 offset. The literal
+ * excludes any percent sign. This checks adjacent syntax only. The reviewer
+ * supplies the unit and the link between observations.
+ */
+export function studyLiteral(text: string, start: number, printed: string, role: Role): string | undefined {
+  if (!Number.isSafeInteger(start) || start < 0 || !printed.length || printed.length > 32 ||
+      !text.startsWith(printed, start)) return undefined;
+  // Some signed intervals use an en dash. The same glyph between values
+  // is a range separator and must fail the boundary checks.
+  const normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
+  const grammar = role === "count" ? integer : role === "fraction" ? fraction : decimal;
+  if (!grammar.test(normalized)) return undefined;
+  // A single separator before a three-digit group can also mark thousands.
+  if (/^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return undefined;
+  if (ambiguousLeft(text.slice(0, start)) || ambiguousRight(text.slice(start + printed.length), role)) {
+    return undefined;
+  }
+  const result = normalized.replace(/^([+-]?)\./u, (_, sign: string) => sign + "0.");
+  return result.length <= 32 ? result : undefined;
+}
