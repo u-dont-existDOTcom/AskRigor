@@ -267,6 +267,7 @@ export class PostgresEvidenceRepository {
       "0057_research_save_lock_wait",
       "0058_research_record_pending_marker",
       "0060_atlas_reviewed_duplicate_hash",
+      "0061_atlas_guideline_disputes",
       "0062_lean_chatgpt_log_route",
     ].map(async (migrationId) => ({
       migrationId,

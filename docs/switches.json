@@ -835,6 +835,24 @@
       ]
     },
     {
+      "id": "atlas-guidelines",
+      "setting": "ASKRIGOR_ATLAS_GUIDELINES",
+      "modes": [
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "The recommendation index, entry pages and private correction forms exist when the Atlas and guideline switches are both enabled.",
+      "owner_answer": "477 (1c and 2b), 8 December 2026 (docs/design-decisions/atlas.md#atlas-guidelines). Preview only until the owner decides on publication.",
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Owner review of the previews and a publication decision.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/atlas/pages-http.ts#ASKRIGOR_ATLAS_GUIDELINES"
+      ]
+    },
+    {
       "id": "atlas-research-requests",
       "setting": "ASKRIGOR_ATLAS_RESEARCH_REQUESTS",
       "modes": [
