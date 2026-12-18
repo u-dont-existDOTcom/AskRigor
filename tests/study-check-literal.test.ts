@@ -61,8 +61,33 @@ describe("reviewer-selected printed numbers", () => {
 
   it("rejects either piece of a range, grouped number or compound expression", () => {
     const separators = [
-      " × ", " x ", "X", " * ", " ÷ ", "·", " / ", "/", " ∕ ", "⁄", "+", "−", "±", "–", " : ",
-      "^", " e ", " ", " ", " ", " ", "’", ",", ".", "٫", "٬", "\u200b"
+      " × ",
+      " x ",
+      "X",
+      " * ",
+      " ÷ ",
+      "·",
+      " / ",
+      "/",
+      " ∕ ",
+      "⁄",
+      "+",
+      "−",
+      "±",
+      "–",
+      " : ",
+      "^",
+      " e ",
+      " ",
+      " ",
+      " ",
+      " ",
+      "’",
+      ",",
+      ".",
+      "٫",
+      "٬",
+      "\u200b"
     ];
     for (const separator of separators) {
       const text = "9" + separator + "23";
@@ -80,8 +105,30 @@ describe("reviewer-selected printed numbers", () => {
 
   it("refuses comparisons, approximations, missing signs and partial tokens", () => {
     for (const text of [
-      "<9", "≠ 9", "≤9", "∼ 9", "≈9", "~ 9", "≥ 9", "n >= 9", "n < = 9", "9% ≤ x", "9 ≥ n",
-      "9 x 10", "9e-4", "9 × 10⁻²", "− 9", "9²", "9^{2}", "9½", "9‰", "p9", "9mg", ".9", "±9", "9%%"
+      "<9",
+      "≠ 9",
+      "≤9",
+      "∼ 9",
+      "≈9",
+      "~ 9",
+      "≥ 9",
+      "n >= 9",
+      "n < = 9",
+      "9% ≤ x",
+      "9 ≥ n",
+      "9 x 10",
+      "9e-4",
+      "9 × 10⁻²",
+      "− 9",
+      "9²",
+      "9^{2}",
+      "9½",
+      "9‰",
+      "p9",
+      "9mg",
+      ".9",
+      "±9",
+      "9%%"
     ]) {
       expect(read(text, "9"), text).toBeUndefined();
     }
@@ -89,9 +136,9 @@ describe("reviewer-selected printed numbers", () => {
 });
 
 it("does not split numeric punctuation in other writing systems", () => {
-  for (const separator of ["．","，","：","﹒","﹐","﹕"]) {
+  for (const separator of ["．", "，", "：", "﹒", "﹐", "﹕"]) {
     const s = "１" + separator + "５";
-    expect(read(s,"１")).toBeUndefined();
-    expect(read(s,"５")).toBeUndefined();
+    expect(read(s, "１")).toBeUndefined();
+    expect(read(s, "５")).toBeUndefined();
   }
 });

@@ -34,23 +34,31 @@ describe("arithmetic on declared study quantities", () => {
     const trial = ["8", "27", "40", "5", "50", "20", "3", "15", "20"];
     const result = check("pooled_rate", trial);
     expect(result).toMatchObject({ outcome: "review", detail: "possible_smaller_base" });
-    expect(result.rates?.map(r => r.possible_total)).toEqual([[30, 30], [10, 10], [20, 20]]);
-    expect(result.rates?.map(r => r.at_total)).toEqual(["mismatch", "mismatch", "fits"]);
+    expect(result.rates?.map((r) => r.possible_total)).toEqual([
+      [30, 30],
+      [10, 10],
+      [20, 20]
+    ]);
+    expect(result.rates?.map((r) => r.at_total)).toEqual(["mismatch", "mismatch", "fits"]);
     trial[1] = "20";
     const conflict = check("pooled_rate", trial);
     expect(conflict).toMatchObject({ outcome: "review", detail: "no_joint_base" });
-    expect(conflict.rates?.map(r => r.possible_total)).toEqual([null, null, null]);
+    expect(conflict.rates?.map((r) => r.possible_total)).toEqual([null, null, null]);
   });
 
   it("narrows a zero-count arm using the total and the other arm", () => {
     const result = check("pooled_rate", ["1", "10", "20", "0", "0", "10", "1", "50", "10"]);
-    expect(result.rates?.map(r => r.possible_total)).toEqual([[10, 10], [8, 8], [2, 2]]);
+    expect(result.rates?.map((r) => r.possible_total)).toEqual([
+      [10, 10],
+      [8, 8],
+      [2, 2]
+    ]);
   });
 
   it("checks the count identity even if every displayed percentage fits individually", () => {
     const trial = ["401", "20", "2000", "200", "20", "1000", "200", "20", "1000"];
     const result = check("pooled_rate", trial);
-    expect(result.rates?.map(r => r.at_total)).toEqual(["fits", "fits", "fits"]);
+    expect(result.rates?.map((r) => r.at_total)).toEqual(["fits", "fits", "fits"]);
     expect(result).toMatchObject({ outcome: "review", detail: "pooled_count_mismatch" });
     trial[0] = "400";
     expect(check("pooled_rate", trial).outcome).toBe("compatible");
@@ -60,9 +68,15 @@ describe("arithmetic on declared study quantities", () => {
 
   it("rejects unusable inputs without treating them as compatible", () => {
     for (const literals of [
-      [], ["1", "2"], ["1.0", "2", "3"], ["1", "90", "0"], ["1", "1e2", "1"],
-      ["1", "20", "99999999999999999"], ["2", "2".repeat(33), "3"]
-    ]) expect(check("rate", literals).outcome).toBe("skip");
+      [],
+      ["1", "2"],
+      ["1.0", "2", "3"],
+      ["1", "90", "0"],
+      ["1", "1e2", "1"],
+      ["1", "20", "99999999999999999"],
+      ["2", "2".repeat(33), "3"]
+    ])
+      expect(check("rate", literals).outcome).toBe("skip");
     expect(check("rate", ["4", "100", "3"]).detail).toBe("count_above_total");
     expect(check("rate", ["1", "100.01", "1"]).detail).toBe("percent_out_of_range");
     expect(check("coverage", ["3", "3"]).outcome).toBe("skip");
@@ -71,7 +85,12 @@ describe("arithmetic on declared study quantities", () => {
   it("compares complete fractions only with common positive denominators", () => {
     expect(check("repeated_fraction", ["2/5", "2/5"]).outcome).toBe("compatible");
     expect(check("repeated_fraction", ["2/5", "3/5"]).detail).toBe("different_counts");
-    for (const pair of [["1/2", "2/4"], ["1/0", "1/0"], ["1/2", "2"], ["1/2/3", "1/2"]])
+    for (const pair of [
+      ["1/2", "2/4"],
+      ["1/0", "1/0"],
+      ["1/2", "2"],
+      ["1/2/3", "1/2"]
+    ])
       expect(check("repeated_fraction", pair).outcome).toBe("skip");
     expect(check("repeated_fraction", ["6/5", "6/5"]).detail).toBe("count_above_total");
   });

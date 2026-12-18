@@ -357,6 +357,7 @@ import {
   continueOpenFullTextActionInputSchema,
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
+  StudyCheckSizeError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -5516,6 +5517,9 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
+    if (error instanceof StudyCheckSizeError) {
+      return { content: [{ type: "text", text: error.message }], isError: true };
+    }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
     const notValidated = `${operationId.replaceAll("_", " ")} did not validate the audit.`;
     // AskRigor#431: an audit whose source doesn't match the acquired document says which check failed and the values
@@ -5560,6 +5564,11 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
+      return { isError: true, content: [{ type: "text",
+        text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
+        _meta: { "askrigor/errorCode": code } };
+    }
     return {
       content: [{
         type: "text",

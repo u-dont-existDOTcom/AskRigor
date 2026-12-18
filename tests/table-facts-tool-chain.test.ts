@@ -520,59 +520,88 @@ it("directs a top-level table figure request into later_inputs", async () => {
 });
 
 describe("reviewed numbers on the full-text continuation", () => {
-  const call = (client: Client, page: Page, checks: unknown[], digest=page.coverage_receipt.source_content_sha256) =>
+  const call = (client: Client, page: Page, checks: unknown[], digest = page.coverage_receipt.source_content_sha256) =>
     client.callTool({
       name: "continue_open_full_text",
-      arguments: {document_handle:page.coverage_receipt.document_handle,
-        later_inputs:{study_checks:{source_content_sha256:digest,checks}}}
+      arguments: {
+        document_handle: page.coverage_receipt.document_handle,
+        later_inputs: { study_checks: { source_content_sha256: digest, checks } }
+      }
     }) as Promise<CallToolResult>;
-  const verified = { same_basis_verified:true, method_verified:true };
-  const empty = {kind:"repeated_count", ...verified, refs:[{block_id:"a",printed:"1"},{block_id:"b",printed:"2"}]};
+  const verified = { same_basis_verified: true, method_verified: true };
+  const empty = {
+    kind: "repeated_count",
+    ...verified,
+    refs: [
+      { block_id: "a", printed: "1" },
+      { block_id: "b", printed: "2" }
+    ]
+  };
 
   it("rechecks an exhausted paper without a provider call or advancing its receipt", async () => {
     serve(article.replace("<body>", "<body><p>At follow-up 41 cases were observed. The proportion was 5/8 (72%).</p>"));
-    const client=await connect(DEV);
-    const {pages,results}=await readAll(client,false);
+    const client = await connect(DEV);
+    const { pages, results } = await readAll(client, false);
     expect(results[0]!.structuredContent?.full_text_guidance).toContain("later_inputs.study_checks");
-    const page=pages.at(-1)!;
-    const source=pages.flatMap(p=>p.blocks).find(b=>b.text.includes("41 cases"))!;
-    const text=(printed:string)=>({block_id:source.block_id,printed});
-    const table=pages[0]!.table_facts!.tables[0]!;
-    const cell=(row:number,printed:string)=>({table_id:table.table_id,cell:table.row_first_cells[row]!+1,printed});
-    const checks=[
-      {kind:"repeated_count",...verified,refs:[text("41"),cell(3,"37")]},
-      {kind:"rate",...verified,refs:[cell(3,"37"),cell(3,"27.0"),cell(1,"137")]},
-      {kind:"fraction_rate",...verified,refs:[text("5/8"),text("72")]},
-      {kind:"repeated_count",...verified,refs:[text("41"),cell(3,"38")]}
+    const page = pages.at(-1)!;
+    const source = pages.flatMap((p) => p.blocks).find((b) => b.text.includes("41 cases"))!;
+    const text = (printed: string) => ({ block_id: source.block_id, printed });
+    const table = pages[0]!.table_facts!.tables[0]!;
+    const cell = (row: number, printed: string) => ({
+      table_id: table.table_id,
+      cell: table.row_first_cells[row]! + 1,
+      printed
+    });
+    const checks = [
+      { kind: "repeated_count", ...verified, refs: [text("41"), cell(3, "37")] },
+      { kind: "rate", ...verified, refs: [cell(3, "37"), cell(3, "27.0"), cell(1, "137")] },
+      { kind: "fraction_rate", ...verified, refs: [text("5/8"), text("72")] },
+      { kind: "repeated_count", ...verified, refs: [text("41"), cell(3, "38")] }
     ];
-    const result=await call(client,page,checks);
+    const result = await call(client, page, checks);
     expect(result.isError).not.toBe(true);
-    expect(result.structuredContent).toMatchObject({coverage_receipt:page.coverage_receipt,study_checks:{
-      source_content_sha256:page.coverage_receipt.source_content_sha256,
-      results:[{outcome:"review",detail:"different_counts"},{outcome:"compatible"},
-        {outcome:"review",detail:"rate_mismatch"},{outcome:"skip"}]
-    }});
+    expect(result.structuredContent).toMatchObject({
+      coverage_receipt: page.coverage_receipt,
+      study_checks: {
+        source_content_sha256: page.coverage_receipt.source_content_sha256,
+        results: [
+          { outcome: "review", detail: "different_counts" },
+          { outcome: "compatible" },
+          { outcome: "review", detail: "rate_mismatch" },
+          { outcome: "skip" }
+        ]
+      }
+    });
     expect(jsonCopy(result)).toEqual(result.structuredContent);
-    const stale=await call(client,page,[checks[0]],"0".repeat(64));
-    expect(stale.structuredContent?.study_checks).toMatchObject({results:[{outcome:"skip",detail:"source_changed"}]});
+    const stale = await call(client, page, [checks[0]], "0".repeat(64));
+    expect(stale.structuredContent?.study_checks).toMatchObject({
+      results: [{ outcome: "skip", detail: "source_changed" }]
+    });
     expect(acquire).toHaveBeenCalledTimes(1);
-    expect((await call(await connect(OTHER),page,[empty])).isError).toBe(true);
-    vi.stubEnv("ASKRIGOR_TABLE_FACTS","off");
-    expect((await call(client,page,[empty])).isError).toBe(true);
+    expect((await call(await connect(OTHER), page, [empty])).isError).toBe(true);
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    expect((await call(client, page, [empty])).isError).toBe(true);
   });
 
   it("requires a dev acquisition and keeps a premature request from consuming a page", async () => {
     serve(article);
-    const other=await readAll(await connect(OTHER));
+    const other = await readAll(await connect(OTHER));
     expect(JSON.stringify(other.results)).not.toContain("later_inputs.study_checks");
-    const dev=await connect(DEV);
-    expect((await call(dev,other.pages.at(-1)!,[empty])).isError).toBe(true);
-    serve(jatsArticle({tables:[],bodyRepeat:16}));
-    const first=(await dev.callTool({name:"acquire_open_full_text",arguments:{pmcid:"PMC1234567"}})).structuredContent as unknown as Page;
+    const dev = await connect(DEV);
+    expect((await call(dev, other.pages.at(-1)!, [empty])).isError).toBe(true);
+    serve(jatsArticle({ tables: [], bodyRepeat: 16 }));
+    const first = (await dev.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } }))
+      .structuredContent as unknown as Page;
     expect(first.coverage_receipt.exhausted).toBe(false);
-    expect((await call(dev,first,[empty])).isError).toBe(true);
-    const next=(await dev.callTool({name:"continue_open_full_text",arguments:{document_handle:first.coverage_receipt.document_handle}})).structuredContent as unknown as Page;
-    const count=(p:Page)=>(p.coverage_receipt as {source_segments_retrieved_cumulative?:number}).source_segments_retrieved_cumulative!;
-    expect(count(next)).toBe(count(first)+next.blocks.length);
+    expect((await call(dev, first, [empty])).isError).toBe(true);
+    const next = (
+      await dev.callTool({
+        name: "continue_open_full_text",
+        arguments: { document_handle: first.coverage_receipt.document_handle }
+      })
+    ).structuredContent as unknown as Page;
+    const count = (p: Page) =>
+      (p.coverage_receipt as { source_segments_retrieved_cumulative?: number }).source_segments_retrieved_cumulative!;
+    expect(count(next)).toBe(count(first) + next.blocks.length);
   });
 });

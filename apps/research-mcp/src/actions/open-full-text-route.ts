@@ -861,18 +861,13 @@ function readingPage(
     block,
     block.text.slice(start.character_offset, start.character_offset + SEGMENT_CHARACTERS)
   );
-  // Keep a real source segment, even on a check-only continuation. A short
-  // refusal never substitutes a partially quoted comparison for a complete one.
-  if (checked) {
-    const size = () => serializedSize({ study_checks: checked }) + 1;
-    if (size() > budget - nextCost - 1024) {
-      checked = { ...checked, results: checked.results.map(({ kind }) =>
-        ({ kind, outcome: "skip", detail: "request_fewer_locations" })) };
-    }
-    budget -= size();
-  }
+  // The continuation must include one real segment. Account for the actual
+  // requested fields, with no reserve for unrequested figures. A refusal
+  // rolls the handle back rather than dropping evidence or advancing a page.
+  if (checked) budget -= serializedSize({ study_checks: checked }) + 1;
   const figures = requests ? requestTableFigures(tables, requests, budget - nextCost - 512) : undefined;
   const remaining = budget - (figures ? serializedSize({ table_figures: figures }) + 1 : 0);
+  if (checked && remaining < nextCost) throw new StudyCheckSizeError();
   const payload = tableIndexPage(tables, remaining - nextCost, first, cursor.exhausted && !requests && !checked);
   const page = pageFrom(
     index,
@@ -1042,5 +1037,10 @@ function createAuditHash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 }
 
+export class StudyCheckSizeError extends Error {
+  constructor() {
+    super("Not enough space beside a source segment for these checks. Request fewer figures or inspect the printed values directly.");
+  }
+}
 class OpenFullTextNotReadError extends Error {}
 class OpenFullTextAlreadyExhaustedError extends Error {}

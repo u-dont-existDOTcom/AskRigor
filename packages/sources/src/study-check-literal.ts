@@ -28,8 +28,13 @@ function ambiguousRight(suffix: string, role: Role): boolean {
     if (role === "count" || role === "fraction") return true;
     right = right.slice(1).trimStart();
   }
-  return operator.test(right) || /^\p{N}/u.test(right) || /^,\p{N}/u.test(right) ||
-    /^[:.’'٫٬]\s*\p{N}/u.test(right) || /^[xXeE]\s*[-+−–]?\p{N}/u.test(right);
+  return (
+    operator.test(right) ||
+    /^\p{N}/u.test(right) ||
+    /^,\p{N}/u.test(right) ||
+    /^[:.’'٫٬]\s*\p{N}/u.test(right) ||
+    /^[xXeE]\s*[-+−–]?\p{N}/u.test(right)
+  );
 }
 
 /**
@@ -37,9 +42,21 @@ function ambiguousRight(suffix: string, role: Role): boolean {
  * excludes any percent sign. This checks adjacent syntax only. The reviewer
  * supplies the unit and the link between observations.
  */
-export function studyLiteral(text: string, start: number, printed: string, role: Role, decimalPointVerified = false): string | undefined {
-  if (!Number.isSafeInteger(start) || start < 0 || !printed.length || printed.length > 32 ||
-      !text.startsWith(printed, start)) return undefined;
+export function studyLiteral(
+  text: string,
+  start: number,
+  printed: string,
+  role: Role,
+  decimalPointVerified = false
+): string | undefined {
+  if (
+    !Number.isSafeInteger(start) ||
+    start < 0 ||
+    !printed.length ||
+    printed.length > 32 ||
+    !text.startsWith(printed, start)
+  )
+    return undefined;
   // Some signed intervals use an en dash. The same glyph between values
   // is a range separator and must fail the boundary checks.
   const normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
@@ -49,9 +66,11 @@ export function studyLiteral(text: string, start: number, printed: string, role:
   if (!decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return undefined;
   // Fold compatibility punctuation at the boundaries only. Preserve source
   // offsets, signs, mathematical operators and the exact printed literal.
-  const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, p => p.normalize("NFKC"));
-  if (ambiguousLeft(punctuation(text.slice(0, start))) ||
-      ambiguousRight(punctuation(text.slice(start + printed.length)), role)) {
+  const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
+  if (
+    ambiguousLeft(punctuation(text.slice(0, start))) ||
+    ambiguousRight(punctuation(text.slice(start + printed.length)), role)
+  ) {
     return undefined;
   }
   const result = normalized.replace(/^([+-]?)\./u, (_, sign: string) => sign + "0.");
