@@ -70,6 +70,8 @@ describe("source-fit shadow advisory", () => {
       expect(text).toContain("A lack of a free search alone is not FREE_FIRST or NO_GAIN");
       expect(text).toContain("a specific usable free route to the missing evidence counts as a free source");
       expect(text).toContain("not an unresolved free source merely because its individual posts are free");
+      expect(text).toContain("FREE_FIRST is not an instruction to search it now");
+      expect(text).toContain("anecdotes alone cannot establish incidence, verified facts, causality or treatment effects");
     }
   });
 
