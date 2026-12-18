@@ -358,6 +358,7 @@ import {
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
   StudyCheckSizeError,
+  StudyChecksUnavailableForHandleError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -5517,7 +5518,7 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
-    if (error instanceof StudyCheckSizeError) {
+    if (error instanceof StudyCheckSizeError || error instanceof StudyChecksUnavailableForHandleError) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;

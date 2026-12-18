@@ -11,7 +11,7 @@ Scope: Claude's #733 review, 18 Dec, comment 7830498260; base 3d17b6bf. One draf
 - [x] F7: distinguish one-last-digit gaps without clearing disagreement.
 - [x] F8: exact occurrence addressing and verified locations.
 - [x] F9: measure real reading-result sizes, no code change.
-- [ ] F10: distinguish a handle acquired without study checks, with no cursor advance.
+- [x] F10: distinguish a handle acquired without study checks, with no cursor advance.
 
 Use the review's real requestStudyChecks probe on exact main and each candidate, and pin ordinary and failing forms at the consumer seam. Push/comment each point after focused tests and private-map check; one full local gate with maxWorkers=2/flock at the end. Coordinator reviews; production stays off. UDA live root/index and applicable development, test-budget, durable handoff and isolation patterns activated by AGENTS.md. Lesson disposition follows actual evidence; no new assurance or scientific policy.
 

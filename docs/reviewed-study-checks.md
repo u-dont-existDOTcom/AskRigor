@@ -6,7 +6,7 @@ Use this when an apparent difference could change the answer. For example, the a
 
 ## Request a comparison
 
-This is an optional development feature. The [table facts setting](table-facts.md) must be `dev` for both acquisition and comparison, and both calls must be eligible. Ordinary accounts, off mode and the table experiment’s trial mode do not receive the feature. No extra tool or refresh is needed.
+This is an optional development feature. The [table facts setting](table-facts.md) must be `dev` for both acquisition and comparison, and both calls must be eligible. Ordinary accounts, off mode and the table experiment’s trial mode do not receive the feature. An otherwise valid handle issued without study checks cannot be upgraded. Continue any remaining text pages without study_checks; if the comparison still matters, acquire the same source while eligible in dev mode, read it to the end, and use its new handle and matching hash. Refused comparisons do not consume a page. No extra tool is needed.
 
 Read all text pages first. Use `continue_open_full_text` with the same `document_handle`. Copy `source_content_sha256` from its coverage receipt. Put the following object inside `later_inputs`, replacing the illustrative hash and block ID. Suppose the printed text says “5/8 (72%)” exactly once in that block.
 
