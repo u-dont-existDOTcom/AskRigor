@@ -325,6 +325,13 @@ export {
   type YoutubeTranscriptActionOutput
 } from "./actions/research-video-depth-controller.js";
 export {
+  analysisDecisionMapSchema,
+  decisionMapEvidenceBlockIds,
+  reviewDecisionMapSchema,
+  type AnalysisDecisionMap,
+  type ReviewDecisionMap,
+} from "@askrigor/contracts";
+export {
   STUDY_METHOD_AUDIT_DOMAINS,
   studyMethodAuditExternalBindingSchema,
   studyMethodAuditExternalReceiptSchema,

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { ownBracketWords } from "../apps/research-mcp/src/source-reading.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 const secret = "owner-195-final-check-test-secret-0123456789";
@@ -71,7 +72,14 @@ describe("owner answers 193a and 195: only five blocking checks", () => {
       key_sources: [...base.key_sources, { id: found, status: "lead_only", read_depth: "partial_text" }] });
     expect(blocked.status).toBe("not_ready");
     expect(blocked.next_steps).toEqual([expect.stringContaining("leave it out of key_sources")]);
-    expect(check({ answer_draft: draft }).next_steps).toEqual([]);
+    // W55 point 5 (owner answer 493 1c): the report, no longer a key source, is a link AskRigor has no record of, so the
+    // check holds it until the AI gives its own account of how it read it, and then passes.
+    expect(check({ answer_draft: draft }).next_steps).toEqual([expect.stringContaining(
+      `The answer uses a source AskRigor has no record of: ${found}.`)]);
+    const own = ownBracketWords("own_search_result");
+    expect(check({ answer_draft: `${draft} (${own})`,
+      later_inputs: { source_reading: [{ source: found, reading: "own_search_result", quote: own }] } }).next_steps)
+      .toEqual([]);
   });
 
   it("counts a named search result, record, acquisition, audit, lead or route failure as source provenance", () => {

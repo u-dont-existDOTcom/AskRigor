@@ -149,6 +149,7 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
+import { OWN_READING_PLAN } from "./source-reading.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
@@ -160,9 +161,10 @@ import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, reco
   type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
-  FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN } from "./full-protocol.js";
+  FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN, READING_MARK_GUIDANCE } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
+import { openWorkFor, planWork } from "./open-work.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
   researchTrialText, trialOffered, type ResearchSwitchModes,
@@ -350,7 +352,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   geminiLinksEnded: z.number().int().nonnegative().optional(),
   calls: z.array(z.object({
     received_at: z.iso.datetime(), tool: z.string(), action: z.string().nullable(),
-    route: z.enum(["/mcp", "/mcp/claude", "/mcp/gemini"]), chatgpt: z.boolean(),
+    route: z.enum(["/mcp", "/mcp/claude", "/mcp/gemini", "/mcp/lean"]), chatgpt: z.boolean(),
     outcome: z.enum(["answered", "refused", "failed"]), code: z.string().nullable(),
     duration_ms: z.number().int().min(0).max(86_400_000),
     // Owner answer 289a: plan_research's decision, from AskRigor's own result, on its rows only.
@@ -1846,7 +1848,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // with any other service (what finalize_research's description said as an order), in text and next_step.
       const notShared = plainGuidance && parsed.action === "inspect" && access.status === "ACTIVE" &&
         access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, healthRequest, firstLine,
+      // The complete instruction lives once under sense_check. Text-only clients receive that structured
+      // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
+      const senseReference = senseGuidance === undefined ? undefined
+        : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const findingsOnly = !primaryGates.subjectAllowed &&
@@ -1881,7 +1887,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, accessMessage, noticeMessage].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
@@ -2177,7 +2183,10 @@ async function registerPlainAnswer(
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };
-  const issue = callerPlan !== undefined && trial?.additions !== undefined ? plain!.reserveIssue?.() : undefined;
+  // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
+  const recordPlan = planning !== undefined && callerPlan === undefined && openWorkFor(devAccount);
+  const issue = recordPlan || (callerPlan !== undefined && trial?.additions !== undefined)
+    ? plain!.reserveIssue?.() : undefined;
   const sign = (extra: ResearchReceiptClaims) => plain!.sign({ ...claimsSigned, ...extra }, account.accountKey, issue);
   const receipt = sign({});
   if (receipt === undefined) {
@@ -2281,9 +2290,18 @@ async function registerPlainAnswer(
   const additionsSaid = review === undefined ? undefined : added === undefined ? OWN_AI_NOTHING_ADDED
     : ownAiAdditionsGiven(added.tasks[0]!.task, added.tasks[added.tasks.length - 1]!.task);
   const originalReceipt = status === "here" ? handedReceipt! : status === "with_plan_research" ? withPlanReceipt! : receipt;
-  const given = improved === undefined ? originalReceipt : sign({ own_add: improved.binding,
-    ...(handed !== undefined ? { hrp: hrpCoreDigest(handed) }
-      : status === "with_plan_research" ? { core: HRP_CORE_COMES_WITH_PLAN } : {}) });
+  const coreClaims = handed !== undefined ? { hrp: hrpCoreDigest(handed) }
+    : status === "with_plan_research" ? { core: HRP_CORE_COMES_WITH_PLAN } : {};
+  let given = improved === undefined ? originalReceipt : sign({ own_add: improved.binding, ...coreClaims });
+  if (recordPlan && issue !== undefined && plan !== undefined && improved === undefined) {
+    const rows = planWork(plan.menuFor(originalReceipt));
+    try {
+      given = sign({ plan: rows, ...coreClaims }) ?? originalReceipt;
+    } catch (error) {
+      // A near-limit registration still works, without the optional plan.
+      if (!(error instanceof Error && error.message === "Research receipt exceeds its size limit")) throw error;
+    }
+  }
   if (given === undefined) return accessError("receipts_unavailable", "The server could not sign the accepted menu.");
   const selected = improved?.menu ?? plan;
   const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: selected.menuFor(given) },
@@ -3040,6 +3058,7 @@ async function planResearchAction(
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
+        { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []

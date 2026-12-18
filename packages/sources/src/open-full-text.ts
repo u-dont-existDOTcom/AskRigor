@@ -288,18 +288,38 @@ export async function acquireOpenFullText(
   const state: AcquisitionState = candidates.length === 0 ? publicCopySearch.status === "declared" ? "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" : "PRIMARY_OA_ROUTES_EXHAUSTED" : overallCandidateState(candidates);
   const knownTitles = titleVariants(identity.title, ...(identity.title_variants ?? []));
   const identifiers = `${knownTitles.length > 1 ? "titles" : "title"} ${knownTitles.length === 0 ? "unknown (metadata unavailable)" : knownTitles.map((title) => JSON.stringify(title)).join(" or ")}, DOI ${identity.doi ?? "unknown"}, PMID ${identity.pmid ?? "unknown"}${resolvedPmcid === undefined ? "" : `, PMCID ${resolvedPmcid}`}, PII ${identity.pii ?? "unknown"}`;
-  const discovery = `Exact public-copy discovery remains: an exact search by the listed ${identifiers}. candidate_urls records public copies found; candidate_texts accepts AI-supplied search-index copies; public_copy_search records the searches, including a search that found nothing without candidate_urls or candidate_texts.`;
+  const discovery = `Exact public-copy discovery remains: an exact search by the listed ${identifiers}. candidate_urls records public copies found; candidate_texts accepts AI-supplied search-index copies; public_copy_search records the searches you actually ran, including a search that found nothing without candidate_urls or candidate_texts.`;
+  // A valid declaration checks the query strings, not whether the caller actually ran a web search.
+  // The P281 replay showed that a caller may stop here after declaring searches it never made.
+  const noCopyGuidance = state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" && publicCopySearch.status === "declared"
+    ? ` AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists. If you have not run that search yourself, search the web now for the exact title and identifiers (${identifiers}).` +
+      (knownTitles.length === 0 ? " If the title is unknown, look it up by the available identifier first." : "") +
+      " Pass any untried public copy to acquire_open_full_text as candidate_urls, or a public copy read through your own search as candidate_texts" +
+      ' with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.' +
+      " If you already searched and found no untried copy, say in your answer which searches you ran and what they found."
+    : "";
   const missing = publicCopySearch.status === "missing_exact_identifiers"
     ? ` The declared queries lack the exact ${publicCopySearch.missing!.join(" and ")}.` : "";
   const europePmcFailure = attempts.find((attempt) => attempt.route === "europe_pmc" && attempt.identifier === resolvedPmcid &&
     attempt.http_status !== undefined && (attempt.http_status === 429 || attempt.http_status >= 500 && attempt.http_status < 600));
   const pmcBoundary = europePmcFailure === undefined ? ""
     : ` Europe PMC's full-text service failed for ${resolvedPmcid} (HTTP ${europePmcFailure.http_status}); the article's PubMed Central page (https://pmc.ncbi.nlm.nih.gov/articles/${resolvedPmcid}/) may be readable by the AI's own browsing, and a copy read there can be passed back as candidate_texts with retrieved_via "client_search_index", which AskRigor checks for identity and completeness as usual.`;
+  // A partial reading describes what the acquisition could establish, not necessarily the document itself (lesson 86).
+  // Primary routes can return partial text even when the aggregate state describes the lack of an admitted candidate.
+  // The route through another tool stays in OTHER_FULL_TEXT_ROUTE (register-tools.ts), given with a completed lead.
+  const namesCopyInputs = librarySearchRequired || state === "PRIMARY_OA_ROUTES_EXHAUSTED" || noCopyGuidance !== "";
+  const partialNote = attempts.some(({ result }) => result === "partial_text")
+    ? " At least one route returned partial text. The extracted material did not meet the full-text audit requirements;" +
+      " that does not establish that the paper itself is incomplete or scientifically invalid." +
+      " See discovery_attempts and, for supplied candidates, sections_observed for what the acquisition recognized." +
+      " Check separately whether the document lacks material or the extraction missed it." +
+      (namesCopyInputs ? "" : " A different public copy can be passed as candidate_urls or candidate_texts.")
+    : "";
   const boundary = (librarySearchRequired
     ? `The owner library requires a verified public basis for this account. ${discovery}${missing}`
     : state === "PRIMARY_OA_ROUTES_EXHAUSTED"
     ? `The primary open-access routes ended without an admitted copy. ${discovery}${missing}`
-    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + pmcBoundary + libraryBoundary;
+    : `No supplied or primary-route${doi === undefined || runtime.ownerLibrary === undefined ? "" : " or owner-library"} copy was admitted. The public-copy search is ${publicCopySearch.status}.${missing}`) + partialNote + pmcBoundary + libraryBoundary + noCopyGuidance;
   const failed = hasFailedFullTextAcquisition({ discovery_attempts: attempts, candidates, acquisition_state: state });
   return errorEnvelope({
     provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: identifier,

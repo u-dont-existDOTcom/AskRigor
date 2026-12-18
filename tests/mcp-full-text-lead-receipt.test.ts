@@ -17,6 +17,7 @@ vi.mock("@askrigor/sources", async (importOriginal) => ({
 
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 const { OTHER_FULL_TEXT_ROUTE } = await import("../apps/research-mcp/src/register-tools.js");
+const { LEAD_RECEIPT_SEARCH } = await import("../apps/research-mcp/src/research-finalization-gate.js");
 
 const SECRET = "full-text-lead-test-secret-0123456789ab";
 const DOI = "10.1000/example-trial";
@@ -103,7 +104,21 @@ describe("MCP full-text lead receipts", () => {
       searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result", accessStatus: "complete", returned: 1, pagination: { exhausted: true }, data: [{ source: "MED", id: "99901", doi: DOI, title }] }),
       unpaywallRuntime: { resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution", accessStatus: "metadata_only", returned: 1, pagination: { exhausted: true }, data: { doi: DOI, title, is_oa: false, oa_status: "closed", full_text_lead_status: "no_open_location_found", oa_locations: [] } }) }
     }));
-    const { receipt, output } = await acquireOnce({ doi: DOI, public_copy_search: { queries } });
+    const { receipt, output, text } = await acquireOnce({ doi: DOI, public_copy_search: { queries } });
+    expect(text).toContain("AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.");
+    expect(text).toContain("search the web now for the exact title and identifiers");
+    expect(text).toContain(JSON.stringify(title));
+    expect(text).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls");
+    expect(text).toContain("candidate_texts");
+    expect(text).toContain('with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.');
+    expect(text).toContain("If you already searched and found no untried copy, say in your answer which searches you ran and what they found.");
+    expect(text).toContain(OTHER_FULL_TEXT_ROUTE);
+    expect(output).toMatchObject({ structuredContent: {
+      status: "possibly_useful_lead", acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH",
+      access_boundary: expect.stringContaining("search the web now for the exact title and identifiers"),
+      public_copy_search: { status: "declared", query_count: 2 }, unseen_content_used_as_evidence: false
+    } });
+    expect(output).not.toHaveProperty("structuredContent.coverage_receipt");
     const verified = verifyResearchReceipt(receipt!, { secret: SECRET });
     expect(JSON.stringify(output)).not.toContain('"queries":');
     expect(JSON.stringify(verified)).not.toContain('"queries":');
@@ -114,12 +129,22 @@ describe("MCP full-text lead receipts", () => {
     }
   });
 
+  it("does not attach completed-lead guidance to an undeclared, nonfailed lead", async () => {
+    const base = noOpenText([{ route: "europe_pmc", result: "not_found" }]);
+    acquire.mockResolvedValueOnce({ ...base, data: { ...base.data, public_copy_search: { status: "not_declared", query_count: 0 } } });
+    const { text, receipt, output } = await acquireOnce();
+    expect(receipt).toBeUndefined();
+    expect(text).not.toContain(OTHER_FULL_TEXT_ROUTE);
+    expect(output).not.toHaveProperty("structuredContent.full_text_guidance");
+  });
+
   it("signs a lead for a declared search after every source answered without failure", async () => {
     acquire.mockResolvedValueOnce(noOpenText([
       { route: "europe_pmc", result: "not_found" },
       { route: "unpaywall", result: "inaccessible", identifier: DOI }
     ]));
-    const { text, receipt } = await acquireOnce();
+    const { text, receipt, output } = await acquireOnce();
+    expect(output).toHaveProperty("structuredContent.full_text_guidance", OTHER_FULL_TEXT_ROUTE);
     // Owner answer 147a: a completed lead names the next step, another full-text tool this app has connected.
     expect(text).toBe(`acquire open full text completed. ${OTHER_FULL_TEXT_ROUTE}`);
     expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({
@@ -138,7 +163,7 @@ describe("MCP full-text lead receipts", () => {
       "conversation. Give this study's finalize_research key_sources entry other_route: read, unavailable, cost or " +
       "none. A study read that way is reported as read through another tool, not audited by AskRigor. " +
       "If you read its full text there, give read_depth: full_text_read with lead_only, other_route: read, " +
-      "and this lead's research_receipt; say it was read through another tool, not checked by AskRigor.");
+      "and this lead's research_receipt; say \"full text read through another tool, not audited, unseen by AskRigor\" beside it, in the answer's language.");
   });
 
   it("signs a service-failure receipt for Europe PMC 500, and asks for a spaced retry", async () => {
@@ -146,12 +171,15 @@ describe("MCP full-text lead receipts", () => {
       { route: "europe_pmc", result: "error", identifier: PMCID, http_status: 500 },
       { route: "unpaywall", result: "inaccessible", identifier: DOI }
     ]));
-    const { text, receipt } = await acquireOnce();
+    const { text, receipt, output } = await acquireOnce();
     expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true,
       kind: "full_text_route_failure", claims: { doi: DOI, pmcid: PMCID, routes: ["europe_pmc"], http: ["500"] } });
-    expect(text).toContain("A full-text service failed (Europe PMC: HTTP 500), and the research_receipt records it. " +
+    const guidance = "A full-text service failed (Europe PMC: HTTP 500), and the research_receipt records it. " +
       "Try acquire_open_full_text again at least a minute after this attempt; if the service fails again, pass both " +
-      "receipts to finalize_research and cite this study as a lead.");
+      "receipts to finalize_research and cite this study as a lead.";
+    expect(text).toContain(guidance);
+    expect(output).toHaveProperty("structuredContent.full_text_guidance", guidance);
+    expect(text).not.toContain(OTHER_FULL_TEXT_ROUTE);
   });
   it.each(["CANDIDATE_FOUND_FETCH_BLOCKED", "PROVIDER_UNAVAILABLE"] as const)("signs a declared terminal boundary only without a technical failure for %s", async (state) => {
     acquire.mockResolvedValueOnce({ ...noOpenText([{ route: "europe_pmc", result: "not_found" }]), data: {
@@ -159,9 +187,17 @@ describe("MCP full-text lead receipts", () => {
       candidates: [{ url: "https://www.academia.edu/fixture", source_class: "researcher_upload", source_class_basis: "known_host", retrieval_provider: "direct", state,
         identity_verification: "not_verified", sections_observed: [], completeness: "unavailable", retrieved_at: "2026-10-07T00:00:00.000Z" }]
     } });
-    const { receipt } = await acquireOnce();
-    if (state === "PROVIDER_UNAVAILABLE") expect(receipt).toBeUndefined();
-    else expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead", claims: { doi: DOI, state } });
+    const { receipt, text, output } = await acquireOnce();
+    if (state === "PROVIDER_UNAVAILABLE") {
+      expect(receipt).toBeUndefined();
+      const guidance = "A source failed (an outage or rate limit), so this is not yet a completed lead and has no receipt. " +
+        "A later acquire_open_full_text attempt can establish a completed boundary before the study is listed as lead_only.";
+      expect(output).toHaveProperty("structuredContent.full_text_guidance", guidance);
+      expect(text).toContain(guidance);
+    } else {
+      expect(verifyResearchReceipt(receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead", claims: { doi: DOI, state } });
+      expect(output).toHaveProperty("structuredContent.full_text_guidance", OTHER_FULL_TEXT_ROUTE);
+    }
   });
 
   // 23 Oct (q137): a 403 blocked every lead and earned no receipt, so the final check's step could never close. A refusal
@@ -191,6 +227,8 @@ describe("MCP full-text lead receipts", () => {
       const output = await acquireOnce();
       expect(output.receipt).toBeUndefined();
       expect(output.text).toContain("A lead receipt needs the public-copy search recorded:");
+      expect(output.output).toHaveProperty("structuredContent.full_text_guidance", LEAD_RECEIPT_SEARCH);
+      expect(output.text).toContain("pass the searches you actually ran as public_copy_search");
     });
 
   it.each(["500", "timeout", "network"])("retains actual Europe PMC %s details and no queries", async (failure) => {
@@ -264,8 +302,10 @@ describe("MCP full-text lead receipts", () => {
       kind: "full_text_route_failure", claims: { routes: ["europe_pmc"], http: ["500"] } });
     else {
       expect(result.receipt).toBeUndefined();
-      expect(result.text).toContain("no AskRigor route failed");
-      expect(result.text).toContain("candidate_texts");
+      const guidance = "A supplied candidate failed; no AskRigor route failed. Pass a public copy read with your own search as " +
+        'candidate_texts with retrieved_via "client_search_index" for identity and completeness checks.';
+      expect(result.text).toContain(guidance);
+      expect(result.output).toHaveProperty("structuredContent.full_text_guidance", guidance);
     }
   });
 
@@ -308,6 +348,32 @@ describe("MCP full-text lead receipts", () => {
     expect(result.output).toMatchObject({ structuredContent: { status: "full_text_available", acquisition_state: "FULL_TEXT_READABLE" } });
     if (result.receipt !== undefined) expect(verifyResearchReceipt(result.receipt, { secret: SECRET })).not.toMatchObject({ kind: "full_text_route_failure" });
     expect(result.text).not.toContain("A full-text service failed (");
+  });
+
+  it("lesson 86: distinguishes a partial primary extraction from the source's completeness in the MCP result", async () => {
+    const bytes = syntheticPdf(`${TITLE} DOI ${DOI}\nMethods\nSynthetic partial methods.`);
+    await actualAcquisition({ unpaywallRuntime: {
+      resolve: async () => openResolution(["https://repository.example.test/partial.pdf"]),
+      fetchDocument: async (url) => ({ finalUrl: url, contentType: "application/pdf", bytes, contentLength: bytes.byteLength, redirects: [] })
+    } });
+    const result = await acquireOnce({ doi: DOI, public_copy_search: SEARCH });
+    expect(result.text).toContain("At least one route returned partial text");
+    expect(result.text).toContain("does not establish that the paper itself is incomplete or scientifically invalid");
+    expect(result.output).toMatchObject({ structuredContent: {
+      status: "possibly_useful_lead", unseen_content_used_as_evidence: false,
+      access_boundary: expect.stringContaining("At least one route returned partial text"),
+      discovery_attempts: expect.arrayContaining([{ route: "unpaywall", result: "partial_text", identifier: DOI }])
+    } });
+    const boundary = (result.output as { structuredContent: { access_boundary: string } }).structuredContent.access_boundary;
+    expect(boundary).not.toContain("another tool");
+    expect(boundary).not.toContain("A different public copy can be passed");
+    expect(boundary).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls, or a public copy read through your own search as candidate_texts");
+    expect(boundary.match(/candidate_urls/g)).toHaveLength(1);
+    expect(boundary.match(/candidate_texts/g)).toHaveLength(1);
+    expect(boundary.indexOf("At least one route returned partial text")).toBeLessThan(boundary.indexOf("AskRigor did not run these queries"));
+    expect(result.output).not.toHaveProperty("structuredContent.coverage_receipt");
+    expect(result.output).not.toHaveProperty("structuredContent.blocks");
+    expect(verifyResearchReceipt(result.receipt!, { secret: SECRET })).toMatchObject({ ok: true, kind: "full_text_lead" });
   });
 
   it("retains a real Unpaywall location failure alongside a partial location", async () => {

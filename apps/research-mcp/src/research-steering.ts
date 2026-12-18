@@ -878,6 +878,15 @@ export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its o
   "declare them in finalize_research's later_inputs.open_discovery, and the families people's reports discuss in " +
   "later_inputs.community_leads, each searched in studies by name or with why not.";
 
+// 17 Dec 2026 physics-video run: the default was health-only and the corrective hint arrived after the single reading.
+const VIDEO_CLAIMS_PLAN_GUIDANCE = 'For each recommended video-claims task, if you use extract_youtube_video_claims, for a question outside health set later_inputs.claim_domain: "other" before its first reading; the default looks for health claims only, and each reading counts the whole video against the shared daily limit.';
+
+/** Teach the input before a planned reading, not on an ask, a held plan, or an already-completed task. */
+function videoClaimsGoAhead(result: Pick<ResearchPlanResult, "tasks" | "recommended">): string | undefined {
+  return result.tasks.some(({ kind, n }) => kind === "video_claims" &&
+    result.recommended.some(({ task }) => task === n)) ? VIDEO_CLAIMS_PLAN_GUIDANCE : undefined;
+}
+
 /** The go-ahead's sentences for a recommended open discovery task, with the plan's own searches when it gave them. */
 export function discoveryGoAhead(result: Pick<ResearchPlanResult, "tasks" | "recommended" | "discovery_searches">):
   string | undefined {
@@ -2421,6 +2430,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       ...(youDecide === undefined ? [] : [youDecideLine(youDecide)]),
     ].join("\n");
   }
+  const videoClaims = videoClaimsGoAhead(result);
   const recommendation = result.recommended.length === 0 ? NOTHING_RECOMMENDED
     : `Recommended: ${chosen}, ${range(result.recommended_minutes)} in all.`;
   const recorded = chatGpt && !light && !heldBack;
@@ -2437,7 +2447,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       // searching, people's reports or a method's adjustments (TASK_PROGRESS, NEW_FORK, the stop-and-re-plan sentence,
       // the leads between people's reports and studies, adjustmentGuidance) or for the reading said first. Neither
       // does WORDS_ARE_NOT_SIZES, whose comparison of a figure with what the question needs can take a second source.
-      : light ? [...before, ...since, LIGHT_LOOKUP]
+      : light ? [...before, ...since, ...(videoClaims === undefined ? [] : [videoClaims]), LIGHT_LOOKUP]
       : [
       ...before,
       ...since,
@@ -2451,6 +2461,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
         : (chatGpt ? "Go on now: do these tasks in this order, each within its minutes; then check the answer with " :
           "Go on now: do these tasks in this order, each within its minutes, showing the menu as what you are " +
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
+      ...(videoClaims === undefined ? [] : [videoClaims]),
       planPresentation(result, chatGpt),
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]
         : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]),
@@ -2529,15 +2540,18 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
       (result.menu_changed === true || result.research_started === true ? ` ${STEER_REGISTER}` : "");
   }
   if (notRegistered) return first + NO_GO_AHEAD_YET;
-  // Owner answer 302: a light look-up goes on with LIGHT_LOOKUP alone, in any style.
-  if (result.lane === "light") return first + LIGHT_LOOKUP + notOnPlan;
+  // Owner answer 302: a light look-up goes on with LIGHT_LOOKUP, in any style; the video hint only names an input
+  // for a task already recommended and does not ask for another task.
+  const videoClaims = videoClaimsGoAhead(result);
+  const videoGuidance = videoClaims === undefined ? "" : ` ${videoClaims}`;
+  if (result.lane === "light") return first + (videoClaims === undefined ? "" : `${videoClaims} `) + LIGHT_LOOKUP + notOnPlan;
   const discovery = discoveryGoAhead(result);
   return first + (result.style === "autonomous" && result.went_ahead !== "all"
     ? `Do the recommended tasks now; after about ${result.check_back_minutes} minutes of research, check what you ` +
       "have with finalize_research and give that answer" + (chatGpt ? "." :
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
-      "and give it in this turn.") +
+      "and give it in this turn.") + videoGuidance +
     ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +

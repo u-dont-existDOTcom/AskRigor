@@ -770,3 +770,53 @@ describe("where nothing changes", () => {
       .toEqual(["answer_draft", "key_sources", "receipts", "run", "sections"]);
   });
 });
+
+
+it("lists a missing earlier checked finding only for a later turn of the same development research", () => {
+  const options = { ...OPTIONS, openWork: true, plainAnswer: { account: "synthetic", note: false } };
+  const input = withCommunitySkip(request(cardOf(BENEFIT, HARM), [], DRAFT));
+  const first = finalizeResearch(input, options);
+  expect(first.findings_card.status).toBe("checked");
+  expect(first.carried?.work_findings?.current).toHaveLength(2);
+  const next = { ...withCommunitySkip(request(cardOf(BENEFIT), [], DRAFT.replace(STINGS, ""))),
+    carried_state: first.carry_forward };
+  const missing = "An earlier checked finding has no matching quote. Check for a paraphrase, an omission or a statement taken back.";
+  const notes = (result: FinalizeResearchOutput) => result.notes?.join("\n") ?? "";
+  const missingResult = finalizeResearch(next, options);
+  expect(["ready", "ready_with_limits"]).toContain(missingResult.status);
+  expect(notes(missingResult)).toContain(missing);
+  for (const answer_draft of [DRAFT, DRAFT.replace(STINGS, "- **" + STINGS + "**")]) {
+    const restored = finalizeResearch({ ...next, answer_draft }, options);
+    expect(["ready", "ready_with_limits"]).toContain(restored.status);
+    expect(notes(restored)).not.toContain(missing);
+  }
+  const corrected = { ...next, corrections: [{ retracted: STINGS, change: "The earlier claim was withdrawn." }] };
+  const correctedResult = finalizeResearch(corrected, options);
+  expect(["ready", "ready_with_limits"]).toContain(correctedResult.status);
+  expect(notes(correctedResult)).not.toContain(missing);
+  const sameRoundResult = finalizeResearch({ ...next, round_token: first.round_token }, options);
+  expect(["ready", "ready_with_limits"]).toContain(sameRoundResult.status);
+  expect(notes(sameRoundResult)).not.toContain(missing);
+  expect(notes(finalizeResearch(next, { ...options, plainAnswer: { account: "other", note: false } }))).not.toContain(missing);
+  expect(notes(finalizeResearch({ ...next, carried_state: first.carry_forward + "X" }, options))).not.toContain(missing);
+});
+
+it("keeps a two-sentence French finding quiet through list and emphasis changes", () => {
+  const options = { ...OPTIONS, openWork: true, plainAnswer: { account: "synthetic-fr", note: false } };
+  const french = "Dans cet essai fictif, la crème piquait davantage. Les résultats restent incertains.";
+  const first = finalizeResearch(withCommunitySkip(request(cardOf(BENEFIT, { ...HARM, answer_quote: french }),
+    [], DRAFT.replace(STINGS, french))), options);
+  expect(first.findings_card.status).toBe("checked");
+  expect(first.carried?.work_findings?.current).toHaveLength(2);
+  const next = { ...withCommunitySkip(request(cardOf(BENEFIT), [],
+    DRAFT.replace(STINGS, "- **Dans cet essai fictif, la crème piquait davantage.** Les résultats restent incertains."))),
+    carried_state: first.carry_forward };
+  const result = finalizeResearch(next, options);
+  expect(["ready", "ready_with_limits"]).toContain(result.status);
+  expect(result.notes?.join("\n") ?? "").not.toContain("earlier checked finding");
+  const omitted = finalizeResearch({ ...next, answer_draft: DRAFT.replace(STINGS, "") }, options);
+  expect(["ready", "ready_with_limits"]).toContain(omitted.status);
+  const line = omitted.notes?.find((note) => note.includes("An earlier checked finding has no matching quote."));
+  expect(line).toContain("Check for a paraphrase, an omission or a statement taken back.");
+  expect(line).not.toContain(french);
+});

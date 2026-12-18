@@ -2,10 +2,14 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { getProtocolManifest, loadProtocolSectionSnapshot, protocolSections, type ProtocolSection } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolSections, type ProtocolSection } from "@askrigor/protocol";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { undoSpreadAndOnePersonTrials } from "./helpers/undo-spread-and-one-person-trials.js";
+import { undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
+import { loadProtocol } from "@askrigor/protocol";
 import { undoCheckFit483aUniversal } from "./helpers/undo-check-fit-483a.js";
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -17,7 +21,9 @@ const AFTER = "86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31"
 
 describe("the rule for a check that does not fit (owner answer 483a)", () => {
   it("pins the standalone paragraph and first revision entry as exact bytes", async () => {
-    const { text, sections } = await loadProtocolSectionSnapshot("universal");
+    const snapshot = await loadProtocolSectionSnapshot("universal");
+    const text = undoSourceReading493Universal(snapshot.text);
+    const sections = protocolSections("universal", text);
     const corrections = bytes(text, sections.find(s => s.name === NAME)!);
     const rule = corrections.match(/offer no report\.\n\n([^\n]+)\n\nWhen I identify a numerical inconsistency/u)?.[1];
     expect(rule).toBeDefined();
@@ -29,12 +35,15 @@ describe("the rule for a check that does not fit (owner answer 483a)", () => {
   });
 
   it("pins both manifests and replays exactly three unique edits over the verified rewind", async () => {
-    const { text, manifest } = await loadProtocolSectionSnapshot("universal");
+    const snapshot = await loadProtocolSectionSnapshot("universal");
+    await expectCurrentProtocol("universal", snapshot);
+    const text = undoSourceReading493Universal(snapshot.text);
     expect(XMLValidator.validate(text)).toBe(true);
-    expect(manifest).toMatchObject({ version: "20.5.49", revisionDate: "2026-12-09", sha256: AFTER });
+    expect(text).toContain('version="20.5.49" revisionDate="2026-12-09"');
     expect(hash(text)).toBe(AFTER);
-    expect(await getProtocolManifest("hrp")).toMatchObject({ version: "20.6.54", revisionDate: "2026-12-03",
-      sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad" });
+    const hrp = await loadProtocol("hrp");
+    await expectCurrentProtocol("hrp", hrp);
+    expect(hash(undoSpreadAndOnePersonTrials(hrp))).toBe("68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad");
     const prior = undoCheckFit483aUniversal(text);
     expect(hash(prior)).toBe(BEFORE);
     expect(undoCheckFit483aUniversal(prior)).toBe(prior);
@@ -50,7 +59,9 @@ describe("the rule for a check that does not fit (owner answer 483a)", () => {
   });
 
   it("preserves all other sections and fits every core section on one page", async () => {
-    const { text, sections } = await loadProtocolSectionSnapshot("universal");
+    const snapshot = await loadProtocolSectionSnapshot("universal");
+    const text = undoSourceReading493Universal(snapshot.text);
+    const sections = protocolSections("universal", text);
     const prior = undoCheckFit483aUniversal(text);
     const previous = protocolSections("universal", prior);
     expect(previous).toHaveLength(40);
