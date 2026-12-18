@@ -97,3 +97,37 @@ describe("follow-up F5: sentence stops and declared coverage lists", () => {
     expect(compare("200: 100 to drug, 99 to placebo.", "coverage", ["200", "100", "99"]).outcome).toBe("skip");
   });
 });
+
+describe("follow-up F6: complete pooled fraction pairs", () => {
+  const confirmed = { partition_verified: true };
+  function pooled(overall: string, drug: string, placebo: string) {
+    const groups = [overall, drug, placebo];
+    const text = groups.map((g, i) => ["Overall ", "drug ", "placebo "][i] + g).join("; ") + ".";
+    let offset = 0;
+    const refs = groups.flatMap((g, i) => {
+      const [fraction, percent] = g.split(" (");
+      const start = text.indexOf(g, offset);
+      offset = start + g.length;
+      return [{ printed: fraction, start }, { printed: percent.split("%")[0], start: start + fraction.length + 2 }];
+    });
+    return compare(text, "pooled_rate", refs, confirmed);
+  }
+  it("checks all three fixed complete fractions (main refused six references)", () => {
+    expect(pooled("60/200 (30%)", "40/100 (40%)", "20/100 (20%)")).toMatchObject({
+      outcome: "compatible", rates: [{ possible_total: [200, 200] }, { possible_total: [100, 100] }, { possible_total: [100, 100] }]
+    });
+    expect(pooled("61/200 (30.5%)", "40/100 (40%)", "20/100 (20%)")).toMatchObject({ outcome: "review", detail: "pooled_count_mismatch" });
+    expect(pooled("60/201 (30%)", "40/100 (40%)", "20/100 (20%)")).toMatchObject({ outcome: "skip", detail: "incompatible_group_sizes" });
+    expect(pooled("60/200 (40%)", "40/100 (50%)", "20/100 (28.6%)")).toMatchObject({
+      outcome: "review", detail: "rate_mismatch", rates: [{ possible_total: null }, { possible_total: null }, { possible_total: null }]
+    });
+  });
+  it("preserves separate ordinary triples, and refuses incomplete or unconfirmed fractions", () => {
+    const text = "Overall 60 (30%) of 200; drug 40 (40%) of 100; placebo 20 (20%) of 100.";
+    const refs = [...text.matchAll(/\d+/g)].map(m => ({ printed: m[0], start: m.index! }));
+    expect(compare(text, "pooled_rate", refs, confirmed).outcome).toBe("compatible");
+    expect(pooled("60/200 (30%)", "40/100 (40%)", "20 (20%)").outcome).toBe("skip");
+    expect(compare("Overall 60/200 (30%); drug 40/100 (40%); placebo 20/100 (20%).", "pooled_rate",
+      ["60/200", "30", "40/100", { printed: "40", start: 31 }, "20/100", { printed: "20", start: 54 }]).detail).toBe("partition_not_established");
+  });
+});

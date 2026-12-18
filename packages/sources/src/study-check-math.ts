@@ -54,7 +54,7 @@ function jointBounds(all: Bounds, first: Bounds, second: Bounds): Bounds[] | nul
   return [combined, [Math.max(a, lo - d), Math.min(b, hi - c)], [Math.max(c, lo - b), Math.min(d, hi - a)]];
 }
 
-function percentages(values: readonly string[]): StudyArithmeticResult {
+function percentages(values: readonly string[], fixedDenominators = false): StudyArithmeticResult {
   const totals: bigint[] = [],
     counts: bigint[] = [],
     rates: Rate[] = [];
@@ -75,12 +75,24 @@ function percentages(values: readonly string[]): StudyArithmeticResult {
   if (rates.length === 3) {
     if (totals[0] !== totals[1] + totals[2]) return skip("incompatible_group_sizes");
     const sumMatches = counts[0] === counts[1] + counts[2];
-    const [all, a, b] = rates.map((r) => r.possible_total);
-    const joint = sumMatches && all && a && b ? jointBounds(all, a, b) : null;
-    rates.forEach((r, i) => {
-      r.possible_total = joint?.[i] ?? null;
-    });
-    if (!joint) return { ...review(sumMatches ? "no_joint_base" : "pooled_count_mismatch"), rates };
+    if (fixedDenominators) {
+      // The explicit fractions fix all three denominators. A smaller response
+      // base would be a different printed fraction, not another interpretation.
+      const mismatch = rates.some((r) => r.at_total === "mismatch");
+      rates.forEach((r, i) => {
+        const d = Number(totals[i]);
+        r.possible_total = sumMatches && !mismatch ? [d, d] : null;
+      });
+      if (!sumMatches || mismatch)
+        return { ...review(sumMatches ? "rate_mismatch" : "pooled_count_mismatch"), rates };
+    } else {
+      const [all, a, b] = rates.map((r) => r.possible_total);
+      const joint = sumMatches && all && a && b ? jointBounds(all, a, b) : null;
+      rates.forEach((r, i) => {
+        r.possible_total = joint?.[i] ?? null;
+      });
+      if (!joint) return { ...review(sumMatches ? "no_joint_base" : "pooled_count_mismatch"), rates };
+    }
   }
   if (rates[0].possible_total === null) return { ...review("no_compatible_base"), rates };
   if (rates.some((r) => r.at_total === "mismatch")) return { ...review("possible_smaller_base"), rates };
@@ -96,6 +108,15 @@ export function studyArithmetic(kind: StudyArithmeticKind, literals: readonly st
   const size = literals.length;
   if (size < 2 || size > 101 || literals.some((s) => !s.length || s.length > 32)) return skip("invalid_operands");
   if (kind === "rate" || kind === "pooled_rate") {
+    if (kind === "pooled_rate" && size === 6) {
+      const triples: string[] = [];
+      for (let i = 0; i < size; i += 2) {
+        if (!/^\d+\/\d+$/u.test(literals[i])) return skip("invalid_fractions");
+        const [n, d] = literals[i].split("/");
+        triples.push(n, literals[i + 1], d);
+      }
+      return percentages(triples, true);
+    }
     return size === (kind === "rate" ? 3 : 9) ? percentages(literals) : skip("wrong_number_of_roles");
   }
   if (kind === "repeated_fraction") {

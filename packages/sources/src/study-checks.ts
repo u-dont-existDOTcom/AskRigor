@@ -51,7 +51,7 @@ export const STUDY_CHECK_GUIDANCE =
   "Use 1–4 checks with 2–12 refs each. Each ref needs printed (exact string without %), block_id or both table_id " +
   "and cell, plus start (UTF-16 from 0 in the whole block or cell) " +
   "if repeated. Kinds in input order include fraction_rate (n/d, percent), rate (count, percent, group size), " +
-  "pooled_rate (three rate triples, overall then two arms), partition_rate (count, percent, counts for all other " +
+  "pooled_rate (three count/percent/size triples or three complete fraction/percent pairs, overall then two arms), partition_rate (count, percent, counts for all other " +
   "categories), repeated_count or repeated_fraction (two values), " +
   "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
   "Use only unweighted rates and customary two-sided intervals. Confirm disjoint, exhaustive groups with partition_verified:true for pooled_rate, partition_rate and coverage. " +
@@ -107,8 +107,10 @@ function exactPair(left: Located, right: Located, gap: RegExp): boolean {
 
 function role(check: Check, i: number): Parameters<typeof verifyStudyLiteral>[3] {
   switch (check.kind) {
-    case "rate":
     case "pooled_rate":
+      if (check.refs.length === 6) return i % 2 === 0 ? "fraction" : "percent";
+      // fall through: three separate count, percent, group-size triples
+    case "rate":
       return i % 3 === 1 ? "percent" : "count";
     case "fraction_rate":
       return i === 0 ? "fraction" : "percent";

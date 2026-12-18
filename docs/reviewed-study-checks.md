@@ -37,7 +37,7 @@ Confirm the same basis and method only after checking meaning and roles. The ser
 |---|---|---|
 | `fraction_rate` | One complete fraction, percentage | The printed denominator is fixed. |
 | `rate` | Count, percentage, column size | Use the column size as an upper bound. |
-| `pooled_rate` | Three rate triples, overall and then the two groups | Counts and group bases must add to the overall numbers. |
+| `pooled_rate` | Three rate triples or three complete fraction/percentage pairs, overall and then the two groups | Counts and group bases must add to the overall numbers. The pairs fix all three denominators; never substitute smaller bases. |
 | `partition_rate` | Count, percentage, counts of all remaining categories | The denominator is the sum of the selected count and its complements. |
 | `repeated_count` | Two counts | The same count in two places. |
 | `repeated_fraction` | Two complete fractions, or count, total, complete fraction | Compares counts only with the same positive denominator. |
