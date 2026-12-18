@@ -52,7 +52,7 @@ export function verifyStudyLiteral(
   printed: string,
   role: Role,
   decimalPointVerified = false,
-  pairedBoundary: { left?: boolean; right?: boolean; meanSpread?: boolean } = {}
+  pairedBoundary: { left?: boolean; right?: boolean; meanSpread?: boolean; decimalCommaVerified?: boolean } = {}
 ): StudyLiteralResult {
   if (
     !Number.isSafeInteger(start) ||
@@ -64,21 +64,31 @@ export function verifyStudyLiteral(
     return { detail: "literal_not_at_position" };
   // Some signed intervals use an en dash. The same glyph between values
   // is a range separator and must fail the boundary checks.
-  const normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
+  let normalized = withAsciiDigits(printed).replace(role === "number" ? /^[−–]/u : /^−/u, "-");
+  // A comma before exactly three digits can name a decimal or a group of thousands.
+  // Space-grouped prose can also be separate numbers. Never resolve either ambiguity by guessing.
+  if (/^[+-]?[1-9]\d{0,2},\d{3}$/u.test(normalized) ||
+      /^[+-]?\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+$/u.test(normalized))
+    return { detail: "ambiguous_numeric_form" };
+  if (/^[+-]?(?:0|[1-9]\d*),\d+$/u.test(normalized) && role !== "count" && role !== "fraction") {
+    if (!pairedBoundary.decimalCommaVerified) return { detail: "ambiguous_numeric_form" };
+    normalized = normalized.replace(",", ".");
+  }
   const grammar = role === "count" ? integer : role === "fraction" ? fraction : decimal;
   if (!grammar.test(normalized)) return { detail: "unsupported_numeric_form" };
-  // A single separator before a three-digit group can also mark thousands.
-  if (!decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized)) return { detail: "ambiguous_numeric_form" };
+  // Preserve main's explicit confirmation for a decimal point, not for a three-digit comma.
+  if (!printed.includes(",") && !decimalPointVerified && /^[+-]?[1-9]\d{0,2}\.\d{3}$/u.test(normalized))
+    return { detail: "ambiguous_numeric_form" };
   // Fold compatibility punctuation at the boundaries only. Preserve source
   // offsets, signs, mathematical operators and the exact printed literal.
   const punctuation = (s: string) => s.replace(/[．，：﹒﹐﹕․]/gu, (p) => p.normalize("NFKC"));
   const suffix = text.slice(start + printed.length);
   // Mean ± spread is a complete printed form only for a selected mean, not
   // for the difference, a count or a lone numeric fragment. Check the spread's outer boundary too.
-  const spread = pairedBoundary.meanSpread ? /^\s*±\s*((?:\p{Nd}+(?:\.\p{Nd}+)?|\.\p{Nd}+))/u.exec(suffix) : null;
+  const spread = pairedBoundary.meanSpread ? /^\s*±\s*((?:\p{Nd}+(?:[.,]\p{Nd}+)?|\.\p{Nd}+))/u.exec(suffix) : null;
   const completeSpread = spread !== null &&
     "value" in verifyStudyLiteral(suffix, spread[0].length - spread[1].length, spread[1], "number",
-      decimalPointVerified, { left: true });
+      decimalPointVerified, { left: true, decimalCommaVerified: pairedBoundary.decimalCommaVerified });
   if (
     (!pairedBoundary.left && ambiguousLeft(punctuation(text.slice(0, start)))) ||
     (!pairedBoundary.right && !completeSpread && ambiguousRight(punctuation(suffix), role))

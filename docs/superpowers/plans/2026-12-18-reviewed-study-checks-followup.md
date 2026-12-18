@@ -5,7 +5,7 @@ Scope: Claude's #733 review, 18 Dec, comment 7830498260; base 3d17b6bf. One draf
 - [x] F1: separate location, unsupported form, ambiguous form and ambiguous neighbour skip details.
 - [x] F2: interval dash between exact selected limits only.
 - [x] F3: mean ± spread syntax, not arbitrary expressions.
-- [ ] F4: conservative treatment and explicit docs/guidance for grouped numbers, commas, adjoining letters.
+- [x] F4: conservative treatment and explicit docs/guidance for grouped numbers, commas, adjoining letters.
 - [ ] F5: sentence/coverage delimiters, not ratios or partial numeric tokens.
 - [ ] F6: pooled rates with explicit complete fractions and fixed denominators.
 - [ ] F7: distinguish one-last-digit gaps without clearing disagreement.

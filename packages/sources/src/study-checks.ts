@@ -31,7 +31,8 @@ const comparison = z
     same_basis_verified: z.boolean(),
     method_verified: z.boolean(),
     partition_verified: z.boolean().optional(),
-    decimal_point_verified: z.boolean().optional()
+    decimal_point_verified: z.boolean().optional(),
+    decimal_comma_verified: z.boolean().optional()
   })
   .strict();
 
@@ -54,7 +55,7 @@ export const STUDY_CHECK_GUIDANCE =
   "categories), repeated_count or repeated_fraction (two values), " +
   "interval (estimate, lower, upper, including dashed limits), mean_difference (first, second, raw difference; select means, not ± spreads), coverage (total, parts). " +
   "Use only unweighted rates and customary two-sided intervals. Confirm disjoint, exhaustive groups with partition_verified:true for pooled_rate, partition_rate and coverage. " +
-  "Use decimal_point_verified:true only for a confirmed decimal point. Check any relevant Metascience Observatory lead " +
+  "Confirm the decimal convention (decimal_point_verified or decimal_comma_verified:true). Ambiguous comma-thousands forms (1,234), grouped spaces and numbers touching letters (45例) skip. Check any relevant Metascience Observatory lead " +
   "separately against the original source. Explain consequential differences without inferring misconduct.";
 
 const rate = z
@@ -172,8 +173,9 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     const candidates = tables?.tables.filter((t) => t.table_id === ref.table_id);
     if (candidates?.length !== 1) return undefined;
     const mark = candidates[0].decimal_mark;
-    if (ref.printed.includes(".") && (mark?.kind === "conflicting" || (mark?.kind === "decided" && mark.mark !== ".")))
-      return undefined;
+    const printedMark = ref.printed.includes(".") ? "." : ref.printed.includes(",") ? "," : undefined;
+    if (printedMark !== undefined && (mark?.kind === "conflicting" || (mark?.kind === "decided" && mark.mark !== printedMark)))
+      return { detail: "ambiguous_numeric_form" };
     const cell = candidates[0].cells[ref.cell];
     if (
       !cell ||
@@ -209,6 +211,7 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
     const locations = c.refs.map((ref): Located | { detail: string } => {
       const source = material(ref);
       if (source === undefined) return { detail: "missing_or_ambiguous_source" };
+      if (typeof source !== "string") return source;
       const start = ref.start ?? source.indexOf(ref.printed);
       if (ref.start === undefined && start >= 0 && source.indexOf(ref.printed, start + 1) !== -1)
         return { detail: "supply_start_for_repeated_literal" };
@@ -223,7 +226,8 @@ export function requestStudyChecks(index: Index, tables: Tables | undefined, inp
       if ("detail" in location) return skip(location.detail);
       const { ref, source, start } = location;
       const value = verifyStudyLiteral(source, start, ref.printed, role(c, i), c.decimal_point_verified,
-        { left: dashed && i === 2, right: dashed && i === 1, meanSpread: c.kind === "mean_difference" && i < 2 });
+        { left: dashed && i === 2, right: dashed && i === 1, meanSpread: c.kind === "mean_difference" && i < 2,
+          decimalCommaVerified: c.decimal_comma_verified });
       if ("detail" in value) return skip(value.detail);
       const overlaps = evidence.some((other) => {
         return sameLocation(ref, other) && start < other.start! + other.printed.length && other.start! < start + ref.printed.length;

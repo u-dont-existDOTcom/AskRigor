@@ -54,3 +54,26 @@ describe("follow-up F3: mean ± spread", () => {
     expect(compare("HR 0.75±0.08 (0.60, 0.94)", "interval", ["0.75", "0.60", "0.94"]).outcome).toBe("skip");
   });
 });
+
+describe("follow-up F4: the number form must have a single declared reading", () => {
+  it("reads 37,5 only with the confirmed comma convention, and preserves ordinary decimal points", () => {
+    const text = "Sur 120 patients, 45 (37,5 %) ont répondu.";
+    expect(compare(text, "rate", ["45", "37,5", "120"])).toMatchObject({ outcome: "skip", detail: "ambiguous_numeric_form" });
+    expect(compare(text, "rate", ["45", "37,5", "120"], { decimal_comma_verified: true })).toMatchObject({
+      outcome: "compatible", rates: [{ calculated_percent: 37.5, at_total: "fits", possible_total: [120, 120] }]
+    });
+    expect(compare("Of 1200, 450 (37.5%) responded.", "rate", ["450", "37.5", "1200"]).outcome).toBe("compatible");
+  });
+  it("never guesses a decimal/thousands ambiguity or splits space groups and touching letters", () => {
+    for (const source of ["1,234", "1,200", "1 200", "1\u00a0200", "1\u2009200", "1\u202f200"]) {
+      expect(compare("Group " + source + "; other group 1500.", "repeated_count", [source, "1500"], { decimal_comma_verified: true })).toMatchObject({
+        outcome: "skip", detail: "ambiguous_numeric_form"
+      });
+    }
+    expect(compare("Mean 1,234 vs 2.0, difference 3.0.", "mean_difference", ["1,234", "2.0", "3.0"], { decimal_comma_verified: true })).toMatchObject({
+      outcome: "skip", detail: "ambiguous_numeric_form"
+    });
+    expect(compare("Of 1 200 patients, 450 (37.5%) responded.", "rate", ["450", "37.5", "200"])).toMatchObject({ outcome: "skip", detail: "ambiguous_numeric_neighbour" });
+    expect(compare("120例中45例（37.5%）有效。", "rate", ["45", "37.5", "120"])).toMatchObject({ outcome: "skip", detail: "ambiguous_numeric_neighbour" });
+  });
+});
