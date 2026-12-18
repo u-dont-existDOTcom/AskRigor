@@ -6,7 +6,7 @@ Owner request: monitor everything that requires credits so more can be purchased
 
 Use the signed-in Atlas account page's existing authenticated owner identity; no change for ordinary accounts, no public balance, no new telemetry, provider requests, settings or spending. Display separate rows for actual provider credit (unknown unless independently reconciled), local caps and usage/reservations, free quotas, and external client-owned accounts. Read existing Gemini scout (UTC month) and video (Pacific day) ledgers and Claude planner/reviewer snapshots (current UTC day only); a valid earlier UTC day means zero spent today; missing, malformed, future-dated or unreadable is unknown. Planner privacy/conflict/additions share the planner pool, not another balance. Preserve native units and reset times, distinguish configured cap from actual spendable balance, and never sum unrelated currencies or times. Label a local pool low at 80% used; a local exhausted limit does not itself imply buying credit would restore access. If provider accounting is not available, say so and identify the provider console or the required reconciliation. The monitor is not an authorization gate or a prediction of provider invoices.
 
-The several existing credits and quotas are not fungible: Claude API monthly provider allowance, local daily planner/reviewer/judge and person reader limits, second reader provider, Gemini scout's local priced-equivalent cap on unbilled service, Gemini video time, YouTube daily API quota, OpenAlex free keyed/IP-shared credits, Reddit/InfoAccess free access, and separately owned subscription/tool allowances. Track external accounts such as Apify and Venice as not integrated into this balance (the generic second reader may already use Venice; the dedicated route is a separate proposal), never imply a connector has access to an external wallet. No changes to draft provider routes or shadow trial.
+The several existing credits and quotas are not fungible: Claude API monthly provider allowance, local daily planner/reviewer/judge and person reader limits, second reader provider, Gemini scout's local priced-equivalent cap on unbilled service, Gemini video time, YouTube daily API quota, OpenAlex free keyed/IP-shared credits, Reddit/InfoAccess free access, and separately owned subscription/tool allowances. The page says provider balances are not visible, shows available local amounts first, then the remaining local states and where to check at providers. Omit unbuilt user purchases, dev services, app subscriptions and Apify. The generic second reader may already use Venice; the dedicated route is a separate proposal. Never imply a connector has access to an external wallet. No changes to draft provider routes or shadow trial.
 
 ## Next increment: authoritative provider reconciliation and user credits
 
@@ -28,7 +28,7 @@ No pricing, checkout configuration, new billing data retention, provider key, pu
 - [x] 1. Valid earlier UTC day resets to zero; future/malformed/unreadable stay unknown.
 - [x] 2. Integer-unit threshold and amount display.
 - [x] 3. Real reviewer state and cap.
-- [ ] 4. Provider balances not visible; numbered rows first; omit unbuilt rows.
+- [x] 4. Provider balances not visible; numbered rows first; omit unbuilt rows.
 - [ ] 5. Plain wording.
 - [ ] 6. Real gate and edge tests.
 - [ ] 7. Shared default cap and main restack.

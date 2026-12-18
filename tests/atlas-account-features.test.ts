@@ -166,6 +166,11 @@ describe("Your AskRigor features on the account page", () => {
     expect(ownerPage.response.status).toBe(200);
     expect(ownerPage.response.headers.get("cache-control")).toBe("private, no-store");
     expect(ownerPage.body).toContain("Synthetic owner monitor");
+    expect(ownerPage.body).toContain("Provider balances are not visible here.");
+    expect(ownerPage.body.indexOf("Provider balances are not visible here.")).toBeLessThan(ownerPage.body.indexOf("Synthetic owner monitor"));
+    expect(ownerPage.body.indexOf("Synthetic owner monitor")).toBeLessThan(ownerPage.body.indexOf('id="feature-research-access"'));
+    expect(ordinary.body).not.toContain("Provider balances are not visible here.");
+    expect(signedOut.body).not.toContain("Provider balances are not visible here.");
     expect(creditRequests).toEqual([false, true]);
   });
 

@@ -1629,6 +1629,7 @@ ${features.state === "sign-in-again" ? html`<p>To see your AskRigor features her
     : html`<p>How AskRigor stands for the account you signed in with: whether each feature is on for you, who pays
 for it and its limit. Your AI app uses this same account when you connect it to AskRigor with the same sign-in.
 AskRigor reads these each time you open this page and keeps no copy.</p>
+${features.rows.some(row => row.id.startsWith("credit-")) ? html`<p><strong>Provider balances are not visible here.</strong> The numbers below show AskRigor’s own limits, not whether you need to buy more credit from a provider.</p>` : ""}
 <ul class="finding-list">
 ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.id}">
 <h3>${row.name}</h3>

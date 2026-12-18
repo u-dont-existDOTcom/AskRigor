@@ -57,18 +57,21 @@ function row(id: string, name: string, forYou: string, whoPays: string, limit: s
   return { id: "credit-" + id, name, on: null, forYou, whoPays, limit };
 }
 
-function allowanceWords(cap: number, used: number | null, unit: (n: number) => string): string {
+type AllowanceWords = { text: string; hasAmounts: boolean };
+const noAmounts = (text: string): AllowanceWords => ({ text, hasAmounts: false });
+
+function allowanceWords(cap: number, used: number | null, unit: (n: number) => string): AllowanceWords {
   const status = localAllowance(cap, used);
-  if (status.state === "unknown") return "Unknown: no valid current local balance.";
+  if (status.state === "unknown") return noAmounts("Unknown: no valid current local balance.");
   const label = status.state[0]!.toUpperCase() + status.state.slice(1);
-  return label + ": " + unit(status.remaining) + " remaining; " + unit(status.used) + " used or reserved of " +
-    unit(cap) + ".";
+  return { text: label + ": " + unit(status.remaining) + " remaining; " + unit(status.used) + " used or reserved of " +
+    unit(cap) + ".", hasAmounts: true };
 }
 
-function dailyWords(on: boolean, cap: number | null, reading: DailyLedgerReading): string {
-  if (!on) return "Off according to current configuration; no current local allowance displayed.";
-  if (cap === 0) return "No daily allowance configured; nothing can be spent.";
-  if (cap === null || reading.state !== "current") return "Unknown: no valid current-day local aggregate.";
+function dailyWords(on: boolean, cap: number | null, reading: DailyLedgerReading): AllowanceWords {
+  if (!on) return noAmounts("Off according to current configuration; no current local allowance displayed.");
+  if (cap === 0) return noAmounts("No daily allowance configured; nothing can be spent.");
+  if (cap === null || reading.state !== "current") return noAmounts("Unknown: no valid current-day local aggregate.");
   return allowanceWords(nanoUsd(cap), nanoUsd(reading.usedUsd), usd);
 }
 
@@ -94,15 +97,27 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
   const reviewerReading = reviewer.on && reviewer.dailyCapUsd !== 0
     ? dailyLedgerReading(env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE, now, read)
     : { state: "unknown" } as const;
-  return [
-    row("claude-provider", "Credits: Anthropic API provider", unknown, owner,
-      "Monthly provider allowance is separate from daily feature limits. Reconcile all charges to that workspace before topping up."),
-    row("planner", "Credits: research planner and dossier readings",
+  const withAmounts: AtlasFeatureRow[] = [];
+  const withoutAmounts: AtlasFeatureRow[] = [];
+  const localRow = (id: string, name: string, words: AllowanceWords, whoPays: string, limit: string) =>
+    (words.hasAmounts ? withAmounts : withoutAmounts).push(row(id, name, words.text, whoPays, limit));
+  localRow("planner", "Credits: research planner and dossier readings",
       dailyWords(planner.on, planner.dailyCapUsd, plannerReading), owner,
-      localUsd + " Resets at 00:00 UTC; plan additions and dossier privacy/conflict readings share the same ledger."),
-    row("reviewer", "Credits: independent draft review",
+      localUsd + " Resets at 00:00 UTC; plan additions and dossier privacy/conflict readings share the same ledger.");
+  localRow("reviewer", "Credits: independent draft review",
       dailyWords(reviewer.on, reviewer.dailyCapUsd, reviewerReading), owner,
-      localUsd + " Resets at 00:00 UTC."),
+      localUsd + " Resets at 00:00 UTC.");
+  localRow("gemini-scout", "Quota: Gemini video scout",
+      input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
+        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, usd) : noAmounts("Not configured for the unbilled route."),
+      "Shared unbilled Gemini route, not purchased user dollars.",
+      "Local priced-equivalent monthly allowance (00:00 UTC on the first day), not a provider invoice. Check Google AI Studio usage and limits.");
+  localRow("gemini-video", "Quota: Gemini video reading",
+      input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
+        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, seconds) : noAmounts("Not configured for the unbilled route."),
+      "Shared unbilled Gemini route.", "Local daily video duration resets at midnight Pacific time. Check Google AI Studio usage and limits.");
+  return [
+    ...withAmounts, ...withoutAmounts,
     row("meaning-judge", "Credits: meaning judge",
       input.meaningJudge.on ? "Unknown: usage is process-local, so this page cannot read a cross-process balance." : "Off according to current configuration.",
       owner, (input.meaningJudge.dailyCapUsd === null ? "" : "Configured daily cap: " + usd(nanoUsd(input.meaningJudge.dailyCapUsd)) + ". ") +
@@ -112,33 +127,18 @@ export function ownerCreditRowsFromEnv(input: CreditMonitorInputs, env: NodeJS.P
       "Reserved and settled costs are recorded separately. Do not infer the feature is active or its provider balance."),
     row("second-reader", "Credits: separate AI reader",
       env.ASKRIGOR_SECOND_READER === "on" ? "Switch on; effective configuration and usage unknown (usage is process-local)." : "Off according to current configuration.",
-      owner, "Its configured provider and daily limits are separate; check provider funding and invoices."),
-    row("gemini-scout", "Quota: Gemini video scout",
-      input.gemini ? allowanceWords(MONTHLY_AI_BUDGET_NANO_USD,
-        input.aiBudgetLeftNanoUsd === null ? null : MONTHLY_AI_BUDGET_NANO_USD - input.aiBudgetLeftNanoUsd, usd) : "Not configured for the unbilled route.",
-      "Shared unbilled Gemini route, not purchased user dollars.",
-      "Local priced-equivalent monthly allowance (00:00 UTC on the first day), not a provider invoice. " + unknown),
-    row("gemini-video", "Quota: Gemini video reading",
-      input.gemini ? allowanceWords(GEMINI_VIDEO_DAILY_LIMIT_SECONDS,
-        input.videoSecondsLeft === null ? null : GEMINI_VIDEO_DAILY_LIMIT_SECONDS - input.videoSecondsLeft, seconds) : "Not configured for the unbilled route.",
-      "Shared unbilled Gemini route.", "Local daily video duration resets at midnight Pacific time. " + unknown),
-    row("youtube", "Quota: YouTube API", input.youtube ? "Remaining API units unknown; consult the Google quota dashboard." : "No key configured here.", "Shared free quota.",
-      "Daily API units are distinct from Gemini video time. Reset at midnight Pacific time; consult Google quota."),
+      owner, "Check billing and usage in the account of the configured AI provider; its daily limits are separate."),
+    row("claude-provider", "Credits: Anthropic API provider", unknown, owner,
+      "Check Billing and Usage in the Anthropic Console for the workspace that pays these bills. Monthly provider allowance is separate from daily feature limits."),
+    row("youtube", "Quota: YouTube API", input.youtube ? "Remaining API units unknown; check the YouTube Data API quotas in Google Cloud Console." : "No key configured here.", "Shared free quota.",
+      "Daily API units are distinct from Gemini video time. Reset at midnight Pacific time; check the Google Cloud Console quota page."),
     row("openalex", "Quota: OpenAlex", "Unknown: free keyed or IP-shared allowance is not read here.", "Shared research-source allowance.",
-      "Track credits independently of model USD limits. A rate or quota refusal is not evidence of zero credits."),
+      "Check usage and credits in the OpenAlex account; a rate or quota refusal is not evidence of zero credits."),
     row("infoaccess", "Quota: InfoAccess library", input.ownerLibrary ? "Unknown: free PDF retrieval quota is not read here." : "Not configured here.",
-      "Free PDF route only.", "Quota exhaustion does not authorize buying access or changing source-access rules."),
+      "Free PDF route only.", "Check your InfoAccess account or ask InfoAccess support for the remaining free retrieval allowance."),
     row("reddit", "Quota: Reddit reader", input.redditReader ? "Configured rate-limited access; no credit balance is read here." : "Not configured here.",
-      "Shared rate-limited reader.", "Rate limits are not purchased USD credits."),
-    row("apify", "Credits: Apify", "External account; no AskRigor balance or execution route in this build.", "Account that owns the provider credit.",
-      "The separate shadow advisory is decision-only. Check provider allowance before any independently approved sample."),
+      "Shared rate-limited reader.", "Check the Reddit API account for access and rate limits; rate limits are not purchased USD credits."),
     row("venice", "Credits: Venice", "Provider balance unknown. Generic second reader may use Venice; the proposed dedicated route is separate.", "Account that owns the provider credit.",
-      "Daily credit, DIEM and USD are different funding sources; don't pool them with Claude provider credit."),
-    row("user-app", "Credits: AI apps and external research tools", "Unknown: these are separately owned subscriptions or tool allowances.",
-      "The account owner of each app or integration.", "Check those apps' own billing/settings. AskRigor does not have their balances or authorize using their credentials."),
-    row("development", "Credits: development and evaluation services", "Not measured by the product dashboard.",
-      "Operator's development accounts, not research users.", "Runner subscriptions, evaluation API accounts, repository/review tools and hosting require separate operator inventory."),
-    row("user-balance", "Credits: AskRigor user purchases", "Not available yet: no retail credit wallet or checkout on this build.",
-      "Users would pay only for approved optional extras.", "Account-bound balance, receipts and website top-ups need separate payment and privacy review. Support donations are not research credits."),
+      "Check your Venice API account for daily credit and other funding sources; don't pool them with Claude provider credit."),
   ];
 }

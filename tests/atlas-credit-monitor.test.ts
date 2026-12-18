@@ -113,12 +113,17 @@ describe("private credit monitoring, no provider calls", () => {
     }, NOW, (path) => { reads.push(path); return ledger("2026-09-03", path.endsWith("planner") ? 2.8 : 4); });
     const byId = new Map(rows.map(row => [row.id, row]));
     expect(reads).toEqual(["synthetic-planner", "synthetic-reviewer"]);
+    expect(rows.slice(0, 4).map(row => row.id)).toEqual(["credit-planner", "credit-reviewer", "credit-gemini-scout", "credit-gemini-video"]);
+    expect(rows).toHaveLength(13);
+    for (const id of ["credit-apify", "credit-development", "credit-user-app", "credit-user-balance"]) expect(byId.has(id)).toBe(false);
+    expect(byId.get("credit-claude-provider")?.limit).toContain("Anthropic Console");
+    expect(byId.get("credit-youtube")?.forYou).toContain("Google Cloud Console");
     expect(byId.get("credit-claude-provider")?.forYou).toMatch(/unknown/i);
     expect(byId.get("credit-planner")?.forYou).toMatch(/low.*\$0\.20 remaining/i);
     expect(byId.get("credit-reviewer")?.forYou).toMatch(/exhausted.*\$0\.00 remaining/i);
     expect(byId.get("credit-gemini-scout")?.forYou).toMatch(/low.*\$1\.00 remaining/i);
     expect(byId.get("credit-gemini-video")?.forYou).toMatch(/exhausted.*0 seconds remaining/i);
-    for (const id of ["credit-meaning-judge","credit-person-reader","credit-second-reader","credit-youtube","credit-openalex","credit-infoaccess","credit-apify","credit-venice","credit-user-app","credit-user-balance"]) expect(byId.has(id),id).toBe(true);
+    for (const id of ["credit-meaning-judge","credit-person-reader","credit-second-reader","credit-youtube","credit-openalex","credit-infoaccess","credit-venice"]) expect(byId.has(id),id).toBe(true);
     expect(JSON.stringify(rows)).not.toMatch(/synthetic-(?:planner|reviewer)|0000000000000000|account_calls/);
   });
 });

@@ -322,6 +322,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
   const perHourAndDay = (what: string) => `${HOURLY_ATTEMPT_LIMIT} ${what} an hour and ${DAILY_ATTEMPT_LIMIT} a day, ` +
     "from everyone together.";
   return [
+    ...(account.owner ? server.ownerCreditRows ?? [] : []),
     {
       id: "research-access",
       name: "Research access",
@@ -486,7 +487,6 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       limit: `The owner set a ceiling of ${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} a day for the paid Claude ` +
         "features together; the draft reviewer starts only if all their configured daily caps fit within it.",
     },
-    ...(account.owner ? server.ownerCreditRows ?? [] : []),
   ];
 }
 
