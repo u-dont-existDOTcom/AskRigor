@@ -3,9 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import pg from "pg";
 import { readFileSync } from "node:fs";
 import type { ProcessorSnapshot, VerifiedNotice } from "./stripe-credit-reconciliation.js";
+import type { SandboxCreditCheckout, CreditCheckoutView, CreditOffer, CreditPurchase } from "../../apps/research-mcp/src/atlas/credit-checkout.js";
 import type { InboxLease, InboxFailure } from "./stripe-credit-inbox.js";
 type Client=pg.PoolClient;
-const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview"] as const;
+const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview","stripeCheckout"] as const;
 type Role=typeof roles[number];
 export type Notice={event:string;payment:string};
 export type Canonical={payment:string;order:string;account:string;currency:string;amountMinor:number;revision:number;paid:boolean;refundedUnits:number};
@@ -73,6 +74,7 @@ export class DurableCreditFixture {
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./durable-credit-writer.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-reconciliation.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-inbox.sql",import.meta.url),"utf8"));
+    await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./atlas-credit-checkout.sql",import.meta.url),"utf8"));
   }
   async withFixtureRole<T>(role:Role,fn:(c:pg.Client)=>Promise<T>){
     if(!roles.includes(role))throw Error("invalid fixture role");
@@ -141,6 +143,21 @@ export class DurableCreditFixture {
   async inboxReviewItems(){return this.withFixtureRole("stripeReview",async c=>(await c.query("SELECT * FROM credit_fixture.inbox_review_items()")).rows);}
   async requeueInbox(event:string,now:number){return this.withFixtureRole("stripeReview",async c=>(await c.query("SELECT credit_fixture.requeue_inbox($1,$2) AS result",[event,now])).rows[0].result as string);}
   async inboxAudit(event:string){return this.tx(async c=>(await c.query("SELECT generation,transition,reason,actor FROM processor_inbox_audit WHERE event=$1 ORDER BY at_tick,generation",[event])).rows);}
+  checkoutRuntime():SandboxCreditCheckout{
+    return {mode:"sandbox",start:async(account,request,offer)=>this.withFixtureRole("stripeCheckout",async c=>(await c.query("SELECT credit_fixture.start_checkout($1,$2,$3,$4,$5,$6) AS result",[account,request,offer.id,offer.amountMinor,offer.currency,offer.units])).rows[0].result),
+      view:async(account):Promise<CreditCheckoutView>=>this.withFixtureRole("stripeCheckout",async c=>{
+        await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+        try{
+          const offers=(await c.query("SELECT * FROM credit_fixture.checkout_catalog()")).rows.map(r=>({id:r.id,amountMinor:n(r.amount),currency:r.currency,units:n(r.units)} as CreditOffer));
+          const orders=(await c.query("SELECT * FROM credit_fixture.checkout_history($1)",[account])).rows.map(r=>({reference:r.reference,amountMinor:n(r.amount),currency:r.currency,units:n(r.units),status:r.status} as CreditPurchase));
+          const available=n((await c.query("SELECT credit_fixture.checkout_balance($1) AS balance",[account])).rows[0].balance);
+          await c.query("COMMIT");return {available,offers,orders};
+        }catch(error){await c.query("ROLLBACK");throw error;}
+      })};
+  }
+  async checkoutIntentForTest(account:string,request:string):Promise<string>{
+    return this.tx(async c=>(await c.query("SELECT intent FROM checkout_purchases WHERE account=$1 AND request=$2",[account,request])).rows[0].intent);
+  }
   private async reserveTx(c:Client,account:string,op:string,quote:string,price:number){
     if(!positive(price)||!id(account)||!id(op)||!id(quote))throw Error("quote mismatch");
     return (await c.query("SELECT credit_fixture.reserve_internal($1,$2,$3,$4) AS result",[account,op,quote,price])).rows[0].result;

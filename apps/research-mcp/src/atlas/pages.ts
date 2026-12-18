@@ -1614,6 +1614,8 @@ export interface AtlasAccountView {
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
   researchRecord?: SafeHtml;
+  /** Only an explicitly injected offline checkout preview can show this link. */
+  sandboxCreditCheckout?: boolean;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
 
@@ -1668,6 +1670,7 @@ ${hiddenFields(tokens.name, ACCOUNT_PATH)}
 <input id="new-name" name="displayName" maxlength="40" required autocomplete="nickname" value="${viewer.displayName}">
 <button type="submit" class="quiet">Save name</button>
 </form>`}
+${view.sandboxCreditCheckout===true?html`<p><a href="/atlas/account/credits">AskRigor credits (test checkout)</a></p>`:""}
 <p><a href="${OWN_COMMENTS_PATH}">Your votes and comments</a>, to find and delete any of them</p>
 <p><a href="/atlas/account/reports">Your reports</a>, to see where each stands and take any of them down · <a href="/atlas/share">Share what worked for you</a></p>
 ${viewer.owner === true ? html`<p><a href="${PRIVATE_PAGES_PATH}">Your private pages</a>: your comment maps, and your pages on GitHub. Only you see this link.</p>

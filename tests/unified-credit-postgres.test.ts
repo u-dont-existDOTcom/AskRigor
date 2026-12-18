@@ -1,5 +1,8 @@
-import { createHmac } from "node:crypto";
+import { createHmac,randomUUID } from "node:crypto";
 import Stripe from "stripe";
+import { researchAccountKeyForSubject } from "@askrigor/evidence-repository";
+import { fixture as atlasFixture, closeAtlasServers, SUBJECT, OTHER_SUBJECT, tokenFor, rawRequest, bytes } from "./helpers/atlas-participation-fixture.js";
+import { CREDIT_CHECKOUT_PATH } from "../apps/research-mcp/src/atlas/credit-checkout.js";
 import { acceptStripeNotice, processStripeInboxOnce } from "./fixtures/stripe-credit-inbox.js";
 import { reconcileStripeFixture, type Snapshot, type SignedEvent } from "./fixtures/stripe-credit-reconciliation.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -419,6 +422,79 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     await expect(acceptStripeNotice(stripeEvent("evt_missing_hint","pi_inbox_refund","charge.refunded"),stripeSecret,stripeNow,db)).rejects.toThrow(/hint/i);
     expect(await db.balance("inbox-user")).toBe(7);
   });
+  it("real Atlas sign-in drives a server-priced sandbox purchase into the same account's durable wallet",async()=>{
+    let tick=Date.now(),reads:string[]=[],loseReply=true;
+    const checkout=db.checkoutRuntime();
+    const f=await atlasFixture({now:()=>tick,creditCheckout:{...checkout,view:async account=>{reads.push(account);return checkout.view(account);},start:async(...args)=>{const result=await checkout.start(...args);if(result==="created"&&loseReply){loseReply=false;throw Error("simulated lost commit reply");}return result;}}});
+    try{
+      const unsigned=await f.get(CREDIT_CHECKOUT_PATH);
+      expect(unsigned.response.status).toBe(200);expect(unsigned.body).not.toContain("Start test checkout");expect(reads).toEqual([]);
+      const cookie=await f.signIn(SUBJECT),otherCookie=await f.signIn(OTHER_SUBJECT);
+      const account=researchAccountKeyForSubject(f.settings.identitySecret,SUBJECT);
+      const other=researchAccountKeyForSubject(f.settings.identitySecret,OTHER_SUBJECT);
+      expect((await f.get("/atlas/account",cookie)).body).toContain(CREDIT_CHECKOUT_PATH);
+      const page=await f.get(CREDIT_CHECKOUT_PATH,cookie);
+      expect(page.response.status).toBe(200);expect(page.response.headers.get("cache-control")).toBe("private, no-store");
+      expect(page.body).toContain("Available credits: <strong>0</strong>");expect(page.body).toContain("Test checkout only");
+      expect(page.body).not.toContain(account);
+      expect(reads).toEqual([account]);
+      const field=(name:string)=>new RegExp('name="'+name+'" value="([^"]+)"').exec(page.body)![1]!;
+      const fields={offer:field("offer"),request:field("request"),expires:field("expires"),price:field("price"),currency:field("currency"),units:field("units"),csrf:field("csrf")};
+      expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie:otherCookie})).status).toBe(403);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie,origin:"https://evil.example"})).status).toBe(403);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,{...fields,account:other},{cookie})).status).toBe(400);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,{...fields,amount:"1"},{cookie})).status).toBe(400);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,{...fields,offer:"fixture_large_v1"},{cookie})).status).toBe(403);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie:cookie+"forged"})).status).toBe(403);
+      const dupBody=new URLSearchParams(fields).toString()+"&offer=fixture_large_v1";
+      expect((await rawRequest(f.base,CREDIT_CHECKOUT_PATH,{method:"POST",headers:{cookie,origin:f.base,"content-type":"application/x-www-form-urlencoded","content-length":String(Buffer.byteLength(dupBody))},body:dupBody})).status).toBe(400);
+      expect((await checkout.view(account)).orders).toHaveLength(0);
+      const responses=await Promise.all(Array.from({length:5},()=>f.post(CREDIT_CHECKOUT_PATH,fields,{cookie})));
+      expect(responses.map(x=>x.status).sort()).toEqual([303,303,303,303,503]);
+      expect(responses.filter(x=>x.status===303).every(x=>x.headers.get("location")===CREDIT_CHECKOUT_PATH)).toBe(true);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie})).status).toBe(303);
+      const orders=(await checkout.view(account)).orders;
+      expect(orders).toHaveLength(1);expect(orders[0]).toMatchObject({status:"pending",units:40,amountMinor:100,currency:"USD"});
+      expect((await checkout.view(other)).orders).toEqual([]);
+      expect(await checkout.start(account,fields.request,{id:fields.offer,amountMinor:99,units:40,currency:"USD"})).toBe("conflict");
+      expect(await checkout.start(account,randomUUID(),{id:fields.offer,amountMinor:99,units:40,currency:"USD"})).toBe("invalid_offer");
+      expect((await f.get(CREDIT_CHECKOUT_PATH,otherCookie)).body).not.toContain(orders[0].reference);
+      expect(await db.balance(account)).toBe(0);
+      const intent=await db.checkoutIntentForTest(account,fields.request);
+      await acceptStripeNotice(stripeEvent("evt_atlas_checkout",intent),stripeSecret,stripeNow,db);
+      expect(await processStripeInboxOnce(db,async()=>stripeSnapshot(intent),()=>stripeNow)).toBe("granted");
+      expect(await db.balance(account)).toBe(40);expect(await db.balance(other)).toBe(0);
+      expect((await f.get(CREDIT_CHECKOUT_PATH,cookie)).body).toContain("Available credits: <strong>40</strong>");
+      expect((await checkout.view(account)).orders[0].status).toBe("credited");
+      await db.provider("atlas-credit-pool",100);await db.quote("atlas-credit-service",30,{"atlas-credit-pool":10});
+      await db.reserve(account,"atlas-credit-use","atlas-credit-service",30);await db.dispatch(account,"atlas-credit-use");
+      await db.finish(account,"atlas-credit-use",true,{"atlas-credit-pool":4});
+      expect((await f.get(CREDIT_CHECKOUT_PATH,cookie)).body).toContain("Available credits: <strong>10</strong>");
+      expect(await db.journalCount(account,"grant")).toBe(1);
+      const refundEvent=stripeEvent("evt_atlas_checkout_rounding",intent,"charge.refunded",{data:{object:{object:"charge",id:"ch_"+intent,payment_intent:intent,amount_refunded:1}}});
+      await acceptStripeNotice(refundEvent,stripeSecret,stripeNow,db);
+      expect(await processStripeInboxOnce(db,async()=>refunded(intent,1),()=>stripeNow)).toBe("refund");
+      expect((await checkout.view(account)).orders[0].status).toBe("partially_refunded");
+      expect((await checkout.view(account)).available).toBe(10); // one cent rounds to zero units
+      expect((await f.get(CREDIT_CHECKOUT_PATH,cookie)).body).toContain("Partially refunded");
+      await db.withFixtureRole("stripeCheckout",async c=>{
+        for(const sql of ["SELECT * FROM credit_fixture.orders","SELECT * FROM credit_fixture.checkout_purchases","SELECT * FROM credit_fixture.processor_attempts","SELECT * FROM credit_fixture.claim_inbox(1800000000)","UPDATE credit_fixture.lots SET spent=0","SELECT credit_fixture.apply_verified_payment('forged','forged','forged','forged','USD',100,1,true,0)","SET ROLE credit_fixture_writer_definer"]){
+          await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+        }
+      });
+      for(const role of ["buyer","owner","stripeIngress","stripeReconcile"] as const)await db.withFixtureRole(role,async c=>{
+        await expect(c.query("SELECT * FROM credit_fixture.checkout_history($1)",[account])).rejects.toThrow(/permission denied/i);
+        await expect(c.query("SELECT credit_fixture.start_checkout($1,$2,'fixture_small_v1',100,'USD',40)",[account,fields.request])).rejects.toThrow(/permission denied/i);
+      });
+      // A freshly loaded offer cannot be altered or accepted after its signed expiry.
+      tick+=11*60*1000;
+      expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie})).status).toBe(403);
+      const accountPage=await f.get("/atlas/account",cookie);
+      const logout=await f.post("/atlas/auth/logout-everywhere",{csrf:tokenFor(accountPage.body,"/atlas/auth/logout-everywhere"),return:"/atlas/account"},{cookie});
+      expect(logout.status).toBe(303);
+      expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie})).status).toBe(403);
+    } finally{await closeAtlasServers();}
+  });
   it("leave a claimed inbox item unresolved for actual restart recovery",async()=>{
     await db.order("inbox-restart","inbox-restart",100,"USD",17);await db.registerProcessorAttempt("inbox-restart","pi_inbox_restart",true);
     await acceptStripeNotice(stripeEvent("evt_inbox_restart","pi_inbox_restart"),stripeSecret,stripeNow,db);
@@ -522,6 +598,14 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
 describe.skipIf(!url || phase !== "restart")("same PostgreSQL database after actual restart",()=>{
   beforeAll(()=>{db=new DurableCreditFixture(url!);});
   afterAll(async()=>{await db?.close();});
+  it("authenticated checkout history and wallet survive actual database restart",async()=>{
+    const account=researchAccountKeyForSubject(bytes(11),SUBJECT),other=researchAccountKeyForSubject(bytes(11),OTHER_SUBJECT);
+    const checkout=db.checkoutRuntime(),view=await checkout.view(account);
+    expect(view.available).toBe(10);expect(view.orders).toHaveLength(1);
+    expect(view.orders[0].status).toBe("partially_refunded");
+    expect((await checkout.view(other)).orders).toEqual([]);
+    expect(await db.journalCount(account,"grant")).toBe(1);
+  });
   it("a claimed verified notification survives restart and a new restricted worker reclaims and grants exactly once",async()=>{
     expect(await db.balance("inbox-restart")).toBe(0);
     expect(await db.claimInbox(stripeNow+29)).toBeNull();
