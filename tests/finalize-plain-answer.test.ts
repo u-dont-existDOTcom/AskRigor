@@ -656,7 +656,12 @@ describe("manage_research_access and finalize_research through the connector (ow
       "answer, for the end of the answer. With it, give later_inputs.framing: likely_question, the question the " +
       "person most likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
       "redirecting_questions, up to three questions whose answers could change what to research (none when it is " +
-      "clear). The result says whether to ask the person before researching. " + FORM_PEOPLE_USE);
+      "clear). The result says whether to ask the person before researching. " +
+      "For commercial benchmarks that could change a practical decision, check early where buyers in the person's " +
+      "market and language review each exact product and version (app stores, software sites or retailers). " +
+      "Keep company ratings separate as service evidence. Reviews show experiences, never their frequency or accuracy. " +
+      "For surprising classifier comparisons within scope, on each plan_research call set " +
+      "later_inputs.commercial_benchmark true alongside researchMenu. " + FORM_PEOPLE_USE);
     const inactive = await manage({ action: "inspect" }, "auth0|new");
     expect(inactive.structuredContent).not.toHaveProperty("plain_answer_request");
     expect(inactive.structuredContent).not.toHaveProperty("plainAnswer");

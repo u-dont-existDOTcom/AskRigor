@@ -154,6 +154,7 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
+import { benchmarkNotes } from "./benchmark-comparison.js";
 import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
@@ -1330,6 +1331,16 @@ export function parseFinalizeResearchInput(rawInput: unknown,
     else {
       normalized.community_leads = read.leads;
       leadPlaces = read.places;
+    }
+  }
+  // A matched table is one unit. Salvaging individual cells could silently remove a bad
+  // percentage, move the indices or leave a seemingly valid ranking for different products.
+  if (normalized.benchmark_comparison !== undefined) {
+    const comparison = runtime.shape.benchmark_comparison.safeParse(normalized.benchmark_comparison);
+    if (!comparison.success) {
+      notes.push(...droppedInputNotes(comparison.error.issues.slice(0, 3), ["benchmark_comparison"]));
+      notes.push("The whole benchmark_comparison was set aside. Check the complete matched sets before ranking.");
+      delete normalized.benchmark_comparison;
     }
   }
   const salvaged = salvageFinalizeInput(runtime, normalized, notes);
@@ -2979,6 +2990,14 @@ export function finalizeResearch(
       communityCoverage(input, youtubeResearched, { addStep, requireDeclaration, requireLimit, lanes: communityLanes },
         options.redditThreads, communityReadUrls, readerStops));
     commercialReviewCoverage(input, { addStep, requireDeclaration });
+  }
+
+  if (input.benchmark_comparison || (input.commercial_review_applicability?.products?.length ?? 0) > 1) {
+    const mapped = new Set((input.principal_communities ?? []).filter((c) => c.platform === "review_site")
+      .map((c) => communityKey(c.name, c.platform)));
+    const reviews = (input.community_searches ?? []).filter((s) => s.platform === "review_site" &&
+      mapped.has(communityKey(s.community, s.platform)) && s.threads_read.length > 0);
+    for (const note of benchmarkNotes(input, reviews)) addStep("declaration", note);
   }
 
   // Comments that were read must reach the answer, even when their signal is
