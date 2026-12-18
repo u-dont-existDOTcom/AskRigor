@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
@@ -25,6 +25,10 @@ import {
   type AtlasServerFeatures,
 } from "../apps/research-mcp/src/atlas/account-features.js";
 import { createMeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
+import * as plannerRuntime from "../apps/research-mcp/src/research-planner.js";
+import * as reviewerRuntime from "../apps/research-mcp/src/research-reviewer.js";
+import * as creditMonitor from "../apps/research-mcp/src/atlas/credit-monitor.js";
+import * as judgeRuntime from "../apps/research-mcp/src/meaning-judge.js";
 import { atlasParticipationFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { PRIVATE_PAGES_PATH, atlasPageProblems } from "../apps/research-mcp/src/atlas/pages.js";
 import {
@@ -111,7 +115,7 @@ function featureOf(body: string, id: string): { on: string; forYou: string; whoP
 }
 
 /** The Atlas with the features runtime over an in-memory research access service, which records every account read. */
-async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; failing?: boolean; creditRequests?: boolean[] } = {}) {
+async function atlas(options: { server?: AtlasServerFeatures; serverRuntime?: AtlasFeaturesRuntime["server"]; dev?: string[]; failing?: boolean; creditRequests?: boolean[] } = {}) {
   const store = new InMemoryResearchContributorAccessStore();
   const clock = { now: NOW };
   // The fixture's identity secret, so the key a sign-in seals is the key the service derives.
@@ -129,9 +133,9 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
         return await service.activeAccountByKey(accountKey);
       },
     },
-    server: async (includeOwnerCredits) => {
+    server: async (includeOwnerCredits, now) => {
       options.creditRequests?.push(includeOwnerCredits === true);
-      return options.server ?? SERVER;
+      return options.serverRuntime ? options.serverRuntime(includeOwnerCredits, now) : options.server ?? SERVER;
     },
     ownerAccountKeys: new Set([service.accountKeyForSubject(OWNER)]),
     devAccountKeys: () => new Set((options.dev ?? []).map((subject) =>
@@ -172,6 +176,68 @@ describe("Your AskRigor features on the account page", () => {
     expect(ordinary.body).not.toContain("Provider balances are not visible here.");
     expect(signedOut.body).not.toContain("Provider balances are not visible here.");
     expect(creditRequests).toEqual([false, true]);
+  });
+
+  it("runs the real server credit gate and reads the two aggregates only for the owner", async () => {
+    const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fixture-planner",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fixture-reviewer" };
+    const client = () => ({ messages: { create: () => { throw Error("unexpected model call"); } } });
+    const planner = plannerRuntime.createResearchPlanner({
+      env: { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "fixture-key",
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "3" },
+      readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+    });
+    const reviewer = reviewerRuntime.createResearchReviewer({
+      env: { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "fixture-key" },
+      otherDailyCapUsd: 3, readFile: () => "synthetic-credential-for-atlas", client, log: () => {},
+    });
+    expect(planner.enabled).toBe(true);
+    expect(reviewer.enabled).toBe(true);
+    const judgeGetter = vi.spyOn(judgeRuntime, "meaningJudgeFromEnv").mockReturnValue(createMeaningJudge({ env: {} }));
+    const plannerGetter = vi.spyOn(plannerRuntime, "researchPlannerFromEnv").mockReturnValue(planner);
+    const reviewerGetter = vi.spyOn(reviewerRuntime, "researchReviewerFromEnv").mockReturnValue(reviewer);
+    const reads: string[] = [];
+    const realMonitor = creditMonitor.ownerCreditRowsFromEnv;
+    const monitor = vi.spyOn(creditMonitor, "ownerCreditRowsFromEnv").mockImplementation((input, settings, now) =>
+      realMonitor(input, settings, now, path => {
+        reads.push(path);
+        return JSON.stringify({ schema_version: 1, utc_day: now.toISOString().slice(0, 10),
+          spent_usd: path === env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE ? 2.4 : 0.01,
+          account_calls: { ["1".repeat(16)]: 19 } });
+      }));
+    try {
+      // No replacement server features: the actual server construction executes in the route.
+      const requests: boolean[] = [];
+      const { f, service } = await atlas({ dev: [SUBJECT], creditRequests: requests,
+        serverRuntime: atlasServerFeaturesFromEnv(env) });
+      await service.acceptFreeContributor(SUBJECT, agreement());
+      await service.acceptFreeContributor(OWNER, agreement());
+      const signedOut = await f.get("/atlas/account");
+      const ordinary = await f.get("/atlas/account", await f.signIn(SUBJECT));
+      expect(requests).toEqual([false]);
+      expect(monitor).not.toHaveBeenCalled();
+      expect(reviewerGetter).not.toHaveBeenCalled();
+      expect(reads).toEqual([]);
+      for (const page of [signedOut, ordinary]) {
+        expect(page.body).not.toContain("Provider balances are not visible here.");
+        expect(page.body).not.toContain('id="feature-credit-');
+      }
+      const ownerPage = await f.get("/atlas/account", await f.signIn(OWNER));
+      expect(requests).toEqual([false, true]);
+      expect(monitor).toHaveBeenCalledTimes(1);
+      expect(reviewerGetter).toHaveBeenCalledExactlyOnceWith(3);
+      expect(reads).toEqual([env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE, env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE]);
+      expect(ownerPage.response.headers.get("cache-control")).toBe("private, no-store");
+      expect(ownerPage.body).toContain("Provider balances are not visible here.");
+      expect(featureOf(ownerPage.body, "credit-planner").forYou).toBe("Low: $0.60 remaining; $2.40 used or reserved of $3.00.");
+      expect(featureOf(ownerPage.body, "credit-reviewer").forYou).toBe("Available: $2.99 remaining; $0.01 used or reserved of $3.00.");
+      expect(ownerPage.body).not.toMatch(/fixture-(?:planner|reviewer)|1111111111111111|account_calls|synthetic-credential/);
+    } finally {
+      monitor.mockRestore();
+      reviewerGetter.mockRestore();
+      plannerGetter.mockRestore();
+      judgeGetter.mockRestore();
+    }
   });
 
   it("keeps a developer account's findings in the private review queue in the research-access row", async () => {

@@ -108,6 +108,21 @@ describe("private credit monitoring, no provider calls", () => {
     expect(row({ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "2" })).toContain("$1.00 remaining");
   });
 
+  it("shows both earlier-day allowances as unused and future/unreadable amounts as unknown", () => {
+    const input = {
+      gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
+      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: true, dailyCapUsd: 3 },
+      researchReviewer: { on: true, dailyCapUsd: 3 }, youtube: false, ownerLibrary: false, redditReader: false,
+    };
+    const env = { ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "fake-planner", ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "fake-reviewer" };
+    const localWords = (read: (file: string) => string) => ownerCreditRowsFromEnv(input, env, NOW, read)
+      .filter(row => row.id === "credit-planner" || row.id === "credit-reviewer").map(row => row.forYou);
+    expect(localWords(() => ledger("2026-09-02", 3))).toEqual(Array(2).fill(
+      "Available: $3.00 remaining; $0.00 used or reserved of $3.00."));
+    expect(localWords(() => ledger("2026-09-04", 1))).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
+    expect(localWords(() => { throw Error("unreadable"); })).toEqual(Array(2).fill("Unknown: AskRigor could not read today’s spending."));
+  });
+
   it("shows explicitly separate pools, labels local values and never claims provider balance", () => {
     const reads: string[] = [];
     const rows = ownerCreditRowsFromEnv({
