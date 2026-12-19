@@ -1256,6 +1256,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "clinical_cutoff",
   "clinical_trial",
   "clinical_trial_not_found",
+  "clinical_trial_record",
   "clinical_trial_search_result",
   "clinical_trials",
   "clinical_trials_access_denied",

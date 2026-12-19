@@ -1,5 +1,6 @@
 import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
+import { readMaintainerSnapshot } from "./read-research-error-log-maintainer.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
@@ -1031,6 +1032,15 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; main
       assert(hints.rowCount === 5, "MAINTAINER_RECORD_HINTS");
       const printed: string[] = [];
       const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
+      const coordinator = await readMaintainerSnapshot(reader, [window.from, window.to]);
+      const signInEntries = coordinator.entries!.filter(({ tool, kind }) => tool === "manage_research_access" && kind === "auth_refused");
+      assert(signInEntries.length === reasons.length &&
+        signInEntries.every((entry) => !Object.hasOwn(entry, "route") && !Object.hasOwn(entry, "sign_in")),
+        "COORDINATOR_WINDOW_RETURNS_LOG_ROWS_WITHOUT_SIGN_IN_DETAIL");
+      const weekly = await readMaintainerSnapshot(reader, []);
+      assert(weekly.entries === undefined && weekly.counts.length > 0 &&
+        weekly.counts.every((entry) => !Object.hasOwn(entry, "search_words") && !Object.hasOwn(entry, "shape") &&
+          !Object.hasOwn(entry, "paper_identifiers")), "COORDINATOR_WEEKLY_ONLY_COUNTS");
       await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
       const expiredGroups = JSON.parse(printed[0]!).counts.filter(({ reason }: { reason?: string }) => reason === "expired");
       assert(expiredGroups.length === 1 && expiredGroups[0].calls === "2" &&

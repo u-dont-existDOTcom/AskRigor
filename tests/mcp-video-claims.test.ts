@@ -422,7 +422,8 @@ describe("extract_youtube_video_claims", () => {
       video: { duration: "15:00" }, moment: { start: "04:10", end: "04:40" } });
     expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video: part of the video only, not the whole.");
     // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
-    expect(text(done)).not.toContain("the video read by Gemini");
+    expect(text(done)).not.toContain('"the video read by Gemini, not audited"');
+    expect(text(done)).toContain('"part of the video read by Gemini, not audited"');
     expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", n: 0 });
   });
 

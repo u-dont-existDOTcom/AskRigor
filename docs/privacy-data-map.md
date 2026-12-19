@@ -17,6 +17,10 @@ content and leaves a no-content row; PostgreSQL write-ahead/storage remnants
 age out through ordinary maintenance. The participant browser stores the case
 ID and recovery key in local storage; the server stores only the key hash.
 
+An individually fetched ClinicalTrials.gov registration has a signed reading
+receipt containing its public NCT identifier and the ordinary receipt metadata;
+the receipt contains no registration body, user content, or new stored record.
+
 The September 1 release candidate adds reciprocal connected research access.
 Free use requires an explicit versioned agreement permitting eligible
 deidentified structured formal-research progress to enter a private proposal
@@ -3073,6 +3077,9 @@ AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessi
 The page's deletion-request paragraph ends: “every entry is deleted from the server within 30 days anyway.”
 
 The hourly call-record sweep expires server rows within 30 days, with a sweep at startup. It does not delete the coordinator’s local session transcripts or data held by Anthropic, whose retention is governed by its own privacy terms. Logical backups exclude the table's data, and physical backups exclude unlogged row contents. See the production runbook for deployment and rollback checks.
+
+The coordinator date-window command omits the sign-in diagnostic fields
+(route and sign_in); those details require the interactive terminal reader.
 
 The weekly report holds only counts over the preceding seven days, grouped by UTC day, tool, outcome, kind, source and app. The server keeps the latest report in a root-only file. The coordinator can read that report through the same command and copy the aggregate counts to the daily bug checker's private GitHub input. The weekly query selects no paper identifiers, argument shapes, or search words.
 
