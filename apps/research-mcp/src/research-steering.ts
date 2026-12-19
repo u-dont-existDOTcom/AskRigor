@@ -1127,22 +1127,60 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  * instructions in the same string reads as leave to go on, so the ask says the whole reply is the questions and the turn
  * ends there, as HRP's preflight-only response allows when steering is required.
  */
-function sourceFramingStep(steering: ResearchSteering, framing: Framing | undefined, before: Prerequisite): string {
-  const asks = (framing?.redirecting_questions ?? []).length > 0;
-  const wait = steering.style === "guided"
-    ? "Confirm the research question, ask for their yes and end your turn. After their yes, "
-    : "";
-  const questions = asks
-    ? before === "supplied"
-      ? "Ask before reading only questions that require the person's answer (such as permission); end your turn if " +
-        "you ask one, and wait for their reply. Leave questions the source can answer until after reading. "
-      : steering.style === "autonomous" ? "" : "Ask the framing's redirecting questions and end your turn; wait for their reply. "
-    : "";
-  return wait + questions +
-    "If their answer changes the question or requires a revised plain answer before reading, register it again " +
-    `without the answered framing, with later_inputs.source_first="${before}" and later_inputs.source_first_receipt ` +
-    "(the research_receipt from this result). Keep that prerequisite even if the target changes. " +
-    sourceScreen(before) + " Then screen and call action plan_research.";
+function sourceFramingStep(steering: ResearchSteering, framing: Framing, before: Prerequisite, plain: boolean): string {
+  const doubts = framing.premise_doubts ?? [];
+  const questions = framing.redirecting_questions ?? [];
+  const doubted = doubts.map(doubt => JSON.stringify(doubt)).join("; ");
+  const asked = questions.map((question, index) => `${index + 1}. ${question}`).join(" ");
+  const supplied = before === "supplied";
+  const parts: string[] = [];
+  if (doubts.length > 0) {
+    parts.push("Say plainly near the start of the reply what looks inverted, unclear or possibly false " +
+      `(${doubted}). ` + (supplied ? "Leave doubts that depend on the supplied source open until reading it."
+        : "Leave doubts that depend on the ambiguous term open until it is clarified."));
+  }
+  if (steering.style === "autonomous") {
+    parts.push(questions.length > 0
+      ? "The person chose autonomous research, so don't stop to ask: " +
+        `keep these questions for your first check-back: ${asked} Ask now only if one could reverse the answer` +
+        (supplied ? " and needs the person's answer before reading, or permission to read is needed." : ".")
+      : "No question could redirect the research, so go on without asking, subject to any required clarification or permission.");
+  } else {
+    if (questions.length > 0) {
+      const which = supplied ? "questions that require the person's answer before reading (such as permission)"
+        : "the framing's redirecting questions";
+      parts.push(plain
+        ? `This account's research style is ${steering.style}, the person's own setting. Under it, AskRigor's protocol ` +
+          `puts ${which} to the person before research, from these candidates: ${asked}`
+        : `Ask ${which} now, from these candidates: ${asked}`);
+    }
+    if (steering.style === "guided") {
+      parts.push(questions.length > 0 && supplied
+        ? "If one of these needs an answer before reading, confirm the research question in the same ask; " +
+          "otherwise confirm it in one line and ask for their yes."
+        : questions.length === 0 ? "Confirm the research question in one line and ask for their yes."
+          : "Confirm the research question in the same ask.");
+    }
+  }
+  if (supplied) parts.push("Leave questions the source can answer until after reading.");
+  const askReply = "If you ask now, the reply gives just that ask in the person's language after any urgent action, " +
+    "with at most one line on the plain answer, marked not yet checked, and any premise doubts; end your turn and " +
+    "wait for their reply with no research call.";
+  parts.push(askReply + (plain ? ` For such an ask: ${ASK_HOLDS_RESEARCH}` : ""));
+  const carry = `with later_inputs.source_first="${before}" and later_inputs.source_first_receipt ` +
+    "(the research_receipt from this result). Keep that prerequisite even if the target changes.";
+  parts.push("After an answer to the framing, if it changes the question" +
+    (doubts.length === 0 ? "" : ` or ${PREMISE_NOT_YET_A_CLAIM}`) +
+    ", register the plain answer again" + (doubts.length === 0 ? "" : ` (${PREMISE_VERDICT})`) +
+    `, ${FRAMING_ANSWERED}, ${carry}`);
+  if (doubts.length > 0) {
+    parts.push(`If going on without an ask and ${PREMISE_NOT_YET_A_CLAIM}, register the plain answer again now, ` +
+      `before any research call, with the same later_inputs.framing, ${PREMISE_VERDICT}, ${carry} ` +
+      "The quick verdict can be provisional; it does not settle a source-dependent doubt or guess a term's meaning.");
+  }
+  parts.push(sourceScreen(before) + " Say in one line which reading you take once it is settled, or distinguish " +
+    "the remaining meanings conditionally. Then screen and call action plan_research.");
+  return parts.join(" ");
 }
 
 export function framingGuidance(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
@@ -1153,7 +1191,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
   const urgent = plain ? URGENT_FIRST_PLAIN : URGENT_FIRST;
   if (before !== undefined && framing !== undefined) {
     return urgent + ` Framing: the person most likely means ${JSON.stringify(framing.likely_question)}. ` +
-      sourceFramingStep(steering, framing, before) + " " + screenFirst(accounting, plain);
+      sourceFramingStep(steering, framing, before, plain) + " " + screenFirst(accounting, plain);
   }
   if (framing === undefined) {
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
@@ -1234,7 +1272,7 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
   const asks = (framing?.redirecting_questions ?? []).length > 0;
   const doubts = (framing?.premise_doubts ?? []).length > 0;
   if (before !== undefined && framing !== undefined) {
-    return sourceFramingStep(steering, framing, before) + " " +
+    return sourceFramingStep(steering, framing, before, plain) + " " +
       TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
   }
   // W45 (plain-guidance.ts): the same two asks, as the account's setting and the protocol's rule.

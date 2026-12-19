@@ -3321,6 +3321,56 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(memory.seen).toEqual([]);
   });
 
+  it.each((["guided", "balanced", "autonomous"] as const).flatMap(style =>
+    (["off", "on"] as const).flatMap(plain => (["supplied", "ambiguous_term"] as const).map(source_first =>
+      ({ style, plain, source_first }))))
+  )("keeps the premise doubt and $style framing with $source_first (plain guidance $plain)", async ({
+    style, plain, source_first,
+  }) => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", plain);
+    const memory = memoryPlanner();
+    const { call, service } = await tool(memory.planner);
+    const person = "auth0|person";
+    await service.setResearchSteering(person, { style });
+    const doubt = "It assumes the DRT figure is a yearly total.";
+    const question = "Which year does the figure refer to?";
+    const registered = await call({ action: "register_plain_answer", plainAnswer, later_inputs: {
+      asked: source_first === "supplied" ? "Explain the attached report." : "Explain DRT.",
+      source_first,
+      framing: { likely_question: plainAnswer.researchTarget, premise_doubts: [doubt],
+        redirecting_questions: [question] },
+    } }, person);
+    expect(registered.isError, words(registered)).not.toBe(true);
+    expect(memory.seen).toEqual([]);
+    const firstText = registered.content[0];
+    expect(firstText.type).toBe("text");
+    for (const view of [firstText.type === "text" ? firstText.text : "", String(registered.structuredContent?.next_step)]) {
+      expect(view).toContain(doubt);
+      expect(view).toContain(question);
+      expect(view).toContain("a doubt that could be false, not only unclear");
+      expect(view).toContain("quick verdict");
+      expect(view).toContain("source_first_receipt");
+      expect(view).toContain(`source_first="${source_first}"`);
+      if (style === "autonomous") {
+        expect(view).toContain("don't stop to ask");
+        expect(view).toContain("first check-back");
+        expect(view).toContain("Ask now only if one could reverse the answer");
+        expect(view).toContain("which reading you take once it is settled");
+        expect(view).toContain("same later_inputs.framing");
+      } else {
+        expect(view).toContain("end your turn");
+        if (plain === "on") expect(view).toContain("Research and finalize_research wait");
+      }
+      const screen = source_first === "supplied" ? "inspect the supplied source before choosing a meaning"
+        : "clarify the term with one useful question";
+      expect(view).toContain(screen);
+      expect(view.indexOf(screen)).toBeLessThan(view.indexOf("screen and call action plan_research"));
+      if (source_first === "supplied") {
+        expect(view).toContain("Leave questions the source can answer until after reading");
+      }
+    }
+  });
+
   it("carries the signed attachment prerequisite across a framing answer without guessing a meaning", async () => {
     const memory = memoryPlanner();
     const { call } = await tool(memory.planner);
