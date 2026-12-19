@@ -1399,6 +1399,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "day",
   "day_full",
   "decide_report",
+  "decision",
   "decision_changing",
   "decision_conflict",
   "decision_critical",

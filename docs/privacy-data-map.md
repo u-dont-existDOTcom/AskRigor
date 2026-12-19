@@ -25,6 +25,10 @@ already verified entitlement. The proposal path excludes raw chat/prompts,
 identity and contact data, private health narratives, uploads, raw source and
 provider bodies, credentials, and all community/YouTube content. It is not an
 automatic evidence-authority path.
+The existing owner-only contribution review tool returns large exact proposal
+views in byte-indexed, digest-bound pages through read-only status calls; each
+page rechecks the existing reviewer authorization. Paging adds no storage,
+new data class, contributor access, or decision authority.
 
 Since 2026-10-01 (opened at 20:19 UTC; `docs/audits/2026-10-01-pr246-production-release.md`), a findings library serves
 free contributor mode (owner decisions Q9 to Q11): when `finalize_research`
