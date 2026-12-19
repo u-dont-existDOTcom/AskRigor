@@ -63,6 +63,8 @@ export interface AtlasServerFeatures {
    * (docs/switches.json) whose who is dev, in its order. Null or absent when the list is unavailable.
    */
   devOnlyFeatures?: readonly string[] | null;
+  /** Owner-only read-only credit inventory; never included in ordinary-account results. */
+  ownerCreditRows?: readonly AtlasFeatureRow[];
 }
 
 /** The signed-in person's research account, as inspect reports it, with its own switches. */
@@ -318,6 +320,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
   const perHourAndDay = (what: string) => `${HOURLY_ATTEMPT_LIMIT} ${what} an hour and ${DAILY_ATTEMPT_LIMIT} a day, ` +
     "from everyone together.";
   return [
+    ...(account.owner ? server.ownerCreditRows ?? [] : []),
     {
       id: "research-access",
       name: "Research access",

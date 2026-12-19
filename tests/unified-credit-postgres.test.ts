@@ -1,3 +1,6 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { FakeApifyReader,apifyMonitorRows } from "./fixtures/apify-read-monitor.js";
 import { createHmac,randomUUID } from "node:crypto";
 import Stripe from "stripe";
 import { researchAccountKeyForSubject } from "@askrigor/evidence-repository";
@@ -728,6 +731,45 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     await setup("supp-restart");await db.queueSupplier("supp-restart","supp-restart-op","supp-restart-quote",30,now);
     const job=(await db.claimSupplier(now,"supp-restart-op"))!;
     expect(job.send).toBe(true);expect(await db.balance("supp-restart")).toBe(70);
+  });
+  it("Apify loopback read adapter reconciles only the configured account's bound runs and preserves wallet",async()=>{
+    const provider="ap-http-account",op="ap-http-op",r="ap-http-run";
+    await apRegister("ap-http",op,provider,r);
+    await apRegister("ap-http-other","ap-http-other-op","ap-http-other-account","ap-http-other-run");
+    await apRegister("ap-http-pending","ap-http-pending-op",provider,null);
+    const cycle={startAt:new Date(apStart).toISOString(),endAt:new Date(apEnd).toISOString()};
+    const requests:string[]=[];
+    const json=(data:unknown)=>JSON.stringify({data});
+    const bodies:Record<string,string>={
+      "/v2/users/me":json({id:"ap-http-billing"}),
+      "/v2/users/me/limits":json({monthlyUsageCycle:cycle,limits:{maxMonthlyUsageUsd:10},current:{monthlyUsageUsd:9}}),
+      ["/v2/actor-runs/"+r]:json({id:r,actId:"fixture-actor",userId:"fixture-starter",status:"SUCCEEDED",
+        startedAt:new Date(apStart+1000).toISOString(),finishedAt:new Date(apDone).toISOString(),usageTotalUsd:0.02}),
+      "/v2/users/me/usage/monthly":json({usageCycle:cycle,totalUsageCreditsUsdAfterVolumeDiscount:8})
+    };
+    const server=createServer((req,res)=>{
+      requests.push(req.method+" "+req.url);const body=bodies[req.url??""];
+      if(!body||req.method!=="GET"||req.headers.authorization!=="Bearer synthetic-apify-token"){res.writeHead(403).end();return;}
+      res.writeHead(200,{"content-type":"application/json"}).end(body);
+    });
+    try{
+      await new Promise<void>(resolve=>server.listen(0,"127.0.0.1",resolve));
+      let tick=apAt;
+      const reader=new FakeApifyReader("http://127.0.0.1:"+(server.address() as AddressInfo).port,"ap-http-billing",provider,db,()=>++tick);
+      expect(await db.apifyBoundReads(provider,apStart,apEnd)).toEqual([{op,run:r}]);
+      expect(await db.apifyBoundReads(provider,apStart+1,apEnd)).toEqual([]);
+      const snap=await reader.refresh();
+      expect(requests).toEqual(["GET /v2/users/me","GET /v2/users/me/limits","GET /v2/actor-runs/"+r,"GET /v2/users/me/usage/monthly"]);
+      expect(apifyMonitorRows(snap,tick)[1].forYou).toContain("$7.98");
+      expect(apifyMonitorRows(snap,tick)[1].forYou).toContain("1 unresolved");
+      expect((await db.apifyVariance(provider,apStart,apEnd))[0]).toMatchObject({known_run_usd:"0.02",unresolved_count:"1"});
+      expect(await db.apifyVariance("ap-http-other-account",apStart,apEnd)).toEqual([]);
+      expect(await db.balance("ap-http")).toBe(70);
+      expect(await db.journalCount("ap-http","settle")).toBe(0);
+      for(const role of ["buyer","owner","apifyBind"] as const)await db.withFixtureRole(role,async c=>
+        await expect(c.query("SELECT * FROM credit_fixture.apify_bound_reads($1,$2,$3)",[provider,apStart,apEnd])).rejects.toThrow(/permission denied/i));
+    }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+    // Leave unresolved synthetic supplier holds as-is; the isolated database is destroyed after restart checks.
   });
   it("Apify binding and wallet/provider reservation commit atomically before any send authorization",async()=>{
     await setup("ap-queue",60,25);

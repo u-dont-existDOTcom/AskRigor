@@ -130,6 +130,18 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,p
  )
  SELECT m.read_at,m.cost_usd,t.subtotal,m.cost_usd-t.subtotal,t.known,t.unresolved,t.outside FROM m CROSS JOIN totals t
 $fn$;
+-- Only the trusted read worker obtains known provider IDs for the configured alias/cycle.
+-- 51 is an overflow sentinel for the 50-run bounded fixture; no arbitrary or unbound lookup.
+CREATE FUNCTION apify_bound_reads(p_provider text,p_start bigint,p_end bigint)
+RETURNS TABLE(op text,run text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
+ SELECT b.op,b.run_id FROM apify_run_bindings b
+ WHERE b.provider_account=p_provider AND b.cycle_start=p_start AND b.cycle_end=p_end AND b.run_id IS NOT NULL
+ ORDER BY b.op LIMIT 51
+$fn$;
+ALTER FUNCTION apify_bound_reads(text,bigint,bigint) OWNER TO credit_fixture_reader_definer;
+REVOKE ALL ON FUNCTION apify_bound_reads(text,bigint,bigint) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION apify_bound_reads(text,bigint,bigint) TO credit_fixture_apifyread;
 ALTER FUNCTION apify_valid_id(text) OWNER TO credit_fixture_writer_definer;
 ALTER FUNCTION apify_valid_tick(bigint) OWNER TO credit_fixture_writer_definer;
 ALTER FUNCTION apify_valid_cost(numeric) OWNER TO credit_fixture_writer_definer;

@@ -5,12 +5,26 @@ class NumericSource {constructor(readonly source:string){}}
 function read(raw:string){
   if(typeof raw!=="string"||raw.length>65536)throw Error("invalid provider response");
   // Node 24 JSON.parse supplies the original numeric lexeme, before IEEE-754 conversion.
-  return JSON.parse(raw,(_k,v,...context:unknown[])=>{
+  const parsed = JSON.parse(raw,(_k,v,...context:unknown[])=>{
     if(typeof v!=="number")return v;
     const c=context[0] as {source?:unknown}|undefined;
     if(typeof c?.source!=="string")throw Error("missing exact numeric source");
     return new NumericSource(c.source);
   }) as unknown;
+  // JSON.parse has validated syntax; scan lexical strings and object boundaries to
+  // reject duplicate decoded member names (including escaped equivalents).
+  const objects:Set<string>[]=[];
+  for(const match of raw.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[{}]/g)){
+    const token=match[0];
+    if(token==="{")objects.push(new Set());
+    else if(token==="}")objects.pop();
+    else if(/^\s*:/.test(raw.slice(match.index!+token.length))){
+      const key=JSON.parse(token) as string,keys=objects.at(-1)!;
+      if(keys.has(key))throw Error("ambiguous duplicate provider key");
+      keys.add(key);
+    }
+  }
+  return parsed;
 }
 function object(x:unknown):Record<string,unknown>{
   if(!x||typeof x!=="object"||Array.isArray(x)||x instanceof NumericSource)throw Error("invalid provider object");
@@ -53,4 +67,14 @@ export function parseApifyMonthlyCost(raw:string):ApifyMonthlyCost{
   const d=object(object(read(raw)).data),c=object(d.usageCycle),start=instant(c.startAt),end=instant(c.endAt);
   if(end<=start)throw Error("incoherent usage cycle");
   return {start,end,cost:decimal(d.totalUsageCreditsUsdAfterVolumeDiscount)};
+}
+
+export type ApifyLimits={start:number;end:number;cap:string|null;used:string|null};
+export function parseApifyIdentity(raw:string):string{
+  return id(object(object(read(raw)).data).id);
+}
+export function parseApifyLimits(raw:string):ApifyLimits{
+  const d=object(object(read(raw)).data),c=object(d.monthlyUsageCycle),start=instant(c.startAt),end=instant(c.endAt);
+  if(end<=start)throw Error("incoherent usage cycle");
+  return {start,end,cap:decimal(object(d.limits).maxMonthlyUsageUsd),used:decimal(object(d.current).monthlyUsageUsd)};
 }

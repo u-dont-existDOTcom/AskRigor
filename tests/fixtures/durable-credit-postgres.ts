@@ -195,6 +195,9 @@ export class DurableCreditFixture {
   async apifyObserveMonth(provider:string,m:ApifyMonthlyCost,readAt:number){
     return this.withFixtureRole("apifyRead",async c=>(await c.query("SELECT credit_fixture.apify_observe_month($1,$2,$3,$4,$5) AS result",[provider,m.start,m.end,readAt,m.cost])).rows[0].result as string);
   }
+  async apifyBoundReads(provider:string,start:number,end:number):Promise<{op:string;run:string}[]>{
+    return this.withFixtureRole("apifyRead",async c=>(await c.query("SELECT * FROM credit_fixture.apify_bound_reads($1,$2,$3)",[provider,start,end])).rows);
+  }
   async apifyLatest(provider:string,start:number,end:number){
     return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.apify_latest_runs($1,$2,$3)",[provider,start,end])).rows);
   }
