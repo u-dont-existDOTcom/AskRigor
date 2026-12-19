@@ -1,4 +1,4 @@
-import { SOURCE_FIRST_RESULT, sourceScreen, type Prerequisite } from "./source-first.js";
+import { SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceScreen, type Prerequisite } from "./source-first.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -553,7 +553,7 @@ export const MENU_PLACEHOLDERS = Object.freeze({
 
 /** The refusal's example, as structuredContent carries it: placeholders stand where a value is missing or not one. */
 export const correctedMenuSchema = z.object({
-  source_first: z.enum(SOURCE_FIRST_RESULT).optional(),
+  source_first: z.enum([...SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY.supplied, SOURCE_FIRST_RETRY.ambiguous_term]).optional(),
   researchMenu: z.object({
     research_target: z.string(),
     plain_answer_receipt: z.string().optional(),

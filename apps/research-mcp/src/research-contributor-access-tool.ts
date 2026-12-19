@@ -1,5 +1,5 @@
 import { PASSAGE_ATTRIBUTION } from "./source-attribution.js";
-import { prerequisite, SOURCE_FIRST_REGISTER, SOURCE_FIRST_RESULT, SOURCE_FIRST_START, sourceStepMissing,
+import { prerequisite, SOURCE_FIRST_REGISTER, SOURCE_FIRST_RESULT, SOURCE_FIRST_START, SOURCE_FIRST_RETRY, sourceStepMissing,
   type Prerequisite, type SourceFirst } from "./source-first.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -2982,7 +2982,17 @@ async function planResearchAction(
   const accountKey = service.accountKeyForSubject(subject);
   const read = plan.plain_answer_receipt === undefined ? undefined : plain?.read?.(plan.plain_answer_receipt, accountKey);
   const missing = sourceStepMissing(read?.before, sourceFirst);
-  if (missing !== undefined) return accessError("invalid_request", missing);
+  if (missing !== undefined && read?.before !== undefined) {
+    const example = correctedMenuSchema.parse({ ...correctedMenu(plan), source_first: SOURCE_FIRST_RETRY[read.before] });
+    return {
+      content: [{ type: "text", text: missing + "\ncorrected_later_inputs: " + JSON.stringify(example) }],
+      structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+        ok: false, error: { code: "invalid_request", message: missing },
+        corrected_later_inputs: example,
+      }),
+      isError: true,
+    };
+  }
   const problems: string[] = [];
   if (plan.plain_answer_receipt !== undefined && read === undefined) {
     problems.push("later_inputs.researchMenu.plain_answer_receipt is not a current plain-answer receipt of this " +
@@ -3111,8 +3121,10 @@ async function planResearchAction(
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
     const attribution = result.next === "go_on" && (read?.before === "supplied" || sourceResult === "inspected")
       ? " " + PASSAGE_ATTRIBUTION : "";
+    const repeatSource = read?.before === undefined ? "" :
+      " Keep later_inputs.source_first beside researchMenu on every later plan_research call with this receipt.";
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-      problems, learnMode, chatGpt, plain) + attribution;
+      problems, learnMode, chatGpt, plain) + attribution + repeatSource;
     const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
     const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
@@ -3136,7 +3148,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}${attribution}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}${attribution}${repeatSource}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,

@@ -3282,8 +3282,13 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(JSON.stringify(signed)).not.toContain("DRT");
     for (const state of [undefined, "clarified"]) {
       const pending = await call(attempt(receipt, state));
-      expect(words(pending)).toContain("No tasks planned yet");
+      expect(words(pending)).toMatch(state === undefined ? /^later_inputs\.source_first is missing/u :
+        /^later_inputs\.source_first has value "clarified", which does not fit/u);
       expect(pending.structuredContent).not.toHaveProperty("researchMenu");
+      expect(pending.structuredContent).toMatchObject({ corrected_later_inputs: {
+        source_first: "<inspected, inaccessible_disclosed or ambiguity_disclosed>",
+        researchMenu: attempt(receipt).later_inputs.researchMenu,
+      } });
     }
     const broken = attempt(receipt, "inspected");
     broken.later_inputs.researchMenu.tasks = [];
@@ -3296,6 +3301,21 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     }
     expect(after.structuredContent, words(after)).toMatchObject({ ok: true, researchMenu: {
       target_matches_plain_answer: true, tasks: [expect.objectContaining({ task: task.task })] } });
+    const replan = attempt(receipt);
+    Object.assign(replan.later_inputs.researchMenu, { done: [1] });
+    const refused = await call(replan);
+    expect(words(refused)).toMatch(/^later_inputs\.source_first is missing/u);
+    expect(words(refused)).not.toContain("No tasks planned yet");
+    const copied = structuredClone(refused.structuredContent!.corrected_later_inputs) as {
+      source_first: string; researchMenu: Record<string, unknown> };
+    expect(copied.researchMenu.done).toEqual([1]);
+    expect(copied.researchMenu.plain_answer_receipt).toBe(receipt);
+    copied.source_first = "inspected";
+    const resumed = await call({ action: "plan_research", later_inputs: copied });
+    expect(resumed.structuredContent, words(resumed)).toMatchObject({ ok: true });
+    for (const view of [words(after), String(after.structuredContent?.next_step)]) {
+      expect(view).toContain("every later plan_research call");
+    }
     expect(memory.seen).toEqual([]);
   });
 
