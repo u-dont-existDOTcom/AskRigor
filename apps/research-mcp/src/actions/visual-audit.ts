@@ -132,3 +132,22 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
     note:"Visual audit (server acquisition, reader-reported interpretations). "+(states.join(", ") || "No figures reported.")+
       " Numeric fig checks never verify graphs. "+(limits.length ? "Place each restriction beside its claim. Withhold contradicted or visually unsupported conclusions. Never infer responders from aggregates." : "")}};
 }
+
+// Called only on verified study receipts linked to one key source. A later
+// numeric result cannot silently erase a discrepancy in another supplied audit.
+export function visualDepth(receipts:readonly {kind:string; claims:Readonly<Record<string,unknown>>}[]) {
+  const studies = receipts.filter(r=>r.kind==="study_audit");
+  const current = studies.filter(({claims:c})=>typeof c.vref==="string" &&
+    /^[a-f0-9]{64}$/u.test(c.vref) && typeof c.vis==="string" &&
+    c.vis.split(",").every(s=>["consistent","none","excluded","inaccessible","discrepant","unclear","aggregates only"].includes(s)));
+  const restrictions = new Set<string>();
+  for (const {claims:c} of current) {
+    const status = String(c.vis).split(",");
+    const ids = typeof c.vlim==="string" ? c.vlim : "";
+    if (status.includes("discrepant")) restrictions.add("Report the graph/text conflict beside the affected conclusion and withhold the contradicted interpretation. "+ids);
+    if (status.includes("inaccessible") || status.includes("unclear"))
+      restrictions.add("Only independent evidence supports this conclusion. State the missing or unclear visual evidence beside it. "+ids);
+    if (status.includes("aggregates only")) restrictions.add("Group summaries cannot establish individual responses or responder counts. "+ids);
+  }
+  return {missing:studies.length>0 && !current.length,restrictions:[...restrictions]};
+}
