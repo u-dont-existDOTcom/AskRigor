@@ -956,13 +956,21 @@ attributing advice. The final check issues notes only. The six blocking checks a
   marked `incidental`. With a genuinely ambiguous term and no source, use `ambiguous_term`. Preserve urgent
   action and the person's steering choices. The caller handles planning for this run. It reads the
   source within existing permissions, then screens the evidence and makes the menu under the original target.
-- With the signed plain-answer receipt, `plan_research` expects `source_first` beside `researchMenu`. Use
-  `inspected` for a source that settles the question, `inaccessible_disclosed` after saying which material could
-  not be read, `clarified` for a term settled without a source, or `ambiguity_disclosed` if the answer must
-  distinguish meanings. These are declarations. The server cannot observe external reading or earlier searches.
+- On every `plan_research` call carrying a signed plain-answer receipt with a source-first prerequisite, give
+  `source_first` beside `researchMenu`, including later menus and re-plans. For `supplied`, the allowed results are
+  `inspected` after reading, `inaccessible_disclosed` after saying what could not be read, or
+  `ambiguity_disclosed` if meanings must be distinguished. For `ambiguous_term`, use `clarified` after settling
+  the term or `ambiguity_disclosed` for conditional readings. A missing or incompatible result returns the menu
+  in `corrected_later_inputs` with the allowed choices rather than inventing a declaration. For a repeat
+  registration after framing, carry the original declaration and the preceding signed receipt in
+  `later_inputs.source_first_receipt`. These are declarations. The server cannot observe external reading or
+  earlier searches, or recover the prerequisite from a new attachment-only registration that carries neither
+  a declaration nor the preceding receipt.
 - At `finalize_research`, give `later_inputs.source_attributions` as an array of up to 80 entries, or `[]` for no
-  attributed advice. Each entry gives an exact draft sentence (`answer_quote`), `position` (`recommends` or
-  `advises_against`), `speaker` and the supporting `quote`. For video readings, give `claim_id` and `start` too.
+  attributed advice. Each entry gives a whole sentence from the draft (`answer_quote`), `position`
+  (`recommends` or `advises_against`), `speaker` and the supporting `quote`. The existing final-check sentence
+  matcher compares normalized text, allowing formatting, spacing, case and equivalent Unicode forms; an
+  arbitrary substring alone is not enough. For video readings, give `claim_id` and `start` too.
   The latest signed whole-video reading for that video and domain must support the same speaker, direction,
   time and words. A finding alone, withdrawn advice, an unclear speaker or an out-of-range time cannot do so.
   For other sources, give a `locator` and the declared `source_position` (also allowing `reports_only` or

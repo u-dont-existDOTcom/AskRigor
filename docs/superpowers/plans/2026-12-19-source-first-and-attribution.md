@@ -34,6 +34,9 @@ recommendation even when the author rejected it.
    list stability and the deterministic gate. Record results on the draft.
 
 This implements the existing whole-argument, acronym and research-question
-rules at the points where the app acts on them. No change to clinical methods,
-external providers, paid-call authorization, the six blocking checks or production.
-A passing structural test does not establish that a model understands every source.
+rules at the points where the app acts on them. No new external provider or additional
+model call is introduced, but the existing Gemini whole-video request changes: its
+prompt grows by 711 characters and its schema by 105 (round-1 review measurement).
+No change to clinical methods, paid-call authorization, the six blocking checks or
+production. A passing structural test does not establish that a model understands
+every source; no live model run validates the revised prompt in this draft.
