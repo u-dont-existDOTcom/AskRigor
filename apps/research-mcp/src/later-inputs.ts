@@ -41,6 +41,7 @@ import { claimCoverageSchema } from "./claim-coverage.js";
 import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
   SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
+import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, claimsResearchMenuSchema, framingSchema, researchSteeringInputSchema }
   from "./research-steering.js";
@@ -385,6 +386,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional()
       .describe("With register_plain_answer: supplied, ambiguous_term without a source, or incidental for an unrelated link. " +
         "With plan_research: inspected, inaccessible_disclosed, ambiguity_disclosed or clarified."),
+    source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional()
+      .describe("With a repeat registration of the same source-first question: the preceding signed plain-answer receipt."),
     framing: framingSchema.optional()
       .describe("With register_plain_answer: the question the person most likely means, premises that look inverted " +
         "or unclear, and questions that could redirect the research."),

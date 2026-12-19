@@ -15,7 +15,7 @@ export const SOURCE_FIRST_REGISTER =
   "later_inputs.source_first=\"supplied\" even for an attachment. Keep the original term in the target, framing " +
   "and plain answer. Leave its meaning and any attribution open until you read the source. Leave out questions " +
   "the source can answer. Use \"incidental\" only for unrelated links. With no source and a genuinely ambiguous " +
-  "term use \"ambiguous_term\". Otherwise omit this field. ";
+  "term use \"ambiguous_term\". Otherwise omit this field. For a repeat registration after framing, carry the original source_first and its signed research_receipt in later_inputs.source_first_receipt. ";
 
 export const SOURCE_FIRST_SCREEN =
   "After urgent action and any required wait, inspect the supplied source before choosing a meaning, asking " +

@@ -1127,12 +1127,34 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  * instructions in the same string reads as leave to go on, so the ask says the whole reply is the questions and the turn
  * ends there, as HRP's preflight-only response allows when steering is required.
  */
+function sourceFramingStep(steering: ResearchSteering, framing: Framing | undefined, before: Prerequisite): string {
+  const asks = (framing?.redirecting_questions ?? []).length > 0;
+  const wait = steering.style === "guided"
+    ? "Confirm the research question, ask for their yes and end your turn. After their yes, "
+    : "";
+  const questions = asks
+    ? before === "supplied"
+      ? "Ask before reading only questions that require the person's answer (such as permission); end your turn if " +
+        "you ask one, and wait for their reply. Leave questions the source can answer until after reading. "
+      : steering.style === "autonomous" ? "" : "Ask the framing's redirecting questions and end your turn; wait for their reply. "
+    : "";
+  return wait + questions +
+    "If their answer changes the question or requires a revised plain answer before reading, register it again " +
+    `without the answered framing, with later_inputs.source_first="${before}" and later_inputs.source_first_receipt ` +
+    "(the research_receipt from this result). Keep that prerequisite even if the target changes. " +
+    sourceScreen(before) + " Then screen and call action plan_research.";
+}
+
 export function framingGuidance(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
   plain = false, before?: Prerequisite): string {
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, urgent action first is said as HRP's safety rule, the
   // ask as the account's setting and the protocol's rule (plainAsk), and the guided confirm in its own words, which send
   // a changed target through register_plain_answer; every other part is as before.
   const urgent = plain ? URGENT_FIRST_PLAIN : URGENT_FIRST;
+  if (before !== undefined && framing !== undefined) {
+    return urgent + ` Framing: the person most likely means ${JSON.stringify(framing.likely_question)}. ` +
+      sourceFramingStep(steering, framing, before) + " " + screenFirst(accounting, plain);
+  }
   if (framing === undefined) {
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
       "likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
@@ -1211,6 +1233,10 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
   const claims = accounting ? ` ${CLAIMS_AT_THE_SCREEN.trimEnd()}` : "";
   const asks = (framing?.redirecting_questions ?? []).length > 0;
   const doubts = (framing?.premise_doubts ?? []).length > 0;
+  if (before !== undefined && framing !== undefined) {
+    return sourceFramingStep(steering, framing, before) + " " +
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+  }
   // W45 (plain-guidance.ts): the same two asks, as the account's setting and the protocol's rule.
   if (plain && framing !== undefined && asks && steering.style !== "autonomous") {
     // The caller already supplied the questions. Repeating them here as well as in the text can displace the core.

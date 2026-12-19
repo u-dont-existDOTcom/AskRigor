@@ -1450,6 +1450,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         return accessError("invalid_request", "Use later_inputs.source_first only with register_plain_answer (" +
           SOURCE_FIRST_START.join(", ") + ") or plan_research (" + SOURCE_FIRST_RESULT.join(", ") + ").");
       }
+      if (parsed.source_first_receipt !== undefined && parsed.action !== "register_plain_answer") {
+        return accessError("invalid_request", "later_inputs.source_first_receipt goes only with a repeat registration.");
+      }
       if ((parsed.action === "share_answer") !== (parsed.sharedAnswer !== undefined)) {
         return accessError(
           "invalid_request",
@@ -1596,8 +1599,17 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             "characters in all; give the messages that ask the question, without pasted documents.");
         }
         // Decide before either planner (including the caller trial and its paid additions) gets the question.
-        const before = prerequisite(sourceFirst, asked, parsed.plainAnswer!.researchTarget,
-          asked !== undefined && namedVideoIdsIn(asked).length > 0);
+        const prior = parsed.source_first_receipt === undefined ? undefined
+          : options.plainAnswer?.read?.(parsed.source_first_receipt, accountKey);
+        if (parsed.source_first_receipt !== undefined && prior?.before === undefined) {
+          return accessError("invalid_request", "later_inputs.source_first_receipt is not a current source-first " +
+            "registration of this account. Repeat its original source_first declaration with the revised registration.");
+        }
+        // The caller carries the signed prerequisite across a framing answer, including a revised target.
+        // Do not store target or conversation state, or let a new declaration erase the carried prerequisite.
+        const before = prior?.before === "supplied" ? prior.before
+          : prerequisite(sourceFirst, asked, parsed.plainAnswer!.researchTarget,
+            asked !== undefined && namedVideoIdsIn(asked).length > 0) ?? prior?.before;
         if (before !== undefined && parsed.own_ai_plan !== undefined) {
           return accessError("invalid_request", "Leave out own_ai_plan. This registration needs the source or term " +
             "checked before a plan is made.");

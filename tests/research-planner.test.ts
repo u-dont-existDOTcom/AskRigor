@@ -3299,6 +3299,32 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(memory.seen).toEqual([]);
   });
 
+  it("carries the signed attachment prerequisite across a framing answer without guessing a meaning", async () => {
+    const memory = memoryPlanner();
+    const { call } = await tool(memory.planner);
+    const registered = await call({ action: "register_plain_answer", plainAnswer, later_inputs: {
+      asked: "Explain the attached report.", source_first: "supplied",
+      framing: { likely_question: plainAnswer.researchTarget, redirecting_questions: ["May I read the attachment?"] },
+    } });
+    for (const text of [words(registered), String(registered.structuredContent?.next_step)]) {
+      expect(text).toContain("Leave questions the source can answer until after reading");
+      expect(text).toContain('source_first="supplied"');
+      expect(text).toContain("source_first_receipt");
+    }
+    const prior = registered.structuredContent!.research_receipt;
+    const second = await call({ action: "register_plain_answer", plainAnswer, later_inputs: {
+      asked: "Yes, please read it.", source_first_receipt: prior,
+    } });
+    expect(second.isError, words(second)).not.toBe(true);
+    expect(memory.seen).toEqual([]);
+    const receipt = second.structuredContent!.research_receipt as string;
+    expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({ ok: true, claims: { sf: "supplied" } });
+    expect((await call(attempt(receipt))).isError).toBe(true);
+    expect((await call({ action: "register_plain_answer", plainAnswer, later_inputs: {
+      source_first_receipt: "not-signed",
+    } })).isError).toBe(true);
+  });
+
   it.each([
     { asked: "See [report](https://example.org/report.pdf)" },
     { asked: "Listen to the attached recording.", source_first: "supplied" },
