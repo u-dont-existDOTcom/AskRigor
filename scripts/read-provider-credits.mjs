@@ -1,0 +1,121 @@
+import { pathToFileURL } from "node:url";
+
+const providers = Object.freeze({
+  openalex: {
+    url: "https://api.openalex.org/rate-limit",
+    credential: "ASKRIGOR_CREDIT_READ_OPENALEX_KEY",
+  },
+  venice: {
+    url: "https://api.venice.ai/api/v1/api_keys/rate_limits",
+    credential: "ASKRIGOR_CREDIT_READ_VENICE_KEY",
+  },
+});
+const MAX_BYTES = 512 * 1024;
+const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
+const amount = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+const bool = (value) => typeof value === "boolean" ? value : null;
+function timestamp(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  const normalized = value.length === 20 ? value.replace("Z", ".000Z") : value;
+  return date.toISOString() === normalized ? normalized : null;
+}
+
+function project(provider, payload) {
+  if (provider === "openalex") {
+    // A keyless response must not masquerade as an authenticated account.
+    const root = object(payload);
+    if (!root || typeof root.api_key !== "string" || !root.api_key.trim()) return null;
+    const row = object(root.rate_limit);
+    if (!row) return null;
+    return {
+      dailyBudgetUsd: amount(row.daily_budget_usd),
+      dailyUsedUsd: amount(row.daily_used_usd),
+      dailyRemainingUsd: amount(row.daily_remaining_usd),
+      prepaidBalanceUsd: amount(row.prepaid_balance_usd),
+      resetsAt: timestamp(row.resets_at),
+    };
+  }
+  const row = object(object(payload)?.data);
+  if (!row) return null;
+  const balances = object(row.balances);
+  return {
+    accessPermitted: bool(row.accessPermitted),
+    balanceUsd: amount(balances?.USD),
+    balanceDiem: amount(balances?.DIEM),
+    nextEpochBegins: timestamp(row.nextEpochBegins),
+    // Only these documented values are projected; never sum USD and DIEM.
+  };
+}
+
+async function readJson(response) {
+  if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || "")) throw new Error();
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let text = "";
+  let done = false;
+  try {
+    while (true) {
+      const result = await reader.read();
+      if (result.done) { done = true; break; }
+      size += result.value.byteLength;
+      if (size > MAX_BYTES) throw new Error();
+      text += decoder.decode(result.value, { stream: true });
+    }
+    return JSON.parse(text + decoder.decode());
+  } finally {
+    if (!done) void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+/** Single opt-in balance read. Not a runtime account assertion or a payment API. */
+export async function readProviderCredits(provider, { read = false, env = process.env, fetcher = fetch } = {}) {
+  if (!Object.hasOwn(providers, provider)) throw new Error("Unsupported provider");
+  const definition = providers[provider];
+  const base = { schemaVersion: 1, provider, scope: "credential_only_not_runtime_verified",
+    source: definition.url, checkedAt: new Date().toISOString() };
+  const unknown = (reason) => ({ ...base, status: "unknown", reason, observedAt: null, values: null });
+  if (!read) return unknown("read_not_requested");
+  const key = env[definition.credential];
+  if (typeof key !== "string" || !key.trim()) return unknown("credential_unavailable");
+  // Reject malformed values before ever starting a request; do not echo them.
+  if (key !== key.trim() || /[\x00-\x20\x7f]/.test(key)) return unknown("credential_invalid");
+  try {
+    const response = await fetcher(definition.url, {
+      method: "GET",
+      headers: { Authorization: "Bearer " + key, Accept: "application/json" },
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) {
+      if (response.body) void response.body.cancel().catch(() => {});
+      return unknown(response.status === 401 || response.status === 403 ? "access_denied" : "provider_unavailable");
+    }
+    const values = project(provider, await readJson(response));
+    if (!values || Object.values(values).every((value) => value === null)) return unknown("unrecognized_response");
+    return { ...base, status: Object.values(values).some((value) => value === null) ? "partial" : "observed",
+      observedAt: new Date().toISOString(), values };
+  } catch {
+    return unknown("read_failed");
+  }
+}
+
+export async function main(args) {
+  if ((args.length !== 2 && args.length !== 3) || args[0] !== "--provider" ||
+      !Object.hasOwn(providers, args[1]) || (args.length === 3 && args[2] !== "--read")) {
+    console.error("Usage: node scripts/read-provider-credits.mjs --provider openalex|venice [--read]");
+    return 2;
+  }
+  const result = await readProviderCredits(args[1], { read: args[2] === "--read" });
+  console.log(JSON.stringify(result));
+  return args[2] === "--read" && result.status !== "observed" ? 1 : 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await main(process.argv.slice(2));
+}
