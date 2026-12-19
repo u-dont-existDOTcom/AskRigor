@@ -144,6 +144,7 @@ import {
   type AtlasPageReader,
 } from "./pages.js";
 import { atlasSearchQuery } from "./search.js";
+import { CREDIT_CHECKOUT_PATH, renderCreditCheckout, readCreditOffer, type SandboxCreditCheckout } from "./credit-checkout.js";
 import {
   USER_COUNTS_IMAGE_PATH,
   USER_COUNTS_PATH,
@@ -321,6 +322,7 @@ export type AtlasRoute =
   | { kind: "record-delete"; groupId: string }
   | { kind: "forget" }
   | { kind: "account" }
+  | { kind: "credit-checkout" }
   | { kind: "own-comments" }
   // People's reports (owner answer 229a): the page is public; the form, answers and the reader's own list need sign-in.
   | { kind: "report"; publicId: string }
@@ -355,7 +357,7 @@ export function isAtlasTarget(target: string | undefined): boolean {
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
  * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false, sandboxCreditCheckout = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -400,6 +402,7 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/account/name") return { kind: "rename" };
   if (pathname === "/atlas/account/delete") return { kind: "forget" };
   if (pathname === ACCOUNT_PATH) return { kind: "account" };
+  if (sandboxCreditCheckout && pathname === CREDIT_CHECKOUT_PATH) return { kind: "credit-checkout" };
   if (pathname === "/atlas/account/comments") return { kind: "own-comments" };
   if (pathname === PRIVATE_PAGES_PATH) return { kind: "private-pages" };
   if (pathname === SHARE_PATH) return { kind: "share" };
@@ -573,6 +576,8 @@ export interface AtlasParticipationRuntime {
   limiters?: Partial<Record<keyof typeof ATLAS_PARTICIPATION_LIMITS, TokenBucketLimiter>>;
   /** What the account page lists the signed-in reader's AskRigor features with; without it, it lists none. */
   features?: AtlasFeaturesRuntime;
+  /** Explicit offline injection only; atlasParticipationFromEnv never installs a checkout. */
+  creditCheckout?: SandboxCreditCheckout;
   failedSearches?: {
     read(accountKey: string): Promise<boolean | undefined>;
     write(accountKey: string, enabled: boolean): Promise<boolean>;
@@ -1261,12 +1266,64 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
         signOutEverywhere: token("sign-out-everywhere"), forget: token("forget") },
       features,
+      sandboxCreditCheckout:typeof key==="string"&&runtime.creditCheckout?.mode==="sandbox",
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
       ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
     write(response, 200, HTML, rendered, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
+  };
+
+  const creditCheckoutRoute=async(request:IncomingMessage,response:ServerResponse,runtime:AtlasParticipationRuntime,now:Date)=>{
+    const {session,clear}=await currentSession(request,runtime,now);
+    const reader=await readerFor(runtime,CREDIT_CHECKOUT_PATH,session);
+    const message=messageFor(reader);
+    const checkout=runtime.creditCheckout!;
+    if(session===undefined||session.accountKey===null){
+      message(response,request.method==="POST"?403:200,"AskRigor credits","Sign in with your AskRigor account to view your credits.",
+        signInHref(runtime.settings,CREDIT_CHECKOUT_PATH),clear,"Sign in with your AskRigor account");
+      return;
+    }
+    if(request.method!=="POST"){
+      const view=await checkout.view(session.accountKey);
+      const rendered=checked({status:200,html:renderCreditCheckout(view,reader,runtime.settings,session,now)});
+      write(response,200,HTML,rendered.html,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
+      return;
+    }
+    if(!sameSitePost(request,runtime.settings.publicOrigin)){
+      message(response,403,"Form refused","Nothing was purchased.",CREDIT_CHECKOUT_PATH,clear);
+      return;
+    }
+    let form:URLSearchParams;
+    try{form=await readForm(request);}catch(error){
+      if(!(error instanceof AtlasFormError))throw error;
+      write(response,error.status,TEXT,"Bad request\n",{connection:"close","cache-control":PRIVATE});
+      return;
+    }
+    const offer=readCreditOffer(form,runtime.settings,session,clock());
+    if(offer.state!=="ok"){
+      message(response,offer.state==="bad"?400:403,"Test checkout refused","Reload your credits page and choose a test credit pack again.",CREDIT_CHECKOUT_PATH,clear);
+      return;
+    }
+    // Recheck the session after reading the form; identity is never accepted from request fields.
+    const fresh=await currentSession(request,runtime,clock());
+    if(fresh.session===undefined||fresh.session.accountKey!==session.accountKey||fresh.session.sessionId!==session.sessionId){
+      message(response,403,"Sign in again","Nothing was purchased.",CREDIT_CHECKOUT_PATH,fresh.clear);
+      return;
+    }
+    const admittedAt=clock();
+    const admitted=readCreditOffer(form,runtime.settings,fresh.session,admittedAt);
+    if(fresh.session.expiresAt<=admittedAt.getTime()||admitted.state!=="ok"){
+      message(response,403,"Test checkout refused","Reload your credits page and choose a test credit pack again.",CREDIT_CHECKOUT_PATH,clear);
+      return;
+    }
+    const result=await checkout.start(session.accountKey,admitted.request,admitted.offer);
+    if(result!=="created"&&result!=="duplicate"){
+      message(response,409,"Test checkout changed","Reload your credits page before starting another test purchase.",CREDIT_CHECKOUT_PATH,clear);
+      return;
+    }
+    redirect(response,303,CREDIT_CHECKOUT_PATH,clear);
   };
 
   const recordRoute = async (route: Extract<AtlasRoute, { kind: "record-steps" | "record-download" }>,
@@ -1771,7 +1828,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, participation?.creditCheckout?.mode==="sandbox");
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
@@ -1791,7 +1848,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return true;
       }
       const allowed = FORM_KINDS.has(route.kind) ? ["POST"] : SIGN_IN_KINDS.has(route.kind) ? ["GET"]
-        : route.kind === "share" || route.kind === "person-claim" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
+        : route.kind === "share" || route.kind === "person-claim" || route.kind === "credit-checkout" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
       if (!allowed.includes(method)) {
         write(response, 405, TEXT, "Method not allowed\n", { allow: allowed.join(", "), connection: "close" });
         return true;
@@ -1842,6 +1899,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           await ownerPagesRoute(request, response, participation, clock());
         } catch {
           if (!response.headersSent) plainFailure(response, 503, renderAtlasUnavailable());
+        }
+        return true;
+      }
+      if(participation!==undefined&&route.kind==="credit-checkout"){
+        try{await creditCheckoutRoute(request,response,participation,clock());}
+        catch{
+          if(!response.headersSent)plainFailure(response,503,renderAtlasMessage("Test checkout could not be confirmed",
+            "Check your credits page before starting another test purchase.",{href:CREDIT_CHECKOUT_PATH,text:"View my credits"}),{"cache-control":PRIVATE});
         }
         return true;
       }
