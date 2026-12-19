@@ -452,6 +452,30 @@
       ]
     },
     {
+      "id": "apify-source-fit-shadow",
+      "setting": "ASKRIGOR_APIFY_SOURCE_FIT_SHADOW",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "Only the authenticated connector owner on the development-account list receives the runtime-only decision advisory on /mcp/claude after a completed passing finalize_research result (no pending work, declared short lookup, or known light/aside lane). An unknown or undeclared lane does not exclude it. This applies to every client on that route meeting the account gate, not Actions; never in the plan; no fetch, disclosure or spend.",
+      "owner_answer": "Chat “Apify Research Rule,” 18 Dec 2026 02:46:32 UTC: owner “yes” to the immediately preceding owner-only shadow build proposal, not activation (docs/design-decisions/research.md#apify-source-fit-shadow).",
+      "since": null,
+      "finished": "untested",
+      "paid": "No server model or scraping call; the person's AI evaluates the hypothetical recommendation.",
+      "next_step": "Review offline tests and the held-out shadow evaluation before any separately approved activation.",
+      "next_step_due": null,
+      "note": "Off by default; exact owner subject also required. No public mode or production setting change.",
+      "code": [
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#apifySourceFitEnabledFor",
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#withApifySourceFitShadow",
+        "apps/research-mcp/src/apify-source-fit-shadow.ts#withoutOversizeApifySourceFitShadow",
+        "apps/research-mcp/src/register-tools.ts#apify-source-fit-shadow",
+        "apps/research-mcp/src/register-tools.ts#withoutOversizeApifySourceFitShadow"
+      ]
+    },
+    {
       "id": "sense-check",
       "setting": "ASKRIGOR_SENSE_CHECK",
       "modes": [

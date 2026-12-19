@@ -152,6 +152,14 @@ export function splitBalance(raw: unknown): { ordinary: unknown; declaration?: u
   return { ordinary: { ...ordinary, later_inputs }, declaration };
 }
 
+// The returned cursor and the next-call input must accept the same exact marker representation.
+export const proposalPageCursorSchema = z.object({
+  viewSha256: z.string().regex(/^[a-f0-9]{64}$/u),
+  byteStart: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  mode: z.enum(["inspect", "decision"]),
+  check: z.string().regex(/^[a-f0-9]{8}$/u),
+}).strict();
+
 const LATER_INPUT_SHAPES = Object.freeze({
   submit_research_contribution: {
     exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
@@ -430,6 +438,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
+    reviewPage: proposalPageCursorSchema.optional().describe("Copy proposalPage.nextCall exactly to read the next exact JSON fragment."),
     topicPrivacyReview: topicPrivacyReviewSchema.optional()
       .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
