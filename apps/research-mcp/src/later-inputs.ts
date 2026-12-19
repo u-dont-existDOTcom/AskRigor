@@ -36,10 +36,13 @@ import { challengeMarkInputShape } from "./atlas/challenge-review.js";
 import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
+import { PASSAGE_ATTRIBUTION } from "./source-attribution.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
 import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
   SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
+import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
+import { SOURCE_FIRST_START, SOURCE_FIRST_RESULT } from "./source-first.js";
 import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, claimsResearchMenuSchema, framingSchema, researchSteeringInputSchema }
   from "./research-steering.js";
 import { RESEARCH_TRIAL_MAX_MINUTES, researchTrialInputSchema } from "./research-trial.js";
@@ -246,6 +249,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "beyond the indexed databases, and other_journals when your own web search covered journals PubMed and Europe " +
         "PMC don't index, which AskRigor can't see."),
     // AskRigor#431: a video fact-check accounts for every claim extract_youtube_video_claims listed (notes only).
+    // Read separately so even a malformed attribution can produce only an advisory note.
+    source_attributions: z.unknown().optional().describe(PASSAGE_ATTRIBUTION),
     claim_coverage: claimCoverageSchema.optional()
       .describe("For each claim extract_youtube_video_claims listed (its id, such as dQw4w9WgXcQ#3): assessed, " +
         "limited (with reason, a few words), unresolved, or not_addressed. AskRigor checks the ids against this " +
@@ -378,6 +383,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
     reportNumber: reportNumberSchema.optional(),
     // Owner answer 279a (9 Nov 2026): the framing given with the plain answer, the menu of next tasks after a quick
     // screen, and the account's research style.
+    source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional()
+      .describe("With register_plain_answer: supplied, ambiguous_term without a source, or incidental for an unrelated link. " +
+        "With plan_research: inspected, inaccessible_disclosed, ambiguity_disclosed or clarified."),
+    source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional()
+      .describe("With a repeat registration of the same source-first question: the preceding signed plain-answer receipt."),
     framing: framingSchema.optional()
       .describe("With register_plain_answer: the question the person most likely means, premises that look inverted " +
         "or unclear, and questions that could redirect the research."),

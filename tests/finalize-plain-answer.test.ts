@@ -102,6 +102,22 @@ const NOT_CHECKED_NOTE = "Without AskRigor, a quick answer would have said: “A
 const UNTIL_CHECKED = " Until then, the note says the research claims to have checked this claim but did not show what backs it.";
 
 describe("finalize_research compares the answer with the plain answer registered before research (owner answer 140b)", () => {
+  it("asks for attributed advice from a signed supplied-source registration even without a video reading", () => {
+    const supplied = issueResearchReceipt("plain_answer", {
+      claims: CLAIMS.map(plainAnswerClaimDigest), text: sha256(PLAIN_TEXT), target: researchTargetDigest(TARGET),
+      acct: ACCOUNT, t: 1_000, sf: "supplied",
+    }, { secret: SECRET });
+    const ordinary = check();
+    const result = check({ receipts: [supplied, audit()] });
+    expect((ordinary.notes ?? []).join(" ")).not.toContain("later_inputs.source_attributions");
+    expect(result.notes?.join(" ")).toContain("Give later_inputs.source_attributions");
+    expect(result.status).toBe(ordinary.status);
+    expect(result.next_steps).toEqual(ordinary.next_steps);
+    const declared = finalizeResearch({ ...base({ receipts: [supplied, audit()] }),
+      later_inputs: { source_attributions: [] } } as never, { secret: SECRET, plainAnswer: { note: true, account: ACCOUNT } });
+    expect((declared.notes ?? []).join(" ")).not.toContain("Give later_inputs.source_attributions");
+  });
+
   it("writes the note from the comparison, quoting the registered claims exactly and naming what backs a change", () => {
     const result = check();
     expect(result).toMatchObject({
@@ -643,6 +659,11 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect(plainAnswerRequest(true)).toBe("A research run goes: action register_plain_answer with " +
       "later_inputs.framing, a short screen, action plan_research, the tasks chosen, then finalize_research; when a " +
       "result says to ask the person and wait, your reply is that question and the turn ends there. " +
+      "If the question depends on a supplied video, article, podcast, document or excerpt, give " +
+      "later_inputs.source_first=\"supplied\" even for an attachment. Keep the original term in the target, framing " +
+      "and plain answer. Leave its meaning and any attribution open until you read the source. Leave out questions " +
+      "the source can answer. Use \"incidental\" only for unrelated links. With no source and a genuinely ambiguous " +
+      "term use \"ambiguous_term\". Otherwise omit this field. For a repeat registration after framing, carry the original source_first and its signed research_receipt in later_inputs.source_first_receipt. " +
       "Before any research call, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +

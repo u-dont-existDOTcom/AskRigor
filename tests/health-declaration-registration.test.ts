@@ -165,8 +165,15 @@ describe("inspect and registration", () => {
     const videos = Array.from({ length: NAMED_VIDEOS_SIGNED }, (_, i) => "https://youtu.be/W41fixture" + i);
     const grant = "Please do the full research.";
     const plain = { ...PLAIN, claims, text: claims.join(" ") };
-    const later = { asked: [videos.join(" "), grant], full_research_authorization: grant,
+    const linked = { asked: [videos.join(" "), grant], full_research_authorization: grant,
       health_question: declaration, hrpCoreHeld: hrpCoreDigest((await currentHrpCore())!) };
+    const pending = signed(await register(dev, linked, plain));
+    expect(pending).toMatchObject({ sf: "supplied", first: "1", fr: "1", hq: "0", core: expect.any(String) });
+    expect(pending).not.toHaveProperty("own_plan");
+    expect(pending.claims).toHaveLength(claims.length);
+    expect(pending.vids).toHaveLength(NAMED_VIDEOS_SIGNED);
+    // Exercise the maximum caller-planning receipt too, with the same links declared unrelated to the question.
+    const later = { ...linked, source_first: "incidental" };
     const r = await register(dev, later, plain);
     expect(signed(r)).toMatchObject({ claims: expect.any(Array), vids: expect.any(Array), first: "1", fr: "1",
       hq: "0", own_plan: expect.any(String), core: expect.any(String) });

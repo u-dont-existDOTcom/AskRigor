@@ -1,4 +1,6 @@
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
+import { MARKDOWN_LINK, MARKDOWN_LINK_TEXT, quoteForm, quoteForms, sameQuote, caveatText, casedCaveatText } from "./quote-forms.js";
+export { sameQuote } from "./quote-forms.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
@@ -154,7 +156,8 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
-import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { attributionNotes } from "./source-attribution.js";
+import { claimCoverageNotes, extractedClaimSupport } from "./claim-coverage.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -3152,7 +3155,8 @@ export function finalizeResearch(
   // AskRigor#431: every claim extract_youtube_video_claims listed is accounted for (later_inputs.claim_coverage), and the
   // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the six blocking checks
   // stay six (owner answers 193a, 195a and 217b).
-  for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) addStep("declaration", note);
+  const claimSupport = extractedClaimSupport(verified);
+  for (const note of claimCoverageNotes([...claimSupport.keys()], input.claim_coverage)) addStep("declaration", note);
   // Promise P69 (the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from
   // considering something at your max intelligence"), with the switch on: each research step the AI declares a model's
   // or app's own safety rules limited becomes a limit in AskRigor's fixed words saying who reports it, and its sentence
@@ -4722,6 +4726,10 @@ export function finalizeResearch(
   const plainAnswer = options.plainAnswer === undefined
     ? undefined
     : registeredPlainAnswer(verified, options.plainAnswer.account, targetDigest);
+  for (const note of attributionNotes(input.source_attributions, draft,
+    plainAnswer?.status === "registered" && plainAnswer.suppliedSource === true, claimSupport, sentencesOf(draft ?? ""))) {
+    addStep("declaration", note);
+  }
   // The caller judges importance. The check retains only opaque keys for the actions backed by verified evidence.
   // A text edit or a dropped declaration cannot replace their new reading or an observed access boundary.
   const fullResearchKey = (...values: string[]): string => createHmac("sha256", options.secret!)
@@ -7158,7 +7166,7 @@ type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
   // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[] }
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[]; suppliedSource?: boolean }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -7187,6 +7195,7 @@ function registeredPlainAnswer(
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
     ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
+    ...(latest.claims.sf === "supplied" ? { suppliedSource: true } : {}),
     ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
     ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
@@ -7418,43 +7427,8 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
 /** No work of the kinds a findings card counts, for a point whose note names only other readings (owner answer 416a). */
 const NO_VERIFIED_WORK: VerifiedWork = { studies: 0, videos: 0, absences: 0, corrections: 0 };
 
-// Bounded and closed to brackets and parentheses, so a long draft is read in linear time.
-const MARKDOWN_LINK = /\[[^[\]\n]{0,500}\]\(([^\s()[\]]{1,2048})\)/gu;
-// The same link, by its text.
-const MARKDOWN_LINK_TEXT = /\[([^[\]\n]{0,500})\]\([^\s()[\]]{1,2048}\)/gu;
-
 /** A caveat as the check compares it: a link by its target, so its text may change. */
 const caveatForm = (caveat: string): string => caveatText(caveat.replace(MARKDOWN_LINK, "$1"));
-
-// Quotation marks a quote may come wrapped in, in any script's style.
-const QUOTE_MARK = /["'\p{Pi}\p{Pf}]/u;
-const SENTENCE_MARK = /\p{STerm}/u;
-
-/**
- * A quote as the answer check compares it: as a caveat is, without the
- * quotation marks around it or its closing sentence mark. It is read from
- * each end, so its length bounds the work.
- */
-function quoteForm(quote: string, fold: (text: string) => string = caveatText): string {
-  const text = fold(quote);
-  let start = 0;
-  let end = text.length;
-  while (start < end && QUOTE_MARK.test(text.charAt(start))) start += 1;
-  while (end > start && (QUOTE_MARK.test(text.charAt(end - 1)) || SENTENCE_MARK.test(text.charAt(end - 1)) ||
-    text.charAt(end - 1) === " ")) end -= 1;
-  return text.slice(start, end).trim();
-}
-
-/** A quote's two forms as the answer check compares them: each link by its target, and by its text. */
-function quoteForms(quote: string): [string, string] {
-  return [quoteForm(quote.replace(MARKDOWN_LINK, "$1")), quoteForm(quote.replace(MARKDOWN_LINK_TEXT, "$1"))];
-}
-
-/** Whether two declared quotes are one sentence, compared as the answer check compares a quote: by link target or text. */
-export function sameQuote(left: string, right: string): boolean {
-  const [ours, theirs] = [quoteForms(left), quoteForms(right)];
-  return ours.some((form, index) => /[\p{L}\p{N}]/u.test(form) && form === theirs[index]);
-}
 
 /** The pages a text links to, compared as two links to one page are. */
 const linksIn = (text: string): Set<string> =>
@@ -7471,22 +7445,6 @@ function keySourceName(source: { id: string; answer_marker?: string | undefined 
   return label === undefined || label.toLowerCase() === source.id.toLowerCase()
     ? rule`${source.id}`
     : rule`"${label}" (${source.id})`;
-}
-
-function caveatText(text: string): string {
-  return casedCaveatText(text).toLowerCase();
-}
-
-/** caveatText with case kept, for a term written in capitals. */
-function casedCaveatText(text: string): string {
-  return text
-    .normalize("NFC")
-    .replace(/[\u2018\u2019\u02BC]/gu, "'")
-    .replace(/[\u201C\u201D]/gu, "\"")
-    .replace(/[\u2013\u2014]/gu, "-")
-    .replace(/[*_`]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trim();
 }
 
 /**

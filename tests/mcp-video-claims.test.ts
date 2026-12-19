@@ -848,3 +848,27 @@ describe("extract_youtube_video_claims through MCP", () => {
       .not.toContain("research_receipt");
   });
 });
+
+it("keeps a reported result separate from a later explicit rejection by the same speaker", async () => {
+  const { deps, charge } = dependencies();
+  const report = { ...REPORT, claims: [
+    { ...REPORT.claims[0], start: "01:00", speaker: "creator", position: "reports_only",
+      quote: "The trial tested the blue route.", claim: "The trial evaluated the blue route." },
+    { ...REPORT.claims[0], start: "09:21", speaker: "creator", position: "advises_against",
+      quote: "I advise against taking the blue route.", claim: "The creator advises against the blue route." },
+  ] };
+  deps.advance.mockResolvedValueOnce(complete(report));
+  const done = await extractYoutubeVideoClaims({ video: VIDEO, claim_domain: "other" }, deps);
+  expect(done.result.structuredContent).toMatchObject({ status: "complete", claims: [
+    { id: VIDEO + ":other#1", position: "reports_only", speaker: "creator" },
+    { id: VIDEO + ":other#2", position: "advises_against", speaker: "creator", start: "09:21",
+      quote: report.claims[1]!.quote },
+  ] });
+  expect(done.receipt?.advice).toEqual(["-", expect.stringMatching(/^[a-zA-Z0-9_-]{22}$/u)]);
+  expect(JSON.stringify(done.receipt)).not.toContain("blue route");
+  for (const message of [text(done), String(done.result.structuredContent?.source_note)]) {
+    expect(message).toContain("source_attributions");
+    expect(message).toContain("including when the speaker rejects what a study tested");
+  }
+  expect(charge).toHaveBeenCalledOnce();
+});

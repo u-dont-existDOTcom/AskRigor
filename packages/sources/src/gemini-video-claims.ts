@@ -84,6 +84,7 @@ const videoTimeSchema = z.string().trim().regex(/^(?:\d{1,2}:[0-5]\d|\d{1,3}):[0
 const speakerSchema = z.enum(["creator", "guest", "other", "unclear"]);
 const relationshipTypes = ["outside_paid_placement", "affiliate_commission", "gift", "own_offering",
   "declined_sponsorship_offer", "research_funding", "unknown"] as const;
+const positions = ["recommends", "advises_against", "reports_only", "unclear"] as const;
 const caveatKinds = ["funding", "methods", "correction", "uncertainty", "claim_criticized"] as const;
 
 export const geminiVideoRelationshipSchema = z.object({
@@ -109,6 +110,8 @@ export const geminiVideoClaimSchema = z.object({
   speaker: speakerSchema,
   quote: z.string().trim().min(1).max(600),
   claim: z.string().trim().min(1).max(400),
+  // A reading already under way can lack this judgment. Absence conveys no advice.
+  position: z.enum(positions).optional(),
   evidence: z.enum(["named_study", "personal_experience", "expert_opinion", "none"]),
   evidence_detail: z.string().trim().max(400),
   specifics: z.array(z.string().trim().min(1).max(160)).max(12)
@@ -265,11 +268,18 @@ function claimsPrompt(domain?: "other"): string {
       "causes and how something works. Include claims made by guests, in on-screen text and in sponsor segments. " +
       "Leave out greetings, requests to subscribe and anything unrelated to health.",
     "",
+    "Read the whole argument first. Keep the speaker's definitions and abbreviations in specifics. " +
+      "Check later qualifications and corrections before assigning any advice. Keep a cited finding and the " +
+      "speaker's own explicit advice in separate rows with their own times and quotes, even if they conflict. " +
+      "The speaker's advice against an action is a claim in its own right. Preserve its scope and conditions.",
     "For each claim, in the order the claims occur:",
     "- start: when it begins, as MM:SS (H:MM:SS from one hour on);",
     "- speaker: creator, guest, other (a narrator, a clip or a caller) or unclear;",
     "- quote: the speaker's exact words, in the language spoken, at most 40 words; never paraphrase inside a quote;",
     "- claim: the claim in one plain English sentence;",
+    "- position: recommends or advises_against only for that speaker's own explicit advice supported by this " +
+      "quote in context. Use reports_only for a study result, description, proposal attributed to someone else " +
+      "or claim quoted for criticism. Use unclear if uncertain, withdrawn or unresolved. Never infer advice.",
     "- evidence: what the video offers for it: named_study (a study, trial, paper, author or institution named or " +
       "shown), personal_experience, expert_opinion (an appeal to credentials or expertise) or none;",
     "- evidence_detail: that study, source or experience as the video names or shows it, or an empty string;",
@@ -334,11 +344,12 @@ const CLAIMS_RESPONSE_SCHEMA: Record<string, unknown> = {
           speaker: SPEAKER,
           quote: STRING,
           claim: STRING,
+          position: { type: "string", enum: positions },
           evidence: { type: "string", enum: ["named_study", "personal_experience", "expert_opinion", "none"] },
           evidence_detail: STRING,
           specifics: { type: "array", items: STRING }
         },
-        required: ["start", "speaker", "quote", "claim", "evidence", "evidence_detail", "specifics"],
+        required: ["start", "speaker", "quote", "claim", "position", "evidence", "evidence_detail", "specifics"],
         additionalProperties: false
       }
     },
