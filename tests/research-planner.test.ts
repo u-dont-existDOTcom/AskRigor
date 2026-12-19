@@ -3223,3 +3223,92 @@ it("adds one exact task line in both planners and gives each combination its own
     expect(ownAiPlannerRequest(enabled, "receipt")).toMatchObject({ rubric: trial.text, version: trial.version });
   }
 });
+
+describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
+  const plainAnswer = { researchTarget: "How important is DRT in this example?",
+    text: "The meaning of DRT needs context.", claims: ["The meaning of DRT needs context."] };
+  const task = { task: "Check demand responsive transit against the published route data",
+    kind: "other", could_change: "conclusion", sources: 1 };
+  const attempt = (research_receipt: unknown, source_first?: string) => ({
+    action: "plan_research", later_inputs: {
+      ...(source_first === undefined ? {} : { source_first }),
+      researchMenu: { research_target: plainAnswer.researchTarget, tasks: [task], steering_choice: "none",
+        plain_answer_receipt: research_receipt },
+    },
+  });
+
+  it("reaches both clients before registration and defers even a confident but unrelated expansion", async () => {
+    const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf({
+      ...NONE, about: "DRT means data retention time.", tasks: [{ ...task, task: "Check data retention time" }],
+    }, 1)! }));
+    const { call } = await tool(memory.planner);
+    const inspect = await call({ action: "inspect" });
+    for (const text of [words(inspect), String(inspect.structuredContent?.plain_answer_request)]) {
+      expect(text).toContain('source_first="supplied"');
+      expect(text).toContain("Keep the original term");
+    }
+    const registered = await call({ action: "register_plain_answer", plainAnswer, later_inputs: {
+      asked: ["What does DRT mean in https://youtu.be/Zx3_synth-1?", "How important is it?"],
+    } });
+    expect(registered.isError, words(registered)).not.toBe(true);
+    expect(memory.seen).toEqual([]);
+    expect(registered.structuredContent).not.toHaveProperty("research_plan");
+    expect(registered.structuredContent).not.toHaveProperty("planned_later_inputs");
+    for (const text of [words(registered), String(registered.structuredContent?.next_step)]) {
+      expect(text).toContain("inspect the supplied source before choosing a meaning");
+      expect(text).toContain("search only that meaning");
+      expect(text).not.toContain("data retention time");
+    }
+    const receipt = registered.structuredContent!.research_receipt as string;
+    const signed = verifyResearchReceipt(receipt, { secret: SECRET });
+    expect(signed).toMatchObject({ ok: true, claims: { sf: "supplied", vids: ["Zx3_synth-1"] } });
+    expect(JSON.stringify(signed)).not.toContain("DRT");
+    for (const state of [undefined, "clarified"]) {
+      const pending = await call(attempt(receipt, state));
+      expect(words(pending)).toContain("No tasks planned yet");
+      expect(pending.structuredContent).not.toHaveProperty("researchMenu");
+    }
+    const after = await call(attempt(receipt, "inspected"));
+    expect(after.structuredContent, words(after)).toMatchObject({ ok: true, researchMenu: {
+      target_matches_plain_answer: true, tasks: [expect.objectContaining({ task: task.task })] } });
+    expect(memory.seen).toEqual([]);
+  });
+
+  it.each([
+    { asked: "See [report](https://example.org/report.pdf)" },
+    { asked: "Listen to the attached recording.", source_first: "supplied" },
+  ])("handles inaccessible and still ambiguous material without another registration", async later_inputs => {
+    const memory = memoryPlanner();
+    const { call } = await tool(memory.planner);
+    const registered = await call({ action: "register_plain_answer", plainAnswer, later_inputs });
+    expect(memory.seen).toEqual([]);
+    const receipt = registered.structuredContent!.research_receipt;
+    for (const text of [words(registered), String(registered.structuredContent?.next_step)]) {
+      expect(text).toContain("say what was unread before any branching");
+      expect(text).toContain("one useful question");
+    }
+    for (const state of ["inaccessible_disclosed", "ambiguity_disclosed"]) {
+      const planned = await call(attempt(receipt, state));
+      expect(planned.structuredContent, words(planned)).toMatchObject({ ok: true,
+        researchMenu: { target_matches_plain_answer: true } });
+    }
+  });
+
+  it("distinguishes a bare ambiguous term from an ordinary question or an incidental link", async () => {
+    const memory = memoryPlanner();
+    const { call } = await tool(memory.planner);
+    const registered = await call({ action: "register_plain_answer", plainAnswer,
+      later_inputs: { asked: "DRT?", source_first: "ambiguous_term" } });
+    expect(memory.seen).toEqual([]);
+    expect(words(registered)).toContain("clarify the term");
+    const receipt = registered.structuredContent!.research_receipt;
+    expect((await call(attempt(receipt, "inspected"))).isError).toBe(true);
+    expect((await call(attempt(receipt, "clarified"))).structuredContent).toMatchObject({ ok: true });
+    for (const later_inputs of [{ asked: SOURCE.asked },
+      { asked: SOURCE.asked + " My signature https://example.org", source_first: "incidental" }]) {
+      const ordinary = await call({ action: "register_plain_answer", plainAnswer: PLAIN, later_inputs });
+      expect(ordinary.structuredContent).toHaveProperty("planned_later_inputs");
+    }
+    expect(memory.seen).toHaveLength(2);
+  });
+});

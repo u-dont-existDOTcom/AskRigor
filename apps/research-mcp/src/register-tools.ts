@@ -2676,6 +2676,8 @@ function defineResearchOperations(
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
               ? { target, issuedAt: verified.issued_at,
+                ...(verified.claims.sf === "supplied" || verified.claims.sf === "ambiguous_term"
+                  ? { before: verified.claims.sf } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
