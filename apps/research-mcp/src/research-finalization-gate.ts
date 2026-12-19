@@ -154,7 +154,8 @@ import {
   type ResearchReceiptKind,
   type ResearchReceiptRejection
 } from "./research-receipts.js";
-import { claimCoverageNotes, extractedClaimIds } from "./claim-coverage.js";
+import { attributionNotes } from "./source-attribution.js";
+import { claimCoverageNotes, extractedClaimSupport } from "./claim-coverage.js";
 import { SAFETY_LIMIT_FOR_JUDGE, isSafetyLimit, reviewSafetyLimits, withoutSafetyLimits } from "./safety-limits.js";
 import { untraceableCitationNote } from "./citation-markers.js";
 import type { NewsCard } from "./news/card.js";
@@ -3152,7 +3153,8 @@ export function finalizeResearch(
   // AskRigor#431: every claim extract_youtube_video_claims listed is accounted for (later_inputs.claim_coverage), and the
   // draft holds none of the app's own citation markers. Both are exact checks, and notes only: the six blocking checks
   // stay six (owner answers 193a, 195a and 217b).
-  for (const note of claimCoverageNotes(extractedClaimIds(verified), input.claim_coverage)) addStep("declaration", note);
+  const claimSupport = extractedClaimSupport(verified);
+  for (const note of claimCoverageNotes([...claimSupport.keys()], input.claim_coverage)) addStep("declaration", note);
   // Promise P69 (the owner, 21 Nov 2026: "explain to people in the answer when a guardrail is preventing you from
   // considering something at your max intelligence"), with the switch on: each research step the AI declares a model's
   // or app's own safety rules limited becomes a limit in AskRigor's fixed words saying who reports it, and its sentence
@@ -4722,6 +4724,10 @@ export function finalizeResearch(
   const plainAnswer = options.plainAnswer === undefined
     ? undefined
     : registeredPlainAnswer(verified, options.plainAnswer.account, targetDigest);
+  for (const note of attributionNotes(input.source_attributions, draft,
+    plainAnswer?.status === "registered" && plainAnswer.suppliedSource === true, claimSupport)) {
+    addStep("declaration", note);
+  }
   // The caller judges importance. The check retains only opaque keys for the actions backed by verified evidence.
   // A text edit or a dropped declaration cannot replace their new reading or an observed access boundary.
   const fullResearchKey = (...values: string[]): string => createHmac("sha256", options.secret!)
@@ -7158,7 +7164,7 @@ type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
   // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[] }
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean; plan?: string[]; suppliedSource?: boolean }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -7187,6 +7193,7 @@ function registeredPlainAnswer(
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
     ...(latest.claims.plan === undefined ? {} : { plan: list(latest.claims.plan) }),
+    ...(latest.claims.sf === "supplied" ? { suppliedSource: true } : {}),
     ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
     ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }

@@ -293,7 +293,7 @@ describe("later_inputs (owner answer 189a)", () => {
           // W49: the answer's words on each area a key study's method audit marked, notes only.
           "audit_limits", "name_forms", "key_name", "search_coverage",
           // AskRigor#431: each listed video claim's status, a note only.
-          "claim_coverage", "findings_save",
+          "source_attributions", "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
           "safety_limits",
           // Owner answer 301a: the person's words, for AskRigor's own review of a dev account's draft.

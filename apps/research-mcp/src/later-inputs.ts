@@ -36,6 +36,7 @@ import { challengeMarkInputShape } from "./atlas/challenge-review.js";
 import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
+import { PASSAGE_ATTRIBUTION } from "./source-attribution.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
 import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
@@ -247,6 +248,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "beyond the indexed databases, and other_journals when your own web search covered journals PubMed and Europe " +
         "PMC don't index, which AskRigor can't see."),
     // AskRigor#431: a video fact-check accounts for every claim extract_youtube_video_claims listed (notes only).
+    // Read separately so even a malformed attribution can produce only an advisory note.
+    source_attributions: z.unknown().optional().describe(PASSAGE_ATTRIBUTION),
     claim_coverage: claimCoverageSchema.optional()
       .describe("For each claim extract_youtube_video_claims listed (its id, such as dQw4w9WgXcQ#3): assessed, " +
         "limited (with reason, a few words), unresolved, or not_addressed. AskRigor checks the ids against this " +
