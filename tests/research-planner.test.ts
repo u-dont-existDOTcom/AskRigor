@@ -3271,6 +3271,8 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(registered.structuredContent).not.toHaveProperty("research_plan");
     expect(registered.structuredContent).not.toHaveProperty("askrigor_holds");
     expect(registered.structuredContent).not.toHaveProperty("planned_later_inputs");
+    expect(registered.content[0]).toMatchObject({ type: "text",
+      text: expect.stringContaining("inspect the supplied source before choosing a meaning") });
     for (const text of [words(registered), String(registered.structuredContent?.next_step)]) {
       expect(text).toContain("inspect the supplied source before choosing a meaning");
       expect(text).toContain("search only that meaning");
@@ -3392,6 +3394,39 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(ready.structuredContent).toHaveProperty("askrigor_holds");
   });
 
+  it("asks for attribution when inspection is declared on a receipt with no prerequisite", async () => {
+    const { call } = await tool(undefined);
+    const registered = await call({ action: "register_plain_answer", plainAnswer });
+    const receipt = registered.structuredContent!.research_receipt as string;
+    const signed = verifyResearchReceipt(receipt, { secret: SECRET });
+    expect(signed).toMatchObject({ ok: true });
+    if (signed.ok) expect(signed.claims).not.toHaveProperty("sf");
+    const unmarked = await call(attempt(receipt));
+    expect(words(unmarked)).not.toContain("later_inputs.source_attributions");
+    const inspected = await call(attempt(receipt, "inspected"));
+    expect(inspected.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+    expect(words(inspected)).toContain("later_inputs.source_attributions");
+    expect(inspected.structuredContent?.next_step).toContain("later_inputs.source_attributions");
+  });
+
+  it.each([undefined, "none_needed"])("keeps the inspection declaration in the steering refusal for %s", async steering_choice => {
+    const { call } = await tool(undefined);
+    const registered = await call({ action: "register_plain_answer", plainAnswer,
+      later_inputs: { source_first: "supplied" } });
+    const receipt = registered.structuredContent!.research_receipt as string;
+    const request = attempt(receipt, "inspected");
+    const menu = { ...request.later_inputs.researchMenu, steering_choice, tasks: [
+      { task: "Read the report in full", kind: "full_text", could_change: "conclusion" },
+      { task: "Audit the report's methods", kind: "method_audit", could_change: "confidence" },
+    ] };
+    const refusal = await call({ action: "plan_research", later_inputs: { source_first: "inspected", researchMenu: menu } });
+    expect(refusal.isError, words(refusal)).toBe(true);
+    expect(words(refusal)).toContain("steering_choice");
+    expect(words(refusal)).toContain('"source_first":"inspected"');
+    expect(refusal.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: "inspected",
+      researchMenu: { plain_answer_receipt: receipt, steering_choice: "<the one question you would ask this person, or none>" } } });
+  });
+
   it("distinguishes a bare ambiguous term from an ordinary question or an incidental link", async () => {
     const memory = memoryPlanner();
     const { call } = await tool(memory.planner);
@@ -3402,6 +3437,7 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     const receipt = registered.structuredContent!.research_receipt;
     expect((await call(attempt(receipt, "inspected"))).isError).toBe(true);
     expect((await call(attempt(receipt, "clarified"))).structuredContent).toMatchObject({ ok: true });
+    expect((await call(attempt(receipt, "ambiguity_disclosed"))).structuredContent).toMatchObject({ ok: true });
     for (const later_inputs of [{ asked: SOURCE.asked },
       { asked: SOURCE.asked + " My signature https://example.org", source_first: "incidental" }]) {
       const ordinary = await call({ action: "register_plain_answer", plainAnswer: PLAIN, later_inputs });
