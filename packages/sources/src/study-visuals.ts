@@ -66,7 +66,7 @@ async function decode(bytes: Uint8Array) {
   return jpeg(canvas);
 }
 async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact: boolean) {
-  const task = getDocument({data: bytes.slice(), stopAtErrors: true, useSystemFonts: false,
+  const task = getDocument({data: new Uint8Array(bytes), stopAtErrors: true, useSystemFonts: false,
     useWasm: false, maxImageSize: 16_000_000, verbosity: 0});
   try {
     const pdf = await task.promise;

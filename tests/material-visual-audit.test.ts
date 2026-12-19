@@ -1,0 +1,117 @@
+import { createHash } from "node:crypto";
+import { createCanvas, loadImage, PDFDocument } from "@napi-rs/canvas";
+import { describe, expect, it, vi } from "vitest";
+import { acquireStudyVisual } from "../packages/sources/src/study-visuals.js";
+import type { AuditableDocumentIndex } from "../packages/sources/src/auditable-document-index.js";
+import { checkVisualAudit, visualAuditSchema, visualDepth } from "../apps/research-mcp/src/actions/visual-audit.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+
+const url = "https://journal.example/paper";
+const markup = Buffer.from('<figure><figcaption>Fig. 1. Group results</figcaption><img src="/graph.png"></figure>');
+const hash = (data:Uint8Array)=>createHash("sha256").update(data).digest("hex");
+const doc: AuditableDocumentIndex = {
+  source:{primary_identifier:"10.1000/fixture",doi:"10.1000/fixture",canonical_url:url,provider:"direct_candidate",
+    content_sha256:hash(markup),format:"html_text",document_completeness:"full_text_with_body",identity_verification:"doi_exact"},
+  section_paths:[], blocks:[{kind:"figure_caption",block_id:"cap",text:"Group results",text_sha256:hash(markup),section_path:[]}]
+};
+const panel = {id:"A",claim:"The two group means are equal"};
+const figure = {id:"1",extracted_numbers:false,caption_block:"cap",panels:[panel]};
+const observation = {axes_units:"Group by response in ms",legend:"A blue, B orange",scale:"linear from zero",
+  denominator:"No sample size displayed",uncertainty:"No intervals drawn",missing:"Missing observations unknown",
+  display:{kind:"aggregate_only"},finding:"Group B has the higher mean",comparison:"discrepant",
+  synthesis:"Do not claim that the means are equal"};
+function graph() {
+  const canvas = createCanvas(480,320);
+  const c = canvas.getContext("2d");
+  c.fillStyle = "white"; c.fillRect(0,0,480,320);
+  c.fillStyle = "blue"; c.fillRect(100,180,90,100);
+  c.fillStyle = "orange"; c.fillRect(300,80,90,200);
+  c.fillStyle = "black"; c.font = "20px sans-serif";
+  c.fillText("Mean response (ms)",50,30); c.fillText("A",135,308); c.fillText("B",335,308);
+  for (let i=0;i<3;i++) c.fillText(String(100*i),35,280-i*100);
+  return canvas.toBuffer("image/png");
+}
+const page = (finalUrl:string,bytes:Uint8Array)=>({finalUrl,bytes,contentLength:bytes.length,redirects:[]});
+const acquire = (asset:Buffer) => ((s,id,copies)=>acquireStudyVisual(s,id,copies,
+  async u=>page(u,u===url ? markup : asset))) satisfies typeof acquireStudyVisual;
+async function run(f:unknown, provider:typeof acquireStudyVisual=acquire(graph()), source=doc) {
+  return checkVisualAudit("handle",source,visualAuditSchema.parse({figures:[f]}),provider);
+}
+function delivery(result:Awaited<ReturnType<typeof run>>) {
+  if (!("pending" in result)) throw Error("Unexpected audit pass");
+  const text = result.pending.content.find(c=>c.type==="text")!.text;
+  return {text,receipt:text.split("receipt=")[1],image:result.pending.content.find(c=>c.type==="image")};
+}
+describe("visual read depth",()=>{
+  it("does not turn text, captions, missing inventory or an assertion into a visual audit",async()=>{
+    const fetcher = vi.fn(acquire(graph()));
+    expect(delivery(await checkVisualAudit("handle",doc,undefined,fetcher)).text).toContain("Not attempted");
+    expect(delivery(await checkVisualAudit("handle",doc,{figures:[],none_reason:"No graphs here"},fetcher)).text).toContain("Not attempted");
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(delivery(await run({...figure,panels:[{...panel,observation}]},fetcher)).text).toContain("not inspected");
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(delivery(await run(figure,acquire(Buffer.from("caption")))).image).toBeUndefined();
+  });
+  it("requires findings after retrieval and rejects foreign, changed and fabricated evidence",async()=>{
+    const {receipt} = delivery(await run(figure));
+    expect(receipt).toBeTruthy();
+    expect(delivery(await run({...figure,receipt})).text).toContain("not inspected");
+    const complete = {...figure,receipt,panels:[{...panel,observation}]};
+    for (const bad of [{...complete,id:"2"},{...complete,receipt:receipt+"x"},
+      {...complete,panels:[{...panel,id:"B",observation}]}])
+      expect(delivery(await run(bad)).text).toContain("Wrong");
+    expect(delivery(await run(complete,acquire(graph()),{...doc,source:{...doc.source,primary_identifier:"other"}})).text).toContain("Wrong");
+  });
+  it("round trips decoded MCP pixels through a fixture reader, signed audit and synthesis restrictions",async()=>{
+    const {receipt,image} = delivery(await run(figure));
+    const canvas = createCanvas(480,320);
+    const c = canvas.getContext("2d");
+    c.drawImage(await loadImage(Buffer.from(image!.data,"base64")),0,0);
+    // A deterministic reader for this chart only. The caption gives no direction.
+    const height = (x:number)=>Array.from({length:280},(_,y)=>c.getImageData(x,y,1,1).data[1]!)
+      .filter(g=>g<210).length;
+    expect(height(345)).toBeGreaterThan(height(145)+90);
+    const result = await run({...figure,receipt,panels:[{...panel,observation}]});
+    if (!("summary" in result)) throw Error("Missing visual findings");
+    const {vis,vref,vlim} = result.summary;
+    const secret = "visual-study-secret-123456789012345678901";
+    const token = issueResearchReceipt("study_audit",{id:doc.source.doi,fig:"consistent",vis,vref,vlim},{secret});
+    const verified = verifyResearchReceipt(token,{secret});
+    if (!verified.ok) throw Error("Invalid audit token");
+    const depth = visualDepth([verified]);
+    expect(depth.missing).toBe(false);
+    expect(depth.restrictions.join(" ")).toContain("withhold");
+    expect(depth.restrictions.join(" ")).toContain("responder");
+    expect(depth.restrictions.join(" ")).toContain("1/A");
+  });
+  it("limits a real failed acquisition and never accepts invented inspection",async()=>{
+    const fetcher = vi.fn(async ():Promise<never>=>{throw Error("unavailable");});
+    const {receipt,image} = delivery(await run(figure,(s,f,c)=>acquireStudyVisual(s,f,c,fetcher)));
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(image).toBeUndefined();
+    expect(await run({...figure,receipt})).toMatchObject({summary:{vis:"inaccessible"}});
+    expect(delivery(await run({...figure,receipt,panels:[{...panel,observation}]})).text).toContain("No pixels");
+  });
+  it("allows justified decorative exclusions without fetching",async()=>{
+    const fetcher = vi.fn(acquire(graph()));
+    expect(await run({...figure,panels:[{id:"whole",exclude:"Journal cover with no outcome data"}]},fetcher))
+      .toMatchObject({summary:{vis:"excluded"}});
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("rejects aggregate responder fields and legacy numeric-only receipts",()=>{
+    expect(visualAuditSchema.safeParse({figures:[{...figure,panels:[{...panel,observation:{
+      ...observation,display:{kind:"aggregate_only",responders:30}}}]}]}).success).toBe(false);
+    expect(visualDepth([{kind:"study_audit",claims:{fig:"consistent"}}]).missing).toBe(true);
+  });
+  it("renders the labeled PDF page in the admitted copy",async()=>{
+    const pdf = new PDFDocument();
+    const c = pdf.beginPage(450,350);
+    c.font = "20px sans-serif"; c.fillText("Figure 1. Study results",20,300);
+    c.fillStyle = "blue"; c.fillRect(60,80,100,150);
+    pdf.endPage();
+    const bytes = pdf.close();
+    const result = await acquireStudyVisual({...doc.source,format:"pdf_text",content_sha256:hash(bytes)},"1",[],async u=>page(u,bytes));
+    expect(result.page).toBe(1);
+    expect(result.image?.length).toBeGreaterThan(1000);
+  });
+});
