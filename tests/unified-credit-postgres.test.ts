@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { researchAccountKeyForSubject } from "@askrigor/evidence-repository";
 import { fixture as atlasFixture, closeAtlasServers, SUBJECT, OTHER_SUBJECT, tokenFor, rawRequest, bytes } from "./helpers/atlas-participation-fixture.js";
 import { CREDIT_CHECKOUT_PATH } from "../apps/research-mcp/src/atlas/credit-checkout.js";
+import { parseApifyRunCost,parseApifyMonthlyCost } from "./fixtures/apify-cost-observation.js";
 import { processSupplierOnce, type SupplierAdapter, type SupplierReceipt } from "./fixtures/supplier-credit-outbox.js";
 import { acceptStripeNotice, processStripeInboxOnce } from "./fixtures/stripe-credit-inbox.js";
 import { reconcileStripeFixture, type Snapshot, type SignedEvent } from "./fixtures/stripe-credit-reconciliation.js";
@@ -29,6 +30,22 @@ async function setup(id:string, units=100, providerCap=100) {
   await fund(id,units);
   await db.provider(id+"-a",providerCap); await db.provider(id+"-b",providerCap);
   await db.quote(id+"-quote",30,{[id+"-a"]:10,[id+"-b"]:25});
+}
+const apStart=Date.parse("2026-12-01T00:00:00.000Z"),apEnd=Date.parse("2027-01-01T00:00:00.000Z"),apDone=Date.parse("2026-12-02T00:00:00.000Z");
+const apAt=apDone+1000;
+const apRun=(run:string,cost:string,patch:Partial<{actor:string;starter:string;startedAt:number;finishedAt:number|null;status:string}>={})=>{
+  const data={id:run,actId:patch.actor??"fixture-actor",userId:patch.starter??"fixture-starter",status:patch.status??"SUCCEEDED",
+    startedAt:new Date(patch.startedAt??apStart+1000).toISOString(),
+    finishedAt:patch.finishedAt===null?null:new Date(patch.finishedAt??apDone).toISOString(),usageTotalUsd:"COST"};
+  return parseApifyRunCost(JSON.stringify({data}).replace('"COST"',cost));
+};
+const apMonth=(cost:string)=>parseApifyMonthlyCost(JSON.stringify({data:{usageCycle:{startAt:new Date(apStart).toISOString(),endAt:new Date(apEnd).toISOString()},totalUsageCreditsUsdAfterVolumeDiscount:"COST"}}).replace('"COST"',cost));
+async function apRegister(account:string,op:string,provider:string,run:string|null){
+  await setup(account);expect(await db.apifyQueue(account,op,account+"-quote",30,now,provider,"fixture-actor","fixture-starter",apStart,apEnd,apStart+500)).toBe("queued");
+  const lease=(await db.claimSupplier(now,op))!;
+  expect(lease.send).toBe(true);
+  if(run!==null)expect(await db.apifyAttach(op,lease.key,run,apStart+1000)).toBe("attached");
+  return lease;
 }
 const stripeSecret="whsec_public_fixture_only_not_live";
 const stripeNow=1_800_000_000;
@@ -712,6 +729,96 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     const job=(await db.claimSupplier(now,"supp-restart-op"))!;
     expect(job.send).toBe(true);expect(await db.balance("supp-restart")).toBe(70);
   });
+  it("Apify binding and wallet/provider reservation commit atomically before any send authorization",async()=>{
+    await setup("ap-queue",60,25);
+    const create=()=>db.apifyQueue("ap-queue","ap-queue-op","ap-queue-quote",30,now,"ap-queue-account","fixture-actor","fixture-starter",apStart,apEnd,apStart+500);
+    expect((await Promise.all(Array.from({length:5},create))).sort()).toEqual(["duplicate","duplicate","duplicate","duplicate","queued"]);
+    expect(await db.balance("ap-queue")).toBe(30);
+    expect(await db.apifyLatest("ap-queue-account",apStart,apEnd)).toMatchObject([{op:"ap-queue-op",bound:false,dispatched:false,cost_usd:null}]);
+    await expect(db.apifyQueue("ap-queue","ap-queue-op","ap-queue-quote",30,now,"ap-queue-account","wrong-actor","fixture-starter",apStart,apEnd,apStart+500)).rejects.toThrow(/conflicting/);
+    await expect(db.apifyQueue("ap-queue","ap-queue-over","ap-queue-quote",30,now,"ap-queue-account","fixture-actor","fixture-starter",apStart,apEnd,apStart+500)).rejects.toThrow();
+    expect(await db.apifyLatest("ap-queue-account",apStart,apEnd)).toHaveLength(1);
+    const l=(await db.claimSupplier(now,"ap-queue-op"))!;
+    expect(l.send).toBe(true);
+    expect(await db.apifyLatest("ap-queue-account",apStart,apEnd)).toMatchObject([{op:l.op,bound:false,dispatched:true,cost_usd:null}]);
+    expect((await db.claimSupplier(now+30,l.op))?.send).toBe(false);
+    await db.abandon("ap-queue",l.op);
+  });
+  it("Apify cannot retrofit a generic job or treat a verified zero cost as unknown",async()=>{
+    await setup("ap-legacy");
+    await db.queueSupplier("ap-legacy","ap-legacy-op","ap-legacy-quote",30,now);
+    await expect(db.apifyQueue("ap-legacy","ap-legacy-op","ap-legacy-quote",30,now,"ap-legacy-account","fixture-actor","fixture-starter",apStart,apEnd,apStart+500)).rejects.toThrow(/conflicting/);
+    expect(await db.apifyLatest("ap-legacy-account",apStart,apEnd)).toEqual([]);
+    await db.abandon("ap-legacy","ap-legacy-op");
+    const l=await apRegister("ap-zero","ap-zero-op","ap-zero-account","ap-zero-run");
+    expect(await db.apifyObserveRun(l.op,apRun("ap-zero-run","0"),apAt)).toBe("observed");
+    expect(await db.apifyObserveMonth("ap-zero-account",apMonth("0"),apAt+1)).toBe("observed");
+    expect((await db.apifyVariance("ap-zero-account",apStart,apEnd))[0]).toMatchObject({account_usage_usd:"0",known_run_usd:"0",variance_usd:"0",known_count:"1",unresolved_count:"0"});
+    await db.abandon("ap-zero",l.op);
+  });
+  it("Apify run cost can increase or decrease after customer settlement without another customer debit",async()=>{
+    const l=await apRegister("ap-cost","ap-cost-op","ap-account","ap-run");
+    // Existing generic sandbox settlement is in synthetic units; never use that as an immutable USD receipt.
+    expect(await db.finishSupplier(l,{key:l.key,receipt:"receipt-ap",usable:true,actual:{"ap-cost-a":3,"ap-cost-b":4}},now)).toBe("settled");
+    expect(await db.balance("ap-cost")).toBe(70);
+    expect(await db.apifyObserveRun(l.op,apRun("ap-run","0.016203"),apAt)).toBe("observed");
+    expect(await db.apifyObserveRun(l.op,apRun("ap-run","0.026203000000000000001"),apAt+100)).toBe("observed");
+    expect(await db.apifyObserveRun(l.op,apRun("ap-run","0.026203000000000000001"),apAt+100)).toBe("duplicate");
+    expect(await db.apifyObserveRun(l.op,apRun("ap-run","0.016203"),apAt)).toBe("duplicate");
+    await expect(db.apifyObserveRun(l.op,apRun("ap-run","0.99"),apAt)).rejects.toThrow(/conflicting/);
+    await expect(db.apifyObserveRun(l.op,apRun("ap-run","0.1"),apAt+100)).rejects.toThrow(/conflicting/);
+    expect(await db.apifyObserveRun(l.op,apRun("ap-run","0.019203"),apAt+200)).toBe("observed");
+    expect(await db.apifyObserveRun(l.op,apRun("ap-run","0.021203000000000000001"),apAt+150)).toBe("historical");
+    expect((await db.apifyLatest("ap-account",apStart,apEnd))[0]).toMatchObject({op:l.op,bound:true,cost_usd:"0.019203",last_known_usd:"0.019203"});
+    expect(await db.balance("ap-cost")).toBe(70);
+    expect(await db.journalCount("ap-cost","settle")).toBe(1);
+    expect(await db.poolView("ap-cost-b")).toEqual({held:0,spent:4});
+  });
+  it("Apify ambiguous or misbound run never supplies costs or allows another send",async()=>{
+    const l=await apRegister("ap-amb","ap-amb-op","ap-account",null);
+    expect((await db.claimSupplier(now+30,l.op))?.send).toBe(false);
+    await expect(db.apifyObserveRun(l.op,apRun("unconfirmed","1"),apAt)).rejects.toThrow(/unbound/);
+    await expect(db.apifyAttach(l.op,"wrong-key","ap-other-run",apStart+1000)).rejects.toThrow();
+    await expect(db.apifyAttach(l.op,l.key,"ap-run",apStart+1000)).rejects.toThrow(/unique/i);
+    expect(await db.apifyAttach(l.op,l.key,"ap-other-run",apStart+1000)).toBe("attached");
+    await expect(db.apifyAttach(l.op,l.key,"ap-swap",apStart+1000)).rejects.toThrow(/reassigned/);
+    for(const r of [apRun("ap-run","2"),apRun("ap-other-run","2",{actor:"wrong"}),apRun("ap-other-run","2",{starter:"wrong"}),apRun("ap-other-run","2",{startedAt:apStart+100})])await expect(db.apifyObserveRun(l.op,r,apAt)).rejects.toThrow();
+    expect(await db.apifyObserveRun(l.op,apRun("ap-other-run","0.05"),apAt)).toBe("observed");
+    expect(await db.apifyObserveMissing(l.op,"ap-other-run",apAt+100)).toBe("observed");
+    expect((await db.apifyLatest("ap-account",apStart,apEnd)).find(x=>x.op===l.op)).toMatchObject({cost_usd:null,last_known_usd:"0.05"});
+    expect(await db.balance("ap-amb")).toBe(70); // unresolved existing synthetic hold untouched
+  });
+  it("Apify monthly variance is time-aligned and partial, excludes cross-cycle runs and never assumes missing is zero",async()=>{
+    const cross=await apRegister("ap-cross","ap-cross-op","ap-account","ap-cross-run");
+    const pending=await apRegister("ap-pending","ap-pending-op","ap-account",null);
+    expect(await db.apifyObserveRun(cross.op,apRun("ap-cross-run","0.21",{finishedAt:apEnd+100}),apEnd+200)).toBe("observed");
+    expect(await db.apifyObserveMonth("ap-account",apMonth("0.101203"),apAt+150)).toBe("observed");
+    const [before]=await db.apifyVariance("ap-account",apStart,apEnd);
+    // First run's revision at +200 must not leak into older account observation; missing latest read not zero.
+    expect(before).toMatchObject({account_usage_usd:"0.101203",known_run_usd:"0.021203000000000000001",variance_usd:"0.079999999999999999999",known_count:"1",unresolved_count:"3",outside_count:"0"});
+    expect(await db.apifyObserveMonth("ap-account",apMonth("0.015"),apAt+300)).toBe("observed");
+    expect((await db.apifyVariance("ap-account",apStart,apEnd))[0]).toMatchObject({known_run_usd:"0.019203",variance_usd:"-0.004203",known_count:"1",unresolved_count:"3",outside_count:"0"});
+    await expect(db.apifyObserveMonth("ap-account",apMonth("0.9"),apAt+150)).rejects.toThrow(/conflicting/);
+    expect(await db.apifyObserveMonth("ap-account",apMonth("0.9"),apAt+175)).toBe("historical");
+    expect(await db.apifyObserveMonth("ap-account",apMonth("0.10"),apEnd+300)).toBe("observed");
+    expect((await db.apifyVariance("ap-account",apStart,apEnd))[0]).toMatchObject({known_run_usd:"0.019203",variance_usd:"0.080797",unresolved_count:"2",outside_count:"1"});
+    expect(await db.apifyObserveMonth("ap-account",apMonth("null"),apEnd+400)).toBe("observed");
+    expect((await db.apifyVariance("ap-account",apStart,apEnd))[0]).toMatchObject({account_usage_usd:null,variance_usd:null});
+    expect(await db.apifyVariance("unknown-account",apStart,apEnd)).toEqual([]);
+    expect((await db.apifyLatest("ap-account",apStart,apEnd)).find(x=>x.op===pending.op)).toMatchObject({bound:false,cost_usd:null,last_known_usd:null});
+  });
+  it("Apify read/bind roles cannot mutate wallet or access raw projection; owner cannot ingest",async()=>{
+    for(const role of ["apifyBind","apifyRead"] as const)await db.withFixtureRole(role,async c=>{
+      for(const q of ["SELECT * FROM credit_fixture.apify_run_bindings","UPDATE credit_fixture.providers SET spent=0","SELECT credit_fixture.worker_finish_internal('a','b',true,'{}')","SELECT * FROM credit_fixture.apify_latest_runs('ap-account',0,1)","SELECT credit_fixture.apify_queue('a','b','c',1,1,'p','a','s',0,2,1)"])
+        await expect(c.query(q)).rejects.toThrow(/permission denied/i);
+    });
+    await db.withFixtureRole("owner",async c=>{
+      await expect(c.query("SELECT credit_fixture.apify_attach('a','b','c',1)")).rejects.toThrow(/permission denied/i);
+      await expect(c.query("SELECT credit_fixture.apify_observe_month('ap-account',0,1,1,1)")).rejects.toThrow(/permission denied/i);
+    });
+    await db.withFixtureRole("apifyRead",async c=>await expect(c.query("SELECT credit_fixture.apify_attach('a','b','c',1)")).rejects.toThrow(/permission denied/i));
+    await db.withFixtureRole("apifyBind",async c=>await expect(c.query("SELECT credit_fixture.apify_observe_month('ap-account',0,1,1,1)")).rejects.toThrow(/permission denied/i));
+  });
   it("rolls back when connection dies before commit and rejects journal edits",async()=>{
     await setup("crash");
     await db.abortBeforeCommit("crash","op-crash","crash-quote");
@@ -725,6 +832,14 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
 describe.skipIf(!url || phase !== "restart")("same PostgreSQL database after actual restart",()=>{
   beforeAll(()=>{db=new DurableCreditFixture(url!);});
   afterAll(async()=>{await db?.close();});
+  it("Apify revisions and unresolved binding survive restart, late cost does not debit buyer again",async()=>{
+    expect((await db.apifyLatest("ap-account",apStart,apEnd)).find(x=>x.op==="ap-cost-op")).toMatchObject({cost_usd:"0.019203"});
+    expect((await db.apifyLatest("ap-account",apStart,apEnd)).find(x=>x.op==="ap-pending-op")).toMatchObject({bound:false,cost_usd:null});
+    expect(await db.apifyObserveRun("ap-cost-op",apRun("ap-run","0.02301"),apAt+500)).toBe("observed");
+    expect(await db.apifyObserveMonth("ap-account",apMonth("0.08001"),apEnd+600)).toBe("observed");
+    expect((await db.apifyVariance("ap-account",apStart,apEnd))[0]).toMatchObject({known_run_usd:"0.02301",variance_usd:"0.05700",unresolved_count:"2",outside_count:"1"});
+    expect(await db.balance("ap-cost")).toBe(70);expect(await db.journalCount("ap-cost","settle")).toBe(1);
+  });
   it("supplier restart recovers the prior dispatch key without sending again",async()=>{
     expect(await db.claimSupplier(now+29,"supp-restart-op")).toBeNull();
     let recoverySends=0;

@@ -6,8 +6,9 @@ import type { ProcessorSnapshot, VerifiedNotice } from "./stripe-credit-reconcil
 import type { SandboxCreditCheckout, CreditCheckoutView, CreditOffer, CreditPurchase } from "../../apps/research-mcp/src/atlas/credit-checkout.js";
 import type { InboxLease, InboxFailure } from "./stripe-credit-inbox.js";
 import type { SupplierLease, SupplierReceipt, SupplierFailure } from "./supplier-credit-outbox.js";
+import type { ApifyRunCost, ApifyMonthlyCost } from "./apify-cost-observation.js";
 type Client=pg.PoolClient;
-const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview","stripeCheckout","supplierQueue","supplierWorker","supplierReview"] as const;
+const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview","stripeCheckout","supplierQueue","supplierWorker","supplierReview","apifyBind","apifyRead"] as const;
 type Role=typeof roles[number];
 export type Notice={event:string;payment:string};
 export type Canonical={payment:string;order:string;account:string;currency:string;amountMinor:number;revision:number;paid:boolean;refundedUnits:number};
@@ -77,6 +78,7 @@ export class DurableCreditFixture {
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-inbox.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./atlas-credit-checkout.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./supplier-credit-outbox.sql",import.meta.url),"utf8"));
+    await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./apify-cost-reconciliation.sql",import.meta.url),"utf8"));
   }
   async withFixtureRole<T>(role:Role,fn:(c:pg.Client)=>Promise<T>){
     if(!roles.includes(role))throw Error("invalid fixture role");
@@ -178,6 +180,27 @@ export class DurableCreditFixture {
   }
   async supplierAttention(now:number){return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.supplier_attention($1)",[now])).rows);}
   async requeueSupplier(op:string,now:number){return this.withFixtureRole("supplierReview",async c=>(await c.query("SELECT credit_fixture.requeue_supplier($1,$2) AS result",[op,now])).rows[0].result as string);}
+  async apifyQueue(account:string,op:string,quote:string,price:number,tick:number,provider:string,actor:string,starter:string,start:number,end:number,registeredAt:number){
+    return this.withFixtureRole("supplierQueue",async c=>(await c.query("SELECT credit_fixture.apify_queue($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) AS result",[account,op,quote,price,tick,provider,actor,starter,start,end,registeredAt])).rows[0].result as string);
+  }
+  async apifyAttach(op:string,key:string,run:string,at:number){
+    return this.withFixtureRole("apifyBind",async c=>(await c.query("SELECT credit_fixture.apify_attach($1,$2,$3,$4) AS result",[op,key,run,at])).rows[0].result as string);
+  }
+  async apifyObserveRun(op:string,r:ApifyRunCost,readAt:number){
+    return this.withFixtureRole("apifyRead",async c=>(await c.query("SELECT credit_fixture.apify_observe_run($1,$2,$3,$4,$5,$6,$7,$8,$9) AS result",[op,r.run,r.actor,r.starter,readAt,r.status,r.startedAt,r.finishedAt,r.cost])).rows[0].result as string);
+  }
+  async apifyObserveMissing(op:string,run:string,readAt:number){
+    return this.withFixtureRole("apifyRead",async c=>(await c.query("SELECT credit_fixture.apify_observe_run($1,$2,NULL,NULL,$3,NULL,NULL,NULL,NULL) AS result",[op,run,readAt])).rows[0].result as string);
+  }
+  async apifyObserveMonth(provider:string,m:ApifyMonthlyCost,readAt:number){
+    return this.withFixtureRole("apifyRead",async c=>(await c.query("SELECT credit_fixture.apify_observe_month($1,$2,$3,$4,$5) AS result",[provider,m.start,m.end,readAt,m.cost])).rows[0].result as string);
+  }
+  async apifyLatest(provider:string,start:number,end:number){
+    return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.apify_latest_runs($1,$2,$3)",[provider,start,end])).rows);
+  }
+  async apifyVariance(provider:string,start:number,end:number){
+    return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.apify_cycle_variance($1,$2,$3)",[provider,start,end])).rows);
+  }
   private async reserveTx(c:Client,account:string,op:string,quote:string,price:number){
     if(!positive(price)||!id(account)||!id(op)||!id(quote))throw Error("quote mismatch");
     return (await c.query("SELECT credit_fixture.reserve_internal($1,$2,$3,$4) AS result",[account,op,quote,price])).rows[0].result;
