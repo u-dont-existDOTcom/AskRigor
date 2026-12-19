@@ -219,6 +219,21 @@ describe("ARL-0137: advice belongs to a speaker and a particular passage", () =>
     expect(feedback(check([]))).toBe("");
   });
 
+  it("uses the answer check's whole sentence and quote comparison, not raw substrings", () => {
+    const answer_quote = "The guide advises against the coastal road after dark.";
+    for (const sentence of [
+      "The guide **advises against** the coastal road after dark.",
+      "The guide advises against the coastal road\nafter dark.",
+      "The guide advises  against the coastal road after dark.",
+    ]) expect(feedback(check([{ ...correct, answer_quote }], sentence))).toBe("");
+    const french = "Le guide déconseille ce trajet.";
+    expect(feedback(check([{ ...correct, answer_quote: french }], french.normalize("NFD")))).toBe("");
+    const spoken = { ...rejection, quote: "Je déconseille d’emprunter ce trajet." };
+    expect(feedback(check([{ ...correct, quote: spoken.quote.replace("’", "'").normalize("NFD") }],
+      undefined, [receipt([study, spoken])]))).toBe("");
+    expect(feedback(check([{ ...correct, answer_quote: "a" }]))).toContain("does not match the draft");
+  });
+
   it("checks the draft, speaker, quote, time, domain and newest reading, without echoing source words", () => {
     for (const edit of [{ speaker: "guest" }, { quote: "verbatim-private-placeholder" },
       { start: "06:31" }, { claim_id: VIDEO + ":other#2" }, { answer_quote: "A different sentence." }]) {

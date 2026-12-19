@@ -1,4 +1,6 @@
 import { BUG_REPORT_MECHANISM } from "./lessons/connector-tool.js";
+import { MARKDOWN_LINK, MARKDOWN_LINK_TEXT, quoteForm, quoteForms, sameQuote, caveatText, casedCaveatText } from "./quote-forms.js";
+export { sameQuote } from "./quote-forms.js";
 import { senseCheckResultSchema } from "./sense-check.js";
 import {
   HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
@@ -4725,7 +4727,7 @@ export function finalizeResearch(
     ? undefined
     : registeredPlainAnswer(verified, options.plainAnswer.account, targetDigest);
   for (const note of attributionNotes(input.source_attributions, draft,
-    plainAnswer?.status === "registered" && plainAnswer.suppliedSource === true, claimSupport)) {
+    plainAnswer?.status === "registered" && plainAnswer.suppliedSource === true, claimSupport, sentencesOf(draft ?? ""))) {
     addStep("declaration", note);
   }
   // The caller judges importance. The check retains only opaque keys for the actions backed by verified evidence.
@@ -7425,43 +7427,8 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
 /** No work of the kinds a findings card counts, for a point whose note names only other readings (owner answer 416a). */
 const NO_VERIFIED_WORK: VerifiedWork = { studies: 0, videos: 0, absences: 0, corrections: 0 };
 
-// Bounded and closed to brackets and parentheses, so a long draft is read in linear time.
-const MARKDOWN_LINK = /\[[^[\]\n]{0,500}\]\(([^\s()[\]]{1,2048})\)/gu;
-// The same link, by its text.
-const MARKDOWN_LINK_TEXT = /\[([^[\]\n]{0,500})\]\([^\s()[\]]{1,2048}\)/gu;
-
 /** A caveat as the check compares it: a link by its target, so its text may change. */
 const caveatForm = (caveat: string): string => caveatText(caveat.replace(MARKDOWN_LINK, "$1"));
-
-// Quotation marks a quote may come wrapped in, in any script's style.
-const QUOTE_MARK = /["'\p{Pi}\p{Pf}]/u;
-const SENTENCE_MARK = /\p{STerm}/u;
-
-/**
- * A quote as the answer check compares it: as a caveat is, without the
- * quotation marks around it or its closing sentence mark. It is read from
- * each end, so its length bounds the work.
- */
-function quoteForm(quote: string, fold: (text: string) => string = caveatText): string {
-  const text = fold(quote);
-  let start = 0;
-  let end = text.length;
-  while (start < end && QUOTE_MARK.test(text.charAt(start))) start += 1;
-  while (end > start && (QUOTE_MARK.test(text.charAt(end - 1)) || SENTENCE_MARK.test(text.charAt(end - 1)) ||
-    text.charAt(end - 1) === " ")) end -= 1;
-  return text.slice(start, end).trim();
-}
-
-/** A quote's two forms as the answer check compares them: each link by its target, and by its text. */
-function quoteForms(quote: string): [string, string] {
-  return [quoteForm(quote.replace(MARKDOWN_LINK, "$1")), quoteForm(quote.replace(MARKDOWN_LINK_TEXT, "$1"))];
-}
-
-/** Whether two declared quotes are one sentence, compared as the answer check compares a quote: by link target or text. */
-export function sameQuote(left: string, right: string): boolean {
-  const [ours, theirs] = [quoteForms(left), quoteForms(right)];
-  return ours.some((form, index) => /[\p{L}\p{N}]/u.test(form) && form === theirs[index]);
-}
 
 /** The pages a text links to, compared as two links to one page are. */
 const linksIn = (text: string): Set<string> =>
@@ -7478,22 +7445,6 @@ function keySourceName(source: { id: string; answer_marker?: string | undefined 
   return label === undefined || label.toLowerCase() === source.id.toLowerCase()
     ? rule`${source.id}`
     : rule`"${label}" (${source.id})`;
-}
-
-function caveatText(text: string): string {
-  return casedCaveatText(text).toLowerCase();
-}
-
-/** caveatText with case kept, for a term written in capitals. */
-function casedCaveatText(text: string): string {
-  return text
-    .normalize("NFC")
-    .replace(/[\u2018\u2019\u02BC]/gu, "'")
-    .replace(/[\u201C\u201D]/gu, "\"")
-    .replace(/[\u2013\u2014]/gu, "-")
-    .replace(/[*_`]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trim();
 }
 
 /**

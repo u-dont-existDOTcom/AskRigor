@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
+import { quoteForms } from "./quote-forms.js";
+import { quoteShown } from "./source-lines.js";
 import { VIDEO_CLAIM_ID } from "./claim-coverage.js";
 import { rule, type CheckRule } from "./check-rules.js";
 
@@ -46,8 +48,8 @@ interface Passage {
 
 // The list slot is the claim number in that reading and domain. A digest binds the speaker,
 // direction, time and original words without putting any of the words into the receipt.
-function passageKey({ speaker, position, start, quote }: Passage): string {
-  return createHash("sha256").update(JSON.stringify([speaker, position, start, quote])).digest("base64url").slice(0, 22);
+function passageKey({ speaker, position, start, quote }: Passage, legacy = false): string {
+  return createHash("sha256").update(JSON.stringify([speaker, position, start, legacy ? quote : quoteForms(quote)[1]])).digest("base64url").slice(0, 22);
 }
 
 export function videoAdvice(claims: readonly (Passage & { time_outside_video?: true | undefined })[]):
@@ -63,7 +65,7 @@ export function videoAdvice(claims: readonly (Passage & { time_outside_video?: t
  * passage is checked against the draft only. No source retrieval or additional model call.
  */
 export function attributionNotes(declared: unknown, draft: string | undefined, sourceExpected: boolean,
-  readings: ReadonlyMap<string, string | undefined>): CheckRule[] {
+  readings: ReadonlyMap<string, string | undefined>, sentenceShown: (claim: string) => boolean): CheckRule[] {
   if (draft === undefined) return [];
   if (declared === undefined) {
     return sourceExpected || [...readings.values()].some(value => value !== undefined)
@@ -80,14 +82,15 @@ export function attributionNotes(declared: unknown, draft: string | undefined, s
       continue;
     }
     const item = parsed.data;
-    if (!draft.includes(item.answer_quote)) {
+    if (!sentenceShown(item.answer_quote)) {
       notes.push(rule`source_attributions[${index}] does not match the draft. Recheck the attribution against the sentence you will use.`);
     }
     if ("claim_id" in item) {
-      if (readings.get(item.claim_id) !== passageKey(item)) {
+      if (!/[\p{L}\p{N}]/u.test(quoteForms(item.quote)[1]) ||
+        (readings.get(item.claim_id) !== passageKey(item) && readings.get(item.claim_id) !== passageKey(item, true))) {
         notes.push(rule`source_attributions[${index}] does not match explicit advice in the latest video reading. Check the claim ID, speaker, direction, time, exact quote and later corrections. Do not turn a reported finding into advice.`);
       }
-    } else if (item.position !== item.source_position || !draft.includes(item.quote)) {
+    } else if (item.position !== item.source_position || !/[\p{L}\p{N}]/u.test(quoteForms(item.quote)[1]) || !quoteShown(draft, item.quote)) {
       notes.push(rule`source_attributions[${index}] lacks a matching passage and direction in the draft and declaration. Preserve any rejection. Omit unsupported attribution or label the inference as your own.`);
     }
   }
