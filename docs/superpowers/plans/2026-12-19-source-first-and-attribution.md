@@ -1,0 +1,39 @@
+# Read the supplied source before interpreting the question
+
+## Scope
+
+ARL-0137, owner-requested draft, 19 December 2026. Start from main at `3d17b6bf`.
+Keep the draft separate from the reviewed build. Use synthetic examples only.
+The target is the connector's research path across fields, including articles,
+documents, podcasts and videos. Preserve urgent action, access, consent and
+the plain answer registered before research.
+
+## What broke
+
+Registration can invoke a web-first planner before the assistant has read a linked
+source. Its early guess can become the research target and the source of every
+later search. The reader already records speakers, claims and later qualifications.
+Counting those claims at final review cannot tell a finding in a cited study from
+the speaker's advice. A caveat the assistant added can sound like the author's
+recommendation even when the author rejected it.
+
+## Work and checks
+
+1. Keep the initial wording neutral. For a source-dependent question, sign the
+   plain answer first and use the caller's reading before choosing branches.
+   Keep the original receipt and target. Handle an inaccessible or ambiguous
+   source explicitly. With no source and a genuine ambiguity, clarify or
+   distinguish meanings. Keep ordinary research working.
+2. Carry the source's terms, thesis, evidence, qualifications and actual position
+   from reading into synthesis. Check recommendation support at the level of
+   each attribution, including the direction and who spoke. Use the existing
+   advisory channel. The model judges meaning. Code checks declarations and
+   evidence references, without matching words for meaning.
+3. Exercise the five reported cases with invented subjects, plus ordinary and
+   malformed inputs. Review privacy, receipt order, both result formats, tool
+   list stability and the deterministic gate. Record results on the draft.
+
+This implements the existing whole-argument, acronym and research-question
+rules at the points where the app acts on them. No change to clinical methods,
+external providers, paid-call authorization, the six blocking checks or production.
+A passing structural test does not establish that a model understands every source.
