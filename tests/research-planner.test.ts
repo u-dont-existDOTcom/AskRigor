@@ -2979,6 +2979,22 @@ describe("the development trial for planning in the caller", () => {
     expect(seen).toHaveLength(1);
   });
 
+  it("defers the caller trial and rejects a premature submission when an attachment comes first", async () => {
+    const { call, seen } = await fixture("trial");
+    await call(openWindow(true));
+    const source = { ...registration, later_inputs: { source_first: "supplied" } };
+    const pending = await call(source);
+    expect(pending.structuredContent, words(pending)).toMatchObject({ ok: true });
+    expect(pending.structuredContent).not.toHaveProperty("own_ai_planner");
+    expect(words(pending)).toContain("inspect the supplied source");
+    const attempted = await call({ ...source, later_inputs: {
+      ...source.later_inputs, own_ai_plan: { ...submitted, receipt: from(pending) },
+    } });
+    expect(attempted.isError).toBe(true);
+    expect(words(attempted)).toContain("Leave out own_ai_plan");
+    expect(seen).toEqual([]);
+  });
+
   it("requires an account's own dev window, with the paid control selected separately", async () => {
     const { call, seen } = await fixture("trial", ["auth0|dev", "auth0|person"]);
     expect((await call(openWindow(true), "auth0|ordinary")).isError).toBe(true);
@@ -3253,6 +3269,7 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(registered.isError, words(registered)).not.toBe(true);
     expect(memory.seen).toEqual([]);
     expect(registered.structuredContent).not.toHaveProperty("research_plan");
+    expect(registered.structuredContent).not.toHaveProperty("askrigor_holds");
     expect(registered.structuredContent).not.toHaveProperty("planned_later_inputs");
     for (const text of [words(registered), String(registered.structuredContent?.next_step)]) {
       expect(text).toContain("inspect the supplied source before choosing a meaning");
@@ -3268,7 +3285,15 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(words(pending)).toContain("No tasks planned yet");
       expect(pending.structuredContent).not.toHaveProperty("researchMenu");
     }
+    const broken = attempt(receipt, "inspected");
+    broken.later_inputs.researchMenu.tasks = [];
+    const correction = await call(broken);
+    expect(correction.structuredContent).toMatchObject({ corrected_later_inputs: { source_first: "inspected" } });
     const after = await call(attempt(receipt, "inspected"));
+    expect(after.structuredContent, words(after)).toHaveProperty("askrigor_holds");
+    for (const text of [words(after), String(after.structuredContent?.next_step)]) {
+      expect(text).toContain("later_inputs.source_attributions");
+    }
     expect(after.structuredContent, words(after)).toMatchObject({ ok: true, researchMenu: {
       target_matches_plain_answer: true, tasks: [expect.objectContaining({ task: task.task })] } });
     expect(memory.seen).toEqual([]);
@@ -3292,6 +3317,33 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(planned.structuredContent, words(planned)).toMatchObject({ ok: true,
         researchMenu: { target_matches_plain_answer: true } });
     }
+  });
+
+  it("recognizes links in the target alone and preserves the check through an ordinary guided menu", async () => {
+    const { call, service } = await tool(memoryPlanner().planner);
+    const person = "auth0|person";
+    await service.setResearchSteering(person, { style: "guided" });
+    const researchTarget = "Explain DRT in https://example.org/travel";
+    const ask = { action: "register_plain_answer", plainAnswer: { ...plainAnswer, researchTarget } };
+    const wrongPhase = await call({ ...ask, later_inputs: { source_first: "inspected" } }, person);
+    expect(wrongPhase.isError).toBe(true);
+    const registered = await call({ ...ask, later_inputs: { framing: {
+      likely_question: researchTarget, redirecting_questions: [],
+    } } }, person);
+    const step = String(registered.structuredContent?.next_step);
+    expect(step).toMatch(/(?:end your turn|ends this guided turn).*inspect the supplied source.*screen and call action plan_research/u);
+    const request = attempt(registered.structuredContent!.research_receipt, "inspected");
+    request.later_inputs.researchMenu.research_target = researchTarget;
+    const waiting = await call(request, person);
+    expect(waiting.structuredContent, words(waiting)).toMatchObject({ researchMenu: { next: "ask" },
+      you_decide_later_inputs: { source_first: "inspected" } });
+    expect(waiting.structuredContent).not.toHaveProperty("askrigor_holds");
+    const copy = structuredClone(waiting.structuredContent!.you_decide_later_inputs) as {
+      researchMenu: Record<string, unknown> };
+    copy.researchMenu.person_answered = true;
+    const ready = await call({ action: "plan_research", later_inputs: copy }, person);
+    expect(ready.structuredContent, words(ready)).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+    expect(ready.structuredContent).toHaveProperty("askrigor_holds");
   });
 
   it("distinguishes a bare ambiguous term from an ordinary question or an incidental link", async () => {

@@ -212,6 +212,9 @@ describe("ARL-0137: advice belongs to a speaker and a particular passage", () =>
     expect(bad.next_steps).toEqual(good.next_steps);
     expect(bad.next_steps.join(" ")).not.toContain("source_attributions");
     expect(feedback(check([wrong], wrong.answer_quote))).toContain("direction");
+    const endorsement = { ...rejection, quote: "Je recommande cette ligne.", position: "recommends" };
+    expect(feedback(check([{ ...wrong, ...endorsement }], wrong.answer_quote,
+      [receipt([study, endorsement])]))).toBe("");
     expect(feedback(check(undefined))).toContain("Recheck any advice");
     expect(feedback(check([]))).toBe("");
   });

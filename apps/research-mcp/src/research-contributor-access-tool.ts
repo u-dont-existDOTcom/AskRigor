@@ -1282,8 +1282,8 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     if (parsed === undefined || !parsed.success) {
       // switch: named-question
       const named = await (options.devAccount?.(extra) ?? Promise.resolve(false)).catch(() => false);
-      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named), input, options.toolListVersion,
-        options.plainGuidance?.(extra) === true);
+      const refusal = menuRefusal(reading, parsed?.error.issues, named, reading.later.source_first);
+      return withToolListNotice(refusal, input, options.toolListVersion, options.plainGuidance?.(extra) === true);
     }
     // Codex's final check: a test run's findings_save "off" goes on with the menu, so the plan asks for no dossier.
     const later_inputs = findingsSaveOff(input) ? { ...reading.later, findings_save: "off" } : reading.later;
@@ -1294,14 +1294,14 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
 
 /** A plan_research call's refusal for its menu: what could not be read, and the example to call with. */
 function menuRefusal(reading: Pick<MenuReading, "menu" | "flat" | "ignored" | "moved">,
-  issues?: readonly z.core.$ZodIssue[], named = false): CallToolResult {
+  issues?: readonly z.core.$ZodIssue[], named = false, sourceCheck?: unknown): CallToolResult {
   const missing = reading.menu === undefined;
   const problems = missing
     ? ["later_inputs.researchMenu: missing; plan_research's menu, with its research_target and tasks, goes inside it"]
     : menuProblems(issues ?? []);
   // Owner answer 297c: a dev account's example carries steering_choice's placeholder when the call named no question,
   // and the text and the message say what replaces it.
-  const example = correctedMenu(missing ? reading.flat : reading.menu, named);
+  const example = correctedMenu(missing ? reading.flat : reading.menu, named, sourceCheck);
   const sentence = menuReadingSentence(reading);
   const message = "plan_research could not read later_inputs.researchMenu: call it again with " +
     "corrected_later_inputs, after replacing each <...> with one of the values it lists" +
@@ -1577,7 +1577,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       }
       if (parsed.action === "register_plain_answer") {
         // Owner answer 298b: on a dev account, AskRigor's own planning call makes the plan. Any other account's
-        // later_inputs.asked is read only for the YouTube videos the person named (owner answer 307b), and not kept.
+        // Source links and named YouTube videos are detected in memory. Their words are not added to the receipt.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
         // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, named-question, same-depth, health-declaration
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
@@ -1681,7 +1681,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), sourceFirst);
+          () => additionsWindowOpen(options, accountKey, devAccount), sourceFirst, options.askrigorHolds);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2874,9 +2874,9 @@ function keepMenuChoice(service: ResearchContributorAccessService, accountKey: s
  * an app that hands its model only the structured content.
  */
 /** A menu whose steering_choice is neither the word none nor a question: handed back with the field's place marked. */
-function steeringChoiceUnclearRefusal(plan: ResearchMenuInput): CallToolResult {
+function steeringChoiceUnclearRefusal(plan: ResearchMenuInput, sourceCheck?: SourceFirst): CallToolResult {
   const { steering_choice: given, ...rest } = plan;
-  const example = correctedMenu(rest, true);
+  const example = correctedMenu(rest, true, sourceCheck);
   const message = "plan_research planned nothing yet: later_inputs.researchMenu.steering_choice is neither the " +
     "word none nor a question, and whether to ask the person first rests on it. Call it again with " +
     `corrected_later_inputs, after replacing ${MENU_PLACEHOLDERS.steering_choice} with exactly the word none, when ` +
@@ -2896,8 +2896,8 @@ function steeringChoiceUnclearRefusal(plan: ResearchMenuInput): CallToolResult {
   };
 }
 
-function steeringChoiceRefusal(plan: ResearchMenuInput): CallToolResult {
-  const example = correctedMenu(plan, true);
+function steeringChoiceRefusal(plan: ResearchMenuInput, sourceCheck?: SourceFirst): CallToolResult {
+  const example = correctedMenu(plan, true, sourceCheck);
   const message = "plan_research planned nothing yet: whether this menu asks the person first rests on your " +
     "steering judgment, later_inputs.researchMenu.steering_choice, which the call left out (steering_could_help alone, " +
     "true or false, does not replace it). Call it again with corrected_later_inputs, after replacing " +
@@ -2959,6 +2959,7 @@ async function planResearchAction(
   plainGuidance = false,
   additionsActive?: () => boolean,
   sourceFirst?: SourceFirst,
+  deferredHolds?: AskRigorHoldsOptions,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3028,14 +3029,14 @@ async function planResearchAction(
   // choice of the person's first.
   // switch: named-question
   if (devFeatureEnabled(devAccount, () => steeringChoiceLeftOut(plan, account.steering, menu, claims, additions))) {
-    const refused = steeringChoiceRefusal(plan);
+    const refused = steeringChoiceRefusal(plan, sourceFirst);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
   // 13 Nov 2026, on every account: a steering_choice that is neither the word none nor a question ("none_needed")
   // is handed back when the decision rests on it, for the exact word or the question.
   if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims, additions)) {
-    const refused = steeringChoiceUnclearRefusal(plan);
+    const refused = steeringChoiceUnclearRefusal(plan, sourceFirst);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
@@ -3073,6 +3074,26 @@ async function planResearchAction(
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
   const dossierRequest = researchDossierAllowed(dossiers, account, callSavingOff) && result.next === "go_on" &&
     result.lane !== "light";
+  // The local Atlas and pointers can prime the same wrong meaning as a web search. Restore them only
+  // after the prerequisite and any steering stop, for the exact registered target. The ordinary path
+  // has already had them at registration. The plan and HRP core always get first use of the space.
+  const held = read?.before !== undefined && result.next === "go_on" && result.target_matches_plain_answer === true
+    ? await heldFor(deferredHolds, plan.research_target).catch(() => undefined) : undefined;
+  const withHolds = (base: CallToolResult): CallToolResult => {
+    if (held === undefined || base.structuredContent === undefined) return base;
+    for (const variant of heldVariants(held)) {
+      if (variant === undefined) break;
+      const candidate = {
+        content: [...base.content, { type: "text" as const, text: heldText(variant) }],
+        structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+          ...base.structuredContent, askrigor_holds: variant,
+          next_step: String(base.structuredContent.next_step) + (holdsSomethingNow(variant) ? " " + HELD_NEXT_STEP : ""),
+        }),
+      };
+      if (planningResultFits(candidate, chatGpt)) return candidate;
+    }
+    return base;
+  };
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
@@ -3120,17 +3141,17 @@ async function planResearchAction(
   // the registration handed it over, the AI said it holds it, or it comes here (AskRigor planned the research, and that
   // result had no room for it); for any other plain answer nothing is served or said of it.
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
-  if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
-  if (isLightLane(plan)) return resultWith("not_for_this");
-  if (read.hrpCore === "handed" || read.hrpCore === HRP_CORE_HELD_ALREADY) return resultWith("already_held");
-  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN) return resultWith();
+  if (hrp === undefined || read === undefined || !firstMenu) return withHolds(resultWith());
+  if (isLightLane(plan)) return withHolds(resultWith("not_for_this"));
+  if (read.hrpCore === "handed" || read.hrpCore === HRP_CORE_HELD_ALREADY) return withHolds(resultWith("already_held"));
+  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN) return withHolds(resultWith());
   const core = await Promise.resolve().then(hrp.read).catch(() => undefined);
-  if (core === undefined) return resultWith("load_it");
+  if (core === undefined) return withHolds(resultWith("load_it"));
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);
-  return fittingCoreResult((plain) => resultWith("here", core, slip, plain), hrp.shown, chatGpt, plainGuidance) ??
-    resultWith("load_it");
+  return withHolds(fittingCoreResult((plain) => resultWith("here", core, slip, plain), hrp.shown, chatGpt, plainGuidance) ??
+    resultWith("load_it"));
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */

@@ -947,6 +947,30 @@ markers no reader could follow and never called `finalize_research`:
   time, forecast) and the result's number, also when run together. Limits: another kind or another app's marker form is
   not caught, and a link to a source the research never read is the sources check's question, not this one.
 
+**Advice attributed to a supplied source (ARL-0137, draft).** A study can test an action that its presenter
+later advises against. Keep those claims separate. Check the full argument and any later corrections before
+attributing advice. The final check issues notes only. The six blocking checks and research rounds stay the same.
+
+- At registration, keep the original term and mark a relevant link, attachment or excerpt with
+  `later_inputs.source_first` set to `supplied`. A URL in the question or target also triggers the check unless
+  marked `incidental`. With a genuinely ambiguous term and no source, use `ambiguous_term`. Preserve urgent
+  action and the person's steering choices. The caller handles planning for this run. It reads the
+  source within existing permissions, then screens the evidence and makes the menu under the original target.
+- With the signed plain-answer receipt, `plan_research` expects `source_first` beside `researchMenu`. Use
+  `inspected` for a source that settles the question, `inaccessible_disclosed` after saying which material could
+  not be read, `clarified` for a term settled without a source, or `ambiguity_disclosed` if the answer must
+  distinguish meanings. These are declarations. The server cannot observe external reading or earlier searches.
+- At `finalize_research`, give `later_inputs.source_attributions` as an array of up to 80 entries, or `[]` for no
+  attributed advice. Each entry gives an exact draft sentence (`answer_quote`), `position` (`recommends` or
+  `advises_against`), `speaker` and the supporting `quote`. For video readings, give `claim_id` and `start` too.
+  The latest signed whole-video reading for that video and domain must support the same speaker, direction,
+  time and words. A finding alone, withdrawn advice, an unclear speaker or an out-of-range time cannot do so.
+  For other sources, give a `locator` and the declared `source_position` (also allowing `reports_only` or
+  `unclear`). Include a short public supporting quotation in the draft. Keep private material out.
+- Matching fields cannot establish a paraphrase's meaning or identify an undeclared attribution. Video positions
+  come from the reader model. For other sources the check compares declarations and draft passages only.
+  No new model call reads the source. A registration with no marker and no recognizable link follows the old path.
+
 Owner answer 219b (2 November 2026) adds one declaration and no blocking rule: each finding of a findings card may
 say whether it draws on YouTube comments (`draws_on_youtube_comments`, true or false). The published card stays fixed
 (owner answer 189a), so the declaration is a field of the card's later shape: the AI sends the whole card in

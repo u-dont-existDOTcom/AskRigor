@@ -868,7 +868,7 @@ it("keeps a reported result separate from a later explicit rejection by the same
   expect(JSON.stringify(done.receipt)).not.toContain("blue route");
   for (const message of [text(done), String(done.result.structuredContent?.source_note)]) {
     expect(message).toContain("source_attributions");
-    expect(message).toContain("even when the speaker rejects");
+    expect(message).toContain("including when the speaker rejects what a study tested");
   }
   expect(charge).toHaveBeenCalledOnce();
 });

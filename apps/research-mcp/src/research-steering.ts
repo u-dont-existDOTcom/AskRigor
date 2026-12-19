@@ -353,7 +353,7 @@ export function goOnMark(tasks: readonly PlanTask[], receipt: string, secret: st
  * back again and not planned.
  */
 export interface MenuReading {
-  /** The call's later_inputs as plan_research reads them: the menu alone, in its own names. */
+  /** The menu in its own names, plus the optional source check beside it. */
   later: Record<string, unknown>;
   /** The menu so read, when the call gave one in later_inputs. */
   menu?: unknown;
@@ -494,9 +494,11 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
   const moved: Array<[string, string]> = [];
   const menuKey = Object.hasOwn(later, "researchMenu") ? "researchMenu"
     : Object.keys(later).find((key) => snakeKey(key) === "research_menu");
+  const extra = later.source_first === undefined ? {} : { source_first: later.source_first };
   if (menuKey === undefined) {
-    const flat = inOwnNames(later, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
-    return { later: {}, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
+    const { source_first: _sourceFirst, ...rest } = later;
+    const flat = inOwnNames(rest, fields.menu, MENU_ALIASES, "later_inputs", ignored, fields.optionalMenu);
+    return { later: extra, flat: readMenu(flat, "later_inputs", [], fields), ignored, moved };
   }
   const given = later[menuKey];
   const menu = isRecord(given) ? readMenu(given, `later_inputs.${menuKey}`, ignored, fields) : given;
@@ -516,7 +518,6 @@ export function readResearchMenu(later: Record<string, unknown>, accounting = fa
       moved.push([`later_inputs.${key}`, `researchMenu.${field}`]);
     } else ignored.push(`later_inputs.${key}`);
   }
-  const extra = later.source_first === undefined ? {} : { source_first: later.source_first };
   return { later: { researchMenu: menu, ...extra }, menu, ignored, moved };
 }
 
@@ -552,6 +553,7 @@ export const MENU_PLACEHOLDERS = Object.freeze({
 
 /** The refusal's example, as structuredContent carries it: placeholders stand where a value is missing or not one. */
 export const correctedMenuSchema = z.object({
+  source_first: z.enum(SOURCE_FIRST_RESULT).optional(),
   researchMenu: z.object({
     research_target: z.string(),
     plain_answer_receipt: z.string().optional(),
@@ -590,7 +592,7 @@ export type CorrectedMenu = z.output<typeof correctedMenuSchema>;
  * (steeringChoiceRefusalText). A person_answered the call gave is kept as given, and one it did not give gets no
  * placeholder: whether the person answered is never something a refusal asks the AI to fill in.
  */
-export function correctedMenu(source: unknown, choice = false): CorrectedMenu {
+export function correctedMenu(source: unknown, choice = false, sourceCheck?: unknown): CorrectedMenu {
   const menu = isRecord(source) ? source : {};
   const valid = (shape: z.ZodRawShape, field: string, value: unknown) =>
     value !== undefined && z.safeParse(shape[field]!, value).success;
@@ -646,7 +648,8 @@ export function correctedMenu(source: unknown, choice = false): CorrectedMenu {
     ...(goAheadWord(menu.person_go_ahead) === undefined ? {} : { person_go_ahead: goAheadWord(menu.person_go_ahead)! }),
     ...(personSteered(menu) ? { person_steered: true as const } : {}),
   };
-  return correctedMenuSchema.parse({ researchMenu: example });
+  const checked = SOURCE_FIRST_RESULT.find(value => value === sourceCheck);
+  return correctedMenuSchema.parse({ researchMenu: example, ...(checked === undefined ? {} : { source_first: checked }) });
 }
 
 /** A refused menu's problems, one per issue, by its path in the call. */
@@ -1092,7 +1095,7 @@ export const RESEARCH_MENU_SHAPE = researchMenuShape(false);
 const screenFirst = (accounting: boolean, plain: boolean, before?: Prerequisite): string =>
   (before === undefined ? "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
     "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. "
-    : sourceScreen(before) + " Then screen briefly for the research menu, leaving further deep reading until later. ") +
+    : sourceScreen(before) + " Then screen the Atlas and other evidence for the resolved or conditional meanings. ") +
   "For each claim on a premise of the person's question, include one search for what would show it wrong. " +
   (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
@@ -1215,29 +1218,36 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
       `${ASK_HOLDS_RESEARCH} If the answer changes the target` +
       (doubts ? " or a potentially false doubt is missing from the claims" : "") +
       ", register_plain_answer takes the revised plain answer, leaving later_inputs.framing out. " +
-      "Then screening and the plan_research menu follow. " +
-      prerequisite + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
+      prerequisite + "Then screening and the plan_research menu follow. " +
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
       claims;
   }
   if (plain && framing !== undefined && !asks && steering.style === "guided") {
     return "One line asking for confirmation ends this guided turn. Research and finalize_research " +
       "wait for their reply. A changed target" + (doubts ? " or a potentially false doubt missing from the claims" : "") +
-      " goes through register_plain_answer, leaving later_inputs.framing out, before screening and plan_research. " +
-      prerequisite + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+      " goes through register_plain_answer, leaving later_inputs.framing out" +
+      (before === undefined ? ", before screening and plan_research. "
+        : ". " + prerequisite + "Then screen and call action plan_research. ") +
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
   }
   if (framing !== undefined && asks && steering.style !== "autonomous") {
     return "Ask the person your framing's redirecting_questions now and end your turn: no research call until they " +
       "answer. Then register the plain answer again if their answers change the question" +
       (doubts ? " or a doubt that could be false is not yet a claim" : "") + ", leaving later_inputs.framing out (its " +
-      "result's request for a framing is for the next question); then screen and call action plan_research. " +
-      prerequisite + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
+      "result's request for a framing is for the next question)" +
+      (before === undefined ? "; then screen and call action plan_research. "
+        : ". " + prerequisite + "Then screen and call action plan_research. ") +
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
       claims;
   }
   if (framing !== undefined && !asks && steering.style === "guided") {
-    return "Confirm the question you will research in one line, ask for the person's yes and end your turn; after " +
-      "their yes, " + (doubts ? "register the plain answer again, leaving later_inputs.framing out (its result's " +
-        "request for a framing is for the next question), if a doubt that could be false is not yet a claim; then "
-        : "") + prerequisite + "screen and call action plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " +
+    return "Confirm the question you will research in one line, ask for the person's yes and end your turn" +
+      (before === undefined || doubts ? "; after their yes, " : ". ") +
+      (doubts ? "register the plain answer again, leaving later_inputs.framing out (its result's " +
+        "request for a framing is for the next question), if a doubt that could be false is not yet a claim" +
+        (before === undefined ? "; then " : ". ") : "") +
+      (before === undefined ? "" : prerequisite + "Then ") + "screen and call action plan_research. " +
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " +
       OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
   }
   return (doubts ? "If a doubt that could be false is not yet a claim of the plain answer, register the plain answer " +
