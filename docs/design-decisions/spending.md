@@ -55,3 +55,9 @@ Decided: 17 Oct 2026 (owner question 118); 2 Nov (221).
 **Free users are told what a paid feature would add, only where the paid version really does it on their app; ChatGPT answers say what they couldn't check and link a page, without naming another app or plan.**\
 Why: the owner, 2 Oct: free users should "know that they are missing out on paid features whenever they are", and OpenAI's rules cover what the plugin itself says.\
 Not done: silently dropping paid features; a line about anything nobody can buy or use there. · Decided: 2 Oct 2026 (owner question 22); 3 Oct (32: B).
+
+<a id="stripe-test-only-sdk"></a>
+
+**The unified service-credit prototype may keep Stripe's software kit at exactly 23.4.0, in devDependencies and imported only by test files.**\
+Why: the owner approved the existing kit for offline signature and receipt tests (question 542, option 1a); it does not authorize a runtime Stripe integration.\
+Not done: version ranges, server imports, other new packages, live provider calls, payments or activation. · Decided: 19 Dec 2026 (542a).
