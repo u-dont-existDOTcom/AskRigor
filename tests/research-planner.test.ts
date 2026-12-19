@@ -3358,15 +3358,145 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         expect(view).toContain("which reading you take once it is settled");
         expect(view).toContain("same later_inputs.framing");
       } else {
-        expect(view).toContain("end your turn");
+        expect(view).toMatch(/end your turn|question ends this turn|ends this guided turn/u);
         if (plain === "on") expect(view).toContain("Research and finalize_research wait");
       }
       const screen = source_first === "supplied" ? "inspect the supplied source before choosing a meaning"
         : "clarify the term with one useful question";
       expect(view).toContain(screen);
-      expect(view.indexOf(screen)).toBeLessThan(view.indexOf("screen and call action plan_research"));
+      expect(view.indexOf(screen)).toBeLessThan(view.indexOf("action plan_research", view.indexOf(screen)));
       if (source_first === "supplied") {
         expect(view).toContain("Leave questions the source can answer until after reading");
+      }
+    }
+  });
+
+  // Compare the actual consumer views, not just the helpers. Each ordinary sentence must survive verbatim, or survive
+  // with an exact named replacement in one of the four slots the prerequisite is allowed to change. No catch-all
+  // exemption for a missing paragraph (the old separate source renderer would pass such a test).
+  it.each((["guided", "balanced", "autonomous"] as const).flatMap(style =>
+    (["off", "on"] as const).flatMap(plain =>
+      (["supplied", "ambiguous_term"] as const).flatMap(source_first =>
+        [false, true].flatMap(withQuestions =>
+          [false, true].map(withDoubts => ({ style, plain, source_first, withQuestions, withDoubts }))))))
+  )("preserves every ordinary framing sentence: $style $plain $source_first questions=$withQuestions doubts=$withDoubts", async ({
+    style, plain, source_first, withQuestions, withDoubts,
+  }) => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", plain);
+    const memory = memoryPlanner();
+    const { call, service } = await tool(memory.planner);
+    const person = "auth0|person";
+    await service.setResearchSteering(person, { style });
+    const doubt = "It assumes the DRT figure is a yearly total.";
+    const question = "Which year does the figure refer to?";
+    const framing = { likely_question: plainAnswer.researchTarget, premise_doubts: withDoubts ? [doubt] : [],
+      redirecting_questions: withQuestions ? [question] : [] };
+    const register = (source?: typeof source_first) => call({ action: "register_plain_answer", plainAnswer, later_inputs: {
+      asked: "Explain DRT.", framing, ...(source === undefined ? {} : { source_first: source }),
+    } }, person);
+    const ordinary = await register();
+    const sourced = await register(source_first);
+    for (const result of [ordinary, sourced]) expect(result.isError, words(result)).not.toBe(true);
+    expect(memory.seen).toEqual([]);
+    const text = (result: Result) => {
+      const block = result.content[0];
+      expect(block.type).toBe("text");
+      return block.type === "text" ? block.text : "";
+    };
+    const ordinaryViews = [text(ordinary), String(ordinary.structuredContent?.next_step)];
+    const sourceViews = [text(sourced), String(sourced.structuredContent?.next_step)];
+    const supplied = source_first === "supplied";
+    const screen = supplied ? "After urgent action and any required wait, inspect the supplied source before choosing a meaning, " +
+      "asking about a term or searching other sources." : "After urgent action and any required wait, clarify the term with one useful " +
+      "question or distinguish plausible meanings conditionally before searching.";
+    const necessary = "only those of these questions that require the person's answer before reading (such as permission)";
+    const compactNecessary = "only the supplied redirecting_questions that require the person's answer before reading (such as permission)";
+    const fallback = style === "guided" ? " (or, if none requires their answer before reading, one line confirming the research " +
+      "question and asking for their yes)" : "";
+    const reply = "only the necessary questions" + fallback;
+    // These are exact, independent fixture strings; the replacements are NOT taken from the production renderer.
+    const replacements: { name: string; from: string; to: string }[] = [
+      { name: "source or ambiguity before screen", from: "Screen first: a few calls (about eight) of searches, abstracts, " +
+          "thread titles and the Atlas, with no full-text reading, long threads or video audits yet, ending with a provisional short answer.",
+        to: screen },
+      { name: "source or ambiguity before compact screen", from: "Screen in a few calls (searches, abstracts, thread titles, the Atlas), " +
+          "then call action plan_research with later_inputs.researchMenu; its result says whether to ask the person first.",
+        to: "Then screen and call action plan_research with later_inputs.researchMenu; its result says whether to ask the person first." },
+      { name: "after the answer, do prerequisite before screen", from: "then screening and the plan_research menu follow.",
+        to: "then follow the prerequisite step below." },
+      { name: "after confirmation, do prerequisite before screen", from: "Then screening and the plan_research menu follow.",
+        to: "Then follow the prerequisite step below." },
+      { name: "after the answer, do prerequisite before screen", from: "screen and plan as follows.",
+        to: "follow the prerequisite step below." },
+      { name: "after the answer, do prerequisite before compact screen", from: "screen and call action plan_research.",
+        to: "follow the prerequisite step below." },
+      { name: "after confirmation, do prerequisite before compact screen", from: ", before screening and plan_research.",
+        to: ". Then follow the prerequisite step below." },
+      { name: "leave reading open until prerequisite", from: "which reading you take",
+        to: "which reading you take once it is settled, or distinguish the remaining meanings conditionally" },
+      ...(supplied ? [
+        { name: "only questions needing an answer before source reading", from: "Ask the person these questions now",
+          to: `Ask the person ${necessary} now` },
+        { name: "only questions needing an answer before source reading", from: "puts these questions to the person",
+          to: `puts ${necessary} to the person` },
+        { name: "filtered reply or guided confirmation", from: "Your whole reply this turn is these questions",
+          to: `Your whole reply this turn is ${reply}` },
+        { name: "filtered reply or guided confirmation", from: "The reply gives just those questions",
+          to: `The reply gives ${reply}` },
+        { name: "filtered compact ask or guided confirmation", from: "asks the supplied redirecting_questions.",
+          to: `asks ${compactNecessary}${fallback}.` },
+        { name: "filtered compact ask or guided confirmation", from: "Ask the person your framing's redirecting_questions now",
+          to: `Ask the person ${compactNecessary}${fallback} now` },
+        { name: "autonomous only essential pre-reading ask", from: "Ask now only if one could reverse the answer.",
+          to: "Ask now only if one could reverse the answer and needs the person's answer before reading, or permission to read is needed." },
+      ] : []),
+    ];
+    const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+    for (const [i, original] of ordinaryViews.entries()) {
+      const view = sourceViews[i];
+      for (const { segment } of sentences.segment(original)) {
+        const sentence = segment.trim();
+        if (!sentence || view.includes(sentence)) continue;
+        let expected = sentence;
+        const names: string[] = [];
+        for (const { name, from, to } of replacements) {
+          if (!expected.includes(from)) continue;
+          expected = expected.replace(from, to);
+          names.push(name);
+        }
+        expect(names, `view ${i}: ordinary sentence missing without a named replacement: ${sentence}`).not.toEqual([]);
+        expect(view, `view ${i}: ${names.join("; ")}: ${sentence}`).toContain(expected);
+      }
+      expect(view).not.toContain("Screen first: a few calls");
+      expect(view).not.toContain("no full-text reading, long threads or video audits yet");
+      expect(view).not.toContain("Screen in a few calls (searches, abstracts");
+      expect(view.split(screen)).toHaveLength(2);
+      expect(view.indexOf(screen)).toBeLessThan(view.indexOf("action plan_research", view.indexOf(screen)));
+      expect(view.split("source_first_receipt")).toHaveLength(2);
+      expect(view).not.toContain("If you ask now");
+      if (withDoubts) {
+        expect(view).toContain(doubt);
+        expect(view).toContain("quick verdict");
+      }
+      if (withQuestions) {
+        expect(view).toContain(question);
+        if (supplied) expect(view).toContain("Leave questions the source can answer until after reading");
+      }
+      if (style === "guided") {
+        const stop = /end your turn|question ends this turn|ends this guided turn/u.exec(view);
+        expect(stop, view).not.toBeNull();
+        expect(stop!.index).toBeLessThan(view.indexOf(screen));
+        if (supplied && withQuestions) expect(view).toContain("if none requires their answer before reading, one line confirming");
+        if (!withQuestions) expect(view).toMatch(/one line.*(?:confirm|yes)|One line asking for confirmation/u);
+        expect(view).not.toContain("go on without asking");
+      } else if (!withQuestions) {
+        expect(view).toContain("No question could redirect the research, so go on without asking.");
+      } else if (style === "autonomous") {
+        expect(view).toContain("don't stop to ask");
+        expect(view).toContain("first check-back");
+      } else if (supplied) {
+        expect(view).toContain("If none requires their answer before reading:");
+        expect(view).toContain("No question needs the person's answer before reading, so go on without asking.");
       }
     }
   });

@@ -1127,60 +1127,46 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  * instructions in the same string reads as leave to go on, so the ask says the whole reply is the questions and the turn
  * ends there, as HRP's preflight-only response allows when steering is required.
  */
-function sourceFramingStep(steering: ResearchSteering, framing: Framing, before: Prerequisite, plain: boolean): string {
-  const doubts = framing.premise_doubts ?? [];
-  const questions = framing.redirecting_questions ?? [];
-  const doubted = doubts.map(doubt => JSON.stringify(doubt)).join("; ");
-  const asked = questions.map((question, index) => `${index + 1}. ${question}`).join(" ");
-  const supplied = before === "supplied";
-  const parts: string[] = [];
-  if (doubts.length > 0) {
-    parts.push("Say plainly near the start of the reply what looks inverted, unclear or possibly false " +
-      `(${doubted}). ` + (supplied ? "Leave doubts that depend on the supplied source open until reading it."
-        : "Leave doubts that depend on the ambiguous term open until it is clarified."));
+type FramingRoute = "ask" | "confirm" | "go";
+
+/**
+ * Both result views use this route. For a supplied source the caller, not the server, decides which questions require
+ * the person's answer before reading. Balanced may go on when none does; guided always ends the turn, even when the
+ * ask is just confirmation. An autonomous/no-question route never inherits an unconditional ask.
+ */
+function framingRoute(steering: ResearchSteering, framing: Framing | undefined, before: Prerequisite | undefined,
+  render: (route: FramingRoute, deferQuestions?: boolean) => string): string {
+  const asks = (framing?.redirecting_questions ?? []).length > 0;
+  if (framing === undefined || steering.style === "autonomous") return render("go");
+  if (!asks) return render(steering.style === "guided" ? "confirm" : "go");
+  if (before === "supplied" && steering.style === "balanced") {
+    return "If a framing question requires the person's answer before reading (such as permission): " + render("ask") +
+      " If none requires their answer before reading: " + render("go", true);
   }
-  if (steering.style === "autonomous") {
-    parts.push(questions.length > 0
-      ? "The person chose autonomous research, so don't stop to ask: " +
-        `keep these questions for your first check-back: ${asked} Ask now only if one could reverse the answer` +
-        (supplied ? " and needs the person's answer before reading, or permission to read is needed." : ".")
-      : "No question could redirect the research, so go on without asking, subject to any required clarification or permission.");
-  } else {
-    if (questions.length > 0) {
-      const which = supplied ? "questions that require the person's answer before reading (such as permission)"
-        : "the framing's redirecting questions";
-      parts.push(plain
-        ? `This account's research style is ${steering.style}, the person's own setting. Under it, AskRigor's protocol ` +
-          `puts ${which} to the person before research, from these candidates: ${asked}`
-        : `Ask ${which} now, from these candidates: ${asked}`);
-    }
-    if (steering.style === "guided") {
-      parts.push(questions.length > 0 && supplied
-        ? "If one of these needs an answer before reading, confirm the research question in the same ask; " +
-          "otherwise confirm it in one line and ask for their yes."
-        : questions.length === 0 ? "Confirm the research question in one line and ask for their yes."
-          : "Confirm the research question in the same ask.");
-    }
-  }
-  if (supplied) parts.push("Leave questions the source can answer until after reading.");
-  const askReply = "If you ask now, the reply gives just that ask in the person's language after any urgent action, " +
-    "with at most one line on the plain answer, marked not yet checked, and any premise doubts; end your turn and " +
-    "wait for their reply with no research call.";
-  parts.push(askReply + (plain ? ` For such an ask: ${ASK_HOLDS_RESEARCH}` : ""));
-  const carry = `with later_inputs.source_first="${before}" and later_inputs.source_first_receipt ` +
-    "(the research_receipt from this result). Keep that prerequisite even if the target changes.";
-  parts.push("After an answer to the framing, if it changes the question" +
-    (doubts.length === 0 ? "" : ` or ${PREMISE_NOT_YET_A_CLAIM}`) +
-    ", register the plain answer again" + (doubts.length === 0 ? "" : ` (${PREMISE_VERDICT})`) +
-    `, ${FRAMING_ANSWERED}, ${carry}`);
-  if (doubts.length > 0) {
-    parts.push(`If going on without an ask and ${PREMISE_NOT_YET_A_CLAIM}, register the plain answer again now, ` +
-      `before any research call, with the same later_inputs.framing, ${PREMISE_VERDICT}, ${carry} ` +
-      "The quick verdict can be provisional; it does not settle a source-dependent doubt or guess a term's meaning.");
-  }
-  parts.push(sourceScreen(before) + " Say in one line which reading you take once it is settled, or distinguish " +
-    "the remaining meanings conditionally. Then screen and call action plan_research.");
-  return parts.join(" ");
+  return render("ask");
+}
+
+const sourceQuestionLimit = "Leave questions the source can answer until after reading.";
+const necessaryQuestions = "only those of these questions that require the person's answer before reading (such as permission)";
+const guidedFallback = "or, if none requires their answer before reading, one line confirming the research question and asking for their yes";
+const readingTaken = (before?: Prerequisite): string => before === undefined ? "which reading you take"
+  : "which reading you take once it is settled, or distinguish the remaining meanings conditionally";
+
+function framingGoOn(questions: readonly string[], asked: string, before?: Prerequisite, deferQuestions = false): string {
+  if (deferQuestions) return "No question needs the person's answer before reading, so go on without asking.";
+  return questions.length > 0
+    ? `The person chose autonomous research, so don't stop to ask: say in one line ${readingTaken(before)}, and ` +
+      `keep these questions for your first check-back: ${asked} Ask now only if one could reverse the answer` +
+      (before === "supplied" ? " and needs the person's answer before reading, or permission to read is needed." : ".")
+    : "No question could redirect the research, so go on without asking.";
+}
+
+function framingBeforeSearch(before: Prerequisite | undefined, hasDoubts: boolean): string {
+  if (before === undefined) return "";
+  return (hasDoubts ? "The quick verdict can be provisional; it does not settle a source-dependent doubt or guess a term's meaning. " : "") +
+    "If an answer to the framing changes the question, register the plain answer again for the new target, without the answered framing, before research. " +
+    `For any repeat registration carry the prerequisite with later_inputs.source_first="${before}" and ` +
+    "later_inputs.source_first_receipt (the research_receipt from this result), even if the target changes.";
 }
 
 export function framingGuidance(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
@@ -1189,10 +1175,6 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
   // ask as the account's setting and the protocol's rule (plainAsk), and the guided confirm in its own words, which send
   // a changed target through register_plain_answer; every other part is as before.
   const urgent = plain ? URGENT_FIRST_PLAIN : URGENT_FIRST;
-  if (before !== undefined && framing !== undefined) {
-    return urgent + ` Framing: the person most likely means ${JSON.stringify(framing.likely_question)}. ` +
-      sourceFramingStep(steering, framing, before, plain) + " " + screenFirst(accounting, plain);
-  }
   if (framing === undefined) {
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
       "likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
@@ -1204,56 +1186,61 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
   const parts: string[] = [urgent, `Framing: the person most likely means ${JSON.stringify(framing.likely_question)}.`];
   const doubted = doubts.map((doubt) => JSON.stringify(doubt)).join("; ");
   const asked = questions.map((question, index) => `${index + 1}. ${question}`).join(" ");
-  if (plain && questions.length > 0 && steering.style !== "autonomous") {
-    parts.push(`${plainAsk(steering.style, "these questions", asked)} The reply gives just those questions in the person's ` +
-      "language after any urgent action, with at most one line before them on what the plain answer suggests, " +
-      "marked not yet checked" + (doubts.length === 0 ? ""
-        : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) +
-      `. ${ASK_HOLDS_RESEARCH} After their answers, ` + (doubts.length === 0
-        ? "register_plain_answer records the revised plain answer for the new research target if the answers change the question"
-        : "register_plain_answer records the revised plain answer if the answers change the question (for the new research target) or " +
-          `if ${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
-      `, ${FRAMING_ANSWERED}; then screening and the plan_research menu follow.`);
-  } else if (plain && questions.length === 0 && steering.style === "guided") {
-    parts.push("In guided research, the reply asks in one line for the person's yes to the research question" +
-      (doubts.length === 0 ? ". " : `, mentioning what looks inverted, unclear or possibly false (${doubted}). `) +
-      `${ASK_HOLDS_RESEARCH} A changed target goes through register_plain_answer, leaving later_inputs.framing out. ` +
-      (doubts.length === 0 ? "" : `If ${PREMISE_NOT_YET_A_CLAIM}, register_plain_answer records it ${PREMISE_VERDICT}, ` +
-        `${FRAMING_ANSWERED}. `) + "Then screening and the plan_research menu follow.");
-  } else if (questions.length > 0 && steering.style !== "autonomous") {
-    // An ask: the doubts go in its one line, and any new registration waits for the answers. The framing isn't stored,
-    // so a registration made now without it would say to screen and cancel the ask; made after the answers with it, it
-    // would ask the answered questions again, so it leaves the framing out.
-    parts.push(`Ask the person these questions now, before any research call: ${asked} Your whole reply this turn is ` +
-      "these questions, in the person's language, after the urgent action if the question is urgent, with at most one " +
-      "line before them on what your plain answer suggests, marked not yet checked" + (doubts.length === 0 ? ""
-        : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) +
-      "; then end your turn, with no research call. When they answer: " + (doubts.length === 0
-        ? "if the answers change the question, register the plain answer again for the new research target"
-        : "register the plain answer again if the answers change the question (for the new research target) or if " +
-          `${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
-      `, ${FRAMING_ANSWERED}; then screen and plan as follows.`);
-  } else if (questions.length === 0 && steering.style === "guided") {
-    parts.push("The person chose guided research: your whole reply this turn is one line confirming the question you " +
-      "will research and asking for their yes" +
-      (doubts.length === 0 ? "" : `, saying in it what looks inverted, unclear or possibly false (${doubted})`) +
-      "; then end your turn. After their yes, " + (doubts.length === 0 ? "" : `if ${PREMISE_NOT_YET_A_CLAIM}, ` +
-        `register the plain answer again ${PREMISE_VERDICT}, ${FRAMING_ANSWERED}; then `) +
-      "screen and plan as follows.");
-  } else {
-    // Going on: the doubts are said with the reading taken, and a registration made now keeps the same framing, which
-    // asks nothing.
-    if (doubts.length > 0) {
-      parts.push("Say plainly near the start of your reply what looks inverted, unclear or possibly false " +
-        `(${doubted}), and which reading you take. If ${PREMISE_NOT_YET_A_CLAIM}, register the plain answer ` +
-        "again now, before any research call, with the same later_inputs.framing and a sentence giving your quick " +
-        "verdict on it among the claims, so the final check compares it.");
+  const supplied = before === "supplied";
+  const askWhat = supplied ? necessaryQuestions : "these questions";
+  const replyWhat = supplied ? "only the necessary questions" +
+    (steering.style === "guided" ? ` (${guidedFallback})` : "") : "these questions";
+  const after = before === undefined ? undefined : "follow the prerequisite step below";
+  if (supplied && questions.length > 0) parts.push(sourceQuestionLimit);
+  parts.push(framingRoute(steering, framing, before, (route, deferQuestions) => {
+    if (plain && route === "ask") {
+      return `${plainAsk(steering.style, askWhat, asked)} The reply gives ${supplied ? replyWhat : "just those questions"} in the person's ` +
+        "language after any urgent action, with at most one line before them on what the plain answer suggests, " +
+        "marked not yet checked" + (doubts.length === 0 ? ""
+          : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) +
+        `. ${ASK_HOLDS_RESEARCH} After their answers, ` + (doubts.length === 0
+          ? "register_plain_answer records the revised plain answer for the new research target if the answers change the question"
+          : "register_plain_answer records the revised plain answer if the answers change the question (for the new research target) or " +
+            `if ${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
+        `, ${FRAMING_ANSWERED}; ${after === undefined ? "then screening and the plan_research menu follow." : "then " + after + "."}`;
     }
-    parts.push(questions.length > 0
-      ? "The person chose autonomous research, so don't stop to ask: say in one line which reading you take, and " +
-        `keep these questions for your first check-back: ${asked} Ask now only if one could reverse the answer.`
-      : "No question could redirect the research, so go on without asking.");
-  }
+    if (plain && route === "confirm") {
+      return "In guided research, the reply asks in one line for the person's yes to the research question" +
+        (doubts.length === 0 ? ". " : `, mentioning what looks inverted, unclear or possibly false (${doubted}). `) +
+        `${ASK_HOLDS_RESEARCH} A changed target goes through register_plain_answer, leaving later_inputs.framing out. ` +
+        (doubts.length === 0 ? "" : `If ${PREMISE_NOT_YET_A_CLAIM}, register_plain_answer records it ${PREMISE_VERDICT}, ` +
+          `${FRAMING_ANSWERED}. `) +
+        (after === undefined ? "Then screening and the plan_research menu follow." : "Then " + after + ".");
+    }
+    if (route === "ask") {
+      // An ask: any new registration waits for the answers, since sending it now without the framing cancels the ask.
+      return `Ask the person ${askWhat} now, before any research call: ${asked} Your whole reply this turn is ` +
+        `${replyWhat}, in the person's language, after the urgent action if the question is urgent, with at most one ` +
+        "line before them on what your plain answer suggests, marked not yet checked" + (doubts.length === 0 ? ""
+          : `, and on what looks inverted, unclear or possibly false in the question (${doubted})`) +
+        "; then end your turn, with no research call. When they answer: " + (doubts.length === 0
+          ? "if the answers change the question, register the plain answer again for the new research target"
+          : "register the plain answer again if the answers change the question (for the new research target) or if " +
+            `${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
+        `, ${FRAMING_ANSWERED}; then ${after ?? "screen and plan as follows"}.`;
+    }
+    if (route === "confirm") {
+      return "The person chose guided research: your whole reply this turn is one line confirming the question you " +
+        "will research and asking for their yes" +
+        (doubts.length === 0 ? "" : `, saying in it what looks inverted, unclear or possibly false (${doubted})`) +
+        "; then end your turn. After their yes, " + (doubts.length === 0 ? "" : `if ${PREMISE_NOT_YET_A_CLAIM}, ` +
+          `register the plain answer again ${PREMISE_VERDICT}, ${FRAMING_ANSWERED}; then `) +
+        (after ?? "screen and plan as follows") + ".";
+    }
+    // Going on: the doubts are said with the reading taken; a repeat registration keeps the same framing.
+    return (doubts.length === 0 ? "" : "Say plainly near the start of your reply what looks inverted, unclear or possibly false " +
+      `(${doubted}), and ${readingTaken(before)}. If ${PREMISE_NOT_YET_A_CLAIM}, register the plain answer ` +
+      "again now, before any research call, with the same later_inputs.framing and a sentence giving your quick " +
+      "verdict on it among the claims, so the final check compares it. ") +
+      framingGoOn(questions, asked, before, deferQuestions);
+  }));
+  const carry = framingBeforeSearch(before, doubts.length > 0);
+  if (carry) parts.push(carry);
   parts.push(screenFirst(accounting, plain, before));
   return parts.join(" ");
 }
@@ -1261,64 +1248,68 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
 /**
  * register_plain_answer's next step as a runtime field (owner answer 189a keeps the published shape): Claude Code hands
  * its model a result's structured content and leaves out its text (docs/claude-connector.md, "What the model sees"), so
- * the stop goes there too. It follows framingGuidance's branches and carries the approved traditional-system screen
+ * the stop goes there too. It follows framingGuidance's routes and carries the approved traditional-system screen
  * guidance in structured content too (owner answers 402a and 410b).
  */
 export function framingNextStep(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
   plain = false, before?: Prerequisite): string {
   // Owner answer 413a: an app that hands its model only the structured content gets the menu's rule here.
-  const prerequisite = before === undefined ? "" : sourceScreen(before) + " ";
+  const questions = framing?.redirecting_questions ?? [];
+  const doubts = framing?.premise_doubts ?? [];
+  const asked = questions.map((question, index) => `${index + 1}. ${question}`).join(" ");
+  const supplied = before === "supplied";
   const claims = accounting ? ` ${CLAIMS_AT_THE_SCREEN.trimEnd()}` : "";
-  const asks = (framing?.redirecting_questions ?? []).length > 0;
-  const doubts = (framing?.premise_doubts ?? []).length > 0;
-  if (before !== undefined && framing !== undefined) {
-    return sourceFramingStep(steering, framing, before, plain) + " " +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
-  }
-  // W45 (plain-guidance.ts): the same two asks, as the account's setting and the protocol's rule.
-  if (plain && framing !== undefined && asks && steering.style !== "autonomous") {
-    // The caller already supplied the questions. Repeating them here as well as in the text can displace the core.
-    return `The person's ${steering.style} setting asks the supplied redirecting_questions. They await an answer. ` +
-      `${ASK_HOLDS_RESEARCH} If the answer changes the target` +
-      (doubts ? " or a potentially false doubt is missing from the claims" : "") +
-      ", register_plain_answer takes the revised plain answer, leaving later_inputs.framing out. " +
-      prerequisite + "Then screening and the plan_research menu follow. " +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
-      claims;
-  }
-  if (plain && framing !== undefined && !asks && steering.style === "guided") {
-    return "One line asking for confirmation ends this guided turn. Research and finalize_research " +
-      "wait for their reply. A changed target" + (doubts ? " or a potentially false doubt missing from the claims" : "") +
-      " goes through register_plain_answer, leaving later_inputs.framing out" +
-      (before === undefined ? ", before screening and plan_research. "
-        : ". " + prerequisite + "Then screen and call action plan_research. ") +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
-  }
-  if (framing !== undefined && asks && steering.style !== "autonomous") {
-    return "Ask the person your framing's redirecting_questions now and end your turn: no research call until they " +
-      "answer. Then register the plain answer again if their answers change the question" +
-      (doubts ? " or a doubt that could be false is not yet a claim" : "") + ", leaving later_inputs.framing out (its " +
-      "result's request for a framing is for the next question)" +
-      (before === undefined ? "; then screen and call action plan_research. "
-        : ". " + prerequisite + "Then screen and call action plan_research. ") +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN +
-      claims;
-  }
-  if (framing !== undefined && !asks && steering.style === "guided") {
-    return "Confirm the question you will research in one line, ask for the person's yes and end your turn" +
-      (before === undefined || doubts ? "; after their yes, " : ". ") +
-      (doubts ? "register the plain answer again, leaving later_inputs.framing out (its result's " +
-        "request for a framing is for the next question), if a doubt that could be false is not yet a claim" +
-        (before === undefined ? "; then " : ". ") : "") +
-      (before === undefined ? "" : prerequisite + "Then ") + "screen and call action plan_research. " +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " +
-      OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + claims;
-  }
-  return (doubts ? "If a doubt that could be false is not yet a claim of the plain answer, register the plain answer " +
-    "again first, with the same later_inputs.framing. " : "") + prerequisite + "Screen in a few calls (searches, abstracts, thread " +
-    "titles, the Atlas), then call action plan_research with later_inputs.researchMenu; its result says whether to ask " +
-    "the person first. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " +
+  const screens = TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " +
     OPEN_DISCOVERY_AT_THE_SCREEN + claims;
+  const afterAsk = before === undefined ? undefined : "follow the prerequisite step below";
+  const askWhat = supplied ? "only the supplied redirecting_questions that require the person's answer before reading (such as permission)"
+    : "the supplied redirecting_questions";
+  const confirmFallback = supplied && steering.style === "guided" ? ` (${guidedFallback})` : "";
+  const detail = before === undefined || framing === undefined ? "" :
+    (doubts.length === 0 ? "" : "Mention the premise doubts in the reply: " +
+      doubts.map(doubt => JSON.stringify(doubt)).join("; ") + ". " +
+      `If ${PREMISE_NOT_YET_A_CLAIM}, a revised registration when called for above includes a sentence giving your quick ` +
+      "verdict on it among the claims, so the final check compares it. ") +
+    (questions.length === 0 || steering.style === "autonomous" ? "" : `Framing's redirecting_questions: ${asked} `);
+  const routed = framingRoute(steering, framing, before, (route, deferQuestions) => {
+    if (plain && route === "ask") {
+      // Ordinary results don't repeat the questions in next_step; source-first lists them as candidates for the scope.
+      return `The person's ${steering.style} setting asks ${askWhat}${confirmFallback}. They await an answer. ` +
+        `${ASK_HOLDS_RESEARCH} If the answer changes the target` +
+        (doubts.length > 0 ? " or a potentially false doubt is missing from the claims" : "") +
+        ", register_plain_answer takes the revised plain answer, leaving later_inputs.framing out. " +
+        (afterAsk === undefined ? "Then screening and the plan_research menu follow." : "Then " + afterAsk + ".");
+    }
+    if (plain && route === "confirm") {
+      return "One line asking for confirmation ends this guided turn. Research and finalize_research " +
+        "wait for their reply. A changed target" + (doubts.length > 0 ? " or a potentially false doubt missing from the claims" : "") +
+        " goes through register_plain_answer, leaving later_inputs.framing out" +
+        (afterAsk === undefined ? ", before screening and plan_research." : ". Then " + afterAsk + ".");
+    }
+    if (route === "ask") {
+      return "Ask the person " + (supplied ? askWhat : "your framing's redirecting_questions") + confirmFallback +
+        " now and end your turn: no research call until they " +
+        "answer. Then register the plain answer again if their answers change the question" +
+        (doubts.length > 0 ? " or a doubt that could be false is not yet a claim" : "") + ", leaving later_inputs.framing out (its " +
+        "result's request for a framing is for the next question); then " + (afterAsk ?? "screen and call action plan_research") + ".";
+    }
+    if (route === "confirm") {
+      return "Confirm the question you will research in one line, ask for the person's yes and end your turn; after their yes, " +
+        (doubts.length > 0 ? "register the plain answer again, leaving later_inputs.framing out (its result's " +
+          "request for a framing is for the next question), if a doubt that could be false is not yet a claim; then " : "") +
+        (afterAsk ?? "screen and call action plan_research") + ".";
+    }
+    const claim = doubts.length > 0 ? "If a doubt that could be false is not yet a claim of the plain answer, register the plain answer " +
+      "again first, with the same later_inputs.framing. " : "";
+    return claim + (before === undefined ? "Screen in a few calls (searches, abstracts, thread " +
+      "titles, the Atlas), then call action plan_research with later_inputs.researchMenu; its result says whether to ask " +
+      "the person first." : framing === undefined ? "" : framingGoOn(questions, asked, before, deferQuestions));
+  });
+  const carry = framing === undefined ? "" : framingBeforeSearch(before, doubts.length > 0);
+  const prerequisite = before === undefined ? "" : sourceScreen(before) +
+    " Then screen and call action plan_research with later_inputs.researchMenu; its result says whether to ask the person first.";
+  return [routed, supplied && questions.length > 0 ? sourceQuestionLimit : "", detail.trimEnd(), carry, prerequisite, screens]
+    .filter(Boolean).join(" ");
 }
 
 /**

@@ -40,3 +40,25 @@ prompt grows by 711 characters and its schema by 105 (round-1 review measurement
 No change to clinical methods, paid-call authorization, the six blocking checks or
 production. A passing structural test does not establish that a model understands
 every source; no live model run validates the revised prompt in this draft.
+
+## Round 3: one framing route
+
+The root failure was a source-only copy of the ordinary framing instructions.
+Both result views now use the ordinary ask/confirm/go-on route. The supplied
+source qualifies which questions need the person's answer before reading:
+balanced continues if there are none; guided always ends the turn with
+the necessary ask or a one-line confirmation, **on purpose**, before the
+source reading, because that is the person's setting. Autonomous keeps
+its first check-back. Questions the source can answer wait until reading.
+For a repeat registration the original prerequisite and its signed receipt
+stay together. The ordinary screen prefix is replaced, not appended; the
+same rest of the screen follows the prerequisite. Point 4 remains with
+the owner (Q546); there is no planner-continuation change.
+
+The regression compares the ordinary and source registration's actual text
+and structured next step across all styles, both plain-guidance settings,
+both prerequisites, and with/without doubts and questions. Only named,
+exact question-scope, reply, claim-reading, and pre-search replacements
+are allowed. The source screen appears once, before the menu, with no
+ordinary no-full-text screen; the guided stop and balanced go-on have
+their own assertions.
