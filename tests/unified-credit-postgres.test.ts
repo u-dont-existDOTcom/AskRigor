@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { researchAccountKeyForSubject } from "@askrigor/evidence-repository";
 import { fixture as atlasFixture, closeAtlasServers, SUBJECT, OTHER_SUBJECT, tokenFor, rawRequest, bytes } from "./helpers/atlas-participation-fixture.js";
 import { CREDIT_CHECKOUT_PATH } from "../apps/research-mcp/src/atlas/credit-checkout.js";
+import { processSupplierOnce, type SupplierAdapter, type SupplierReceipt } from "./fixtures/supplier-credit-outbox.js";
 import { acceptStripeNotice, processStripeInboxOnce } from "./fixtures/stripe-credit-inbox.js";
 import { reconcileStripeFixture, type Snapshot, type SignedEvent } from "./fixtures/stripe-credit-reconciliation.js";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -467,8 +468,11 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
       expect((await f.get(CREDIT_CHECKOUT_PATH,cookie)).body).toContain("Available credits: <strong>40</strong>");
       expect((await checkout.view(account)).orders[0].status).toBe("credited");
       await db.provider("atlas-credit-pool",100);await db.quote("atlas-credit-service",30,{"atlas-credit-pool":10});
-      await db.reserve(account,"atlas-credit-use","atlas-credit-service",30);await db.dispatch(account,"atlas-credit-use");
-      await db.finish(account,"atlas-credit-use",true,{"atlas-credit-pool":4});
+      expect(await db.queueSupplier(account,"atlas-credit-use","atlas-credit-service",30,now)).toBe("queued");
+      let sentKey:string|undefined;
+      const supplier:SupplierAdapter={send:async key=>{sentKey=key;},lookup:async key=>key===sentKey?{key,receipt:"receipt-atlas",usable:true,actual:{"atlas-credit-pool":4}}:null};
+      expect(await processSupplierOnce(db,supplier,()=>now,"atlas-credit-use")).toBe("settled");
+      expect(await db.poolView("atlas-credit-pool")).toEqual({held:0,spent:4});
       expect((await f.get(CREDIT_CHECKOUT_PATH,cookie)).body).toContain("Available credits: <strong>10</strong>");
       expect(await db.journalCount(account,"grant")).toBe(1);
       const refundEvent=stripeEvent("evt_atlas_checkout_rounding",intent,"charge.refunded",{data:{object:{object:"charge",id:"ch_"+intent,payment_intent:intent,amount_refunded:1}}});
@@ -585,6 +589,129 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     expect(await db.balance("refund")).toBe(100);
     expect(await db.debt("refund")).toBe(30);
   });
+  it("supplier outbox reserves atomically, prevents legacy bypass and reconciles a lost send response once",async()=>{
+    await setup("supp-reply",60,25);
+    const requests=await Promise.all(Array.from({length:5},()=>db.queueSupplier("supp-reply","supp-r","supp-reply-quote",30,now)));
+    expect(requests.sort()).toEqual(["duplicate","duplicate","duplicate","duplicate","queued"]);
+    await expect(db.queueSupplier("supp-reply","supp-r2","supp-reply-quote",30,now)).rejects.toThrow();
+    await expect(db.queueSupplier("signed","supp-r","supp-reply-quote",30,now)).rejects.toThrow();
+    expect(await db.balance("supp-reply")).toBe(30);
+    await expect(db.dispatch("supp-reply","supp-r")).rejects.toThrow(/outbox/);
+    await expect(db.finish("supp-reply","supp-r",true,{"supp-reply-a":1,"supp-reply-b":1})).rejects.toThrow(/outbox/);
+    let sends=0,receipt:SupplierReceipt|undefined;
+    const adapter:SupplierAdapter={send:async key=>{sends++;receipt={key,receipt:"receipt-r",usable:true,actual:{"supp-reply-a":7,"supp-reply-b":19}};throw Error("lost reply");},
+      lookup:async()=>receipt??null};
+    const results=await Promise.all(Array.from({length:5},()=>processSupplierOnce(db,adapter,()=>now,"supp-r")));
+    expect(results.filter(r=>r==="settled")).toHaveLength(1);expect(sends).toBe(1);
+    expect(await db.balance("supp-reply")).toBe(30);
+    expect(await db.poolView("supp-reply-b")).toEqual({held:0,spent:19});
+    expect(await db.journalCount("supp-reply","settle")).toBe(1);
+    expect(await processSupplierOnce(db,adapter,()=>now+60,"supp-r")).toBe("empty");
+  });
+  it("supplier receipt must bind the dispatch key and complete pool costs; stale lease cannot settle",async()=>{
+    await setup("supp-fence");await db.queueSupplier("supp-fence","supp-f","supp-fence-quote",30,now);
+    const old=(await db.claimSupplier(now,"supp-f"))!;
+    expect(old.send).toBe(true);
+    const current=(await db.claimSupplier(now+30,"supp-f"))!;
+    expect(current.send).toBe(false);expect(current.key).toBe(old.key);
+    const good={key:old.key,receipt:"receipt-f",usable:true,actual:{"supp-fence-a":7,"supp-fence-b":18}};
+    expect(await db.finishSupplier(old,good,now+30)).toBe("stale");
+    await expect(db.finishSupplier(current,{...good,key:"bad"},now+30)).rejects.toThrow();
+    await expect(db.finishSupplier(current,{...good,actual:{"supp-fence-a":7}},now+30)).rejects.toThrow();
+    expect(await db.poolView("supp-fence-b")).toEqual({held:25,spent:0});
+    expect(await db.finishSupplier(current,good,now+30)).toBe("settled");
+    expect(await db.finishSupplier(current,good,now+30)).toBe("stale");
+    expect(await db.balance("supp-fence")).toBe(70);
+  });
+  it("supplier unresolved outcome becomes owner attention, releases only customer hold and permits lookup-only recovery",async()=>{
+    await setup("supp-unknown");await db.queueSupplier("supp-unknown","supp-u","supp-unknown-quote",30,now);
+    let sends=0,lookups=0;
+    const adapter:SupplierAdapter={send:async()=>{sends++;throw Error("request outcome uncertain");},lookup:async()=>{lookups++;return null;}};
+    expect(await processSupplierOnce(db,adapter,()=>now,"supp-u")).toBe("retry");
+    expect(await processSupplierOnce(db,adapter,()=>now+5,"supp-u")).toBe("retry");
+    expect(await processSupplierOnce(db,adapter,()=>now+10,"supp-u")).toBe("review");
+    expect([sends,lookups]).toEqual([1,3]);
+    expect(await db.balance("supp-unknown")).toBe(100);
+    expect(await db.poolView("supp-unknown-b")).toEqual({held:25,spent:0});
+    expect(await db.supplierAttention(now+10)).toContainEqual({reason:"unknown_receipt",count:"1"});
+    expect(await db.requeueSupplier("supp-u",now+11)).toBe("queued");
+    let recoverySends=0;
+    const late:SupplierAdapter={send:async()=>{recoverySends++;throw Error("must not resend");},lookup:async key=>({key,receipt:"receipt-u",usable:true,actual:{"supp-unknown-a":4,"supp-unknown-b":9}})};
+    expect(await processSupplierOnce(db,late,()=>now+11,"supp-u")).toBe("settled");expect(recoverySends).toBe(0);
+    expect(await db.balance("supp-unknown")).toBe(100);
+    expect(await db.poolView("supp-unknown-b")).toEqual({held:0,spent:9});
+    expect(await db.requeueSupplier("supp-u",now+12)).toBe("not_reviewable");
+  });
+  it("supplier cancellation before claim never sends; after claim retains late supplier cost without user debit",async()=>{
+    await setup("supp-cancel");await db.queueSupplier("supp-cancel","supp-c1","supp-cancel-quote",30,now);
+    await db.abandon("supp-cancel","supp-c1");
+    expect(await db.claimSupplier(now,"supp-c1")).toBeNull();
+    expect(await db.balance("supp-cancel")).toBe(100);
+    await db.queueSupplier("supp-cancel","supp-c2","supp-cancel-quote",30,now);
+    const job=(await db.claimSupplier(now,"supp-c2"))!;
+    await db.abandon("supp-cancel","supp-c2");
+    expect(await db.finishSupplier(job,{key:job.key,receipt:"receipt-c",usable:true,actual:{"supp-cancel-a":2,"supp-cancel-b":5}},now)).toBe("settled");
+    expect(await db.balance("supp-cancel")).toBe(100);
+    expect(await db.poolView("supp-cancel-b")).toEqual({held:0,spent:5});
+  });
+  it("supplier receipt collision rolls back both wallet debit and provider actual",async()=>{
+    await setup("supp-collision");await db.queueSupplier("supp-collision","supp-d1","supp-collision-quote",30,now);
+    const a=(await db.claimSupplier(now,"supp-d1"))!;
+    const actual={"supp-collision-a":3,"supp-collision-b":6};
+    expect(await db.finishSupplier(a,{key:a.key,receipt:"receipt-unique",usable:true,actual},now)).toBe("settled");
+    await db.queueSupplier("supp-collision","supp-d2","supp-collision-quote",30,now);
+    const b=(await db.claimSupplier(now,"supp-d2"))!;
+    await expect(db.finishSupplier(b,{key:b.key,receipt:"receipt-unique",usable:true,actual},now)).rejects.toThrow(/unique/i);
+    expect(await db.poolView("supp-collision-b")).toEqual({held:25,spent:6});
+    expect(await db.balance("supp-collision")).toBe(40);
+    expect(await db.journalCount("supp-collision","settle")).toBe(1);
+    expect(await db.finishSupplier(b,{key:b.key,receipt:"receipt-new",usable:false,actual},now)).toBe("settled");
+    expect(await db.balance("supp-collision")).toBe(70);
+    expect(await db.poolView("supp-collision-b")).toEqual({held:0,spent:12});
+  });
+  it("supplier crashed leases become visible before a worker runs; bounded recovery only ever looks up",async()=>{
+    await setup("supp-expiry");await db.queueSupplier("supp-expiry","supp-e","supp-expiry-quote",30,now);
+    const first=(await db.claimSupplier(now,"supp-e"))!;
+    expect(await db.supplierAttention(now+30)).toContainEqual({reason:"overdue",count:"1"});
+    const second=(await db.claimSupplier(now+30,"supp-e"))!,third=(await db.claimSupplier(now+60,"supp-e"))!;
+    expect([first.send,second.send,third.send]).toEqual([true,false,false]);
+    expect(await db.claimSupplier(now+90,"supp-e")).toBeNull();
+    expect(await db.supplierAttention(now+90)).toContainEqual({reason:"lease_expired",count:"1"});
+    expect(await db.balance("supp-expiry")).toBe(100);
+    expect(await db.poolView("supp-expiry-b")).toEqual({held:25,spent:0});
+    expect(await db.requeueSupplier("supp-e",now+91)).toBe("queued");
+    const recovered=(await db.claimSupplier(now+91,"supp-e"))!;
+    expect(recovered.send).toBe(false);expect(recovered.key).toBe(first.key);
+    expect(await db.finishSupplier(recovered,{key:recovered.key,receipt:"receipt-e",usable:false,actual:{"supp-expiry-a":0,"supp-expiry-b":0}},now+91)).toBe("settled");
+    expect(await db.poolView("supp-expiry-b")).toEqual({held:0,spent:0});
+  });
+  it("supplier timeout aborts the local adapter, does not authorize another send and keeps the hold",async()=>{
+    await setup("supp-time");await db.queueSupplier("supp-time","supp-t","supp-time-quote",30,now);
+    let sends=0,aborted=0;
+    const adapter:SupplierAdapter={send:async(_key,signal)=>{sends++;signal.addEventListener("abort",()=>aborted++);return new Promise(()=>{});},lookup:async(_key,signal)=>{signal.addEventListener("abort",()=>aborted++);return new Promise(()=>{});}};
+    expect(await processSupplierOnce(db,adapter,()=>now,"supp-t",10)).toBe("retry");
+    expect([sends,aborted]).toEqual([1,2]);
+    expect(await db.poolView("supp-time-b")).toEqual({held:25,spent:0});
+    let recoverySends=0;
+    const done:SupplierAdapter={send:async()=>{recoverySends++;throw Error("must not send");},lookup:async key=>({key,receipt:"receipt-t",usable:false,actual:{"supp-time-a":1,"supp-time-b":2}})};
+    expect(await processSupplierOnce(db,done,()=>now+5,"supp-t")).toBe("settled");expect(recoverySends).toBe(0);
+    expect(await db.balance("supp-time")).toBe(100);
+  });
+  it("supplier restricted service roles cannot bypass wallet or review boundaries",async()=>{
+    for(const role of ["buyer","owner","worker","stripeCheckout","supplierQueue","supplierReview"] as const)
+      await db.withFixtureRole(role,async c=>{await expect(c.query("SELECT * FROM credit_fixture.claim_supplier($1,NULL)",[now])).rejects.toThrow(/permission denied/i);});
+    for(const role of ["supplierQueue","supplierWorker","supplierReview"] as const)
+      await db.withFixtureRole(role,async c=>{
+        for(const sql of ["SELECT * FROM credit_fixture.supplier_outbox","UPDATE credit_fixture.providers SET spent=0","SELECT credit_fixture.worker_finish_internal('a','b',true,'{}')","SET ROLE credit_fixture_writer_definer"])
+          await expect(c.query(sql)).rejects.toThrow(/permission denied/i);
+      });
+    await db.withFixtureRole("supplierWorker",async c=>{await expect(c.query("SELECT credit_fixture.requeue_supplier('supp-u',$1)",[now])).rejects.toThrow(/permission denied/i);});
+  });
+  it("supplier claim persists before a simulated crash for actual restart recovery",async()=>{
+    await setup("supp-restart");await db.queueSupplier("supp-restart","supp-restart-op","supp-restart-quote",30,now);
+    const job=(await db.claimSupplier(now,"supp-restart-op"))!;
+    expect(job.send).toBe(true);expect(await db.balance("supp-restart")).toBe(70);
+  });
   it("rolls back when connection dies before commit and rejects journal edits",async()=>{
     await setup("crash");
     await db.abortBeforeCommit("crash","op-crash","crash-quote");
@@ -598,6 +725,16 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
 describe.skipIf(!url || phase !== "restart")("same PostgreSQL database after actual restart",()=>{
   beforeAll(()=>{db=new DurableCreditFixture(url!);});
   afterAll(async()=>{await db?.close();});
+  it("supplier restart recovers the prior dispatch key without sending again",async()=>{
+    expect(await db.claimSupplier(now+29,"supp-restart-op")).toBeNull();
+    let recoverySends=0;
+    const adapter:SupplierAdapter={send:async()=>{recoverySends++;throw Error("must not resend");},lookup:async key=>({key,receipt:"receipt-restart",usable:false,actual:{"supp-restart-a":2,"supp-restart-b":8}})};
+    expect(await processSupplierOnce(db,adapter,()=>now+30,"supp-restart-op")).toBe("settled");expect(recoverySends).toBe(0);
+    expect(await db.balance("supp-restart")).toBe(100);
+    expect(await db.poolView("supp-restart-b")).toEqual({held:0,spent:8});
+    expect(await db.journalCount("supp-restart","dispatch")).toBe(1);
+    expect(await db.journalCount("supp-restart","settle")).toBe(1);
+  });
   it("authenticated checkout history and wallet survive actual database restart",async()=>{
     const account=researchAccountKeyForSubject(bytes(11),SUBJECT),other=researchAccountKeyForSubject(bytes(11),OTHER_SUBJECT);
     const checkout=db.checkoutRuntime(),view=await checkout.view(account);

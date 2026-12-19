@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 import type { ProcessorSnapshot, VerifiedNotice } from "./stripe-credit-reconciliation.js";
 import type { SandboxCreditCheckout, CreditCheckoutView, CreditOffer, CreditPurchase } from "../../apps/research-mcp/src/atlas/credit-checkout.js";
 import type { InboxLease, InboxFailure } from "./stripe-credit-inbox.js";
+import type { SupplierLease, SupplierReceipt, SupplierFailure } from "./supplier-credit-outbox.js";
 type Client=pg.PoolClient;
-const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview","stripeCheckout"] as const;
+const roles=["buyer","owner","writerBuyer","payment","worker","stripePayment","stripeIngress","stripeReconcile","stripeReview","stripeCheckout","supplierQueue","supplierWorker","supplierReview"] as const;
 type Role=typeof roles[number];
 export type Notice={event:string;payment:string};
 export type Canonical={payment:string;order:string;account:string;currency:string;amountMinor:number;revision:number;paid:boolean;refundedUnits:number};
@@ -75,6 +76,7 @@ export class DurableCreditFixture {
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-reconciliation.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./stripe-credit-inbox.sql",import.meta.url),"utf8"));
     await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./atlas-credit-checkout.sql",import.meta.url),"utf8"));
+    await this.pool.query("SET search_path TO credit_fixture,pg_catalog;\n"+readFileSync(new URL("./supplier-credit-outbox.sql",import.meta.url),"utf8"));
   }
   async withFixtureRole<T>(role:Role,fn:(c:pg.Client)=>Promise<T>){
     if(!roles.includes(role))throw Error("invalid fixture role");
@@ -158,6 +160,24 @@ export class DurableCreditFixture {
   async checkoutIntentForTest(account:string,request:string):Promise<string>{
     return this.tx(async c=>(await c.query("SELECT intent FROM checkout_purchases WHERE account=$1 AND request=$2",[account,request])).rows[0].intent);
   }
+  async queueSupplier(account:string,op:string,quote:string,price:number,now:number){
+    if(!id(account)||!id(op)||!id(quote)||!positive(price))throw Error("invalid supplier queue binding");
+    return this.withFixtureRole("supplierQueue",async c=>(await c.query("SELECT credit_fixture.queue_supplier($1,$2,$3,$4,$5) AS result",[account,op,quote,price,now])).rows[0].result as string);
+  }
+  async claimSupplier(now:number,op?:string):Promise<SupplierLease|null>{
+    return this.withFixtureRole("supplierWorker",async c=>{
+      const r=(await c.query("SELECT * FROM credit_fixture.claim_supplier($1,$2)",[now,op??null])).rows[0];
+      return r?{op:r.op,key:r.dispatch_key,generation:r.generation,send:r.send}:null;
+    });
+  }
+  async finishSupplier(lease:SupplierLease,receipt:SupplierReceipt,now:number){
+    return this.withFixtureRole("supplierWorker",async c=>(await c.query("SELECT credit_fixture.finish_supplier($1,$2,$3,$4,$5,$6,$7) AS result",[lease.op,lease.generation,receipt.key,receipt.receipt,receipt.usable,JSON.stringify(receipt.actual),now])).rows[0].result as string);
+  }
+  async failSupplier(lease:SupplierLease,reason:SupplierFailure,now:number){
+    return this.withFixtureRole("supplierWorker",async c=>(await c.query("SELECT credit_fixture.fail_supplier($1,$2,$3,$4) AS result",[lease.op,lease.generation,reason,now])).rows[0].result as string);
+  }
+  async supplierAttention(now:number){return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.supplier_attention($1)",[now])).rows);}
+  async requeueSupplier(op:string,now:number){return this.withFixtureRole("supplierReview",async c=>(await c.query("SELECT credit_fixture.requeue_supplier($1,$2) AS result",[op,now])).rows[0].result as string);}
   private async reserveTx(c:Client,account:string,op:string,quote:string,price:number){
     if(!positive(price)||!id(account)||!id(op)||!id(quote))throw Error("quote mismatch");
     return (await c.query("SELECT credit_fixture.reserve_internal($1,$2,$3,$4) AS result",[account,op,quote,price])).rows[0].result;
