@@ -481,6 +481,16 @@ describe("extract_youtube_video_claims", () => {
     }
   });
 
+  it("says in the receipt and the text when Gemini reported more claims than it listed (AskRigor#736)", async () => {
+    const { deps } = dependencies();
+    deps.advance.mockResolvedValueOnce(complete({ ...REPORT, more_claims_not_listed: true }));
+    const done = await extractYoutubeVideoClaims({ video: VIDEO }, deps);
+    expect(done.result.structuredContent).toMatchObject({ status: "complete", more_claims_not_listed: true });
+    expect(done.receipt).toEqual({ video: VIDEO, mode: "claims", n: 2, more: true });
+    expect(text(done)).toContain(", and the video makes more it did not list: a claim that is not in the list may " +
+      "still be in the video, so read its moment with at before saying the video does not make it.");
+  });
+
   it("keeps a reading that listed claims complete, covering the whole video", async () => {
     const { deps } = dependencies();
     deps.advance.mockResolvedValueOnce(complete());

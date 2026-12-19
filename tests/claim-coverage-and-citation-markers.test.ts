@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { untraceableCitationMarkers, untraceableCitationNote } from "../apps/research-mcp/src/citation-markers.js";
 import { ruleText } from "../apps/research-mcp/src/check-rules.js";
-import { claimCoverageNotes, extractedClaimIds, videoClaimId } from "../apps/research-mcp/src/claim-coverage.js";
+import { claimCoverageNotes, extractedClaimIds, incompleteClaimListNotes, videoClaimId } from "../apps/research-mcp/src/claim-coverage.js";
 import {
   communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -107,6 +107,44 @@ function fixture(overrides: Partial<FinalizeResearchInput> & { later_inputs?: Re
     ...overrides,
   } as FinalizeResearchInput;
 }
+
+describe("a claim list the reading said was incomplete (AskRigor#736)", () => {
+  const cut = "listed 40 claim(s) and reported that the video makes more it did not list";
+
+  it("is a note from the latest reading's receipt alone, per video and domain", () => {
+    expect(notes(incompleteClaimListNotes([
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", n: "40", more: "true", t: "100" } },
+      { kind: "youtube_video_claims", claims: { video: OTHER, mode: "claims", n: "5", t: "200" } },
+      { kind: "youtube_video_claims", claims: { video: OTHER, mode: "moment", n: "0", more: "true", t: "300" } },
+    ]))).toEqual([`The reading of video ${VIDEO} ${cut}. A claim that is not in the list may still be in the video: ` +
+      "before the answer says the video does not make a claim, read its moment with extract_youtube_video_claims and " +
+      "at, or say that the list was incomplete and the claim was not looked for."]);
+    // A later complete reading of the same list replaces the incomplete one; another domain's list stands by itself.
+    expect(incompleteClaimListNotes([
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", n: "40", more: "true", t: "100" } },
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", n: "12", t: "200" } },
+    ])).toEqual([]);
+    expect(notes(incompleteClaimListNotes([
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", n: "12", t: "100" } },
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", claim_domain: "other", n: "40", more: true, t: "200" } },
+    ]))[0]).toContain(`The reading of video ${VIDEO} (claims of any kind) ${cut}`);
+  });
+
+  it("reaches the final check as a note, never a step, even when every listed claim has a status", () => {
+    const original = fixture();
+    const receipts = [original.receipts[0]!, issueResearchReceipt("youtube_video_claims",
+      { video: VIDEO, mode: "claims", n: 3, more: true }, { secret: SECRET })];
+    const check = (list: typeof receipts) => finalizeResearch({ ...original, receipts: list, later_inputs: {
+      claim_coverage: [1, 2, 3].map((i) => ({ claim_id: `${VIDEO}#${i}`, status: "assessed" })),
+    } } as never, { secret: SECRET, findings: "closed" });
+    const incomplete = check(receipts);
+    const whole = check(original.receipts);
+    expect(incomplete.notes?.join("\n")).toContain("reported that the video makes more it did not list");
+    expect(whole.notes?.join("\n") ?? "").not.toContain("makes more it did not list");
+    expect(incomplete.status).toBe(whole.status);
+    expect(incomplete.next_steps).toEqual(whole.next_steps);
+  });
+});
 
 describe("finalize_research (AskRigor#431)", () => {
   it("keeps the newest list in each domain and requires distinct statuses even for the same video", () => {

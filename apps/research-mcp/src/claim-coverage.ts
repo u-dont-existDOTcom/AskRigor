@@ -44,12 +44,9 @@ interface ClaimsReceipt {
   readonly issuedAt?: string;
 }
 
-/**
- * The ids of every claim the passed extraction receipts list, in order: for each video and domain, the claims
- * its latest reading listed (by the receipt's millisecond sequence, then its issue time). Exact: receipts only.
- */
-export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] {
-  const latest = new Map<string, { order: number; at: string; n: number }>();
+/** Each video and domain's latest reading in claims mode (by the receipt's millisecond sequence, then its issue time). */
+function latestClaimLists(receipts: readonly ClaimsReceipt[]): Map<string, { order: number; at: string; n: number; more: boolean; video: string; other: boolean }> {
+  const latest = new Map<string, { order: number; at: string; n: number; more: boolean; video: string; other: boolean }>();
   for (const { kind, claims, issuedAt } of receipts) {
     if (kind !== "youtube_video_claims" || claims.mode !== "claims" || typeof claims.video !== "string") continue;
     const n = Number(claims.n);
@@ -57,13 +54,35 @@ export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] 
     const signed = Number(claims.t);
     const order = Number.isFinite(signed) ? signed : 0;
     const at = issuedAt ?? "";
-    const list = claimListId(claims.video, claims.claim_domain === "other" ? "other" : undefined);
+    const other = claims.claim_domain === "other";
+    const list = claimListId(claims.video, other ? "other" : undefined);
     const prior = latest.get(list);
     if (prior === undefined || order > prior.order || (order === prior.order && at > prior.at)) {
-      latest.set(list, { order, at, n });
+      latest.set(list, { order, at, n, more: claims.more === true || claims.more === "true", video: claims.video, other });
     }
   }
-  return [...latest].flatMap(([list, { n }]) => Array.from({ length: n }, (_, index) => `${list}#${index + 1}`));
+  return latest;
+}
+
+/**
+ * The ids of every claim the passed extraction receipts list, in order: for each video and domain, the claims
+ * its latest reading listed. Exact: receipts only.
+ */
+export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] {
+  return [...latestClaimLists(receipts)].flatMap(([list, { n }]) => Array.from({ length: n }, (_, index) => `${list}#${index + 1}`));
+}
+
+/**
+ * AskRigor#736: a note for each list whose latest reading reported more claims than it listed (the receipt's more),
+ * so a claim's absence from the list is never read as its absence from the video. Exact: receipts only; a note, never
+ * a step (owner answers 193a, 195a and 217b keep the blocking checks at six).
+ */
+export function incompleteClaimListNotes(receipts: readonly ClaimsReceipt[]): CheckRule[] {
+  return [...latestClaimLists(receipts).values()].filter(({ more }) => more).map(({ video, other, n }) =>
+    joinRules(rule`The reading of video ${video}${other ? " (claims of any kind)" : ""} listed ${n} claim(s) and `,
+      "reported that the video makes more it did not list. A claim that is not in the list may still be in the video: ",
+      "before the answer says the video does not make a claim, read its moment with extract_youtube_video_claims and ",
+      "at, or say that the list was incomplete and the claim was not looked for."));
 }
 
 const SHOWN = 12;

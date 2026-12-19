@@ -195,7 +195,9 @@ export interface VideoClaimsToolOutcome {
   result: CallToolResult;
   /** empty: why a whole-video reading listed nothing (server fix 8, C2); n stays 0. */
   receipt?: { video: string; mode: "claims" | "moment"; n: number; claim_domain?: "other";
-    empty?: typeof VIDEO_EMPTY_REASONS[number] };
+    empty?: typeof VIDEO_EMPTY_REASONS[number];
+    /** AskRigor#736: Gemini reported more claims than it listed, so the final check can say the list is incomplete. */
+    more?: true };
   // AskRigor#359: a call that ended without reading a video whose ID it had, with its refusal's code, so the final
   // check can tell a video that was read from one whose title and description were all the answer had.
   unread?: { video: string; code: string };
@@ -503,7 +505,8 @@ function completedResult(
         : empty !== undefined ? emptyReadingText(empty, output, duration) + (!broad && empty === "no_claims_listed" ? " " + VIDEO_OTHER_DOMAIN_GUIDANCE : "")
         : (broad ? OTHER_READING + `Gemini listed ${claims} claim(s) in the video`
           : `Gemini listed ${claims} health claim(s) in the video`) +
-          (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
+          (output.more_claims_not_listed === true ? ", and the video makes more it did not list: a claim that is not in " +
+            "the list may still be in the video, so read its moment with at before saying the video does not make it" : "") +
           ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
           "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims, output.claim_domain) + (broad ? "" : " " + VIDEO_OTHER_DOMAIN_GUIDANCE) +
           // W55 point 3 (owner answer 493): a whole-video reading's one sentence, its bracket's words; a moment's
@@ -512,7 +515,8 @@ function completedResult(
       output
     ),
     receipt: { video: videoId, mode: report.mode, n: claims, ...(broad ? { claim_domain: "other" as const } : {}),
-      ...(empty === undefined ? {} : { empty }) }
+      ...(empty === undefined ? {} : { empty }),
+      ...(report.mode === "claims" && output.more_claims_not_listed === true ? { more: true as const } : {}) }
   };
 }
 
