@@ -340,3 +340,4 @@ export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateU
 export * from "./product-identity.js";
 export { requestTableFigures, TABLE_FIGURE_GUIDANCE, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";
 export { requestStudyChecks, studyCheckInput, studyCheckOutput, STUDY_CHECK_GUIDANCE } from "./study-checks.js";
+export { acquireStudyVisual } from "./study-visuals.js";

@@ -1,3 +1,4 @@
+import { visualAuditSchema } from "./actions/visual-audit.js";
 import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
@@ -349,6 +350,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
+    visual_audit: visualAuditSchema.optional(),
     audit: studyMethodAuditSubmissionSchema.optional(),
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +

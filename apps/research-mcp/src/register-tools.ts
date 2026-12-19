@@ -1,3 +1,5 @@
+import { acquireStudyVisual } from "@askrigor/sources";
+import { checkVisualAudit, visualAuditSchema, VISUAL_INPUT, type VisualSummary } from "./actions/visual-audit.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -5380,9 +5382,11 @@ function registerOpenFullTextMcpTools(
     },
     async (input, extra) => {
       // The recheck of 5 Nov 2026: a test run's audit, marked findings_save, is never held for the review inbox.
-      const { findings_save: marker, ...audit } = input as typeof input & { findings_save?: unknown };
+      const { findings_save: marker, visual_audit, ...audit } = input as typeof input & {
+        findings_save?: unknown; visual_audit?: z.output<typeof visualAuditSchema>
+      };
       return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
-        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined)),
+        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), visual_audit),
         extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
@@ -5497,7 +5501,8 @@ async function invokeOpenFullTextMcp(
   runtime?: AcquireOpenFullTextRuntime,
   // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
   gemini = false,
-  decisionMap = false
+  decisionMap = false,
+  visualInput?: z.output<typeof visualAuditSchema>
 ): Promise<CallToolResult> {
   const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
@@ -5587,7 +5592,18 @@ async function invokeOpenFullTextMcp(
   const completedLead = operationId === "acquire_open_full_text" &&
     (result.body as { status?: string }).status === "possibly_useful_lead" && !failedLead &&
     canSignFullTextLead(result.body as Parameters<typeof canSignFullTextLead>[0]);
-  const receipt = openFullTextResearchReceipt(operationId, result.body);
+  // Both fresh and reused audits reach this point after the ordinary source checks, before signing or staging.
+  let visual: VisualSummary | undefined;
+  if (operationId === STUDY_AUDIT_TOOL &&
+      (result.body as {status?:string}).status === "source_linked_study_audit_validated") {
+    const handle = (body as {document_handle:string}).document_handle;
+    const doc = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle);
+    if (!doc) return {isError:true,content:[{type:"text",text:"Reacquire the expired study handle."}]};
+    const checked = await checkVisualAudit(handle,doc,visualInput,acquireStudyVisual);
+    if ("pending" in checked) return checked.pending;
+    visual = checked.summary;
+  }
+  const receipt = openFullTextResearchReceipt(operationId, result.body, visual);
   const output = result.body as Parameters<typeof canSignFullTextLead>[0] & Parameters<typeof failedPrimaryRoutes>[0];
   const failed = failedPrimaryRoutes(output);
   const routeNames: Record<string, string> = { europe_pmc: "Europe PMC", unpaywall: "Unpaywall", owner_library: "the owner library" };
@@ -5630,6 +5646,7 @@ async function invokeOpenFullTextMcp(
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
     openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    (visual ? " " + visual.note : (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
@@ -5725,7 +5742,7 @@ function hasFailedFullTextSource(body: unknown): boolean {
   return hasFailedFullTextAcquisition(body as Parameters<typeof hasFailedFullTextAcquisition>[0]);
 }
 
-function openFullTextResearchReceipt(operationId: string, body: unknown): string | undefined {
+function openFullTextResearchReceipt(operationId: string, body: unknown, visual?: VisualSummary): string | undefined {
   const output = body as {
     status?: string;
     requested_doi?: string;
@@ -5796,6 +5813,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
       host: new URL(source.canonical_url).hostname
     } : {}),
     ...(kind === "full_text_read" ? {} : { status: output.audit_receipt?.audit_status ?? "validated" }),
+    ...(kind === "study_audit" && visual ? { vis:visual.vis, vref:visual.vref, vlim:visual.vlim || undefined } : {}),
     ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {}),
     // W49 (bug reports 103, 119 and 134): the areas the audit marked limitation_identified (lim) or unclear (unc), and a
     // program the paper does not describe (pnd), for the final check (audit-limits.ts). The fresh audit and the
