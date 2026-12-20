@@ -115,15 +115,15 @@ describe("the save with the privacy reading on", () => {
     expect(read[0]).toEqual(dossierReadingTexts(researchDossierInputSchema.parse(DOSSIER)));
   });
 
-  it("stores nothing after a refusal, final for the research, or when the reading cannot be made", async () => {
+  it("stores nothing after a refusal or when the reading cannot be made", async () => {
     const refused = new InMemoryResearchDossierStore();
     const refusal = await saveResearchDossier(refused, request(async () =>
       ({ status: "refuse", reason: "personal_health_story", path: "findings[0].applies_to" })));
     expect(refusal?.disposition).toEqual({ status: "insufficient", reason: "privacy_reading",
       problems: [{ path: "findings[0].applies_to", rule: "privacy_reading_personal_health_story" }],
       explanations: { privacy_reading_personal_health_story: "AskRigor's privacy reading found personal health story, " +
-        "which refuses the dossier for good in this research" } });
-    expect(refusal?.note).toContain("A privacy refusal is final for this research");
+        "which blocks this submission" } });
+    expect(refusal?.note).toContain("verified false positive");
     expect(refused.snapshot()).toEqual([]);
     for (const [reader, reason] of [
       [async () => ({ status: "unavailable", reason: "timeout" }) as const, "privacy_reading_timeout"],
@@ -180,6 +180,8 @@ describe("the reading on the research planner's API path", () => {
     expect(Object.values(PRICES).every(({ input }) => input >= PRICES[body.model]!.input)).toBe(true);
     expect(body.max_tokens).toBe(DOSSIER_PRIVACY_READING_LIMITS.outputTokens);
     expect(body.system).toEqual([{ type: "text", text: DOSSIER_PRIVACY_READING_RUBRIC }]);
+    expect(DOSSIER_PRIVACY_READING_RUBRIC).toContain("clearly describes the stimulus itself");
+    expect(DOSSIER_PRIVACY_READING_RUBRIC).toContain("Refuse any actual viewer's or household's personal story");
     expect(body).not.toHaveProperty("tools");
     expect(JSON.parse(body.messages[0]!.content as string)).toEqual({ texts: TEXTS });
     // The day's spending record is the planner's: the reading's real cost at its list price, after its hold settles.
@@ -319,7 +321,7 @@ describe("finalize_research with the reading on", () => {
     expect(refused.structured.research_dossier).toEqual({ status: "insufficient", reason: "privacy_reading",
       problems: [{ path: "findings[0].claim", rule: "privacy_reading_relative_or_household" }],
       explanations: { privacy_reading_relative_or_household: "AskRigor's privacy reading found relative or household, " +
-        "which refuses the dossier for good in this research" } });
+        "which blocks this submission" } });
     expect(refused.store.snapshot()).toEqual([]);
     const plannerOff = await finalizeWith({ reading: true, planner: plannerWith() });
     expect(plannerOff.structured.research_dossier).toEqual({ status: "unavailable", reason: "privacy_reading_off" });
