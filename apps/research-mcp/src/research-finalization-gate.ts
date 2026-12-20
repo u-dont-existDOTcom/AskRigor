@@ -3887,14 +3887,15 @@ export function finalizeResearch(
         if (linkHoldsDoi(url) && !keyLinked(url)) noteInexact(label, url);
         continue;
       }
-      if (keyPapers.has(paper) || linkedReadings.length >= LINKED_READINGS_SHOWN) continue;
+      if (keyPapers.has(paper)) continue;
+      restrictVisuals(paper,paper);
+      if (linkedReadings.length >= LINKED_READINGS_SHOWN) continue;
       const linkIds = linkedPapers.identifiers(paper);
       const linkPages = linkedPapers.pages(linkIds);
       const names = [...linkIds, ...linkPages.keys()];
       if (names.some((name) => listed.has(name))) continue;
       // Greptile's review of 12 Nov 2026: a linked study a lead alone found partly readable is found, not read
       // (linkedReading), where it used to get "abstract only" or "part of the text read".
-      restrictVisuals(paper,paper);
       const shown = receiptReadings(paperReceipts({ linkIds, linkPages }), checkedInAtlas(paper));
       const deepest = deepestShown(shown);
       // A bare doi.org address whose DOI no receipt names may hold the text after it (a table's "|", an italic "_", a

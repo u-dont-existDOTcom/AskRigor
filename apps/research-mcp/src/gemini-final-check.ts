@@ -1,3 +1,4 @@
+import { visualDepth } from "./actions/visual-audit.js";
 import { createHash } from "node:crypto";
 
 import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
@@ -76,7 +77,7 @@ function covers(range: ByteRange, received: ByteRange[]): boolean {
 }
 
 function completedFullText(receipts: RunReceipt[]) {
-  const evidence: SourceEvidence[] = [];
+  const evidence: Array<SourceEvidence & { restrictions:string[] }> = [];
   const documents = new Map<string, RunReceipt[]>();
   for (const receipt of receipts) {
     const fullText = receipt.fullText;
@@ -90,8 +91,14 @@ function completedFullText(receipts: RunReceipt[]) {
     const end = terminal?.fullText?.range?.[1];
     const pages = related.flatMap(({ fullText }) => fullText?.range === undefined ? [] : [fullText.range]);
     if (terminal === undefined || end === undefined || !covers([0, end], pages)) continue;
-    const audited = related.some(({ fullText, started }) => fullText?.audited === true && started >= terminal.issued);
-    evidence.push(...(terminal.sources ?? []).map((source): SourceEvidence => ({ ...source, depth: audited ? "audited" : "full" })));
+    const audits = related.filter(({fullText,started}) => fullText?.audited && started >= terminal.issued);
+    const studies = audits.flatMap(({tool,fullText}) => tool === "validate_study_method_audit" && fullText?.visual
+      ? [{kind:"study_audit",claims:fullText.visual}] : []);
+    const depth = visualDepth(studies);
+    const audited = audits.some(r=>r.tool === "validate_review_method_audit") || (studies.length > 0 && !depth.missing);
+    for (const source of terminal.sources ?? []) {
+      evidence.push({ ...source, depth: audited ? "audited" : "full", restrictions:depth.restrictions });
+    }
   }
   return evidence;
 }
@@ -187,6 +194,8 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     seen.add(token);
   }
   const fullText = completedFullText(receipts);
+  const visualLimits = fullText.flatMap(({ids,restrictions}) =>
+    restrictions.map(limit=>({sources:ids,limit})));
   const sources = [...receipts.flatMap(({ sources }) => sources ?? []), ...fullText];
   const byIdentity = new Map<string, SourceEvidence[]>();
   for (const source of sources) {
@@ -237,9 +246,11 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
     status: passed ? "passed" : "blocked", relay, matched_source_links: matched.size,
     draft_sha256: createHash("sha256").update(input.answer_draft).digest("hex"), problems,
     refused_receipts: refused, unmatched_links: unmatched,
-    notes: { sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
+    notes: { ...(visualLimits.length ? {visual_limits:visualLimits} : {}), sections: sections.coverage, unknown_sections: sections.unknown, module_steps: sections.moduleSteps,
       failed_routes: failed, externally_supplied_full_text: receipts.some(({ fullText }) => fullText?.external === true) },
-    instruction: passed ? "Send the checked draft and relay the check line. Disclose material limits in the answer."
+    instruction: passed ? visualLimits.length
+      ? "Apply notes.visual_limits beside each affected conclusion. Withhold contradicted claims and recheck any changed draft."
+      : "Send the checked draft and relay the check line. Disclose material limits in the answer."
       : "Fix each problem and check the revised draft. If it still cannot pass, relay the failure line.",
   });
 }

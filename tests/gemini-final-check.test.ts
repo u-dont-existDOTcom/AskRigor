@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 
 import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
-import { describe, expect, it } from "vitest";
+import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { describe, expect, it, vi } from "vitest";
 
 import { finalizeGeminiResearch } from "../apps/research-mcp/src/gemini-final-check.js";
 import { geminiResultEvidence } from "../apps/research-mcp/src/gemini-result-evidence.js";
@@ -176,10 +177,15 @@ describe("Gemini's two read-only final checks", () => {
     }, false);
     const middle = run.sign("continue_open_full_text", page(2), 100);
     const terminal = run.sign("continue_open_full_text", page(3, true), 150);
-    const audit = run.sign("validate_study_method_audit", geminiResultEvidence("validate_study_method_audit", {}, {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET",binding.secret);
+    const evidence = (handle:string) => geminiResultEvidence("validate_study_method_audit", {}, {
+      research_receipt: issueResearchReceipt("study_audit",{id:doi,handle,vis:"discrepant",vlim:"3/B discrepant",vref:"c".repeat(64)},binding),
       status: "source_linked_study_audit_validated",
       coverage_receipt: { ...firstArgs.coverage_receipt, audit_validated: true, full_text_read_to_exhaustion: true },
-    }, false), 200);
+    }, false);
+    const audit = run.sign("validate_study_method_audit",evidence("test-doc"),200);
+    const wrong = run.sign("validate_study_method_audit",evidence("other-doc"),200);
+    vi.unstubAllEnvs();
     const full = { key_sources: [{ id: doi, url, depth: "full", quote }] } as const;
     const audited = { key_sources: [{ id: doi, url, depth: "audited", quote }] } as const;
     const validate = (tokens: string[], declaration: typeof full | typeof audited) => check(run.token, tokens, { key_sources: [...declaration.key_sources] });
@@ -190,7 +196,13 @@ describe("Gemini's two read-only final checks", () => {
     }
     expect((await validate([terminal, first, middle], full)).structuredContent).toMatchObject({ status: "passed" });
     expect((await validate([terminal, first, middle], audited)).structuredContent).toMatchObject({ status: "blocked" });
-    expect((await validate([terminal, first, middle, audit], audited)).structuredContent).toMatchObject({ status: "passed" });
+    const old = run.sign("validate_study_method_audit",{fullText:{document:page(3,true).fullText!.document,audited:true}},200);
+    for (const invalid of [wrong,old]) {
+      expect((await validate([terminal,first,middle,invalid],audited)).structuredContent).toMatchObject({status:"blocked"});
+    }
+    expect((await validate([terminal, first, middle, audit], audited)).structuredContent).toMatchObject({
+      status:"passed", notes:{visual_limits:[{limit:expect.stringContaining("3/B discrepant")}]}
+    });
   });
 
   it("distinguishes failed routes and an exhausted externally supplied copy", async () => {

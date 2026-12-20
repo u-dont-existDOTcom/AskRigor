@@ -1,3 +1,5 @@
+import { researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
+import { visualDepth } from "./actions/visual-audit.js";
 import { evidenceDigest, type GeminiRunTool, type ResultEvidence, type SourceDepth, type SourceEvidence } from "./gemini-run-receipts.js";
 import { sourceIdentifier, sourceUrl, sourceUrlDigest } from "./gemini-source-identity.js";
 import { youtubeCommunityAuditOutputSchema } from "./youtube-community-audit.js";
@@ -54,9 +56,16 @@ function fullTextResult(tool: GeminiRunTool, body: Fields): ResultEvidence {
   if (handle === undefined || hash === undefined) return { failed };
   const document = evidenceDigest(JSON.stringify([handle, hash]));
   if (tool === "validate_study_method_audit" || tool === "validate_review_method_audit") {
-    return coverage.audit_validated === true && coverage.full_text_read_to_exhaustion === true &&
-      (body.status === "source_linked_study_audit_validated" || body.status === "source_linked_review_audit_validated")
+    if (coverage.audit_validated !== true || coverage.full_text_read_to_exhaustion !== true) return {};
+    if (tool === "validate_review_method_audit") return body.status === "source_linked_review_audit_validated"
       ? { fullText: { document, audited: true } } : {};
+    const secret = researchReceiptSecretFromEnv();
+    if (body.status !== "source_linked_study_audit_validated" || !secret || typeof body.research_receipt !== "string") return {};
+    // Bind the slim receipt to the same server-issued audit before the ordinary token is removed.
+    const proof = verifyResearchReceipt(body.research_receipt,{secret});
+    if (!proof.ok || proof.kind !== "study_audit" || proof.claims.handle !== handle || visualDepth([proof]).missing) return {};
+    const {vis,vref,vlim} = proof.claims;
+    return { fullText: { document, audited:true, visual:{vis:String(vis),vref:String(vref),vlim:text(vlim) ?? ""} } };
   }
   const end = integer(coverage.source_segments_retrieved_cumulative);
   const total = integer(coverage.source_segment_count);
