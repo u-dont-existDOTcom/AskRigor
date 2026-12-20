@@ -205,6 +205,9 @@ describe("findings library save", () => {
       expect(reply.structuredContent).toEqual(declined);
       const message = JSON.stringify(reply.content);
       expect(message).toContain("exact checked card from this run");
+      expect(message).toContain("Never repeat a pass on an unchanged draft in the same turn");
+      expect(message).toContain("On a later authorized save request");
+      expect(message).toContain("recheck if the receipt is missing or expired");
       expect(message).toContain("resubmit finalize_research");
       expect(message).toContain("only as authorized");
       expect(message).not.toContain("rr1~");

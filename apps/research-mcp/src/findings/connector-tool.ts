@@ -26,7 +26,8 @@ export const FINDINGS_RECEIPT_RECOVERY =
   "finalization_receipt for the exact checked card from this run. If none is available, resume the matching " +
   "check on this account. Keep any findings_save off choice. If stopped, report the blocker and do not " +
   "retry this turn. Follow full_research_next when present. Never repeat a pass on an unchanged draft " +
-  "just to get a receipt. For not_ready, finish next_steps. Repeat missing or expired retrievals only as " +
+  "in the same turn. On a later authorized save request, recover the matching record and recheck if the receipt " +
+  "is missing or expired. For not_ready, finish next_steps. Repeat missing or expired retrievals only as " +
   "authorized. After repairs, resubmit finalize_research with the earlier valid receipts and any new ones. " +
   "Use round_token only within the same turn. Save only after a pass, with permission for this card and saving enabled.";
 

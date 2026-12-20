@@ -1362,18 +1362,22 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // or let an honest second entry for the same study hide a conflicting one. Leave other studies intact.
   if (readingShape !== undefined && Array.isArray(normalized.source_reading)) {
     const conflicts = new Set<string>();
+    const exact = new Set<string>();
     for (const [i, entry] of normalized.source_reading.entries()) {
       if (typeof entry?.source !== "string") continue;
       for (const [field, extra] of [["reading", "read_depth"], ["quote", "answer_quote"]] as const) {
         if (Object.hasOwn(entry, field) && Object.hasOwn(entry, extra) && entry[field] !== entry[extra]) {
           conflicts.add(normalizeIdentifier(entry.source));
+          exact.add(entry.source.trim());
           notes.push(`source_reading[${i}]: ${field} and ${extra} disagree. Left out all readings of this source. Check the source and draft, then give one account.`);
         }
       }
     }
     const clean = salvaged as { source_reading?: SourceReadingQuote[] } | undefined;
     if (conflicts.size && clean?.source_reading) {
-      clean.source_reading = clean.source_reading.filter(line => !conflicts.has(normalizeIdentifier(line.source)));
+      // Own-account links and markers are exact, including the fragment. Key studies use normalized IDs.
+      clean.source_reading = clean.source_reading.filter(line => isOwnReading(line.reading)
+        ? !exact.has(line.source.trim()) : !conflicts.has(normalizeIdentifier(line.source)));
     }
   }
   const parsed = runtime.safeParse(salvaged);

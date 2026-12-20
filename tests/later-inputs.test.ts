@@ -586,7 +586,8 @@ describe("later_inputs (owner answer 189a)", () => {
         for (const phrase of ["finalization_receipt", "already saved", "unconfirmed", "from this run", "not_ready",
           "next_steps", "resubmit finalize_research", "earlier valid receipts", "new ones", "stopped",
           "round_token only within the same turn", "saving enabled", "do not retry this turn", "full_research_next",
-          "Never repeat a pass on an unchanged draft", "Keep any findings_save off choice"]) {
+          "Never repeat a pass on an unchanged draft in the same turn", "Keep any findings_save off choice",
+          "On a later authorized save request", "recheck if the receipt is missing or expired"]) {
           expect(error.message).toContain(phrase);
         }
         expect(JSON.stringify(response)).not.toContain("privateMarker");
