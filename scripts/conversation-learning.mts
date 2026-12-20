@@ -1,11 +1,11 @@
 // Offline only. No provider, account, database, lesson queue or protocol writes.
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
-import { binding, isolatedAnswers, rejectRetrieval } from "./conversation-learning-isolation.mts";
+import { binding, isolatedAnswers, rejectRetrieval, RetrievalReferenceError } from "./conversation-learning-isolation.mts";
 // The existing blinded judge exports these two pure helpers separately from its live CLI.
 // @ts-expect-error The existing JavaScript judge has no type declarations.
 import { redactArmIdentity, swapOrder } from "../evaluation/instruction-optimization/judge/judge-claude.mjs";
@@ -63,7 +63,6 @@ const rubric = "Judge only the supplied evidence. No retrieval, archived answers
   "cite the checked evidence and how it changes the conclusion in verified_decisive_gain. Otherwise use null.";
 
 function runs({ seed, design }: Manifest) {
-  rejectRetrieval(design);
   const { methods, cases, conditions } = design;
   requireUnique(["baseline", "review", "diagnostic", ...methods.map(m => m.id)]);
   requireUnique(methods.map(m => m.general_lesson));
@@ -118,12 +117,13 @@ function comparisons(manifest: Manifest, answers: unknown) {
   return { results, pairs };
 }
 
-function summarize(manifest: Manifest, answers: unknown, grades: unknown) {
-  rejectRetrieval(grades);
-  const { results, pairs } = comparisons(manifest, answers);
+function summarize(manifest: Manifest, { results, pairs }: ReturnType<typeof comparisons>, grades: unknown) {
   const judgments = complete(z.array(gradeSchema).parse(grades), pairs.map(pair => pair.packet.id));
   const outcomes = pairs.map(({ candidate, control, packet, candidateSide }) => {
     const grade = judgments.get(packet.id)!;
+    if (packet.A === packet.B && (grade.winner !== "tie" || !isDeepStrictEqual(grade.A, grade.B))) {
+      throw new Error("Identical displayed answers require a tie and identical checks.");
+    }
     const result = grade.winner === "tie" ? "tie" : grade.winner === candidateSide ? "win" : "loss";
     return {
       caseId: candidate.caseId, kind: candidate.kind, candidate: candidate.arm, against: control.arm,
@@ -164,7 +164,9 @@ function summarize(manifest: Manifest, answers: unknown, grades: unknown) {
 }
 
 function load(path: string): unknown {
-  return JSON.parse(readFileSync(path, "utf8"));
+  const value: unknown = JSON.parse(readFileSync(path, "utf8"));
+  rejectRetrieval(value);
+  return value;
 }
 function write(dir: string, name: string, value: unknown) {
   writeFileSync(join(dir, name), JSON.stringify(value, null, 2) + "\n", { flag: "wx", mode: 0o600 });
@@ -172,6 +174,17 @@ function write(dir: string, name: string, value: unknown) {
 function packets(dir: string, list: { id: string }[]) {
   mkdirSync(dir, { mode: 0o700 });
   for (const packet of list.sort(byId)) write(dir, packet.id + ".json", packet);
+}
+
+function verifyPackets(dir: string, expected: { id: string }[]) {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files = new Set(entries.filter(entry => entry.isFile()).map(entry => entry.name));
+  if (entries.length !== expected.length || expected.some(packet => {
+    const name = packet.id + ".json";
+    return !files.has(name) || !isDeepStrictEqual(load(join(dir, name)), packet);
+  })) {
+    throw new Error("Changed, missing or unexpected packet. Discard this trial.");
+  }
 }
 
 export function run(action: string, dir: string, file: string) {
@@ -184,10 +197,20 @@ export function run(action: string, dir: string, file: string) {
 
     return;
   }
+  if (existsSync(join(dir, "blocked.json"))) throw new Error("Discard this blocked trial. Prepare fresh packets.");
+  try {
+    continueTrial(action, dir, file);
+  } catch (error) {
+    if (error instanceof RetrievalReferenceError) write(dir, "blocked.json", { reason: "retrieval_reference" });
+    throw error;
+  }
+}
+
+function continueTrial(action: string, dir: string, file: string) {
   const manifest = manifestSchema.parse(load(join(dir, "private.json")));
   const prompts = runs(manifest).map(job => job.packet).sort(byId);
+  verifyPackets(join(dir, "prompts"), prompts);
   const receiptPath = join(dir, "isolation.json");
-  if (existsSync(join(dir, "blocked.json"))) throw new Error("Discard this blocked trial. Prepare fresh packets.");
   if (action === "isolate") {
     write(dir, "started.json", { started: true });
     const trial = isolatedAnswers(file, prompts, (packet, reason) => write(dir, "blocked.json", { packet, reason }));
@@ -199,12 +222,13 @@ export function run(action: string, dir: string, file: string) {
   if (!existsSync(receiptPath)) throw new Error("An isolated run is required. Manual answers are not accepted.");
   const receipt = z.object({ image: text }).passthrough().parse(load(receiptPath));
   const answers = z.array(answerSchema).parse(load(action === "blind" ? file : join(dir, "private-answers.json")));
-  rejectRetrieval(answers);
-  if (!isDeepStrictEqual(receipt, binding(receipt.image, prompts, answers))) {
+  if (!isDeepStrictEqual(receipt, binding(receipt.image, prompts, answers)) ||
+      !isDeepStrictEqual(load(join(dir, "isolated-answers.json")), answers)) {
     throw new Error("Changed evidence, protocol, model record or answer. Discard this trial.");
   }
+  const comparison = comparisons(manifest, answers);
+  const list = comparison.pairs.map(pair => pair.packet);
   if (action === "blind") {
-    const list = comparisons(manifest, answers).pairs.map(pair => pair.packet);
     write(dir, "private-answers.json", answers);
     packets(join(dir, "pairs"), list);
     const empty = { errors: null, omissions: null, harm: null, unnecessary_work: null };
@@ -213,7 +237,8 @@ export function run(action: string, dir: string, file: string) {
     return;
   }
   if (action !== "score") throw new Error("Unknown operation.");
-  const report = summarize(manifest, answers, load(file));
+  verifyPackets(join(dir, "pairs"), list);
+  const report = summarize(manifest, comparison, load(file));
   write(dir, "report.json", { isolation: receipt, ...report });
 }
 

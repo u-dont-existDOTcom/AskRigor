@@ -1,12 +1,14 @@
 # Can a follow-up improve an opening answer?
 
-This offline exercise separates a useful question someone asked later from a way to discover it earlier. An operator runs the answers and an independent reviewer grades them. The tool prepares packets and compares their results. It has no provider calls, account access or way to activate a rule.
+This offline exercise separates a useful question someone asked later from a way to discover it earlier. An operator runs the answers and independent reviewers grade them. The tool prepares packets and compares their results. It has no provider calls, account access or way to activate a rule.
 
 ## Try it with invented cases
 
-From the repository root after installing the existing dependencies, run
+From a clean checkout, use Node 24 at the repository root. Build the workspace packages before invoking the script directly.
 
 ```sh
+npm ci
+npm run build
 npm run test:run -- tests/conversation-learning-evaluation.test.ts
 tool=scripts/conversation-learning.mts
 private=$(mktemp -d)
@@ -30,6 +32,8 @@ A normal AskRigor session can look up previous findings, including checked sourc
 
 Run `prepare` in a new private directory as above. Only the runner can supply answers for scoring. The model must be an independently reviewed local Docker image with an offline adapter, local weights and no embedded Atlas data, prior answers, account credentials, volumes, other context or retrieval index. Review its provenance before use. Use the full immutable local image ID. The image is an operator choice, never a field of a submission. No image is downloaded. Set the same model, settings, evidence and limits for all arms.
 
+Verify that `/var/run/docker.sock` serves a trusted local Linux Docker daemon. The runner pins this socket for inspection, execution and cleanup. Each Docker command uses a fresh empty configuration to exclude the operator's saved contexts and proxies. A host that forwards the socket elsewhere is unsuitable.
+
 ```sh
 # LOCAL_MODEL_IMAGE_ID is the reviewed sha256:... image ID.
 node "$tool" isolate "$trial" "$LOCAL_MODEL_IMAGE_ID"
@@ -38,11 +42,15 @@ node "$tool" blind "$trial" "$trial/isolated-answers.json"
 
 One fresh read-only container per answer receives one JSON object on standard input. The fields are `protocol` (the local core HRP and universal sections plus the isolation instruction), `opening` (including the supplied evidence), `instruction` (empty for the baseline), and `max_words`. The adapter prints exactly one JSON object with a single string field `answer`. Input and output use UTF-8. The adapter must work as an unprivileged user with only scratch space in /tmp. No network, MCP server, host files, tools or account settings enter the container. There is no shared session. Only the diagnostic arm sees the pivotal question. This evaluates the protocol with fixed evidence. It cannot establish performance of live source discovery.
 
-A tool request on the output channel is never executed. A detected retrieval reference, tool request, invalid answer, timeout or worker failure stops the run. When a worker fails, `blocked.json` records the packet ID and reason without the payload. Start again in a new directory. Network isolation also prevents direct network access. It does not record every attempted system call. The runner checks the protocol, packet and answer hashes again before masking and scoring. This catches accidental edits, not a dishonest operator with write access. A manual answer, a regular connector answer or a claim that the Atlas was off is insufficient. If there is no eligible offline model, keep the case for future testing.
+A tool request on the output channel is never executed. A detected retrieval reference, tool request, invalid answer, timeout or worker failure stops the run. A worker failure records the packet ID and reason in `blocked.json`. A retrieval reference discovered during masking or grading also blocks the entire trial, even if the text is later removed. Neither kind of block stores the payload. Start again with independent cases in a new directory. Network isolation prevents direct network access. It does not record every attempted system call.
+
+Keep the original `prompts/` and `pairs/` files in place. The runner checks the prepared prompts before running any workers, rechecks protocol, packet and answer hashes before masking and scoring, and compares the saved grading packets with the regenerated questions, rubric and ordered answers. These checks catch accidental local edits. They cannot establish what a reviewer saw in a separate copy or detect a dishonest operator who can rewrite the files. A manual answer, a regular connector answer or a claim that the Atlas was off is insufficient. If there is no eligible offline model, keep the case for future testing.
 
 ## Grade and compare
 
-Give the reviewer one file from `pairs/` at a time with the corresponding blank row from `grades.template.json`. Never send the key. The existing instruction-optimization judge's helpers vary answer order and mask some protocol labels. Check for residual identity clues. Have the reviewer check the original evidence, record a winner (`A`, `B`, `tie`), explain it and complete both checklists. Reserve `verified_decisive_gain` for a winner whose improvement changes a conclusion, with the evidence that confirms it. Otherwise use null. Save the completed rows as an array.
+Assign each reviewer at most one pair for a given opening. For a model reviewer, use a fresh offline context without memory for each pair. A reviewer who sees several pairs for the same case can recognize repeated answers. In a case with a diagnostic question, the baseline appears most often and the diagnostic answer appears only once.
+
+Give the reviewer the unchanged file from `pairs/` and its blank row from `grades.template.json`. Never send the key. The existing instruction-optimization judge's helpers vary answer order and mask some protocol labels. Check for residual identity clues and any change in meaning caused by masking. Have the reviewer check the original evidence, record a winner (`A`, `B`, `tie`), explain it and complete both checklists. Identical displayed answers require a tie and identical checks. Reserve `verified_decisive_gain` for a winner whose improvement changes a conclusion, with the evidence that confirms it. Otherwise use null. Save the completed rows as an array.
 
 ```sh
 node "$tool" score "$trial" "$private/grades.json"

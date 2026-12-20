@@ -1,7 +1,9 @@
 // Evaluation only. No dependency on the live service, its account, lookups or stores.
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { protocolSections, type ProtocolName } from "@askrigor/protocol";
 import { z } from "zod";
@@ -29,12 +31,22 @@ function instructions() {
   return [core("universal", "Universal_Instructions.xml"), core("hrp", "HRP_Full.xml"), boundary].join("\n");
 }
 
-// Reject obvious cached references in the design, generated answers and grading explanations.
+export class RetrievalReferenceError extends Error {}
+
+// Scan keys and values before JSON escaping can hide a word boundary after a newline or tab.
 // A reviewer still has to verify that the evidence was independently prepared.
 export function rejectRetrieval(value: unknown) {
-  const content = JSON.stringify(value).normalize("NFKC").replaceAll("\\/", "/");
-  if (/askrigor\s*\.\s*com\/|\/atlas(?:[/?#]|\b)|\b[PF]-\d{4,}\b|\batlas[ _-](?:lookup|checked|reuse|finding|receipt)|search_research_frontiers|\bresearch_receipt\b/iu.test(content)) {
-    throw new Error("Atlas or saved research reference found. Exclude the whole trial and use independent cases.");
+  const pending = [value];
+  while (pending.length) {
+    const item = pending.pop();
+    if (item && typeof item === "object") {
+      for (const [key, child] of Object.entries(item)) pending.push(key, child);
+    } else if (typeof item === "string") {
+      const content = item.normalize("NFKC").replaceAll("\\/", "/");
+      if (/askrigor\s*\.\s*com\/|\/atlas(?:[/?#]|\b)|\b[PF]-\d{4,}\b|\batlas[ _-](?:lookup|checked|reuse|finding|receipt)|search_research_frontiers|\bresearch_receipt\b/iu.test(content)) {
+        throw new RetrievalReferenceError("Atlas or saved research reference found. Exclude the whole trial and use independent cases.");
+      }
+    }
   }
 }
 
@@ -48,9 +60,15 @@ export function binding(modelImage: string, packets: Packet[], results: Observat
 }
 
 function docker(args: string[], seconds: number, input?: string) {
-  // No shell, no forwarded environment in the container, no mounts and no automatic pulls.
-  return spawnSync("docker", args, { input, encoding: "utf8", timeout: seconds * 1000, maxBuffer: 512_000,
-    stdio: ["pipe", "pipe", "ignore"], env: { PATH: process.env.PATH, HOME: process.env.HOME } });
+  // A Docker context can select a remote daemon, and the CLI can forward configured proxies.
+  const home = mkdtempSync(join(tmpdir(), "askrigor-docker-"));
+  try {
+    return spawnSync("docker", args, { input, encoding: "utf8", timeout: seconds * 1000, maxBuffer: 512_000,
+      stdio: ["pipe", "pipe", "ignore"], env: { PATH: process.env.PATH, HOME: home, DOCKER_CONFIG: home,
+        DOCKER_HOST: "unix:///var/run/docker.sock" } });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 }
 
 function cleanImage(id: string) {

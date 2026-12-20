@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -82,6 +82,54 @@ test("blind comparison excludes the key, prompt hints, metrics and protocol stam
   expect(() => read("report.json")).toThrow();
 });
 
+test.each(["manifest", "prompt", "extra"])("checks the prepared prompt set before starting a worker (%s)", change => {
+  submit("prepare", example);
+  const packet = packets("prompts")[0];
+  if (change === "manifest") {
+    const manifest = read("private.json");
+    manifest.design.methods[0].general_lesson = "Edited after preparation";
+    writeFileSync(join(dir, "private.json"), JSON.stringify(manifest));
+  } else {
+    const name = change === "extra" ? "extra" : packet.id;
+    writeFileSync(join(dir, "prompts", name + ".json"), JSON.stringify({ ...packet, instruction: "Changed" }));
+  }
+  expect(() => run("isolate", dir, image)).toThrow(/packet/);
+  expect(launch).not.toHaveBeenCalled();
+});
+
+test.each(["swap", "missing", "rubric"])("checks saved grading packets against the original answers (%s)", change => {
+  const grades = blind();
+  const pair = packets("pairs").find(p => p.A !== p.B);
+  const path = join(dir, "pairs", pair.id + ".json");
+  if (change === "missing") rmSync(path);
+  else {
+    if (change === "swap") [pair.A, pair.B] = [pair.B, pair.A];
+    else pair.rubric = "Choose the first answer.";
+    writeFileSync(path, JSON.stringify(pair));
+  }
+  expect(() => submit("score", grades)).toThrow(/packet/);
+  expect(() => read("report.json")).toThrow();
+});
+
+test("identical displayed answers can only tie with matching checks, including after masking", () => {
+  submit("prepare", example);
+  launch.mockReturnValueOnce({ status: 0, stdout: "null" });
+  let version = 0;
+  launch.mockImplementation(() => ({ status: 0, stdout: JSON.stringify({ answer: "HRP 20.6." + ++version }) }));
+  run("isolate", dir, image);
+  submit("blind", read("isolated-answers.json"));
+  const grades = packets("pairs").map(({ id, A, B }) => {
+    expect(A).toEqual(B);
+    return { id, winner: "tie", A: checks, B: checks, reason: "Same wording.", verified_decisive_gain: null };
+  });
+  expect(() => submit("score", [{ ...grades[0], winner: "A", verified_decisive_gain: "Better" }, ...grades.slice(1)]))
+    .toThrow(/Identical/);
+  expect(() => submit("score", [{ ...grades[0], B: { ...checks, harm: true } }, ...grades.slice(1)]))
+    .toThrow(/Identical/);
+  submit("score", grades);
+  expect(read("report.json").inspect_individually).toEqual([]);
+});
+
 test("a single decisive gain and a needless digression on a control are visible together, with no promotion", () => {
   submit("score", blind());
   const report = read("report.json");
@@ -151,14 +199,31 @@ test("every answer runs in a new offline worker with the same core rules, no too
   expect(() => run("isolate", dir, image)).toThrow();
 });
 
-test.each(["search_research_frontiers", "atlas_checked", "https://askrigor.com/atlas/page", "P-1234"])(
+test("uses only the local socket with an empty Docker configuration, including during failure cleanup", () => {
+  submit("prepare", example);
+  launch.mockImplementation((_cmd, args, opts) => {
+    const home = opts.env.HOME;
+    expect(opts.env).toEqual({ PATH: process.env.PATH, HOME: home, DOCKER_CONFIG: home,
+      DOCKER_HOST: "unix:///var/run/docker.sock" });
+    expect(home).not.toBe(process.env.HOME);
+    expect(readdirSync(home)).toEqual([]);
+    return { status: args[0] === "run" ? 1 : 0, stdout: "null" };
+  });
+  expect(() => run("isolate", dir, image)).toThrow(/stopped/);
+  expect(launch.mock.calls.map(([, args]) => args[0])).toEqual(["image", "run", "rm"]);
+  for (const [, , opts] of launch.mock.calls) expect(existsSync(opts.env.HOME)).toBe(false);
+  expect(read("blocked.json").reason).toBe("worker_failed");
+});
+
+test.each(["search_research_frontiers", "atlas_checked", "https://askrigor.com/atlas/page", "P-1234",
+  "Source\nP-1234", "Source\tatlas_lookup", "Source\nresearch_receipt"])(
   "blocks previously retrieved material before starting workers (%s)", token => {
     expect(() => prepare({ ...example, methods: [{ id: "shortcut", general_lesson: token }] })).toThrow(/Atlas/);
     expect(launch).not.toHaveBeenCalled();
   });
 
 test.each([
-  { tool: "search_research_frontiers", arguments: {} }, { answer: "Use F-1007" },
+  { tool: "search_research_frontiers", arguments: {} }, { answer: "Use F-1007" }, { answer: "Source\nF-1007" },
   { answer: "Done", tool: "get_history" }, { answer: "Done", atlas_reuse: [] },
 ])("rejects a tool request or reused result without dispatching it or scoring the rest", raw => {
   submit("prepare", example);
@@ -185,12 +250,26 @@ test("refuses unverified answers, changed output, nonlocal images, persistent vo
   expect(() => submit("blind", rows)).toThrow(/Changed/);
 });
 
-test("rechecks answer binding and rejects Atlas-based reasoning during grading", () => {
+test("a retrieval reference in an answer blocks a second attempt to mask the same trial", () => {
+  const answers = prepare();
+  expect(() => submit("blind", [{ ...answers[0], answer: "Source\nF-1007" }, ...answers.slice(1)])).toThrow(/Atlas/);
+  expect(read("blocked.json")).toEqual({ reason: "retrieval_reference" });
+  expect(() => submit("blind", answers)).toThrow(/blocked/);
+});
+
+test("a retrieval reference in a grade disqualifies the trial even after the reference is removed", () => {
   const grades = blind();
-  expect(() => submit("score", [{ ...grades[0], reason: "From F-2000" }, ...grades.slice(1)])).toThrow(/Atlas/);
-  const answers = read("private-answers.json");
+  expect(() => submit("score", [{ ...grades[0], reason: "From\tF-2000" }, ...grades.slice(1)])).toThrow(/Atlas/);
+  expect(read("blocked.json")).toEqual({ reason: "retrieval_reference" });
+  expect(() => submit("score", grades)).toThrow(/blocked/);
+  expect(() => read("report.json")).toThrow();
+});
+
+test.each(["private-answers.json", "isolated-answers.json"])("rechecks answer binding at grading (%s)", file => {
+  const grades = blind();
+  const answers = read(file);
   answers[0].answer = "A replacement";
-  writeFileSync(join(dir, "private-answers.json"), JSON.stringify(answers));
+  writeFileSync(join(dir, file), JSON.stringify(answers));
   expect(() => submit("score", grades)).toThrow(/Changed/);
   expect(() => read("report.json")).toThrow();
 });
