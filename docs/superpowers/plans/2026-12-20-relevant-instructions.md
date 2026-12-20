@@ -29,3 +29,11 @@ The GPT comparison used fresh isolated sessions after the first batch showed unr
 The server can verify what it sent. A signed starting rule cannot establish that the model chose every applicable safeguard. In a separate selection check, some clients missed one protocol's health safeguards or the AI evaluation check. A full batch and one question at a time also had different completion rates. A model that answers correctly with modules chosen by another reader cannot be assumed to choose those modules reliably. Check selection and delivery separately before deploying. Keep the existing release live pending review.
 
 The 18 questions are the paired observations. Four answers from one question are related. These single runs do not establish a consistent advantage or measure end-to-end research quality.
+
+## Follow-up on selection and individual rules
+
+- [ ] Let a client declare needs once. Resolve both protocols, give exact loads, keep plans separate from proof of delivery and test failures.
+- [ ] Check the previously missed combinations and new questions against actual server replies. Include a client that previously missed a safeguard.
+- [ ] Measure individual rules on fresh open answers with source choice, a fixed-evidence check and blind review. Keep Atlas out.
+
+A missed declaration, an incomplete load and a poor answer are three different failures. Test them separately. Preserve direct named requests and receipt provenance. Compare the same model with and without each rule, and report any disagreement between judges and any loss in answer quality. Keep private test materials out of the public tree.
