@@ -1181,10 +1181,13 @@ export function atlasErasedIntentPayload(
         acceptedWordingKey: ATLAS_ERASED_KEY,
       };
       break;
-    case "recheck":
+    case "recheck": {
       if (!subject) return undefined;
-      erased = { ...payload, cardWordingKey: ATLAS_ERASED_KEY, sources: withoutIntegrityText(payload.sources) };
+      // A recheck carries its citations outside content.research.
+      const { recordCitations: _removed, ...kept } = payload;
+      erased = { ...kept, cardWordingKey: ATLAS_ERASED_KEY, sources: withoutIntegrityText(payload.sources) };
       break;
+    }
     case "withdraw":
       if (!subject) return undefined;
       erased = { ...payload, note: ATLAS_ERASED_TEXT };

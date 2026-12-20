@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { opensYouTube, withoutFormatCharacters } from "./atlas-shown-text.js";
+
 export const ATLAS_RECORD_CITATIONS_PER_FINDING = 3;
 
 const field = (max: number) => z.string().trim().min(1).max(max);
@@ -21,6 +23,13 @@ const readReceiptSchema = z.object({
   text_digest: digest(32),
 }).strict();
 
+/** Record fields are kept verbatim. Named-video consent applies only to the separate signed link. */
+export function recordTextNamesYouTube(value: string): boolean {
+  const shown = withoutFormatCharacters(value).normalize("NFKC");
+  if (/(?:youtube(?:-nocookie)?\.com|youtu\.be|youtube\.googleapis\.com)/iu.test(shown)) return true;
+  return (shown.match(/(?:https?:)?\/\/[^\s<>"')]+/giu) ?? []).some(opensYouTube);
+}
+
 export const checkedAtlasRecordCitationSchema = atlasRecordCitationSchema.extend({
   evidence: z.discriminatedUnion("passage", [
     z.object({
@@ -35,7 +44,8 @@ export const checkedAtlasRecordCitationSchema = atlasRecordCitationSchema.extend
     }).strict(),
     z.object({ passage: z.literal("unread") }).strict(),
   ]),
-}).strict();
+}).strict().refine((record) => !atlasRecordCitationTexts(record, "").some(([, value]) => recordTextNamesYouTube(value)),
+  { message: "Record citations cannot contain YouTube links." });
 
 export const checkedAtlasRecordCitationsSchema = z.array(checkedAtlasRecordCitationSchema)
   .min(1).max(ATLAS_RECORD_CITATIONS_PER_FINDING);

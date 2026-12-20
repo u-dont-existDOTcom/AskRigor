@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { recordTextNamesYouTube } from "@askrigor/evidence-repository";
 
 import {
   isSourceIdentifier,
@@ -59,6 +60,14 @@ export function restsOnYouTubeComments(finding: unknown, commentsRead: boolean):
   return list(finding.sources).some((source) => typeof source === "string" && isYouTubeVideoId(source)) ||
     list(finding.tags).includes("community_checked") || finding.draws_on_youtube_comments === true ||
     (commentsRead && finding.draws_on_youtube_comments !== false);
+}
+
+/** A malformed card can also reach the fallback queue. Never file a partial copy while a citation needs correction. */
+export function needsSafeRecordExcerpt(raw: unknown): boolean {
+  return isObject(raw) && Array.isArray(raw.findings) && raw.findings.some((finding: unknown) =>
+    isObject(finding) && Array.isArray(finding.record_citations) && finding.record_citations.some((record: unknown) =>
+      isObject(record) && Object.entries(record).some(([field, value]) => field !== "read_receipt" && field !== "url" &&
+        typeof value === "string" && recordTextNamesYouTube(value))));
 }
 
 /** Whether the card declares that its findings would help no one but the person asking (owner answer 156a). */
@@ -167,7 +176,7 @@ class CopyWalk {
 
 /** The copy of a card, or undefined when it holds nothing to keep. */
 export function unsavedCardCopy(raw: unknown, commentsRead: boolean): UnsavedCardCopy | undefined {
-  if (!isObject(raw)) return undefined;
+  if (!isObject(raw) || needsSafeRecordExcerpt(raw)) return undefined;
   const walk = new CopyWalk();
   const { findings: given, ...rest } = raw;
   const card = walk.value(rest, "", 0) as Record<string, unknown>;

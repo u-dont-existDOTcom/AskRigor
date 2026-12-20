@@ -212,7 +212,7 @@ import type {
   UnsavedCardInput,
   UnsavedCardResult,
 } from "./findings/service.js";
-import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
+import { findingsKeptLine, KEPT_FOR_REVIEW, needsSafeRecordExcerpt, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
 import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
@@ -3545,7 +3545,8 @@ function defineResearchOperations(
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
       const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !callSavingOff &&
-        checkedInput !== undefined ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
+        checkedInput !== undefined && !needsSafeRecordExcerpt(checkedInput.findings_card ?? parsed.droppedCard)
+          ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
       if (unsaved !== undefined) {
         const kept = await withinDeadline((options.findingsKeep ?? keepUnsavedFindingsCard)({

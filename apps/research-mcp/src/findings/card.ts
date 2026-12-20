@@ -8,6 +8,7 @@ import {
   ATLAS_RECORD_CITATIONS_PER_FINDING,
   atlasRecordCitationTexts,
   atlasRecordCitationSchema,
+  recordTextNamesYouTube,
   type CheckedAtlasRecordCitation,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
@@ -628,7 +629,7 @@ export function findingsCardFingerprint(card: { question: string; findings: Read
     .digest("hex");
 }
 
-export type FindingsPrivacyReason = PrivacyScreenReasonCode | "not_a_source_identifier";
+export type FindingsPrivacyReason = PrivacyScreenReasonCode | "not_a_source_identifier" | "record_video_link";
 
 /**
  * What a privacy problem is, as the final check's card problems name it (research-finalization-gate.ts) and the research
@@ -643,6 +644,7 @@ export const FINDINGS_PRIVACY_PROBLEMS: Readonly<Record<FindingsPrivacyReason, s
   quoted_material: "a long quotation",
   control_or_markup: "markup, a link to a page other than a study's or a video's, or a line break",
   prompt_injection_like_text: "wording that reads like instructions to a tool",
+  record_video_link: "a YouTube link in a record citation",
   not_a_source_identifier: "something other than a DOI, PMID, PMCID, NCT id or YouTube video id"
 };
 
@@ -667,7 +669,8 @@ export interface FindingsPrivacyProblem {
 export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[] {
   const problems: FindingsPrivacyProblem[] = [];
   for (const [field, value] of cardTexts(card)) {
-    const reasonCode = screenFindingsText(value);
+    const reasonCode = field.includes(".record_citations[") && recordTextNamesYouTube(value)
+      ? "record_video_link" : screenFindingsText(value);
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
   }
   card.findings.forEach(({ sources }, index) => {
@@ -903,7 +906,7 @@ export function storedCardWithoutYouTubeFindings(card: StoredFindingsCard): {
     ...card,
     findings: card.findings.map(({
       youtube_videos: _videos, verified_bases: _bases, backing: _backing, source_reading: _reading, forum_signal: _signal,
-      named_videos: _named, ...finding
+      named_videos: _named, record_citations: _records, ...finding
     }) => finding),
   } as FindingsCard;
   const stored = withoutYouTubeData(checked, drawnFromComments);
@@ -914,11 +917,12 @@ export function storedCardWithoutYouTubeFindings(card: StoredFindingsCard): {
       findings: stored.card.findings.map((finding, index) => {
         // The finding as stored keeps its signed bases, its research behind it (owner answer 252a) and the videos the
         // person named (owner answer 307b), which its own save stored as the receipt signed them.
-        const { verified_bases: bases, backing, source_reading: reading, forum_signal: signal, named_videos: named } =
-          card.findings[stored.kept[index]!]!;
+        const { verified_bases: bases, backing, source_reading: reading, forum_signal: signal, named_videos: named,
+          record_citations: records } = card.findings[stored.kept[index]!]!;
         return {
           ...finding,
           ...(bases === undefined ? {} : { verified_bases: [...bases] }),
+          ...(records === undefined ? {} : { record_citations: structuredClone(records) }),
           ...(backing === undefined ? {} : { backing: backing.map((line) => ({ ...line })) }),
           ...(reading === undefined ? {} : { source_reading: reading.map((entry) => ({ ...entry })) }),
           ...(signal === undefined ? {} : { forum_signal: structuredClone(signal) }),

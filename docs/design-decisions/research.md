@@ -36,9 +36,11 @@ Memo 17 in the separate unmerged draft #640 proposed recording the choices behin
 <a id="atlas-record-citations"></a>
 
 **Atlas findings can cite a report, book or archival record with a passage and an evidence label.**\
-The finding gives the source’s identifier, edition or version, locator, passage and the claim it is cited for. AskRigor can match the passage against the unchanged text of a public page its reader signed. An issuer, edition or locator that cannot be checked can still be supplied with its limits visible. These checks govern the card only. The privacy screen runs before storage, and a finding with a record citation goes public after the owner accepts it. · Decided: 2 Dec 2026. See [the plan](superpowers/plans/2026-12-02-atlas-verified-record-citations.md).
+The finding gives the source’s identifier, edition or version, locator, passage and the claim it is cited for. AskRigor can match the passage against the unchanged text of a public page its reader signed. An issuer, edition or locator that cannot be checked can still be supplied with its limits visible. These checks govern the card only. The privacy screen runs before storage, and a finding with a record citation goes public after the owner accepts it. · Decided: 2 Dec 2026. See [the plan](../superpowers/plans/2026-12-02-atlas-verified-record-citations.md).
 
 Owner decision 464a, 3 Dec 2026. Keep the existing record-citation behavior. A found passage can support a finding labelled “Edition or version unverified” and “Issuer and record identity unverified”. The finding stays private until the owner accepts it.
+
+On 20 December 2026 the owner chose to hold the whole card if a record citation contains a YouTube link. Ask for an exact passage that supports the same claim without the link, then check the whole card again. Saving the other findings immediately would leave an incomplete card. Removing an address from inside a quotation would change the evidence. The separate rule for a video the person named still applies only to its signed link.
 
 <a id="confidential-support-comparison"></a>
 

@@ -407,7 +407,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
   it("teaches and accepts the record fields in later_inputs without changing the answer checks", async () => {
     const { finalize, receipts, textOfLastCall } = await setUp(async (url) => page(NOTICE_TEXT, { url }));
     const given = await receipts();
-    const checked = await finalize(given, { findings_save: "off", ai_readings: "caller", findings_card: {
+    const card = {
       question: "What did the invented agency order?",
       usual_answer: "The order was not described.",
       topic: { key: "invented-medicine-labels", label: "Invented medicine labels" },
@@ -419,7 +419,22 @@ describe("finalize_research looks an official notice's quotes up in the page its
           edition_or_version: "First issue", locator: "What is the agency doing?", passage: ACTION, claim: ACTION,
           url: NOTICE, read_receipt: given[0] }],
       }],
-    } });
+    };
+    const check = () => finalize(given, { findings_save: "off", ai_readings: "caller", findings_card: card });
+    const citation = card.findings[0]!.record_citations[0]!;
+    citation.passage = ACTION + " See https://youtu.be/SampleIdQ42";
+    const blocked = await check();
+    expect(blocked).toMatchObject({
+      status: expect.stringMatching(/^ready/u), next_steps: [], findings_card: { status: "rejected" },
+    });
+    const instruction = textOfLastCall();
+    expect(instruction).toContain("record_citations[0].passage");
+    expect(instruction).toContain("exact excerpt");
+    expect(instruction).toContain("whole card");
+    expect(instruction).not.toContain("SampleIdQ42");
+    expect(instruction).not.toContain("rewrite it in general");
+    citation.passage = ACTION;
+    const checked = await check();
     expect(checked, JSON.stringify(checked)).toMatchObject({
       status: expect.stringMatching(/^ready/u), next_steps: [], findings_card: { status: "checked" },
     });

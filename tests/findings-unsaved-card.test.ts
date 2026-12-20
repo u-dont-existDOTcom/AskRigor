@@ -191,6 +191,21 @@ describe("the copy of a card that wasn't saved", () => {
     ]);
   });
 
+  it("keeps no partial review copy while a record needs a safe excerpt, even on a malformed card", async () => {
+    const github = new FakeGitHub();
+    const held: unknown[] = [];
+    const library = service(github, { held });
+    const citation = { kind: "book", identifier: "Invented register", edition_or_version: "Second edition",
+      locator: "Chapter one", claim: "The hall opened in spring.", passage: "See https://youtu.be/SampleIdQ42" };
+    for (const record of [citation, { passage: citation.passage }]) {
+      const card = { ...CARD, findings: [FINDING, { ...FINDING, record_citations: [record] }] };
+      expect(unsavedCardCopy(card, false)).toBeUndefined();
+      expect(await library.keepUnsaved(refused({ card }))).toMatchObject({ status: "not_kept" });
+    }
+    expect(github.writes).toEqual([]);
+    expect(held).toEqual([]);
+  });
+
   it("reads a personal-only declaration from a card of any shape", () => {
     expect(declaredPersonalOnly({ public_value: { scope: "personal_only" } })).toBe(true);
     expect(declaredPersonalOnly({ public_value: { scope: "public" } })).toBe(false);

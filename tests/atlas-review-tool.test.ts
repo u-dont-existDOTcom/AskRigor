@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // The package the tool imports, so the stores' errors are the classes the tool recognizes.
 import {
   ATLAS_ERASED_TEXT,
+  checkedAtlasRecordCitationSchema,
   AtlasFindingPromotionRunner,
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPromotionStore,
@@ -25,7 +26,7 @@ import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
 import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
-import { findingsCardDigest, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
+import { findingsCardDigest, laterFindingsCardSchema, storedCardWithoutYouTubeFindings, type StoredFindingsCard } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
@@ -315,6 +316,67 @@ describe("Atlas record citations through private save, owner review and promotio
     await expect(save({ url: RECORD_PAGE + "?utm_source=invented" })).resolves.toMatchObject({ status: "saved" });
     expect((await inspect()).text).toContain("Quoted by the researcher. AskRigor could not read this source.");
     expect(reader).not.toHaveBeenCalled();
+  });
+
+  it("refuses a stored citation with a video host even when the address is disguised", () => {
+    const record = { ...RECORD, evidence: { passage: "unread" } };
+    expect(checkedAtlasRecordCitationSchema.safeParse(record).success).toBe(true);
+    for (const link of ["https://youtu.be/SampleIdQ42", "https://youtube%2Ecom/watch?v=SampleIdQ42",
+      "https://you\u200btube.com/watch?v=SampleIdQ42", "https://ｙｏｕｔｕｂｅ.com/watch?v=SampleIdQ42"]) {
+      expect(checkedAtlasRecordCitationSchema.safeParse({ ...record, passage: RECORD_PASSAGE + " " + link }).success)
+        .toBe(false);
+    }
+  });
+
+  it("preserves safe record evidence on the retained finding when an older card loses a comment finding", () => {
+    const citation = checkedAtlasRecordCitationSchema.parse({ ...RECORD, evidence: { passage: "unread" } });
+    const card = { ...DOI_CARD, findings: [
+      { ...DOI_CARD.findings[0]!, youtube_videos: 1 },
+      { ...DOI_CARD.findings[0]!, record_citations: [citation] },
+    ] } as StoredFindingsCard;
+    const result = storedCardWithoutYouTubeFindings(card);
+    expect(result.kept).toEqual([1]);
+    expect(result.card.findings[0]!.record_citations).toEqual([citation]);
+    expect(result.card.findings[0]!.record_citations![0]).not.toBe(citation);
+  });
+
+  it("waits for a safe exact excerpt before saving any finding, then accepts the corrected card", async () => {
+    const { h, reader, readReceipt } = recordFixture();
+    const card = (passage: string) => ({
+      ...DOI_CARD,
+      findings: [DOI_CARD.findings[0]!, {
+        ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [], tags: [],
+        kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: [{ ...RECORD, passage, url: RECORD_PAGE, read_receipt: readReceipt }],
+      }],
+    });
+    const save = (passage: string) => h.save(card(passage), ["full_text_audit", "none"]);
+    await expect(save(RECORD_PASSAGE + " See https://www.youtube.com/watch?v=SampleIdQ42"))
+      .resolves.toEqual({ status: "privacy_rejected", retryable: false, reason_code: "unsafe_card" });
+    expect(reader).not.toHaveBeenCalled();
+    expect(h.github.writes).toEqual([]);
+    expect(await h.publications!.inspect({})).toEqual([]);
+    await expect(save(RECORD_PASSAGE)).resolves.toMatchObject({ status: "saved" });
+    expect(reader).toHaveBeenCalledExactlyOnceWith(RECORD_PAGE);
+    const saved = h.github.issue(42).body;
+    expect(saved).toContain(DOI_CARD.findings[0]!.claim);
+    expect(saved).toContain(RECORD_PASSAGE);
+    expect(saved).not.toContain("SampleIdQ42");
+  });
+
+  it.each([
+    ["identifier", "https://youtu.be/SampleIdQ42"],
+    ["edition_or_version", "https://www.youtube%2Ecom/watch?v=SampleIdQ42"],
+    ["issuer", "https://www.ｙｏｕｔｕｂｅ.com/watch?v=SampleIdQ42"],
+    ["locator", "[Reader](https://youtu.be/SampleIdQ42)"],
+    ["claim", "See youtu\u200bbe.com for this entry."],
+    ["passage", "See youtube-nocookie.com/embed/SampleIdQ42."],
+  ])("keeps video links out of the record's %s even without a signed read", async (field, value) => {
+    const { h, reader, save } = recordFixture();
+    await expect(save({ [field]: value, url: undefined, read_receipt: undefined }))
+      .resolves.toMatchObject({ status: "privacy_rejected" });
+    expect(reader).not.toHaveBeenCalled();
+    expect(h.github.writes).toEqual([]);
   });
 
   it("refuses a record with contact details before any reread or storage", async () => {

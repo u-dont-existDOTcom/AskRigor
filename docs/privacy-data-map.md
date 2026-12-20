@@ -1024,10 +1024,18 @@ locator, quoted passage and the claim it is cited for. The card’s privacy scre
 covers all those text fields before any save. For a public page the existing
 reader signed, the save may reread it and keep the read receipt’s SHA-256 with
 the page and extracted-text digests and the result of the passage match. The
-submitted URL, raw read receipt and complete page text stay out of storage.
-Record citations stay out of unsaved-card copies. Only accepted findings expose
+card excludes the submitted page URL, raw read receipt and complete page text.
+Separately enabled private call logs and research records can include tool
+arguments and results under their own retention settings.
+
+If a record field contains a YouTube link, the whole save waits. No partial
+copy goes to the private review queue. The researcher must supply a safe
+exact excerpt and submit the whole card again. A signed link to a video the
+person named belongs in its separate field. Other rejected cards can still
+go to private review with their record citations omitted. Only accepted findings expose
 these fields in the public Atlas, including when automatic showing is enabled.
-Erasing the research behind a finding removes its record citations.
+Erasing the research behind a finding removes its record citations, including
+those in earlier recheck requests. Forgetting the original card is separate.
 
 Owner decisions Q9 to Q11 (2026-09-30): free AskRigor use is reciprocal, so what
 AskRigor learns from free research is saved. When `finalize_research` checks a
@@ -1147,7 +1155,7 @@ What the model sends, and when:
   contributor's answer needs: the question in general terms (at most 300
   characters), what a quick ordinary answer would say (400), one to five
   findings, each with a claim (500), certainty, whom it applies to (300), one
-  sentence copied from the answer (`answer_quote`), one to ten source
+  sentence copied from the answer (`answer_quote`), up to ten source
   identifiers (DOI, PMID, PMCID or YouTube video id; no tool verifies an NCT id
   yet, so a trial is cited through its paper), why the usual answer misses it
   (300), allowlisted tags and what would change it (300), whom the findings
@@ -1242,7 +1250,8 @@ What the model sends, and when:
   one-liner, a way it could work in the AI's words, how studies relate to the
   reports, one of HRP's four relationships, and with `outcome_mismatch` what
   the studies measured instead, at most 300 characters each). A finding may
-  give no source when it rests on its forum signal alone. The final check
+  leave the source list empty when it gives a record citation or rests on its
+  forum signal alone. The final check
   checks only what is exact: a line's source is one of the finding's key
   sources, and a figure's one of its sources; each thread is a web link, not
   YouTube, given once, and read in that call (a verified `forum_thread_read`

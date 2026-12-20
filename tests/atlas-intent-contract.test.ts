@@ -11,6 +11,8 @@ import {
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPromotionStore,
   InMemoryAtlasReviewStore,
+  atlasErasedIntentPayload,
+  atlasRecheckIntentSchema,
   atlasPromotionFailureCode,
   atlasPromotionReceiptSchema,
   deterministicUuid,
@@ -96,6 +98,28 @@ const EVERY_KIND = {
 } as const;
 
 describe("Atlas intent payloads", () => {
+  it("erases a recheck's record citations with the earlier intent text for the same finding", () => {
+    const payload = atlasRecheckIntentSchema.parse({ ...EVERY_KIND.recheck, recordCitations: [{
+      kind: "archival_record", identifier: "Invented Cedar Archive", locator: "Entry for May",
+      edition_or_version: "Second edition", passage: "The west room opened in May.",
+      claim: "The room opened in spring.", evidence: { passage: "unread" },
+    }] });
+    for (const scope of ["all_versions", "earlier_versions"] as const) {
+      const erasure = { publicNumber: payload.publicNumber, scope, version: 2, questionErased: false };
+      for (const status of ["COMPLETED", "FAILED"] as const) {
+        const prior = { publicNumber: payload.publicNumber, payload, status };
+        expect(atlasErasedIntentPayload(prior, { ...erasure, publicNumber: "F-1002" })).toBeUndefined();
+        const result = atlasErasedIntentPayload(prior, erasure);
+        expect(result).toBeDefined();
+        expect(result).not.toHaveProperty("recordCitations");
+        expect(result).toMatchObject({ kind: "recheck", publicNumber: payload.publicNumber,
+          verifiedBases: payload.verifiedBases, researchCheckedOn: payload.researchCheckedOn });
+        expect(JSON.stringify(result)).not.toContain("west room");
+        expect(atlasRecheckIntentSchema.safeParse(result).success).toBe(true);
+      }
+    }
+  });
+
   it("parses each intent kind and hashes it with stableJson", () => {
     for (const [kind, payload] of Object.entries(EVERY_KIND)) {
       const prepared = prepareAtlasFindingIntent(payload);
