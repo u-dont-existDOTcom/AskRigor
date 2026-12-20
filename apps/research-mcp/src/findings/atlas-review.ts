@@ -23,7 +23,6 @@ import {
   ATLAS_SUBJECT_MAX_CHARACTERS,
   ATLAS_SUBJECT_TYPES,
   ATLAS_VERIFIED_BASES,
-  atlasRecordCitationTexts,
   atlasRecordEvidenceLabel,
   atlasRecordLocatorLabel,
   hasReadAtlasRecord,
@@ -177,7 +176,7 @@ import {
   type AtlasLinkState,
 } from "./acceptance-checks.js";
 import { forgetCard, type CardForgetReport } from "./atlas-forget.js";
-import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, topicKeyText, type StoredFinding } from "./card.js";
+import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, recordTextsForScreen, topicKeyText, type StoredFinding } from "./card.js";
 import {
   decisionDate,
   findingsCardNumber,
@@ -3472,7 +3471,7 @@ function contentTexts(content: AtlasVersionContent, extra: Record<string, string
   });
   // Atlas phase 3: the subject and each search's query are stored texts too, screened like the rest.
   content.research?.record_citations?.forEach((record, index) => {
-    Object.assign(texts, Object.fromEntries(atlasRecordCitationTexts(record, `record_citations[${index}]`)));
+    Object.assign(texts, Object.fromEntries(recordTextsForScreen(record, `record_citations[${index}]`)));
   });
   texts.subject = content.subject;
   content.searchScope?.forEach((search, index) => {
@@ -3631,7 +3630,7 @@ function intentTexts(payload: unknown): Record<string, string | undefined> {
       return { rationale: intent.rationale };
     case "recheck":
       intent.recordCitations?.forEach((record, index) => {
-        Object.assign(integrityTexts, Object.fromEntries(atlasRecordCitationTexts(record, `record_citations[${index}]`)));
+        Object.assign(integrityTexts, Object.fromEntries(recordTextsForScreen(record, `record_citations[${index}]`)));
       });
       return integrityTexts;
     case "erase":

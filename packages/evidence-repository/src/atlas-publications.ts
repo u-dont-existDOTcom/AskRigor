@@ -234,7 +234,7 @@ export const atlasPublishedFindingSchema = z.object({
     for (const key of versionThree) context.addIssue({ code: "custom", path: [key], message: "only version 3 has it" });
   }
   if (published.sources.length === 0 && published.record_citations === undefined && !(v3 && published.forum_signal !== undefined)) {
-    context.addIssue({ code: "custom", path: ["sources"], message: "a source, unless it rests on its forum signal alone" });
+    context.addIssue({ code: "custom", path: ["sources"], message: "a source, a record citation or a forum signal" });
   }
   const named = (published.source_details ?? []).map(({ source }) => source);
   if (named.some((source) => !published.sources.includes(source)) || new Set(named).size !== named.length) {

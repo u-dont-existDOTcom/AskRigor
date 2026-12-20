@@ -8,11 +8,11 @@ An Atlas finding should be able to cite an official report, book or archival rec
 
 ## Product path
 
-The AI sends the citation in `later_inputs.findings_card.findings[].record_citations`. It supplies the record kind, identifier, edition or version, locator, passage, claim and optional issuer. If AskRigor read the page, the AI also passes the exact URL and that read's receipt. The final check tells the AI these fields and uses the approved words above.
+The AI sends the citation in `later_inputs.findings_card.findings[].record_citations`. It supplies the record kind, identifier, edition or version, locator, passage, claim and optional issuer. If AskRigor read the page, the AI also passes the exact URL and that read's receipt. In save or offer mode the final check tells the AI these fields and uses the approved words above.
 
 The existing card digest covers the submission. After the privacy screen, the save verifies the page-read receipt and rereads up to three signed URLs with the existing official-page reader and its time limit. The quote must match a sentence in the same extracted text. A match says what the page contains. An exact edition line and an exact matching section heading are each reported at the level the page can establish. Issuer and record identity remain researcher-supplied. Missing, changed or inaccessible text is labelled. A record citation without a matched passage can be reviewed alongside checked evidence or accepted as a lead on its own.
 
-The private card keeps the screened citation, the check result and the original read receipt's digest. Public pages wait for owner acceptance and take citations from the accepted version. The six answer checks and published tool catalog are unaffected.
+The private card keeps the screened citation, the check result and, for a verified page read, the original read receipt's digest. Public pages wait for owner acceptance and take citations from the accepted version. The six answer checks and published tool catalog are unaffected.
 
 ### December 20 follow-up
 

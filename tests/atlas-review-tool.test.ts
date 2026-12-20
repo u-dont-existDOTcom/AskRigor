@@ -382,6 +382,43 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(h.github.writes).toEqual([]);
   });
 
+  it.each(["ISBN 978-0-306-40615-7", "ISBN 0-306-40615-2", "ISBN 0-8044-2957-X"])(
+    "keeps the exact checked book identifier %s through acceptance", async (identifier) => {
+      const { h, save, inspect, accept } = recordFixture();
+      expect((await save({ kind: "book", identifier })).status).toBe("saved");
+      const preview = await inspect();
+      expect(preview.text).toContain(identifier);
+      const accepted = await accept(preview.structured.card.cardSha256);
+      expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+      expect((await h.promote()).result.status).toBe("promoted");
+      expect(h.canonical.snapshot().versions[0]!.content.research?.record_citations?.[0]?.identifier).toBe(identifier);
+      const rows = await h.publications!.inspect({});
+      const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+      const shown = await loadAtlasFinding(pages, rows[0]!.publicationNumber);
+      expect(renderAtlasFinding(shown!)).toContain(`<h3>${identifier}</h3>`);
+    },
+  );
+
+  it("keeps the telephone screen outside the exact book identifier and on invalid check digits", async () => {
+    const { h, reader, save } = recordFixture();
+    for (const change of [
+      { identifier: "ISBN 978-0-306-40615-7" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-8" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-X" },
+      { kind: "book", identifier: "ISBN 0-8044-2958-X" },
+      { kind: "book", identifier: "ISBN 977-0-306-40615-7" },
+      { kind: "book", identifier: "ISBN 0-306-40615-3" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-7 and 555-123-4567" },
+      { kind: "book", identifier: "ISBN 978-0-306-40615-7", issuer: "555-123-4567" },
+      { kind: "book", identifier: "ISBN 0-8044-2957-X", issuer: "Cedar Press @cedar_archive" },
+      { issuer: "Cedar Press ５５５-１２３-４５６７" },
+      { locator: "Appendix @cedar_archive" },
+      { passage: "The archive lists ５５５-１２３-４５６７." },
+    ]) expect((await save(change)).status).toBe("privacy_rejected");
+    expect(reader).not.toHaveBeenCalled();
+    expect(h.github.writes).toEqual([]);
+  });
+
   it("refuses a record with contact details before any reread or storage", async () => {
     const { h, reader, save } = recordFixture();
     await expect(save({ passage: "Contact the invented archivist at private@example.test to obtain the register." }))
@@ -389,6 +426,24 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(reader).not.toHaveBeenCalled();
     expect(await h.publications!.inspect({})).toEqual([]);
     expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+
+  it("counts a repeated passage once on first acceptance and shows its matched receipt", async () => {
+    const { h, readReceipt, inspect, accept } = recordFixture();
+    const result = await h.save({ ...DOI_CARD, question: "When did the Cedar reading room open?",
+      findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+        tags: [], kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: [RECORD, { ...RECORD, url: RECORD_PAGE, read_receipt: readReceipt },
+          { ...RECORD, identifier: "Birch Archive" }],
+      }], }, ["none"]);
+    expect(result.status).toBe("saved");
+    const preview = await inspect();
+    expect((await accept(preview.structured.card.cardSha256)).structured.outcome).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const selected = h.canonical.snapshot().versions[0]!.content.research!.record_citations!;
+    expect(selected.map(r => [r.identifier, r.evidence.passage])).toEqual([
+      [RECORD.identifier, "found"], ["Birch Archive", "unread"],
+    ]);
   });
 
   it("keeps the matched passage when three later citations are unread", async () => {

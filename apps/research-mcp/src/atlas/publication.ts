@@ -12,7 +12,7 @@ import {
   ATLAS_THREAD_LINK,
   ATLAS_VERIFIED_BASES,
   atlasPublishedFindingSchema,
-  atlasRecordCitationTexts,
+  recheckedAtlasRecords,
   atlasResearchSchema,
   researchUseNoticeCovered,
   withoutFormatCharacters,
@@ -28,7 +28,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { containsCardReference } from "../findings/acceptance-checks.js";
-import { isYouTubeVideoId, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
+import { isYouTubeVideoId, recordTextsForScreen, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
 import { sourceIdKey } from "../findings/research-behind.js";
 import type {
   FindingsCardPublisher,
@@ -127,6 +127,15 @@ export function drawnFromYouTubeComments(finding: StoredFinding): boolean {
     finding.draws_on_youtube_comments === true;
 }
 
+// Keep the order of a first submission. A repeated citation with a different receipt
+// gets one place, just as it will on a later recheck. The saved card stays intact.
+function firstRecordCitations(finding: StoredFinding) {
+  const records = finding.record_citations;
+  if (records === undefined) return {};
+  const selected = recheckedAtlasRecords([], records);
+  return { record_citations: selected.length === records.length ? records : selected };
+}
+
 /**
  * What the Atlas publishes of a card's finding (findingNumber from 1): the card's topic, or the owner's when the card
  * declares none (owner answer 191b); the finding's claim, certainty, applies_to, kind, subject, subject type, direction,
@@ -191,7 +200,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
       ...(search.date_range === undefined ? {} : { date_range: { start: search.date_range.start, end: search.date_range.end } }),
     })),
     sources: finding.sources.filter((source) => !isYouTubeVideoId(source)),
-    ...(finding.record_citations === undefined ? {} : { record_citations: finding.record_citations }),
+    ...firstRecordCitations(finding),
     why_not_usual: plain(finding.why_not_usual),
     what_would_change_it: plain(finding.what_would_change_it),
     verified_bases: ATLAS_VERIFIED_BASES.filter((basis) => (finding.verified_bases ?? []).includes(basis)),
@@ -221,7 +230,7 @@ const YOUTUBE_REFERENCE = /(?:youtube(?:-nocookie)?\.com|youtu\.be)/iu;
  * Every text a publication shows, by field: the topic (its key read as words, as the card's privacy screen reads it),
  * the claim, whom it applies to, the subject, each figure's labels, each search's query, why it is not the usual answer
  * and what would change it; with version 2, the card's question and usual answer and each source's title. Source
- * identifiers are identifiers, not text.
+ * identifiers are identifiers, not text. A checked ISBN is represented by its label for screening only.
  */
 export function publishedTexts(published: AtlasPublishedFinding): Array<[string, string]> {
   return [
@@ -244,7 +253,7 @@ export function publishedTexts(published: AtlasPublishedFinding): Array<[string,
     ...(published.question === undefined ? [] : [["question", published.question] as [string, string]]),
     ...(published.usual_answer === undefined ? [] : [["usual_answer", published.usual_answer] as [string, string]]),
     ...(published.source_details ?? []).map(({ title }, at): [string, string] => [`source_details[${at}].title`, title]),
-    ...(published.record_citations ?? []).flatMap((record, at) => atlasRecordCitationTexts(record, `record_citations[${at}]`)),
+    ...(published.record_citations ?? []).flatMap((record, at) => recordTextsForScreen(record, `record_citations[${at}]`)),
     // Version 3 (owner answer 252a): the quotes and where they were found, the strongest thing against each, and the
     // forum signal's communities, links and words.
     ...(published.backing ?? []).flatMap((line, at): Array<[string, string]> => [
@@ -373,7 +382,7 @@ export function canonicalResearchOf(finding: StoredFinding, numbers: readonly At
     ...(research?.forum_signal === undefined ? {} : { forum_signal: research.forum_signal }),
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
-    ...(finding.record_citations === undefined ? {} : { record_citations: finding.record_citations }),
+    ...firstRecordCitations(finding),
     ...readings,
   });
   return parsed.success ? parsed.data : readings;

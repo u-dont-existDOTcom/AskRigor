@@ -10,6 +10,7 @@ import {
   atlasRecordCitationSchema,
   recordTextNamesYouTube,
   type CheckedAtlasRecordCitation,
+  type AtlasRecordCitation,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
@@ -40,6 +41,7 @@ import {
   screenPrivateText,
   type PrivacyScreenReasonCode
 } from "../lessons/privacy-screen.js";
+import { contactDetailKinds } from "../atlas/contact-check.js";
 
 /**
  * A findings card: the best findings of one checked answer, for AskRigor's
@@ -348,7 +350,7 @@ export type SubmittedRecordCitation = z.infer<typeof submittedRecordCitationSche
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
-      "here, or the ID of a video audited here; empty only for a finding that rests on its forum_signal alone."),
+      "here, or the ID of a video audited here. The list can be empty with a forum signal or record citation."),
   numbers: z.array(laterFindingNumberEntrySchema).max(20).optional()
     .describe("For an effect, harm or overlooked_option, required: each two-group yes-or-no figure the claim gives, " +
       "an empty list if none, each with the source it comes from."),
@@ -670,7 +672,7 @@ export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[]
   const problems: FindingsPrivacyProblem[] = [];
   for (const [field, value] of cardTexts(card)) {
     const reasonCode = field.includes(".record_citations[") && recordTextNamesYouTube(value)
-      ? "record_video_link" : screenFindingsText(value);
+      ? "record_video_link" : screenFindingsText(value, field);
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
   }
   card.findings.forEach(({ sources }, index) => {
@@ -688,7 +690,9 @@ export function screenFindingsCard(card: FindingsCard): FindingsPrivacyProblem[]
  * aside, then the lesson queue's screen; the first rule the text breaks, or undefined. The Atlas's checks on the texts
  * the owner accepts (findings/acceptance-checks.ts) use the same screen.
  */
-export function screenFindingsText(value: string): PrivacyScreenReasonCode | undefined {
+export function screenFindingsText(value: string, field = ""): PrivacyScreenReasonCode | undefined {
+  // A record can reach an accepted page without an intervening public preview.
+  if (/(?:^|\.)record_citations\[/u.test(field) && contactDetailKinds(value).length > 0) return "direct_identifier";
   return screenPrivateText(withoutStudyForms(withoutWrappingQuotes(value)));
 }
 
@@ -1017,6 +1021,29 @@ const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/u;
 /** A topic key as the privacy screen reads it: its own module (topic-key.ts), so the Atlas's reading shares it. */
 export { topicKeyText };
 
+// A fully labelled, hyphenated book identifier is not a telephone number. Only exempt the
+// identifier field, in the same grouping as the Atlas contact check, with a valid check digit.
+function labelledIsbn(value: string): boolean {
+  const parts = /^ISBN (?:(97[89])-)?(\d+-\d+-\d+)-([\dX])$/u.exec(value);
+  if (parts === null) return false;
+  const [, prefix, grouped, check] = parts;
+  const body = grouped!.replaceAll("-", "");
+  // Both ISBN forms have the same nine digits between the optional prefix and check digit.
+  if (body.length !== 9) return false;
+  if (prefix !== undefined) {
+    if (check === "X") return false;
+    const digits = prefix + body + check;
+    return [...digits].reduce((sum, d, i) => sum + Number(d) * (i % 2 === 0 ? 1 : 3), 0) % 10 === 0;
+  }
+  const sum = [...body].reduce((total, d, i) => total + Number(d) * (i + 1), 0);
+  return sum % 11 === (check === "X" ? 10 : Number(check));
+}
+
+export function recordTextsForScreen(record: AtlasRecordCitation, prefix: string): Array<[string, string]> {
+  return atlasRecordCitationTexts(record.kind === "book" && labelledIsbn(record.identifier)
+    ? { ...record, identifier: "ISBN" } : record, prefix);
+}
+
 function cardTexts(card: FindingsCard): Array<[string, string]> {
   // The public-value declaration's words are stored with a saved card (owner answer 156a), so they are screened too,
   // whatever its scope; so are the Atlas fields' words (phase 3): the subject, each figure's labels, each search's
@@ -1045,7 +1072,7 @@ function cardTexts(card: FindingsCard): Array<[string, string]> {
       // paper's quotes are not: one that fails the screen is left out at the save, never refusing the card.
       ...(finding.backing ?? []).map((line, at): [string, string] => [`findings[${index}].backing[${at}].against`, line.against]),
       ...(finding.record_citations ?? []).flatMap((record, at) =>
-        atlasRecordCitationTexts(record, `findings[${index}].record_citations[${at}]`)),
+        recordTextsForScreen(record, `findings[${index}].record_citations[${at}]`)),
       ...(finding.forum_signal?.mechanism === undefined ? []
         : [[`findings[${index}].forum_signal.mechanism`, finding.forum_signal.mechanism] as [string, string]]),
       ...(finding.forum_signal?.studies_measured === undefined ? []

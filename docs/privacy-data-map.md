@@ -1028,12 +1028,21 @@ card excludes the submitted page URL, raw read receipt and complete page text.
 Separately enabled private call logs and research records can include tool
 arguments and results under their own retention settings.
 
-If a record field contains a YouTube link, the whole save waits. No partial
+If a retained record field contains a YouTube link, the whole save waits. No partial
 copy goes to the private review queue. The researcher must supply a safe
 exact excerpt and submit the whole card again. A signed link to a video the
 person named belongs in its separate field. Other rejected cards can still
 go to private review with their record citations omitted. Only accepted findings expose
 these fields in the public Atlas, including when automatic showing is enabled.
+A book identifier written as ISBN followed by a hyphenated ISBN-10 or ISBN-13
+with a valid check digit is screened as a book identifier. The original
+identifier is kept. A phone number alongside it still fails the screen.
+On save and during review, the Atlas contact check also looks for email
+addresses, messaging handles and phone numbers in retained citation text.
+It recognises full-width digits. Repeating the same citation with another
+read receipt takes one place on the accepted finding. The original private
+card retains the submissions.
+
 A recheck can leave up to three distinct citations on the current version.
 Matched passages come first, with newer submissions first within each group.
 The review request can contain citations the current version does not show.

@@ -326,7 +326,7 @@ describe("the exact checks (owner answer 252a)", () => {
   it("lets a finding rest on its forum signal alone, but not on nothing", () => {
     expect(problems(card())).toEqual([]);
     expect(problems(card({ forum: { forum_signal: undefined } })))
-      .toEqual([expect.stringMatching(/findings\[1\]\.sources is empty: cite a key source, or, .* give its forum_signal/u)]);
+      .toEqual([expect.stringMatching(/findings\[1\]\.sources is empty: cite a key source, or, .* give its forum_signal.*record_citations/u)]);
   });
 });
 

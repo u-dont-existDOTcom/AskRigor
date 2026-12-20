@@ -98,6 +98,26 @@ describe("what the Atlas publishes of a finding", () => {
     expect(older.card).not.toHaveProperty("topic");
   });
 
+  it("keeps an ISBN ending in X on a decided card when the owner adds a topic", () => {
+    const record = recordOf(VELMOR_CARD);
+    const { topic: _topic, ...card } = record.card;
+    const identifier = "ISBN 0-8044-2957-X";
+    const book = { kind: "book" as const, identifier, edition_or_version: "Second edition", locator: "page 14",
+      passage: "The reading room opened in spring.", claim: "The reading room opened in spring.",
+      evidence: { passage: "unread" as const } };
+    const publish = (issuer: string) => planCardPublication({
+      record: { ...record, card: { ...card, findings: [
+        { ...card.findings[0]!, record_citations: [{ ...book, issuer }] },
+      ] } },
+      setAside: false, route: { route: "owner", paidPrivate: false },
+      ownerTopic: { key: "reading-rooms", label: "Reading rooms" },
+      decided: new Map([[1, { state: "accepted" as const, atlasNumber: "F-1001" }]]),
+    }).drafts[0];
+    expect(publish("Cedar Press")).toMatchObject({ state: "accepted", heldBecause: null,
+      published: { record_citations: [{ identifier }] } });
+    expect(publish("Cedar Press 555-123-4567")).toMatchObject({ state: "held", heldBecause: ["phone_number"] });
+  });
+
   it("projects the card's topic and the finding's fields, with raw counts, and nothing that ties it to a person", () => {
     const record = recordOf(VELMOR_CARD, [["full_text_audit"], []]);
     const effect = publishedFindingOf(record, 1)!;

@@ -164,7 +164,7 @@ export function screenAtlasTexts(
   const problems: AtlasTextProblem[] = [];
   for (const [field, text] of Object.entries(texts)) {
     if (text === undefined) continue;
-    const reasonCode = screenFindingsText(searchQueries.has(field) ? withoutPubMedRecordNumbers(text) : text);
+    const reasonCode = screenFindingsText(searchQueries.has(field) ? withoutPubMedRecordNumbers(text) : text, field);
     if (reasonCode !== undefined) problems.push({ field, reasonCode });
     if (containsCardReference(text)) problems.push({ field, reasonCode: "card_reference" });
   }

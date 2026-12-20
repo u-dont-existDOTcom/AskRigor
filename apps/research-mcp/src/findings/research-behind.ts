@@ -493,7 +493,7 @@ export function researchBehindProblems(
     if (signal === undefined) {
       if (finding.sources.length === 0 && finding.record_citations === undefined) {
         problems.push(`${at}.sources is empty: cite a key source, or, for a finding that rests on what people ` +
-          "report, give its forum_signal.");
+          "report, give its forum_signal. For a report, book or archival record, supply record_citations instead.");
       }
       return;
     }
