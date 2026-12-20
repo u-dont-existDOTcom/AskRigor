@@ -1389,7 +1389,7 @@ export const ASKED_REQUEST = "On this account AskRigor plans the research itself
   "Your research record and full diagnostic log can retain them if enabled. For a supplied source or an ambiguous " +
   "term, replace the usual planning announcement below with a line saying you need to read or clarify it first. " +
   "Give any planning time estimate only after that check. " +
-  "If they ask to omit optional context for this question, set later_inputs.minimal_context=true at registration.";
+  "If they ask to omit optional context for this question, set later_inputs.minimal_context=true at registration and omit the glossary.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
  * registration result that carries the planner's texts also asks for the person's words there.
