@@ -180,6 +180,8 @@ describe("the reading on the research planner's API path", () => {
     expect(Object.values(PRICES).every(({ input }) => input >= PRICES[body.model]!.input)).toBe(true);
     expect(body.max_tokens).toBe(DOSSIER_PRIVACY_READING_LIMITS.outputTokens);
     expect(body.system).toEqual([{ type: "text", text: DOSSIER_PRIVACY_READING_RUBRIC }]);
+    expect(DOSSIER_PRIVACY_READING_RUBRIC).toContain("clearly describes the stimulus itself");
+    expect(DOSSIER_PRIVACY_READING_RUBRIC).toContain("Refuse any actual viewer's or household's personal story");
     expect(body).not.toHaveProperty("tools");
     expect(JSON.parse(body.messages[0]!.content as string)).toEqual({ texts: TEXTS });
     // The day's spending record is the planner's: the reading's real cost at its list price, after its hold settles.

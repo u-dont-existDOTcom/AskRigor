@@ -449,6 +449,8 @@ export function checkResearchDossier(
   input: ResearchDossierInput,
   context: {
     receipts: readonly DossierReceipt[];
+    /** Server-configured reading that must pass the exact text before storage. */
+    privacyReading?: DossierPrivacyReader;
     atlasSources: ReadonlySet<string>;
     /** Whether this research read YouTube comments, as the final check itself decides it (owner answer 219b). */
     commentsRead: boolean;
@@ -541,6 +543,7 @@ export function checkResearchDossier(
   const forms = new Set(input.forms.map((form) => form.toLowerCase()));
   const studies = new Map<string, CheckedStudy>();
   const papers = new Map<string, number>();
+  const reviewedDescriptions = new Set<string>();
   input.studies.forEach((study, index) => {
     const own = study.identifiers.map((value, at) => {
       const identifier = identifiersOf(value);
@@ -579,6 +582,11 @@ export function checkResearchDossier(
     if (duplicate !== undefined) problem(`studies[${index}]`, "duplicate_paper");
     for (const key of all.keys()) if (!papers.has(key)) papers.set(key, index);
     studies.set(study.id, { identifiers: [...all.values()], read });
+    if (context.privacyReading !== undefined && paper !== undefined && BACKING_READINGS.has(read) &&
+      study.decision === "used" && (study.kind === "human_trial" || study.kind === "human_observational")) {
+      reviewedDescriptions.add(`studies[${index}].design`);
+      reviewedDescriptions.add(`studies[${index}].decision_reason`);
+    }
   });
   const backed = (studyId: string) => {
     const study = studies.get(studyId);
@@ -732,7 +740,7 @@ export function checkResearchDossier(
           return paperOf.has(key) || found.has(key) ? `PMID:${id}` : operand;
         })
       : value;
-    const rule = dossierPrivacyRule(screened);
+    const rule = dossierPrivacyRule(screened, reviewedDescriptions.has(path));
     if (rule !== undefined) refuse(path, rule);
   }
   return problems.length > 0 ? { problems, final }
@@ -1042,8 +1050,10 @@ export async function saveResearchDossier(
   // The held places the receipt signs, 1 for the first, within the call's card (or a card's most, five, without one).
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
     .map((index) => index + 1));
+  const { privacyReading } = request;
   const { problems, checked, final } = checkResearchDossier(parsed.data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
+    ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
   if (checked === undefined) return insufficient(problems, "checks_failed", final);
@@ -1052,10 +1062,13 @@ export async function saveResearchDossier(
   // reading that could not be made keeps the dossier unsaved with its reason (Codex's final check). It reads the checked
   // input, which the payload below is made from, so its pass can be kept in the saved record.
   let privacyPassed = false;
-  if (request.privacyReading !== undefined) {
+  if (privacyReading !== undefined) {
     let reading: DossierPrivacyReading;
     try {
-      reading = await request.privacyReading(dossierReadingTexts(checked.input));
+      reading = await privacyReading(dossierReadingTexts(checked.input));
+      if (reading.status !== "pass" && reading.status !== "refuse" && reading.status !== "unavailable") {
+        reading = { status: "unavailable", reason: "unreadable" };
+      }
     } catch {
       reading = { status: "unavailable", reason: "error" };
     }

@@ -17,12 +17,12 @@ import type { PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
  * the phone rules do not read as a phone number (the first real dossier, 16 Nov 2026, was refused for good over
  * ACTRN12620000032954); their words are read as every word is. What it cannot see (a narrative with none of these
  * markers, another Latin-script language) the owner's review still has to catch; the tests hold it to a list of
- * realistic leaks and of research sentences that must pass. No model reads it: the owner has not decided on a model
- * call here.
+ * realistic leaks and of research sentences that must pass. A separate privacy reading can resolve a third-person
+ * kinship in a verified study description. The standalone screen always refuses the same phrase.
  *
  * Returns the rule a text breaks, or undefined.
  */
-export function dossierPrivacyRule(text: string): DossierPrivacyRule | undefined {
+export function dossierPrivacyRule(text: string, reviewStudyKinship = false): DossierPrivacyRule | undefined {
   const value = folded(text);
   // Look-alike letters read as the Latin ones they imitate, for every word rule (Codex's final check: a Greek Α in a
   // name, a Cyrillic І for "I").
@@ -37,7 +37,7 @@ export function dossierPrivacyRule(text: string): DossierPrivacyRule | undefined
     : PHONE.test(numbers) || CONTACT.some((pattern) => pattern.test(value)) ? "contact_details"
     : UNSCREENED_SCRIPT.test(value) ? "unscreened_script"
     : mixesScripts(value) ? "mixed_script"
-    : identityRule(plain) ?? lexicalRule(plain));
+    : identityRule(plain) ?? lexicalRule(plain, reviewStudyKinship));
 }
 
 /** The rules the dossier's privacy screen refuses a text by: the findings card's screen's, then its own. */
@@ -294,12 +294,14 @@ const POSSESSIVE_SINGULAR: ReadonlySet<string> = new Set([
   "dela", "suo", "suoi", "sue", "nostro", "nostra", "nostri", "nostre",
 ]);
 const POSSESSIVE_PLURAL: ReadonlySet<string> = new Set(["their", "leur", "leurs", "sus", "seus", "suas", "loro"]);
-const PERSONAL_SINGULAR: ReadonlySet<string> = new Set([
+const KINSHIP: ReadonlySet<string> = new Set([
   "husband", "wife", "spouse", "partner", "boyfriend", "girlfriend", "fiance", "fiancé", "fiancee", "fiancée", "son",
   "daughter", "child", "kid", "baby", "mother", "father", "mum", "mom", "mummy", "mommy", "dad", "daddy", "parent",
   "brother", "sister", "sibling", "grandmother", "grandfather", "grandma", "grandpa", "granny", "grandson",
   "granddaughter", "aunt", "uncle", "cousin", "nephew", "niece", "stepson", "stepdaughter", "stepmother", "stepfather",
-  "friend", "neighbour", "neighbor", "roommate", "flatmate", "doctor", "gp", "physician", "pharmacist", "nurse",
+]);
+const PERSONAL_SINGULAR: ReadonlySet<string> = new Set([
+  ...KINSHIP, "friend", "neighbour", "neighbor", "roommate", "flatmate", "doctor", "gp", "physician", "pharmacist", "nurse",
   "therapist", "psychiatrist", "dentist", "surgeon", "home", "house", "flat", "apartment", "town", "city", "village",
   "street", "neighbourhood", "neighborhood", "address", "workplace", "office", "mari", "femme", "épouse", "époux",
   "conjoint", "conjointe", "compagnon", "compagne", "copain", "copine", "fils", "fille", "enfant", "bébé", "mère",
@@ -336,7 +338,7 @@ function distributedAt(words: readonly Word[], index: number): boolean {
 const isCapitals = (word: string) => word.length >= 2 && word === word.toUpperCase() && word !== word.toLowerCase();
 const personal = (word: string | undefined) => word !== undefined && (PERSONAL_SINGULAR.has(word) || PERSONAL_PLURAL.has(word));
 
-function lexicalRule(original: string): "first_person" | "personal_relation" | undefined {
+function lexicalRule(original: string, reviewStudyKinship: boolean): "first_person" | "personal_relation" | undefined {
   // A text mostly in capitals is read as if it were in lower case: there, capitals are no abbreviation.
   const text = shouted(original) ? original.toLowerCase() : original;
   // "1" standing for "I" at a sentence's start, before a verb only a person's own account uses so.
@@ -391,6 +393,9 @@ function lexicalRule(original: string): "first_person" | "personal_relation" | u
     // "his or her" and "his/her" speak of anyone; one word may come between ("her older sister").
     if (POSSESSIVE_SINGULAR.has(lower) && next !== undefined && !/^(?:or|and|et|y|e|und|o|ou|oder|her|his)$/u.test(next) &&
       (personal(next) || personal(after)) && !distributedAt(words, index)) {
+      // Only the reader can distinguish a character in the stimulus from a real household. Continue
+      // scanning the whole field for independent reasons to stop before it reaches the reader.
+      if (reviewStudyKinship && (lower === "his" || lower === "her") && KINSHIP.has(next)) continue;
       return "personal_relation";
     }
     if (POSSESSIVE_PLURAL.has(lower) && next !== undefined && PERSONAL_SINGULAR.has(next) && !groups) {

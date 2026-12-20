@@ -396,6 +396,52 @@ describe("numeric Europe PMC search operands", () => {
   });
 });
 
+describe("relationships in receipt-backed descriptions of research stimuli", () => {
+  const scene = "The difference was unexpected. The film focused on a mother grieving her daughter, " +
+    "and the study tested spontaneous recovery after this particular scene.";
+  const study = (reason: string) => edited((d) => { d.studies[0].decision_reason = reason; });
+  it("needs an affirmative reading of the intact scene, with no keyword exemption or caller override", async () => {
+    expect(dossierPrivacyRule(scene)).toBe("personal_relation");
+    const value = study(scene);
+    expect((await problemsOf(value))?.problems).toEqual([{ path: "studies[0].decision_reason", rule: "personal_relation" }]);
+    const store = new InMemoryResearchDossierStore();
+    const reviewed: string[] = [];
+    const saved = await saveResearchDossier(store, request({ privacyReading: async (texts) => {
+      reviewed.push(texts.find(({ path }) => path === "studies[0].decision_reason")!.text);
+      return { status: "pass" };
+    } }, value));
+    expect(reviewed).toEqual([scene]);
+    expect(saved?.disposition?.status).toBe("saved");
+    const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((stored!.payload as any).studies[0].decision_reason).toBe(scene);
+    expect((await problemsOf(value, { privacyReading: async () => ({ status: "unavailable", reason: "timeout" }) })))
+      .toEqual({ status: "unavailable", reason: "privacy_reading_timeout" });
+    expect(await problemsOf(value, { privacyReading: async () => ({ status: "unexpected" } as never) }))
+      .toEqual({ status: "unavailable", reason: "privacy_reading_unreadable" });
+    const family = study("The film reminded a viewer of how her daughter became ill.");
+    expect(await problemsOf(family, { privacyReading: async () => ({ status: "refuse", reason: "relative_or_household" }) }))
+      .toMatchObject({ status: "insufficient", reason: "privacy_reading" });
+    expect((await problemsOf({ ...value, privacy_reading: "pass" }))?.status).toBe("insufficient");
+  });
+  it("stops private details and unrelated or unverified fields before the reader", async () => {
+    let calls = 0;
+    for (const value of [
+      study("A film shows her daughter. My daughter became ill."),
+      study("The film shows her daughter. I saw this yesterday."),
+      study("A film shows her daughter near her home."),
+      study("A film about his son. Call 0412 345 678."),
+      edited((d) => { d.question = scene; }),
+      edited((d) => { d.studies[0].kind = "case_report"; d.studies[0].decision_reason = scene; }),
+      edited((d) => { d.studies.push({ id: "s3", identifiers: ["PMID 56565656"], kind: "human_trial",
+        decision: "used", design: scene }); }),
+    ]) {
+      const result = await problemsOf(value, { privacyReading: async () => { calls++; return { status: "pass" }; } });
+      expect(result?.status).toBe("insufficient");
+    }
+    expect(calls).toBe(0);
+  });
+});
+
 describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in their published shapes are no phone numbers", () => {
   it("passes research sentences citing each kind of identifier, every trial registry's included", () => {
     for (const text of [...SOURCE_IDENTIFIER_SENTENCES, ...REGISTRY_NUMBER_SENTENCES]) {
