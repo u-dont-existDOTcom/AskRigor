@@ -272,6 +272,23 @@ describe("PDF identity extraction", () => {
     expect(index).toBeUndefined();
   });
 
+  it("ignores consecutive margin counters painted after title lines, retaining numbers in the text", async () => {
+    const title = "A careful open study of treatment methods in 24 groups";
+    const lines = ["A careful open study", "of treatment methods in 24 groups", "Taylor 2025",
+      "Methods", "Study groups had 24 members.", "Results", "Seven changed.", "Discussion", "Other results."];
+    const extract = async (x:number, author:string) => {
+      const stream = lines.map((line,i) =>
+        `BT /F1 12 Tf 72 ${720-i*25} Td (${line}) Tj ET BT /F1 12 Tf ${x} ${720-i*25} Td (${i+1}) Tj ET`).join("\n");
+      const identity = vi.fn();
+      await extractAuditablePdf({doi:DOI, identity:{doi:DOI,title,first_author:author},
+        canonicalUrl:"https://repository.example.org/open-study.pdf", bytes:pdfStream(stream),onIdentity:identity});
+      return identity.mock.calls;
+    };
+    expect(await extract(24,"Taylor")).toEqual([["title_match"]]);
+    expect(await extract(115,"Taylor")).toEqual([]);
+    expect(await extract(24,"Smith")).toEqual([]);
+  });
+
   it("refuses a valid PDF whose study identity cannot be verified", async () => {
     const index = await extractAuditablePdf({
       doi: DOI,
@@ -321,6 +338,10 @@ function resolution(data: UnpaywallOpenAccessData) {
 function minimalPdf(text: string): Uint8Array {
   const escaped = text.replaceAll("\\", "\\\\").replaceAll("(", "\\(").replaceAll(")", "\\)");
   const stream = `BT /F1 12 Tf 72 720 Td (${escaped}) Tj ET`;
+  return pdfStream(stream);
+}
+
+function pdfStream(stream:string): Uint8Array {
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",

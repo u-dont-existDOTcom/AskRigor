@@ -254,7 +254,34 @@ export async function extractAuditablePdf(
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent({ disableNormalization: false });
-      const text = normalizeText(content.items.map((item) =>
+      // Some accepted manuscripts paint a line number *after* each line of
+      // text. In reading order this splits the title and corrupts section
+      // headings. Require a descending, consecutive gutter and reverse paint
+      // order, never strip numbers from the text itself or from the body area.
+      const gutter = new Set<number>();
+      const right = page.view?.[2] ?? 0;
+      let previous: { n:number; y:number; edge:number } | undefined;
+      let reverse = 0;
+      for (const [index,item] of content.items.entries()) {
+        if (!("str" in item) || !/^\d{1,5}$/u.test(item.str.trim()) || !item.transform) continue;
+        const x = Number(item.transform[4]);
+        const y = Number(item.transform[5]);
+        const edge = x + item.width;
+        if (x < 0 || edge > right * 0.08) continue;
+        const n = Number(item.str);
+        if (previous && (n !== previous.n+1 || y >= previous.y || Math.abs(edge-previous.edge)>2)) {
+          gutter.clear();
+          break;
+        }
+        const before = content.items[index-1];
+        if (before && "str" in before && before.str.trim() && Number(before.transform[4]) > edge+5 &&
+            Math.abs(Number(before.transform[5])-y)<2) reverse++;
+        gutter.add(index);
+        previous = {n,y,edge};
+      }
+      const numbered = gutter.size >= 8 && reverse >= 3;
+      const text = normalizeText(content.items.map((item,index) =>
+        numbered && gutter.has(index) ? ("hasEOL" in item && item.hasEOL ? "\n" : "") :
         typeof item === "object" && item !== null && "str" in item &&
           typeof item.str === "string"
           ? `${item.str}${"hasEOL" in item && item.hasEOL === true ? "\n" : " "}`
