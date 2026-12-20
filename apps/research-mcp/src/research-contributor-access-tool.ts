@@ -1088,7 +1088,6 @@ export function plainAnswerRequest(note: boolean, accounting = false, planned = 
     (accounting ? claimsWanted(claims, claimCharacters) : `plainAnswer.claims, its main claims, 1 to ${claims} ` +
       `whole sentences each copied exactly from it (at most ${claimCharacters} characters each); and `) +
     "plainAnswer.researchTarget, the research target you will give the discovery tools and finalize_research. " +
-
     // 11 Nov 2026: the costliest misses were the question's own premises (a PewDiePie run never checked "China has yet
     // to accomplish"); as claims of the plain answer, the sixth blocking check compares each with the research.
     "When the question asserts or assumes something checkable (a fact, a cause, a comparison, or that something can't " +
