@@ -165,8 +165,8 @@ describe("visual read depth",()=>{
     const result = await acquireStudyVisual({...doc.source,format:"pdf_text",content_sha256:hash(bytes)},"1",[],async u=>page(u,bytes));
     expect(result.image).toBeUndefined();
   });
-  it("does not bind a panel-specific asset to another panel",async()=>{
-    const partial = Buffer.from('<figure><figcaption>Figure 1A. Means</figcaption><img src="/a.png"></figure>');
+  it.each(["Figure 1A","<b>Figure 1</b>A","Figure 1<b>A</b>"])("does not bind %s to another panel",async label=>{
+    const partial = Buffer.from('<figure><figcaption>'+label+'. Means</figcaption><img src="/a.png"></figure>');
     const result = await acquireStudyVisual({...doc.source,content_sha256:hash(partial)},"1",[],
       async u=>page(u,u.endsWith(".png")?graph():partial),undefined,["B"]);
     expect(result.image).toBeUndefined();

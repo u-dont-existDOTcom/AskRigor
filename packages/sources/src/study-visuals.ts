@@ -27,7 +27,7 @@ function attr(element: Element, key: string) {
 function label(root: Element) {
   let text = "";
   for (const node of nodes(root)) {
-    if ("value" in node && node.nodeName === "#text") text += " " + node.value;
+    if ("value" in node && node.nodeName === "#text") text += node.value;
     if (text.length > 200) break;
   }
   return text.trim();
