@@ -4,7 +4,7 @@ import {
   InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type PublicDossierCopy, type PublicDossierPageSource,
 } from "@askrigor/evidence-repository";
 import { searchPublicDossiers, verifyPublicDossier, verifyPublicFinding } from "../apps/research-mcp/src/atlas/dossier-discovery.js";
-import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
+import { atlasLookupOutputSchema, atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { html, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
 import { applyPersonClaims } from "../apps/research-mcp/src/atlas/person-claims.js";
@@ -83,6 +83,11 @@ describe("public dossier discovery and readback", () => {
     }
     expect((await lookupAtlas({ topic_key: "another-form" }, { source, dossiers })).dossier_leads).toEqual([]);
     expect((await lookupAtlas({ query: "D-31070" }, { source, dossiers })).dossier_leads).toEqual([]);
+    const result = await atlasLookupToolResult({ query: "origami" }, { source, dossiers });
+    expect(atlasLookupOutputSchema.safeParse(result.structuredContent).success).toBe(true);
+    expect(result.structuredContent).not.toHaveProperty("dossier_leads");
+    expect(JSON.stringify(result.content)).toContain("/atlas/dossiers/D-3107");
+    expect(JSON.stringify(result.content)).toContain("11881188");
     row.payload.question = "Revised question";
     row.versionNumber += 1;
     expect((await lookupAtlas({ query: "origami" }, { source, dossiers })).dossier_leads)

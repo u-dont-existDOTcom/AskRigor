@@ -1342,6 +1342,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "contradicts_common_answer",
   "contribution_invalid",
   "contribution_privacy_rejected",
+  "contributor",
   "control_or_markup",
   "controlled",
   "conventional_benefit",

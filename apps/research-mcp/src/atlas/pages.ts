@@ -499,8 +499,8 @@ ${dossiers === undefined ? "" : html`<section aria-label="Research dossiers" dat
 ${dossiers.partial || dossiers.total > LISTED_RESULTS ? html`<p>Some dossiers may be missing. Narrow your search or enter a dossier number.</p>` : ""}
 ${dossiers.hits.length === 0 ? "" : html`<ul>${dossiers.hits.map((hit) => html`<li><a href="/atlas/dossiers/${hit.number}">${hit.number}</a> · ${hit.question}
 <span class="meta">${hit.accepted ? "Checked by supervisors" : NOT_CHECKED_LABEL} · version ${hit.version}, <a href="${topicPath(hit.topic.key)}">${hit.topic.name}</a></span></li>`)}</ul>`}
-</section>`}
-<p role="status">${results.total === 0 ? "No findings match these words."
+</section>
+`}<p role="status">${results.total === 0 ? "No findings match these words."
     : results.total > LISTED_RESULTS ? html`${count(results.total)} findings match; the first ${count(LISTED_RESULTS)} are listed, page ${results.page} of ${results.pages}. Add words to narrow the search.`
       : html`${count(results.total)} ${results.total === 1 ? "finding matches" : "findings match"}${results.pages === 1 ? "" : html`, page ${results.page} of ${results.pages}`}.`}</p>
 ${results.results.length === 0 ? (results.total === 0 || dossiers?.hits.length ? "" : html`<p>There are no results on this page. <a href="${new SafeHtml(searchPageHref(model.text, 1))}">Go to the first page of results</a>.</p>`)
