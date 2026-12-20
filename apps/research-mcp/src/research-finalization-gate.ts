@@ -7184,6 +7184,10 @@ const SOURCE_PERMISSION_RESTORE = "Pass the original signed registration and the
   "question together. If the plan is no longer current, renew the local menu and get fresh permission before doing " +
   "more full research. Report any work that remains unverified.";
 
+function hasSourceRevision(claims: VerifiedReceipt["claims"]): boolean {
+  return claims.sfr !== undefined || claims.sfc !== undefined || claims.sfv !== undefined;
+}
+
 /**
  * Undefined keeps ordinary and legacy registrations on their original path. Null means source work with no
  * unique current proof. The original's question and revision may differ after reading, but its account, handle
@@ -7191,8 +7195,7 @@ const SOURCE_PERMISSION_RESTORE = "Pass the original signed registration and the
  */
 function sourceContinuation(verified: readonly VerifiedReceipt[], account: string, target: string):
   VerifiedReceipt | null | undefined {
-  const source = verified.filter(({ kind, claims }) => kind === "plain_answer" &&
-    (claims.sfr !== undefined || claims.sfc !== undefined || claims.sfv !== undefined));
+  const source = verified.filter(({ kind, claims }) => kind === "plain_answer" && hasSourceRevision(claims));
   if (source.length === 0) return undefined;
   const own = source.filter(({ claims }) => claims.acct === account && text(claims.sfr) !== "" &&
     text(claims.sfv) !== "" && (claims.sf === "supplied" || claims.sf === "ambiguous_term"));
@@ -7212,6 +7215,12 @@ export function sourceReviewLane(receipts: readonly string[], secret: string | u
     if (!token.trim().startsWith("rr1~plain_answer~")) continue;
     if (secret === undefined || account === undefined) return null;
     const verified = verifyResearchReceipt(token, { secret });
+    if (!verified.ok && verified.reason === "expired") {
+      // Check the signature again solely to distinguish an expired ordinary registration from a source
+      // revision. Neither can supply a lane. A source revision still rules out the ordinary review path.
+      const stale = verifyResearchReceipt(token, { secret, maxAgeMs: Number.MAX_SAFE_INTEGER });
+      if (stale.ok && stale.kind === "plain_answer" && !hasSourceRevision(stale.claims)) continue;
+    }
     if (!verified.ok || verified.kind !== "plain_answer") return null;
     plain.push({ kind: verified.kind, claims: verified.claims, issuedAt: verified.issued_at, index: plain.length });
   }

@@ -24,10 +24,10 @@ const target = "What does the invented report say about cobalt paint?";
 const changed = "What does the invented report say about indigo paint?";
 const originalClaim = "The report may describe several pigments.";
 const revisedClaim = "The report describes indigo.";
-const registration = (overrides: ResearchReceiptClaims = {}) => issueResearchReceipt("plain_answer", {
+const registration = (overrides: ResearchReceiptClaims = {}, now = () => new Date()) => issueResearchReceipt("plain_answer", {
   acct: account, target: researchTargetDigest(target), sf: "supplied", sfr: "first", sfv: "initial",
   claims: [plainAnswerClaimDigest(originalClaim)], t: 100, ...overrides,
-}, { secret });
+}, { secret, now });
 const continuation = (overrides: ResearchReceiptClaims = {}) => registration({
   sfc: "1", sfv: "current", sfl: "research", claims: [plainAnswerClaimDigest(revisedClaim)], t: 300, ...overrides,
 });
@@ -164,17 +164,23 @@ it("isolates two source lanes for the same words and target and never reviews an
   const second = registration({ acct, sfr: "second" });
   const light = continuation({ acct, sfl: "light" });
   const research = continuation({ acct, sfr: "second" });
+  const yesterday = () => new Date(Date.now() - 25 * 60 * 60 * 1_000);
+  const expiredSource = registration({ acct }, yesterday);
+  const expiredOrdinary = registration({ acct, sf: undefined, sfr: undefined, sfv: undefined, own_lane: "light" }, yesterday);
   expect((await call(first, light)).structuredContent?.plain_answer_note).toContain(originalClaim);
   expect(review).not.toHaveBeenCalled();
   await call(second, research);
   expect(review).toHaveBeenCalledTimes(1);
+  await call(expiredOrdinary, second, research);
+  expect(review).toHaveBeenCalledTimes(2);
   for (const receipts of [[first], [first, research], [research], [first, continuation({ acct, sfl: undefined })],
+    [expiredSource], [expiredSource, light], [expiredOrdinary, first],
     [first, continuation({ acct, sfv: "old" })], [first, second, light, research], [registration(), continuation()],
     [first, continuation({ acct, target: researchTargetDigest(changed) })]]) {
     const skipped = await call(...receipts);
     expect(JSON.stringify(skipped.structuredContent?.notes)).toContain("skipped its draft review");
     expect(JSON.stringify(skipped.content)).toContain("skipped its draft review");
   }
-  expect(review).toHaveBeenCalledTimes(1);
+  expect(review).toHaveBeenCalledTimes(2);
   expect(lane).not.toHaveBeenCalled();
 });
