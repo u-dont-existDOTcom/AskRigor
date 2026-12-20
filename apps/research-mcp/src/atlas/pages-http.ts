@@ -561,6 +561,8 @@ export interface AtlasPagesDispatchOptions {
 }
 
 export interface AtlasPagesHandler {
+  /** True only when this handler serves the account controls for automatic follow-up sharing. */
+  readonly learningControlsConfigured?: boolean;
   /** Answers an /atlas path, and returns whether it did. */
   dispatch(request: IncomingMessage, response: ServerResponse, options: AtlasPagesDispatchOptions): Promise<boolean>;
   /** Answers 404, with the pages' headers, a raw /atlas target the server refuses before routing. */
@@ -2013,6 +2015,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     },
   };
   return Object.freeze({
+    learningControlsConfigured: options.enabled && options.source !== undefined &&
+      participation?.conversationLearning !== undefined && participation.researchPrivacy !== undefined,
     refuseTarget: handler.refuseTarget,
     dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
       atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),

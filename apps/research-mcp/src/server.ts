@@ -535,7 +535,6 @@ export function createAskRigorHttpServer(
     : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
-  const followUpSignals = options.followUpSignals ?? researchAccessStore?.followUpSignalStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
   const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
   const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
@@ -608,6 +607,10 @@ export function createAskRigorHttpServer(
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });
+  // A rollback can leave research online but remove the only account opt-out. Withhold the writer
+  // from both connectors, including calls from chats that received guidance before the restart.
+  const followUpSignals = atlasPagesHandler.learningControlsConfigured === true
+    ? options.followUpSignals ?? researchAccessStore?.followUpSignalStore() : undefined;
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
   // Auth0's /continue. It records a yes on the connector's research accounts, keeps each token's one answer on the same
   // database, and answers 503 without them or while ASKRIGOR_AUTH0_TERMS_SECRET is unset.
