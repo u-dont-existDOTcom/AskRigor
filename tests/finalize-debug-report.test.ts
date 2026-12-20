@@ -57,6 +57,7 @@ describe("the final check's private debug report", () => {
     expect(allowed("key_sources[0].id[0]")).toBe(false);
     expect(allowed("key_sources[01].id")).toBe(false);
     expect(allowed(" key_sources[0].id")).toBe(false);
+    expect(allowed("local")).toBe(false);
     expect(allowed("finalize_research now")).toBe(false);
     expect(maskedRule(rule`${{ text: "private", parts: ["private"], values: [] }}`, allowed)).toBe("…");
     expect(maskedRule(ruleParts("An untagged dynamic string"), allowed)).toBe("…");

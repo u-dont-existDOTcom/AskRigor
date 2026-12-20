@@ -392,6 +392,7 @@ import {
   findingsCardRequested,
   resolvedEvidenceOf,
   fullResearchPendingOf,
+  sourceReviewLane,
   meaningJudgeSourceOf,
   newsDoiVerifiedOf,
   newsPubmedFallbackRequestOf,
@@ -2678,6 +2679,9 @@ function defineResearchOperations(
               ? { target, issuedAt: verified.issued_at,
                 ...(verified.claims.sf === "supplied" || verified.claims.sf === "ambiguous_term"
                   ? { before: verified.claims.sf } : {}),
+                ...(typeof verified.claims.sfr === "string" ? { sourceHandle: verified.claims.sfr } : {}),
+                ...(typeof verified.claims.sfv === "string" ? { sourceVersion: verified.claims.sfv } : {}),
+                ...(verified.claims.sfc === "1" ? { sourceContinued: true } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -3264,12 +3268,24 @@ function defineResearchOperations(
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
       // Owner answer 302: a light look-up's draft is not reviewed, and the review counts nothing for it. The lane is
       // the one accepted in the caller's trial receipt or given by AskRigor's planner for this account and target.
-      // It can neither fail the check nor hold it up. With no lane, the draft is reviewed as before.
-      const reviewed = (lane: ResearchLane | undefined) => lane === "light" ? LIGHT_LANE_NOT_REVIEWED
-        : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
-          researcher!.accountKey);
-      const lane = !laneAsked ? undefined
+      // Only ordinary questions may fall back to the words-only cache or review without a lane.
+      const signedLane = () => sourceReviewLane(checkedInput!.receipts, secret,
+        secret === undefined ? undefined : plainAnswerAccountBinding(secret, researcher!.accountKey),
+        researchTargetDigest(checkedInput!.research_target));
+      const sourceLane = laneAsked ? signedLane() : undefined;
+      const lane = !laneAsked ? undefined : sourceLane !== undefined ? Promise.resolve(sourceLane)
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
+      let reviewLaneMissing = false;
+      const reviewed = (found: ResearchLane | null | undefined) => {
+        // A deferred review may start after an edit or eviction. Recheck before sending the draft.
+        if (sourceLane !== undefined && (found == null || signedLane() !== found)) {
+          reviewLaneMissing = true;
+          return undefined;
+        }
+        return found === "light" ? LIGHT_LANE_NOT_REVIEWED
+          : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
+            researcher!.accountKey);
+      };
       const startReview = () => reviewer?.enabled !== true ? undefined
         : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
       const mightHavePendingResearch = reviewer?.enabled === true && checkedInput !== undefined && secret !== undefined &&
@@ -3679,8 +3695,12 @@ function defineResearchOperations(
       if (!researchPending && sharing !== undefined && researcher !== undefined) result.share_offer = { ...SHARE_OFFER };
       // Owner answer 301a: the review's one note, after every other part of the result is settled, so no later pass of
       // the check can drop it and nothing else of the result depends on it.
-      if (reviewing !== undefined) {
-        const review = await reviewing;
+      const review = await reviewing;
+      if (reviewLaneMissing) {
+        addLateNote("AskRigor skipped its draft review because it could not verify a current review lane for this " +
+          "source plan.", { checker: "review", call: true, notRun: true });
+      }
+      if (review !== undefined) {
         const reviewNote = answerReviewNote(review);
         // Only a review that ran looked for what an earlier one found; only its gaps are about the answer. One that did
         // not run is named apart for the reader (Fable's check of 17 Nov 2026).
