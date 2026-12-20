@@ -10,6 +10,8 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { fullCallLogPayload, fullCallLogPreference } from "../apps/research-mcp/src/research-full-call-log.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { beginSourceQuestion } from "../apps/research-mcp/src/source-continuation.js";
 import { createAskRigorHttpServer, createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { errorLogReaderWindow, printResearchLogs } from "../scripts/read-research-error-log.mts";
 
@@ -118,6 +120,48 @@ it("captures a finished signed-in call when only the private research record is 
     accountKey: key, tool: "manage_research_access", arguments: { action: "inspect" }, route: "/mcp",
     app: "chatgpt", outcome: "answered", result: { structuredContent: { ok: true } },
   });
+});
+
+it("retains a submitted source glossary under Minimal only in the records switched on for that call", async () => {
+  const secret = "synthetic-source-glossary-recording-secret";
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+  const { rows, store, preference } = privateRecordFixture();
+  const { call, fullRows, key, service, tokenFor, calls } = await setup(true, undefined, store, undefined, true);
+  const bearer = await tokenFor();
+  const text = "The route changes on request.";
+  const plainAnswer = { researchTarget: "How does the bus route change?", text, claims: [text] };
+  const register = async (record: boolean, log: boolean, source_glossary?: string) => {
+    preference.mockResolvedValue(record);
+    expect(await service.setKeepFullCallLog(key, log)).toBe(true);
+    const { handle, version } = beginSourceQuestion(key);
+    const receipt = issueResearchReceipt("plain_answer", { acct: plainAnswerAccountBinding(secret, key),
+      target: researchTargetDigest(plainAnswer.researchTarget), sf: "supplied", sfr: handle, sfv: version }, { secret });
+    const reply = await call(bearer, "manage_research_access", { action: "register_plain_answer", plainAnswer,
+      later_inputs: { source_first: "inspected", source_first_receipt: receipt, source_words_checked: true,
+        asked: plainAnswer.researchTarget, minimal_context: true, source_glossary } });
+    expect(reply).toContain('"research_receipt":');
+    if (source_glossary) expect(reply).not.toContain(source_glossary);
+  };
+  await register(false, false, "DRT means synthetic-off.");
+  await register(true, false, "DRT means synthetic-record.");
+  await register(false, true, "DRT means synthetic-log.");
+  await vi.waitFor(() => expect(fullRows).toHaveLength(1));
+  await register(true, true, "DRT means synthetic-both.");
+  await vi.waitFor(() => expect(fullRows).toHaveLength(2));
+  await register(true, true);
+  await vi.waitFor(() => expect(fullRows).toHaveLength(3));
+  const saved = rows.map(row => row.arguments);
+  const logged = fullRows.map(row => JSON.parse(row.payload).arguments);
+  expect(saved).toHaveLength(3);
+  expect(saved[0]).toHaveProperty("later_inputs.source_glossary", "DRT means synthetic-record.");
+  expect(logged[0]).toHaveProperty("later_inputs.source_glossary", "DRT means synthetic-log.");
+  for (const entries of [saved, logged]) {
+    expect(entries[1]).toHaveProperty("later_inputs.source_glossary", "DRT means synthetic-both.");
+    expect(entries[2]).not.toHaveProperty("later_inputs.source_glossary");
+  }
+  expect(JSON.stringify([rows, fullRows])).not.toContain("synthetic-off");
+  await vi.waitFor(async () => expect(await calls.list(key, new Date())).toHaveLength(5));
+  expect(JSON.stringify(await calls.list(key, new Date()))).not.toContain("DRT means");
 });
 
 it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
