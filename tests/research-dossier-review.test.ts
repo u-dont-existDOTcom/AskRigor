@@ -356,6 +356,46 @@ describe("P0 2: the dossier's privacy screen refuses the person's details and pa
   });
 });
 
+describe("numeric Europe PMC search operands", () => {
+  const queries = [
+    '(RESULTS:"recovery" OR DISCUSS:"recovery") AND (EXT_ID:12121212 OR EXT_ID:34343434)',
+    '(RESULTS:"rumination" OR DISCUSS:"rumination" OR RESULTS:"regulation") AND (EXT_ID:56565656 OR EXT_ID:12121212)',
+  ];
+  const searchReceipt = (query: string, src = "europepmc") =>
+    receipt("literature_search", { src, q: discoveryQueryDigest([query]), ret: 0 });
+  it("saves the exact signed operands backed by paper reads or search results, even on a zero-hit search", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => queries.forEach((query, index) =>
+      d.searches.push({ id: `ext${index}`, database: "europepmc", query })));
+    const saved = await saveResearchDossier(store, request({
+      receipts: [...BASE_RECEIPTS, ...queries.map((query) => searchReceipt(query))],
+    }, value));
+    expect(saved?.disposition).toMatchObject({ status: "saved" });
+    const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((stored!.payload as any).searches.map(({ query }: { query: string }) => query))
+      .toEqual(value.searches.map(({ query }: { query: string }) => query));
+  });
+  it("keeps screening an unconfirmed number, a continuation, other text, other databases and altered searches", async () => {
+    for (const [query, database, signed] of [
+      ["EXT_ID:89898989", "europepmc", true],
+      ["EXT_ID:12121212 42", "europepmc", true],
+      ["EXT_ID:12121212-42", "europepmc", true],
+      ["call EXT_ID:12121212", "europepmc", true],
+      ["EXT_ID:12121212 AND 89898989", "europepmc", true],
+      ["EXT_ID:12121212 AND my husband", "europepmc", true],
+      ["EXT_ID:12121212", "pubmed", true],
+      ["EXT_ID:12121212", "europepmc", false],
+    ] as const) {
+      const value = edited((d) => d.searches.push({ id: "ext", database, query }));
+      const refused = await problemsOf(value, { receipts: [...BASE_RECEIPTS, searchReceipt(signed ? query : "other", database)] });
+      expect(refused?.problems, query).toContainEqual({ path: "searches[1].query",
+        rule: query.includes("husband") ? "first_person" : "direct_identifier" });
+      if (!signed) expect(refused?.problems).toContainEqual({ path: "searches[1]", rule: "search_not_in_receipts" });
+    }
+    expect(dossierPrivacyRule(queries[0]!)).toBe("direct_identifier");
+  });
+});
+
 describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in their published shapes are no phone numbers", () => {
   it("passes research sentences citing each kind of identifier, every trial registry's included", () => {
     for (const text of [...SOURCE_IDENTIFIER_SENTENCES, ...REGISTRY_NUMBER_SENTENCES]) {

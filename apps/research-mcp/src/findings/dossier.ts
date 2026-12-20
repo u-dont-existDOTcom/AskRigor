@@ -441,6 +441,9 @@ function decimalsOf(value: number): number {
   return /e/iu.test(String(value)) ? 6 : fraction.length;
 }
 
+// A complete Boolean operand only. In particular, a number continuing after a space or dash stays visible.
+const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:([1-9]\d{0,8})(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+
 /** The exact checks; problems name a path and a rule, never a value. */
 export function checkResearchDossier(
   input: ResearchDossierInput,
@@ -480,6 +483,7 @@ export function checkResearchDossier(
   // Searches: each one this call's literature-search receipt signed, by its database, query and date range.
   const searchReceipts = context.receipts.filter(({ kind }) => kind === "literature_search");
   const searches = new Map<string, { recordsFound: number | null }>();
+  const europePmcQueries = new Set<string>();
   input.searches.forEach((search, index) => {
     const digest = discoveryQueryDigest([search.query]);
     const range = search.date_range === undefined ? undefined : `${search.date_range.start}/${search.date_range.end}`;
@@ -489,6 +493,7 @@ export function checkResearchDossier(
       problem(`searches[${index}]`, "search_not_in_receipts");
       return;
     }
+    if (search.database === "europepmc") europePmcQueries.add(`searches[${index}].query`);
     const total = Number(receipt.claims.n ?? receipt.claims.ret);
     searches.set(search.id, { recordsFound: Number.isSafeInteger(total) && total >= 0 ? total : null });
   });
@@ -718,7 +723,16 @@ export function checkResearchDossier(
   // Every supplied text, the topic key and the ids included, through the dossier's privacy screen; identifiers are
   // papers the receipts named, and thread links are checked against their reads and never stored.
   for (const [path, value] of dossierTexts(input)) {
-    const rule = dossierPrivacyRule(value);
+    // Only a signed Europe PMC query can refer to a verified PMID as EXT_ID. Present that operand to
+    // the existing identifier screen as a PMID. Keep the original for the reader, storage and replay.
+    const screened = europePmcQueries.has(path)
+      ? value.replace(EUROPE_PMC_ID_OPERAND,
+        (operand, id: string) => {
+          const key = identifierKey({ scheme: "pmid", value: id });
+          return paperOf.has(key) || found.has(key) ? `PMID:${id}` : operand;
+        })
+      : value;
+    const rule = dossierPrivacyRule(screened);
     if (rule !== undefined) refuse(path, rule);
   }
   return problems.length > 0 ? { problems, final }
