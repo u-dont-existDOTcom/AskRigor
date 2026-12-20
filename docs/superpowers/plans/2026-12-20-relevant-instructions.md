@@ -34,7 +34,7 @@ The 18 questions are the paired observations. Four answers from one question are
 
 - [x] Let a client declare needs once. Resolve both protocols, give exact loads, keep plans separate from proof of delivery and test failures.
 - [x] Check the previously missed combinations and new questions against actual server replies. Include a client that previously missed a safeguard.
-- [ ] Measure individual rules on fresh open answers with source choice, a fixed-evidence check and blind review. Keep Atlas out.
+- [x] Measure individual rules on fresh open answers with source choice, a fixed-evidence check and blind review. Keep Atlas out.
 
 A missed declaration, an incomplete load and a poor answer are three different failures. Test them separately. Preserve direct named requests and receipt provenance. Compare the same model with and without each rule, and report any disagreement between judges and any loss in answer quality. Keep private test materials out of the public tree.
 
@@ -53,3 +53,26 @@ The first 16 prompts found a missed injury comparison and confusion between miss
 ### Signed follow-through
 
 When a signed Gemini run includes a plan receipt, the final coverage diagnostic takes required names from the server's resolved plan as well as the client's final list. Omitting the second list at the last step cannot clear a missing-page note. The plan has no byte ranges and conveys no credit by itself. The existing diagnostic stays advisory. This does not establish compliance for a missing receipt or for a client that never asked for the plan.
+
+### Individual rule test
+
+Thirty new fictional decisions let Sol open three of six documents by title before answering. Each topic had six questions and two candidate rules. The five conditions were plain, each rule alone, both rules, and both only during writing with exactly the plain run's documents. The writer saw only its assigned XML, brief and opened records. No Atlas, web, command or other tools. Two blinded model judges checked the answers against a fixed eight-point key. They agreed on 1,152 of 1,200 binary assessments. They disagreed most on whether published delivery rates supported projections despite absent trial group totals. The scores below retain both judgments.
+
+Sol scored 183/240 plain, 198 with two rules during both steps, and 186.5 with the same sources as plain. In the comparison of both rules with plain, 14 questions gained points, seven lost points and nine tied. All designated key documents were opened on 23 questions with no rules and on 26 with both rules. Identical writing prompts occurred for 19 questions across the two conditions using both rules and eight of those pairs still scored differently. Usefulness was almost at ceiling and none of the 150 answers triggered the specified worst error. This test measures completeness more readily than practical harm or benefit.
+
+| HRP rule | Solo change from plain, out of 48 | Change when added to the other rule |
+| --- | ---: | ---: |
+| CitationChainAudit | +0.5 | +2 |
+| DuplicateAndDataLineageAudit | −0.5 | +1 |
+| CountsNeedTheirGroupSizes | −1 | +3 |
+| AbsoluteImpact | −0.5 | +3.5 |
+| AllEventsBeforeRelatednessFiltering | +4.5 | +4 |
+| PostDiscontinuationAndAttritionCapture | 0 | −0.5 |
+| InferentialContrastBeforeInterpretation | −0.5 | +1.5 |
+| ComponentBundleProgramCongruence | +4 | +6 |
+| AIPerformanceClaims | +1.5 | +3 |
+| BottomLineEvenWhenUncertain | −1.5 | 0 |
+
+The all-events check gained points on five of six questions. The component check's solo advantage depended on one question about a theatre-wide policy. Removing that question changes the solo difference from +4 to −1.5. The adverse-event checks were tested on service and follow-up problems by analogy. Do not change clinical guidance or drop rules based on these six-case comparisons. Carry the measure of source choice into future evaluations and use unseen tasks for confirmation.
+
+The same revised selection probes run on two hosted clients gave 26 of 28 minimum passes for each. In a secondary blind check for clearly unrelated declarations, Sol passed 28, DeepSeek 26, Qwen 24 and Luna 21. The review allowed plausible borderline choices and did not assess every clause of the XML. This does not authorize a release.
