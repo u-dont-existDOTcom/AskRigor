@@ -1686,6 +1686,10 @@ ${view.conversationLearning === null ? html`<p>AskRigor couldn't read this setti
 ${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
 <p><strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong> · ${CONVERSATION_LEARNING_DISCLOSURE}</p>
 <p>You can use AskRigor with this off.</p>
+<details><summary>Learn from a conversation I choose</summary>
+<p>In the original chat, even one you started without AskRigor, connect AskRigor and send this request.</p>
+<blockquote>@AskRigor Learn from this conversation. Show me the lesson and a made-up example before sending anything for review.</blockquote>
+<p>You decide whether to share the draft. A lesson can be worth testing even if only one person spotted it.</p></details>
 <button type="submit" class="quiet" name="keep" value="${view.conversationLearning.enabled ? "off" : "on"}">${view.conversationLearning.enabled
       ? "Turn off conversation learning" : "Turn on conversation learning"}</button>
 </form>`}`}

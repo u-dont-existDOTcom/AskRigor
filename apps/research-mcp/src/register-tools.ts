@@ -1,3 +1,4 @@
+import { noteFollowUp, splitFollowUp } from "./conversation-learning.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -1173,6 +1174,7 @@ export interface RegisterToolsOptions {
   allowedReviewerSubjects?: ReadonlySet<string>;
   additionalFindingsReviewerSubjects?: ReadonlySet<string>;
   researchContributorAccessService?: ResearchContributorAccessService;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   researchContributionReviewService?: ResearchContributionReviewService;
   /** The owner's findings actions for the Atlas: their stores, canonical reader and GitHub inbox. */
@@ -2592,6 +2594,7 @@ function defineResearchOperations(
     createManageResearchAccessHandler({
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
+      followUpSignals: options.followUpSignals !== undefined,
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
       ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
@@ -3183,8 +3186,11 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (rawInput, extra) => {
+    async (supplied, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      const connectorCall = (extra as ResearchOperationExtra | undefined)?.surface !== "action";
+      const { ordinary: rawInput, declaration: followUp } = connectorCall
+        ? splitFollowUp(supplied) : { ordinary: supplied, declaration: undefined };
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
@@ -3755,6 +3761,15 @@ function defineResearchOperations(
             "The sense check did not finish; the ordinary final-check result is still available.", scope);
         }
         senseText = "\n" + senseCheckText(result.sense_check);
+      }
+      if (connectorCall && passing && checkedInput && !researchPending && !result.turn_already_passed) {
+        const followUpNote = await noteFollowUp({
+          store: options.followUpSignals, access: options.researchContributorAccessService,
+          account: researcher, declaration: followUp,
+          correctedByUser: checkedInput.corrections?.some(c => c.by_user === true) === true,
+          reportOffered: checkedInput.corrections?.some(c => c.report !== undefined) === true,
+        });
+        if (followUpNote) result.notes = [...(result.notes ?? []), followUpNote];
       }
       const card = result.findings_card;
       const analyses = result.analyses_saved;

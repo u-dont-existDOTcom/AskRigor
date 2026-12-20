@@ -1,3 +1,4 @@
+import { LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -338,6 +339,7 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  conversation_learning: z.boolean().optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -737,6 +739,7 @@ export interface GeminiLinks {
 }
 
 export interface ResearchContributorToolOptions {
+  followUpSignals?: boolean;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -1381,6 +1384,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
       return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
     }
+    if (input.action !== "inspect" && input.learn_from_conversation !== undefined) {
+      return accessError("invalid_request", "later_inputs.learn_from_conversation goes only with action inspect.");
+    }
     if (input.action !== "accept_free_contributor" && input.keepFailedSearches !== undefined) {
       return accessError("invalid_request", "later_inputs.keepFailedSearches goes only with action accept_free_contributor.");
     }
@@ -1782,6 +1788,14 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const settings = access.status === "ACTIVE" && access.mode !== null
         ? await options.service.activeAccount(auth.subject).catch(() => undefined)
         : undefined;
+      if (parsed.action === "inspect" && parsed.learn_from_conversation && settings !== undefined) {
+        return {
+          content: [{ type: "text", text: MANUAL_LESSON_GUIDE }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+            ok: true, access, next_step: MANUAL_LESSON_GUIDE, detailedLessonReports: settings.detailedLessonReports,
+          }),
+        };
+      }
       const plain = settings !== undefined && options.plainAnswer !== undefined &&
           plainAnswerRequested(settings.mode)
         ? { note: settings.plainAnswerNote }
@@ -1839,6 +1853,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? "For a regression run, set_findings_save can turn findings-card saving off before the run and back on " +
           "after it. The final check, its caveats and the answer stay the same."
         : undefined;
+      // A chat acceptance alone never enrolls the account in learning. The web control is independent.
+      const learning = options.followUpSignals && settings?.mode === "FREE_CONTRIBUTOR" &&
+        (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
+        ? await options.service.conversationLearningEnabled(accountKey).catch(() => undefined) : undefined;
+      const learningGuidance = learning === undefined ? undefined : learning ? LEARNING_GUIDANCE
+        : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
       const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
         ? "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only " +
@@ -1853,7 +1873,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
-        correctionReportStep, notShared].filter(Boolean).join(" ");
+        correctionReportStep, notShared, learningGuidance].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const findingsOnly = !primaryGates.subjectAllowed &&
         ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
@@ -1896,6 +1916,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
+            (learningGuidance === undefined ? "" : ` ${learningGuidance}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
@@ -1924,7 +1945,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
+          ...(learning === undefined ? {} : { conversation_learning: learning }),
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance,
+            parsed.action === "inspect" && settings !== undefined
+              ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
+              : undefined]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),

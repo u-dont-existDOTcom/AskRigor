@@ -162,6 +162,7 @@ export interface AskRigorMcpServerOptions {
   leanCatalog?: boolean;
   /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
   researchDossiers?: ResearchDossierStore;
@@ -284,6 +285,7 @@ export interface AskRigorHttpServerOptions {
   researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
+  followUpSignals?: import("@askrigor/evidence-repository").FollowUpSignalStore;
   researchCallRecord?: ResearchCallRecordStore;
   /** Replaces the research dossiers' store, for tests; otherwise ASKRIGOR_RESEARCH_DOSSIERS decides. */
   researchDossiers?: ResearchDossierStore;
@@ -533,6 +535,7 @@ export function createAskRigorHttpServer(
     : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
+  const followUpSignals = options.followUpSignals ?? researchAccessStore?.followUpSignalStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
   const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
   const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
@@ -638,6 +641,7 @@ export function createAskRigorHttpServer(
   );
   const mcpServerOptions = (profile?: McpToolCatalogProfile, signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
+    followUpSignals,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
@@ -662,6 +666,7 @@ export function createAskRigorHttpServer(
   });
   const claudeMcpServerOptions = (signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
+    followUpSignals,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
