@@ -32,7 +32,7 @@ The 18 questions are the paired observations. Four answers from one question are
 
 ## Follow-up on selection and individual rules
 
-- [ ] Let a client declare needs once. Resolve both protocols, give exact loads, keep plans separate from proof of delivery and test failures.
+- [x] Let a client declare needs once. Resolve both protocols, give exact loads, keep plans separate from proof of delivery and test failures.
 - [ ] Check the previously missed combinations and new questions against actual server replies. Include a client that previously missed a safeguard.
 - [ ] Measure individual rules on fresh open answers with source choice, a fixed-evidence check and blind review. Keep Atlas out.
 

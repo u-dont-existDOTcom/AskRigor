@@ -21,7 +21,16 @@ const DECLARATIONS = {
     universal: ["null_evidence_and_safety_language"],
     hrp: ["NullEvidenceAndSafetyLanguage"],
   },
+  "@rates": { hrp: ["RawCountsAndDenominators"], universal: [] },
+  "@counts": { hrp: ["CountsNeedTheirGroupSizes", "RawCountsAndDenominators"], universal: [] },
+  "@ai": { hrp: ["AIPerformanceClaims"], universal: [] },
+  "@validation": { hrp: [], universal: ["epistemic_phase_router"] },
+  "@calculate": { hrp: ["LogicArithmeticAndCitationIntegrity"], universal: [] },
 } as const;
+
+function declaration(name: string) {
+  return Object.hasOwn(DECLARATIONS, name) ? DECLARATIONS[name as keyof typeof DECLARATIONS] : undefined;
+}
 
 /** Use the same ambiguity policy for signed coverage and for both forms of load. */
 export function chooseElement(named: ProtocolElement[]): ProtocolElement | undefined {
@@ -62,24 +71,78 @@ export function selectionRequest(protocol: ProtocolName, request: string): strin
   if (!request.includes("@")) return request;
   return request.split(",").flatMap((part) => {
     const name = part.trim();
-    return name === "@health" || name === "@absence" ? DECLARATIONS[name][protocol] : [part];
+    // A single-protocol request must never silently drop an out-of-scope
+    // declaration, especially if there is another valid name in the list.
+    const local = declaration(name)?.[protocol];
+    return local?.length ? [...local] : [part];
   }).join(",");
 }
 
-export const SELECTION_GUIDE = "Choose by meaning for this question and step. Recheck when the scope changes. " +
-  "Use exact section names or individual rule names for a narrower need. Include every triggered requirement. " +
-  'To see individual rules and steps before loading a whole section, use section "rules" or "rules,SectionName". ' +
-  "Choose a whole section only if its full workflow applies. For clinical, exposure or health decisions or interpretation, " +
-  "include @health in each applicable protocol before analysis (urgent action first). For claims of safety, including " +
-  "undetected harm, include @absence. Neither is triggered by a calculation alone, a missing field or a nonclinical null. " +
-  "Add the specific clinical or research modules the question requires. " +
-  "A held core covers only the initial rules. Reassess the other sections on each new question.";
+export const TASK_GUIDE = "Choose all needs by meaning for this step, in any language. " +
+  "@health for a health decision or interpretation of a clinical or exposure result (urgent action first). " +
+  "@absence for claims of safety or undetected harm, even after short follow-up. " +
+  "Neither for a nonclinical null, a missing record or a calculation alone. " +
+  "@rates to interpret event counts, rates or group sizes. Use @counts instead if group sizes conflict or are missing. " +
+  "@calculate for a calculation or numerical consistency check. @ai to evaluate AI performance. " +
+  "@validation for leakage, reuse of test data or independent confirmation. " +
+  "Add any relevant exact names from the index or rule directory. Use @none alone only if no needs or names apply.";
+
+export function jointNames(request: string[]) {
+  const names = new Set(request.map((name) => name.trim()));
+  if (names.has("@absence")) names.add("@health");
+  return names;
+}
+
+type Snapshot = Awaited<ReturnType<typeof deliverySnapshot>>;
+
+// A plan contains only arguments for ordinary loads, never canonical text.
+// Keep source identity intact. A receipt for one manifest cannot cover another.
+export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request: string) {
+  const names = [...jointNames(request.split(","))];
+  const selected = { hrp: new Set<string>(), universal: new Set<string>() };
+  const protocols = ["hrp", "universal"] as const;
+  if (names.length === 1 && names[0] === "@none") return { loads: [] };
+  for (const name of names) {
+    const parts = declaration(name);
+    if (parts) {
+      for (const protocol of protocols) {
+        for (const part of parts[protocol]) selected[protocol].add(part);
+      }
+      continue;
+    }
+    if (!name || name.startsWith("@")) return { error: "Use known needs, or @none alone. " + TASK_GUIDE };
+    // Prefer an exact section over a tag elsewhere, as the signed check does.
+    const owners = protocols.filter((protocol) => snapshots[protocol].sections.some((s) => s.name === name));
+    const matches = owners.length ? owners : protocols.filter((protocol) =>
+      protocolNamedElements(snapshots[protocol].text, name).length > 0);
+    if (matches.length > 1) return { error: "This name occurs in both protocols. Request it directly with its protocol: " + name };
+    if (matches.length !== 1) return { error: "Use a unique runtime section, rule or step from the directory: " + name };
+    selected[matches[0]!].add(name);
+  }
+  const loads = [];
+  for (const protocol of protocols) {
+    const { sections, text } = snapshots[protocol];
+    // Check declared names against the running release too. Never give a
+    // partial plan after a rename, or route a reader to maintenance material.
+    for (const name of selected[protocol]) {
+      const owner = sections.find((s) => s.name === name)?.name ?? chooseElement(protocolNamedElements(text, name))?.section;
+      if (!sections.some((s) => s.runtime && s.name === owner)) {
+        return { error: "Cannot resolve a unique runtime entry for " + name + ". Check the index." };
+      }
+    }
+    if (selected[protocol].size) loads.push({ protocol, section: [...selected[protocol]].join(",") });
+  }
+  return { loads };
+}
+
+export const SELECTION_GUIDE = 'Use load_protocol with either protocol and section "select,@need,..." once for both. ' +
+  'For example, "select,@health,@counts". Follow every returned load, including later pages, before the relevant step. ' +
+  "A plan supplies no rules. " + TASK_GUIDE + " Recheck on a change of question or scope. A held core covers only initial rules. " +
+  'Section "rules" or "rules,SectionName" lists individual names. Choose a whole section only for its full workflow.';
 
 export function selectionGuide(protocol: ProtocolName): string {
-  return SELECTION_GUIDE + " " + (protocol === "hrp"
-    ? "For counts check CountsNeedTheirGroupSizes. For partial sources use UnverifiedSpecificsLimitConfidence. " +
-      "For narrow calculations select relevant steps such as ArithmeticCoherence and RawCountsAndDenominators. " +
-      "For studies check the design and method. For public answers include ReaderFacingAnswer and applicable output checks."
-    : "For evidence, sources, comparisons, corrections or reader-facing prose, select the corresponding rules only where applicable.") +
-    " " + Object.entries(DECLARATIONS).map(([name, parts]) => name + " = " + parts[protocol].join(", ")).join(". ") + ".";
+  return SELECTION_GUIDE + (protocol === "hrp"
+    ? " @counts includes CountsNeedTheirGroupSizes. For partial sources check UnverifiedSpecificsLimitConfidence. " +
+      "For inconsistent estimates check ArithmeticCoherence. For studies check design and method. For public answers include ReaderFacingAnswer and applicable output checks."
+    : " Add applicable source, comparison, correction and writing checks.");
 }

@@ -52,12 +52,10 @@ export const HRP_CORE_END_CHARACTERS = 60;
 export const hrpCoreEnd = (core: Pick<HrpCore, "text">): string =>
   Array.from(core.text).slice(-HRP_CORE_END_CHARACTERS).join("");
 
-/** The one load_protocol call for the further sections: a step a result asks for gets made (the review of 24 Nov 2026). */
-const ONE_CALL = "in one load_protocol call (protocol \"hrp\", section the names separated by commas)";
+const PLAN = 'Use load_protocol section "select" to plan applicable rules from hrp_core.further_sections and Universal. ' +
+  "Load every entry before your first search, one load_protocol call per protocol plus continuations.";
 const READ_AND_FOLLOW = "They are the rules this research and its answer are held to, not background. Read all of them " +
-  "now, before your next call. The Architecture rule says to load every further section the question needs and no " +
-  `others: choose them for this question from hrp_core.further_sections and load them now ${ONE_CALL}, before your ` +
-  "first search. When this result says to ask the person first, ask first, and load them once they have answered. If " +
+  "now, before your next call. " + PLAN + " When this result says to ask the person first, ask first, and load them once they have answered. If " +
   "what you see of hrp_core.text doesn't end with hrp_core.ends_with, load the core with load_protocol (protocol " +
   "\"hrp\", section \"core\"); otherwise do not load the core again in this conversation.";
 /**
@@ -66,8 +64,8 @@ const READ_AND_FOLLOW = "They are the rules this research and its answer are hel
  */
 export const HRP_CORE_NEXT_STEP_PLAIN = "HRP governs this research and answer. All hrp_core.text is read before the next call. " +
   'Only a copy not ending with hrp_core.ends_with needs load_protocol (hrp, section "core"). Under Architecture, ' +
-  "only the sections this question needs from hrp_core.further_sections are loaded before the first search, " +
-  "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
+  'load_protocol section "select" plans rules from hrp_core.further_sections and Universal. Only the needed rules are ' +
+  "loaded after any required clarification and before the first search, one load_protocol call per protocol plus continuations.";
 const registerAgain = (core: Pick<HrpCore, "sha256">, again = " again"): string => "If you register the plain answer" +
   `${again} in this conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`;
 
@@ -97,8 +95,7 @@ export function hrpCoreText(core: HrpCore, chatGpt: boolean, plain = false): str
 }
 /** The same in next_step, for an app that hands its model only the structured content. */
 export const HRP_CORE_NEXT_STEP = "Before your next call, read all of HRP's core rules in hrp_core.text of this result " +
-  "and follow them; then, before your first search, load the further sections this question needs, chosen from " +
-  `hrp_core.further_sections, ${ONE_CALL}. When this result says to ask the person first, ask first, and load them once ` +
+  "and follow them. " + PLAN + " When this result says to ask the person first, ask first, and load them once " +
   "they have answered. Do not load the core again in this conversation, unless hrp_core.text doesn't end with " +
   "hrp_core.ends_with.";
 /**
@@ -158,4 +155,4 @@ export const HRP_CORE_LOAD_FIRST = "Before the first search, call load_protocol 
 /** W45: the same in short, where ASKRIGOR_PLAIN_GUIDANCE holds: where the core is, and the reading order. */
 export const HRP_CORE_LOAD_FIRST_PLAIN = 'Before the first search, load_protocol (protocol "hrp", section "core") ' +
   "supplies HRP's core for reading in full. After any required clarification, only the further sections this " +
-  "question needs are loaded before that search, in one call with their comma-separated names. Use the HRP index, loading it if missing.";
+  "question needs are loaded before that search. Section \"select\" plans both protocols. Use the HRP index, loading it if missing.";

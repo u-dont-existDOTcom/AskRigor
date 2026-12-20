@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { protocolNamedElements } from "@askrigor/protocol";
-import { chooseElement, deliverySnapshot, selectionRequest } from "./protocol-delivery.js";
+import { chooseElement, deliverySnapshot, jointNames, selectionRequest } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
 import { z } from "zod";
@@ -137,7 +137,7 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   const research = receipts.filter(({ tool }) => tool !== "load_protocol");
   const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
     ({ protocol, ...await deliverySnapshot(protocol) })));
-  const requestedNames = new Set(sections.flatMap((entry) => entry.split(",").map((name) => name.trim())));
+  const requestedNames = jointNames(sections.flatMap((entry) => entry.split(",")));
   const unknown = new Set(requestedNames);
   const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical, text }) => {
     const needed = new Map<string, { core: boolean; byte_start: number; byte_end_exclusive: number; parent: string }>();

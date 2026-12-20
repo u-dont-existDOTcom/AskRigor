@@ -14,6 +14,7 @@ import {
 import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GEMINI_FINAL_CHECK_INPUT } from "../apps/research-mcp/src/gemini-final-check.js";
 import { selectionGuide } from "../apps/research-mcp/src/protocol-delivery.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
@@ -187,6 +188,50 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect((await call("load_protocol", { protocol: "hrp", section: "core, @unlisted" })).isError).toBe(true);
   });
 
+  it("plans both manifests once and serves XML only on actual loads", async () => {
+    const { call } = await server("on");
+    const plan = async (section: string, protocol = "hrp") => {
+      const result = await call("load_protocol", { protocol, section: "select," + section });
+      expect(result.isError, texts(result)[0]).not.toBe(true);
+      for (const field of ["text", "scope", "scope_sha256", "complete"]) expect(result.structuredContent).not.toHaveProperty(field);
+      return result.structuredContent!.loads as { protocol: string; section: string }[];
+    };
+    for (const section of ["index", "select"]) {
+      const guide = await call("load_protocol", { protocol: "hrp", section });
+      expect(guide.structuredContent!.selection_guide).toBe(selectionGuide("hrp"));
+    }
+    const mixed = await plan("@absence,@counts,@counts");
+    expect(mixed).toEqual(await plan("@absence,@counts", "universal"));
+    expect(mixed).toHaveLength(2);
+    for (const args of mixed) {
+      expect(args.section.split(",")).toEqual(args.protocol === "hrp"
+        ? ["NullEvidenceAndSafetyLanguage", "CountsNeedTheirGroupSizes", "RawCountsAndDenominators",
+          "CoreHierarchy", "SafetyAndScopeGate", "EpistemicSafetyRules"]
+        : ["null_evidence_and_safety_language", "health_labs_supplements_environmental_health"]);
+      const loaded = (await call("load_protocol", args)).structuredContent!;
+      expect(loaded.scope_sha256).toBe(sha256(String(loaded.text)));
+      expect(loaded.text).not.toContain("AIPerformanceClaims");
+    }
+    const wide = await plan("@absence,@counts,@calculate");
+    expect(GEMINI_FINAL_CHECK_INPUT.shape.sections.safeParse(wide.flatMap(({ section }) => section.split(","))).success).toBe(true);
+    const sharedName = "CollectionStrategyAfterGaugingVolume";
+    expect((await call("load_protocol", { protocol: "hrp", section: "select," + sharedName })).isError).toBe(true);
+    for (const protocol of ["hrp", "universal"]) {
+      expect((await call("load_protocol", { protocol, section: sharedName })).structuredContent!.ok).toBe(true);
+    }
+    expect(await plan("@none")).toEqual([]);
+    expect(await plan("@rates")).toEqual([{ protocol: "hrp", section: "RawCountsAndDenominators" }]);
+    expect(await plan("@ai,@validation")).toEqual([{ protocol: "hrp", section: "AIPerformanceClaims" },
+      { protocol: "universal", section: "epistemic_phase_router" }]);
+    expect(await plan("LogicArithmeticAndCitationIntegrity,@calculate", "universal"))
+      .toEqual([{ protocol: "hrp", section: "LogicArithmeticAndCitationIntegrity" }]);
+    for (const section of ["select,", "select,@ai,@none", "select,@health,UnknownName", "select,@constructor",
+      "select,RevisionHistory", "select,core", "select,@health,,@counts", "@health,@validation"]) {
+      expect((await call("load_protocol", { protocol: "hrp", section })).isError, section).toBe(true);
+    }
+    expect((await call("load_protocol", { protocol: "hrp", section: "select,@ai", page: 2 })).isError).toBe(true);
+  });
+
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {
     const core = (await currentHrpCore())!;
     expect(hrpCoreDigest(core)).toBe(core.sha256.slice(0, 16));
@@ -243,8 +288,8 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     // one call, not again unless the text was cut short, and the digest.
     for (const said of [hrpCoreText(core, true), hrpCoreText(core, false)]) {
       for (const part of ["They are the rules this research and its answer are held to, not background. Read all of them now, " +
-        "before your next call.", "choose them for this question from hrp_core.further_sections and load them now in one " +
-        "load_protocol call (protocol \"hrp\", section the names separated by commas), before your first search.",
+        "before your next call.", "Use load_protocol section \"select\" to plan applicable rules from hrp_core.further_sections and Universal.",
+        "Load every entry before your first search, one load_protocol call per protocol plus continuations.",
         "When this result says to ask the person first, ask first, and load them once they have answered.",
         "If what you see of hrp_core.text doesn't end with hrp_core.ends_with, load the core with load_protocol (protocol " +
         "\"hrp\", section \"core\"); otherwise do not load the core again in this conversation.",
@@ -258,8 +303,8 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       `conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     // What the paragraph says of the Architecture section stands there.
     expect(core.text).toContain("Load and apply the smallest set of modules the actual question needs");
-    for (const part of ["Before your next call, read all of HRP's core rules", "in one load_protocol call (protocol \"hrp\", section " +
-      "the names separated by commas)", "unless hrp_core.text doesn't end with hrp_core.ends_with"]) {
+    for (const part of ["Before your next call, read all of HRP's core rules", "one load_protocol call per protocol plus continuations",
+      "unless hrp_core.text doesn't end with hrp_core.ends_with"]) {
       expect(HRP_CORE_NEXT_STEP).toContain(part);
     }
     expect(data(result).next_step.endsWith(` ${HRP_CORE_NEXT_STEP}`)).toBe(true);

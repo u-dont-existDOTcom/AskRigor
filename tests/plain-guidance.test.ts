@@ -57,8 +57,8 @@ const AGREEMENT = {
 // Exact W45 wording, including the review corrections to the core handoff and the first inspect.
 const READ_AND_FOLLOW_W45 = "HRP governs this research and answer. All hrp_core.text is read before the next call. " +
   'Only a copy not ending with hrp_core.ends_with needs load_protocol (hrp, section "core"). Under Architecture, ' +
-  "only the sections this question needs from hrp_core.further_sections are loaded before the first search, " +
-  "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
+  'load_protocol section "select" plans rules from hrp_core.further_sections and Universal. Only the needed rules are ' +
+  "loaded after any required clarification and before the first search, one load_protocol call per protocol plus continuations.";
 const OPENING_W45 = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
   "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
   "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +

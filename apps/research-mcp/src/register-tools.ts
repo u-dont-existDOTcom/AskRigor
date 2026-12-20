@@ -1,4 +1,4 @@
-import { chooseElement, deliverySnapshot, selectionGuide, selectionRequest } from "./protocol-delivery.js";
+import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -1466,11 +1466,27 @@ function defineResearchOperations(
     async ({ protocol, section, page }, extra) => {
       try {
         const snapshot = await deliverySnapshot(protocol);
-        if (section !== undefined) section = selectionRequest(protocol, section);
         const { manifest, sections } = snapshot;
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
         }
+        if (section === "select" || section?.startsWith("select,")) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
+          if (section === "select") return successfulToolResult(selectionGuide(protocol),
+            { ok: true, protocol, manifest, selection_guide: selectionGuide(protocol) });
+          const result = selectionPlan({
+            hrp: protocol === "hrp" ? snapshot : await deliverySnapshot("hrp"),
+            universal: protocol === "universal" ? snapshot : await deliverySnapshot("universal"),
+          }, section.slice("select,".length));
+          if (result.error !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", result.error);
+          const guide = "Plan only. Keep the core. Call load_protocol for every entry and page. " +
+            "For coverage checks split each comma-separated list into individual names.";
+          return successfulToolResult(guide + " " + JSON.stringify(result.loads),
+            { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
+        }
+        const reminder = section?.split(",").some((item) => ["@health", "@absence"].includes(item.trim()))
+          ? 'This page covers one protocol. Use "select,@health" or "select,@absence" to check both protocols.' : undefined;
+        if (section !== undefined) section = selectionRequest(protocol, section);
         if (section === "rules" || section?.startsWith("rules,")) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
           const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
@@ -1519,6 +1535,7 @@ function defineResearchOperations(
                 sha256,
                 summary
               })),
+              selection_guide: selectionGuide(protocol),
               core_sections: core
             }
           );
@@ -1526,7 +1543,8 @@ function defineResearchOperations(
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
         if (several !== undefined) {
-          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message);
+          if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message +
+            ' For names across protocols, prefix the list with "select,".');
           const joined = joinedProtocolParts(snapshot.text, several.parts);
           const pageCount = protocolTextPage(joined, 1).page_count;
           if ((page ?? 1) > pageCount) {
@@ -1552,11 +1570,13 @@ function defineResearchOperations(
                 (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
+              (reminder ? " " + reminder : ""),
             {
               ok: true,
               protocol,
               manifest,
+              ...(reminder ? { selection_guide: reminder } : {}),
               scope: "section",
               section,
               page: textPage.page,
@@ -1585,7 +1605,7 @@ function defineResearchOperations(
                 protocol,
                 "protocol_section_not_found",
                 `${manifest.name} has no section, and no rule, case or other element, named ${section}. ` +
-                  'Call load_protocol with section "index" for section names.'
+                  'Use "select," before the name to locate its protocol, or "index" for section names.'
               )
               : protocolRequestError(
                 protocol,
@@ -1630,11 +1650,13 @@ function defineResearchOperations(
               (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+            (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
             ok: true,
             protocol,
             manifest,
+            ...(reminder ? { selection_guide: reminder } : {}),
             scope: span === undefined ? "full" : "section",
             ...(span === undefined ? {} : { section: target?.name ?? section }),
             page: textPage.page,
@@ -6051,6 +6073,10 @@ function collectResearchOperations(
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
           // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
           other_providers: z.string().optional() })
+        : name === "load_protocol" ? publishedOutputSchema.extend({
+          loads: z.array(z.object({ protocol: protocolSchema, section: z.string() })).optional(),
+          selection_guide: z.string().optional(),
+        })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
