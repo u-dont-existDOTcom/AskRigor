@@ -364,6 +364,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   manage_research_access: {
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
+    atlas_save_request: z.string().trim().min(1).max(2_000).optional()
+      .describe("With register_plain_answer, an exact whole sentence from later_inputs.asked requesting checked evidence " +
+        "to be saved to the Atlas; routing only, not publication consent."),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
     // The one-use code offered only when revoking access would delete this person's research record.

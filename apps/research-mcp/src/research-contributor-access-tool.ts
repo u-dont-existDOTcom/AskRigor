@@ -93,6 +93,7 @@ import {
   ANSWER_REVIEW_ASKED,
   ASKED_LIMIT,
   ASKED_REQUEST,
+  ATLAS_SAVE_ROUTE_REQUEST,
   COULD_CHANGE,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
@@ -165,7 +166,7 @@ import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLA
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { openWorkFor, planWork } from "./open-work.js";
-import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
+import { FULL_RESEARCH_PENDING_REQUEST, evidenceSaveRequested, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
   researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
@@ -877,6 +878,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
+    requiresResearch?: boolean;
     ownAiDigest?: string; ownAiAdditions?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
@@ -1086,6 +1088,7 @@ export function plainAnswerRequest(note: boolean, accounting = false, planned = 
     (accounting ? claimsWanted(claims, claimCharacters) : `plainAnswer.claims, its main claims, 1 to ${claims} ` +
       `whole sentences each copied exactly from it (at most ${claimCharacters} characters each); and `) +
     "plainAnswer.researchTarget, the research target you will give the discovery tools and finalize_research. " +
+
     // 11 Nov 2026: the costliest misses were the question's own premises (a PewDiePie run never checked "China has yet
     // to accomplish"); as claims of the plain answer, the sixth blocking check compares each with the research.
     "When the question asserts or assumes something checkable (a fact, a cause, a comparison, or that something can't " +
@@ -1622,7 +1625,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health);
+          health, evidenceSaveRequested(parsed.asked, parsed.atlas_save_request));
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1804,7 +1807,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // inspect is as with the call off, and says nothing of the pause, so the person's AI is not told of a test.
       const ownAi = plain !== undefined && plannerTrialArm(options, accountKey, devAccount) === "own_ai";
       const planned = plain !== undefined && !ownAi && activePlanner(options, accountKey, devAccount) !== undefined;
-      const askedRequest = ownAi && additionsWindowOpen(options, accountKey, devAccount)
+      const askedForPlan = ownAi && additionsWindowOpen(options, accountKey, devAccount)
         ? "Tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
           "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
           "give later_inputs.asked with only their messages about this question from this conversation, word for " +
@@ -1812,6 +1815,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : planned ? ASKED_REQUEST : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
         : undefined;
+      const askedRequest = askedForPlan === undefined ? undefined : ownAi
+        ? `${askedForPlan} ${ATLAS_SAVE_ROUTE_REQUEST}` : askedForPlan;
       // Owner answer 482c: whether the research target touches health or safety, asked with the plain answer.
       const healthRequest = plain !== undefined && options.healthDeclaration?.(accountKey, devAccount) === true
         ? HEALTH_QUESTION_REQUEST : undefined;
@@ -2129,6 +2134,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
+  atlasSaveRequested = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2144,10 +2150,11 @@ async function registerPlainAnswer(
     if (earlier >= 0) problems.push(`plainAnswer.claims[${index}] repeats plainAnswer.claims[${earlier}]: give each claim once.`);
   });
   if (problems.length > 0) return rejectedPlainAnswer(problems);
+  const requiresResearch = fullResearch || atlasSaveRequested;
   const ownAi = trial?.arm === "own_ai";
   const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth };
   // The submission repeats the inputs registered before the AI screened. No plan or input text is stored here.
-  const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules, [plainAnswer, personWords, trial.latest, framing]) : undefined;
+  const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules, [plainAnswer, personWords, trial.latest, framing, requiresResearch]) : undefined;
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
   if (ownAi && trial.submission !== undefined) {
@@ -2163,7 +2170,7 @@ async function registerPlainAnswer(
     } else {
       const checked = checkedOwnAiPlan(submitted.data, personWords !== undefined, accounting ? plainAnswer.claims : undefined);
       if ("problems" in checked) return ownAiRepair(checked.problems);
-      callerPlan = checked.plan;
+      callerPlan = requiresResearch && checked.plan.lane === "light" ? { ...checked.plan, lane: "research" } : checked.plan;
     }
   }
   const namedVideos = personWords === undefined ? [] : namedVideoIdsIn(personWords).slice(0, NAMED_VIDEOS_SIGNED);
@@ -2176,6 +2183,7 @@ async function registerPlainAnswer(
     target: researchTargetDigest(plainAnswer.researchTarget),
     ...(personWords === undefined ? {} : { asked: "1" }),
     ...(fullResearch ? { fr: "1" } : {}),
+    ...(atlasSaveRequested ? { rr: "1" } : {}),
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
@@ -2252,7 +2260,7 @@ async function registerPlainAnswer(
   }
   const planned = callerMenu ?? (planning === undefined ? undefined
     : await plannedResearch(planning, plainAnswer, framing, receipt, account.accountKey, menuHistory, accounting,
-      trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined));
+      trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined, requiresResearch));
   const plannerTrial = !ownAi ? controlMeasurement === undefined ? undefined : {
     source: "askrigor_planning_call" as const,
     status: controlMeasurement.planning.status === "planned" ? "accepted" as const : "skipped" as const,
@@ -2663,6 +2671,7 @@ async function plannedResearch(
   menuHistory: readonly MenuHistoryEntry[] = [],
   accounting = false,
   observe?: (call: ResearchPlannerCall) => void,
+  requiresResearch = false,
 ): Promise<PlannedMenu | PlannedAside | PlannedFirstLook | { reason: PlannerNotUsedReason } | undefined> {
   // Whatever the planner does (a throw before its promise, a rejection, a promise that never settles), the
   // registration goes on: the planner's own timeout is at most 120 seconds, and this wait ends a little after it.
@@ -2670,6 +2679,7 @@ async function plannedResearch(
   const call = await Promise.race([
     Promise.resolve().then(() => planning.planner.plan({ asked: planning.asked,
       researchTarget: plainAnswer.researchTarget, quickAnswer: plainAnswer.text, claims: plainAnswer.claims, framing,
+      ...(requiresResearch ? { requiresResearch: true } : {}),
       ...(menuHistory.length === 0 ? {} : { menuHistory }),
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),
       ...(accounting ? { accounting: true } : {}),
@@ -2685,7 +2695,12 @@ async function plannedResearch(
   if (call.planning.status === "skipped") {
     return call.planning.reason === "off" ? undefined : { reason: call.planning.reason };
   }
-  return plannedMenu(call.planning.plan, plainAnswer, receipt, accounting, planning.asked !== undefined,
+  const plan = call.planning.plan;
+  if (requiresResearch && (plan.lane === "aside" || (plan.lane === "first_look" && !plan.firstLook?.urgentNow))) {
+    return { reason: "unreadable" };
+  }
+  return plannedMenu(requiresResearch && plan.lane === "light" ? { ...plan, lane: "research" } : plan,
+    plainAnswer, receipt, accounting, planning.asked !== undefined,
     planning.latest === undefined ? undefined : planning.markSecret, planning.firstLook === true);
 }
 
@@ -2947,6 +2962,8 @@ async function planResearchAction(
   if (learning !== undefined && learningNow === undefined) plan = withoutLane(plan);
   const accountKey = service.accountKeyForSubject(subject);
   const read = plan.plain_answer_receipt === undefined ? undefined : plain?.read?.(plan.plain_answer_receipt, accountKey);
+  // Even a fallback/caller-supplied menu cannot turn an explicitly requested checked save into a lookup.
+  if (read?.requiresResearch === true && read.target === researchTargetDigest(plan.research_target)) plan = withoutLane(plan);
   const problems: string[] = [];
   if (plan.plain_answer_receipt !== undefined && read === undefined) {
     problems.push("later_inputs.researchMenu.plain_answer_receipt is not a current plain-answer receipt of this " +

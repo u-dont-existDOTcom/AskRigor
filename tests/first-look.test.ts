@@ -364,8 +364,8 @@ describe("AskRigor's own planning call with the first-look rule", () => {
     expect(await planner.plan(answered, "account-a")).toMatchObject({ cached: false,
       planning: { plan: { lane: "research" } } });
     expect(bodies).toHaveLength(2);
-    // The final check finds the lane of each plan: the first look's words, and the newest plan for the research target.
-    expect(await planner.lane(SOURCE.asked, "account-a")).toBe("first_look");
+    // The final check always finds the newest plan for the exact research target.
+    expect(await planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("research");
     expect(await planner.lane(undefined, "account-a", SOURCE.researchTarget)).toBe("research");
     // A plan made without the rule is another plan: the cache never serves one for the other.
     expect((await planner.plan(SOURCE, "account-a")).cached).toBe(false);

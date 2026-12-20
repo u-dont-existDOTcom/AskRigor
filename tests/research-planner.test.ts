@@ -246,6 +246,7 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
       // Learn mode's history (owner answer 303a): null without one.
       menu_history: null,
       latest_message: null,
+      research_required: false,
     });
     // The key is the client's alone: it is in no part of the request.
     expect(JSON.stringify(body)).not.toContain(KEY);
@@ -272,7 +273,7 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
   it("gives the bundle null for words and a framing the AI did not pass on", () => {
     expect(researchPlannerBundle({ researchTarget: "T", quickAnswer: "Q.", claims: ["Q."] }, "2026-11-13")).toEqual({
       today: "2026-11-13", asked: null, research_target: "T", quick_answer: "Q.", quick_answer_claims: ["Q."],
-      framing: null, menu_history: null, latest_message: null });
+      framing: null, menu_history: null, latest_message: null, research_required: false });
   });
 
   it("carries the latest message in the bundle, or null without one", () => {
@@ -411,8 +412,8 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     const made = planner({ now: () => at, env: { ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "2" } });
     const first = await made.planner.plan(SOURCE, "account-a");
     expect(first).toMatchObject({ cached: false, planning: { status: "planned" } });
-    // The same words registered again, with another research target and quick answer: the plan it had, no new call.
-    const again = await made.planner.plan({ ...SOURCE, researchTarget: "Reworded", quickAnswer: "Another." }, "account-a");
+    // The same words registered again for the same normalized target, with another quick answer: no new call.
+    const again = await made.planner.plan({ ...SOURCE, researchTarget: `  ${SOURCE.researchTarget.toUpperCase()}  `, quickAnswer: "Another." }, "account-a");
     expect(again).toMatchObject({ cached: true, costUsd: 0, milliseconds: 0, planning: first.planning });
     expect(made.bodies).toHaveLength(1);
     // Another account's same words are its own call; new words are a new call; the third new call of the day is not made.
@@ -749,44 +750,59 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
     }
   });
 
-  it("gives the lane of the hour's plan for the same account and words, and nothing else", async () => {
+  it("gives a lane only for the exact account and normalized research target without additional writes", async () => {
     let at = Date.parse("2026-11-13T10:00:00Z");
     const files = memoryFiles();
     const made = onFiles(files, { now: () => at, reply: () => message({}, LIGHT_REPLY) });
     const accountKey = "account-a";
-    // Nothing cached yet: no lane, and nothing sent, counted or written.
-    expect(await made.planner.lane(SOURCE.asked, accountKey)).toBeUndefined();
+    expect(await made.planner.lane(SOURCE.asked, accountKey, SOURCE.researchTarget)).toBeUndefined();
     expect(made.bodies).toHaveLength(0);
     expect(files.writes).toHaveLength(0);
-    expect((await made.planner.plan(SOURCE, accountKey)).planning).toMatchObject({ status: "planned",
-      plan: { lane: "light" } });
+    await made.planner.plan(SOURCE, accountKey);
     const writes = files.writes.length;
     const state = files.state();
     expect(state.account_calls).toEqual({ [digest(accountKey)]: 1 });
-    // The same words, whatever research target the registration gave them (plan()'s own key).
-    expect(await made.planner.lane(SOURCE.asked, accountKey)).toBe("light");
-    expect((await made.planner.plan({ ...SOURCE, researchTarget: "Reworded" }, accountKey)).cached).toBe(true);
-    expect(await made.planner.lane(SOURCE.asked, accountKey)).toBe("light");
-    // Other words, another account, or no words: no lane.
-    expect(await made.planner.lane(`${SOURCE.asked} and by mouth?`, accountKey)).toBeUndefined();
-    expect(await made.planner.lane(SOURCE.asked, "account-b")).toBeUndefined();
-    expect(await made.planner.lane(undefined, accountKey)).toBeUndefined();
-    // Asking sent nothing, counted nothing and wrote nothing.
+    expect(await made.planner.lane(SOURCE.asked, accountKey, SOURCE.researchTarget)).toBe("light");
+    expect(await made.planner.lane(SOURCE.asked, accountKey, "Another target")).toBeUndefined();
+    expect(await made.planner.lane(SOURCE.asked, "account-b", SOURCE.researchTarget)).toBeUndefined();
+    expect(await made.planner.lane(SOURCE.asked, accountKey)).toBeUndefined();
+    expect(await made.planner.lane(undefined, accountKey, SOURCE.researchTarget)).toBe("light");
     expect(made.bodies).toHaveLength(1);
     expect(files.writes).toHaveLength(writes);
     expect(files.state()).toEqual(state);
-    // A plan made without the person's words is keyed by the research target: no words find it.
-    const bare = { researchTarget: "T", quickAnswer: "Q.", claims: ["Q."] };
-    expect((await made.planner.plan(bare, accountKey)).planning.status).toBe("planned");
-    expect(await made.planner.lane("T", accountKey)).toBeUndefined();
-    expect(made.bodies).toHaveLength(2);
-    expect(files.state().account_calls).toEqual({ [digest(accountKey)]: 2 });
-    // After the hour, no lane, and still nothing sent or written by asking.
-    const later = files.writes.length;
     at += 61 * 60 * 1_000;
-    expect(await made.planner.lane(SOURCE.asked, accountKey)).toBeUndefined();
-    expect(made.bodies).toHaveLength(2);
-    expect(files.writes).toHaveLength(later);
+    expect(await made.planner.lane(SOURCE.asked, accountKey, SOURCE.researchTarget)).toBeUndefined();
+    expect(files.writes).toHaveLength(writes);
+  });
+
+  it("does not reuse a lookup plan across different targets with identical words, or after an explicit evidence save", async () => {
+    let reply: unknown = LIGHT_REPLY;
+    const made = planner({ reply: () => message({}, reply) });
+    const a = { ...SOURCE, asked: "Save the findings for both topics.", researchTarget: "Alpha: one named fact" };
+    const b = { ...a, researchTarget: "Beta: completed database search" };
+    expect((await made.planner.plan(a, "account-a")).planning).toMatchObject({ plan: { lane: "light" } });
+    expect(await made.planner.lane(a.asked, "account-a", b.researchTarget)).toBeUndefined();
+    reply = REPLY;
+    expect(await made.planner.plan(b, "account-a")).toMatchObject({ cached: false, planning: { plan: { lane: "research" } } });
+    expect(await made.planner.lane(a.asked, "account-a", a.researchTarget)).toBe("light");
+    expect(await made.planner.lane(b.asked, "account-a", b.researchTarget)).toBe("research");
+    reply = LIGHT_REPLY;
+    const save = { ...a, requiresResearch: true };
+    expect(await made.planner.plan(save, "account-a")).toMatchObject({ cached: false, planning: { plan: { lane: "research" } } });
+    expect(await made.planner.lane(a.asked, "account-a", a.researchTarget)).toBe("research");
+    expect((await made.planner.plan(save, "account-a")).cached).toBe(true);
+    expect(made.bodies).toHaveLength(3);
+    expect(JSON.parse(made.bodies[2]!.messages[0]!.content as string).research_required).toBe(true);
+  });
+
+  it("does not let an aside replace requested research or let its failure restore a light exemption", async () => {
+    let reply: unknown = LIGHT_REPLY;
+    const made = planner({ reply: () => message({}, reply) });
+    await made.planner.plan(SOURCE, "account-a");
+    reply = { ...NONE, lane: "aside", tasks: [] };
+    expect((await made.planner.plan({ ...SOURCE, requiresResearch: true }, "account-a")).planning)
+      .toMatchObject({ status: "skipped", reason: "unreadable" });
+    expect(await made.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("research");
   });
 
   it("gives the lane by the research target when the words are no longer the plan's", async () => {
@@ -809,21 +825,21 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
     expect(await made.planner.lane(later, accountKey, "Another question")).toBeUndefined();
     expect(await made.planner.lane(later, "account-b", SOURCE.researchTarget)).toBeUndefined();
     expect(await made.planner.lane(later, accountKey)).toBeUndefined();
-    // The same words registered again for a corrected target keep the plan, and its lane for that target too.
-    expect((await made.planner.plan({ ...SOURCE, researchTarget: "Corrected target" }, accountKey)).cached).toBe(true);
-    expect(await made.planner.lane(undefined, accountKey, "corrected  target")).toBe("light");
     // Asking sent nothing, counted nothing and wrote nothing.
     expect(made.bodies).toHaveLength(1);
     expect(files.writes).toHaveLength(writes);
+    // A corrected target requires its own plan.
+    expect((await made.planner.plan({ ...SOURCE, researchTarget: "Corrected target" }, accountKey)).cached).toBe(false);
+    expect(await made.planner.lane(undefined, accountKey, "corrected  target")).toBe("light");
     // The person asks for more: a new plan for the same target, made from their new words, replaces the lane.
     at += 1_000;
     reply = REPLY;
     expect((await made.planner.plan({ ...SOURCE, asked: `${SOURCE.asked}\n\nresearch it fully` }, accountKey)).planning)
       .toMatchObject({ status: "planned", plan: { lane: "research" } });
     expect(await made.planner.lane(undefined, accountKey, SOURCE.researchTarget)).toBe("research");
-    // With the target, the newer registration wins; words alone still name their own plan within the hour.
+    // With the target, the newer registration wins; words alone no longer grant an exemption.
     expect(await made.planner.lane(SOURCE.asked, accountKey, SOURCE.researchTarget)).toBe("research");
-    expect(await made.planner.lane(SOURCE.asked, accountKey, undefined)).toBe("light");
+    expect(await made.planner.lane(SOURCE.asked, accountKey, undefined)).toBeUndefined();
     // A call that was not a plan leaves the target's lane as it was.
     reply = "not a plan";
     expect((await made.planner.plan({ ...SOURCE, asked: "other words" }, accountKey)).planning.status).toBe("skipped");
@@ -849,14 +865,14 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
       expect(await made.planner.plan(source, "account-a")).toMatchObject({ cached: false,
         planning: { status: "planned", plan: { lane: firstLane } } });
       expect(await made.planner.lane(joined, "account-a", researchTarget)).toBe(firstLane);
-      expect(await made.planner.lane(joined, "account-a", undefined)).toBe(firstLane);
+      expect(await made.planner.lane(joined, "account-a", undefined)).toBeUndefined();
       at += 1_000;
       reply = laterReply;
       expect(await made.planner.plan({ ...source, latestMessage }, "account-a")).toMatchObject({ cached: false,
         planning: { status: "planned", plan: { lane: laterLane } } });
       expect(made.bodies).toHaveLength(2);
       expect(await made.planner.lane(joined, "account-a", researchTarget)).toBe(laterLane);
-      expect(await made.planner.lane(joined, "account-a", undefined)).toBe(firstLane);
+      expect(await made.planner.lane(joined, "account-a", undefined)).toBeUndefined();
     }
   });
 
@@ -867,10 +883,10 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
       const made = onFiles(memoryFiles(), { now: () => at, reply: () => message({}, LIGHT_REPLY) });
       expect((await made.planner.plan(SOURCE, "account-a")).planning.status).toBe("planned");
       at += 59 * 60 * 1_000;
-      expect((await made.planner.plan({ ...SOURCE, researchTarget: "Corrected target" }, "account-a")).cached).toBe(true);
-      expect(await made.planner.lane(undefined, "account-a", "Corrected target")).toBe("light");
+      expect((await made.planner.plan({ ...SOURCE, researchTarget: SOURCE.researchTarget.toUpperCase() }, "account-a")).cached).toBe(true);
+      expect(await made.planner.lane(undefined, "account-a", SOURCE.researchTarget)).toBe("light");
       at += 2 * 60 * 1_000;
-      expect(await made.planner.lane(undefined, "account-a", "Corrected target")).toBeUndefined();
+      expect(await made.planner.lane(undefined, "account-a", SOURCE.researchTarget)).toBeUndefined();
       expect(await made.planner.lane(undefined, "account-a", SOURCE.researchTarget)).toBeUndefined();
 
       // A slow call that began first and ends last does not replace the lane of a registration that began after it.
@@ -897,14 +913,14 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
       for (const [reply, lane] of [[REPLY, "research"], [{ ...NONE, lane: "aside" }, "aside"], [LIGHT_REPLY, "light"]] as const) {
         const made = planner({ reply: () => message({}, reply) });
         await made.planner.plan(SOURCE, "account-a");
-        expect(await made.planner.lane(SOURCE.asked, "account-a")).toBe(lane);
+        expect(await made.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe(lane);
       }
       // A call still running is awaited.
       const release: Array<(value: Anthropic.Beta.BetaMessage) => void> = [];
       const slow = planner({ reply: () => new Promise<Anthropic.Beta.BetaMessage>((resolve) => { release.push(resolve); }) });
       const planning = slow.planner.plan(SOURCE, "account-a");
       let settled = false;
-      const lane = slow.planner.lane(SOURCE.asked, "account-a").then((value) => { settled = true; return value; });
+      const lane = slow.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget).then((value) => { settled = true; return value; });
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(settled).toBe(false);
       release[0]!(message({}, LIGHT_REPLY));
@@ -914,21 +930,21 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
       const refusing = planner({ reply: () => new Promise<Anthropic.Beta.BetaMessage>((resolve) => {
         release.push(resolve); }) });
       const refused = refusing.planner.plan(SOURCE, "account-a");
-      const during = refusing.planner.lane(SOURCE.asked, "account-a");
+      const during = refusing.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget);
       release.at(-1)!(message({ stop_reason: "refusal", content: [] }));
       expect(await during).toBeUndefined();
       expect((await refused).planning).toEqual({ status: "skipped", reason: "refusal" });
-      expect(await refusing.planner.lane(SOURCE.asked, "account-a")).toBeUndefined();
+      expect(await refusing.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBeUndefined();
       // A reply that is not a plan.
       const unreadable = planner({ reply: () => message({}, "not json") });
       await unreadable.planner.plan(SOURCE, "account-a");
-      expect(await unreadable.planner.lane(SOURCE.asked, "account-a")).toBeUndefined();
+      expect(await unreadable.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBeUndefined();
     });
 
   it("gives no lane while the planner is off, and never calls then", async () => {
     const off = planner({ env: { ASKRIGOR_RESEARCH_PLANNER: undefined } });
     expect(off.planner.enabled).toBe(false);
-    expect(await off.planner.lane(SOURCE.asked, "account-a")).toBeUndefined();
+    expect(await off.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBeUndefined();
     expect(off.bodies).toHaveLength(0);
   });
 });
@@ -1929,6 +1945,30 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(words(go)).toContain(` ${LIGHT_LOOKUP}`);
   });
 
+  it("routes a quoted Atlas save through real registration and planning, even if a stale light menu is supplied", async () => {
+    const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf(LIGHT_REPLY, 1)! }));
+    const { call } = await tool(memory.planner, ["auth0|dev"], { researchReviewer: reviewing });
+    const save = "Save the checked evidence to the Atlas.";
+    const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+      later_inputs: { asked: [SOURCE.asked, save, "Yes."], atlas_save_request: save } });
+    expect(registered.isError, words(registered)).not.toBe(true);
+    expect(memory.seen.at(-1)?.source.requiresResearch).toBe(true);
+    const structured = registered.structuredContent as { research_receipt: string,
+      planned_later_inputs: PlannedResearch["later_inputs"] };
+    expect(structured).toMatchObject({ research_plan: { lane: "research" } });
+    const receipt = verifyResearchReceipt(structured.research_receipt, { secret: SECRET });
+    expect(receipt).toMatchObject({ ok: true, claims: { rr: "1" } });
+    expect(receipt.ok && receipt.claims.fr).toBeUndefined(); // saving does not authorize extra research
+    const go = await call({ action: "plan_research", later_inputs: { researchMenu: {
+      ...structured.planned_later_inputs.researchMenu, lane: "light" } } });
+    expect(go.isError, words(go)).not.toBe(true);
+    expect(go.structuredContent?.researchMenu).not.toMatchObject({ lane: "light" });
+    const mismatched = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+      later_inputs: { asked: SOURCE.asked, atlas_save_request: save } });
+    expect(memory.seen.at(-1)?.source.requiresResearch).toBeUndefined();
+    expect(mismatched.structuredContent).toMatchObject({ research_plan: { lane: "light" } });
+  });
+
   it("gives a research plan as before, with its lane in research_plan and none in the menu", async () => {
     const { call } = await tool(memoryPlanner().planner);
     const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
@@ -2303,14 +2343,14 @@ describe("learn mode on a dev account (owner answer 303a)", () => {
     await made.planner.plan({ ...SOURCE, menuHistory: [entry] }, "account-a");
     expect(JSON.parse(made.bodies[0]!.messages[0]!.content as string).menu_history).toEqual([entry]);
     // The same words within the hour keep their plan, whatever the person chose meanwhile: a registration repeated
-    // after they answered the menu (to add a claim, to correct the research target) must not change the menu they
+    // after they answered the menu (to add a claim for the same target) must not change the menu they
     // answered, nor make a second paid call.
     expect((await made.planner.plan({ ...SOURCE, menuHistory: [entry] }, "account-a")).cached).toBe(true);
     reply = LIGHT_REPLY;
     const newer = { ...entry, days_ago: 0, reason: "Now the forums too." };
     expect((await made.planner.plan({ ...SOURCE, menuHistory: [newer, entry] }, "account-a")).cached).toBe(true);
     expect((await made.planner.plan(SOURCE, "account-a")).cached).toBe(true);
-    expect(await made.planner.lane(SOURCE.asked, "account-a")).toBe("research");
+    expect(await made.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("research");
     expect(made.bodies).toHaveLength(1);
     // Other words are a new plan, made with the history as it is then.
     expect((await made.planner.plan({ ...SOURCE, asked: "another question", menuHistory: [newer, entry] }, "account-a"))

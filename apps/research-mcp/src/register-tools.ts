@@ -15,6 +15,7 @@ import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, s
   from "./open-discovery.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
+import { researchRequiredByRegistration } from "./full-research.js";
 import { withinDeadline } from "./deadline.js";
 import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
@@ -2670,12 +2671,13 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, own_plan, own_add, fr, rr } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
               ? { target, issuedAt: verified.issued_at,
+                ...(fr === "1" || rr === "1" ? { requiresResearch: true } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
@@ -4215,6 +4217,10 @@ const LANE_WAIT_MS = 2_000;
 function plannedLane(options: RegisterToolsOptions, asked: string | undefined, accountKey: string,
   input: Pick<FinalizeResearchInput, "research_target" | "receipts">, secret: string | undefined):
   Promise<ResearchLane | undefined> {
+  // A signed research requirement outranks a stale lookup lane, also after a restart.
+  if (secret !== undefined && researchRequiredByRegistration(input.receipts, secret, accountKey, input.research_target)) {
+    return Promise.resolve("research");
+  }
   // An earlier paid test run for these same words may still have a cached lane.
   if (ownAiPlannerFor(options, accountKey)) {
     return Promise.resolve(secret === undefined ? undefined
