@@ -12,7 +12,7 @@ import {
 } from "../apps/research-mcp/src/absence-searches.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
-  communitySkipCaveat, finalizeResearch, finalizeResearchInputSchema, type FinalizeResearchOutput
+  communitySkipCaveat, finalizeResearch, finalizeResearchInputSchema, parseFinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { planResearchCoverage, type ResearchCoveragePlan } from "../apps/research-mcp/src/research-coverage.js";
@@ -108,6 +108,10 @@ describe("covering the source plan in the final check", () => {
     };
     expect(menu.coverage_receipt).toMatch(/^rr1~research_coverage~/u);
     expect(planned.structuredContent?.next_step).toContain("Pass researchMenu.coverage_receipt");
+    const blocks = planned.content.map((block) => block.type === "text" ? block.text : "");
+    expect(blocks[0]).toContain("Pass researchMenu.coverage_receipt");
+    expect(blocks).toContainEqual(expect.stringContaining("Before the first final check, give later_inputs.source_reading"));
+    expect(blocks).toContainEqual(expect.stringContaining(`researchMenu.coverage_receipt: ${menu.coverage_receipt}`));
     const claims = {
       acct: plainAnswerAccountBinding(SECRET, access.accountKeyForSubject("auth0|planner")),
       target: researchTargetDigest(TARGET),
@@ -196,6 +200,15 @@ describe("covering the source plan in the final check", () => {
     const { access, call, plan, finalize } = await researchTools({ researchTrialWindows: createResearchTrialWindows(() => now) });
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject("auth0|planner"));
     const evidence = [{ claim_quote: "Words missing from the draft", scope_quote: "The setting", fit: "direct", layer: "human" }];
+    const parsed = parseFinalizeResearchInput(input({}, {
+      balance: { applies: false, reason: "The question concerns only the name of the shrub." },
+      evidence_match: evidence,
+    }), { evidenceMatch: true });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data).toMatchObject({ evidence_match: evidence });
+      expect(parsed.data).not.toHaveProperty("balance");
+    }
     const assertFeature = async (enabled: boolean, subject = "auth0|planner") => {
       const planned = await plan(subject);
       expect(planned.structuredContent, JSON.stringify(planned.structuredContent)).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
