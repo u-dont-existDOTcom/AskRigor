@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 
@@ -8,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fetchDiscoveredDocument } from "../packages/sources/src/http.js";
 import {
   acquireUnpaywallFullText,
+  acquireStudyVisual,
   extractAuditablePdf,
   type UnpaywallOpenAccessData
 } from "../packages/sources/src/index.js";
@@ -247,6 +249,31 @@ describe("PDF identity extraction", () => {
     expect(statSync(cmapDirectory).isDirectory()).toBe(true);
     expect(existsSync(join(cmapDirectory, "Adobe-Japan1-UCS2.bcmap"))).toBe(true);
     expect(readdirSync(cmapDirectory).filter((file) => file.endsWith(".bcmap")).length).toBeGreaterThan(0);
+  });
+
+  it("renders unembedded PDF axis labels with bundled fonts in the visual reader", async () => {
+    const { createCanvas, loadImage } = await import("@napi-rs/canvas");
+    const bytes = syntheticPdf("Figure 1. Group means",
+      "250 200 80 160 re f\nBT /F1 20 Tf 220 140 Td (Time in minutes) Tj ET");
+    const url = "https://repository.example.org/figure.pdf";
+    vi.mocked(getDocument).mockClear();
+    const result = await acquireStudyVisual({
+      primary_identifier: DOI, canonical_url: url, provider: "direct_candidate",
+      content_sha256: createHash("sha256").update(bytes).digest("hex"), format: "pdf_text",
+      document_completeness: "full_text_with_body", identity_verification: "doi_exact"
+    }, "1", [], async () => ({ finalUrl: url, bytes, contentLength: bytes.length, redirects: [] }));
+    expect(result.page).toBe(1);
+    const ctx = createCanvas(612, 792).getContext("2d");
+    ctx.drawImage(await loadImage(result.image!), 0, 0, 612, 792);
+    // Only the x-axis label occupies this strip, well below the bar and caption.
+    const strip = ctx.getImageData(215, 630, 160, 30).data;
+    expect(strip.filter((v, i) => i % 4 === 0 && v < 128).length).toBeGreaterThan(150);
+    // Developer machines can silently substitute system fonts. The slim image cannot.
+    expect(vi.mocked(getDocument).mock.calls[0]![0]).toMatchObject({
+      standardFontDataUrl: expect.stringContaining(`${sep}standard_fonts${sep}`),
+      cMapUrl: expect.stringContaining(`${sep}cmaps${sep}`),
+      cMapPacked: true, useSystemFonts: false
+    });
   });
 
   it("accepts an exact title despite PDF line breaks when the DOI is absent", async () => {

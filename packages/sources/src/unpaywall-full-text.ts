@@ -1,7 +1,6 @@
 import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { createHash } from "node:crypto";
-import { createRequire } from "node:module";
-import { dirname, join, sep } from "node:path";
+import { pdfResources } from "./pdf-resources.js";
 
 import {
   errorEnvelope,
@@ -34,9 +33,6 @@ import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { admitFullText, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
-const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
-const STANDARD_FONT_DATA_URL = join(PDFJS_DIRECTORY, "standard_fonts") + sep;
-const CMAP_URL = join(PDFJS_DIRECTORY, "cmaps") + sep;
 const MAX_EXTRACTED_CHARACTERS = 20_000_000;
 
 export interface AcquireUnpaywallFullTextRuntime {
@@ -234,16 +230,7 @@ export async function extractAuditablePdf(
 ): Promise<AuditableDocumentIndex | undefined> {
   if (!hasPdfMagic(input.bytes)) return undefined;
   const contentHash = createHash("sha256").update(input.bytes).digest("hex");
-  const loadingTask = getDocument({
-    data: input.bytes.slice(),
-    standardFontDataUrl: STANDARD_FONT_DATA_URL,
-    cMapUrl: CMAP_URL,
-    cMapPacked: true,
-    verbosity: 0,
-    stopAtErrors: true,
-    useSystemFonts: false,
-    useWasm: false
-  });
+  const loadingTask = getDocument({ ...pdfResources, data: input.bytes.slice() });
   const document = await loadingTask.promise;
   try {
     if (document.numPages < 1 || document.numPages > MAX_PDF_PAGES) {

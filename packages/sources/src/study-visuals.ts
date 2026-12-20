@@ -5,6 +5,7 @@ import type { AuditableDocumentIndex } from "./auditable-document-index.js";
 import { declaredArticleDoi } from "./full-text-admission.js";
 import { doiUrl } from "./doi.js";
 import { fetchDiscoveredDocument } from "./http.js";
+import { pdfResources } from "./pdf-resources.js";
 
 type Source = AuditableDocumentIndex["source"];
 type Element = DefaultTreeAdapterMap["element"];
@@ -74,8 +75,7 @@ async function decode(bytes: Uint8Array) {
   return jpeg(canvas);
 }
 async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact: boolean, panels:string[]) {
-  const task = getDocument({data: new Uint8Array(bytes), stopAtErrors: true, useSystemFonts: false,
-    useWasm: false, maxImageSize: 16_000_000, verbosity: 0});
+  const task = getDocument({ ...pdfResources, data: new Uint8Array(bytes), maxImageSize: 16_000_000 });
   try {
     const pdf = await task.promise;
     let best = 0;

@@ -5,7 +5,7 @@ export const syntheticBody = (label: string): string => Array.from({ length: 42 
 export function syntheticArticleText(front: string): string {
   return `${front}\nAbstract\nSynthetic abstract only.\nMethods\n${syntheticBody("methods")}\nResults\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;
 }
-export function syntheticPdf(text: string): Uint8Array {
+export function syntheticPdf(text: string, drawing = ""): Uint8Array {
   const lines = text.split("\n");
   const pages = Array.from({ length: Math.ceil(lines.length / 65) }, (_, n) => lines.slice(n * 65, (n + 1) * 65));
   const objects: string[] = ["", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
@@ -15,7 +15,7 @@ export function syntheticPdf(text: string): Uint8Array {
     ids.push(pageId);
     objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageId + 1} 0 R >>`);
     const commands = page.map((line, n) => `${n === 0 ? "72 720" : "0 -10"} Td (${line.replaceAll("\\", "\\\\").replaceAll("(", "\\(").replaceAll(")", "\\)")}) Tj`);
-    const stream = `BT /F1 6 Tf\n${commands.join("\n")}\nET`;
+    const stream = `BT /F1 6 Tf\n${commands.join("\n")}\nET${drawing ? "\n" + drawing : ""}`;
     objects.push(`<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}\nendstream`);
   }
   objects[0] = "<< /Type /Catalog /Pages 2 0 R >>";
