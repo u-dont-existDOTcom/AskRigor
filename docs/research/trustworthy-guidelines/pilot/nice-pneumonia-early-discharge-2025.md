@@ -10,17 +10,17 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li></ul></details>
 
-## What this page is
+## What did AskRigor check?
 
-<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.</p>
 
-## The 12 things AskRigor looks for
+## 12 checks on how the advice was made
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
-<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Not true</em>. The records identify at least one personal company payment in those years, from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<p>Of the 12 things AskRigor looks for, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Not true</em>. At least one member received a personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
-<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Not true</em>. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Not true</em>. The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
 <li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -52,20 +52,20 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-rec">Recommendation 1.2.10, September 2025</a></li>
 <li><a href="#src-search">Final review B, search methods, p. 6</a></li></ul></details></li></ol>
 
-## Money and research links: the five steps
+## Could money or research links have influenced this advice?
 
-<p>The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion. <strong class="step-2">This guideline’s step</strong></li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details>
 
-## Who the step rests on
+## Whose links explain this step?
 
 <p>1 panel member.</p><ul>
 <li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. He declared the link and was excluded from drafting this advice. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
-<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 
@@ -79,7 +79,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Tessa Lewis — Chair · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Tessa Lewis — Chair · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li>
@@ -226,7 +226,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-hague">Committee member list, p. 4</a></li></ul></details></li></ul></details>
 
-### Who paid for the guideline, and what say they had
+### Who funded the guideline and what did they control?
 
 <ul>
 <li>National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

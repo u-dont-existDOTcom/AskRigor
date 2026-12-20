@@ -29,7 +29,7 @@ describe("an invented panel, including its patient partner", () => {
     const result = derive(e, day);
     expect(result.step).toBe(n);
     const page = renderGuideline(e, day, false);
-    expect(page).toContain(n ? `<strong class="step-${n}">This guideline’s step</strong>` : escapeHtml(UNKNOWN));
+    expect(page).toContain(n ? `<strong class="step-${n}">This recommendation’s step</strong>` : escapeHtml(UNKNOWN));
     expect(page.includes(MARK)).toBe(n === 3 || n === 5);
     expect(page).toContain(escapeHtml(ABOUT));
     if (result.mark) expect(page).toContain(MARK + "</strong></p><p>" + escapeHtml(MARK_NOTE));
@@ -294,14 +294,65 @@ describe("the words and payment lists readers see", () => {
     for (const a of words) for (const b of words) if (a !== b) expect(b.startsWith(a), a + " / " + b).toBe(false);
   });
 
+  const stepHeading = (n: number) => n === 0 ? "Why the records leave the step uncertain" : n === 5 ? "Whose records were checked?" : "Whose links explain this step?";
+
+  it("explains the two kinds of checks, the direction of the scale and what an unknown step means", () => {
+    const labels = ["No step assigned", "Direct link involving a leader, a funder or a majority",
+      "Direct link involving a panel member", "Indirect link to the recommendation",
+      "Members with links sat out both the discussion and the decision", "No relevant link found in the records checked"];
+    for (const n of [0, 1, 2, 3, 4, 5]) {
+      const entry = atStep(n);
+      const previews = renderPreviews([entry]);
+      const list = renderGuidelineList([entry], new URLSearchParams(), day, new Set());
+      const index = previews.get("README.md")!;
+      const selected = n ? "Step " + n + " · " + labels[n] : escapeHtml(UNKNOWN) + ". No step assigned.";
+      expect(list.slice(list.indexOf("<article>"), list.indexOf("</article>"))).toContain("<strong>" + selected + "</strong>");
+      expect(index).toContain("**" + selected.replace("&#39;", "'") + "**");
+      for (const page of [list, index]) {
+        expect(page).toContain("no member received a personal payment");
+        expect(page).toContain("no member helped run or fund a study the panel used as direct evidence");
+      }
+      for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!, list, index]) {
+        expect(page).toContain("The panel is the group responsible for developing the recommendation.");
+        expect(page).toContain("Step 1 means the most concern and step 5 the least.");
+        expect(page).toContain("Two checks cover payments and study roles.");
+        expect(page).toContain("paid the member directly");
+        expect(page).toContain("meals or travel");
+        expect(page).toContain("does not count as a personal payment in this check");
+        expect(page).toContain(labels[n]!);
+        expect(page.includes("No step assigned")).toBe(n === 0);
+      }
+      for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!]) {
+        expect(page).toContain(stepHeading(n));
+        expect(page).toContain("Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.");
+        expect(page).not.toContain("0 people or funders.");
+        expect(page).toContain("This count describes how the advice was made.");
+        expect(page).toContain("A missing record does not show that no one was paid.");
+      }
+    }
+  });
+
+  it("makes the population and a study role clear without implying a vote against the advice", () => {
+    const falls = readGuidelines().find(e => e.slug === "nice-falls-risk-prediction-2025")!;
+    for (const page of [renderGuideline(falls, day, false), renderMarkdown(falls)]) {
+      const opening = page.slice(0, page.indexOf("What did AskRigor check?"));
+      expect(opening).toContain("people aged 65 or over and those aged 50 to 64 at higher risk of falling");
+      expect(opening).toContain("assess individual risk factors");
+      expect(page).toContain("One panel member did have a study role.");
+      expect(page).toContain("Took part in the vote? No.");
+      expect(page).toContain("inferred from the decision and withdrawal records");
+      expect(page).not.toContain("Voted: No");
+    }
+  });
+
   it("puts the reader’s six questions in order and matches every count to its twelve lines", () => {
-    const headings = ["What the guideline says", "What this page is", "The 12 things AskRigor looks for",
-      SCALE_TITLE, "Who the step rests on", "The full record"];
+    const headings = (n: number) => ["What the guideline says", "What did AskRigor check?", "12 checks on how the advice was made",
+      SCALE_TITLE, stepHeading(n), "The full record"];
     const exception = fixture();
     exception.checks.currency = { status: "Does not apply", reason: "Explained exception.", refs: ["record"] };
     for (const e of [...readGuidelines(), exception]) {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const offsets = headings.map(h => page.indexOf(h));
+        const offsets = headings(derive(e, day).step).map(h => page.indexOf(h));
         expect(offsets[0]).toBeGreaterThan(-1);
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
         const area = page.slice(offsets[2], offsets[3]);
@@ -312,11 +363,11 @@ describe("the words and payment lists readers see", () => {
         for (const row of rows) expect(labels).toContain(row[2]);
         const [met, unmet, unknown] = labels.map(label => rows.filter(row => row[2] === label).length);
         // The count is read back from the sentence a reader sees and compared with the labels on the 12 lines.
-        const sentence = area.match(/the published record shows that (none|\d+) (?:is|are) true(?: and (\d+) (?:is|are) not true)?\.(?: For (\d+), AskRigor can(?:'|&#39;)t tell from what was published\.)? The more that are true, the better\./u);
+        const sentence = area.match(/the published record shows that (none|\d+) (?:is|are) true(?: and (\d+) (?:is|are) not true)?\.(?: For (\d+), AskRigor can(?:'|&#39;)t tell from what was published\.)? This count describes how the advice was made\./u);
         expect(sentence, "count sentence").not.toBeNull();
         expect([sentence![1] === "none" ? 0 : Number(sentence![1]), Number(sentence![2] ?? 0), Number(sentence![3] ?? 0)]).toEqual([met, unmet, unknown]);
         expect(unmet! + unknown!).toBe(derive(e, day).unmet.length);
-        expect(area).not.toContain("This guideline’s step");
+        expect(area).not.toContain("This recommendation’s step");
       }
     }
   });
@@ -325,13 +376,13 @@ describe("the words and payment lists readers see", () => {
     for (const e of [...readGuidelines(), ...[0,1,2,3,4,5].map(atStep)]) {
       const { step } = derive(e, day);
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const area = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Who the step rests on"));
+        const area = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step)));
         const list = area.match(/<ol class="guideline-scale">([\s\S]*?)<\/ol>/u)![1]!;
         const steps = [...list.matchAll(/<li>([\s\S]*?)<\/li>/gu)];
         expect(steps).toHaveLength(5);
         SCALE.forEach((label, i) => {
           expect(steps[i]![1]).toContain(escapeHtml(label));
-          expect(steps[i]![1]!.includes("This guideline’s step")).toBe(step === i + 1);
+          expect(steps[i]![1]!.includes("This recommendation’s step")).toBe(step === i + 1);
         });
         expect(area.includes('<strong class="step-0">' + escapeHtml(UNKNOWN))).toBe(step === 0);
       }
@@ -356,11 +407,11 @@ describe("the words and payment lists readers see", () => {
       ["who-sickle-cell-transfusion-2025", "Eugene Oteng-Ntim"]]) {
       const e = entries.find(e => e.slug === slug)!;
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const headline = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Who the step rests on"));
+        const headline = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Whose links explain this step?"));
         expect(headline).toContain("One member with a direct link to a study stepped aside from the decision.");
         expect(headline).toContain("The record does not show whether the member left the discussion.");
         expect(headline).not.toMatch(/helped decide|who voted|member (?:voted|decided)|involved in the decision/u);
-        const who = page.slice(page.indexOf("Who the step rests on"), page.indexOf("The full record"));
+        const who = page.slice(page.indexOf("Whose links explain this step?"), page.indexOf("The full record"));
         expect(who).toContain(name);
         expect(who).toContain("declared this link");
       }
@@ -373,7 +424,7 @@ describe("the words and payment lists readers see", () => {
   it("names all members behind a step and folds the fourth, keeping their individual participation", () => {
     const e = readGuidelines().find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-      const who = page.slice(page.indexOf("Who the step rests on"), page.indexOf("The full record"));
+      const who = page.slice(page.indexOf("Whose links explain this step?"), page.indexOf("The full record"));
       const [first, more] = who.split("<details><summary>Show 1 more</summary>");
       expect(first).toContain("4 panel members.");
       for (const name of ["David Diuguid", "Susan R. Kahn", "Kristen Sanfilippo"]) expect(first).toContain(name);

@@ -21,7 +21,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   position: "had already spoken or written about this in public", other: "other link to the subject" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
-export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part.";
+export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
@@ -151,7 +151,7 @@ export function memberView(e: GuidelineEntry, p: Member) {
   const allUnknown = decision === words.unknown && tookPart[p.leftDiscussion] === words.unknown && vote === words.unknown;
   const participation = allUnknown
     ? "The record does not say whether this member joined the discussion or voted."
-    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. Voted: ${vote}.`;
+    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. Took part in the vote? ${vote}.`;
   return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...p.ties.flatMap(t => tieLines(e, p, t))] };
@@ -168,11 +168,11 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     (t.industryPayer ?? "yes") === "yes"));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const moneyReason = result.industry === "Yes" ? `The records identify at least one personal company payment in those years, from ${end(personal[0]!.payer)}`
+  const moneyReason = result.industry === "Yes" ? `At least one member received a personal payment in those years from ${end(personal[0]!.payer)}`
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;
-  if (e.slug === "nice-falls-risk-prediction-2025") studyReason = "One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.";
+  if (e.slug === "nice-falls-risk-prediction-2025") studyReason = "One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.";
   if (result.ranStudy === "Yes" && e.slug === "who-sickle-cell-transfusion-2025") studyReason = "One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.";
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
@@ -275,7 +275,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const coverageText = formCoverage[e.slug] ?? c.money.reason;
   const studyCoverage = rows[1]!;
   const sections = [
-    { title: "Who paid for the guideline, and what say they had", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
+    { title: "Who funded the guideline and what did they control?", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
     { title: "What AskRigor was able to check", lines: [line(e.period), ...Object.entries(c).filter(([key]) => key !== "money")
       .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${v.complete ? "Complete" : "Incomplete"}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : v.reason}`, v.refs))] },
     { title: "Earlier advice and other links", lines: [line(`${e.issuer} had already given the same advice: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
@@ -312,8 +312,8 @@ function sensitivity(entries: readonly GuidelineEntry[], scenario: Scenario, tit
 }
 
 export const COMPARISON_TITLE = "What would change under different rules?";
-export const COMPARISON_NOTE = "AskRigor normally checks personal company payments during the years members had to report. AskRigor gives a guideline its mark only when the published record shows all 12 things are true, AskRigor could read the advice itself, and the guideline sits on a step other than step 1. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The last column counts guidelines where, under either set of rules, the record leaves a question about members’ links or the step unanswered, even when it was enough to place the guideline on a step.";
-export const COMPARISON_COLUMNS = ["Change tried", "Guidelines whose mark changes", "Guidelines whose step changes", "Guidelines with either change", "Guidelines with missing information under either rule"];
+export const COMPARISON_NOTE = "The mark means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 statements to be true, the original advice to be available to read and a step from 2 to 5. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark. Each row changes one rule at a time. The numbers count recommendations. The last column counts recommendations where either set of rules leaves a question about links or the step unanswered.";
+export const COMPARISON_COLUMNS = ["Rule changed", "Mark changes", "Step changes", "Mark, step or both change", "Information missing under either rule"];
 export function comparisons(entries: readonly GuidelineEntry[]) {
   return [
     sensitivity(entries, "threeYears", "Use the three years before publication for payments"),

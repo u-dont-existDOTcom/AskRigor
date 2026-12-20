@@ -11,19 +11,19 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-population">p. 3, scope and population</a></li>
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li></ul></details>
 
-## What this page is
+## What did AskRigor check?
 
-<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.</p>
 
-## The 12 things AskRigor looks for
+## 12 checks on how the advice was made
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 6 are true. For 6, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
-<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Of the 12 things AskRigor looks for, the published record shows that 6 are true. For 6, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Can&#39;t tell from what was published</em>. AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
-<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Can&#39;t tell from what was published</em>. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Can&#39;t tell from what was published</em>. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
@@ -61,16 +61,16 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-review">BMJ e079971 p. 1 (archive PDF p. 2), abstract</a></li>
 <li><a href="#src-rec">MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet</a></li></ul></details></li></ol>
 
-## Money and research links: the five steps
+## Could money or research links have influenced this advice?
 
-<p>The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.</li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace. <strong class="step-3">This guideline’s step</strong></li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision.</strong></p><details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion.</li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace. <strong class="step-3">This recommendation’s step</strong></li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One panel member has an indirect research link. The record does not show whether the member joined the discussion or the decision.</strong></p><details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details>
 
-## Who the step rests on
+## Whose links explain this step?
 
 <p>1 panel member.</p><ul>
 <li><strong>Christopher J Standaert</strong> — Panel member with experience treating patients. The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that he ran it. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
@@ -78,7 +78,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 
@@ -92,7 +92,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Jasmeer Singh Virdee — Patient partner · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Jasmeer Singh Virdee — Patient partner · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -268,7 +268,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details>
 
-### Who paid for the guideline, and what say they had
+### Who funded the guideline and what did they control?
 
 <ul>
 <li>Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

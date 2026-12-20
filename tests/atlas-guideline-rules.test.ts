@@ -71,7 +71,7 @@ describe("the guideline panel answers and five interests steps", () => {
     expect(derive(e, day).step).toBe(2);
     const page = renderGuideline(e, day, false);
     expect(page).toContain(escapeHtml("Took part in deciding: Can't tell"));
-    expect(page).toContain(escapeHtml("Voted: Can't tell"));
+    expect(page).toContain(escapeHtml("Took part in the vote? Can't tell"));
     Object.assign(e.people[0]!, { leftDecision: "yes", leftDiscussion: "yes" });
     expect(derive(e, day).step).toBe(4);
   });
@@ -286,7 +286,7 @@ describe("guideline pages, report status and pilot switch", () => {
   it("puts the no-mark wording, unmet checks and tie explanation above entry details", () => {
     const e = atStep(2);
     e.checks.search.status = "Falls short";
-    const opening = "Of the 12 things AskRigor looks for, the published record shows that 10 are true and 2 are not true. The more that are true, the better.";
+    const opening = "Of the 12 things AskRigor looks for, the published record shows that 10 are true and 2 are not true. This count describes how the advice was made.";
     for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const lead = output.indexOf(opening);
       expect(lead).toBeGreaterThan(-1);
@@ -327,6 +327,6 @@ describe("positive participation labels", () => {
   ] as const)("shows discussion and vote when the withdrawal fields are %s and %s", (discussion, decision, spoke, voted) => {
     const e = fixture();
     Object.assign(e.people[0]!, { leftDiscussion: discussion, leftDecision: decision, decided: decision === "yes" ? "no" : "yes" });
-    expect(renderGuideline(e, day, false)).toContain(escapeHtml(`Took part in the discussion: ${spoke}. Voted: ${voted}.`));
+    expect(renderGuideline(e, day, false)).toContain(escapeHtml(`Took part in the discussion: ${spoke}. Took part in the vote? ${voted}.`));
   });
 });

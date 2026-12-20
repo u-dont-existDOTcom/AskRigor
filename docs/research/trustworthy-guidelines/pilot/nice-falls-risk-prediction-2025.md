@@ -2,26 +2,26 @@
 
 ## What the guideline says
 
-The National Institute for Health and Care Excellence advises against using a prediction tool \[a checklist or calculation\] to estimate how likely a person is to fall.
+For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.
 
 > Do not use falls risk prediction tools to predict a person's risk of falling.
 
 <details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li></ul></details>
 
-## What this page is
+## What did AskRigor check?
 
-<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.</p>
 
-## The 12 things AskRigor looks for
+## 12 checks on how the advice was made
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
-<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Of the 12 things AskRigor looks for, the published record shows that 4 are true and 1 is not true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some dates when members joined are missing, so the records do not cover everyone’s reporting period.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
-<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Not true</em>. One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Not true</em>. One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>
@@ -57,22 +57,22 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li><a href="#src-rec">Recommendation 1.1.1, p. 5</a></li>
 <li><a href="#src-search">Final evidence review D, appendix B, pp. 52–59</a></li></ul></details></li></ol>
 
-## Money and research links: the five steps
+## Could money or research links have influenced this advice?
 
-<p>The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion. <strong class="step-2">This guideline’s step</strong></li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details>
 
-## Who the step rests on
+## Whose links explain this step?
 
 <p>1 panel member.</p><ul>
 <li><strong>Andrew Clegg</strong> — Doctor who treats acute illness [illness needing prompt care], invited to join the panel. The member led work on eFalls, a tool for predicting falls that the panel assessed. The member declared this link. The member stepped aside from the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li>
-<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li></ul><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+<li><a href="#src-member-clegg">Committee member list, p. 2</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 
@@ -86,7 +86,7 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li><a href="#src-register">Public interests register, cover, January 2025</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><details><summary>Margaret Lally — Chair · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><details><summary>Margaret Lally — Chair · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-lally">Committee member list, p. 1</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -139,7 +139,7 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li><a href="#src-member-simper">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-simper">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Andrew Clegg — Co-opted acute care consultant (brought in as an additional panel member) · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Voted: No.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Took part in the vote? No.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-clegg">Committee member list, p. 2</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li></ul></details></li>
@@ -175,7 +175,7 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-blake">Committee member list, p. 2</a></li></ul></details></li></ul></details>
 
-### Who paid for the guideline, and what say they had
+### Who funded the guideline and what did they control?
 
 <ul>
 <li>National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -187,7 +187,7 @@ The National Institute for Health and Care Excellence advises against using a pr
 <li>Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.</li>
 <li>Who was on the panel — Complete. The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">Committee membership, pp. 1–2; reviewed 18 March 2025</a></li></ul></details></li>
-<li>Members’ roles in studies — Incomplete. One member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Members’ roles in studies — Incomplete. One panel member did have a study role. That member led work on a tool the panel assessed. AskRigor could not check every other member’s study roles.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-study">Interests register, Andrew Clegg, p. 1, began 1 October 2019</a></li>
 <li><a href="#src-withdraw">Interests register, Andrew Clegg, pp. 3–4, 2024</a></li>
 <li><a href="#src-model">Final evidence review D, committee discussion, p. 40</a></li></ul></details></li>

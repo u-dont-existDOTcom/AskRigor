@@ -1,10 +1,12 @@
 // Editorial copy for the pilot. The original recommendation and evidence remain in the entry.
 import type { CHECKS, GuidelineEntry } from "./entry.js";
 
-export const ABOUT = "AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.";
-export const LIST_ABOUT = "AskRigor checks how medical guidelines are made. These pages show what the makers published about their work and their links to companies or studies, without judging the advice or telling you whether to follow it.";
-export const LIST_TWELVE = "For each guideline AskRigor looks for 12 things in what was published: that no panel member was paid personally by a health company in the years members had to report, that no panel member ran or funded a study the panel used, and that the guideline says who the advice is for, how the panel looked for studies, how it weighed benefits and harms, how sure it is of the evidence, how patients’ priorities shaped the advice, the money links each member reported, who could vote, the funder’s role, how outsiders reviewed the advice and how it will be kept up to date. Each guideline’s own page shows all 12 with what the record says.";
-export const LINK_NOTE = "A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.";
+const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
+const PAYMENT = "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.";
+export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
+export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging whether you should follow it. " + PANEL + " " + PAYMENT;
+export const LIST_TWELVE = "The first two statements are true if no member received a personal payment during the years they had to report and no member helped run or fund a study the panel used as direct evidence. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
+export const LINK_NOTE = "A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
 export const UNKNOWN = "Can't tell from what was published";
 // One set of words for each of the 12 lines and for the count above them, so the count can never
 // call a line "shown" that the line itself says falls short. The count sentence reuses these words.
@@ -18,17 +20,17 @@ export function countSentence(outcomes: readonly string[]) {
   const shown = [`${met || "none"} ${be(met)} ${OUTCOME.met.toLowerCase()}`, ...(unmet ? [`${unmet} ${be(unmet)} ${OUTCOME.unmet.toLowerCase()}`] : [])];
   return `Of the ${outcomes.length} things AskRigor looks for, the published record shows that ${shown.join(" and ")}.` +
     (unknown ? ` For ${unknown}, AskRigor ${OUTCOME.unknown.charAt(0).toLowerCase() + OUTCOME.unknown.slice(1)}.` : "") +
-    ` The more that are ${OUTCOME.met.toLowerCase()}, the better.`;
+    ` This count describes how the advice was made.`;
 }
-export const SCALE_TITLE = "Money and research links: the five steps";
+export const SCALE_TITLE = "Could money or research links have influenced this advice?";
 export const SCALE = [
-  "Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
-  "Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.",
-  "Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.",
-  "Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.",
-  "No link found under these rules — the records checked cover the panel and its funders.",
+  "Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
+  "Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion.",
+  "Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.",
+  "Members with links sat out both the discussion and the decision — none of them led the panel.",
+  "No relevant link found in the records checked — the records cover the panel and its funders.",
 ] as const;
-export const SCALE_INTRO = "The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.";
+export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.";
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   scope: "The guideline says who the advice is for and which choices the panel compared.",
   search: "It explains how and when the panel looked for studies.",
@@ -41,8 +43,8 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
   currency: "It gives a plan for keeping the advice up to date.",
 };
-export const MONEY = "No panel member was paid personally by a health company in the years members had to report.";
-export const STUDY = "No panel member had a role in running or funding a study the panel used to make this recommendation.";
+export const MONEY = "No panel member received a personal payment from a health company during the years they had to report.";
+export const STUDY = "Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.";
 
 // Each sentence is also the complete recommendation summary used on the list.
 const advice: Record<string, string> = {
@@ -51,7 +53,7 @@ const advice: Record<string, string> = {
   "bmj-2025-colonoscopy-polyp-detection": "For adults who have agreed to a colonoscopy [a camera examination of the large bowel], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps [small growths].",
   "bmj-2025-radicular-epidural-injection": "BMJ Rapid Recommendations advises against epidural injections [injections into the space around the spinal nerves] of a local anaesthetic [numbing medicine], a steroid [medicine that reduces inflammation], or both together.",
   "esge-2025-colonoscopy-polyp-detection": "The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy [a camera examination of the large bowel] for screening [checking for signs of disease] or follow-up checks would favour computer help to spot polyps [small growths].",
-  "nice-falls-risk-prediction-2025": "The National Institute for Health and Care Excellence advises against using a prediction tool [a checklist or calculation] to estimate how likely a person is to fall.",
+  "nice-falls-risk-prediction-2025": "For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.",
   "nice-pneumonia-early-discharge-2025": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
   "uspstf-intimate-partner-violence-screening-2025": "The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age [the years when pregnancy is possible], including during pregnancy and after giving birth.",
   "uspstf-osteoporosis-age-65-2025": "The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis [a condition that weakens bones] to prevent broken bones.",

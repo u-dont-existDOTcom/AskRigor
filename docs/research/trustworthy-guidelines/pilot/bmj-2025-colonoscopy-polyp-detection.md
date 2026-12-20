@@ -11,18 +11,18 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li></ul></details>
 
-## What this page is
+## What did AskRigor check?
 
-<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. A missing record does not show that no one was paid.</p>
 
-## The 12 things AskRigor looks for
+## 12 checks on how the advice was made
 
-<p>Of the 12 things AskRigor looks for, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. The more that are true, the better.</p><ol class="guideline-checks">
-<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>Of the 12 things AskRigor looks for, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Can&#39;t tell from what was published</em>. The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
-<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Can&#39;t tell from what was published</em>. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Can&#39;t tell from what was published</em>. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
 <li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -56,9 +56,9 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
 <li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li></ol>
 
-## Money and research links: the five steps
+## Could money or research links have influenced this advice?
 
-<p>The steps run from most concern to least concern about links that could influence how the advice was made: step 1 is the most concern and step 5 the least. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.</li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published</strong></p><p><strong>The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part.</p><ol class="guideline-scale"><li>Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link involving a panel member — a member with a direct link counted in the decision, or sat out the decision but may have joined the discussion.</li><li>Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace.</li><li>Members with links sat out both the discussion and the decision — none of them led the panel.</li><li>No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published. No step assigned.</strong></p><p><strong>The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
@@ -66,9 +66,9 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details>
 
-## Who the step rests on
+## Why the records leave the step uncertain
 
-<p>0 people or funders. The records do not establish a step.</p><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 
@@ -80,7 +80,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 <p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><details><summary>Farid Foroutan — BMJ co-chair (the collaborating guideline gives the initials F.F.); listed first in the journal article · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><details><summary>Farid Foroutan — BMJ co-chair (the collaborating guideline gives the initials F.F.); listed first in the journal article · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
@@ -88,7 +88,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 <li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li></ul></details>
 
-### Who paid for the guideline, and what say they had
+### Who funded the guideline and what did they control?
 
 <ul>
 <li>European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

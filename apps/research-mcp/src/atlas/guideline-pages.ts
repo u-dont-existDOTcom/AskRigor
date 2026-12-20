@@ -23,10 +23,11 @@ const item = (e: GuidelineEntry, l: Line) => html`
 <li>${l.text}${guidelineSources(e, l.refs)}</li>`;
 const categories = ["topic", "issuer", "country"] as const;
 const labels = { topic: "Topic", issuer: "Who published the advice", country: "Country" };
-export const stepTitle = (n: number) => n ? `Step ${n} · ${SCALE[n - 1]!.split(" — ")[0]}` : UNKNOWN;
+const NO_STEP = UNKNOWN + ". No step assigned.";
+export const stepTitle = (n: number) => n ? `Step ${n} · ${SCALE[n - 1]!.split(" — ")[0]}` : NO_STEP;
 export function scale(selected?: number) {
   return html`<ol class="guideline-scale">${SCALE.map((label, i) => html`<li>${label}${selected === i + 1
-    ? html` <strong class="step-${i + 1}">This guideline’s step</strong>` : ""}</li>`)}</ol>${selected === 0 ? html`<p><strong class="step-0">${UNKNOWN}</strong></p>` : ""}`;
+    ? html` <strong class="step-${i + 1}">This recommendation’s step</strong>` : ""}</li>`)}</ol>${selected === 0 ? html`<p><strong class="step-0">${NO_STEP}</strong></p>` : ""}`;
 }
 type View = ReturnType<typeof guidelineView>;
 function mark(v: View) {
@@ -34,7 +35,7 @@ function mark(v: View) {
 }
 function witnessList(e: GuidelineEntry, v: View) {
   const n = v.witnesses.length;
-  if (!n) return html`<p>0 people or funders. ${v.step ? "The records show no link that sets this step." : "The records do not establish a step."}</p><p>${LINK_NOTE}</p>`;
+  if (!n) return html`<p>${v.step ? "AskRigor checked the panel members and funders listed below." : "AskRigor could not place this recommendation on the scale. The full record below shows what could be checked."}</p><p>${LINK_NOTE}</p>`;
   const funders = v.witnesses.filter(w => w.role === "Guideline funder").length;
   const count = [n > funders && `${n - funders} panel member${n - funders === 1 ? "" : "s"}`,
     funders > 0 && `${funders} funder${funders === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
@@ -60,12 +61,12 @@ export function readerSections(e: GuidelineEntry, v: View) {
   return [
     { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
-    { title: "What this page is", body: html`<p>${ABOUT}</p>` },
-    { title: "The 12 things AskRigor looks for", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
+    { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p>` },
+    { title: "12 checks on how the advice was made", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
 <li><strong>${c.statement}</strong> <em>${c.outcome}</em>. ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
     { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}` },
-    { title: "Who the step rests on", body: html`${witnessList(e, v)}${mark(v)}` },
+    { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
   ];
 }
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
