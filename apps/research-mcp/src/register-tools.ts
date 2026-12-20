@@ -3574,10 +3574,15 @@ function defineResearchOperations(
         }).catch(() => undefined), options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS, undefined);
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
-          result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW };
+          result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
           addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
         }
       }
+      // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
+      // reported as a publication. Only an actual save (including an idempotent save) supplies that ID.
+      const savedCard = result.findings_card.saved;
+      const savedCardId = savedCard?.status === "saved" || savedCard?.status === "already_saved"
+        ? savedCard.card_id : undefined;
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
       const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
@@ -3652,7 +3657,7 @@ function defineResearchOperations(
           validatedSources: result.sources.validated.length,
           receipts: checkedInput.receipts,
           atlasReuse: checkedInput.atlas_reuse ?? [],
-          cardId: result.findings_card.saved?.card_id,
+          cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
           commentsRead,
@@ -3783,11 +3788,9 @@ function defineResearchOperations(
       ) : undefined;
       // Snapshot publication as late as possible. A map may be filed without a card (143a). A kept copy or
       // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
-      const cardId = card.saved?.card_id;
-      // Only an authenticated owner seeing a confirmed card gets the conditional workflow. A kept
-      // draft, a failed save or an unconfirmed write cannot identify the findings to accept.
-      const saveGuidance = passing && ownerSave && card.status === "checked" &&
-        cardId !== undefined && (card.saved?.status === "saved" || card.saved?.status === "already_saved")
+      const cardId = savedCardId;
+      // Only confirmed new and idempotent saves supply an ID, never a retained draft.
+      const saveGuidance = passing && ownerSave && card.status === "checked" && cardId !== undefined
         ? ownerAtlasSaveGuidance(cardId, options.ownerDossiers !== undefined) : undefined;
       const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
       const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
@@ -3868,7 +3871,7 @@ function defineResearchOperations(
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
           (provenance === undefined || result.plain_answer_note === undefined
             ? "" : " Keep these details with the saved comparison too.") +
-          (result.findings_card.saved?.card_id === undefined ? "" :
+          (savedCardId === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
