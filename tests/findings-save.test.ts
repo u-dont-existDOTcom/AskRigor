@@ -752,6 +752,26 @@ describe("finalize_research, save_research_findings and the findings library", (
     };
   }
 
+  it("saves once through the connector only after the missing study receipt reaches the next check", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const finish = connectorTool("finalize_research", {
+      researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave,
+    });
+    const input = request();
+    const open = (await finish({ ...input, receipts: [] }, "auth0|free")).structuredContent!;
+    expect(open).toMatchObject({ status: "not_ready", repair_plan: { after_repairs: "finalize_research" } });
+    expect(open.finalization_receipt).toBeUndefined();
+    expect(calls).toHaveLength(0);
+    const fixed = (await finish({ ...input, round_token: open.round_token, carried_state: open.carry_forward },
+      "auth0|free")).structuredContent!;
+    expect(fixed.status).toBe("ready_with_limits");
+    expect(fixed.finalization_receipt).toBeDefined();
+    expect(fixed.repair_plan).toBeUndefined();
+    expect(calls).toHaveLength(1);
+    expect(fixed.saved_line).toContain("ARF-0042");
+  });
+
   it.each([
     { outcome: "save refused", expected: undefined },
     { outcome: "personal only", expected: undefined },

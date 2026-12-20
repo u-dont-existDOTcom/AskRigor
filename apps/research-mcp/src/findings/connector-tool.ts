@@ -24,10 +24,11 @@ const UNAVAILABLE: FindingsSaveResult = {
 export const FINDINGS_RECEIPT_RECOVERY =
   "If this card was already saved or the save is unconfirmed, do not repeat it. Use only a valid " +
   "finalization_receipt for the exact checked card from this run. If none is available, resume the matching " +
-  "check on this account. If stopped, report the blocker. For not_ready, finish next_steps. Repeat missing " +
-  "or expired retrievals only as authorized. Then resubmit finalize_research with the earlier valid receipts " +
-  "and any new ones. Use round_token only within the same turn. Save only after a pass, with permission for " +
-  "this card and saving enabled.";
+  "check on this account. Keep any findings_save off choice. If stopped, report the blocker and do not " +
+  "retry this turn. Follow full_research_next when present. Never repeat a pass on an unchanged draft " +
+  "just to get a receipt. For not_ready, finish next_steps. Repeat missing or expired retrievals only as " +
+  "authorized. After repairs, resubmit finalize_research with the earlier valid receipts and any new ones. " +
+  "Use round_token only within the same turn. Save only after a pass, with permission for this card and saving enabled.";
 
 // Why a card was not saved as checked, for the user.
 const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {

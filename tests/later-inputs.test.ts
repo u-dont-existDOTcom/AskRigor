@@ -585,7 +585,8 @@ describe("later_inputs (owner answer 189a)", () => {
         expect(error.code).toBe("invalid_input");
         for (const phrase of ["finalization_receipt", "already saved", "unconfirmed", "from this run", "not_ready",
           "next_steps", "resubmit finalize_research", "earlier valid receipts", "new ones", "stopped",
-          "round_token only within the same turn", "saving enabled"]) {
+          "round_token only within the same turn", "saving enabled", "do not retry this turn", "full_research_next",
+          "Never repeat a pass on an unchanged draft", "Keep any findings_save off choice"]) {
           expect(error.message).toContain(phrase);
         }
         expect(JSON.stringify(response)).not.toContain("privateMarker");

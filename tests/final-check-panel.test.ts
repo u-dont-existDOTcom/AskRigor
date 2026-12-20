@@ -34,7 +34,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedLeadSearchWording, leadSearchWordingChanges, missingComparisonPlan,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -1110,7 +1110,20 @@ describe("evidence explorer switch and text fallback", () => {
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(run.result, "own_reading");
+        let result = withoutPanel(run.result, "own_reading");
+        if (result.structuredContent?.status === "not_ready" && (!fromBase || result.structuredContent.repair_plan !== undefined)) {
+          // The saved missing-comparison case is the only blocked wire replay. Compare the exact new action
+          // and summary separately, then keep every existing byte and provider call in the baseline comparison.
+          expect(result.structuredContent.repair_plan).toEqual(missingComparisonPlan);
+          result = withoutPanel(result, "repair_plan");
+          const retry = "Resolve the open next_steps before answering. repair_plan indexes start at zero. Notes are advisory. " +
+            "Compare the draft with the registered plain answer. " +
+            "Recover matching receipts first. Remove duplicates and prioritize needed evidence within 300 receipts. Repeat only necessary authorized lookups. " +
+            "After a correction, call finalize_research again with the same target, corrected inputs, " +
+            "retained and new applicable receipts, and this round_token.";
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + retry + "\n") });
+          guidance.push(retry);
+        }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
           : block);
