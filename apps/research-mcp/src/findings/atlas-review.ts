@@ -1874,7 +1874,7 @@ export class AtlasReview {
       checks,
       text: `${focus.name} (cardSha256 ${loaded.cardSha256}) would be ${wouldBecomeWords(checks.wouldBecome!, recheckOf ?? null)}` +
         ` (${focus.save === "card" ? "the card's own save" : "a later save"}; bases: ` +
-        `${focus.bases.length === 0 ? "none" : focus.bases.join(", ")}).` +
+        `${focus.bases.length > 0 ? focus.bases.join(", ") : hasReadAtlasRecord(records) ? "matched record passage" : "none"}).` +
         (focus.finding === null ? "" : declared.kind === undefined
           ? "\nDeclared: nothing, as a card saved before the Atlas fields."
           : `\nDeclared: ${fieldsWords(declared)}; numbers: ${focus.finding.numbers?.length ?? 0} two-group ` +
@@ -3286,7 +3286,9 @@ export class AtlasReview {
 
 function recordCitationReview(records: readonly CheckedAtlasRecordCitation[] | undefined): string {
   return (records ?? []).map((record) =>
-    `\nRecord ${record.identifier}, ${record.edition_or_version}, ${record.locator}. ${atlasRecordEvidenceLabel(record)} ` +
+    `\nRecord ${record.identifier}, ${record.edition_or_version}, ${record.locator}. ` +
+    (record.issuer === undefined ? "" : `Issuer given by the researcher: ${record.issuer}. `) +
+    `${atlasRecordEvidenceLabel(record)} ` +
     `${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.\nPassage: ${record.passage}\n` +
     `Claim it is cited for: ${record.claim}`).join("");
 }

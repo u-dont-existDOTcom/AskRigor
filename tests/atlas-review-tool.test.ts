@@ -269,6 +269,9 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(preview.structured.checks, preview.text).toMatchObject({ sourceStatus: "passed", wouldBecome: "checked" });
     expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
     expect(preview.text).toContain("Locator supplied by the researcher. Issuer and record identity unverified.");
+    expect(preview.text).toContain(RECORD.issuer);
+    expect(preview.text).toContain("bases: matched record passage");
+    expect(preview.text).not.toContain("bases: none");
     expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
     expect((await h.promote()).result.status).toBe("promoted");
     const [version] = h.canonical.snapshot().versions;

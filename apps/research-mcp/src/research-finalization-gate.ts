@@ -1266,6 +1266,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
+  droppedCarriedState?: true;
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
@@ -1346,6 +1347,8 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   if (readingShape !== undefined) notes.push(readingShape);
   const parsed = runtime.safeParse(salvaged);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+    ...(parsed.success && normalized.carried_state !== undefined && parsed.data.carried_state === undefined
+      ? { droppedCarriedState: true as const } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
     incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
@@ -5878,7 +5881,7 @@ export function finalizeResearch(
   }
   // A carried state that does not verify gets no replacement: the model passes the last good one again.
   // A stopped check is carried as one that did not pass, with every kind it left open, asked for or not.
-  const carry = carriedInvalid ? undefined : buildCarriedState(input, carried, options, {
+  const carry = carriedInvalid || parsed.droppedCarriedState ? undefined : buildCarriedState(input, carried, options, {
     status: status === "stopped" ? "not_ready" : status,
     open: checkRound === undefined ? [...new Set(stepKinds)] : [...new Set(openSteps.map(({ kind }) => kind))],
     caveats, turn: callRound.turn, firstTurn, workFindings: work?.marks, notes: givenNotes,
@@ -5886,10 +5889,9 @@ export function finalizeResearch(
   });
   // The hosted request proves an account when signed in. Its signed state does not prove a conversation match.
   // Keep this advisory apart from the answer's status and preserve the last good state on an invalid retry.
-  const stateInputNote = input.carried_state !== undefined
-    ? carriedInvalid
-      ? "The supplied state did not verify."
-      : "The supplied state has a valid AskRigor signature."
+  const stateInputNote = carriedInvalid || parsed.droppedCarriedState
+    ? "The supplied state did not verify."
+    : input.carried_state !== undefined ? "The supplied state has a valid AskRigor signature."
     : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
   if (stateInputNote !== undefined) {
     output.carry_forward_note = stateInputNote +
@@ -7140,6 +7142,10 @@ function findingsCardCheck(
   // A source that is not an identifier is already unverified above.
   for (const { field, reasonCode } of screenFindingsCard(card)) {
     if (reasonCode === "not_a_source_identifier") continue;
+    if (field.includes(".record_citations[") && field.endsWith(".passage") && reasonCode !== "record_video_link") {
+      problems.push(rule`The privacy check flagged findings_card.${field}. Choose a safe exact excerpt that supports the claim. Do not rewrite the quotation. Resubmit the whole card for checking.`);
+      continue;
+    }
     if (reasonCode === "record_video_link") {
       problems.push(rule`AskRigor cannot keep a YouTube link in findings_card.${field}. The whole card is on hold. Choose another exact excerpt that supports the claim without the link. Keep the quotation verbatim and resubmit the whole card for checking.`);
       continue;

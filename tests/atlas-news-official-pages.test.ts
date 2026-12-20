@@ -433,6 +433,12 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(instruction).toContain("whole card");
     expect(instruction).not.toContain("SampleIdQ42");
     expect(instruction).not.toContain("rewrite it in general");
+    expect(claims(blocked).findings).toBeUndefined();
+    citation.passage = ACTION + " Contact archivist@example.test.";
+    expect((await check()).findings_card.status).toBe("rejected");
+    expect(textOfLastCall()).toContain("exact excerpt");
+    expect(textOfLastCall()).not.toContain("rewrite it in general");
+    expect(textOfLastCall()).not.toContain("archivist@example.test");
     citation.passage = ACTION;
     const checked = await check();
     expect(checked, JSON.stringify(checked)).toMatchObject({

@@ -197,8 +197,8 @@ describe("the copy of a card that wasn't saved", () => {
     const library = service(github, { held });
     const citation = { kind: "book", identifier: "Invented register", edition_or_version: "Second edition",
       locator: "Chapter one", claim: "The hall opened in spring.", passage: "See https://youtu.be/SampleIdQ42" };
-    for (const record of [citation, { passage: citation.passage }]) {
-      const card = { ...CARD, findings: [FINDING, { ...FINDING, record_citations: [record] }] };
+    for (const records of [[citation], [{ passage: citation.passage }], citation, citation.passage]) {
+      const card = { ...CARD, findings: [FINDING, { ...FINDING, record_citations: records }] };
       expect(unsavedCardCopy(card, false)).toBeUndefined();
       expect(await library.keepUnsaved(refused({ card }))).toMatchObject({ status: "not_kept" });
     }

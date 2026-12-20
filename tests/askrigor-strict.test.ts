@@ -523,6 +523,25 @@ describe("CLI IO with a fixture transport (never invokes Codex)", () => {
     expect(JSON.parse(await readFile(statePath, "utf8"))).toMatchObject({ thread_id: "thread-1", carry_forward: "previous-token" });
   });
 
+  it("keeps the original conversation if a different thread appears before transport fails", async () => {
+    const stateDir = await directory();
+    const statePath = join(stateDir, "state.json");
+    const previous = { thread_id: "previous-thread", carry_forward: "previous-token", updated_at: "earlier" };
+    await writeFile(statePath, JSON.stringify(previous));
+    const transport: CodexTransport = async (args, _input, _cwd, consume) => {
+      if (args[0] === "mcp") {
+        await consume("[]");
+        return 0;
+      }
+      await consume(JSON.stringify({ type: "thread.started", thread_id: "wrong-thread" }) + "\n");
+      throw new Error("synthetic interruption");
+    };
+    expect(await runCli(["--no-second-reading", "--continue", "--state-dir", stateDir, "Follow-up"], {
+      transport, stdout: () => {}, stderr: () => {},
+    })).toBe(1);
+    expect(JSON.parse(await readFile(statePath, "utf8"))).toEqual(previous);
+  });
+
   it("rejects a continuation reported under a different thread", async () => {
     const stateDir = await directory();
     const statePath = join(stateDir, "state.json");

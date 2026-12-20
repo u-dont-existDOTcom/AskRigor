@@ -3931,7 +3931,8 @@ function defineResearchOperations(
               ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
                 "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
                 `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`
-              : `\nPass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
+              : "\nOnly if the client verified the account and conversation match, use the following instruction. " +
+                `Pass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov

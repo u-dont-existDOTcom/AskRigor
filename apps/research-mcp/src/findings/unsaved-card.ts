@@ -64,10 +64,17 @@ export function restsOnYouTubeComments(finding: unknown, commentsRead: boolean):
 
 /** A malformed card can also reach the fallback queue. Never file a partial copy while a citation needs correction. */
 export function needsSafeRecordExcerpt(raw: unknown): boolean {
-  return isObject(raw) && Array.isArray(raw.findings) && raw.findings.some((finding: unknown) =>
-    isObject(finding) && Array.isArray(finding.record_citations) && finding.record_citations.some((record: unknown) =>
-      isObject(record) && Object.entries(record).some(([field, value]) => field !== "read_receipt" && field !== "url" &&
-        typeof value === "string" && recordTextNamesYouTube(value))));
+  if (!isObject(raw) || !Array.isArray(raw.findings)) return false;
+  return raw.findings.some((finding: unknown) => {
+    if (!isObject(finding) || finding.record_citations === undefined) return false;
+    const given = finding.record_citations;
+    const records: unknown[] = Array.isArray(given) ? given : [given];
+    return records.some((record) => {
+      if (typeof record === "string") return recordTextNamesYouTube(record);
+      return isObject(record) && Object.entries(record).some(([field, value]) =>
+        field !== "read_receipt" && field !== "url" && typeof value === "string" && recordTextNamesYouTube(value));
+    });
+  });
 }
 
 /** Whether the card declares that its findings would help no one but the person asking (owner answer 156a). */

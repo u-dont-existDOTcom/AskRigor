@@ -228,16 +228,16 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
           }
         });
         if (pending) parseEventLine(turn, pending);
-        if (threadId !== undefined && turn.threadId !== threadId) {
-          return { ...emptyTurn(), failure: "Codex did not resume the requested conversation" };
-        }
         if (code !== 0) turn.failure = "Codex exited unsuccessfully";
-        if (turn.threadId && !/^[A-Za-z0-9_-]+$/.test(turn.threadId)) {
-          turn.threadId = undefined;
-          turn.failure = "Codex emitted an invalid thread id";
-        }
       } catch {
-        turn.failure = "Codex execution failed";
+        // Partial event streams cannot establish a conversation or advance its state.
+        return { ...emptyTurn(), failure: "Codex execution failed" };
+      }
+      if (threadId !== undefined && turn.threadId !== threadId) {
+        return { ...emptyTurn(), failure: "Codex did not resume the requested conversation" };
+      }
+      if (turn.threadId && !/^[A-Za-z0-9_-]+$/.test(turn.threadId)) {
+        return { ...emptyTurn(), failure: "Codex emitted an invalid thread id" };
       }
       return turn;
     });

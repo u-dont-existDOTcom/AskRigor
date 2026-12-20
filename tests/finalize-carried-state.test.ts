@@ -50,6 +50,16 @@ describe("conversation state carried between final checks", () => {
     expect(result.carry_forward).toBeDefined();
   });
 
+  it("issues no replacement for a malformed or oversized state dropped during input recovery", () => {
+    for (const malformed of [{ token: "invented" }, "x".repeat(48_001)]) {
+      const result = finalizeResearch({ ...base(), carried_state: malformed }, { secret: SECRET, now: NOW });
+      expect(result.status).toBe(check().status);
+      expect(result.next_steps).toEqual(check().next_steps);
+      expect(result.carry_forward_note).toContain("The supplied state did not verify.");
+      expect(result.carry_forward).toBeUndefined();
+    }
+  });
+
   it("reports a corrupt state without issuing a replacement or holding back the answer", () => {
     const previous = check();
     expect(previous.carry_forward).toBeDefined();
