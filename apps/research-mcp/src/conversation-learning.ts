@@ -67,7 +67,7 @@ export function splitFollowUp<T extends Record<string, unknown>>(raw: T): { ordi
 export function withoutFollowUpForLogs(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const { ordinary } = splitFollowUp(value as Record<string, unknown>);
-  if (typeof ordinary.later_inputs !== "string") return ordinary;
+  if (typeof ordinary.later_inputs !== "string" && !Array.isArray(ordinary.later_inputs)) return ordinary;
   // Invalid envelopes are not a supported way of sending feedback.
   const { later_inputs: _malformed, ...rest } = ordinary;
   return rest;

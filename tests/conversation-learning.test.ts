@@ -191,6 +191,8 @@ describe("Learning from follow-ups", () => {
     expect(splitFollowUp(raw).declaration).toBe("off");
     expect(withoutFollowUpForLogs(raw)).toEqual({ later_inputs: { asked: "ordinary" } });
     expect(withoutFollowUpForLogs({ later_inputs: "invalid" })).toEqual({});
+    expect(withoutFollowUpForLogs({ receipts: [], later_inputs: [{ follow_up: { candidate: "private" } }] }))
+      .toEqual({ receipts: [] });
   });
 
   it("strips only its own input and prevents arbitrary values reaching SQL", async () => {
