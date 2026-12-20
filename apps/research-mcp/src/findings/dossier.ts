@@ -944,8 +944,7 @@ export const RESEARCH_DOSSIER_GUARDS = "Include all approved parts supplied by t
   "Preserve material benefits, harms, measured null results, conflicts and limits; describe missing work honestly. " +
   "Include no person's details, even reworded in the third person. Describe the ordinary-answer baseline afresh; never " +
   "copy the registered plain answer or the person's answer. Include nothing drawn from YouTube comments, and no video " +
-  `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} For privacy refusals only, follow this rule. ` +
-  PRIVACY_RECHECK;
+  `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} ${PRIVACY_RECHECK}`;
 
 /** The reminder at a check that is not ready, and after a passing one without a dossier (the same red team, item 2). */
 export const RESEARCH_DOSSIER_REMINDER = researchDossierReminder(false);

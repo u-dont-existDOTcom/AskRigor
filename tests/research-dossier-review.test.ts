@@ -423,6 +423,20 @@ describe("relationships in receipt-backed descriptions of research stimuli", () 
       .toMatchObject({ status: "insufficient", reason: "privacy_reading" });
     expect((await problemsOf({ ...value, privacy_reading: "pass" }))?.status).toBe("insufficient");
   });
+  it.each([
+    ["Le film montre une mère et sa fille.", "ma fille"],
+    ["La película muestra a un padre con su hijo.", "mi hijo"],
+    ["Der Film zeigt eine Mutter und ihre Tochter.", "meine Tochter"],
+    ["O filme mostra um pai com seu filho.", "meu filho"],
+    ["Il film mostra una madre con sua figlia.", "mia figlia"],
+  ])("defers the third-person relationship in %s while still blocking the first person", async (description, own) => {
+    let calls = 0;
+    const reader = { privacyReading: async () => { calls++; return { status: "pass" } as const; } };
+    expect(dossierPrivacyRule(description)).toBe("personal_relation");
+    expect((await problemsOf(study(description), reader))?.status).toBe("saved");
+    expect((await problemsOf(study(`${description} ${own}`), reader))?.status).toBe("insufficient");
+    expect(calls).toBe(1);
+  });
   it("stops private details and unrelated or unverified fields before the reader", async () => {
     let calls = 0;
     for (const value of [

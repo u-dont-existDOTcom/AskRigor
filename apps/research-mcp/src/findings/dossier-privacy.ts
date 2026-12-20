@@ -287,35 +287,38 @@ const CLAUSE_STARTS: ReadonlySet<string> = new Set([
 // "his or her" speaks of anyone; a plural possessive ("their") only where no group of people is the subject, so
 // "patients ... with their partner" passes and "their husband" alone does not; a possessive 's only where nothing makes
 // it any one of a group ("each participant's partner" passes, "the patient's wife" does not).
+const THIRD_PERSON: ReadonlySet<string> = new Set([
+  "his", "her", "son", "sa", "ses", "su", "sein", "seine", "seinem", "seinen", "seiner", "seines", "ihr", "ihre",
+  "ihrem", "ihren", "ihrer", "ihres", "seu", "sua", "dele", "dela", "suo", "suoi", "sue",
+]);
 const POSSESSIVE_SINGULAR: ReadonlySet<string> = new Set([
-  "our", "his", "her", "son", "sa", "ses", "ma", "mes", "notre", "nos", "su", "nuestro", "nuestra", "nuestros",
-  "nuestras", "sein", "seine", "seinem", "seinen", "seiner", "seines", "ihr", "ihre", "ihrem", "ihren", "ihrer", "ihres",
-  "unser", "unsere", "unserem", "unseren", "unserer", "seu", "sua", "nosso", "nossa", "nossos", "nossas", "dele",
-  "dela", "suo", "suoi", "sue", "nostro", "nostra", "nostri", "nostre",
+  ...THIRD_PERSON, "our", "ma", "mes", "notre", "nos", "nuestro", "nuestra", "nuestros", "nuestras", "unser", "unsere",
+  "unserem", "unseren", "unserer", "nosso", "nossa", "nossos", "nossas", "nostro", "nostra", "nostri", "nostre",
 ]);
 const POSSESSIVE_PLURAL: ReadonlySet<string> = new Set(["their", "leur", "leurs", "sus", "seus", "suas", "loro"]);
 const KINSHIP: ReadonlySet<string> = new Set([
-  "husband", "wife", "spouse", "partner", "boyfriend", "girlfriend", "fiance", "fiancé", "fiancee", "fiancée", "son",
-  "daughter", "child", "kid", "baby", "mother", "father", "mum", "mom", "mummy", "mommy", "dad", "daddy", "parent",
-  "brother", "sister", "sibling", "grandmother", "grandfather", "grandma", "grandpa", "granny", "grandson",
-  "granddaughter", "aunt", "uncle", "cousin", "nephew", "niece", "stepson", "stepdaughter", "stepmother", "stepfather",
+  "husband", "wife", "spouse", "partner", "boyfriend", "girlfriend", "fiance", "fiancé", "fiancee", "fiancée",
+  "son", "daughter", "child", "kid", "baby", "mother", "father", "mum", "mom", "mummy", "mommy", "dad", "daddy",
+  "parent", "brother", "sister", "sibling", "grandmother", "grandfather", "grandma", "grandpa", "granny",
+  "grandson", "granddaughter", "aunt", "uncle", "cousin", "nephew", "niece", "stepson", "stepdaughter",
+  "stepmother", "stepfather", "mari", "femme", "épouse", "époux", "conjoint", "conjointe", "compagnon", "compagne",
+  "copain", "copine", "fils", "fille", "enfant", "bébé", "mère", "père", "maman", "papa", "frère", "sœur", "soeur",
+  "tante", "oncle", "cousine", "neveu", "nièce", "esposo", "esposa", "marido", "mujer", "pareja", "novio", "novia",
+  "hijo", "hija", "niño", "niña", "madre", "padre", "mamá", "papá", "hermano", "hermana", "abuela", "abuelo", "tía",
+  "tío", "prima", "primo", "sobrino", "sobrina", "mann", "frau", "ehemann", "ehefrau", "freund", "freundin", "sohn",
+  "tochter", "kind", "mutter", "vater", "mama", "bruder", "schwester", "oma", "opa", "onkel", "neffe", "nichte",
+  "mulher", "namorado", "namorada", "filho", "filha", "criança", "mãe", "pai", "irmão", "irmã", "avó", "avô", "tia",
+  "tio", "sobrinho", "marito", "moglie", "fidanzato", "fidanzata", "figlio", "figlia", "bambino", "bambina",
+  "mamma", "papà", "fratello", "sorella", "nonna", "nonno", "zia", "zio", "cugino", "cugina", "nipote",
 ]);
 const PERSONAL_SINGULAR: ReadonlySet<string> = new Set([
-  ...KINSHIP, "friend", "neighbour", "neighbor", "roommate", "flatmate", "doctor", "gp", "physician", "pharmacist", "nurse",
-  "therapist", "psychiatrist", "dentist", "surgeon", "home", "house", "flat", "apartment", "town", "city", "village",
-  "street", "neighbourhood", "neighborhood", "address", "workplace", "office", "mari", "femme", "épouse", "époux",
-  "conjoint", "conjointe", "compagnon", "compagne", "copain", "copine", "fils", "fille", "enfant", "bébé", "mère",
-  "père", "maman", "papa", "frère", "sœur", "soeur", "tante", "oncle", "cousine", "neveu", "nièce", "ami", "amie",
-  "voisin", "voisine", "médecin", "ville", "rue", "quartier", "maison", "esposo", "esposa", "marido", "mujer", "pareja",
-  "novio", "novia", "hijo", "hija", "niño", "niña", "madre", "padre", "mamá", "papá", "hermano", "hermana", "abuela",
-  "abuelo", "tía", "tío", "prima", "primo", "sobrino", "sobrina", "amigo", "amiga", "vecino", "vecina", "médico",
-  "ciudad", "pueblo", "calle", "barrio", "casa", "mann", "frau", "ehemann", "ehefrau", "freund", "freundin", "sohn",
-  "tochter", "kind", "mutter", "vater", "mama", "bruder", "schwester", "oma", "opa", "onkel", "neffe", "nichte",
-  "nachbar", "nachbarin", "arzt", "ärztin", "stadt", "dorf", "straße", "wohnung", "mulher", "namorado", "namorada",
-  "filho", "filha", "criança", "mãe", "pai", "irmão", "irmã", "avó", "avô", "tia", "tio", "sobrinho", "vizinho",
-  "vizinha", "cidade", "bairro", "marito", "moglie", "fidanzato", "fidanzata", "figlio", "figlia", "bambino", "bambina",
-  "mamma", "papà", "fratello", "sorella", "nonna", "nonno", "zia", "zio", "cugino", "cugina", "nipote", "amico",
-  "amica", "vicino", "vicina", "città", "paese", "quartiere",
+  ...KINSHIP, "friend", "neighbour", "neighbor", "roommate", "flatmate", "doctor", "gp", "physician", "pharmacist",
+  "nurse", "therapist", "psychiatrist", "dentist", "surgeon", "home", "house", "flat", "apartment", "town", "city",
+  "village", "street", "neighbourhood", "neighborhood", "address", "workplace", "office", "ami", "amie", "voisin",
+  "voisine", "médecin", "ville", "rue", "quartier", "maison", "amigo", "amiga", "vecino", "vecina", "médico",
+  "ciudad", "pueblo", "calle", "barrio", "casa", "nachbar", "nachbarin", "arzt", "ärztin", "stadt", "dorf",
+  "straße", "wohnung", "vizinho", "vizinha", "cidade", "bairro", "amico", "amica", "vicino", "vicina", "città",
+  "paese", "quartiere",
 ]);
 const PERSONAL_PLURAL: ReadonlySet<string> = new Set([
   "children", "kids", "parents", "brothers", "sisters", "siblings", "sons", "daughters", "grandchildren", "enfants",
@@ -395,7 +398,7 @@ function lexicalRule(original: string, reviewStudyKinship: boolean): "first_pers
       (personal(next) || personal(after)) && !distributedAt(words, index)) {
       // Only the reader can distinguish a character in the stimulus from a real household. Continue
       // scanning the whole field for independent reasons to stop before it reaches the reader.
-      if (reviewStudyKinship && (lower === "his" || lower === "her") && KINSHIP.has(next)) continue;
+      if (reviewStudyKinship && THIRD_PERSON.has(lower) && KINSHIP.has(next)) continue;
       return "personal_relation";
     }
     if (POSSESSIVE_PLURAL.has(lower) && next !== undefined && PERSONAL_SINGULAR.has(next) && !groups) {
