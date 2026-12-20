@@ -82,10 +82,9 @@ describe("conversation state carried between final checks", () => {
     const result = check({ round_token: previous.round_token });
     expect(result.status).toBe(previous.status);
     expect(result.carry_forward_note).toBe(
-      "This retry supplied no conversation state. On a retry or follow-up, attach the exact state returned by the " +
-      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
-      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
-      "check each report their own result.",
+      "This retry supplied no conversation state. Keep the last verified state from before this retry. " +
+      "Use a state returned here only if the signed-in account and conversation match and there was no prior state. " +
+      "If the match is uncertain, report that continuity could not be verified.",
     );
   });
 

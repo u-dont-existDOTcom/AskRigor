@@ -272,10 +272,12 @@ describe("the unchecked line and the previous check in finalize_research's resul
     // AskRigor#359: an answer given while the check said not_ready opened with a confident verdict, so such an answer
     // also says at its start that it is partial, and gives no ranking or verdict that a step still open could change.
     // Owner answer 172a: and, before that line, why it did not pass: here, what the next turn can do.
+    expect(blocked.text).toContain("Use the partial-answer instructions only if a real blocker prevents further work.");
+    expect(blocked.text).not.toContain("the two studies I couldn't open yet");
     expect(blocked.text).toContain("An answer given before this check passes says at its start that it is partial, " +
       "gives no ranking or verdict that a step still open could change, says before its last line, in plain words, " +
-      "what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read " +
-      "the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the " +
+      "what the next turn can do (the steps still open) and how to continue from the actual blocker" +
+      "; and ends with this line, as written (in the answer's language when the " +
       "answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.");
     expect(blocked.text).toContain("This was round 1 of 10 in this turn. Pass this as round_token in this turn's next " +
       "finalize_research call: cr2~");

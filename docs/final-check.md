@@ -70,6 +70,29 @@ rounds. The round limit, stuck-step logic and
 stopped-check report apply only to the six blocking checks. A usable draft and research target are still needed
 to run a check; an unusable call is reported as such.
 
+On an open check, the runtime result includes a `repair_plan`. For each required action,
+`next_step_indexes` points into this response's `next_steps`, starting at zero. An advisory action's
+`note_indexes` points into `notes` in the same way. For example, recover a missing study receipt first.
+An additional full-text attempt may be advisable without being the reason the check failed. Review the exact
+instructions for that source. A retry after a service failure follows the existing one-minute rule. An
+unavailable copy does not justify claiming an audit. A stopped check has no repair plan for this turn.
+
+Correct `later_inputs.source_reading` with one source identifier, a `reading` value and a `quote` from the
+draft in its own language. Its field names are `source`, `reading` and `quote`. If an entry also gives
+`read_depth` or `answer_quote` with a conflicting value, the check sets aside readings for that source.
+Correct the conflict before continuing. The check does not infer which account is true.
+
+Recheck the same target with the corrected declarations and the earlier and newly obtained applicable
+receipts. Remove duplicates before the 300-receipt limit. Use a round token only in the same turn. If a
+retry omitted conversation state, keep the last verified state from before that retry. A research ID does
+not let another chat read an account. A private download of one research can point to an unfinished check
+and up to 16 later steps with receipt candidates absent from that submission. Review the complete data
+and any later corrections. The pointers do not establish relevance, validity or permission to save.
+
+A failed or interrupted check cannot authorize saving. Inspect any earlier save before repeating a write.
+Follow `full_research_next` when present. Respect the account setting, any saving-off instruction and the
+permission for the specific card. A checked card alone does not show that it was saved or made public.
+
 A field the check cannot use is dropped, with a note naming it and why. An object goes as a whole when a field it
 requires is unusable (an open lead goes with any field it loses), and a second note says so: the AI then sends the
 object again with that field usable, or leaves the object out. Told only that the field was dropped, the AI deleted

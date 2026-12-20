@@ -1122,7 +1122,9 @@ describe("evidence explorer switch and text fallback", () => {
             "After a correction, call finalize_research again with the same target, corrected inputs, " +
             "retained and new applicable receipts, and this round_token.";
           expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + retry + "\n") });
-          guidance.push(retry);
+          const fallback = "Use the partial-answer instructions only if a real blocker prevents further work.";
+          expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("\n" + fallback + "\n") });
+          guidance.push(retry, fallback);
         }
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
           ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
@@ -1139,6 +1141,14 @@ describe("evidence explorer switch and text fallback", () => {
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
         if (fromBase) {
+          // The same caveat remains verbatim and in both arrays. Drop only the older contradictory direction.
+          if (run.result.structuredContent?.status === "not_ready") {
+            const duplicate = "Limit to include in your own words: I did not search firsthand reports or community " +
+              "discussions for this answer: Synthetic fixture isolates the closing comparison.";
+            wire = wire.replace("\\n" + duplicate, "");
+          }
+          const oldExample = 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."';
+          wire = wire.replace(JSON.stringify(oldExample).slice(1, -1), "to continue from the actual blocker");
           // The lead-search wording changed after the saved/base check. Adjust ONLY the old note and its derived
           // digest. Verify the old carry token, then compute the exactly expected new signed token; compare both
           // signature-derived state and every other byte, rather than discarding the carry token or the notes.

@@ -163,7 +163,7 @@ describe("repairing a not_ready final check", () => {
       const text = await finish(input, {});
       for (const result of [chat, text]) {
         expect(result.structuredContent?.repair_plan).toEqual(check({ later_inputs: malformed }).repair_plan);
-        expect(result.content[0]).toMatchObject({ text: expect.stringContaining("{source, reading, quote}") });
+        expect(result.content[0]).toMatchObject({ text: expect.stringContaining("Give later_inputs.source_reading as a list of {source, reading, quote}. Copy quote from the revised draft.") });
       }
       expect(text.content).toContainEqual({ type: "text", text: JSON.stringify(text.structuredContent) });
     } finally {
