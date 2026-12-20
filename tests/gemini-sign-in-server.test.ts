@@ -606,8 +606,34 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
-    expect(createHash("sha256").update(wire).digest("hex"))
+    // The updated caller receives the exact input repair, including no promise of a fresh token.
+    // Reverse only these additions and the retired continuation example, checking every other SSE
+    // byte against the original off-mode hash, including the JSON copy sent to text clients.
+    const message = JSON.parse(wire);
+    expect(JSON.stringify(message)).toBe(wire);
+    const reply = message.result;
+    expect(reply.structuredContent.repair_plan).toEqual({
+      required: [{ action: "correct_call_inputs", next_step_indexes: [0] }], advisory: [],
+      after_repairs: "finalize_research", receipts: "keep_verified_and_add_new_matching",
+      round_token: "last_valid_this_turn_if_any",
+    });
+    const original = JSON.stringify(reply.structuredContent);
+    delete reply.structuredContent.repair_plan;
+    const repair = "Resolve the open next_steps before answering. repair_plan indexes start at zero. Notes are advisory. " +
+      "Correct the rejected call fields. Recover matching receipts first. Remove duplicates and prioritize needed " +
+      "evidence within 300 receipts. Repeat only necessary authorized lookups. After a correction, call finalize_research " +
+      "again with the same target, corrected inputs, retained and new applicable receipts, and this turn’s last valid round_token if any.";
+    const fallback = "Use the partial-answer instructions only if a real blocker prevents further work.";
+    const summary = reply.content[0].text as string;
+    expect(summary).toContain("\n" + repair + "\n");
+    expect(summary).toContain("\n" + fallback + "\n");
+    expect(summary).toContain("to continue from the actual blocker");
+    reply.content[0].text = summary.replace("\n" + repair, "").replace("\n" + fallback, "")
+      .replace("to continue from the actual blocker", 'to continue, such as "Say “continue” and I\'ll read the two studies I couldn\'t open yet."');
+    for (const block of reply.content.slice(1)) {
+      if (block.text === original) block.text = JSON.stringify(reply.structuredContent);
+    }
+    expect(createHash("sha256").update(JSON.stringify(message)).digest("hex"))
       .toBe("59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
