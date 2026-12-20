@@ -6,6 +6,7 @@ import {
   ATLAS_ERASED_TEXT,
   AtlasWriteConflict,
   atlasErasedIntentPayload,
+  hasAtlasBasis,
   atlasPool,
   atlasRunId,
   atlasStateRequest,
@@ -498,7 +499,7 @@ async function executeAtlasPlan(client: PoolClient, plan: AtlasWritePlan, applie
        VALUES ($1, $2, $3, $4, $5, $9, NULL, NULL, NULL, NULL, $10, 'unknown', $6, '[]'::jsonb, $7, $8)`,
       [
         version.claimVersionId, version.claimId, runId, version.content.wording, version.content.appliesTo,
-        version.content.verifiedBases.length > 0 ? "can_support" : "uncertain", version.status,
+        hasAtlasBasis(version.content) ? "can_support" : "uncertain", version.status,
         version.supersedesClaimVersionId, version.content.subject ?? null, version.content.direction ?? "unclear",
       ],
     );

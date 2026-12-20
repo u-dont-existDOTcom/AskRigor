@@ -3,7 +3,7 @@ import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./ru
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
-import { ATLAS_RECORD_CITATIONS_PER_FINDING, checkedAtlasRecordCitationsSchema, hasReadAtlasRecord } from "./atlas-record-citations.js";
+import { checkedAtlasRecordCitationsSchema, hasReadAtlasRecord, recheckedAtlasRecords } from "./atlas-record-citations.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { withoutFormatCharacters } from "./atlas-shown-text.js";
 import { assertNoProhibitedPersistentKeys } from "./contracts.js";
@@ -1421,7 +1421,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       acceptedWordingKey: latest.acceptedWordingKey,
       editedAtAcceptance: false,
     });
-    const hasBases = latest.content.verifiedBases.length > 0;
+    const hasBases = hasAtlasBasis(latest.content);
     for (const binding of latest.bindings) copyBinding(version.claimVersionId, binding, hasBases);
     return version;
   };
@@ -1510,13 +1510,13 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       const newBases = payload.verifiedBases.filter((basis) => !latest.content.verifiedBases.includes(basis));
       let version: AtlasPlannedFindingVersion | null = null;
       const oldRecords = latest.content.research?.record_citations ?? [];
-      const newRecords = (payload.recordCitations ?? []).filter((record) => !oldRecords.some((old) =>
-        stableJson(old) === stableJson(record)));
-      const recordCitations = [...newRecords, ...oldRecords].slice(0, ATLAS_RECORD_CITATIONS_PER_FINDING);
-      const research = newRecords.length === 0 ? latest.content.research
-        : { ...latest.content.research, record_citations: recordCitations };
-      // A re-check versions new sources, evidence or record citations.
-      if (resolved.some(({ familyId }) => !bound.has(familyId)) || newBases.length > 0 || newRecords.length > 0) {
+      const recordCitations = payload.recordCitations === undefined
+        ? oldRecords : recheckedAtlasRecords(oldRecords, payload.recordCitations);
+      const recordsChanged = stableJson(recordCitations) !== stableJson(oldRecords);
+      const research = recordsChanged ? { ...latest.content.research, record_citations: recordCitations }
+        : latest.content.research;
+      // A citation outside the current three does not, by itself, make a new version.
+      if (resolved.some(({ familyId }) => !bound.has(familyId)) || newBases.length > 0 || recordsChanged) {
         const verifiedBases = ATLAS_VERIFIED_BASES.filter((basis) =>
           latest.content.verifiedBases.includes(basis) || payload.verifiedBases.includes(basis));
         version = nextVersion(finding, latest, {
@@ -1528,7 +1528,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
           acceptedWordingKey: latest.acceptedWordingKey,
           editedAtAcceptance: false,
         });
-        const hasBases = verifiedBases.length > 0;
+        const hasBases = hasAtlasBasis(version.content);
         const rechecked = new Set(resolved.map(({ familyId }) => familyId));
         for (const binding of latest.bindings) {
           if (!rechecked.has(binding.familyId)) copyBinding(version.claimVersionId, binding, hasBases);

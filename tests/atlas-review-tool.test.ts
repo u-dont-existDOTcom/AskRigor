@@ -391,6 +391,40 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(await h.review.inspectIntents(null)).toEqual([]);
   });
 
+  it("keeps the matched passage when three later citations are unread", async () => {
+    const { h, save, inspect, accept } = recordFixture();
+    expect((await save()).status).toBe("saved");
+    await accept((await inspect()).structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    h.later(1);
+    const initial = h.canonical.snapshot().versions[0]!.content.research!.record_citations!;
+    expect(initial.map(r => r.evidence.passage)).toEqual(["found"]);
+    const result = await h.save({ ...DOI_CARD, question: "When did the Cedar reading room open?",
+      findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+        tags: [], kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: ["Birch", "Pine", "Willow"].map(tree =>
+          ({ ...RECORD, identifier: tree + " Archive", passage: "The western reading room opened in spring." })),
+      }], }, ["none"]);
+    expect(result.status).toBe("saved");
+    const recheck = await h.call({ action: "inspect_finding", card: "ARF-0043", finding: 1 });
+    expect(recheck.structured.checks, recheck.text).toMatchObject({ wouldBecome: "recheck", recheckOf: "F-1001" });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1,
+      cardSha256: recheck.structured.card.cardSha256 });
+    expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const versions = h.canonical.snapshot().versions;
+    expect(versions).toHaveLength(2);
+    expect(versions[0]!.content.research!.record_citations).toEqual(initial);
+    const selected = versions[1]!.content.research!.record_citations!;
+    expect(selected.map(r => r.identifier)).toEqual([RECORD.identifier, "Birch Archive", "Pine Archive"]);
+    expect(selected[0]).toEqual(initial[0]);
+    const rows = await h.publications!.inspect({});
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const shown = await loadAtlasFinding(pages, rows[0]!.publicationNumber);
+    expect(shown?.finding.status.kind).toBe("checked");
+    expect(shown?.finding.recordCitations?.map(r => r.identifier)).toEqual(selected.map(r => r.identifier));
+  });
+
   it("lets the reviewer and writer link matched records even without a separate paper", async () => {
     const { h, readReceipt, save, inspect, accept } = recordFixture();
     await save();

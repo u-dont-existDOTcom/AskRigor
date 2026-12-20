@@ -42,6 +42,8 @@ Owner decision 464a, 3 Dec 2026. Keep the existing record-citation behavior. A f
 
 On 20 December 2026 the owner chose to hold the whole card if a record citation contains a YouTube link. Ask for an exact passage that supports the same claim without the link, then check the whole card again. Saving the other findings immediately would leave an incomplete card. Removing an address from inside a quotation would change the evidence. The separate rule for a video the person named still applies only to its signed link.
 
+When a recheck brings the total above three distinct record citations, the current finding shows passages AskRigor matched first. Within each group, the new submission comes before the earlier version. Ties in one submission follow the order supplied. A new receipt for the same citation does not take a second place. Distinct editions, locators and passages can still be cited separately. This keeps three unread records from displacing the only match. A match shows what the source said. It does not establish that the claim is true. Decided 20 December 2026.
+
 <a id="confidential-support-comparison"></a>
 
 **Compare confidentiality by jurisdiction, role and setting.**\

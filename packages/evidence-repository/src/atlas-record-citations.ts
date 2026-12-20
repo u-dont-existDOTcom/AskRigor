@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { opensYouTube, withoutFormatCharacters } from "./atlas-shown-text.js";
+import { stableJson } from "./hash.js";
 
 export const ATLAS_RECORD_CITATIONS_PER_FINDING = 3;
 
@@ -51,6 +52,32 @@ export const checkedAtlasRecordCitationsSchema = z.array(checkedAtlasRecordCitat
   .min(1).max(ATLAS_RECORD_CITATIONS_PER_FINDING);
 export type AtlasRecordCitation = z.infer<typeof atlasRecordCitationSchema>;
 export type CheckedAtlasRecordCitation = z.infer<typeof checkedAtlasRecordCitationSchema>;
+
+/**
+ * A recheck is newer than the stored version. Within a submission keep the supplied order.
+ * Select before truncating so a reread cannot occupy two slots or displace a matched passage.
+ * The receipt and match describe the check, not the identity of the cited passage.
+ */
+export function recheckedAtlasRecords(
+  previous: readonly CheckedAtlasRecordCitation[],
+  incoming: readonly CheckedAtlasRecordCitation[],
+): CheckedAtlasRecordCitation[] {
+  const newestFirst = [...incoming, ...previous];
+  const selected: CheckedAtlasRecordCitation[] = [];
+  const seen = new Set<string>();
+  for (const matched of [true, false]) {
+    for (const record of newestFirst) {
+      if ((record.evidence.passage === "found") !== matched) continue;
+      const { evidence: _check, ...citation } = record;
+      const key = stableJson(citation);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      selected.push(record);
+      if (selected.length === ATLAS_RECORD_CITATIONS_PER_FINDING) return selected;
+    }
+  }
+  return selected;
+}
 
 export function hasReadAtlasRecord(citations: readonly CheckedAtlasRecordCitation[] | undefined): boolean {
   return citations?.some(({ evidence }) => evidence.passage === "found") === true;

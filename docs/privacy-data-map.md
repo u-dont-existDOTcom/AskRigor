@@ -1034,6 +1034,9 @@ exact excerpt and submit the whole card again. A signed link to a video the
 person named belongs in its separate field. Other rejected cards can still
 go to private review with their record citations omitted. Only accepted findings expose
 these fields in the public Atlas, including when automatic showing is enabled.
+A recheck can leave up to three distinct citations on the current version.
+Matched passages come first, with newer submissions first within each group.
+The review request can contain citations the current version does not show.
 Erasing the research behind a finding removes its record citations, including
 those in earlier recheck requests. Forgetting the original card is separate.
 
