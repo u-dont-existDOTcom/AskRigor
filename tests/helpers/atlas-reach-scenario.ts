@@ -122,7 +122,8 @@ export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
   }
 
   const source = new InMemoryAtlasPageSource({ publications });
-  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal() });
+  // Keep the map's 30-day recency calculation on the same clock as publishing, review and lookup.
+  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock });
   const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
