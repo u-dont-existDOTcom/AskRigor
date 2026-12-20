@@ -1,5 +1,13 @@
 ## Spending and models
 
+<a id="retired-planner-reviewer-account-counters"></a>
+
+**Remove daily call limits per account for the planner and reviewer.**
+The shared spending limits still apply, including the reservation for a request already in progress.
+The planner also reserves funds for plan additions. Both services read older state files and keep
+the day's spend, discarding account counters before validation. New writes omit the counters.
+Provider limits and subscription allowances remain in effect. Draft #650, 7 December 2026.
+
 <a id="own-ai-planner-trial"></a>
 
 **Compare the paid planner with the person's ChatGPT using AskRigor's planning rules.**\

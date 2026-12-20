@@ -407,7 +407,7 @@ const readBytes = (result: Result, chatGpt = false): number => chatGpt
 /** A planner that answers from memory, recording what it was asked. */
 function memoryPlanner(planning: () => ResearchPlannerCall["planning"], paused = false) {
   const sources: ResearchPlannerSource[] = [];
-  const planner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, lane: async () => undefined,
+  const planner: ResearchPlanner = { enabled: true, dailyCapUsd: 3, lane: async () => undefined,
     ...(paused ? { pausedUntil: () => Date.now() + 60_000 } : {}),
     plan: async (source) => {
       sources.push(source);
@@ -628,7 +628,7 @@ describe("register_plain_answer when the planning call was not used (owner answe
     expect(words(on).includes(FULL_RESEARCH_PENDING_REQUEST)).toBe(authorized);
   });
 
-  const reasons = ["error", "timeout", "refusal", "unreadable", "account_limit", "daily_budget"] as const;
+  const reasons = ["error", "timeout", "refusal", "unreadable", "daily_budget"] as const;
   const cases: Array<[string, () => ResearchPlanner | undefined, typeof reasons[number]?]> = [
     ["not configured", () => undefined],
     ["off", () => ({

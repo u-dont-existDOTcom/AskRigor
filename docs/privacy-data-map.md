@@ -3134,3 +3134,10 @@ tool signed in with the person's subscription and no API key. It asks the AI to 
 command-line tool only where the person has authorized that provider to see these words. That transfer happens
 between the person's AI and the other company: AskRigor neither sees nor controls it, and that company's own terms
 apply to it. The second reader is not given the first reader's diagnosis or proposed fix.
+
+### Shared planning and review budgets (draft #650)
+
+The planner and reviewer retain the UTC day and shared amount spent or reserved.
+They discard legacy daily counters by account when loading state and omit them on
+the next write. This also applies to the planner's optional additions. Per-account
+authentication, consent, time-limited plan caching and provider quotas are unchanged.

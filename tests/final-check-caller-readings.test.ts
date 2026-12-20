@@ -107,7 +107,7 @@ function finalizeTool(options: RegisterToolsOptions) {
 function readers() {
   const calls = { review: 0, second: 0 };
   const researchReviewer: ResearchReviewer = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     review: async () => {
       calls.review += 1;
       return { reviewing: { status: "reviewed", review: { gaps: [], searches: 1 } }, costUsd: 0.11, milliseconds: 10 };

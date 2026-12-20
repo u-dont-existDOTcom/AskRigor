@@ -42,7 +42,7 @@ const extraOf = (subject: string, chatGpt: boolean) => ({ authInfo: { token: "t"
 
 /** A planner whose reply is the one given, over a plan of one task that a light lane may have. */
 const planner = (reply: Record<string, unknown>, followUp = false): ResearchPlanner => ({ enabled: true, dailyCapUsd: 3,
-  accountDailyCalls: 10, lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
+  lane: async () => undefined, plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
     about: "Classical limits.", steering_choice: "none", tasks: [{ task: "Read the derivation",
       kind: "full_text", could_change: "conclusion", sources: 1 }], ...reply }, 1, "sk-none", followUp)! }, cached: false, costUsd: 0,
   milliseconds: 1 }) });

@@ -2269,9 +2269,9 @@ async function registerPlainAnswer(
     : undefined;
   const outlined = plan === undefined;
   const notUsed = notPlanned === undefined ? undefined
-    : plannerNotUsedSentence(notPlanned.reason, planning?.planner.accountDailyCalls);
+    : plannerNotUsedSentence(notPlanned.reason);
   // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too.
-  const limitReached = notPlanned?.reason === "account_limit" || notPlanned?.reason === "daily_budget";
+  const limitReached = notPlanned?.reason === "daily_budget";
   // Owner answer 412a: what becomes of HRP's core here when the result does not carry it. Nothing for a plain look-up (lane
   // aside or light), as without it; a word when the AI says this conversation holds it, or that it comes with the next
   // call's result, plan_research's, when AskRigor planned the research; otherwise the sentence to load it first.

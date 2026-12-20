@@ -21,6 +21,7 @@ import {
   PLAN_ADDITIONS_INSTRUCTION,
   PLAN_ADDITIONS_LIMITS,
   PLAN_ADDITIONS_OUTPUT_SCHEMA,
+  PLAN_ADDITIONS_SKIP_REASONS,
   PLAN_ADDITION_MARK,
   additionMenuBinding,
   additionTaskNumbers,
@@ -448,13 +449,22 @@ describe("the paid planner's addition request (owner answer 497b)", () => {
     }
   });
 
-  it("keeps the planner's spending controls: no call over the day's calls, when paused, and no planner when off", async () => {
-    const limited = realPlanner({ env: { ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "1" } });
-    await limited.planner.plan(SOURCE, "account-a");
-    expect(await limited.planner.addToPlan!(SOURCE, AI_PLAN, "account-a"))
-      .toEqual({ adding: { status: "skipped", reason: "account_limit" }, cached: false, costUsd: 0, milliseconds: 0 });
-    expect(limited.bodies).toHaveLength(1);
+  it("accepts further additions from the same account after a plan even with a legacy daily limit", async () => {
+    const { planner, bodies } = realPlanner({
+      env: { ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "1" },
+      reply: (body) => message(body.messages.length === 1 ? SUBMITTED.reply : REPLY),
+    });
+    expect(PLAN_ADDITIONS_SKIP_REASONS).not.toContain("account_limit");
+    expect((await planner.plan(SOURCE, "account-a")).planning.status).toBe("planned");
+    for (let i = 0; i < 21; i += 1) {
+      const source = { ...SOURCE, asked: `Distinct question ${i}` };
+      expect(await planner.addToPlan!(source, AI_PLAN, "account-a"))
+        .toMatchObject({ adding: { status: "added", additions: ADDITIONS }, cached: false });
+    }
+    expect(bodies).toHaveLength(22);
+  });
 
+  it("makes no call when the account is paused or the planner is off", async () => {
     const paused = realPlanner();
     paused.planner.pause!("account-a", 30);
     expect((await paused.planner.addToPlan!(SOURCE, AI_PLAN, "account-a")).adding)
@@ -507,7 +517,7 @@ describe("the paid planner's addition request (owner answer 497b)", () => {
 
 describe("waiting for the addition request (owner answer 497b)", () => {
   const plannerWith = (addToPlan: ResearchPlanner["addToPlan"]): ResearchPlanner =>
-    ({ enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, plan: async () => { throw new Error("unused"); }, addToPlan });
+    ({ enabled: true, dailyCapUsd: 3, plan: async () => { throw new Error("unused"); }, addToPlan });
 
   it("goes on without additions whatever the planner does, and passes on what it gives", async () => {
     expect(await additionsWithin(undefined, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("off"));
@@ -541,7 +551,8 @@ describe("the third arm's switch (owner answer 497b)", () => {
   const base = { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30 };
 
   it("is off when a window leaves it out, and holds only with the own-AI arm on a server in trial mode", () => {
-    const windows = createResearchTrialWindows(() => Date.parse("2026-12-10T21:00:00Z"));
+    let at = Date.parse("2026-12-10T21:00:00Z");
+    const windows = createResearchTrialWindows(() => at);
     expect(researchTrialInputSchema.safeParse({ ...base, ownAiPlanAdditions: true }).success).toBe(true);
     const twoArms = windows.set("account", { ...base, ownAiPlanner: true });
     expect(twoArms).not.toHaveProperty("ownAiPlanAdditions");
@@ -555,6 +566,8 @@ describe("the third arm's switch (owner answer 497b)", () => {
     expect(researchTrialText(TRIAL, third)).toContain("AskRigor's planner adding to your own AI's plan is on");
     expect(ownAiPlanAdditionsTrial({ ...TRIAL, ownAiPlanner: "off" }, third)).toBe(false);
     expect(ownAiPlanAdditionsTrial(TRIAL, windows.window("another account"))).toBe(false);
+    at += base.minutes * 60_000;
+    expect(ownAiPlanAdditionsTrial(TRIAL, windows.window("account"))).toBe(false);
     expect(ownAiPlanAdditionsTrial(TRIAL, windows.set("account", { ...base, ownAiPlanner: false,
       ownAiPlanAdditions: true }))).toBe(false);
   });
@@ -568,7 +581,7 @@ function memoryPlanner(additions: (source: ResearchPlannerSource, plan: Research
   const plans: ResearchPlannerSource[] = [];
   const adds: Array<{ source: ResearchPlannerSource; plan: ResearchPlan; accountKey: string }> = [];
   const planner: ResearchPlanner = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     plan: async (source) => {
       plans.push(source);
       return { planning: { status: "planned", plan: researchPlanOf({ ...SUBMITTED.reply }, 1)! }, cached: false,
