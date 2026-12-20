@@ -335,7 +335,7 @@ describe("the registration of a dev account asks for the person's words at the f
     // The structured content is the planner's as before: the sentence is not in next_step.
     expect(registered.structuredContent?.next_step).not.toContain(ANSWER_REVIEW_ASKED);
     expect(ANSWER_REVIEW_ASKED).toBe("At the final check, give later_inputs.asked again, with any later message of " +
-      "theirs about this question added: AskRigor's review of your draft reads them, and AskRigor keeps none of them.");
+      "theirs about this question added: AskRigor's review of your draft reads them. Your research record and full diagnostic log can retain them if enabled.");
     // With the planner's call not used, its texts are still there, and so is the sentence.
     const notUsed = tool("manage_research_access", { researchContributorAccessService: service,
       researchPlanner: { ...planner(), plan: async () => ({ planning: { status: "skipped", reason: "timeout" },

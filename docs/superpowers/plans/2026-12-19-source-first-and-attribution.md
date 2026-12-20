@@ -68,8 +68,12 @@ their own assertions.
 **Under development.** The owner chose on 19 December
 to hold this fix for AskRigor's own plan after the reading. The code at
 `5e6451bbf` stops before that call. The owner chose B by default on 20 December,
-with an individual switch on the signed-in account’s privacy page.
-Turning the switch off selects A. Neither setting permits quotations.
+with a slider on the signed-in account’s privacy page. Balanced is the
+default. Minimal selects A. Personalized keeps the Balanced planning rules
+and adds a private preview of matching passages from saved answers. The
+person chooses what to copy into the current conversation. Earlier answers
+are never added automatically. No level permits source quotations in the
+deferred request.
 
 ### Order and ownership of the question
 
@@ -128,6 +132,9 @@ For current work, send the original receipt and a separate signed
 continuation to the final check. Verify account, parent, revision and current
 target together. Use the continuation for the source check, authorized
 task digests and fresh full-research approval with its true issue order.
+Bind a menu approval to that revision. Check the latest quoted permission
+against the previous signed fingerprint before accepting it for a changed
+target. This depends on the caller supplying the actual messages in order.
 Keep the existing plan-recording conditions. Recover pending work and
 unconfirmed tasks from that current authorization and plan, independently
 of baseline eligibility. Do not transfer approval to a changed question.
@@ -170,7 +177,14 @@ them from the pasted material. Reject malformed input and obvious links.
 If the caller cannot separate the allowed words, use the local fallback.
 Structural checks cannot establish origin or public status from prose.
 
-The owner selected the following two settings. Both use the same base.
+The slider uses two glossary rules with the same base. Minimal uses A.
+Balanced and Personalized use B. Ask for Minimal on one question by
+setting `later_inputs.minimal_context=true` at registration. Carry this
+restriction through each signed revision. On an ordinary request Minimal
+also excludes learned menu history, including a cached plan that used it.
+After a source reading or a term clarification all levels omit that history.
+Learn Mode can keep the chosen tasks and minutes on these menus without
+the reason. Recording and diagnostic logs have their own settings.
 
 - **A** adds nothing.
 - **B** adds a caller-written glossary of at most 400 characters in total.
@@ -181,15 +195,15 @@ Treat any permitted addition as untrusted data. Count it inside the existing
 to make room. Drop the optional addition first. Reject out-of-bounds inputs.
 Keep all other field, request, output and search limits. The [privacy map](../../privacy-data-map.md#source-planner-proposal)
 records recipients and retention. Check the actual serialized request under both settings. A preference
-lookup that fails must never authorize a glossary. This switch does not
-turn on planning or grant access to a new account.
+lookup that fails must never authorize a glossary or a preview. The slider
+does not turn on planning or grant access to a new account.
 
 ### One request, including on replay
 
 Respect the existing development-account authorization in
 `governance/chat-work-authority-policy.json` under `OWNER_ANSWER_298B`.
 Use only the existing Anthropic planner, credits, shared daily allowance
-and per-account checks. No new paid path, spending limit or setting.
+and per-account checks. No new paid path, spending limit or provider setting.
 A planning invocation can currently retry a zero-search reply. For this
 continuation stop after **one outbound request**, including on no search,
 refusal, timeout, error or invalid output. Keep a usable no-search plan

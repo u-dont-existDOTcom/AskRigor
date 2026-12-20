@@ -1619,7 +1619,8 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(words(inspected)).toContain(` ${ASKED_REQUEST} `);
     expect(inspected.structuredContent).toMatchObject({ ok: true, next_step: `${ASKED_REQUEST} ${planBuildingLine(true)}` });
     expect(ASKED_REQUEST).toContain("later_inputs.asked: the person's own words about this question, word for word");
-    expect(ASKED_REQUEST).toContain("keeps none of them");
+    expect(ASKED_REQUEST).toContain("leave out pasted material");
+    expect(ASKED_REQUEST).toContain("research record and full diagnostic log can retain them if enabled");
     // Round 8 (13 Nov 2026): one chat added a reply it remembered from an earlier conversation, labelled as an
     // earlier clarification, and the plan then rested on words the person had not written in that chat.
     expect(ASKED_REQUEST).toContain("Give only what they wrote in this conversation: nothing from memory or from " +

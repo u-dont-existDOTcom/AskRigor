@@ -1,5 +1,21 @@
 ## Privacy and safety
 
+<a id="research-privacy"></a>
+
+**Choose how much context to use for research planning.**
+
+The owner chose a signed-in account setting on 20 December 2026. A short definition can preserve a technical meaning the planner would otherwise miss. Even a paraphrase can reveal private details, and Anthropic’s Claude may use words from the request in web searches. The [source-first draft](research.md#source-first-planning) gives people three levels.
+
+| Level | What the setting allows |
+| --- | --- |
+| Minimal | Leave out the glossary and earlier menu choices. An eligible planner still receives the current question, clarifications, target, quick answer, claims and any framing. |
+| Balanced (default) | After reading a supplied source, the caller may add up to 400 characters of technical terms and definitions in its own words. Ordinary planning can use prior menu choices if the person has separately enabled Learn Mode. |
+| Personalized | Keep Balanced’s rules and let the person search recent checked answers in their own saved research. They preview matching passages, choose which to prepare for copying and decide where to paste them. |
+
+No level permits source quotations in the deferred planner request or adds earlier answers automatically. The preview searches on AskRigor’s server without contacting a model or search provider. A person can request Minimal for one question without changing the saved level. An unavailable preference leaves out the optional context and disables preview.
+
+The setting gives no new account access or provider permission. Recording, diagnostic logging, Learn Mode storage, publication and draft review keep their own controls. See the [data map](../privacy-data-map.md#source-planner-proposal) for what each path can retain. This is a draft decision pending release.
+
 <a id="precaution-tradeoffs"></a>
 
 **When precautionary advice matters, compare what happens when people act and when they wait.**\
@@ -7,9 +23,9 @@ Why: people without the suspected condition can face unnecessary tests or treatm
 
 <a id="conversation-privacy"></a>
 
-**AskRigor keeps nothing of people's conversations by default: no request log (only a startup line), no copy of the quick answer (only signed fingerprints of its claims, which the AI carries), and no reading history on the Atlas.**\
+**The original default excluded conversation logs, quick answers and Atlas reading history. The AI carried signed fingerprints of the quick answer’s claims.**\
 Why: the privacy page promises it, and keeping people's health text would need a new promise and a retention period.\
-Not done: even a one-line error log without a privacy-page change; keeping real users' answers to learn from. · Decided: 3 Oct 2026 (owner question 31); 25 Oct (reading history); 2 Nov (quick answer). The content-free call record below is the one exception, with its own privacy-page change (9 Nov).
+Not done: even a one-line error log without a privacy-page change; keeping real users' answers to learn from. · Decided: 3 Oct 2026 (owner question 31); 25 Oct (reading history); 2 Nov (quick answer). The content-free call record below followed on 9 Nov. Later decisions added separate [diagnostic and private research records](../privacy-data-map.md#research-processing-and-retention), both enabled by default on designated development accounts.
 
 <a id="account-call-history"></a>
 

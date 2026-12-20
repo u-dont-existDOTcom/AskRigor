@@ -1372,13 +1372,15 @@ export const ASKED_REQUEST = "On this account AskRigor plans the research itself
   "an answer to a question of yours, a correction, a request to go on), as one text or a list with one message " +
   `each, at most ${ASKED_LIMIT.toLocaleString("en-US")} characters in all; with more than one message, give the ` +
   "list. Give only what they wrote in this conversation: nothing from memory or from earlier " +
-  "conversations, and no note or explanation of yours. AskRigor passes them to that call and keeps none of them.";
+  "conversations, and no note or explanation of yours. On a source or term check, leave out pasted material and " +
+  "follow the registration's sharing instructions before planning. AskRigor may send these words to Claude. " +
+  "Your research record and full diagnostic log can retain them if enabled.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
  * registration result that carries the planner's texts also asks for the person's words there.
  */
 export const ANSWER_REVIEW_ASKED = "At the final check, give later_inputs.asked again, with any later message of " +
-  "theirs about this question added: AskRigor's review of your draft reads them, and AskRigor keeps none of them.";
+  "theirs about this question added: AskRigor's review of your draft reads them. Your research record and full diagnostic log can retain them if enabled.";
 
 /**
  * Owner answer 395b (21 November 2026): the longest one dev account's planning call is paused, for a test round that
