@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readProviderCredits } from "../scripts/read-provider-credits.mjs";
+import { main, readProviderCredits } from "../scripts/read-provider-credits.mjs";
 
 const token = "synthetic-provider-secret-DO-NOT-PRINT";
-const env = { ASKRIGOR_CREDIT_READ_OPENALEX_KEY: token, ASKRIGOR_CREDIT_READ_VENICE_KEY: token };
+const secondToken = "dummy-venice-test-value";
+const env = { ASKRIGOR_CREDIT_READ_OPENALEX_KEY: token, ASKRIGOR_CREDIT_READ_VENICE_KEY: secondToken };
 const reset = "2026-12-20T10:20:00.000Z";
 const openalex = () => ({ api_key: token, rate_limit: { daily_budget_usd: 1, daily_used_usd: 0.0001,
   daily_remaining_usd: 0.9999, prepaid_balance_usd: 0, resets_at: reset, extra: token } });
@@ -25,6 +26,79 @@ describe("credential-local provider read", () => {
       .toMatchObject({ reason: "credential_invalid" });
     expect(fetcher).not.toHaveBeenCalled();
     await expect(readProviderCredits("__proto__", { read: true, env, fetcher })).rejects.toThrow("Unsupported provider");
+  });
+  it("does not interpret strings, numbers or objects as read permission", async () => {
+    const fetcher = fake(openalex());
+    for (const read of ["false", "true", 1, {}, ["yes"]]) {
+      const result = await readProviderCredits("openalex", { env, fetcher, read });
+      expect(result).toMatchObject({ status: "unknown", reason: "read_not_requested" });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("rejects non-string providers and never borrows the other provider's key", async () => {
+    const fetcher = fake(openalex());
+    await expect(readProviderCredits(["openalex"], options(fetcher))).rejects.toThrow("Unsupported provider");
+    for (const [provider, only] of [["openalex", { ASKRIGOR_CREDIT_READ_VENICE_KEY: secondToken }],
+                                    ["venice", { ASKRIGOR_CREDIT_READ_OPENALEX_KEY: token }]] as const) {
+      expect(await readProviderCredits(provider, { read: true, env: only, fetcher })).toMatchObject({
+        status: "unknown", reason: "credential_unavailable" });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("checks both visible ends of a masked OpenAlex key without returning them", async () => {
+    const good = await readProviderCredits("openalex", options(fake({ ...openalex(), api_key: "syn...INT" })));
+    expect(good.status).toBe("observed");
+    expect(JSON.stringify(good)).not.toContain("syn...INT");
+    for (const api_key of [secondToken, "bad...INT", "syn...bad", "...", "syn..."]) {
+      const r = await readProviderCredits("openalex", options(fake({ ...openalex(), api_key })));
+      expect(r).toMatchObject({ status: "unknown", values: null });
+      expect(JSON.stringify(r)).not.toContain(api_key);
+    }
+  });
+  it("cancels a non-JSON success body without reading it", async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream({ cancel });
+    const result = await readProviderCredits("venice", { read: true, env,
+      fetcher: async () => new Response(body, { headers: { "content-type": "text/plain" } }) });
+    expect(result).toMatchObject({ status: "unknown", reason: "read_failed" });
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+  it("does not turn underflow or a rounded unsafe integer into a reported balance", async () => {
+    for (const raw of ["1e-400", "-1e-400", "9007199254740993"]) {
+      const payload = '{"data":{"balances":{"USD":' + raw + ',"DIEM":0.00}}}';
+      const r = await readProviderCredits("venice", { read: true, env,
+        fetcher: async () => new Response(payload, { headers: { "content-type": "application/json" } }) });
+      expect(r).toMatchObject({ status: "partial", values: { balanceUsd: null, balanceDiem: 0 } });
+    }
+  });
+  it("writes one redacted JSON line and reports success only for a complete read", async () => {
+    const out = vi.spyOn(console, "log").mockImplementation(() => {});
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(json(venice()))
+      .mockResolvedValueOnce(json({ data: { balances: { USD: 0 } } }))
+      .mockRejectedValueOnce(new Error(secondToken));
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubEnv("ASKRIGOR_CREDIT_READ_VENICE_KEY", secondToken);
+    try {
+      for (const [status, code] of [["observed", 0], ["partial", 1], ["unknown", 1]] as const) {
+        out.mockClear();
+        expect(await main(["--provider", "venice", "--read"])).toBe(code);
+        expect(out).toHaveBeenCalledTimes(1);
+        const line = out.mock.calls[0]![0] as string;
+        expect(line).not.toContain("\n");
+        expect(line).not.toContain(token);
+        expect(line).not.toContain(secondToken);
+        expect(JSON.parse(line).status).toBe(status);
+      }
+      expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(err).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      out.mockRestore();
+      err.mockRestore();
+    }
   });
   it("makes one exact read, separates prepaid from daily, and excludes key and arbitrary fields", async () => {
     const fetcher = fake(openalex());
@@ -48,7 +122,7 @@ describe("credential-local provider read", () => {
     const fetcher = fake(venice());
     const result = await readProviderCredits("venice", options(fetcher));
     expect(fetcher).toHaveBeenCalledExactlyOnceWith("https://api.venice.ai/api/v1/api_keys/rate_limits",
-      expect.objectContaining({ method: "GET", redirect: "error", headers: expect.objectContaining({ Authorization: "Bearer " + token }) }));
+      expect.objectContaining({ method: "GET", redirect: "error", headers: expect.objectContaining({ Authorization: "Bearer " + secondToken }) }));
     expect(result).toMatchObject({ status: "observed", values: { accessPermitted: false, balanceUsd: 0,
       balanceDiem: 0.125, nextEpochBegins: reset } });
     expect(Object.keys(result.values!)).toHaveLength(4);

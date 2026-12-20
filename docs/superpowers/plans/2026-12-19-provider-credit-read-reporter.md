@@ -8,13 +8,18 @@ Official interfaces (verified 2026-12-19):
 - [OpenAlex authentication and usage](https://help.openalex.org/api/authentication/): GET /rate-limit is free, supports bearer auth, returns daily budget, daily use, daily remainder, separate prepaid balance, and the account-specific reset. Response may contain a key; never emit it.
 - [Venice rate limits](https://docs.venice.ai/api-reference/endpoint/api_keys/rate_limits): GET /api/v1/api_keys/rate_limits with bearer auth returns access, USD and DIEM balances and next epoch. Not a generation endpoint; the reference does not separately promise a zero-priced call. Confirm authorized no-cost access before a live Venice read. No live Venice request in this increment.
 
-Run with Node 24 in the isolated environment:
+Run these dry checks with Node 24. Neither sends a request.
 ```sh
 node scripts/read-provider-credits.mjs --provider openalex
-node scripts/read-provider-credits.mjs --provider openalex --read
-node scripts/read-provider-credits.mjs --provider venice --read
+node scripts/read-provider-credits.mjs --provider venice
 ```
 
-Without --read this never makes a request. The explicit read takes only ASKRIGOR_CREDIT_READ_OPENALEX_KEY or ASKRIGOR_CREDIT_READ_VENICE_KEY respectively, supplied by the operator's already authorized environment, never command arguments, guessed account, alternate key, or repo file. Use a trusted runtime with HTTP/debug tracing disabled. Do not paste secrets into chat, shell command lines, git, or reports. Do not route through a proxy with request logging. A missing key returns unknown without calling anything. Exact named HTTPS destinations, no redirects, a deadline, bounded JSON and allowlisted output; errors never include URL, response, or exception text. No retries. The machine output explicitly distinguishes credential scope, available values and unknowns; it is not an invoice or a price quote.
+A live read requires separate approval for that provider and call. Only then append `--read` to one command. In the module API, only the Boolean `read: true` opts in. A string such as `"false"` leaves the reader off.
+
+The explicit read takes only ASKRIGOR_CREDIT_READ_OPENALEX_KEY or ASKRIGOR_CREDIT_READ_VENICE_KEY respectively, supplied by the operator's already authorized environment, never command arguments, guessed account, alternate key, or repo file. Use a trusted runtime with HTTP/debug tracing disabled. Do not paste secrets into chat, shell command lines, git, or reports. Do not route through a proxy with request logging. A missing key returns unknown without calling anything. Each request uses the provider’s fixed HTTPS endpoint and an eight-second timeout. The reader rejects redirects and stops after 512 KiB. There are no retries.
+
+The result names the fixed public endpoint even when a read fails. It omits credentials, response bodies and exception text. The OpenAlex check accepts an exact key echo or a matching prefix and suffix separated by three dots, with at least three visible characters on each side and at least one hidden character. A mismatch or unfamiliar format gives an unknown result. Matching the visible ends cannot establish account ownership.
+
+Missing or malformed amounts, nonzero amounts rounded to zero and integers outside JavaScript’s safe range stay unknown. Ordinary decimal amounts are approximate. The reporter preserves a genuine zero and keeps the currencies separate. Use it for monitoring only. An explicit read exits with code 1 if the result is partial or unknown.
 
 For an initial test use stand-in responses including actual zero, missing fields, malformed data, echoed credentials, rejected requests, redirects and oversized responses; exercise the actual CLI's no-read/no-key path. Existing provider accounts remain manual until authorized credential-local reads can be demonstrated. Apify, Anthropic, Gemini and the remaining providers stay as separately labeled unknown/manual rows pending an appropriate read-only account interface. No payment or checkout behavior changes.

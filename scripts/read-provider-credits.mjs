@@ -22,11 +22,22 @@ function timestamp(value) {
   return date.toISOString() === normalized ? normalized : null;
 }
 
-function project(provider, payload) {
+// A masked echo is a consistency check. It cannot prove which account the runtime uses.
+function matchesEcho(value, key) {
+  if (typeof value !== "string") return false;
+  if (value === key) return true;
+  const pieces = value.split("...");
+  if (pieces.length !== 2) return false;
+  const [first, last] = pieces;
+  return first.length >= 3 && last.length >= 3 && first.length + last.length < key.length &&
+    key.startsWith(first) && key.endsWith(last);
+}
+
+function project(provider, payload, key) {
   if (provider === "openalex") {
     // A keyless response must not masquerade as an authenticated account.
     const root = object(payload);
-    if (!root || typeof root.api_key !== "string" || !root.api_key.trim()) return null;
+    if (!root || !matchesEcho(root.api_key, key)) return null;
     const row = object(root.rate_limit);
     if (!row) return null;
     return {
@@ -50,7 +61,10 @@ function project(provider, payload) {
 }
 
 async function readJson(response) {
-  if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || "")) throw new Error();
+  if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || "")) {
+    if (response.body) void response.body.cancel().catch(() => {});
+    throw new Error();
+  }
   const reader = response.body?.getReader();
   if (!reader) throw new Error();
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -65,7 +79,13 @@ async function readJson(response) {
       if (size > MAX_BYTES) throw new Error();
       text += decoder.decode(result.value, { stream: true });
     }
-    return JSON.parse(text + decoder.decode());
+    return JSON.parse(text + decoder.decode(), (_key, value, context) => {
+      if (typeof value !== "number") return value;
+      // Node 24 supplies the original number token, even if it rounded to zero.
+      if (value === 0 && /[1-9]/.test(context.source.split(/[eE]/, 1)[0])) return null;
+      if (Number.isInteger(value) && !Number.isSafeInteger(value)) return null;
+      return value;
+    });
   } finally {
     if (!done) void reader.cancel().catch(() => {});
     reader.releaseLock();
@@ -74,12 +94,12 @@ async function readJson(response) {
 
 /** Single opt-in balance read. Not a runtime account assertion or a payment API. */
 export async function readProviderCredits(provider, { read = false, env = process.env, fetcher = fetch } = {}) {
-  if (!Object.hasOwn(providers, provider)) throw new Error("Unsupported provider");
+  if (typeof provider !== "string" || !Object.hasOwn(providers, provider)) throw new Error("Unsupported provider");
   const definition = providers[provider];
   const base = { schemaVersion: 1, provider, scope: "credential_only_not_runtime_verified",
     source: definition.url, checkedAt: new Date().toISOString() };
   const unknown = (reason) => ({ ...base, status: "unknown", reason, observedAt: null, values: null });
-  if (!read) return unknown("read_not_requested");
+  if (read !== true) return unknown("read_not_requested");
   const key = env[definition.credential];
   if (typeof key !== "string" || !key.trim()) return unknown("credential_unavailable");
   // Reject malformed values before ever starting a request; do not echo them.
@@ -96,7 +116,7 @@ export async function readProviderCredits(provider, { read = false, env = proces
       if (response.body) void response.body.cancel().catch(() => {});
       return unknown(response.status === 401 || response.status === 403 ? "access_denied" : "provider_unavailable");
     }
-    const values = project(provider, await readJson(response));
+    const values = project(provider, await readJson(response), key);
     if (!values || Object.values(values).every((value) => value === null)) return unknown("unrecognized_response");
     return { ...base, status: Object.values(values).some((value) => value === null) ? "partial" : "observed",
       observedAt: new Date().toISOString(), values };
@@ -107,7 +127,7 @@ export async function readProviderCredits(provider, { read = false, env = proces
 
 export async function main(args) {
   if ((args.length !== 2 && args.length !== 3) || args[0] !== "--provider" ||
-      !Object.hasOwn(providers, args[1]) || (args.length === 3 && args[2] !== "--read")) {
+      typeof args[1] !== "string" || !Object.hasOwn(providers, args[1]) || (args.length === 3 && args[2] !== "--read")) {
     console.error("Usage: node scripts/read-provider-credits.mjs --provider openalex|venice [--read]");
     return 2;
   }
