@@ -353,9 +353,11 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
         if (field === "privacy") delete p.stamp.privacy_reading;
         if (field === "living") p.names_living_people = true;
         if (field === "undeclared") delete p.names_living_people;
-        if (field === "sizes") p.results[0] = { ...p.results[0], comparator: "placebo", figure: { kind: "value",
-          value: 1, unit: "days" }, group_sizes: undefined };
-        if (field === "sizes") delete p.results[0].group_sizes;
+        if (field === "sizes") {
+          p.results[0].comparator = "placebo";
+          p.results[0].figure = { kind: "value", value: 1, unit: "days" };
+          delete p.results[0].group_sizes;
+        }
       });
       const attempt = await publisher.publishOwn(await copy(ownKey, target), digest(savedPayloads.get(target)));
       assert(attempt.outcome === (field === "sizes" ? "payload_refused" : "version_refused"), "OWNER_" + field);

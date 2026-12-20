@@ -7,6 +7,14 @@ CREATE TABLE IF NOT EXISTS research_dossier_owner_accounts (
   account_key char(64) PRIMARY KEY REFERENCES research_use_accounts(account_key) ON DELETE CASCADE
 );
 REVOKE ALL ON TABLE research_dossier_owner_accounts FROM PUBLIC;
+-- init-reader's default SELECT on future tables is a role grant, independent of PUBLIC.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
+    REVOKE ALL ON TABLE research_dossier_owner_accounts FROM askrigor_reader;
+  END IF;
+END
+$$;
 
 CREATE OR REPLACE FUNCTION inspect_own_research_dossier(target_account_key text, number_text text, wanted integer)
 RETURNS TABLE (version_id uuid, payload_json jsonb, payload_sha256 text)
