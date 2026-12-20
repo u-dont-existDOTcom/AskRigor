@@ -131,6 +131,9 @@ export function freeUseNoticePage(input: {
 ${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
+<p>Accepting this notice does not authorize public research dossiers.
+Where available, you can opt in separately for future research or withdraw permission
+on your <a href="${SITE}/atlas/account#dossier-sharing" target="_blank" rel="noopener noreferrer">Atlas account page</a>.</p>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
 <label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>

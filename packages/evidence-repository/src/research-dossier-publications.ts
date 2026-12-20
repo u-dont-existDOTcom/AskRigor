@@ -11,9 +11,8 @@ import type { InMemoryResearchDossierStore } from "./research-dossiers.js";
  * final state: shown, marked "Not checked by supervisors yet" until the owner accepts it, or held for AskRigor's check.
  * Three roles: the research-access role publishes and reads the conflict check's candidates; the review role lists,
  * inspects and decides; the pages' reader reads the shown copies, their history, their topics and the number that
- * moves with every change to them through four views.
- * Consent is the database's own: an account publishes only while its accepted notice is one of
- * research_dossier_public_notices, which is empty until notice v7 is released on the owner's yes.
+ * moves with every change to them. A separate view indicates whether search and reuse are allowed.
+ * Migration 0073 checks the grant for the version at publication and on later automatic admission.
  */
 
 export const RESEARCH_DOSSIER_PUBLIC_STATES = ["shown", "held", "superseded", "taken_down", "erased"] as const;
@@ -35,9 +34,9 @@ export const RESEARCH_DOSSIER_PUBLIC_DECISIONS = ["show", "hold", "take_down", "
 export type ResearchDossierPublicDecision = typeof RESEARCH_DOSSIER_PUBLIC_DECISIONS[number];
 
 /**
- * The free contributor notices whose yes covers a dossier on the public Atlas, as research_dossier_public_notices
- * lists them: none yet. Notice v7's release adds its version here and to the table, on the owner's yes; until then no
- * dossier can be published, whatever the setting says.
+ * No base account notice alone authorizes a public dossier. The owner designation and the separate
+ * prospective v7 choice use an account-specific grant, checked again in migration 0073. Listing v6
+ * here would treat earlier private contributions as public.
  */
 export const PUBLIC_DOSSIER_NOTICE_VERSIONS: readonly string[] = Object.freeze([]);
 
@@ -409,6 +408,8 @@ export interface PublicDossierCopy {
   payloadSha256: string;
   /** Checked by supervisors: the owner accepted it. */
   accepted: boolean;
+  /** A living-person claim stays out of search and later reuse even after approval to display it. */
+  excludeFromSearch?: boolean;
   shownAt: string;
   conflictsWith: string[];
   /** The pairs of findings the conflict check read as contradicting (conflictFindingId), for the pages to list. */
@@ -1066,10 +1067,10 @@ export class PostgresPublicDossierPageSource implements PublicDossierPageSource 
     assertQuery(query);
     const result = await this.pool.query<{ public_number: string; version_number: number; topic_key: string;
       related_topic_keys: string[]; public_payload: Record<string, unknown>; public_sha256: string; accepted: boolean;
-      shown_at: Date | string; conflicts_with: string[]; conflict_findings: string[] }>(
+      shown_at: Date | string; conflicts_with: string[]; conflict_findings: string[]; exclude_from_search: boolean }>(
       `SELECT public_number, version_number, topic_key, related_topic_keys, public_payload, public_sha256, accepted,
-              shown_at, conflicts_with, conflict_findings
-         FROM ${this.schema}.research_dossier_public_pages
+              shown_at, conflicts_with, conflict_findings, exclude_from_search
+         FROM ${this.schema}.research_dossier_public_pages_with_search
         WHERE ($1::text[] IS NULL OR topic_key = ANY($1::text[]))
           AND ($2::text[] IS NULL OR public_number = ANY($2::text[]))
           AND ($5::text[] IS NULL OR conflicts_with && $5::text[])
@@ -1088,6 +1089,7 @@ export class PostgresPublicDossierPageSource implements PublicDossierPageSource 
       payloadSha256: row.public_sha256,
       accepted: row.accepted,
       shownAt: iso(row.shown_at),
+      excludeFromSearch: row.exclude_from_search !== false,
       conflictsWith: row.conflicts_with,
       conflictFindings: row.conflict_findings,
     }));
@@ -1655,6 +1657,8 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
         publicNumber: copy.publicNumber, versionNumber: copy.versionNumber, topicKey: copy.topicKey!,
         relatedTopicKeys: [...copy.relatedTopicKeys], payload: structuredClone(copy.payload!),
         payloadSha256: copy.payloadSha256!, accepted: copy.acceptedAt !== null, shownAt: copy.decidedAt.toISOString(),
+        excludeFromSearch: !(copy.namesLivingPerson === false ||
+          (copy.namesLivingPerson === null && copy.livingPersonStatement?.statement === "names_no_living_person")),
         conflictsWith: [...copy.conflictsWith],
         conflictFindings: [...copy.conflictFindings],
       }));

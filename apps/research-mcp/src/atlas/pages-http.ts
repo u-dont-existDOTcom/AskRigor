@@ -95,6 +95,7 @@ import {
   loadAtlasTopics,
   searchAtlasIndex,
   ATLAS_FINDING_FILTERS,
+  ATLAS_FINDINGS_PER_PAGE,
   ATLAS_SEARCH_MAX_PAGE,
   type AtlasFindingFilter,
   type AtlasSearchIndex,
@@ -110,6 +111,9 @@ import {
   RECORD_PATH, RECORD_ALL_DOWNLOAD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
+import {
+  DOSSIER_CONSENT_PATH, dossierConsentSection, saveDossierConsent, type DossierConsentStore,
+} from "./dossier-consent-pages.js";
 import { researchRecordAttachment } from "./research-record-download.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
@@ -144,6 +148,7 @@ import {
   type AtlasPageReader,
 } from "./pages.js";
 import { atlasSearchQuery } from "./search.js";
+import { searchPublicDossiers } from "./dossier-discovery.js";
 import {
   USER_COUNTS_IMAGE_PATH,
   USER_COUNTS_PATH,
@@ -316,6 +321,7 @@ export type AtlasRoute =
   | { kind: "rename" }
   | { kind: "keep-failed-searches" }
   | { kind: "keep-full-call-log" }
+  | { kind: "dossier-sharing" }
   | { kind: "record-preference" | "record-delete-all" }
   | { kind: "record-steps" | "record-download"; groupId: string }
   | { kind: "record-delete"; groupId: string }
@@ -335,9 +341,11 @@ export type AtlasRoute =
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
   "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "record-preference" | "record-delete-all" |
+  "dossier-sharing" |
   "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
   "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "record-preference", "record-delete-all",
+  "dossier-sharing",
   "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
@@ -389,6 +397,7 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/auth/logout-everywhere") return { kind: "sign-out-everywhere" };
   if (pathname === "/atlas/account/keep-failed-searches") return { kind: "keep-failed-searches" };
   if (pathname === "/atlas/account/keep-full-call-log") return { kind: "keep-full-call-log" };
+  if (pathname === DOSSIER_CONSENT_PATH) return { kind: "dossier-sharing" };
   if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
   if (pathname === RECORD_ALL_DOWNLOAD_PATH) return { kind: "record-download", groupId: "all" };
   if (pathname === `${RECORD_PATH}/delete-all`) return { kind: "record-delete-all" };
@@ -578,6 +587,7 @@ export interface AtlasParticipationRuntime {
     write(accountKey: string, enabled: boolean): Promise<boolean>;
   };
   fullCallLog?: AtlasParticipationRuntime["failedSearches"];
+  researchDossierConsent?: DossierConsentStore;
   researchRecord?: AtlasResearchRecord;
   /** The owner's private page; without it, no one is the owner, and the page answers every signed-in reader 404. */
   owner?: AtlasOwnerRuntime;
@@ -686,6 +696,7 @@ const NOTICES: Readonly<Record<string, string>> = {
   reported: "Thank you: the comment is reported to AskRigor's owner.",
   renamed: "Your display name is saved.",
   "failed-searches-saved": "Your failed-search preference is saved.",
+  "dossier-choice-saved": "Your public dossier choice has been saved.",
   "record-paused": "Recording is off. You can keep your saved steps or delete them below.",
   "record-saved": "Your research record preference is saved.",
   "record-deleted": "The selected research steps have been deleted.",
@@ -934,15 +945,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     return checked({ status: 200, html: renderAtlasReport(report, view, reader) });
   };
 
-  /**
-   * A card topic's label, for a dossier's related-topic link: the label its first listed finding carries, or undefined
-   * when no list shows a finding on it.
-   */
+  // A stored label can itself be a held claim. Use only the label a visitor to that topic can read.
   const cardTopicLabel = (source: AtlasPageSource) => async (key: string): Promise<string | undefined> =>
-    await source.read(async (reads) => {
-      const [first] = await reads.listPublications({ topicKey: key, limit: 1 });
-      return first?.published?.topic?.key === key ? first.published.topic.label : undefined;
-    });
+    (await loadAtlasTopic(source, key))?.topic.label;
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
     "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
@@ -1008,7 +1013,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         if (dossiers === undefined) return checked({ status: 200, html: renderAtlasTopic(model, reader) });
         // The whole page within its size, the card findings' part included (Codex's re-review of stage 2).
         return checked({ status: 200, html: fitDossierPage((size) => renderAtlasTopic(model, reader, {
-          section: dossierTopicSection(dossiers, size), anyChecked: dossiers.dossiers.some(({ copy }) => copy.accepted) })) });
+          section: dossierTopicSection(dossiers, size), excludeFromSearch: dossiers.excludeFromSearch,
+          anyChecked: dossiers.dossiers.some(({ copy }) => copy.accepted) })) });
       }
       case "dossier": {
         const model = options.dossiers === undefined ? undefined
@@ -1236,7 +1242,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, recordView] = typeof key !== "string" ? [] : await Promise.all([
+    const [preference, fullLog, recordView, consent] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
@@ -1255,6 +1261,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
 <p>AskRigor could not read your research record. Reload this page to try again.</p>` })),
+      runtime.researchDossierConsent?.publicationConsent(key).catch(() => null),
     ]);
     const rendered = renderAtlasAccount({
       reader,
@@ -1263,6 +1270,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
+      dossierConsent: dossierConsentSection(consent, token),
       ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
@@ -1509,6 +1517,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const { session, clear } = await currentSession(request, runtime, now);
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
     const back = route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+      route.kind === "dossier-sharing" ||
       route.kind === "record-preference" || route.kind === "record-delete" || route.kind === "record-delete-all" ? ACCOUNT_PATH
       : route.kind === "vote" && route.publicationNumber !== undefined &&
         safeReturnPath(form.get("return")) === OWN_COMMENTS_PATH ? OWN_COMMENTS_PATH
@@ -1548,6 +1557,21 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return redirect(response, 303, `${back}?done=signed-out`, clear);
       }
       return signInFirst(response, runtime, back, clear);
+    }
+    if (route.kind === "dossier-sharing") {
+      const store = runtime.researchDossierConsent;
+      if (!store || session.accountKey === null) {
+        return message(response, 404, "Choice unavailable", "Sign in with an eligible research account.", back);
+      }
+      const result = await saveDossierConsent(store, session.accountKey, form,
+        (purpose, token) => validCsrfToken(settings, session, purpose, token))
+        .finally(() => (options.signal ?? atlasChanges).announce());
+      if (result === "expired") return expired();
+      if (result === "invalid") return message(response, 400, "Choice not saved",
+        "Use the form on your account and confirm your choice.", back);
+      if (result === "changed") return message(response, 409, "Your account changed",
+        "Reload your account and check your current choice before trying again.", back);
+      return done("dossier-choice-saved", "dossier-sharing");
     }
     const purpose = route.kind === "record-delete" || route.kind === "record-delete-all"
       ? `record-delete:${route.kind === "record-delete" ? route.groupId : "all"}:${form.get("snapshot")}`
@@ -1809,9 +1833,18 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const parsed = atlasSearchQuery(query.get("q"));
         try {
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
+          const current = searchPage(query);
+          // Dossier changes cross process boundaries, including withdrawal of accompanying cards.
+          // Read both fresh on these searches. An in-flight withdrawal invalidates both sets.
+          const generation = parsed.query === null ? undefined : await options.dossiers?.generation();
           const results = parsed.query === null ? null : searchAtlasIndex(
-            await searchIndex.get(() => loadAtlasSearchIndex(source!)), { search: parsed.query, page: searchPage(query) });
-          const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results },
+            options.dossiers ? await loadAtlasSearchIndex(source!) : await searchIndex.get(() => loadAtlasSearchIndex(source!)),
+            { search: parsed.query, page: current });
+          const dossiers = parsed.query === null || !options.dossiers ? undefined :
+            await searchPublicDossiers(options.dossiers, { query: parsed.query, offset: (current - 1) * ATLAS_FINDINGS_PER_PAGE,
+              limit: ATLAS_FINDINGS_PER_PAGE });
+          if (generation !== undefined && generation !== await options.dossiers?.generation()) throw new Error("ATLAS_CHANGED");
+          const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results, dossiers },
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
           write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         } catch {
@@ -1938,8 +1971,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             cacheKey = `${pathname}?after=${key}&after_label=${encodeURIComponent(label)}`;
           }
         }
-        if (options.dossiers !== undefined &&
-          (pageRoute.kind === "topic" || pageRoute.kind === "topics" || pageRoute.kind === "dossier")) {
+        // A dossier withdrawal can also remove its associated cards from the other listings.
+        if (options.dossiers !== undefined) {
           try {
             cacheKey = `${cacheKey}#dossiers=${await options.dossiers.generation()}`;
           } catch {
@@ -1988,6 +2021,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
 /** What the research server shares with the pages, so they read as its connector does. */
 export interface AtlasPagesSharedParts {
   /** The connector's research access service; without it the pages make their own, on the same access role. */
+  researchDossierConsent?: DossierConsentStore;
   researchRecord?: ResearchRecordStore;
   flushResearchRecordFailures?: (accountKey: string) => Promise<void>;
   researchAccess?: AtlasFeaturesRuntime["research"] &
@@ -2061,6 +2095,7 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           write: research.setKeepFailedSearches.bind(research),
         },
       }),
+      ...(shared.researchDossierConsent === undefined ? {} : { researchDossierConsent: shared.researchDossierConsent }),
       ...(shared.researchRecord === undefined ? {} : {
         researchRecord: {
           get geminiFinalCheckMode() { return geminiFinalCheckModeFromEnv(env.ASKRIGOR_GEMINI_FINAL_CHECK ?? ""); },

@@ -1,0 +1,185 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { describe, expect, it, vi } from "vitest";
+import {
+  InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type PublicDossierCopy, type PublicDossierPageSource,
+} from "@askrigor/evidence-repository";
+import { searchPublicDossiers, verifyPublicDossier } from "../apps/research-mcp/src/atlas/dossier-discovery.js";
+import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
+import { createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
+import { html, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
+import { applyPersonClaims } from "../apps/research-mcp/src/atlas/person-claims.js";
+import { personFinding } from "./helpers/atlas-person-fixtures.js";
+import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
+import { PUBLIC_DOSSIER_SCHEMA, publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
+
+// The read model deliberately has no route to private rows. All identifiers and evidence are invented.
+const expected = { origin: "https://askrigor.com", publicNumber: "D-3107", versionNumber: 2, topicKey: "paper-folds", accepted: false };
+function fixture() {
+  let generation = 1;
+  const row: PublicDossierCopy = {
+    ...expected, excludeFromSearch: false, payloadSha256: "0".repeat(64), shownAt: "2026-12-01T01:02:03Z",
+    relatedTopicKeys: [], conflictsWith: [], conflictFindings: [],
+    payload: {
+      schema: PUBLIC_DOSSIER_SCHEMA, question: "Which paper folds lasted longest?",
+      topic: { key: expected.topicKey, name: "Paper folds", other_names: ["Test origami"], related: [] },
+      forms: ["Pleat"], searches: [], coverage: {}, open_trails: [],
+      studies: [{ id: "s1", identifiers: [{ scheme: "pmid", value: "11881188" }], kind: "human_trial",
+        read: "abstract", decision: "used", population: "Fifteen participants", participants: 15 }],
+      results: [{ id: "r1", study: "s1", outcome: "Stiffness after folding", direction: "mixed", certainty: "low" }],
+      findings: [{ id: "f1", claim: "The pleat resisted stress in a dry room.", certainty: "low",
+        kind: "overlooked_option", applies_to: "A dry room", importance: "important", rests_on: ["r1"],
+        what_would_change_it: "A humid room", hard_to_find: true }],
+      value: { judged_by: "researching_ai", confidence: "high" },
+      checked: { on: "2026-12-01", askrigor_version: "1", receipts_checked: 1, checks: [], not_checked: [],
+        privacy_reading: true },
+    },
+  };
+  const shown = [row];
+  const dossiers: PublicDossierPageSource = {
+    generation: async () => String(generation),
+    listShown: async ({ publicNumbers, topicKeys, conflictsWith, offset = 0, limit }) => shown.filter((r) =>
+      !conflictsWith && (!publicNumbers || publicNumbers.includes(r.publicNumber)) && (!topicKeys || topicKeys.includes(r.topicKey)))
+      .slice(offset, offset + limit),
+    history: async () => [], listTopics: async () => [],
+  };
+  const source = new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore() });
+  const handler = createAtlasPagesHandler({ enabled: true, source, dossiers });
+  // Dispatch real handler routes without opening a port or sending the synthetic question to a service.
+  const requests: string[] = [];
+  const read: typeof fetch = async (raw, init) => {
+    const url = new URL(String(raw));
+    requests.push(url.pathname + url.search);
+    expect(init?.credentials).toBe("omit");
+    expect(init?.redirect).toBe("error");
+    expect(init?.cache).toBe("no-store");
+    expect(init?.headers).toEqual({ accept: "text/html" });
+    const req = { headers: { host: url.host }, url: url.pathname + url.search, method: "GET" } as IncomingMessage;
+    let status = 0;
+    let body = "";
+    const headers = new Headers();
+    const res = {
+      setHeader(key: string, value: string) { headers.set(key, value); },
+      writeHead(code: number, values: Record<string, string>) {
+        status = code;
+        for (const [k, v] of Object.entries(values)) headers.set(k, v);
+      },
+      end(content: string) { body = content; },
+    } as unknown as ServerResponse;
+    await handler.dispatch(req, res, { pathname: url.pathname, clientIp: "192.0.2.10" });
+    return new Response(body, { status, headers });
+  };
+  return { dossiers, source, requests, read, row, shown, bump: () => { generation++; } };
+}
+
+describe("public dossier discovery and readback", () => {
+  it("matches a shown copy by alias, outcome, claim and identifier, and supplies sources as leads", async () => {
+    const { dossiers, source, row } = fixture();
+    for (const query of ["origami", "folding stiffness", "resisted stress", "11881188", "D-3107"]) {
+      const response = await lookupAtlas({ query }, { source, dossiers });
+      expect(response.dossier_leads).toMatchObject([{ number: "D-3107", version: 2,
+        review: "Not checked by supervisors yet", sources: [{ scheme: "pmid", value: "11881188" }] }]);
+      expect(response.findings).toEqual([]);
+    }
+    expect((await lookupAtlas({ topic_key: "another-form" }, { source, dossiers })).dossier_leads).toEqual([]);
+    expect((await lookupAtlas({ query: "D-31070" }, { source, dossiers })).dossier_leads).toEqual([]);
+    row.payload.question = "Revised question";
+    row.versionNumber += 1;
+    expect((await lookupAtlas({ query: "origami" }, { source, dossiers })).dossier_leads)
+      .toMatchObject([{ question: "Revised question", version: 3 }]);
+    row.topicKey = "mismatched";
+    expect((await lookupAtlas({ query: "origami" }, { source, dossiers })).dossier_leads).toEqual([]);
+  });
+  it("validates visible version, links, label, search and withdrawal through actual anonymous page handlers", async () => {
+    const { read, requests, shown, bump, row, source, dossiers } = fixture();
+    const input = { ...expected, fetch: read };
+    const confirmed = { status: "verified", url: "https://askrigor.com/atlas/dossiers/D-3107" };
+    expect(await verifyPublicDossier(input)).toEqual(confirmed);
+    expect(requests).toEqual(["/atlas/dossiers/D-3107", "/atlas/search?q=D-3107", "/atlas/topics/paper-folds"]);
+    for (const changed of [{ versionNumber: 1 }, { topicKey: "other" }, { accepted: true }])
+      expect(await verifyPublicDossier({ ...input, ...changed })).toEqual({ status: "mismatch" });
+    row.accepted = true;
+    bump();
+    expect(await verifyPublicDossier({ ...input, accepted: true })).toEqual(confirmed);
+    shown.length = 0;
+    bump();
+    expect(await verifyPublicDossier({ ...input, accepted: true })).toEqual({ status: "missing" });
+    expect((await lookupAtlas({ query: "origami" }, { source, dossiers })).dossier_leads).toEqual([]);
+    expect(await (await read("https://askrigor.com/atlas/search?q=origami", { cache: "no-store", credentials: "omit",
+      redirect: "error", headers: { accept: "text/html" } })).text()).not.toContain("D-3107");
+  });
+  it("does not let a checked dossier override a card's protection on a mixed topic", () => {
+    const card = applyPersonClaims(personFinding({ publishedAt: "2026-11-01T09:00:00Z" }), { since: "2026-11-19T10:00:00Z",
+      reading: undefined, removals: [], removedNames: [], now: new Date("2026-11-19T13:00:00Z") })!;
+    expect(card.personClaims?.noindex).toBe(true);
+    const topic = { key: "synthetic-topic", label: "Synthetic topic" };
+    const body = renderAtlasTopic({ topic, sections: [{ id: "other", heading: "Other", findings: [card] }],
+      connections: [] }, undefined, { section: html`<p>Checked dossier</p>`, anyChecked: true });
+    expect(body.includes('<meta name="robots" content="noindex">')).toBe(true);
+  });
+  it("keeps review distinct from permission to index or reuse a claim about a living person", async () => {
+    const { read, row, source, dossiers } = fixture();
+    row.accepted = true;
+    row.excludeFromSearch = true;
+    const html = async (path: string) => (await read(expected.origin + path, { cache: "no-store", credentials: "omit",
+      redirect: "error", headers: { accept: "text/html" } })).text();
+    for (const page of ["/atlas/dossiers/D-3107", "/atlas/topics/paper-folds"]) {
+      const body = await html(page);
+      expect(body.includes("Checked by supervisors")).toBe(true);
+      expect(body.includes('<meta name="robots" content="noindex">')).toBe(true);
+      expect(body.includes("data-nosnippet")).toBe(true);
+    }
+    expect(await html("/atlas/search?q=origami")).not.toContain("D-3107");
+    for (const flag of [true, undefined]) {
+      row.excludeFromSearch = flag;
+      expect((await lookupAtlas({ query: "D-3107" }, { source, dossiers })).dossier_leads).toEqual([]);
+    }
+  });
+  it("makes no blanket claim about substantial savings and discloses no private route or value flag", async () => {
+    for (const value of ["some", "substantial"]) {
+      const { read, row } = fixture();
+      row.payload = { ...publicDossierOf({ ...row.payload,
+        value: { saves_work: value, confidence: "high", reason: "This compares the folds." },
+        stamp: { saved_at: row.shownAt, askrigor_version: "1", not_checked: ["value_judgement"], privacy_reading: "pass" },
+        origin: { surface: "synthetic-private-route" } }) };
+      const body = await (await read(expected.origin + "/atlas/dossiers/D-3107", { cache: "no-store", credentials: "omit",
+        redirect: "error", headers: { accept: "text/html" } })).text();
+      expect(body.includes("how much work this saves a reader")).toBe(true);
+      expect(body).not.toContain("saves a reader substantial work");
+      expect(body).not.toContain("synthetic-private-route");
+      expect(body).not.toContain("saves_work");
+    }
+  });
+  it("withholds a link for a missing search entry or topic, redirects, and untrusted origins", async () => {
+    const { read, requests } = fixture();
+    for (const missing of ["/atlas/search", "/atlas/topics"]) {
+      const fetch: typeof read = (url, init) => String(url).includes(missing)
+        ? Promise.resolve(new Response("<p>Nothing shown</p>", { headers: { "content-type": "text/html" } })) : read(url, init);
+      expect(await verifyPublicDossier({ ...expected, fetch })).toEqual({ status: "missing" });
+    }
+    expect(await verifyPublicDossier({ ...expected, fetch: async () => Response.redirect("https://example.org/") }))
+      .toEqual({ status: "unavailable" });
+    requests.length = 0;
+    expect(await verifyPublicDossier({ ...expected, origin: "https://askrigor.com.example.org", fetch: read }))
+      .toEqual({ status: "mismatch" });
+    expect(requests).toHaveLength(0);
+  });
+  it("invalidates an in-flight search on a changed generation, with no fallback to a stale copy", async () => {
+    const { dossiers, bump } = fixture();
+    const lookup = dossiers.listShown;
+    dossiers.listShown = async (q) => { bump(); return lookup(q); };
+    await expect(searchPublicDossiers(dossiers, { query: atlasSearchQuery("origami").query!, limit: 1 }))
+      .rejects.toThrow("PUBLIC_DOSSIERS_CHANGED");
+  });
+  it("does not read Atlas, frontier, generation, or fallback pages in an isolated evaluation", async () => {
+    const { dossiers, source, read, requests } = fixture();
+    const guard = vi.fn(() => { throw Error("unexpected read"); });
+    const blocked = new Proxy(source, { get: guard });
+    const results = await lookupAtlas({ query: "origami" },
+      { source: blocked, dossiers: new Proxy(dossiers, { get: guard }), blind: true });
+    expect(results.status).toBe("inaccessible");
+    expect(results.research_receipt).toBeUndefined();
+    expect(guard).not.toHaveBeenCalled();
+    expect(await verifyPublicDossier({ ...expected, fetch: read, blind: true })).toEqual({ status: "isolated" });
+    expect(requests).toEqual([]);
+  });
+});

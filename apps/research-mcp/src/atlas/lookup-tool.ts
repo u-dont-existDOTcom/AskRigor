@@ -1,7 +1,8 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { PostgresAtlasPageSource, type AtlasPageSource } from "@askrigor/evidence-repository";
+import { PostgresAtlasPageSource, PostgresPublicDossierPageSource, type AtlasPageSource, type PublicDossierPageSource } from "@askrigor/evidence-repository";
 import { z } from "zod";
-import { livingEvidenceReuseConfigFromEnv } from "../config.js";
+import { searchPublicDossiers } from "./dossier-discovery.js";
+import { dossierPagesEnabledFromEnv, livingEvidenceReuseConfigFromEnv } from "../config.js";
 import { noteSearchAttempt } from "../research-error-log-attempts.js";
 import { getResearchFrontier, type ResearchFrontierReader } from "../research-frontier-tool.js";
 import { searchResearchFrontiers, researchFrontierSearchOutputSchema, type ResearchFrontierCatalogReader } from "../research-frontier-search-tool.js";
@@ -46,6 +47,12 @@ export const atlasLookupOutputSchema = z.object({
   status: z.enum(["complete", "partial", "inaccessible", "error"]),
   query_words: z.array(z.string()), topic_key: z.string().nullable(),
   findings: z.array(findingSchema).max(20), has_more: z.boolean(),
+  dossier_leads: z.array(z.object({
+    number: z.string(), version: z.number().int().positive(), review: z.enum(["Checked by supervisors", NOT_CHECKED_LABEL]),
+    question: z.string(), topic: z.object({ key: z.string(), name: z.string() }).strict(), page_url: z.url(),
+    sources: z.array(z.object({ scheme: z.string(), value: z.string() }).strict()).max(12),
+  }).strict()).max(20).optional(),
+  dossiers_have_more: z.boolean().optional(),
   topic_leads: z.array(z.object({ topic_key: z.string(), findings: z.array(findingSchema).max(20), has_more: z.boolean() }).strict()).max(20),
   frontier_catalog: researchFrontierSearchOutputSchema.optional(),
   open_trails: z.array(z.object({ frontier_id: z.string(), topic_key: z.string(), question: z.string(),
@@ -55,6 +62,8 @@ export const atlasLookupOutputSchema = z.object({
 }).strict();
 export interface AtlasLookupDependencies {
   source?: AtlasPageSource;
+  dossiers?: PublicDossierPageSource;
+  blind?: boolean;
   reader?: ResearchFrontierReader & ResearchFrontierCatalogReader;
   receipt?: ResearchReceiptOptions;
   now?: () => Date;
@@ -67,6 +76,13 @@ export function configuredAtlasLookupSource(env: NodeJS.ProcessEnv = process.env
     const since = personMarkSinceFromEnv(env);
     return config === undefined ? undefined
       : new PostgresAtlasPageSource(since === undefined ? config : { ...config, personClaimsSince: since });
+  } catch { return undefined; }
+}
+export function configuredAtlasDossierSource(env: NodeJS.ProcessEnv = process.env): PublicDossierPageSource | undefined {
+  if (env.ASKRIGOR_ATLAS_PAGES !== "enabled" || !dossierPagesEnabledFromEnv(env.ASKRIGOR_PUBLIC_DOSSIERS ?? "")) return;
+  try {
+    const config = livingEvidenceReuseConfigFromEnv(env);
+    return config === undefined ? undefined : new PostgresPublicDossierPageSource(config);
   } catch { return undefined; }
 }
 let lastReceiptOrder = 0;
@@ -103,6 +119,8 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       "Stored plans and their trails are research control, not evidence. Currentness is not assessed.",
     ],
   };
+  // This flag comes from the host, never the search arguments. No caches, frontier fallback, or receipt.
+  if (dependencies.blind) return { ...output, status: "inaccessible", limitations: ["Atlas access is disabled for this evaluation."] };
   // A lookup that could not run still signs an attempt receipt marked failed, so the final check can close its step
   // as tried, with a stated limit, rather than ask again for a search that cannot succeed (26 Oct regressions,
   // finding 2).
@@ -185,6 +203,20 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       description: trail.description, next_capability: trail.next_capability });
   }
   if (output.status === "partial") output.limitations.push("Stored research plans could not all be read; this is a partial lookup, not an empty plan catalog.");
+  // Dossiers are navigation and source leads only. They never count as finding or evidence receipts.
+  if (dependencies.dossiers) {
+    try {
+      const results = await searchPublicDossiers(dependencies.dossiers, { query, topicKey: input.topic_key, limit: input.limit });
+      output.dossier_leads = results.hits.map(({ accepted, ...hit }) => ({ ...hit,
+        review: accepted ? "Checked by supervisors" : NOT_CHECKED_LABEL, page_url: `${origin}/atlas/dossiers/${hit.number}` }));
+      output.dossiers_have_more = results.partial || results.total > results.hits.length;
+      if (results.partial) output.status = "partial";
+      if (results.total) output.limitations.push("Dossiers are leads only. Read the full dossier, then check its original studies. The source list here includes up to twelve identifiers.");
+    } catch {
+      output.status = "partial";
+      output.limitations.push("Public dossiers could not be read. This does not mean the Atlas has no matching dossiers.");
+    }
+  }
   const receiptOrder = nextReceiptOrder(now());
   // Bound whole records, never truncate a claim or source. This also fits the Actions' 60 KB response ceiling.
   const dropFinding = (): boolean => {
@@ -219,13 +251,17 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       catalog.pagination.has_more = true; output.trails_have_more = true;
     } else if (output.open_trails.length > 0) {
       output.open_trails.pop(); output.trails_have_more = true;
+    } else if (output.dossier_leads?.length) {
+      output.dossier_leads.pop(); output.dossiers_have_more = true;
     } else if (!dropFinding()) break;
   }
   return atlasLookupOutputSchema.parse(output);
 }
 export async function atlasLookupToolResult(input: unknown, dependencies: AtlasLookupDependencies): Promise<CallToolResult> {
   const output = await lookupAtlas(input, dependencies);
+  if (dependencies.blind) return { content: [{ type: "text", text: output.limitations[0]! }], structuredContent: output, isError: true };
   return { content: [{ type: "text", text: `Atlas lookup: ${output.status}; ${output.findings.length} matching findings and ${output.open_trails.length} open research trails. ` +
+    (output.dossier_leads?.length ? `Review ${output.dossier_leads.length} matching dossiers as leads and verify their sources. ` : "") +
     "Before research, build on the returned findings and leads; pass the research_receipt to finalize_research and declare each finding in atlas_reuse. " +
     (output.research_receipt === undefined ? "No lookup receipt was issued." : `research_receipt: ${output.research_receipt}`) }],
     // A failed lookup that signed its attempt receipt is not an error result: clients keep a result's receipt only then.

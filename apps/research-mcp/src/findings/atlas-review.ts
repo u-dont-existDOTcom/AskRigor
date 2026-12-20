@@ -88,7 +88,7 @@ import {
   type AtlasPublicationRequest,
   type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
-import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
+import { AtlasCardPublisher, callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
 import {
   ATLAS_PARTICIPATION_ACTIONS,
   ATLAS_PARTICIPATION_ERROR_CODES,
@@ -1264,6 +1264,37 @@ export class AtlasReview {
   constructor(private readonly deps: AtlasReviewDependencies) {
     this.now = deps.now ?? (() => new Date());
     this.newIntentId = deps.newIntentId ?? (() => randomUUID());
+  }
+
+  /** A server job releases only the exact stored card after anonymous verification, without a review decision. */
+  async releasePairedCard(job: import("@askrigor/evidence-repository").DossierPublicationJob,
+    payload: Record<string, unknown>, showOnPages: boolean): Promise<boolean> {
+    const store = this.deps.publications;
+    const stamp = payload.stamp as Record<string, unknown> | undefined;
+    if (!store || !job.cardNumber || !job.cardSha256 || !job.publicVersion || job.publicState !== "shown" ||
+        stamp?.card_number !== job.cardNumber || stamp.card_sha256 !== job.cardSha256 ||
+        stamp.publication_epoch !== job.publicationEpoch) return false;
+    const read = await this.deps.inbox.readCard(job.cardNumber);
+    if (read.status !== "found" || read.card.number !== job.cardNumber ||
+        read.card.record.card_sha256 !== job.cardSha256 || read.card.marks.paidPrivate) return false;
+    const card = read.card;
+    if (card.state !== "open" || isSetAside(card.labels) || card.decisions.length > 0) return false;
+    // Missing signed safety positions means every item waits for the existing quick-answer check.
+    const safety = stamp.card_safety_findings;
+    if (safety !== undefined && (!Array.isArray(safety) || !safety.every((n) =>
+      Number.isInteger(n) && n > 0 && n <= card.record.card.findings.length))) return false;
+    let written = false;
+    await new AtlasCardPublisher({ store, showOnPages, now: this.now }).afterSave({
+      record: card.record, issueNumber: job.cardNumber, kind: "created", setAside: false, replacedCards: [],
+      account: { mode: "FREE_CONTRIBUTOR", noticeVersion: job.noticeVersion },
+      verifiedDossier: { versionId: job.versionId, lease: job.lease, publicVersion: job.publicVersion },
+      ...(Array.isArray(safety) ? { safetyClaimFindings: safety } : {}),
+      onPublished: (rows) => {
+        written = rows.length > 0 && rows.every((row) => row.cardNumber === job.cardNumber &&
+          row.cardSha256 === job.cardSha256 && row.state !== "withdrawn" && row.state !== "rejected");
+      },
+    });
+    return written;
   }
 
   /** Runs one findings action; it never throws, and never writes canonical evidence. */

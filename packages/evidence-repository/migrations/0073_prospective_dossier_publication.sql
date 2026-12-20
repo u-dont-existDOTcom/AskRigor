@@ -1,0 +1,530 @@
+SET search_path TO __SCHEMA__, public;
+
+-- The original v6 account agreement still authorizes private append (0037) and the
+-- designated owner's exact-version action (0068). A separate affirmative supplement
+-- covers only research begun during this grant. No patch to an earlier notice enrolls
+-- its accounts, and a repeated migration cannot re-enable a withdrawn choice.
+CREATE TABLE IF NOT EXISTS research_dossier_publication_grants (
+  account_key char(64) PRIMARY KEY REFERENCES research_use_accounts(account_key) ON DELETE CASCADE,
+  notice_version text NOT NULL CHECK (notice_version = 'free-contributor-v7-2026-12-20'),
+  route text NOT NULL CHECK (route IN ('owner', 'contributor', 'off')),
+  epoch uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  since timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+REVOKE ALL ON TABLE research_dossier_publication_grants FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
+    REVOKE ALL ON TABLE research_dossier_publication_grants FROM askrigor_reader;
+  END IF;
+END
+$$;
+
+-- A separate operator designation, never a client flag, confers the owner's
+-- standing instruction. Neither initial installation nor reinstatement overrides
+-- a previous choice to keep future research private.
+INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
+SELECT a.account_key, 'free-contributor-v7-2026-12-20', 'owner'
+  FROM research_dossier_owner_accounts o JOIN research_use_accounts a USING(account_key)
+ WHERE a.status = 'ACTIVE' AND a.mode = 'FREE_CONTRIBUTOR' AND a.findings_save IS TRUE
+   AND a.notice_version = 'free-contributor-v6-2026-11-15'
+ON CONFLICT (account_key) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION research_dossier_publication_consent(target_account_key text)
+RETURNS TABLE (route text, epoch uuid, since timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+  SELECT CASE WHEN g.route = 'owner' AND o.account_key IS NOT NULL THEN 'owner'
+              WHEN g.route = 'contributor' THEN 'contributor' ELSE 'off' END, g.epoch, g.since
+    FROM research_use_accounts a
+    LEFT JOIN research_dossier_publication_grants g ON g.account_key = a.account_key
+    LEFT JOIN research_dossier_owner_accounts o ON o.account_key = a.account_key
+   WHERE target_account_key ~ '^[a-f0-9]{64}$' AND a.account_key = target_account_key
+     AND a.status = 'ACTIVE' AND a.mode = 'FREE_CONTRIBUTOR' AND a.findings_save IS TRUE
+     AND a.notice_version = 'free-contributor-v6-2026-11-15';
+$function$;
+REVOKE ALL ON FUNCTION research_dossier_publication_consent(text) FROM PUBLIC;
+
+-- Serialize changes with append and submission. Validate the form's previously
+-- observed epoch even on re-enrollment so a stale form cannot restore a revoked yes.
+CREATE OR REPLACE FUNCTION set_research_dossier_publication_consent(
+  target_account_key text, enabled boolean, supplement text, expected_epoch uuid
+)
+RETURNS TABLE (route text, epoch uuid, since timestamptz)
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+DECLARE
+  prior record;
+  desired text;
+BEGIN
+  IF enabled IS NULL OR supplement IS DISTINCT FROM 'free-contributor-v7-2026-12-20' THEN RETURN; END IF;
+  PERFORM 1 FROM research_use_accounts WHERE account_key = target_account_key FOR NO KEY UPDATE;
+  SELECT * INTO prior FROM research_dossier_publication_consent(target_account_key);
+  IF NOT FOUND OR prior.epoch IS DISTINCT FROM expected_epoch THEN RETURN; END IF;
+  desired := CASE WHEN NOT enabled THEN 'off'
+    WHEN EXISTS (SELECT 1 FROM research_dossier_owner_accounts WHERE account_key = target_account_key)
+      THEN 'owner' ELSE 'contributor' END;
+  IF prior.route IS DISTINCT FROM desired OR prior.epoch IS NULL THEN
+    INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
+      VALUES (target_account_key, supplement, desired)
+    ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route,
+      epoch = EXCLUDED.epoch, since = EXCLUDED.since;
+  END IF;
+  RETURN QUERY SELECT * FROM research_dossier_publication_consent(target_account_key);
+END
+$function$;
+REVOKE ALL ON FUNCTION set_research_dossier_publication_consent(text, boolean, text, uuid) FROM PUBLIC;
+
+-- Membership and permission have independent lifetimes. Turning saving back on
+-- cannot restart a pending job from a previous interval.
+CREATE OR REPLACE FUNCTION sync_dossier_publication_grant()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    PERFORM 1 FROM research_use_accounts WHERE account_key = NEW.account_key
+      AND status = 'ACTIVE' AND mode = 'FREE_CONTRIBUTOR' AND findings_save IS TRUE
+      AND notice_version = 'free-contributor-v6-2026-11-15' FOR NO KEY UPDATE;
+    IF FOUND THEN
+      INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
+        VALUES (NEW.account_key, 'free-contributor-v7-2026-12-20', 'owner')
+      ON CONFLICT (account_key) DO UPDATE SET route = 'owner', epoch = EXCLUDED.epoch, since = EXCLUDED.since
+        WHERE research_dossier_publication_grants.route = 'contributor';
+    END IF;
+  ELSE
+    PERFORM 1 FROM research_use_accounts WHERE account_key = OLD.account_key FOR NO KEY UPDATE;
+    IF TG_OP = 'DELETE' THEN
+      UPDATE research_dossier_publication_grants
+         SET route = 'off', epoch = gen_random_uuid(), since = clock_timestamp()
+       WHERE account_key = OLD.account_key AND route = 'owner';
+    ELSE
+      -- Rotate even the first, empty form token across an access interruption.
+      INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
+        VALUES (OLD.account_key, 'free-contributor-v7-2026-12-20', 'off')
+      ON CONFLICT (account_key) DO UPDATE SET route = 'off',
+        epoch = EXCLUDED.epoch, since = EXCLUDED.since;
+    END IF;
+  END IF;
+  RETURN NULL;
+END
+$function$;
+REVOKE ALL ON FUNCTION sync_dossier_publication_grant() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS research_dossier_designation_changed ON research_dossier_owner_accounts;
+CREATE TRIGGER research_dossier_designation_changed
+  AFTER INSERT OR DELETE ON research_dossier_owner_accounts
+  FOR EACH ROW EXECUTE FUNCTION sync_dossier_publication_grant();
+
+DROP TRIGGER IF EXISTS research_dossier_permission_lost ON research_use_accounts;
+CREATE TRIGGER research_dossier_permission_lost
+  AFTER UPDATE OF status, mode, notice_version, findings_save ON research_use_accounts
+  FOR EACH ROW WHEN (NEW.status IS DISTINCT FROM 'ACTIVE' OR NEW.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
+    OR NEW.findings_save IS NOT TRUE OR NEW.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15')
+  EXECUTE FUNCTION sync_dossier_publication_grant();
+
+-- Explicit withdrawal erases the unapproved public copies, including held ones.
+-- Accepted versions remain available without the contributor or connector link.
+-- A later opt-in cannot restore an old version. Account revocation already has
+-- 0040's own handler. Every update advances the public cache generation.
+CREATE OR REPLACE FUNCTION withdraw_automatic_dossier_copies()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+DECLARE
+  target_number text;
+  change_time timestamptz := clock_timestamp();
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM research_use_accounts a
+      WHERE a.account_key = OLD.account_key AND a.status = 'ACTIVE' AND a.mode = 'FREE_CONTRIBUTOR'
+        AND a.findings_save IS TRUE AND a.notice_version = 'free-contributor-v6-2026-11-15') THEN
+    RETURN NULL;
+  END IF;
+  FOR target_number IN
+    SELECT publication.public_number FROM research_dossier_publications publication
+      JOIN research_dossiers dossier ON dossier.dossier_number = publication.dossier_number
+     WHERE dossier.account_key = OLD.account_key
+     ORDER BY publication.public_number
+     FOR UPDATE OF publication
+  LOOP
+    INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+    SELECT copy.public_number, copy.version_number, 'erased', 'dossier_permission_withdrawn', change_time
+      FROM research_dossier_public_versions copy
+     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
+    UPDATE research_dossier_public_versions copy
+       SET state = 'erased', public_payload = NULL, public_sha256 = NULL, topic_key = NULL, related_topic_keys = '{}',
+           topic_names = '{}', hold_reasons = '{}', conflicts_with = '{}', conflict_findings = '{}',
+           conflict_override_by = NULL, conflict_override_at = NULL, origin = '{}'::jsonb,
+           living_person_decided_by = NULL, living_person_decided_at = NULL, living_person_reason = NULL,
+           living_person_statement = NULL, living_person_stated_by = NULL, living_person_stated_at = NULL,
+           privacy_reading_outcome = NULL, privacy_reading_sha256 = NULL, privacy_reading_reason = NULL,
+           privacy_reading_path = NULL, privacy_reading_at = NULL, privacy_unavailable_reason = NULL,
+           privacy_unavailable_at = NULL,
+           revision_reason = NULL, erased_at = change_time,
+           decided_at = change_time, version_id = NULL, detached_at = change_time
+     WHERE copy.public_number = target_number AND copy.accepted_at IS NULL AND copy.erased_at IS NULL;
+    INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+    SELECT copy.public_number, copy.version_number, 'detached', 'dossier_permission_withdrawn', change_time
+      FROM research_dossier_public_versions copy
+     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
+    UPDATE research_dossier_public_versions copy
+       SET version_id = NULL, detached_at = change_time, origin = '{}'::jsonb
+     WHERE copy.public_number = target_number AND copy.version_id IS NOT NULL AND copy.erased_at IS NULL;
+    UPDATE research_dossier_publications SET dossier_number = NULL, detached_at = change_time
+     WHERE public_number = target_number;
+  END LOOP;
+  RETURN NULL;
+END
+$function$;
+REVOKE ALL ON FUNCTION withdraw_automatic_dossier_copies() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS withdraw_automatic_dossier_copies ON research_dossier_publication_grants;
+CREATE TRIGGER withdraw_automatic_dossier_copies
+  AFTER UPDATE OF route ON research_dossier_publication_grants
+  FOR EACH ROW WHEN (NEW.route = 'off' AND OLD.route <> 'off')
+  EXECUTE FUNCTION withdraw_automatic_dossier_copies();
+
+-- The private server stamp is absent on archived versions, even when the account
+-- subsequently opts in. A grant is specific to one period, one account and the
+-- exact version written during it. Keep the epoch out of the public projection.
+CREATE OR REPLACE FUNCTION research_dossier_publication_route(target_account_key text, target_version_id uuid)
+RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+DECLARE
+  permit record;
+  payload jsonb;
+  started text;
+  finalized text;
+BEGIN
+  SELECT * INTO permit FROM research_dossier_publication_consent(target_account_key);
+  IF NOT FOUND OR permit.route = 'off' OR permit.epoch IS NULL THEN RETURN NULL; END IF;
+  SELECT v.payload_json INTO payload FROM research_dossier_versions v
+    JOIN research_dossiers d ON d.dossier_number = v.dossier_number
+   WHERE d.account_key = target_account_key AND v.version_id = target_version_id
+     AND d.erased_at IS NULL AND v.erased_at IS NULL
+     AND NOT EXISTS (SELECT 1 FROM research_dossier_versions newer
+       WHERE newer.dossier_number = d.dossier_number AND newer.version_number > v.version_number)
+     AND NOT EXISTS (SELECT 1 FROM research_dossier_events e
+       WHERE e.version_id = v.version_id AND e.event IN ('withdrawn', 'rejected', 'erased'));
+  IF NOT FOUND OR payload ->> 'scope' IS DISTINCT FROM 'public'
+     OR payload #>> '{stamp,publication_epoch}' IS DISTINCT FROM permit.epoch::text THEN
+    RETURN NULL;
+  END IF;
+  started := payload #>> '{stamp,research_started_at}';
+  finalized := payload #>> '{stamp,finalized_at}';
+  IF started IS NULL OR finalized IS NULL
+     OR started !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$'
+     OR finalized !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$' THEN
+    RETURN NULL;
+  END IF;
+  -- Finalization receipts use whole seconds. Registration keeps milliseconds.
+  -- Compare registration to the consent boundary at full precision.
+  IF started::timestamptz < permit.since OR started::timestamptz > clock_timestamp()
+     OR finalized::timestamptz < date_trunc('second', started::timestamptz)
+     OR finalized::timestamptz > clock_timestamp() THEN RETURN NULL; END IF;
+  IF payload #>> '{value,judged_by}' IS DISTINCT FROM 'researching_ai'
+     OR (payload #>> '{value,saves_work}' IS DISTINCT FROM 'substantial'
+       AND (permit.route <> 'owner' OR payload #>> '{value,saves_work}' IS DISTINCT FROM 'some'))
+     OR coalesce(payload #>> '{value,confidence}', '') NOT IN ('high','moderate','low')
+     OR jsonb_typeof(payload #> '{value,quick_answer}') IS DISTINCT FROM 'string'
+     OR jsonb_typeof(payload #> '{value,reason}') IS DISTINCT FROM 'string'
+     OR btrim(payload #>> '{value,quick_answer}') = '' OR btrim(payload #>> '{value,reason}') = ''
+     OR jsonb_typeof(payload #> '{value,adds}') IS DISTINCT FROM 'array'
+     OR jsonb_typeof(payload -> 'findings') IS DISTINCT FROM 'array' THEN RETURN NULL; END IF;
+  IF jsonb_array_length(payload #> '{value,adds}') = 0 OR EXISTS (
+    SELECT 1 FROM jsonb_array_elements_text(payload #> '{value,adds}') AS addition(id)
+     WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(payload -> 'findings') AS finding
+       WHERE finding ->> 'id' = addition.id AND jsonb_typeof(finding -> 'rests_on') = 'array'
+         AND finding -> 'rests_on' <> '[]'::jsonb)
+  ) THEN RETURN NULL; END IF;
+  RETURN permit.route;
+EXCEPTION WHEN datetime_field_overflow OR invalid_datetime_format OR invalid_parameter_value THEN
+  RETURN NULL;
+END
+$function$;
+REVOKE ALL ON FUNCTION research_dossier_publication_route(text, uuid) FROM PUBLIC;
+
+-- Keep both 0068 entries on one server-verified projection and one set of
+-- conflict, privacy and review gates. Automatic publication requires the grant
+-- for this run. Only a separate matching owner decision can earn acceptance.
+CREATE OR REPLACE FUNCTION submit_research_dossier_publication(
+  target_account_key text,
+  target_version_id uuid,
+  target_payload jsonb,
+  target_compared text[],
+  target_conflict_check text,
+  target_conflict_findings text[],
+  change_time timestamptz,
+  owner_digest text
+)
+RETURNS TABLE (outcome text, public_number text, state text, hold_reasons text[], conflicts_with text[])
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+#variable_conflict use_column
+DECLARE
+  account_row record;
+  version_row record;
+  existing research_dossier_public_versions%ROWTYPE;
+  number_text text;
+  next_public bigint;
+  next_version integer;
+  projection jsonb;
+  stamp jsonb;
+  reasons text[];
+  next_state text;
+  topic text;
+  related text[];
+  names text[];
+  gate record;
+  conflict_hold text;
+BEGIN
+  IF target_account_key IS NULL OR target_account_key !~ '^[a-f0-9]{64}$'
+     OR target_version_id IS NULL OR change_time IS NULL
+     OR target_payload IS NULL OR jsonb_typeof(target_payload) <> 'object'
+     OR research_dossier_show_check_invalid(target_compared, target_conflict_check, target_conflict_findings, NULL,
+       '{}') THEN
+    RAISE EXCEPTION 'RESEARCH_DOSSIER_PUBLISH_INPUT_INVALID';
+  END IF;
+
+  SELECT account.status, account.mode, account.notice_version, account.findings_save
+    INTO account_row
+    FROM research_use_accounts account
+   WHERE account.account_key = target_account_key
+   FOR NO KEY UPDATE;
+  IF NOT FOUND OR account_row.status <> 'ACTIVE' OR account_row.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
+     OR account_row.findings_save IS NOT TRUE
+     OR account_row.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15' THEN
+    RETURN QUERY SELECT 'account_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+
+  IF owner_digest IS NOT NULL THEN
+    PERFORM 1 FROM research_dossier_owner_accounts
+      WHERE account_key = target_account_key FOR KEY SHARE;
+    IF NOT FOUND OR account_row.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15'
+       OR owner_digest !~ '^[a-f0-9]{64}$' THEN
+      RETURN QUERY SELECT 'account_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+      RETURN;
+    END IF;
+  END IF;
+
+  SELECT stored.version_id, stored.dossier_number, stored.version_number, stored.erased_at, stored.payload_json,
+         stored.payload_sha256
+    INTO version_row
+    FROM research_dossier_versions stored
+    JOIN research_dossiers dossier ON dossier.dossier_number = stored.dossier_number
+   WHERE stored.version_id = target_version_id AND dossier.account_key = target_account_key
+     AND dossier.erased_at IS NULL;
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT 'version_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+  -- Writers of one dossier queue, as the private append's do.
+  PERFORM 1 FROM research_dossiers dossier WHERE dossier.dossier_number = version_row.dossier_number FOR UPDATE;
+
+  IF owner_digest IS NOT NULL AND (version_row.payload_sha256::text IS DISTINCT FROM owner_digest
+      OR NOT EXISTS (SELECT 1 FROM inspect_own_research_dossier(target_account_key, version_row.dossier_number,
+        version_row.version_number) own WHERE own.version_id = target_version_id)
+      OR version_row.payload_json #>> '{stamp,privacy_reading}' IS DISTINCT FROM 'pass'
+      OR version_row.payload_json -> 'names_living_people' IS DISTINCT FROM 'false'::jsonb
+      OR coalesce(version_row.payload_json #>> '{value,confidence}', '') NOT IN ('high', 'moderate', 'low')) THEN
+    RETURN QUERY SELECT 'version_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+
+  IF version_row.erased_at IS NOT NULL
+     OR EXISTS (SELECT 1 FROM research_dossier_versions newer
+       WHERE newer.dossier_number = version_row.dossier_number AND newer.version_number > version_row.version_number)
+     OR EXISTS (SELECT 1 FROM research_dossier_events event
+       WHERE event.version_id = target_version_id AND event.event IN ('withdrawn', 'rejected', 'erased')) THEN
+    RETURN QUERY SELECT 'version_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+
+  IF owner_digest IS NULL AND research_dossier_publication_route(target_account_key, target_version_id) IS NULL THEN
+    RETURN QUERY SELECT 'account_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+  -- Retry a matching automatic submission without changing its review label.
+  -- If the owner explicitly reviews a copy already shown, acknowledge exactly
+  -- the originally published content once. No hold can be overridden here.
+  SELECT * INTO existing FROM research_dossier_public_versions copy
+   WHERE copy.version_id = target_version_id AND copy.revision_of IS NULL;
+  IF FOUND THEN
+    IF existing.public_payload IS DISTINCT FROM target_payload THEN
+      RETURN QUERY SELECT 'payload_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+      RETURN;
+    END IF;
+    IF owner_digest IS NULL AND existing.state = 'held' AND target_conflict_check = 'read'
+       AND existing.hold_reasons <@ ARRAY['privacy_reading_pending', 'conflict_check_pending']::text[] THEN
+      -- The original gate locks the topics, rechecks eligibility and the exact
+      -- candidate set, and keeps substantive conflicts for the reviewer.
+      SELECT * INTO gate FROM admit_research_dossier_after_privacy(existing.public_number, existing.version_number,
+        target_compared, target_conflict_check, target_conflict_findings, change_time);
+      IF gate.outcome = 'comparison_stale' THEN
+        RETURN QUERY SELECT 'comparison_stale'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+        RETURN;
+      END IF;
+    ELSIF owner_digest IS NOT NULL AND existing.state = 'shown' AND existing.accepted_at IS NULL THEN
+      UPDATE research_dossier_public_versions copy SET accepted_at = change_time, decided_at = change_time
+       WHERE copy.public_number = existing.public_number AND copy.version_number = existing.version_number
+         AND copy.state = 'shown' AND copy.accepted_at IS NULL;
+      IF FOUND THEN
+        INSERT INTO research_dossier_public_events (public_number, version_number, event, happened_at)
+        VALUES (existing.public_number, existing.version_number, 'accepted', change_time);
+      END IF;
+    END IF;
+    SELECT * INTO existing FROM research_dossier_public_versions copy
+      WHERE copy.version_id = target_version_id AND copy.revision_of IS NULL;
+    RETURN QUERY SELECT 'replayed'::text, existing.public_number, existing.state, existing.hold_reasons,
+      existing.conflicts_with;
+    RETURN;
+  END IF;
+
+  -- The copy, its topic and what holds it, from the private record alone.
+  projection := research_dossier_public_projection(version_row.payload_json);
+  stamp := coalesce(version_row.payload_json -> 'stamp', '{}'::jsonb);
+  topic := projection -> 'topic' ->> 'key';
+  IF target_payload IS DISTINCT FROM projection OR topic IS NULL OR topic !~ '^[a-z0-9][a-z0-9._-]{0,199}$'
+     OR NOT research_dossier_public_sizes_complete(projection)
+     -- The pages' last check, repeated here, so no copy is stored as shown that a page would leave out.
+     OR NOT research_dossier_public_passes_page_guard(projection) THEN
+    RETURN QUERY SELECT 'payload_refused'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+  related := ARRAY(SELECT jsonb_array_elements_text(projection -> 'topic' -> 'related'));
+  names := research_dossier_topic_names(projection);
+
+  -- One lock per topic key and name, in a fixed order; then the admission gate, with every shown copy a candidate.
+  PERFORM research_dossier_lock_topics(names || related);
+  SELECT * INTO gate FROM research_dossier_show_refusal(projection, NULL, NULL, true, target_compared,
+    target_conflict_check, target_conflict_findings, NULL, '{}');
+  IF gate.refusal = 'comparison_stale' AND target_conflict_check = 'read' THEN
+    RETURN QUERY SELECT 'comparison_stale'::text, NULL::text, NULL::text, NULL::text[], NULL::text[];
+    RETURN;
+  END IF;
+  -- Never overridden here: an important conflict holds it for one, a check not read (or read against another set)
+  -- for the conflict check.
+  conflict_hold := CASE WHEN gate.refusal IS NULL THEN NULL WHEN target_conflict_check = 'read' THEN 'important_conflict'
+    ELSE 'conflict_check_pending' END;
+
+  reasons := ARRAY(SELECT reason FROM unnest(ARRAY[
+      CASE WHEN NOT (projection -> 'checked' -> 'privacy_reading' = 'true'::jsonb) THEN 'privacy_reading_pending' END,
+      -- The explicit decision supplies the supervisor review, never a privacy or conflict override.
+      CASE WHEN owner_digest IS NULL AND projection -> 'value' ->> 'confidence' IS DISTINCT FROM 'high' THEN 'not_high_confidence' END,
+      CASE WHEN version_row.payload_json -> 'names_living_people' = 'true'::jsonb THEN 'names_living_people'
+        WHEN jsonb_typeof(version_row.payload_json -> 'names_living_people') IS DISTINCT FROM 'boolean'
+          THEN 'living_people_undeclared' END,
+      conflict_hold]) AS reason WHERE reason IS NOT NULL);
+  next_state := CASE WHEN cardinality(reasons) = 0 THEN 'shown' ELSE 'held' END;
+
+  SELECT publication.public_number INTO number_text
+    FROM research_dossier_publications publication WHERE publication.dossier_number = version_row.dossier_number;
+  IF NOT FOUND THEN
+    next_public := nextval('research_dossier_public_number_seq');
+    number_text := 'D-' || next_public::text;
+    INSERT INTO research_dossier_publications (public_number, dossier_number, created_at)
+    VALUES (number_text, version_row.dossier_number, change_time);
+  END IF;
+
+  -- The copy's own version number, after every copy and revision of the dossier so far.
+  SELECT coalesce(max(copy.version_number), 0) + 1 INTO next_version
+    FROM research_dossier_public_versions copy WHERE copy.public_number = number_text;
+
+  -- Older copies this one replaces, each with its event.
+  INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+  SELECT copy.public_number, copy.version_number, 'superseded', NULL, change_time
+    FROM research_dossier_public_versions copy
+   WHERE copy.public_number = number_text
+     AND (copy.state = 'held' OR (next_state = 'shown' AND copy.state = 'shown'));
+  UPDATE research_dossier_public_versions copy
+     SET state = 'superseded', hold_reasons = '{}', decided_at = change_time
+   WHERE copy.public_number = number_text
+     AND (copy.state = 'held' OR (next_state = 'shown' AND copy.state = 'shown'));
+
+  INSERT INTO research_dossier_public_versions (version_id, public_number, version_number, state, topic_key,
+    related_topic_keys, topic_names, public_payload, public_sha256, hold_reasons, conflicts_with, conflict_findings,
+    origin, privacy_read, names_living_person, decided_at, created_at, accepted_at)
+  VALUES (target_version_id, number_text, next_version, next_state, topic, related, names, projection,
+    encode(sha256(convert_to(projection::text, 'UTF8')), 'hex'), reasons, research_dossier_conflict_partners(gate.kept),
+    gate.kept,
+    CASE WHEN jsonb_typeof(stamp -> 'origin') = 'object' THEN stamp -> 'origin' ELSE '{}'::jsonb END,
+    projection -> 'checked' -> 'privacy_reading' = 'true'::jsonb,
+    CASE WHEN jsonb_typeof(version_row.payload_json -> 'names_living_people') = 'boolean'
+      THEN (version_row.payload_json ->> 'names_living_people')::boolean END, change_time, change_time,
+    CASE WHEN owner_digest IS NOT NULL AND next_state = 'shown' THEN change_time END);
+  INSERT INTO research_dossier_public_events (public_number, version_number, event, reason, happened_at)
+  VALUES (number_text, next_version, next_state,
+    CASE WHEN next_state = 'held' THEN array_to_string(reasons, ' ') END, change_time);
+
+  IF owner_digest IS NOT NULL AND next_state = 'shown' THEN
+    INSERT INTO research_dossier_public_events (public_number, version_number, event, happened_at)
+    VALUES (number_text, next_version, 'accepted', change_time);
+  END IF;
+  RETURN QUERY SELECT 'published'::text, number_text, next_state, reasons,
+    research_dossier_conflict_partners(gate.kept);
+END
+$function$;
+
+REVOKE ALL ON FUNCTION submit_research_dossier_publication(
+  text, uuid, jsonb, text[], text, text[], timestamptz, text
+) FROM PUBLIC;
+
+-- A later privacy pass cannot revive a withdrawn grant or a prior version.
+CREATE OR REPLACE FUNCTION research_dossier_admissible(copy_row research_dossier_public_versions)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+  SELECT copy_row.state = 'held' AND copy_row.erased_at IS NULL AND copy_row.version_id IS NOT NULL
+    AND copy_row.hold_reasons <@ ARRAY['privacy_reading_pending','conflict_check_pending']::text[]
+    AND (copy_row.privacy_read OR (copy_row.privacy_reading_outcome IS NOT DISTINCT FROM 'passed'
+      AND copy_row.privacy_reading_sha256 IS NOT DISTINCT FROM copy_row.public_sha256))
+    AND copy_row.names_living_person IS FALSE
+    AND copy_row.public_payload -> 'value' ->> 'confidence' IS NOT DISTINCT FROM 'high'
+    AND research_dossier_public_sizes_complete(copy_row.public_payload)
+    AND research_dossier_public_passes_page_guard(copy_row.public_payload)
+    AND copy_row.version_number = (SELECT max(other.version_number) FROM research_dossier_public_versions other
+      WHERE other.public_number = copy_row.public_number)
+    AND NOT EXISTS (SELECT 1 FROM research_dossier_events event
+      WHERE event.version_id = copy_row.version_id AND event.event IN ('withdrawn', 'rejected', 'erased'))
+    AND EXISTS (SELECT 1 FROM research_dossier_versions stored
+      JOIN research_dossiers dossier ON dossier.dossier_number = stored.dossier_number
+      JOIN research_use_accounts account ON account.account_key = dossier.account_key
+     WHERE stored.version_id = copy_row.version_id AND stored.erased_at IS NULL AND dossier.erased_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM research_dossier_versions newer
+         WHERE newer.dossier_number = stored.dossier_number AND newer.version_number > stored.version_number)
+       AND account.status = 'ACTIVE' AND account.mode IS NOT DISTINCT FROM 'FREE_CONTRIBUTOR'
+       AND account.findings_save IS TRUE
+       AND research_dossier_publication_route(account.account_key, copy_row.version_id) IS NOT NULL);
+$function$;
+
+REVOKE ALL ON FUNCTION research_dossier_admissible(research_dossier_public_versions) FROM PUBLIC;
+
+-- A reviewer may authorize display without authorizing indexing or reuse.
+-- Keep 0040's view shape stable on migration replay. No identity, origin or
+-- review explanation leaves the database through the added boolean.
+CREATE OR REPLACE VIEW research_dossier_public_pages_with_search WITH (security_barrier = true) AS
+SELECT shown.*, NOT (copy.names_living_person IS FALSE
+    OR (copy.names_living_person IS NULL AND copy.living_person_statement IS NOT DISTINCT FROM 'names_no_living_person'))
+    AS exclude_from_search
+  FROM research_dossier_public_pages shown JOIN research_dossier_public_versions copy
+    USING(public_number, version_number);
+REVOKE ALL ON TABLE research_dossier_public_pages_with_search FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
+    GRANT SELECT ON TABLE research_dossier_public_pages_with_search TO askrigor_reader;
+  END IF;
+END
+$$;

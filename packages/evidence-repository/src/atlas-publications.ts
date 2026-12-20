@@ -322,6 +322,8 @@ export interface AtlasPublishInput {
   cardSha256: string;
   /** Freshly computed over the supervisor card and its saves. Never part of published_json. */
   inspectedCardSha256?: string;
+  /** Internal proof only, never part of a finding, its JSON or its page. */
+  verifiedDossier?: { versionId: string; lease: string; publicVersion: number };
   findings: AtlasPublicationDraft[];
   /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
   keepNewUnshownFor?: string;
@@ -1056,16 +1058,27 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const reason = input.keepNewUnshownFor;
     const unshown = drafts.filter((draft) => draft.state === "unreviewed" && draft.shownBy === undefined)
       .map((draft) => draft.findingNumber);
-    if (reason === undefined || unshown.length === 0) return insert();
+    if (!input.verifiedDossier && (reason === undefined || unshown.length === 0)) return insert();
 
     const client = await this.pool.connect();
     let discardClient = false;
     try {
       await client.query("BEGIN");
+      if (input.verifiedDossier) {
+        const proof = input.verifiedDossier;
+        if (input.revive || input.inspectedCardSha256 || drafts.some((d) => d.state !== "unreviewed" && d.state !== "held")) {
+          throw new Error("DOSSIER_CARD_POLICY");
+        }
+        const check = await client.query<{ allowed: boolean }>(
+          "SELECT " + this.schema + ".lock_verified_dossier_card($1::uuid,$2::uuid,$3::integer,$4::integer,$5::text) AS allowed",
+          [proof.versionId, proof.lease, proof.publicVersion, input.cardNumber, input.cardSha256],
+        );
+        if (check.rows[0]?.allowed !== true) throw new Error("DOSSIER_CARD_VERSION_CHANGED");
+      }
       const rows = await insert(client);
       const waiting = rows.filter((row) => row.outcome === "published" && unshown.includes(row.findingNumber))
         .map((row) => row.publicationNumber);
-      if (waiting.length > 0) {
+      if (reason !== undefined && waiting.length > 0) {
         await this.call(keepPublicationsSql(this.schema), [waiting, [], true, reason, input.publishedAt], client);
       }
       await client.query("COMMIT");

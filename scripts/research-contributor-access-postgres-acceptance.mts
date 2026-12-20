@@ -3104,10 +3104,16 @@ const ATLAS_NEWS_REVIEW_FUNCTIONS = ["commit_atlas_news_day", "inspect_atlas_new
 // functions its two role scripts grant (the access role's second is the conflict candidates, as its script says; the
 // review role's eleven as its script lists them).
 const DOSSIER_PUBLICATION_ACCESS_FUNCTIONS = [
+  "research_dossier_publication_consent",
+  "set_research_dossier_publication_consent",
+  "claim_dossier_publication_job",
+  "finish_dossier_publication_job",
+  "dossier_publication_job_status",
   "inspect_own_research_dossier", "publish_own_research_dossier",
   "publish_research_dossier_version", "research_dossier_conflict_candidates",
 ] as const;
 const DOSSIER_PUBLICATION_REVIEW_FUNCTIONS = [
+  "lock_verified_dossier_card",
   "decide_research_dossier_publication", "inspect_research_dossier_publication", "list_research_dossier_publications",
   "decide_research_dossier_living_person", "research_dossier_show_candidates", "state_research_dossier_living_person",
   "list_research_dossier_privacy_pending", "record_research_dossier_privacy_reading",

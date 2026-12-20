@@ -682,6 +682,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
+          ...(saved.verifiedDossier ? { verifiedDossier: saved.verifiedDossier } : {}),
           cardSha256: saved.record.card_sha256,
           findings: showing
             ? plan.drafts.map((draft) => draft.state === "unreviewed" && tied !== undefined && !tied.has(draft.findingNumber)

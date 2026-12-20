@@ -12,7 +12,7 @@ import { z } from "zod";
 import { atlasSourceDigest, checkedAtlasSources, type AtlasReuse } from "../atlas/reuse.js";
 import { sourceIdentifierOf } from "../atlas/page-data.js";
 import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
-import { discoveryQueryDigest, verifyResearchReceipt } from "../research-receipts.js";
+import { discoveryQueryDigest, plainAnswerAccountBinding, receiptIssueOrder, verifyResearchReceipt } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 import { DOSSIER_PRIVACY_PROBLEMS, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
@@ -21,7 +21,8 @@ import {
 } from "./dossier-privacy-reading.js";
 import { findingsQuestionKey, findingsThreadKey } from "./service.js";
 import {
-  dossierPublicationNote, dossierPublicationSentence, publishResearchDossier,
+  dossierPublicationNote, dossierPublicationSentence, publicDossierOf, publicSizeProblems, publishResearchDossier,
+  resultSizes, type DossierPublication,
 } from "./dossier-publication.js";
 import type { DossierConflictReader } from "./dossier-conflict-reading.js";
 
@@ -34,7 +35,8 @@ import type { DossierConflictReader } from "./dossier-conflict-reading.js";
  * from YouTube comments.
  *
  * The AI sends the dossier in finalize_research's later_inputs.research_dossier with a passing final check. The server
- * saves it whole or not at all, only when the AI declares that it saves a reader substantial work. What is exact is
+ * saves it whole or not at all. Only a prospective grant on a designated owner's account also covers useful routine
+ * work. Other accounts keep the substantial-work test, including for syntheses of familiar results. What is exact is
  * checked here, with no model: each study is read by a receipt of this call (or held by a checked Atlas finding used
  * here) before results or conclusions rest on it, each study is one paper the receipts confirm, entered once; each
  * search matches its own receipt; counts, numbers needed to treat or harm, and calculated figures add up; every
@@ -341,6 +343,13 @@ const DOSSIER_CHECK_PROBLEMS = {
   coverage_search_missing: "none_found names, by its id, a search of this dossier that looked for entries",
   coverage_reason_missing: "not_researched says why, in reason",
   coverage_community_missing: "people_reports with entries needs the community section",
+  dossier_missing: "submit the complete deidentified research_dossier with the same receipts and checked answer",
+  value_incomplete: "give an ordinary-answer baseline, a short reason, the findings it rests on and honest confidence",
+  value_none: "a routine investigation still needs to save some work, even on the owner's account",
+  study_set_aside: "a conclusion or result cannot rely on a study excluded from the comparison",
+  outcome_larger_than_study: "a group size for an outcome cannot exceed the whole sample",
+  comparison_sizes_missing: "give both group sizes measured for this outcome, or the totals in a counts figure",
+  finding_sizes_missing: "link the finding to a result with group sizes, a study with its sample size or counted reports",
   value_not_substantial: "a dossier is saved only when its value statement says it saves a reader substantial work",
 } as const;
 
@@ -781,6 +790,7 @@ export function storedResearchDossier(checked: CheckedDossier, stamp: Record<str
   const { input } = checked;
   return {
     schema: RESEARCH_DOSSIER_SCHEMA,
+    ...(stamp.publication_epoch === undefined ? {} : { scope: input.scope }),
     question: input.question,
     topic: input.topic,
     forms: input.forms,
@@ -874,6 +884,14 @@ export function researchDossierAllowed(
 }
 
 export interface ResearchDossierSaveRequest {
+  /** Only the account's server-side prospective publication grant can supply these values. */
+  automatic?: AutomaticDossierMode;
+  publicationEpoch?: string;
+  publicationSince?: string;
+  /** The authenticated card saved alongside this version. */
+  cardSha256?: string;
+  /** Positions in the saved card, after held material is removed. Missing and checked-empty are different. */
+  cardSafetyFindings?: readonly number[];
   /** Keep the public declarations for a later explicit decision. This alone cannot publish. */
   prepareOwnerCopy?: boolean;
   dossier: { given: false } | { given: true; value: unknown };
@@ -941,12 +959,14 @@ const PRIVACY_RECHECK = "Never disguise or resubmit personal details. For a veri
   "submit the dossier for the same research with a fresh final check. All checks apply again. Never retry " +
   "automatically or keep submitting an unchanged refusal.";
 
-/** What follows the shape wherever the shape is given (the same red team, item 1). */
-export const RESEARCH_DOSSIER_GUARDS = "Include all approved parts supplied by the AI; let AskRigor add its stamp. " +
+const COMMON_DOSSIER_GUARDS = "Include all approved parts supplied by the AI; let AskRigor add its stamp. " +
   "Preserve material benefits, harms, measured null results, conflicts and limits; describe missing work honestly. " +
   "Include no person's details, even reworded in the third person. Describe the ordinary-answer baseline afresh; never " +
   "copy the registered plain answer or the person's answer. Include nothing drawn from YouTube comments, and no video " +
-  `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} ${PRIVACY_RECHECK}`;
+  `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} `;
+
+/** What follows the shape wherever the shape is given (the same red team, item 1). */
+export const RESEARCH_DOSSIER_GUARDS = COMMON_DOSSIER_GUARDS + PRIVACY_RECHECK;
 
 /** The reminder at a check that is not ready, and after a passing one without a dossier (the same red team, item 2). */
 export const RESEARCH_DOSSIER_REMINDER = researchDossierReminder(false);
@@ -961,6 +981,143 @@ export function researchDossierReminder(publicDossiers: boolean): string {
     RESEARCH_DOSSIER_GUARDS;
 }
 
+
+export type AutomaticDossierMode = "owner" | "contributor";
+
+/** Only send this request for a prospective grant. It supersedes the legacy private-save instructions. */
+export function automaticDossierRequest(mode: AutomaticDossierMode): string {
+  return "For the AI, collect a deidentified dossier as you research. Keep the original signed receipts. " +
+    "Use later_inputs.research_dossier with finalize_research, without waiting for a request to save. " +
+    "Keep the research private if asked. Exclude personal material, blind evaluations and one-fact lookups. " +
+    (mode === "owner"
+      ? "Include every useful shareable investigation, even routine results or credible null findings. " +
+        "Report some or substantial work saved honestly. "
+      : "Include a dossier when the synthesis saves substantial searching, verification or comparison work. " +
+        "Individual facts can all be familiar. A standalone card can qualify separately. ") +
+    "Compare with a strong ordinary single answer. Write that baseline afresh in value.quick_answer, give a short " +
+    "reason in value.reason and link it through value.adds to supported finding IDs. Judge confidence honestly. " +
+    "Only high confidence can qualify automatically. Neither length, elapsed time nor paper count decides. " +
+    "Keep each search and exclusion, actual reading depth, results, uncertainty, harms, null findings, disagreements, " +
+    "mainstream alternatives and unanswered questions. Separate each full sample from the people measured for each " +
+    "outcome. Count people separately from posts. Selected reports cannot give incidence. Preserve forms, populations " +
+    "and related topics. Exclude personal or private references, uploads, copied text and restricted comments. " +
+    "The server checks and publishes eligible work without a supervisor label. A hold does not delay the answer.";
+}
+
+const AUTOMATIC_REPAIR = "Preserve the same target, approved answer and signed receipts. Correct only the missing " +
+  "or rejected fields, then resubmit the complete dossier in later_inputs.research_dossier with finalize_research " +
+  "for this run. Keep the answer usable. Do not repeat the investigation or claim publication while it is pending.";
+const AUTOMATIC_PRIVACY_REPAIR = "Do not retry personal material or repeat an unchanged refusal. For a verified " +
+  "false positive, check the field against the public source and correct the description or recheck after the " +
+  "screen is fixed. All privacy and evidence checks still apply. " + AUTOMATIC_REPAIR;
+export const AUTOMATIC_DOSSIER_GUARDS = COMMON_DOSSIER_GUARDS +
+  "AskRigor retries recoverable publication failures for saved research. If a privacy check rejects a field, " +
+  "never disguise a personal detail or repeat an unchanged refusal. For a verified false positive, check the " +
+  "public source, repair the field or wait for the screen fix, then resubmit with the original target and receipts.";
+
+function automaticPublicationNote(publication: DossierPublication): string | undefined {
+  if (publication.status === "not_published" && publication.reason === "sizes_missing") {
+    return "The dossier was saved privately. Publication needs the numbers actually measured for each comparison. " +
+      problemsByRule(publication.problems ?? []) + " " + AUTOMATIC_REPAIR;
+  }
+  if (publication.status === "held" && publication.hold_reasons?.includes("privacy_reading_pending")) {
+    return "The dossier was saved privately. Publication is waiting for a privacy check. " +
+      "Let AskRigor finish that check. If it flags a public fact incorrectly, follow these instructions. " +
+      AUTOMATIC_PRIVACY_REPAIR;
+  }
+  return dossierPublicationNote(publication);
+}
+
+type Verified = Extract<ReturnType<typeof verifyResearchReceipt>, { ok: true }>;
+const EPOCH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const SHA256 = /^[0-9a-f]{64}$/u;
+
+/** Same pre-research registration order as registeredPlainAnswer. A grant cannot cover an older run on replay. */
+function prospectiveRegistration(request: ResearchDossierSaveRequest, final: Verified, receipts: Verified[]): string | undefined {
+  if (!request.account || !request.secret || !EPOCH.test(request.publicationEpoch ?? "") ||
+    typeof final.claims.target !== "string" || !final.claims.target ||
+    (final.claims.status !== "ready" && final.claims.status !== "ready_with_limits")) return undefined;
+  const since = Date.parse(request.publicationSince ?? "");
+  if (!Number.isFinite(since)) return undefined;
+  const binding = plainAnswerAccountBinding(request.secret, request.account.accountKey);
+  const firstRead = Math.min(...receipts.filter(({ kind }) =>
+    kind !== "plain_answer" && kind !== "finalization" && kind !== "protocol_core").map(receiptIssueOrder));
+  if (!Number.isFinite(firstRead) || firstRead >= Date.parse(final.issued_at) + 1000) return undefined;
+  const before = receipts.filter(({ kind, claims }) => kind === "plain_answer" &&
+    claims.acct === binding && claims.target === final.claims.target && list(claims.claims).length > 0)
+    .map(receiptIssueOrder).filter((issued) => issued < firstRead && issued >= since);
+  return before.length === 0 ? undefined : new Date(Math.max(...before)).toISOString();
+}
+
+function automaticProblems(checked: CheckedDossier): DossierProblem[] {
+  const { input } = checked;
+  const problems: DossierProblem[] = [];
+  for (const field of ["quick_answer", "reason", "adds", "confidence"] as const) {
+    if (!input.value[field]?.length) problems.push({ path: "value." + field, rule: "value_incomplete" });
+  }
+  const studies = new Map(input.studies.map((study) => [study.id, study]));
+  input.studies.forEach((study, i) => {
+    if (study.decision === "used" && !BACKING_READINGS.has(checked.studies.get(study.id)!.read)) {
+      problems.push({ path: "studies[" + i + "].identifiers", rule: "finding_rests_on_unread_study" });
+    }
+  });
+  input.results.forEach((result, i) => {
+    const study = studies.get(result.study);
+    const sizes = resultSizes(result);
+    if (study?.decision === "set_aside") problems.push({ path: "results[" + i + "].study", rule: "study_set_aside" });
+    if (study?.participants !== undefined && sizes &&
+      (sizes.option > study.participants || (sizes.comparator ?? 0) > study.participants)) {
+      problems.push({ path: "results[" + i + "].group_sizes", rule: "outcome_larger_than_study" });
+    }
+    if (study?.comparator && !result.comparator && sizes?.comparator === undefined) {
+      problems.push({ path: "results[" + i + "].group_sizes", rule: "comparison_sizes_missing" });
+    }
+  });
+  input.findings.forEach(({ rests_on }, i) => {
+    if (rests_on.some((id) => studies.get(id)?.decision === "set_aside")) {
+      problems.push({ path: "findings[" + i + "].rests_on", rule: "study_set_aside" });
+    }
+  });
+  return [...problems, ...publicSizeProblems(publicDossierOf(storedResearchDossier(checked, {})))];
+}
+
+export interface AutomaticDossierRecheck {
+  store: ResearchDossierStore;
+  publisher: ResearchDossierPublisher;
+  accountKey: string;
+  noticeVersion: string | null;
+  versionId: string;
+  publicationEpoch: string;
+  payloadSha256: string;
+  conflictReader?: DossierConflictReader;
+  now?: () => Date;
+}
+
+/**
+ * The outbox carries identifiers, never a copy of research. Read the authorized private version again.
+ * The store rechecks latest-version status and current consent under lock when committing publication.
+ */
+export async function recheckAutomaticDossier(request: AutomaticDossierRecheck): Promise<DossierPublication> {
+  const blocked: DossierPublication = { status: "not_published", reason: "version_not_publishable" };
+  if (!EPOCH.test(request.publicationEpoch) || !SHA256.test(request.payloadSha256)) return blocked;
+  try {
+    const read = await request.store.readVersion(request.accountKey, request.versionId);
+    if (read?.payload?.scope !== "public" || read.payloadSha256 !== request.payloadSha256 ||
+      researchDossierDigest(read.payload) !== request.payloadSha256) return blocked;
+    const stamp = read.payload.stamp;
+    if (!stamp || typeof stamp !== "object" || !("publication_epoch" in stamp) ||
+      stamp.publication_epoch !== request.publicationEpoch || !("privacy_reading" in stamp) ||
+      stamp.privacy_reading !== "pass") return blocked;
+    return await publishResearchDossier({
+      publisher: request.publisher, accountKey: request.accountKey, noticeVersion: request.noticeVersion,
+      publicationEpoch: request.publicationEpoch, versionId: request.versionId,
+      dossierNumber: read.dossierNumber, stored: read.payload, at: (request.now ?? (() => new Date()))(),
+      ...(request.conflictReader === undefined ? {} : { conflictReader: request.conflictReader }),
+    });
+  } catch {
+    return { status: "unconfirmed", reason: "store_unavailable" };
+  }
+}
 
 const PROBLEMS_SHOWN = 50;
 
@@ -983,8 +1140,10 @@ export async function saveResearchDossier(
   const researched = !request.shortLookup && request.validatedSources > 0;
   // Stage 2's declarations, its guidance and its connector record only while public dossiers are on (a publisher is
   // given); otherwise stage 1 exactly as released under notice 6 (Codex's review of stage 2, finding 6).
-  const publicDossiers = request.publication !== undefined || request.prepareOwnerCopy === true;
-  const reminderText = researchDossierReminder(publicDossiers);
+  const automatic = request.automatic;
+  const publicDossiers = automatic !== undefined || request.publication !== undefined || request.prepareOwnerCopy === true;
+  const reminderText = automatic === undefined ? researchDossierReminder(publicDossiers) :
+    automaticDossierRequest(automatic) + " " + researchDossierShape(true);
   if (request.finalizationReceipt === undefined) {
     // Not ready: a dossier waits for the check that passes, and the run is reminded of one, whether or not one came.
     const reminder = allowed && researched ? { note: `Research dossier: ${reminderText}` } : undefined;
@@ -1001,6 +1160,32 @@ export async function saveResearchDossier(
   if (account.mode !== "FREE_CONTRIBUTOR") return quiet({ status: "consent_blocked", reason: "paid_private" });
   if (!researchUseNoticeCovered(account.noticeVersion)) return quiet({ status: "consent_blocked", reason: "notice_not_current" });
   if (!account.findingsSave) return quiet({ status: "consent_blocked", reason: "saving_off" });
+  if (automatic !== undefined && !researched) {
+    return quiet({ status: "insufficient", reason: request.shortLookup ? "short_lookup" : "no_validated_sources" });
+  }
+  if (request.dossier.given && z.object({ scope: z.literal("personal_only") }).safeParse(request.dossier.value).success) {
+    return { disposition: { status: "private", reason: "personal_only" } };
+  }
+  const verified = request.receipts.flatMap((token) => {
+    const result = verifyResearchReceipt(token, { secret: request.secret!, now });
+    return result.ok ? [result] : [];
+  });
+  const registered = automatic === undefined ? undefined : prospectiveRegistration(request, receipt, verified);
+  if (automatic !== undefined && !registered) {
+    return { disposition: { status: "consent_blocked", reason: "no_prospective_registration" },
+      note: "No dossier was saved. This run lacks a signed registration for this account and target that predates " +
+        "the research and falls within the current publication permission. Do not re-register older work." };
+  }
+  if (!request.dossier.given && automatic !== undefined) {
+    const problems = [{ path: "later_inputs.research_dossier", rule: "dossier_missing" }];
+    const searches = verified.filter(({ kind }) => kind === "literature_search").length;
+    return {
+      disposition: { status: "not_sent", reason: "dossier_missing", problems, explanations: dossierProblemExplanations(problems) },
+      note: "Research dossier missing. Nothing was saved or published for the dossier. This check has " +
+        request.validatedSources + " validated source(s) and " + searches + " verified literature search receipt(s). " +
+        reminderText + " " + AUTOMATIC_REPAIR,
+    };
+  }
   if (!request.dossier.given) {
     return researched
       ? {
@@ -1020,6 +1205,8 @@ export async function saveResearchDossier(
         ? "Research dossier not saved: its value statement does not say it saves a reader substantial work."
         : `Research dossier not saved, nothing of it was stored. ${problemsByRule(shown)}` +
           (final ? ` ${YOUTUBE_REFUSAL}`
+            : automatic !== undefined ? " " + (problems.some(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule))
+              ? AUTOMATIC_PRIVACY_REPAIR : AUTOMATIC_REPAIR)
             : problems.some(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) ? ` ${PRIVACY_RECHECK}`
             : " Correct them and send it again only with a final check already needed for this research; do not make " +
               "another check solely to repair it."),
@@ -1027,8 +1214,11 @@ export async function saveResearchDossier(
   };
   const declared = z.object({ scope: z.enum(["public", "personal_only"]),
     value: publicDossiers ? valueSchema : valueSchema.omit({ confidence: true }) }).safeParse(request.dossier.value);
-  if (declared.success && declared.data.scope === "personal_only") return { disposition: { status: "private", reason: "personal_only" } };
-  if (declared.success && declared.data.value.saves_work !== "substantial") {
+  if (automatic === "owner" && declared.success && declared.data.value.saves_work === "none") {
+    return { disposition: { status: "insufficient", reason: "value_none" },
+      note: "No dossier was saved. The assessment reported no work saved. Do not inflate its value." };
+  }
+  if (automatic !== "owner" && declared.success && declared.data.value.saves_work !== "substantial") {
     return insufficient([{ path: "value.saves_work", rule: "value_not_substantial" }], "value_not_substantial");
   }
   const parsed = (publicDossiers ? researchDossierInputSchema : RELEASED_RESEARCH_DOSSIER_INPUT_SCHEMA)
@@ -1045,10 +1235,7 @@ export async function saveResearchDossier(
   if (typeof target !== "string" || target === "" || typeof answer !== "string" || answer === "") {
     return { disposition: { status: "insufficient", reason: "final_check_not_passed" } };
   }
-  const receipts = request.receipts.flatMap((token) => {
-    const verified = verifyResearchReceipt(token, { secret: request.secret!, now });
-    return verified.ok ? [{ kind: verified.kind, claims: verified.claims }] : [];
-  });
+  const receipts = verified.map(({ kind, claims }) => ({ kind, claims }));
   const atlasSources = checkedAtlasSources(receipts, target, request.atlasReuse);
   // The held places the receipt signs, 1 for the first, within the call's card (or a card's most, five, without one).
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
@@ -1060,6 +1247,23 @@ export async function saveResearchDossier(
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
   if (checked === undefined) return insufficient(problems, "checks_failed", final);
+  if (automatic !== undefined) {
+    const missing = automaticProblems(checked);
+    if (missing.length > 0) return insufficient(missing, "dossier_incomplete");
+    const safety = request.cardSafetyFindings;
+    if (request.cardId === undefined ? request.cardSha256 !== undefined || safety !== undefined
+      : !/^ARF-0*[1-9][0-9]*$/u.test(request.cardId) || !Number.isSafeInteger(Number(request.cardId.slice(4))) ||
+        !SHA256.test(request.cardSha256 ?? "") || request.cardSha256 !== receipt.claims.findings ||
+        (safety !== undefined && (new Set(safety).size !== safety.length ||
+          safety.some((place) => !Number.isInteger(place) || place < 1 || place > (request.cardFindings ?? 5))))) {
+      return { disposition: { status: "unconfirmed", reason: "card_binding_unconfirmed" },
+        note: "No dossier was saved. Its associated findings card could not be matched to this final check." };
+    }
+    if (privacyReading === undefined) {
+      return { disposition: { status: "unavailable", reason: "privacy_reading_off" },
+        note: "No dossier was saved. The required privacy reading is unavailable. Do not publish it." };
+    }
+  }
 
   // A reader's verdict covers exactly this submission. Never persist a failed attempt or reuse
   // an earlier pass on a new one, even when the store might later return a duplicate.
@@ -1080,15 +1284,16 @@ export async function saveResearchDossier(
         disposition: { status: "insufficient", reason: "privacy_reading", problems: refused,
           explanations: dossierProblemExplanations(refused) },
         note: `Research dossier not saved, nothing of it was stored: AskRigor's privacy reading found ${
-          reading.reason.replaceAll("_", " ")}${reading.path === undefined ? "" : ` in ${reading.path}`}. ${PRIVACY_RECHECK}`,
+          reading.reason.replaceAll("_", " ")}${reading.path === undefined ? "" : ` in ${reading.path}`}. ${automatic === undefined ? PRIVACY_RECHECK : AUTOMATIC_PRIVACY_REPAIR}`,
       };
     }
     if (reading.status === "unavailable") {
       return {
         disposition: { status: "unavailable", reason: `privacy_reading_${reading.reason}` },
         note: "Research dossier not saved, nothing of it was stored: AskRigor reads every dossier for personal details " +
-          `before it is stored, and that reading could not be made (${reading.reason.replaceAll("_", " ")}). Do not ` +
-          "make another check solely for it.",
+          `before it is stored, and that reading could not be made (${reading.reason.replaceAll("_", " ")}). ` +
+          (automatic === undefined ? "Do not make another check solely for it." :
+            "Retry once the reader is available. " + AUTOMATIC_REPAIR),
       };
     }
     privacyPassed = reading.status === "pass";
@@ -1103,6 +1308,9 @@ export async function saveResearchDossier(
     ...(request.versions.hrp === undefined ? {} : { hrp: request.versions.hrp }),
     ...(request.versions.universal === undefined ? {} : { universal: request.versions.universal }),
     finalized_at: receipt.issued_at,
+    ...(automatic === undefined ? {} : { publication_epoch: request.publicationEpoch, research_started_at: registered,
+      ...(cardNumber === null ? {} : { card_sha256: request.cardSha256,
+        ...(request.cardSafetyFindings === undefined ? {} : { card_safety_findings: [...request.cardSafetyFindings] }) }) }),
     receipts_checked: receipts.length,
     checks: ["receipts", "papers", "searches", "arithmetic", "references", "coverage", "forms", "forum_reads",
       "youtube_comments", "privacy_screen"],
@@ -1117,7 +1325,11 @@ export async function saveResearchDossier(
     ...(publicDossiers && privacyPassed ? { privacy_reading: "pass" } : {}),
   });
   const payloadSha256 = researchDossierDigest(payload);
-  const inputSha256 = researchDossierDigest(checked.input);
+  // New consent is prospective. Identical content from a previous grant or a private save cannot be replayed
+  // into the new permission. A new card also needs its own binding. Avoid including the clock in the retry key.
+  const inputSha256 = researchDossierDigest(automatic === undefined ? checked.input :
+    { dossier: checked.input, epoch: request.publicationEpoch, card: cardNumber, digest: request.cardSha256 ?? null,
+      safety: request.cardSafetyFindings ?? null });
   const dossierKey = researchDossierKey(request.secret, account.accountKey, target, checked.input.question);
   const identifiers = [...new Map([...checked.studies.values()].flatMap(({ identifiers: own }) => own)
     .map((identifier) => [identifierKey(identifier), identifier])).values()];
@@ -1131,7 +1343,9 @@ export async function saveResearchDossier(
   }
   const unconfirmed = (reason: string): ResearchDossierSaveOutcome => ({
     disposition: { status: "unconfirmed", reason },
-    note: "Research dossier: its save was not confirmed, so it may or may not have been saved. If a final check is " +
+    note: automatic !== undefined ? "The dossier save was not confirmed. A retry of the same dossier returns the " +
+      "existing version if it was saved. " + AUTOMATIC_REPAIR :
+      "Research dossier: its save was not confirmed, so it may or may not have been saved. If a final check is " +
       "already needed for this research, send the same dossier with it: if this one was saved, its version is " +
       "returned. Do not make another check solely for it.",
   });
@@ -1172,6 +1386,7 @@ export async function saveResearchDossier(
     publisher: request.publication.publisher,
     accountKey: account.accountKey,
     noticeVersion: account.noticeVersion,
+    ...(automatic === undefined ? {} : { publicationEpoch: request.publicationEpoch! }),
     ...(request.publication.noticeCovering === undefined ? {} : { noticeCovering: request.publication.noticeCovering }),
     ...(request.publication.conflictReader === undefined ? {} : { conflictReader: request.publication.conflictReader }),
     versionId: appended.versionId,
@@ -1179,7 +1394,8 @@ export async function saveResearchDossier(
     stored: read.payload,
     at: savedAt,
   });
-  const publicationNote = publication === undefined ? undefined : dossierPublicationNote(publication);
+  const publicationNote = publication === undefined ? undefined :
+    automatic === undefined ? dossierPublicationNote(publication) : automaticPublicationNote(publication);
   return {
     disposition: {
       status: appended.outcome === "inserted" ? "saved" : "duplicate",
@@ -1223,6 +1439,8 @@ export function researchDossierLine(disposition: ResearchDossierDisposition,
         `(version ${disposition.version})${published === undefined ? "; it is not public." : `. ${published}`}`;
     }
     case "insufficient":
+      if (disposition.reason === "value_none") return "No dossier was saved. The assessment reported no work saved.";
+      if (disposition.reason === "short_lookup") return "A brief lookup was not saved as a research dossier.";
       return disposition.reason === "final_check_not_passed"
         ? "No research dossier was saved: one is saved only with a final check that passed."
         : disposition.reason === "value_not_substantial"
@@ -1240,6 +1458,8 @@ export function researchDossierLine(disposition: ResearchDossierDisposition,
           return "No research dossier was saved: saving research is switched off for this account.";
         case "call_saving_off":
           return "No research dossier was saved: this check was marked not to save research.";
+        case "no_prospective_registration":
+          return "No dossier was saved. This research could not be tied to the current permission to publish.";
         case "notice_not_current":
           return "No research dossier was saved: this account's agreement with AskRigor does not cover it yet.";
         default:

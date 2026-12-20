@@ -158,6 +158,7 @@ export interface DossierDisagreementView {
 }
 
 export interface DossierTopicModel {
+  excludeFromSearch?: boolean;
   topicKey: string;
   name: string;
   otherNames: string[];
@@ -181,6 +182,7 @@ export interface DossierTopicModel {
 }
 
 export interface DossierPageModel {
+  excludeFromSearch?: boolean;
   shown: ShownDossier;
   ranked: DossierRankItem[];
   forms: Array<{ form: string | null; findings: DossierRankItem[] }>;
@@ -192,7 +194,7 @@ export interface DossierPageModel {
 }
 
 /** A shown copy whose payload reads as a public dossier and passes the pages' last check; else left out. */
-function shownOf(copy: PublicDossierCopy): ShownDossier | undefined {
+export function shownOf(copy: PublicDossierCopy): ShownDossier | undefined {
   const dossier = readPublicDossier(copy.payload);
   return dossier === undefined || dossier.topic.key !== copy.topicKey || !rowPassesPageGuard(dossier)
     ? undefined : { copy, dossier };
@@ -302,7 +304,9 @@ async function relatedTopics(source: PublicDossierPageSource, topicKey: string, 
       .flatMap((copy) => shownOf(copy) ?? []));
   }
   const names = new Map<string, string>();
-  for (const { dossier } of all) if (!names.has(dossier.topic.key)) names.set(dossier.topic.key, dossier.topic.name);
+  for (const { dossier, copy } of all) {
+    if (copy.excludeFromSearch === false && !names.has(dossier.topic.key)) names.set(dossier.topic.key, dossier.topic.name);
+  }
   const wanted = new Map<string, DossierRelatedTopic["why"]>();
   for (const key of declared) wanted.set(key, "declared");
   const ownIds = new Set(own.flatMap(({ dossier }) => [...identityKeys(dossier)]));
@@ -331,7 +335,7 @@ async function relatedTopics(source: PublicDossierPageSource, topicKey: string, 
  * numbers, for what each line opens onto.
  */
 async function topicGlance(source: PublicDossierPageSource, topicKey: string):
-  Promise<{ glance: DossierRankItem[]; dossiers: number; every: boolean }> {
+  Promise<{ glance: DossierRankItem[]; dossiers: number; every: boolean; excludeFromSearch: boolean }> {
   const keys: DossierRankKey[] = [];
   const seen = new Set<string>();
   let every = true;
@@ -365,7 +369,8 @@ async function topicGlance(source: PublicDossierPageSource, topicKey: string):
     return shown === undefined || finding?.id !== key.finding.id ? [] : [{ ...key, dossier: shown.dossier, finding,
       accepted: shown.copy.accepted }];
   });
-  return { glance, dossiers: seen.size, every };
+  return { glance, dossiers: seen.size, every,
+    excludeFromSearch: [...whole.values()].some(({ copy }) => copy.excludeFromSearch !== false) };
 }
 
 /** One page of a topic's shown dossiers, ranked, read by the topic's key; undefined when none shows there. */
@@ -381,6 +386,7 @@ export async function loadDossierTopic(source: PublicDossierPageSource, topicKey
     ({ publicNumber: copy.publicNumber, dossier, shownAt: copy.shownAt, accepted: copy.accepted }))));
   const across = await topicGlance(source, topicKey);
   const newest = dossiers[0]!.dossier;
+  const known = [...dossiers, ...await conflictPartnersOf(source, dossiers)];
   const forms = [...new Map(dossiers.flatMap(({ dossier }) => dossier.forms)
     .map((form) => [form.toLocaleLowerCase("en"), form])).values()];
   return {
@@ -394,7 +400,8 @@ export async function loadDossierTopic(source: PublicDossierPageSource, topicKey
     glanceAcross: { dossiers: across.dossiers, every: across.every },
     ranked,
     forms: byForm(ranked, forms),
-    disagreements: disagreementsAmong(dossiers, [...dossiers, ...await conflictPartnersOf(source, dossiers)]),
+    disagreements: disagreementsAmong(dossiers, known),
+    excludeFromSearch: across.excludeFromSearch || known.some(({ copy }) => copy.excludeFromSearch !== false),
     related: await relatedTopics(source, topicKey, dossiers, cardTopicLabel),
   };
 }
@@ -410,15 +417,19 @@ export async function loadDossierPage(source: PublicDossierPageSource, publicNum
     shownAt: shown.copy.shownAt, accepted: shown.copy.accepted }]));
   const read = await source.listShown({ topicKeys: [shown.copy.topicKey], limit: TOPIC_COMPARED });
   const onTopic = read.flatMap((other) => other.publicNumber === publicNumber ? [] : shownOf(other) ?? []);
+  const known = [shown, ...onTopic,
+    ...(await conflictPartnersOf(source, [shown])).filter(({ copy }) => !onTopic.some((other) =>
+      other.copy.publicNumber === copy.publicNumber))];
+  const disagreements = disagreementsAmong([shown, ...onTopic], known)
+    .filter(({ left, right }) => left.publicNumber === publicNumber || right.publicNumber === publicNumber);
+  const displayed = new Set([publicNumber, ...disagreements.flatMap(({ left, right }) => [left.publicNumber, right.publicNumber])]);
   return {
     shown,
     ranked,
     forms: byForm(ranked, shown.dossier.forms),
     history: await source.history([publicNumber]),
-    disagreements: disagreementsAmong([shown, ...onTopic], [shown, ...onTopic,
-      ...(await conflictPartnersOf(source, [shown])).filter(({ copy }) => !onTopic.some((other) =>
-        other.copy.publicNumber === copy.publicNumber))])
-      .filter(({ left, right }) => left.publicNumber === publicNumber || right.publicNumber === publicNumber),
+    disagreements,
+    excludeFromSearch: known.some(({ copy }) => displayed.has(copy.publicNumber) && copy.excludeFromSearch !== false),
     comparedAll: read.length < TOPIC_COMPARED,
     related: await relatedTopics(source, shown.copy.topicKey, [shown], cardTopicLabel),
   };
@@ -546,7 +557,7 @@ const CHECK_WORDS: Readonly<Record<string, string>> = {
 const NOT_CHECKED_WORDS: Readonly<Record<string, string>> = {
   papers_support_claims: "that each paper says what a finding claims: the researching AI’s reading",
   figures_match_papers: "that each figure matches its paper",
-  value_judgement: "that it saves a reader substantial work: the researching AI’s own judgement",
+  value_judgement: "how much work this saves a reader, as estimated by the researching AI",
 };
 const COVERAGE_WORDS: Readonly<Record<string, string>> = {
   benefits: "Benefits", harms: "Harms", null_results: "Results showing no effect", conflicts: "Conflicting results",
@@ -790,7 +801,7 @@ export function dossierTopicSection(model: DossierTopicModel, size: DossierPageS
   const pageOf = (page: number) => page === 1 ? topicPath(model.topicKey) : `${topicPath(model.topicKey)}?page=${page}`;
   const paged = model.page > 1 || model.more;
   const unchecked = unreviewed(model);
-  return html`<section class="dossier-section" aria-labelledby="dossiers-heading"${unchecked ? html` data-nosnippet` : ""}>
+  return html`<section class="dossier-section" aria-labelledby="dossiers-heading"${unchecked || model.excludeFromSearch ? html` data-nosnippet` : ""}>
 <h2 id="dossiers-heading">Research dossiers: main points at a glance</h2>
 ${statusBadge(!unchecked)}
 <p class="meta">${DOSSIER_ORDER_LINE} Open a line for what it rests on.</p>
@@ -818,7 +829,7 @@ export function renderDossierTopicPage(model: DossierTopicModel, reader?: AtlasP
   size: DossierPageSize = {}): string {
   return page({
     path: model.page === 1 ? topicPath(model.topicKey) : `${topicPath(model.topicKey)}?page=${model.page}`,
-    noindex: model.dossiers.every(({ copy }) => !copy.accepted),
+    noindex: model.excludeFromSearch === true || model.dossiers.every(({ copy }) => !copy.accepted),
     reader,
     title: `${model.name}${model.page === 1 ? "" : `, research dossiers page ${model.page}`} | AskRigor Atlas`,
     description: `Research dossiers about ${model.name} in the AskRigor Atlas: main points first, every study a click away.`,
@@ -862,12 +873,12 @@ export function renderDossierPage(model: DossierPageModel, reader?: AtlasPageRea
   const comparisons = dossier.results.filter(resultCompares).length;
   return page({
     path: dossierPagePath(copy.publicNumber),
-    noindex: !copy.accepted,
+    noindex: !copy.accepted || copy.excludeFromSearch !== false || model.excludeFromSearch === true,
     reader,
     title: `${dossier.topic.name}: research dossier ${copy.publicNumber} | AskRigor Atlas`,
     description: `A research dossier about ${dossier.topic.name}: main points first, then every study, result and check.`,
     body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${topicPath(dossier.topic.key)}">${dossier.topic.name}</a></p>
-<div${copy.accepted ? "" : html` data-nosnippet`}>
+<div${copy.accepted && copy.excludeFromSearch === false && !model.excludeFromSearch ? "" : html` data-nosnippet`}>
 <h1>${dossier.question}</h1>
 ${statusBadge(copy.accepted)}
 <p class="lede">Research dossier ${copy.publicNumber}, version ${copy.versionNumber}, shown ${dayOf(copy.shownAt)}: ${

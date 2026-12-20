@@ -1,0 +1,128 @@
+import { readFile } from "node:fs/promises";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { RESEARCH_USE_NOTICE_VERSION, researchAccountKeyForSubject } from "@askrigor/evidence-repository";
+import { freeUseNoticePage } from "../apps/research-mcp/src/account-terms/pages.js";
+import {
+  DOSSIER_CONSENT_NOTICE as notice, DOSSIER_CONSENT_PATH as path, type DossierConsentStore,
+} from "../apps/research-mcp/src/atlas/dossier-consent-pages.js";
+import { NOT_CHECKED_LABEL } from "../apps/research-mcp/src/atlas/page-data.js";
+import { ACCOUNT_PATH } from "../apps/research-mcp/src/atlas/pages.js";
+import {
+  closeAtlasServers, fixture, OTHER_SUBJECT, SUBJECT, tokenFor,
+} from "./helpers/atlas-participation-fixture.js";
+
+afterEach(closeAtlasServers);
+
+type Permission = NonNullable<Awaited<ReturnType<DossierConsentStore["publicationConsent"]>>>;
+const epoch = "6175cdaf-dc8d-4c53-a09c-41dee7575c33";
+const off: Permission = { route: "off", epoch: null };
+const on: Permission = { route: "contributor", epoch };
+const allow = (csrf: string) => ({ csrf, notice, decision: "allow", agree: "yes" });
+
+describe("optional prospective dossier publication", () => {
+  it("keeps v6 sign-in separate and links to the opt-in and withdrawal notice", async () => {
+    expect(RESEARCH_USE_NOTICE_VERSION).toBe("free-contributor-v6-2026-11-15");
+    expect(notice).toBe("free-contributor-v7-2026-12-20");
+    const page = freeUseNoticePage({ action: "/account/terms", fields: [], noticeVersion: RESEARCH_USE_NOTICE_VERSION });
+    expect(page).toContain("Accepting this notice does not authorize public research dossiers.");
+    expect(page).toContain("https://askrigor.com/atlas/account#dossier-sharing");
+    expect(page).not.toContain(notice);
+    const privacy = await readFile(new URL("../site/privacy/index.html", import.meta.url), "utf8");
+    expect(privacy).toContain("Earlier private records stay private.");
+    expect(privacy).toContain("remove unreviewed automatic dossiers");
+    expect(privacy).toContain(NOT_CHECKED_LABEL);
+  });
+
+  it("shows no form without the feature, to signed-out users, or for an ineligible account", async () => {
+    const disabled = await fixture();
+    expect((await disabled.get(ACCOUNT_PATH, await disabled.signIn())).body).not.toContain(path);
+    const publicationConsent = vi.fn(async () => undefined);
+    const setPublicationConsent = vi.fn(async () => undefined);
+    const f = await fixture({ researchDossierConsent: { publicationConsent, setPublicationConsent } });
+    expect((await f.get(ACCOUNT_PATH)).body).not.toContain(path);
+    expect(publicationConsent).not.toHaveBeenCalled();
+    const cookie = await f.signIn();
+    expect((await f.get(ACCOUNT_PATH, cookie)).body).not.toContain(path);
+    expect((await f.post(path, allow("unknown"), { cookie })).status).toBe(403);
+    expect(setPublicationConsent).not.toHaveBeenCalled();
+  });
+
+  it("requires a current session, a current notice and exactly one affirmative choice", async () => {
+    const setPublicationConsent = vi.fn(async () => on);
+    const f = await fixture({ researchDossierConsent: { publicationConsent: async () => off, setPublicationConsent } });
+    const cookie = await f.signIn();
+    const other = await f.signIn(OTHER_SUBJECT);
+    const { body, response } = await f.get(ACCOUNT_PATH, cookie);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const csrf = tokenFor(body, path);
+    expect(body).toContain(`name="notice" value="${notice}"`);
+    expect(body).toContain('type="checkbox" name="agree" value="yes" required>');
+    expect(body).toContain("separate from findings cards");
+    expect(body).toContain(NOT_CHECKED_LABEL);
+    expect(body).toContain("This permission never opens earlier private dossiers.");
+    expect((await f.post(path, allow(csrf), { cookie: other })).status).toBe(403);
+    expect((await f.post(path, allow(csrf), { cookie, origin: "https://other.example" })).status).toBe(403);
+    expect((await f.post(path, { ...allow(csrf), notice: RESEARCH_USE_NOTICE_VERSION }, { cookie })).status).toBe(403);
+    expect((await f.post(path, { csrf, notice, decision: "allow" }, { cookie })).status).toBe(400);
+    expect((await f.post(path, { csrf, notice, decision: "withdraw" }, { cookie })).status).toBe(400);
+    for (const [key, value] of Object.entries(allow(csrf))) {
+      const fields = new URLSearchParams(allow(csrf));
+      fields.append(key, value);
+      const r = await fetch(f.base + path, { method: "POST", redirect: "manual", headers: { origin: f.base, cookie },
+        body: fields });
+      expect([400, 403]).toContain(r.status);
+    }
+    expect(setPublicationConsent).not.toHaveBeenCalled();
+    const res = await f.post(path, allow(csrf), { cookie });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/atlas/account?done=dossier-choice-saved#dossier-sharing");
+    expect(setPublicationConsent).toHaveBeenCalledExactlyOnceWith(
+      researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT), true, notice, null);
+  });
+
+  it.each(["owner", "contributor"] as const)("lets a %s withdraw and refuses stale opt-in after withdrawal", async route => {
+    let current: Permission = off;
+    const setPublicationConsent = vi.fn(async (_key: string, enabled: boolean) => {
+      current = enabled ? { route, epoch } : { route: "off", epoch: "9724ea84-4c16-44cf-ba8e-f373d53176f4" };
+      return current;
+    });
+    const f = await fixture({ researchDossierConsent: { publicationConsent: async () => current, setPublicationConsent } });
+    const cookie = await f.signIn();
+    const original = allow(tokenFor((await f.get(ACCOUNT_PATH, cookie)).body, path));
+    expect((await f.post(path, original, { cookie })).status).toBe(303);
+    const body = (await f.get(ACCOUNT_PATH, cookie)).body;
+    expect(body).toContain("Withdraw permission");
+    expect(body).not.toContain(epoch);
+    expect(body.includes("Your standing instruction")).toBe(route === "owner");
+    const withdraw = { csrf: tokenFor(body, path), notice, decision: "withdraw" };
+    const invalidate = vi.fn();
+    f.signal.subscribe(invalidate);
+    expect((await f.post(path, withdraw, { cookie })).status).toBe(303);
+    expect(invalidate).toHaveBeenCalled();
+    expect(setPublicationConsent).toHaveBeenLastCalledWith(
+      researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT), false, notice, epoch);
+    expect((await f.post(path, original, { cookie })).status).toBe(403);
+    expect((await f.post(path, withdraw, { cookie })).status).toBe(403);
+    expect(setPublicationConsent).toHaveBeenCalledTimes(2);
+  });
+
+  it("never claims success after a failed read, lost reply or concurrent permission change", async () => {
+    const store: DossierConsentStore = {
+      publicationConsent: async () => { throw new Error("read failed"); },
+      setPublicationConsent: async () => undefined,
+    };
+    const f = await fixture({ researchDossierConsent: store });
+    const cookie = await f.signIn();
+    const unavailable = (await f.get(ACCOUNT_PATH, cookie)).body;
+    expect(unavailable).toContain("could not read your publication choice");
+    expect(unavailable).not.toContain(path);
+    store.publicationConsent = async () => off;
+    const fields = allow(tokenFor((await f.get(ACCOUNT_PATH, cookie)).body, path));
+    expect((await f.post(path, fields, { cookie })).status).toBe(409);
+    store.setPublicationConsent = async () => { throw new Error("lost reply"); };
+    const invalidate = vi.fn();
+    f.signal.subscribe(invalidate);
+    expect((await f.post(path, fields, { cookie })).status).toBe(503);
+    expect(invalidate).toHaveBeenCalled();
+  });
+});

@@ -49,6 +49,7 @@ import { PostgresResearchFullCallLogStore } from "./research-full-call-log.js";
 import { PostgresResearchCallRecordStore } from "./research-call-record.js";
 import { PostgresResearchErrorLogStore } from "./research-error-log.js";
 import { PostgresResearchUserCounts } from "./research-user-counts.js";
+import { PostgresDossierPublicationJobs } from "./dossier-publication-jobs.js";
 import { PostgresResearchDossierStore } from "./research-dossiers.js";
 import { PostgresGeminiSignInRowStore } from "./gemini-sign-in-rows.js";
 import { PostgresTermsPageAnswerStore } from "./terms-page-answers.js";
@@ -1351,6 +1352,10 @@ implements ResearchContributorAccessStore {
   }
 
   /** AskRigor#477 stage 1 (owner answer 329a): the private research dossiers, on this store's pool and schema. */
+  dossierPublicationJobs(): PostgresDossierPublicationJobs {
+    return new PostgresDossierPublicationJobs(this.pool, this.schema);
+  }
+
   dossierStore(): PostgresResearchDossierStore {
     return new PostgresResearchDossierStore(this.pool, this.schema, this.reads);
   }

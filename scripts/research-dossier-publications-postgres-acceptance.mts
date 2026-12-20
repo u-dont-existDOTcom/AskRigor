@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 import { Pool } from "pg";
+import { checkDossierJobs } from "./dossier-publication-jobs-acceptance.mts";
+import { DOSSIER_SUPPLEMENT_NOTICE_VERSION as SUPPLEMENT } from "../packages/evidence-repository/src/research-dossiers.js";
 
 import {
   PostgresEvidenceRepository,
@@ -156,13 +158,13 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     checks.push("migration_0040_applied_and_safe_to_run_again");
 
     // No role reads or writes a table; the reader reads only the two views; each function goes to exactly one role.
-    for (const table of ["research_dossier_owner_accounts", "research_dossier_public_notices", "research_dossier_publications",
+    for (const table of ["dossier_publication_jobs", "research_dossier_publication_grants", "research_dossier_owner_accounts", "research_dossier_public_notices", "research_dossier_publications",
       "research_dossier_public_versions", "research_dossier_public_events", "research_dossier_public_generation"]) {
       for (const [pool, role] of [[access, "ACCESS"], [reviewPool, "REVIEW"], [readerPool, "READER"]] as const) {
         await expectDenied(() => pool.query(`SELECT * FROM ${SCHEMA}.${table}`), `${role}_READS_${table.toUpperCase()}`);
       }
     }
-    for (const view of ["research_dossier_public_pages", "research_dossier_public_history", "research_dossier_public_topics",
+    for (const view of ["research_dossier_public_pages", "research_dossier_public_pages_with_search", "research_dossier_public_history", "research_dossier_public_topics",
       "research_dossier_public_changes"]) {
       await readerPool.query(`SELECT * FROM ${SCHEMA}.${view}`);
       await expectDenied(() => access.query(`SELECT * FROM ${SCHEMA}.${view}`), `ACCESS_READS_${view.toUpperCase()}`);
@@ -171,6 +173,17 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const executes = async (role: string, signature: string) => (await admin.query<{ allowed: boolean }>(
       "SELECT has_function_privilege($1, $2, 'EXECUTE') AS allowed", [role, `${SCHEMA}.${signature}`])).rows[0]!.allowed;
     const grants: Record<string, string> = {
+      "lock_verified_dossier_card(uuid, uuid, integer, integer, text)": "askrigor_research_review",
+      "withdraw_paired_dossier_findings()": "none",
+      "claim_dossier_publication_job(uuid)": "askrigor_research_access",
+      "finish_dossier_publication_job(uuid, uuid, text)": "askrigor_research_access",
+      "dossier_publication_job_status()": "askrigor_research_access",
+      "schedule_dossier_publication()": "none",
+      "research_dossier_publication_consent(text)": "askrigor_research_access",
+      "set_research_dossier_publication_consent(text, boolean, text, uuid)": "askrigor_research_access",
+      "research_dossier_publication_route(text, uuid)": "none",
+      "sync_dossier_publication_grant()": "none",
+      "withdraw_automatic_dossier_copies()": "none",
       "inspect_own_research_dossier(text, text, integer)": "askrigor_research_access",
       "publish_own_research_dossier(text, uuid, jsonb, text[], text, text[], timestamptz, text)": "askrigor_research_access",
       "submit_research_dossier_publication(text, uuid, jsonb, text[], text, text[], timestamptz, text)": "none",
@@ -221,10 +234,25 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const hex = (label: string) => createHash("sha256").update(`publication-acceptance:${label}`).digest("hex");
     const digest = (value: unknown) => createHash("sha256").update(stableJson(value)).digest("hex");
     let sequence = 0;
-    const account = async (label: string) => {
+    const grantsForRuns = new Map<string, { epoch: string; started: string }>();
+    const authorizeRun = async (accountKey: string, owner = false) => {
+      const consent = owner ? await dossiers.publicationConsent(accountKey)
+        : await dossiers.setPublicationConsent(accountKey, true, SUPPLEMENT, null);
+      assert(consent?.route === (owner ? "owner" : "contributor") && consent.epoch && consent.since,
+        "MISSING_PROSPECTIVE_GRANT");
+      // Use the database clock. Grant timestamps have microseconds, the signed run has milliseconds.
+      const { started } = (await admin.query<{ started: Date }>(
+        "SELECT clock_timestamp() AS started FROM pg_sleep(0.002)")).rows[0]!;
+      assert(started.getTime() > Date.parse(consent.since), "RUN_DID_NOT_FOLLOW_CONSENT");
+      grantsForRuns.set(accountKey, { epoch: consent.epoch, started: started.toISOString() });
+      return consent.epoch;
+    };
+    const account = async (label: string, optIn = true) => {
       const subject = `auth0|synthetic-publication-${label}`;
       await service.acceptFreeContributor(subject, FREE_AGREEMENT);
-      return { subject, accountKey: service.accountKeyForSubject(subject) };
+      const accountKey = service.accountKeyForSubject(subject);
+      if (optIn) await authorizeRun(accountKey);
+      return { subject, accountKey };
     };
     // A saved record as the server stores it with stage 2 on (storedResearchDossier): private parts beside the public
     // ones, decimals, a null count, curly quotes and accents, a related list with a repeat, its own key and a bad key.
@@ -286,12 +314,17 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     };
     const save = async (accountKey: string, dossierLabel: string, label: string, expected: string | null = null,
       change?: (value: Record<string, any>) => void) => {
-      const payload = storedDossier(label, change);
+      const payload = storedDossier(label, (value) => {
+        const grant = grantsForRuns.get(accountKey);
+        if (grant) Object.assign(value.stamp, { publication_epoch: grant.epoch,
+          research_started_at: grant.started, finalized_at: grant.started, saved_at: grant.started });
+        change?.(value);
+      });
       const appended = await dossiers.append({
         accountKey, dossierKey: hex(`dossier:${dossierLabel}`), threadKey: hex(`thread:${dossierLabel}`),
         requestKey: hex(`request:${label}`), inputSha256: hex(`input:${label}`), payload, payloadSha256: digest(payload),
         cardNumber: null, identifiers: [{ scheme: "pmid", value: "11111111" }], expectedPreviousVersionId: expected,
-        versionId: deterministicUuid(`publication-acceptance:version:${sequence++}`), at: AT,
+        versionId: deterministicUuid(`publication-acceptance:version:${sequence++}`), at: new Date(payload.stamp.saved_at),
       });
       assert(appended.outcome === "inserted", `DOSSIER_APPEND_${label}`);
       savedPayloads.set(appended.versionId, payload);
@@ -317,17 +350,17 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       conflictFindings: conflict.conflictFindings ?? [], at: AT });
     const moderate = (value: Record<string, any>) => { value.value.confidence = "moderate"; };
 
-    // No notice covers public dossiers until v7's release adds it: an active v6 account publishes nothing.
-    const first = await account("first");
-    const v1 = await save(first.accountKey, "one", "one-1");
-    assert((await publisher.publish(await copy(first.accountKey, v1))).outcome === "account_refused",
+    // A v6 account can append privately. It has no grant to publish.
+    const first = await account("first", false);
+    const legacy = await save(first.accountKey, "legacy", "legacy-1");
+    assert((await publisher.publish(await copy(first.accountKey, legacy))).outcome === "account_refused",
       "PUBLISHED_WITHOUT_A_COVERING_NOTICE");
     assert((await pages.listShown({ limit: 10 })).length === 0, "PAGE_SHOWS_WITHOUT_A_COVERING_NOTICE");
     checks.push("nothing_published_while_no_notice_covers_public_dossiers");
 
     // The independent owner path cannot reclassify v6, publish an ordinary or unrelated
     // account's work, approve changed content, or skip public safety checks.
-    const owner = await account("explicit-owner");
+    const owner = await account("explicit-owner", false);
     const ownKey = owner.accountKey;
     const ownVersion = await save(ownKey, "explicit", "explicit-v1", null, (p) => {
       p.topic.key = "explicit-only";
@@ -346,7 +379,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     assert((await readOwn(ownKey))?.digest === ownSha && await readOwn(first.accountKey) === null, "OWNER_INSPECTION");
     assert((await publisher.publish(ownInput)).outcome === "account_refused", "AUTOMATIC_OWNER_PUBLICATION");
     assert((await publisher.publishOwn(ownInput, hex("changed"))).outcome === "version_refused", "OWNER_SHA");
-    assert((await publisher.publishOwn({ ...ownInput, versionId: v1 }, ownSha)).outcome === "version_refused", "OWNER_SCOPE");
+    assert((await publisher.publishOwn({ ...ownInput, versionId: legacy }, ownSha)).outcome === "version_refused", "OWNER_SCOPE");
     assert((await publisher.publishOwn({ ...ownInput, payload: {} }, ownSha)).outcome === "payload_refused", "OWNER_CONTENT");
     for (const field of ["privacy", "living", "undeclared", "sizes"]) {
       const target = await save(ownKey, field, "owner-" + field, null, (p) => {
@@ -371,14 +404,26 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     await save(ownKey, "explicit", "explicit-v2", ownVersion);
     assert(await readOwn(ownKey) === null && (await publisher.publishOwn(ownInput, ownSha)).outcome === "version_refused",
       "OWNER_STALE_REPLAY");
-    assert((await publisher.publish(await copy(first.accountKey, v1))).outcome === "account_refused", "V6_STILL_PRIVATE");
+    assert((await publisher.publish(await copy(first.accountKey, legacy))).outcome === "account_refused", "V6_STILL_PRIVATE");
     await review.decide({ publicNumber: owned.publicNumber, versionNumber: 1, decision: "take_down",
       reason: "End of fixture", at: AT });
     checks.push("only_the_designated_owners_exact_current_dossier_publishes_under_explicit_review");
 
-    // Here only, v6 stands in for the notice v7 that the release would add.
-    await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_public_notices (notice_version, added_at) VALUES ($1, $2)`,
-      [RESEARCH_USE_NOTICE_VERSION, AT]);
+    const never = await dossiers.publicationConsent(first.accountKey);
+    assert(never?.route === "off" && never.epoch === null, "V6_SILENTLY_ENROLLED");
+    assert(await dossiers.setPublicationConsent(first.accountKey, true, RESEARCH_USE_NOTICE_VERSION, null) === undefined,
+      "OLD_SUPPLEMENT_ACCEPTED");
+    const wrongNotice = await access.query(`SELECT * FROM ${SCHEMA}.set_research_dossier_publication_consent(
+      $1, true, $2, NULL)`, [first.accountKey, RESEARCH_USE_NOTICE_VERSION]);
+    assert(wrongNotice.rowCount === 0, "DB_OLD_SUPPLEMENT_ACCEPTED");
+    await authorizeRun(first.accountKey);
+    assert((await publisher.publish(await copy(first.accountKey, legacy))).outcome === "account_refused",
+      "OPT_IN_EXPOSED_THE_ARCHIVE");
+    assert((await admin.query(`SELECT * FROM ${SCHEMA}.research_dossier_public_notices`)).rowCount === 0,
+      "UPGRADED_BASE_NOTICE");
+    const v1 = await save(first.accountKey, "one", "one-1");
+    await checkDossierJobs(admin, access, SCHEMA, v1);
+    checks.push("v7_supplement_is_prospective_and_legacy_versions_stay_private");
     const published = await publisher.publish(await copy(first.accountKey, v1));
     assert(published.outcome === "published" && published.state === "shown" && /^D-1\d{3,}$/u.test(published.publicNumber),
       "FIRST_PUBLISH_WRONG");
@@ -386,7 +431,8 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     assert(replay.outcome === "replayed" && replay.publicNumber === published.publicNumber, "PUBLISH_REPLAY_WRONG");
     const shown = await pages.listShown({ topicKeys: ["synthetic-topic"], limit: 10 });
     assert(shown.length === 1 && shown[0]!.publicNumber === published.publicNumber && !shown[0]!.accepted &&
-      !Object.hasOwn(shown[0]!, "origin"), "READER_VIEW_WRONG");
+      shown[0]!.excludeFromSearch === false && !Object.hasOwn(shown[0]!, "origin") && !JSON.stringify(shown).includes(grantsForRuns.get(first.accountKey)!.epoch),
+      "READER_VIEW_WRONG");
     const readerColumns = await readerPool.query(`SELECT * FROM ${SCHEMA}.research_dossier_public_pages LIMIT 1`);
     assert(readerColumns.fields.every(({ name }) => !/origin|account|dossier_number|privacy|hold/u.test(name)),
       "READER_VIEW_EXPOSES_PRIVATE_COLUMNS");
@@ -722,6 +768,10 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       WHERE public_number = $1`, [namedCopy.publicNumber]), /RESEARCH_DOSSIER_PUBLIC_VERSION_IMMUTABLE/u,
     "NAMED_DECISION_CHANGED");
     assert((await pages.listShown({ publicNumbers: [namedCopy.publicNumber], limit: 1 })).length === 1, "NAMED_NOT_SHOWN");
+    assert((await review.decide({ publicNumber: namedCopy.publicNumber, versionNumber: 1,
+      decision: "accept", reason: null, at: AT })).outcome === "decided", "NAMED_ACCEPTANCE_WRONG");
+    const namedPage = (await pages.listShown({ publicNumbers: [namedCopy.publicNumber], limit: 1 }))[0];
+    assert(namedPage?.accepted && namedPage.excludeFromSearch === true, "ACCEPTED_PERSON_IN_SEARCH");
     checks.push("a_named_living_person_shows_only_on_the_owners_recorded_decision");
 
     // Codex's re-review, P0 (his probe: living_people_undeclared, then the ordinary show): "didn't say" is not "no". A
@@ -1450,6 +1500,114 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     await expectError(() => admin.query(`DELETE FROM ${SCHEMA}.research_dossier_public_events`),
       /APPEND_ONLY_TABLE/u, "EVENT_DELETED");
     checks.push("input_refused_whole_and_copies_immutable_and_never_deleted");
+    // Independent consent, genuine owner route, legacy privacy, grant renewal and retry.
+    const supplements = await account("prospective");
+    const subjectKey = supplements.accountKey;
+    const grant = grantsForRuns.get(subjectKey)!;
+    const probe = (label: string, patch?: (value: Record<string, any>) => void, key = subjectKey) =>
+      save(key, `prospective-${label}`, `prospective-${label}`, null, (value) => {
+        value.topic = { key: `prospective-${label}`, name: `Prospective ${label}`, other_names: [], related: [] };
+        value.forms = [`form-${label}`];
+        patch?.(value);
+      });
+    const rejected: Record<string, (value: Record<string, any>) => void> = {
+      before: (p) => { p.stamp.research_started_at = new Date(Date.parse(grant.started) - 86400000).toISOString(); },
+      epoch: (p) => { p.stamp.publication_epoch = deterministicUuid("another-consent"); },
+      personal: (p) => { p.scope = "personal_only"; },
+      order: (p) => { p.stamp.finalized_at = new Date(Date.parse(grant.started) - 1000).toISOString(); },
+      timestamp: (p) => { p.stamp.research_started_at = "invalid"; },
+      confidence: (p) => { delete p.value.confidence; },
+      routine: (p) => { p.value.saves_work = "some"; },
+      links: (p) => { p.value.adds = ["unknown"]; },
+      baseline: (p) => { delete p.value.quick_answer; },
+      reason: (p) => { p.value.reason = ""; },
+    };
+    for (const [name, patch] of Object.entries(rejected)) {
+      const candidate = await probe(name, patch);
+      assert((await publisher.publish(await copy(subjectKey, candidate))).outcome === "account_refused",
+        `SUPPLEMENT_${name}_ACCEPTED`);
+    }
+    const comparison = await probe("prior", (value) => {
+      value.topic = { key: "prospective-deferred", name: "Prospective deferred", other_names: [], related: [] };
+      value.forms = ["form-deferred"];
+    });
+    const contrast = await publisher.publish(await copy(subjectKey, comparison));
+    assert(contrast.outcome === "published" && contrast.state === "shown", "MISSING_COMPARISON");
+    const deferred = await probe("deferred");
+    const corrected = await copy(subjectKey, deferred);
+    const waitingConflict = await publisher.publish({ ...corrected, conflictCheck: "not_read" });
+    assert(waitingConflict.outcome === "published" && waitingConflict.state === "held" &&
+      waitingConflict.holdReasons.includes("conflict_check_pending"), "DEFERRED_NOT_HELD");
+    const recovered = await publisher.publish(corrected);
+    assert(recovered.outcome === "replayed" && recovered.state === "shown" &&
+      recovered.publicNumber === waitingConflict.publicNumber, "EXACT_RECHECK_FAILED");
+    const standby = await probe("standby");
+    const yesAgain = await dossiers.setPublicationConsent(subjectKey, true, SUPPLEMENT, grant.epoch);
+    assert(yesAgain?.epoch === grant.epoch, "IDEMPOTENT_CONSENT_ROTATED");
+    const beforeWithdrawal = await pages.generation();
+    const withdrawn = await dossiers.setPublicationConsent(subjectKey, false, SUPPLEMENT, grant.epoch);
+    assert(withdrawn?.route === "off" && withdrawn.epoch && withdrawn.epoch !== grant.epoch, "WITHDRAW_NO_ROTATION");
+    assert(await pages.generation() !== beforeWithdrawal &&
+      (await pages.listShown({ publicNumbers: [waitingConflict.publicNumber], limit: 1 })).length === 0 &&
+      (await review.inspect(waitingConflict.publicNumber))[0]?.state === "erased", "WITHDRAW_VISIBLE");
+    assert(await dossiers.setPublicationConsent(subjectKey, true, SUPPLEMENT, grant.epoch) === undefined &&
+      await dossiers.setPublicationConsent(subjectKey, true, SUPPLEMENT, null) === undefined, "STALE_FORM_REOPENED");
+    const rejoined = await dossiers.setPublicationConsent(subjectKey, true, SUPPLEMENT, withdrawn.epoch);
+    assert(rejoined?.route === "contributor" && rejoined.epoch !== grant.epoch &&
+      (await publisher.publish(corrected)).outcome === "account_refused" &&
+      (await publisher.publish(await copy(subjectKey, standby))).outcome === "account_refused", "REOPTED_ARCHIVE_SHOWN");
+    checks.push("supplement_binds_run_start_exact_value_and_grant_without_reopening_archived_or_revoked_versions");
+
+    const ownerEpoch = await authorizeRun(ownKey, true);
+    const ordinaryOwner = (p: Record<string, any>) => {
+      p.value.saves_work = "some";
+      p.stamp.finalized_at = p.stamp.research_started_at.slice(0, 19) + ".000Z";
+    };
+    const ownerNew = await probe("owner", ordinaryOwner, ownKey);
+    const exact = await copy(ownKey, ownerNew);
+    const autoOwner = await publisher.publish(exact);
+    assert(autoOwner.outcome === "published" && autoOwner.state === "shown" &&
+      (await pages.listShown({ publicNumbers: [autoOwner.publicNumber], limit: 1 }))[0]?.accepted === false,
+      "AUTOMATIC_OWNER_LABEL_WRONG");
+    const exactDigest = (await dossiers.readVersion(ownKey, ownerNew))!.payloadSha256!;
+    assert((await publisher.publishOwn(exact, hex("wrong-review"))).outcome === "version_refused" &&
+      (await publisher.publishOwn({ ...exact, payload: {} }, exactDigest)).outcome === "payload_refused",
+      "REVIEW_REPLAY_MISMATCH");
+    assert((await publisher.publishOwn(exact, exactDigest)).outcome === "replayed" &&
+      (await publisher.publishOwn(exact, exactDigest)).outcome === "replayed" &&
+      (await pages.listShown({ publicNumbers: [autoOwner.publicNumber], limit: 1 }))[0]?.accepted === true,
+      "EXPLICIT_REVIEW_NOT_APPLIED");
+    const events = await admin.query(`SELECT event_id FROM ${SCHEMA}.research_dossier_public_events
+      WHERE public_number = $1 AND event = 'accepted'`, [autoOwner.publicNumber]);
+    assert(events.rowCount === 1, "DUPLICATE_REVIEW");
+    const none = await probe("no-value", (p) => { p.value.saves_work = "none"; }, ownKey);
+    assert((await publisher.publish(await copy(ownKey, none))).outcome === "account_refused", "OWNER_NONE_VISIBLE");
+    const ownerOff = await dossiers.setPublicationConsent(ownKey, false, SUPPLEMENT, ownerEpoch);
+    assert(ownerOff?.route === "off" && ownerOff.epoch &&
+      (await review.inspect(autoOwner.publicNumber))[0]?.dossierNumber === null &&
+      (await pages.listShown({ publicNumbers: [autoOwner.publicNumber], limit: 1 }))[0]?.accepted === true,
+      "ACCEPTED_OWNER_WITHDRAWAL_WRONG");
+    const ownerOn = await dossiers.setPublicationConsent(ownKey, true, SUPPLEMENT, ownerOff.epoch);
+    assert(ownerOn?.route === "owner" && ownerOn.epoch !== ownerEpoch &&
+      (await publisher.publish(exact)).outcome === "account_refused", "OWNER_REOPT_IN_RESTORED_OLD_RUN");
+    await admin.query(`DELETE FROM ${SCHEMA}.research_dossier_owner_accounts WHERE account_key = $1`, [ownKey]);
+    assert((await dossiers.publicationConsent(ownKey))?.route === "off", "REMOVED_OWNER_STILL_AUTHORIZED");
+    checks.push("routine_owner_results_publish_without_a_review_label_until_the_owner_reviews_the_matching_version");
+
+    const ineligibleFirst = await account("stale-first", false);
+    await service.setFindingsSave(ineligibleFirst.subject, false);
+    await service.setFindingsSave(ineligibleFirst.subject, true);
+    assert(await dossiers.setPublicationConsent(ineligibleFirst.accountKey, true, SUPPLEMENT, null) === undefined,
+      "FIRST_FORM_SURVIVED_SAVING_OFF");
+    const privateMode = await account("private");
+    const privateVersion = await probe("private", undefined, privateMode.accountKey);
+    const privateInput = await copy(privateMode.accountKey, privateVersion);
+    await admin.query(`UPDATE ${SCHEMA}.research_use_accounts
+      SET mode = 'PAID_PRIVATE', notice_version = NULL, agreement_json = '{}'::jsonb WHERE account_key = $1`,
+      [privateMode.accountKey]);
+    assert(await dossiers.publicationConsent(privateMode.accountKey) === undefined &&
+      (await publisher.publish(privateInput)).outcome === "account_refused", "PRIVATE_ACCOUNT_PUBLISHED");
+    checks.push("interrupting_saving_or_switching_to_private_invalidates_automatic_permission");
     return checks;
   } finally {
     await Promise.allSettled([admin.end(), access.end(), reviewPool.end(), readerPool.end(), accountStore.close(),

@@ -1,0 +1,177 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { DossierPublicationJob } from "@askrigor/evidence-repository";
+import { researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
+import {
+  recordMissingDossier, runDossierPublicationJob, startDossierPublicationJobs, type DossierPublicationWorker,
+} from "../apps/research-mcp/src/findings/dossier-publication-jobs.js";
+
+// #477. All versions, cards, settings and reader responses are invented. No provider or public page is contacted.
+function scenario() {
+  const stamp = { publication_epoch: "00000000-0000-4000-8000-000000000010", card_number: 83001, card_sha256: "a".repeat(64) };
+  const payload = { scope: "public", stamp, topic: { key: "synthetic" } };
+  const digest = researchDossierDigest(payload);
+  const job: DossierPublicationJob = {
+    lease: "00000000-0000-4000-8000-000000000008", versionId: "00000000-0000-4000-8000-000000000009",
+    publicationEpoch: stamp.publication_epoch, versionNumber: 8, dossierNumber: "ARD-9953",
+    accountKey: "b".repeat(64), dossierKey: "c".repeat(64), payloadSha256: digest, route: "contributor",
+    noticeVersion: "synthetic", cardNumber: stamp.card_number, cardSha256: stamp.card_sha256, holdReasons: [],
+    publicNumber: "D-9200", publicVersion: 2, publicState: "shown", topicKey: "synthetic", accepted: false,
+  };
+  const version = { payload, payloadSha256: digest, dossierNumber: job.dossierNumber, versionNumber: job.versionNumber };
+  const deps = {
+    jobs: {
+      claim: vi.fn(async (): Promise<DossierPublicationJob | null> => job),
+      confirm: vi.fn(async () => true),
+      finish: vi.fn(async () => true),
+      summary: vi.fn(async () => [{ stage: "page_missing" as const, count: 2, oldestSeconds: 91 }]),
+    },
+    store: {
+      latestVersion: vi.fn(async () => ({ versionId: job.versionId, versionNumber: 8 })),
+      readVersion: vi.fn(async () => version),
+    },
+    enabled: vi.fn(() => true),
+    publish: vi.fn<DossierPublicationWorker["publish"]>(async () => ({ status: "shown", public_id: "D-9200" })),
+    verify: vi.fn<NonNullable<DossierPublicationWorker["verify"]>>(async () => ({ status: "verified", url: "https://example.org" })),
+    releaseCard: vi.fn(async () => true),
+    onAlert: vi.fn(),
+  } satisfies DossierPublicationWorker;
+  return { deps, job, version };
+}
+
+afterEach(() => { vi.useRealTimers(); });
+
+describe("server publication after the research client disconnects", () => {
+  it("never even claims a job in an evaluation or when disabled", async () => {
+    const { deps } = scenario();
+    expect(await runDossierPublicationJob({ ...deps, blind: true })).toBe("idle");
+    deps.enabled.mockReturnValue(false);
+    expect(await runDossierPublicationJob(deps)).toBe("idle");
+    expect(deps.jobs.claim).not.toHaveBeenCalled();
+    expect(deps.verify).not.toHaveBeenCalled();
+    expect(deps.publish).not.toHaveBeenCalled();
+  });
+
+  it("retries the same authorized version after a write loses its response, with no premature card release", async () => {
+    const { deps, job } = scenario();
+    job.publicState = undefined;
+    job.route = "owner";
+    deps.publish.mockRejectedValueOnce(new Error("synthetic private failure"));
+    expect(await runDossierPublicationJob(deps)).toBe("retry");
+    expect(await runDossierPublicationJob(deps)).toBe("readback");
+    expect(deps.publish.mock.calls.map(([item]) => item.versionId)).toEqual([job.versionId, job.versionId]);
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+    job.publicState = "shown";
+    expect(await runDossierPublicationJob(deps)).toBe("verified");
+    expect(deps.verify).toHaveBeenCalledWith(expect.objectContaining({
+      publicNumber: "D-9200", versionNumber: 2, topicKey: "synthetic", accepted: false,
+    }));
+    expect(deps.releaseCard).toHaveBeenCalledOnce();
+    expect(deps.publish).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps privacy and conflict checks queued without retrying a supervisor hold or a living-person claim", async () => {
+    const { deps, job } = scenario();
+    job.publicState = "held";
+    for (const reason of ["names_living_people", "important_conflict", "owner_hold", "not_high_confidence"]) {
+      job.holdReasons = [reason, "privacy_reading_pending"];
+      expect(await runDossierPublicationJob(deps)).toBe("held");
+    }
+    expect(deps.publish).not.toHaveBeenCalled();
+    job.holdReasons = ["privacy_reading_pending"];
+    deps.publish.mockResolvedValueOnce({ status: "held", hold_reasons: ["privacy_reading_pending"] });
+    expect(await runDossierPublicationJob(deps)).toBe("retry");
+    expect(await runDossierPublicationJob(deps)).toBe("readback");
+    expect(deps.verify).not.toHaveBeenCalled();
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+  });
+
+  it("does not treat the person's previous permission or version as permission now", async () => {
+    const { deps, job, version } = scenario();
+    deps.store.latestVersion.mockResolvedValueOnce({ versionId: "newer", versionNumber: 9 });
+    expect(await runDossierPublicationJob(deps)).toBe("retry");
+    deps.jobs.confirm.mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(deps)).toBe("retry");
+    job.publicationEpoch = "changed";
+    expect(await runDossierPublicationJob(deps)).toBe("repair");
+    job.publicationEpoch = version.payload.stamp.publication_epoch;
+    job.cardSha256 = "d".repeat(64);
+    expect(await runDossierPublicationJob(deps)).toBe("repair");
+    job.cardSha256 = version.payload.stamp.card_sha256;
+    version.payload.topic.key = "replaced";
+    expect(await runDossierPublicationJob(deps)).toBe("repair");
+    expect(deps.verify).not.toHaveBeenCalled();
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+  });
+
+  it("requires public scope even when a personal record has a matching hash", async () => {
+    const { deps, job, version } = scenario();
+    job.publicState = undefined;
+    version.payload.scope = "personal_only";
+    job.payloadSha256 = version.payloadSha256 = researchDossierDigest(version.payload);
+    expect(await runDossierPublicationJob(deps)).toBe("repair");
+    expect(deps.publish).not.toHaveBeenCalled();
+    expect(deps.verify).not.toHaveBeenCalled();
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+  });
+
+  it("requires signed-out verification and rechecks withdrawal before releasing the paired findings", async () => {
+    const { deps } = scenario();
+    deps.verify.mockResolvedValueOnce({ status: "missing" });
+    expect(await runDossierPublicationJob(deps)).toBe("page_missing");
+    deps.jobs.confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+    deps.releaseCard.mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    deps.jobs.finish.mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(deps)).toBe("changed");
+    expect(deps.publish).not.toHaveBeenCalled();
+  });
+
+  it("never republishes a taken-down copy or accepts a missing paired digest", async () => {
+    const { deps, job, version } = scenario();
+    job.publicState = "taken_down";
+    expect(await runDossierPublicationJob(deps)).toBe("held");
+    expect(deps.publish).not.toHaveBeenCalled();
+    job.publicState = "shown";
+    job.cardSha256 = null;
+    Reflect.deleteProperty(version.payload.stamp, "card_sha256");
+    job.payloadSha256 = version.payloadSha256 = researchDossierDigest(version.payload);
+    expect(await runDossierPublicationJob(deps)).toBe("repair");
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+  });
+
+  it("allows a later sweep after a hung adapter and rejects late readback from that batch", async () => {
+    vi.useFakeTimers();
+    const { deps, job } = scenario();
+    let release!: (job: DossierPublicationJob) => void;
+    deps.jobs.claim.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }))
+      .mockResolvedValue(null);
+    const runner = startDossierPublicationJobs(deps);
+    await vi.advanceTimersByTimeAsync(270_001);
+    runner.stop();
+    release(job);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(deps.jobs.claim.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(deps.onAlert).toHaveBeenCalledWith({ stage: "worker", count: 1, oldestSeconds: 0 });
+    expect(deps.jobs.finish).not.toHaveBeenCalled();
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+  });
+
+  it("resumes on startup, logs counts without text, and stops polling on shutdown", async () => {
+    vi.useFakeTimers();
+    const { deps } = scenario();
+    deps.jobs.claim.mockRejectedValueOnce(new Error("synthetic confidential text")).mockResolvedValue(null);
+    const runner = startDossierPublicationJobs(deps, 1000);
+    await vi.advanceTimersByTimeAsync(1100);
+    runner.stop();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(deps.jobs.claim).toHaveBeenCalledTimes(2);
+    recordMissingDossier(deps.onAlert);
+    expect(deps.onAlert.mock.calls).toEqual([
+      [{ stage: "worker", count: 1, oldestSeconds: 0 }],
+      [{ stage: "page_missing", count: 2, oldestSeconds: 91 }],
+      [{ stage: "missing_dossier", count: 1, oldestSeconds: 0 }],
+    ]);
+  });
+});

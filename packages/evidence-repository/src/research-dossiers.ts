@@ -57,7 +57,19 @@ export interface ResearchDossierVersionRead {
   payloadSha256: string | null;
 }
 
+/** A separate affirmative choice for future public dossiers. The private v6 agreement is unchanged. */
+export const DOSSIER_SUPPLEMENT_NOTICE_VERSION = "free-contributor-v7-2026-12-20";
+export interface DossierPublicationConsent {
+  route: "owner" | "contributor" | "off";
+  /** Compare-and-set form token. Null only before the account has ever made this choice. Never put it on a public page. */
+  epoch: string | null;
+  since?: string;
+}
+
 export interface ResearchDossierStore {
+  publicationConsent?(accountKey: string): Promise<DossierPublicationConsent | undefined>;
+  setPublicationConsent?(accountKey: string, enabled: boolean, noticeVersion: string,
+    expectedEpoch: string | null): Promise<DossierPublicationConsent | undefined>;
   latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null>;
   append(input: ResearchDossierAppendInput): Promise<ResearchDossierAppendResult>;
   readVersion(accountKey: string, versionId: string): Promise<ResearchDossierVersionRead | null>;
@@ -102,10 +114,39 @@ function assertEraseInput(input: ResearchDossierEraseInput): void {
   }
 }
 
+function publicationChoice(row: { route: string; epoch: string | null; since: Date | string | null } | undefined):
+  DossierPublicationConsent | undefined {
+  if (row === undefined) return undefined;
+  if (row.route === "off" && row.epoch === null && row.since === null) return { route: "off", epoch: null };
+  if ((row.route !== "off" && row.route !== "owner" && row.route !== "contributor") ||
+    row.epoch === null || !UUID.test(row.epoch) || row.since === null) {
+    throw new Error("RESEARCH_DOSSIER_CONSENT_RESULT_INVALID");
+  }
+  return { route: row.route, epoch: row.epoch, since: new Date(row.since).toISOString() };
+}
+
 /** The research-access role's side: append, the newest version and the readback, on the access store's pool. */
 export class PostgresResearchDossierStore implements ResearchDossierStore {
   constructor(private readonly pool: Pool, private readonly schema: string,
     private readonly reads: Pool = pool) {}
+
+  // Read from the writer. Neither an old replica snapshot nor an old form may enroll this account.
+  async publicationConsent(accountKey: string): Promise<DossierPublicationConsent | undefined> {
+    if (!HEX_64.test(accountKey)) return undefined;
+    const result = await this.pool.query<{ route: string; epoch: string | null; since: Date | string | null }>(
+      `SELECT route, epoch, since FROM ${this.schema}.research_dossier_publication_consent($1)`, [accountKey]);
+    return publicationChoice(result.rows[0]);
+  }
+
+  async setPublicationConsent(accountKey: string, enabled: boolean, noticeVersion: string,
+    expectedEpoch: string | null): Promise<DossierPublicationConsent | undefined> {
+    if (!HEX_64.test(accountKey) || typeof enabled !== "boolean" || noticeVersion !== DOSSIER_SUPPLEMENT_NOTICE_VERSION ||
+        (expectedEpoch !== null && !UUID.test(expectedEpoch))) return undefined;
+    const result = await this.pool.query<{ route: string; epoch: string | null; since: Date | string | null }>(
+      `SELECT route, epoch, since FROM ${this.schema}.set_research_dossier_publication_consent($1, $2, $3, $4::uuid)`,
+      [accountKey, enabled, noticeVersion, expectedEpoch]);
+    return publicationChoice(result.rows[0]);
+  }
 
   async latestVersion(accountKey: string, dossierKey: string): Promise<{ versionId: string; versionNumber: number } | null> {
     const result = await this.reads.query<{ version_id: string; version_number: number }>(

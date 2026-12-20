@@ -1,3 +1,4 @@
+import { blindEvaluationEnabled, blindFinalInput, blindOperation, blindRefusal, importsAtlas } from "./blind-evaluation.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -18,7 +19,7 @@ import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { withinDeadline } from "./deadline.js";
 import { compactDecisionMapResult, decisionMapResultNote, decisionMapSummarySchema } from "./decision-map-note.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
-import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
+import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource, configuredAtlasDossierSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
 import { atlasNearFinder, type AskRigorHoldsOptions } from "./askrigor-holds.js";
 import { OWNER_POINTERS } from "./owner-pointers.js";
@@ -206,6 +207,8 @@ import {
   saveResearchFindingsInputSchema,
   type FindingsSaveResult,
 } from "./findings/contracts.js";
+import { dossierPermission, pairedArchive, pendingReadback, archiveProgress } from "./findings/automatic-publication.js";
+import { recordMissingDossier } from "./findings/dossier-publication-jobs.js";
 import { keepUnsavedFindingsCard, saveResearchFindings } from "./findings/runtime.js";
 import type {
   FindingsSaveAccount,
@@ -421,7 +424,6 @@ import {
 } from "./findings/dossier-conflict-reading.js";
 import {
   researchDossierAllowed,
-  researchDossierFromCall,
   researchDossierLine,
   saveResearchDossier,
   type ResearchDossierSaveOutcome,
@@ -454,7 +456,7 @@ import {
   type McpYoutubeVideoCommunityAuditOutput
 } from "./youtube-mcp-sample.js";
 
-const LIVING_EVIDENCE_READER = configuredLivingEvidenceRepository();
+const LIVING_EVIDENCE_READER = blindEvaluationEnabled() ? undefined : configuredLivingEvidenceRepository();
 const OPEN_FULL_TEXT_MCP_ROUTES = createOpenFullTextActionRoutes(
   configuredOpenFullTextOptions(LIVING_EVIDENCE_READER)
 );
@@ -463,7 +465,8 @@ function tableFactsSwitchOn(): boolean {
   return tableFactsModeFromEnv() !== "off";
 }
 const RESEARCH_FRONTIER_READER = LIVING_EVIDENCE_READER;
-const ATLAS_LOOKUP_SOURCE = configuredAtlasLookupSource();
+const ATLAS_DOSSIER_SOURCE = blindEvaluationEnabled() ? undefined : configuredAtlasDossierSource();
+const ATLAS_LOOKUP_SOURCE = blindEvaluationEnabled() ? undefined : configuredAtlasLookupSource();
 // The owner, 14 Nov 2026: the Atlas's findings near a registered question (the lookup's own source, read at most once in
 // five minutes) and the owner's pointers.
 const ASKRIGOR_HOLDS: AskRigorHoldsOptions = {
@@ -1198,6 +1201,7 @@ export interface RegisterToolsOptions {
    * none is asked for or saved. Set by the server when ASKRIGOR_RESEARCH_DOSSIERS=enabled.
    */
   researchDossiers?: ResearchDossierStore;
+  automaticDossiers?: boolean;
   /**
    * Atlas news, stage 1 (plan 2026-11-21-atlas-news-stage1.md): ASKRIGOR_ATLAS_NEWS, the research-access role's staging
    * store for finalize_research, and the review role's store and the papers' retraction lookup for the owner's news
@@ -1370,8 +1374,9 @@ function defineResearchOperations(
   registrar: Pick<McpServer, "registerTool">,
   options: RegisterToolsOptions,
 ): void {
+  const blind = blindEvaluationEnabled();
   const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
-  const atlasReviewEnabled = options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv();
+  const atlasReviewEnabled = !blind && (options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv());
   const atlasReviewAvailable = atlasReviewEnabled && options.atlasReview !== undefined && options.mcpSurface !== "/mcp/gemini";
   const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
     ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
@@ -1379,10 +1384,10 @@ function defineResearchOperations(
     ? GEMINI_OWN_YOUTUBE_SEARCH : GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE;
   // Owner answer 200a: shared questions and answers, on the MCP connector only (Gemini's catalog has neither the
   // account tool nor the final check's offer), when the server keeps them.
-  const sharing = options.mcpSurface === "/mcp/gemini" ? undefined
+  const sharing = blind || options.mcpSurface === "/mcp/gemini" ? undefined
     : options.sharedAnswers !== undefined ? options.sharedAnswers ?? undefined : sharedAnswersFromEnv();
   // Owner answer 229a: people's reports to the Atlas, the MCP connector's like sharing.
-  const atlasReports = options.mcpSurface === "/mcp/gemini" ? undefined : atlasReportDoorFromEnv();
+  const atlasReports = blind || options.mcpSurface === "/mcp/gemini" ? undefined : atlasReportDoorFromEnv();
   registrar.registerTool(
     "get_protocol_manifest",
     {
@@ -2568,6 +2573,7 @@ function defineResearchOperations(
     },
     async (input) => atlasLookupToolResult(input, {
       source: options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+      ...(!blind && ATLAS_DOSSIER_SOURCE ? { dossiers: ATLAS_DOSSIER_SOURCE } : {}),
       reader: options.atlasLookupReader ?? RESEARCH_FRONTIER_READER,
       ...(researchReceiptSecretFromEnv() === undefined ? {} : { receipt: { secret: researchReceiptSecretFromEnv()! } }),
     }),
@@ -2619,11 +2625,15 @@ function defineResearchOperations(
       // Owner answer 301a: AskRigor's own review of a draft at the final check, which a planned registration mentions.
       researchReviewer: () => configuredReviewer(options),
       // The owner, 14 Nov 2026: what AskRigor already holds for a registered question, for every account.
-      askrigorHolds: ASKRIGOR_HOLDS,
+      ...(blind ? {} : { askrigorHolds: ASKRIGOR_HOLDS }),
       // AskRigor#477 stage 1: plan_research asks for the research dossier where one can be saved.
-      ...(options.researchDossiers === undefined ? {} : { researchDossiers: true }),
+      ...(blind || options.researchDossiers === undefined ? {} : { researchDossiers: true }),
+      ...(!blind && options.automaticDossiers ? { automaticDossierMode: async (accountKey: string) => {
+        const grant = await options.researchDossiers?.publicationConsent?.(accountKey);
+        return grant?.route === "owner" || grant?.route === "contributor" ? grant.route : undefined;
+      } } : {}),
       // AskRigor#477 stage 2: stage 2's declarations in the shape only while public dossiers are on.
-      ...(options.researchDossierPublisher === undefined ? {} : { publicDossiers: true }),
+      ...(blind || options.researchDossierPublisher === undefined ? {} : { publicDossiers: true }),
       // Enforcing HRP, stage 1: plan_research says what can stop an answer while the findings ledger is on for the account.
       findingsLedger: (devAccount) => findingsLedgerFor(options, () => devAccount),
       // Owner answer 413a: the menu accounts for the plain answer's claims, on an account that has it.
@@ -3203,19 +3213,21 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
+      const { ordinary, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
         : { ordinary: rawInput, envelope: undefined };
+      const input = blind ? blindFinalInput(ordinary) : ordinary;
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
       const checkedInput = parsed.success ? parsed.data : undefined;
       const secret = researchReceiptSecretFromEnv();
+      if (blind && checkedInput && importsAtlas(checkedInput, secret)) return blindRefusal();
       const redditLinks = (checkedInput?.community_searches ?? []).filter(({ platform }) => platform === "reddit")
         .flatMap(({ threads_read }) => (threads_read ?? []).map(({ url }) => url));
       // Owner decision Q11 (2026-09-30): the free tier's findings are saved by
       // the agreement its user accepted; a paid-private answer offers the save,
       // which waits for the user's yes (save_research_findings).
-      const library = options.findingsLibrary ?? findingsLibraryEnabledFromEnv();
+      const library = !blind && (options.findingsLibrary ?? findingsLibraryEnabledFromEnv());
       const account = library ? researcher : undefined;
       // Enforcing HRP, stage 1: this process's memory of the last ledger issued of each lineage (chat) of this account
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
@@ -3340,12 +3352,18 @@ function defineResearchOperations(
       let commentsRead = false;
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
-      const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
+      const eligibleRun = checkedInput !== undefined && !shortLookupDeclared(checkedInput);
+      const permission = await dossierPermission(!blind && options.automaticDossiers ? options.researchDossiers : undefined,
+        researcher, findingsSaveOff(input) || !eligibleRun);
+      const archive = pairedArchive(permission, input, checkedInput?.findings_card?.public_value?.scope === "personal_only");
+      let pairedDigest: string | undefined;
+      let pairedSafety: readonly number[] | undefined;
+      const dossierAsk = !blind && !archive.grant && researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
         checkedInput !== undefined && !shortLookupDeclared(checkedInput);
       // Atlas news, stage 1: the news card, read from the raw call on its own while news isn't off. Its backing lines are
       // looked up with the findings card's, and its own claims signed into the receipt; it never changes the check.
-      const newsMode = options.atlasNews?.mode ?? "off";
-      const newsGiven = newsCardFromCall(input);
+      const newsMode = blind ? "off" : options.atlasNews?.mode ?? "off";
+      const newsGiven = blind ? undefined : newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
@@ -3512,9 +3530,9 @@ function defineResearchOperations(
       // Read from the raw call on its own, so no other input's problem can lose it (the review of 5 Nov 2026).
       // Owner answer 311a (15 Nov 2026): a call whose AI readings its caller made saves its card as any call does;
       // the receipt signs who made the readings, and the saved card's stamp and its findings' pages say so.
-      const publication = savedFindingReport(options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
+      const publication = savedFindingReport(blind ? undefined : options.atlasLookupSource ?? ATLAS_LOOKUP_SOURCE,
         atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
-      const callSavingOff = findingsSaveOff(input);
+      const callSavingOff = findingsSaveOff(input) || (options.automaticDossiers === true && archive.personal);
       // switch: developer-findings-review
       const ownerSave = atlasReviewAvailable && devResearcher && researcher?.mode === "FREE_CONTRIBUTOR" &&
         researcher.findingsSave && !callSavingOff && !isActionCall(extra) && findingsReviewAccess(extra, options).authorized;
@@ -3546,6 +3564,10 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
+          ...(archive.defer ? { deferToDossier: true, onPairedCard: (digest: string, safety: readonly number[] | undefined) => {
+            pairedDigest = digest;
+            pairedSafety = safety;
+          } } : {}),
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
@@ -3616,7 +3638,7 @@ function defineResearchOperations(
       // Atlas news, stage 1 (plan 2026-11-21-atlas-news-stage1.md): the check stages its own news card, for the owner's
       // news run only (a dev account, the call marked findings_save "off", a receipt signing the news claims), bounded
       // like the dossier's save; whatever happens, the check stands, and the result says whether and why.
-      const newsStaging = researchPending ? undefined : await stageNewsCard({
+      const newsStaging = blind || researchPending ? undefined : await stageNewsCard({
         mode: newsMode,
         checked: newsChecked,
         passed: result.status === "ready" || result.status === "ready_with_limits",
@@ -3635,7 +3657,7 @@ function defineResearchOperations(
       // owner to review, for a free contributor whose yes covers notice v6, with card saving on. Saved whole or not at
       // all, read back, and said in one line before the check line; never a step of the check. Paid private accounts
       // are not offered one yet (owner answer 330a).
-      if (!researchPending && options.researchDossiers !== undefined && checkedInput !== undefined) {
+      if (!blind && !researchPending && options.researchDossiers !== undefined && checkedInput !== undefined) {
         const dossierStore = options.researchDossiers;
         // Codex's final check, off by default: the meaning-based privacy reading, on the planner's own API path. With it
         // on, a planner that is off reads nothing, and nothing is saved.
@@ -3648,7 +3670,13 @@ function defineResearchOperations(
           (options.researchDossierPublisher === undefined ? 0 : DOSSIER_CONFLICT_READING_LIMITS.timeoutMs);
         const saveStopsAt = Date.now() + saveDeadline;
         const outcome = await withinDeadline(saveResearchDossier(dossierStore, {
-          dossier: researchDossierFromCall(input),
+          dossier: archive.dossier,
+          ...(archive.grant ? {
+            automatic: archive.grant.route, publicationEpoch: archive.grant.epoch,
+            publicationSince: archive.grant.since,
+            ...(pairedDigest && savedCardId ? { cardSha256: pairedDigest,
+              ...(pairedSafety === undefined ? {} : { cardSafetyFindings: pairedSafety }) } : {}),
+          } : {}),
           prepareOwnerCopy: ownerSave && options.ownerDossiers !== undefined,
           account: researcher,
           callSavingOff,
@@ -3657,7 +3685,7 @@ function defineResearchOperations(
           validatedSources: result.sources.validated.length,
           receipts: checkedInput.receipts,
           atlasReuse: checkedInput.atlas_reuse ?? [],
-          cardId: savedCardId,
+          cardId: archive.defer && !pairedDigest ? undefined : savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
           commentsRead,
@@ -3685,10 +3713,17 @@ function defineResearchOperations(
         saveDeadline,
         { disposition: { status: "unconfirmed", reason: "not_confirmed_in_time" } } as ResearchDossierSaveOutcome);
         if (outcome !== undefined) {
-          if (outcome.disposition !== undefined) result.research_dossier = outcome.disposition;
+          if (outcome.disposition !== undefined) {
+            result.research_dossier = archive.grant ? pendingReadback(outcome.disposition) : outcome.disposition;
+            if (archive.grant && result.finalization_receipt && archive.defer &&
+                !["saved", "duplicate", "private", "consent_blocked"].includes(outcome.disposition.status)) {
+              recordMissingDossier();
+            }
+          }
           if (outcome.note !== undefined) addLateNote(outcome.note, { checker: "call", call: true });
-          const line = outcome.disposition === undefined ? undefined :
-            researchDossierLine(outcome.disposition, ownerSave ? "reviewer" : "contributor");
+          const line = result.research_dossier === undefined ? undefined :
+            (archive.grant && archiveProgress(result.research_dossier, pairedDigest !== undefined)) ||
+            researchDossierLine(result.research_dossier, ownerSave ? "reviewer" : "contributor");
           if (line !== undefined && result.finalization_receipt !== undefined) {
             result.saved_line = result.saved_line === undefined ? line : `${result.saved_line} ${line}`;
           }
@@ -4055,6 +4090,9 @@ function registerFindingsSave(
         toolCatalogSha256: toolCatalogSha256(),
         // Decision 171, section 4B: a paid private card is never published at its save; a free contributor's is.
         account: findingsSaveAccount(account),
+        // A second card-only call cannot release a paired card while the source dossier is held.
+        ...(!blindEvaluationEnabled() && options.automaticDossiers && (await dossierPermission(options.researchDossiers, account, false)).route !== "off"
+          ? { deferToDossier: true } : {}),
       }));
     },
   );
@@ -5449,7 +5487,7 @@ async function stageValidatedAnalysis(
   options: RegisterToolsOptions,
   marked = false
 ): Promise<CallToolResult> {
-  if (marked) return result;
+  if (marked || blindEvaluationEnabled()) return result;
   const body = result.structuredContent as {
     status?: string;
     audit_receipt?: { audit_sha256?: string };
@@ -5529,11 +5567,14 @@ async function invokeOpenFullTextMcp(
   decisionMap = false
 ): Promise<CallToolResult> {
   const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
-  const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
-    studyChecksEnabled,
-    ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
-    acquire: (input, config) => acquireOpenFullText(input, config, runtime)
-  });
+  const blind = blindEvaluationEnabled();
+  const routes = runtime === undefined
+    ? blind ? createOpenFullTextActionRoutes(configuredOpenFullTextOptions(undefined)) : OPEN_FULL_TEXT_MCP_ROUTES
+    : createOpenFullTextActionRoutes({
+      studyChecksEnabled,
+      ...configuredOpenFullTextOptions(blind ? undefined : LIVING_EVIDENCE_READER),
+      acquire: (input, config) => acquireOpenFullText(input, config, runtime)
+    });
   const route = routes.find((candidate) =>
     candidate.operationId === operationId
   );
@@ -5874,7 +5915,7 @@ export function registerTools(
     config: unknown,
     execute: ResearchOperationHandler
   ) => unknown;
-  const operations = Object.keys(options).length === 0
+  const operations = Object.keys(options).length === 0 && !blindEvaluationEnabled()
     ? RESEARCH_OPERATIONS
     : collectResearchOperations(options);
   const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true;
@@ -6000,6 +6041,7 @@ function withGeminiFullProtocol(execute: ResearchOperationHandler, options: Regi
 function collectResearchOperations(
   options: RegisterToolsOptions = {},
 ): readonly RegisteredResearchOperation[] {
+  const blind = blindEvaluationEnabled();
   const operations: RegisteredResearchOperation[] = [];
   const registrar = {
     registerTool(
@@ -6159,7 +6201,8 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: withPlainFinalizeReminder(guardedExecute, options),
+        execute: blind ? blindOperation(name, withPlainFinalizeReminder(guardedExecute, options))
+          : withPlainFinalizeReminder(guardedExecute, options),
         mcpConfig
       }));
       return undefined;

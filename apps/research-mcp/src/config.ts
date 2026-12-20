@@ -399,15 +399,20 @@ export function researchDossiersEnabledFromEnv(
  * covers public dossiers (none until notice v7 is released on the owner's yes); the Atlas pages show the shown copies;
  * the owner's review lists and decides them.
  */
+/** Prospective permission is checked per account and again on every public write. */
+export function automaticDossiersEnabledFromEnv(value = process.env.ASKRIGOR_PUBLIC_DOSSIERS): boolean {
+  return value?.trim() === "automatic";
+}
+
 export function publicDossiersEnabledFromEnv(
   value = process.env.ASKRIGOR_PUBLIC_DOSSIERS
 ): boolean {
-  return value?.trim() === "enabled";
+  return value?.trim() === "enabled" || automaticDossiersEnabledFromEnv(value);
 }
 
 /** Owner mode enables pages and a separate deliberate action, never publication by the final check. */
 export function ownerDossiersEnabledFromEnv(value = process.env.ASKRIGOR_PUBLIC_DOSSIERS): boolean {
-  return value?.trim() === "owner";
+  return value?.trim() === "owner" || automaticDossiersEnabledFromEnv(value);
 }
 
 export function dossierPagesEnabledFromEnv(value = process.env.ASKRIGOR_PUBLIC_DOSSIERS): boolean {

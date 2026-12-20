@@ -158,6 +158,8 @@ GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_news(jsonb, timestamptz)
   TO askrigor_research_review;
 -- AskRigor#477 stage 2 (migration 0040): the dossiers' public copies, listed, inspected and decided (show, hold, take
 -- down, accept) through these functions; no table right.
+-- Only the narrowly scoped publication operations. No direct table access.
+GRANT EXECUTE ON FUNCTION living_evidence.lock_verified_dossier_card(uuid, uuid, integer, integer, text) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.list_research_dossier_publications(text, integer)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_research_dossier_publication(text)

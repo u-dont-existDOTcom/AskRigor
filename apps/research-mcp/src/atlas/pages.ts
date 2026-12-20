@@ -51,6 +51,7 @@ import {
 import { PERSON_DISPUTE_LINK, personKeptOutOfSearch, type PersonSegment } from "./person-claims.js";
 import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
+import type { DossierMatches } from "./dossier-discovery.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
 
@@ -463,15 +464,19 @@ const count = (value: number) => value.toLocaleString("en-US");
 const searchPageHref = (text: string, page: number) =>
   `/atlas/search?q=${queryParameter(text)}${page === 1 ? "" : `&amp;page=${page}`}`;
 
-export function renderAtlasSearch(model: { text: string; message: string | null; results: AtlasSearchModel | null },
+export function renderAtlasSearch(model: { text: string; message: string | null; results: AtlasSearchModel | null;
+  dossiers?: DossierMatches },
   reader?: AtlasPageReader): string {
   const results = model.results;
   const family = atlasSearchFamily(model.text);
+  const dossiers = model.dossiers;
+  const pages = Math.max(results?.pages ?? 1, Math.min(ATLAS_SEARCH_MAX_PAGE,
+    Math.ceil((dossiers?.total ?? 0) / ATLAS_FINDINGS_PER_PAGE)));
   const pager: SafeHtml[] = [];
   if (results !== null && results.page > 1) {
-    pager.push(html`<a rel="prev" href="${new SafeHtml(searchPageHref(model.text, Math.min(results.page - 1, results.pages)))}">Previous results</a>`);
+    pager.push(html`<a rel="prev" href="${new SafeHtml(searchPageHref(model.text, Math.min(results.page - 1, pages)))}">Previous results</a>`);
   }
-  if (results !== null && results.page < results.pages) {
+  if (results !== null && results.page < pages) {
     pager.push(html`<a rel="next" href="${new SafeHtml(searchPageHref(model.text, results.page + 1))}">Next results</a>`);
   }
   // Search never carries account state, a canonical query URL, form tokens or a personalized header.
@@ -489,10 +494,16 @@ ${family === undefined ? "" : html`<p><strong>Related forms are included:</stron
 </ul>
 ${model.message === null ? "" : html`<p role="status">${model.message}</p>`}
 ${results === null ? "" : html`<h2>Results for “${queryText(model.text)}”</h2>
+${dossiers === undefined ? "" : html`<section aria-label="Research dossiers" data-nosnippet>
+<h3>Research dossiers (${count(dossiers.total)})</h3>
+${dossiers.partial || dossiers.total > LISTED_RESULTS ? html`<p>Some dossiers may be missing. Narrow your search or enter a dossier number.</p>` : ""}
+${dossiers.hits.length === 0 ? "" : html`<ul>${dossiers.hits.map((hit) => html`<li><a href="/atlas/dossiers/${hit.number}">${hit.number}</a> · ${hit.question}
+<span class="meta">${hit.accepted ? "Checked by supervisors" : NOT_CHECKED_LABEL} · version ${hit.version}, <a href="${topicPath(hit.topic.key)}">${hit.topic.name}</a></span></li>`)}</ul>`}
+</section>`}
 <p role="status">${results.total === 0 ? "No findings match these words."
     : results.total > LISTED_RESULTS ? html`${count(results.total)} findings match; the first ${count(LISTED_RESULTS)} are listed, page ${results.page} of ${results.pages}. Add words to narrow the search.`
       : html`${count(results.total)} ${results.total === 1 ? "finding matches" : "findings match"}${results.pages === 1 ? "" : html`, page ${results.page} of ${results.pages}`}.`}</p>
-${results.results.length === 0 ? (results.total === 0 ? "" : html`<p>There are no results on this page. <a href="${new SafeHtml(searchPageHref(model.text, 1))}">Go to the first page of results</a>.</p>`)
+${results.results.length === 0 ? (results.total === 0 || dossiers?.hits.length ? "" : html`<p>There are no results on this page. <a href="${new SafeHtml(searchPageHref(model.text, 1))}">Go to the first page of results</a>.</p>`)
     : html`<ul class="finding-list">
 ${results.results.map(({ finding, foundIn, relatedForm }) => findingItem(finding,
     html`<p class="meta">${relatedForm === true ? "Related inositol family form; " : ""}Found in ${joined(foundIn.map((field) => html`${FOUND_IN_WORDS[field]}`), ", ")}.</p>`))}</ul>`}
@@ -824,7 +835,10 @@ ${INOSITOL_DOSSIER.comparisons.map((row) => html`<tr><th scope="row">${row.form}
  * when the topic has shown dossiers; the page is kept out of search engines only when nothing on it is checked.
  */
 export function renderAtlasTopic(model: AtlasTopicModel, reader?: AtlasPageReader,
-  dossiers?: { section: SafeHtml; anyChecked: boolean }): string {
+  dossiers?: { section: SafeHtml; anyChecked: boolean; excludeFromSearch?: boolean }): string {
+  // An accepted dossier may lift the all-unreviewed rule, never a restriction protecting a person.
+  const exclude = (findings: ShownFinding[]) => dossiers?.excludeFromSearch === true || personKeptOutOfSearch(findings) ||
+    (dossiers?.anyChecked !== true && unreviewedOnly(findings));
   // Substance-family dossiers collect source-bound claims previously filed under separate condition/topic names.
   // Unreviewed and research-only claims retain their original labels and never become accepted by being grouped.
   if (model.family !== undefined) {
@@ -849,7 +863,7 @@ ${group.findings.length === 0 ? html`<p class="meta">No separate Atlas finding i
 <ul>${model.topic.key === "inositol" ? INOSITOL_DOSSIER.generalNotes.map((note) => html`<li>${note}</li>`) : []}</ul>
 <h3>Research still to consolidate</h3>
 <p>${model.family.unfinishedResearch}</p></section>`;
-    return page({ path: topicPath(model.topic.key), noindex: unreviewedOnly(findings) && dossiers?.anyChecked !== true, reader,
+    return page({ path: topicPath(model.topic.key), noindex: exclude(findings), reader,
       title: `${model.topic.label} | AskRigor Atlas`,
       description: "A joined index of inositol forms, benefits, harms, and unfinished research.",
       body });
@@ -867,7 +881,7 @@ ${findingList(section.findings)}
 `)}`;
   return page({
     path: topicPath(model.topic.key),
-    noindex: unreviewedOnly(model.sections.flatMap(({ findings }) => findings)) && dossiers?.anyChecked !== true,
+    noindex: exclude(model.sections.flatMap(({ findings }) => findings)),
     reader,
     title: `${model.topic.label} | AskRigor Atlas`,
     description: `Findings about ${model.topic.label} in the AskRigor Atlas.`,
@@ -1613,6 +1627,7 @@ export interface AtlasAccountView {
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
+  dossierConsent?: SafeHtml;
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
@@ -1700,6 +1715,7 @@ ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option
 </select>
 <button type="submit" class="quiet">Save preference</button>
 </form>`}
+${view.dossierConsent}
 ${view.researchRecord}
 <div class="account">
 <form method="post" action="/atlas/auth/logout">

@@ -1,0 +1,69 @@
+import {
+  DOSSIER_SUPPLEMENT_NOTICE_VERSION, type DossierPublicationConsent as Consent, type PostgresResearchDossierStore,
+} from "@askrigor/evidence-repository";
+import { NOT_CHECKED_LABEL } from "./page-data.js";
+import { ACCOUNT_PATH, hiddenFields, html, type SafeHtml } from "./pages.js";
+
+/** A second, optional decision. Accepting the free-use notice, even again, never gives this permission. */
+export const DOSSIER_CONSENT_PATH = `${ACCOUNT_PATH}/dossier-sharing`;
+export const DOSSIER_CONSENT_NOTICE = DOSSIER_SUPPLEMENT_NOTICE_VERSION;
+export type DossierConsentStore = Pick<PostgresResearchDossierStore, "publicationConsent" | "setPublicationConsent">;
+
+// Bind the form to the notice, the action and the exact grant shown. The opaque database epoch never leaves the server.
+function purpose(current: Consent): string {
+  return `dossier-sharing:${DOSSIER_CONSENT_NOTICE}:${current.route}:${current.epoch ?? "initial"}`;
+}
+
+export function dossierConsentSection(current: Consent | null | undefined, token: (purpose: string) => string): SafeHtml | undefined {
+  if (current === undefined) return undefined;
+  if (current === null) return html`<h2 id="dossier-sharing">Public research dossiers</h2>
+<p>AskRigor could not read your publication choice. Reload this page to check it.</p>`;
+  const active = current.route !== "off";
+  return html`<section aria-labelledby="dossier-sharing">
+<h2 id="dossier-sharing">Public research dossiers</h2>
+<p>Automatic publication is <strong>${active ? "on" : "off"}</strong>. This choice is separate from findings cards,
+the privacy level used for planning and your private research record.</p>
+<details open>
+<summary>Optional publication notice, version 7</summary>
+<p>If you opt in, anyone can find eligible write-ups on the Atlas for research you start afterward.
+Each includes the question in general terms, searches, sources, results, uncertainties, disagreements and open questions.
+Later research can use it as a lead.</p>
+<p>The public copy excludes your identity, private details, chat, answer, uploads, source passages and individual comments.
+AskRigor keeps which app did the research privately with the dossier.</p>
+<p>Once evidence and privacy checks pass, AskRigor publishes automatically when the AI that did the research
+judges with high confidence that the write-up saves readers substantial work, even if the findings are already known.
+Other cases may need more review or stay private. The owner’s own accounts have a separate standing
+instruction to include routine results and findings of no effect.</p>
+<p>Automatic publication carries the label “${NOT_CHECKED_LABEL}” until an actual review.
+This permission never opens earlier private dossiers.</p>
+<p>Withdraw here to stop automatic publication and remove unreviewed automatic dossiers.
+A copy already accepted by supervisors can remain without a link to you. Findings cards have separate deletion rules.
+For a correction or deletion request, email <a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the page link.</p>
+</details>
+${current.route === "owner" ? html`<p>Your standing instruction covers all shareable research on this account.</p>` : ""}
+<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
+${hiddenFields(token(purpose(current)), ACCOUNT_PATH)}
+<input type="hidden" name="notice" value="${DOSSIER_CONSENT_NOTICE}">
+${active ? html`<button type="submit" name="decision" value="withdraw">Withdraw permission</button>` : html`
+<label><input type="checkbox" name="agree" value="yes" required> I agree to automatic publication of future eligible
+research under this notice.</label>
+<button type="submit" name="decision" value="allow">Allow automatic publication</button>`}
+</form>
+</section>`;
+}
+
+export async function saveDossierConsent(store: DossierConsentStore, key: string, form: URLSearchParams,
+  validToken: (purpose: string, token: string | null) => boolean): Promise<"expired" | "invalid" | "changed" | "saved"> {
+  const one = (name: string) => form.getAll(name).length === 1 ? form.get(name) : null;
+  const decision = one("decision");
+  if (one("notice") !== DOSSIER_CONSENT_NOTICE || !one("csrf")) return "expired";
+  if (decision !== "allow" && decision !== "withdraw") return "invalid";
+  const enabled = decision === "allow";
+  if (enabled ? one("agree") !== "yes" : form.has("agree")) return "invalid";
+  const current = await store.publicationConsent(key);
+  if (!current || !validToken(purpose(current), one("csrf"))) return "expired";
+  if (enabled !== (current.route === "off")) return "invalid";
+  // A withdrawal or a new grant between this read and the write invalidates the old form inside the transaction too.
+  const result = await store.setPublicationConsent(key, enabled, DOSSIER_CONSENT_NOTICE, current.epoch);
+  return result && enabled === (result.route !== "off") ? "saved" : "changed";
+}

@@ -65,6 +65,9 @@ export interface FindingsSaveContext {
    * is saved when the account accepted the current notice. Never stored with the card.
    */
   account?: FindingsSaveAccount;
+  /** The publication worker will read this card only after verifying the exact dossier. */
+  deferToDossier?: boolean;
+  onPairedCard?: (digest: string, safety: readonly number[] | undefined, replaced: readonly number[]) => void;
   /** Only for this final check. Never serialized with a card or its receipt. */
   onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
@@ -106,6 +109,7 @@ export interface SavedFindingsCard {
    * waits. Read from the receipt at the save and never stored with the card.
    */
   safetyClaimFindings?: readonly number[];
+  verifiedDossier?: { versionId: string; lease: string; publicVersion: number };
   /** Receives committed rows only. The save never waits for publication. */
   onPublished?: (rows: readonly AtlasPublicationView[]) => void;
   onNotPublished?: (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => void;
@@ -430,16 +434,19 @@ export class FindingsSaveService {
           research: researchStamp(receipt.issued_at, receipt.claims),
         },
       };
-      const publisher = this.options.publisher;
+      const publisher = context.deferToDossier ? undefined : this.options.publisher;
       const queued = await this.options.queue.submit({
         record,
-        fingerprint: findingsCardFingerprint(input.findings_card),
+        // Never join an independent save or another contributor's thread to a held dossier.
+        fingerprint: context.deferToDossier ? createHash("sha256")
+          .update("dossier:" + findingsThreadKey(secret, input.contributor, target) + ":" + cardSha256).digest("hex")
+          : findingsCardFingerprint(input.findings_card),
         receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
         thread: findingsThreadKey(secret, input.contributor, target),
         question: findingsQuestionKey(input.findings_card.question),
         ...(publisher?.accountPublishes(context.account) === true ? { atlasPublish: true } : {}),
         ...(context.account?.mode === "PAID_PRIVATE" ? { paidPrivate: true } : {}),
-        ...(context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
+        ...(context.deferToDossier || context.account?.requiresSupervisorReview === true ? { supervisorReviewRequired: true } : {}),
       });
       // Owner answer 173: the findings the stored card leaves out are held apart from it, in the background.
       if (stored.findingsLeftOut > 0) {
@@ -448,6 +455,11 @@ export class FindingsSaveService {
         const omitted = input.findings_card.findings.flatMap((_, i) => stored.kept.includes(i) ? [] : [i + 1]);
         try { context.onOmitted?.(publicFindingsCardId(queued.issueNumber), omitted); }
         catch { /* Reporting can never undo a confirmed save. */ }
+      }
+      if (context.deferToDossier && (queued.kind === "created" || queued.ownExistingCard)) {
+        const safety = safetyClaimPlaces === undefined ? undefined
+          : stored.kept.flatMap((original, index) => safetyClaimPlaces.has(original) ? [index + 1] : []);
+        context.onPairedCard?.(cardSha256, safety, queued.replacedCards);
       }
       // Decision 171, section 4B: the card's findings are published right after the confirmed save. The answer never
       // waits for it, and a failure never changes the save's result: the owner retries it with publish_cards. The

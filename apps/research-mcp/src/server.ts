@@ -1,3 +1,4 @@
+import { blindEvaluationEnabled } from "./blind-evaluation.js";
 import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
@@ -62,6 +63,8 @@ import {
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
   ownerDossiersEnabledFromEnv,
+  automaticDossiersEnabledFromEnv,
+  atlasShowSavedFindingsFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
   SERVER_INSTRUCTIONS,
@@ -149,6 +152,9 @@ import { toolListVersionOf } from "./tool-list-currency.js";
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createAtlasReviewFromEnv } from "./findings/runtime.js";
 import { announcingDossierPublisher } from "./atlas/change-signal.js";
+import { startDossierPublicationJobs } from "./findings/dossier-publication-jobs.js";
+import { recheckAutomaticDossier } from "./findings/dossier.js";
+import { atlasOrigin } from "./atlas/lookup-tool.js";
 import { startDossierPrivacySweep } from "./atlas/dossier-review.js";
 import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/pages-http.js";
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
@@ -167,6 +173,7 @@ export interface AskRigorMcpServerOptions {
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
   researchDossiers?: ResearchDossierStore;
+  automaticDossiers?: boolean;
   /** Atlas news, stage 1: its mode and its two roles' stores; news is off without it. */
   atlasNews?: AtlasNewsOptions;
   /** AskRigor#477 stage 2: where a saved dossier's public copy is published; none without it. */
@@ -220,7 +227,7 @@ export function createAskRigorServer(
   );
   const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
   registerTools(server, profile === "gemini"
-    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+    ? { ...options, automaticDossiers: false, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -290,6 +297,7 @@ export interface AskRigorHttpServerOptions {
   researchCallRecord?: ResearchCallRecordStore;
   /** Replaces the research dossiers' store, for tests; otherwise ASKRIGOR_RESEARCH_DOSSIERS decides. */
   researchDossiers?: ResearchDossierStore;
+  automaticDossiers?: boolean;
   /** Replaces the dossiers' public copies' publisher, for tests; otherwise ASKRIGOR_PUBLIC_DOSSIERS decides. */
   researchDossierPublisher?: ResearchDossierPublisher;
   publicServerEnabled?: boolean;
@@ -394,12 +402,11 @@ type McpHandshakeDiagnosticRoute =
 export function createAskRigorHttpServer(
   options: AskRigorHttpServerOptions = {}
 ): HttpServer {
+  const blind = blindEvaluationEnabled();
   const publicServerEnabled = options.publicServerEnabled ?? publicServerIsEnabled();
-  const actionsEnabled = options.actionsEnabled ?? actionsAreEnabled();
-  const researchActionsEnabled = options.researchActionsEnabled ??
-    researchActionsAreEnabled();
-  const privateOrchestrationEnabled = options.privateOrchestrationEnabled ??
-    privateResearchOrchestrationIsEnabled();
+  const actionsEnabled = !blind && (options.actionsEnabled ?? actionsAreEnabled());
+  const researchActionsEnabled = !blind && (options.researchActionsEnabled ?? researchActionsAreEnabled());
+  const privateOrchestrationEnabled = !blind && (options.privateOrchestrationEnabled ?? privateResearchOrchestrationIsEnabled());
   const researchActionContinuationSecret =
     options.researchActionContinuationSecret ??
     process.env.ASKRIGOR_YOUTUBE_CONTINUATION_SECRET ??
@@ -493,7 +500,7 @@ export function createAskRigorHttpServer(
   const privateOrchestrationConcurrencyLimiter =
     options.privateOrchestrationConcurrencyLimiter ??
     createConcurrencyLimiter(PRIVATE_ORCHESTRATION_CONCURRENCY_LIMIT);
-  const n8nControlPlaneEnabled = options.n8nControlPlaneEnabled ?? false;
+  const n8nControlPlaneEnabled = !blind && (options.n8nControlPlaneEnabled ?? false);
   const n8nControlPlaneApiKey = n8nControlPlaneEnabled
     ? validatePrivateResearchOrchestrationApiKey(options.n8nControlPlaneApiKey)
     : undefined;
@@ -507,18 +514,18 @@ export function createAskRigorHttpServer(
     options.n8nControlPlaneConcurrencyLimiter ??
     createConcurrencyLimiter(PRIVATE_ORCHESTRATION_CONCURRENCY_LIMIT);
   const publicEvidenceGapIntakeConfig =
-    options.publicEvidenceGapIntakeHandler === undefined
+    !blind && options.publicEvidenceGapIntakeHandler === undefined
       ? publicEvidenceGapIntakeConfigFromEnv()
       : undefined;
   const publicEvidenceGapReviewService =
-    options.publicEvidenceGapReviewService ??
+    blind ? undefined : options.publicEvidenceGapReviewService ??
     (publicEvidenceGapIntakeConfig === undefined
       ? undefined
       : createPublicEvidenceGapIntakeServiceFromConfig(
           publicEvidenceGapIntakeConfig,
         ));
   const publicEvidenceGapIntakeHandler =
-    options.publicEvidenceGapIntakeHandler ??
+    blind ? undefined : options.publicEvidenceGapIntakeHandler ??
     (publicEvidenceGapIntakeConfig === undefined
       ? undefined
       : createPublicEvidenceGapIntakeHandler({
@@ -543,7 +550,7 @@ export function createAskRigorHttpServer(
     failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
   });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
-  const researchDossiers = options.researchDossiers ??
+  const researchDossiers = blind ? undefined : options.researchDossiers ??
     (researchDossiersEnabledFromEnv() ? researchAccessStore?.dossierStore() : undefined);
   // AskRigor#477 stage 2: their public copies, only with the dossiers themselves and ASKRIGOR_PUBLIC_DOSSIERS=enabled.
   const configuredPublisher = researchDossiers === undefined ? undefined : options.researchDossierPublisher ??
@@ -551,6 +558,8 @@ export function createAskRigorHttpServer(
   // Each publication drops the pages' cache, so a shown dossier shows at once.
   const researchDossierPublisher = configuredPublisher === undefined ? undefined
     : announcingDossierPublisher(configuredPublisher);
+  const automaticDossiers = !blind && researchDossierPublisher !== undefined && researchDossiers !== undefined &&
+    (options.automaticDossiers ?? automaticDossiersEnabledFromEnv());
   const ownerDossiers = researchDossiers !== undefined && ownerDossiersEnabledFromEnv()
     ? researchAccessStore?.dossierPublisher() : undefined;
   const researchContributorAccessService =
@@ -596,18 +605,19 @@ export function createAskRigorHttpServer(
   // Atlas news, stage 1: off unless ASKRIGOR_ATLAS_NEWS is "shadow". Staging goes through the research-access role, as the
   // dossiers are written; the owner's news actions through the review role, as the Atlas publications are. Each pool is
   // made once per process.
-  const atlasNews = options.atlasNews ?? atlasNewsFromEnv(researchContributorAccessConfig);
+  const atlasNews = blind ? undefined : options.atlasNews ?? atlasNewsFromEnv(researchContributorAccessConfig);
   // The Atlas review's database pools and GitHub App token: made once per process, and only while it is open.
-  const atlasReviewEnabled = options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv();
-  const atlasReview = options.atlasReview ?? (atlasReviewEnabled ? createAtlasReviewFromEnv() : undefined);
+  const atlasReviewEnabled = !blind && (options.atlasReviewEnabled ?? atlasReviewEnabledFromEnv());
+  const atlasReview = blind ? undefined : options.atlasReview ?? (atlasReviewEnabled ? createAtlasReviewFromEnv() : undefined);
   // The public Atlas pages: every /atlas path answers 404 unless ASKRIGOR_ATLAS_PAGES=enabled. The account page reads the
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
-  const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
+  const atlasPagesHandler = blind ? undefined : options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
     ...(researchRecord === undefined ? {} : { researchRecord }),
     ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
+    ...(automaticDossiers && researchAccessStore ? { researchDossierConsent: researchAccessStore.dossierStore() } : {}),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and
@@ -644,6 +654,7 @@ export function createAskRigorHttpServer(
   const mcpServerOptions = (profile?: McpToolCatalogProfile, signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
+    ...(automaticDossiers ? { automaticDossiers: true } : {}),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
     ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
@@ -669,6 +680,7 @@ export function createAskRigorHttpServer(
   const claudeMcpServerOptions = (signIn?: SignInState): AskRigorMcpServerOptions => ({
     researchCallRecord,
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
+    ...(automaticDossiers ? { automaticDossiers: true } : {}),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
     ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
@@ -705,7 +717,12 @@ export function createAskRigorHttpServer(
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
-      if (!atlasPagesHandler.refuseTarget(request, response)) response.writeHead(404).end();
+      if (!atlasPagesHandler?.refuseTarget(request, response)) response.writeHead(404).end();
+      return;
+    }
+
+    if (blind && (pathname === "/atlas" || pathname.startsWith("/atlas/"))) {
+      response.writeHead(404, { "cache-control": "no-store" }).end();
       return;
     }
 
@@ -747,7 +764,7 @@ export function createAskRigorHttpServer(
     }
 
     if (
-      await atlasPagesHandler.dispatch(request, response, {
+      await atlasPagesHandler?.dispatch(request, response, {
         pathname,
         clientIp: resolveClientIp(request, trustedClientIpHeader),
       })
@@ -1059,6 +1076,24 @@ export function createAskRigorHttpServer(
     const privacySweep = startDossierPrivacySweep(() => atlasReview.readPendingDossierPrivacy(dossierPrivacyReader,
       dossierConflictReader));
     httpServer.once("close", () => clearInterval(privacySweep));
+  }
+  // The worker belongs to the HTTP service, not to an MCP conversation or a single client connection.
+  if (automaticDossiers && researchDossiers && researchAccessStore && researchDossierPublisher && !blind) {
+    const store = researchDossiers;
+    const publisher = researchDossierPublisher;
+    const worker = startDossierPublicationJobs({
+      jobs: researchAccessStore.dossierPublicationJobs(),
+      store,
+      enabled: () => !blindEvaluationEnabled() && automaticDossiersEnabledFromEnv(),
+      origin: atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN),
+      publish: (job) => recheckAutomaticDossier({
+        store, publisher, accountKey: job.accountKey, noticeVersion: job.noticeVersion, versionId: job.versionId,
+        publicationEpoch: job.publicationEpoch, payloadSha256: job.payloadSha256, conflictReader: dossierConflictReaderOf(),
+      }),
+      releaseCard: async (job, version) => atlasReview !== undefined &&
+        atlasReview.releasePairedCard(job, version.payload, atlasShowSavedFindingsFromEnv()),
+    });
+    httpServer.once("close", () => worker.stop());
   }
   return httpServer;
 }
