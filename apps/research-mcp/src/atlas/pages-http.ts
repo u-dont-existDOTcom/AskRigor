@@ -1242,7 +1242,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, recordView, consent] = typeof key !== "string" ? [] : await Promise.all([
+    const [preference, fullLog, recordView, consent, publications] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
@@ -1262,6 +1262,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
 <p>AskRigor could not read your research record. Reload this page to try again.</p>` })),
       runtime.researchDossierConsent?.publicationConsent(key).catch(() => null),
+      runtime.researchDossierConsent?.publicationStatus?.(key).catch(() => null),
     ]);
     const rendered = renderAtlasAccount({
       reader,
@@ -1270,7 +1271,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
-      dossierConsent: dossierConsentSection(consent, token),
+      dossierConsent: dossierConsentSection(consent, token, publications),
       ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");

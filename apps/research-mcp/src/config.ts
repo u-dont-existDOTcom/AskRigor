@@ -394,12 +394,9 @@ export function researchDossiersEnabledFromEnv(
 
 /**
  * AskRigor#477 stage 2 (owner answers 331a, 332a and 333a, 16 November 2026), off by default: research dossiers on the
- * public Atlas only while ASKRIGOR_PUBLIC_DOSSIERS=enabled, after migration 0040 and the role scripts' grants. With it
- * on, a saved dossier gets a public copy, shown or held for AskRigor's check, only for an account whose accepted notice
- * covers public dossiers (none until notice v7 is released on the owner's yes); the Atlas pages show the shown copies;
- * the owner's review lists and decides them.
+ * public Atlas. The legacy enabled mode has no general notice authorizing release. Automatic mode checks
+ * prospective permission per account and again on every public write. Owner mode is for explicit actions.
  */
-/** Prospective permission is checked per account and again on every public write. */
 export function automaticDossiersEnabledFromEnv(value = process.env.ASKRIGOR_PUBLIC_DOSSIERS): boolean {
   return value?.trim() === "automatic";
 }

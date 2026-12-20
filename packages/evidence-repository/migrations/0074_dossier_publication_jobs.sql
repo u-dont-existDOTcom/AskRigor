@@ -13,6 +13,12 @@ CREATE TABLE IF NOT EXISTS dossier_publication_jobs (
   lease_until timestamptz,
   CHECK ((lease IS NULL) = (lease_until IS NULL))
 );
+-- A finding can be committed before the worker acknowledges the pair. Keep its
+-- actual P numbers in the same transaction, independent of the job stage.
+ALTER TABLE dossier_publication_jobs
+  ADD COLUMN IF NOT EXISTS paired_publications text[] NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS pair_token uuid NOT NULL DEFAULT gen_random_uuid(),
+  ADD COLUMN IF NOT EXISTS retired boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS dossier_publication_due_idx ON dossier_publication_jobs(due_at, version_id)
   WHERE due_at IS NOT NULL;
 REVOKE ALL ON TABLE dossier_publication_jobs FROM PUBLIC;
@@ -29,19 +35,47 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, 
 AS $function$
 BEGIN
   IF TG_TABLE_NAME = 'research_dossier_versions' THEN
-    DELETE FROM dossier_publication_jobs WHERE version_id = NEW.previous_version_id;
     IF NEW.payload_json #>> '{stamp,publication_epoch}' IS NOT NULL AND EXISTS (
       SELECT 1 FROM research_dossiers d WHERE d.dossier_number = NEW.dossier_number
         AND research_dossier_publication_route(d.account_key::text, NEW.version_id) IS NOT NULL
     ) THEN
+      -- Only a correction of the same signed card in the same grant inherits
+      -- the pair. 0075 withdraws those rows until the new page is verified.
+      UPDATE dossier_publication_jobs j
+         SET version_id = NEW.version_id, stage = 'queued', stage_at = statement_timestamp(),
+             due_at = statement_timestamp() + interval '1 minute', lease = NULL, lease_until = NULL, attempts = 0
+        FROM research_dossier_versions prior
+       WHERE j.version_id = NEW.previous_version_id AND NOT j.retired AND prior.version_id = j.version_id
+         AND prior.dossier_number = NEW.dossier_number AND prior.card_number = NEW.card_number
+         AND prior.payload_json #>> '{stamp,card_sha256}' = NEW.payload_json #>> '{stamp,card_sha256}'
+         AND prior.payload_json #>> '{stamp,publication_epoch}' = NEW.payload_json #>> '{stamp,publication_epoch}';
+      IF FOUND THEN RETURN NULL; END IF;
       -- Leave the foreground writer time to finish. Its public write wakes the readback immediately.
       INSERT INTO dossier_publication_jobs(version_id, stage, due_at)
         VALUES (NEW.version_id, 'queued', statement_timestamp() + interval '1 minute')
         ON CONFLICT DO NOTHING;
     END IF;
+    DELETE FROM dossier_publication_jobs WHERE version_id = NEW.previous_version_id;
   ELSIF TG_TABLE_NAME = 'research_dossier_publication_grants' THEN
-    DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
-      WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key;
+    -- Disabling future saves or switching plans is not an instruction to
+    -- unpublish earlier work. Retain only existing pairs, without runnable
+    -- work. An explicit withdrawal or full revocation also removes old pairs.
+    IF TG_OP <> 'DELETE' AND EXISTS (
+      SELECT 1 FROM research_use_accounts a WHERE a.account_key = OLD.account_key AND a.status <> 'REVOKED'
+        AND (NEW.route <> 'off' OR a.status <> 'ACTIVE' OR a.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
+          OR a.findings_save IS NOT TRUE OR a.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15')
+    ) THEN
+      UPDATE dossier_publication_jobs j SET retired = true, due_at = NULL, lease = NULL, lease_until = NULL
+        FROM research_dossier_versions v, research_dossiers d
+        WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
+          AND cardinality(j.paired_publications) > 0;
+      DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
+        WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key
+          AND NOT j.retired;
+    ELSE
+      DELETE FROM dossier_publication_jobs j USING research_dossier_versions v, research_dossiers d
+        WHERE j.version_id = v.version_id AND v.dossier_number = d.dossier_number AND d.account_key = OLD.account_key;
+    END IF;
   ELSIF TG_TABLE_NAME = 'research_dossier_events' THEN
     DELETE FROM dossier_publication_jobs WHERE version_id = NEW.version_id;
   ELSE
@@ -57,11 +91,11 @@ BEGIN
                WHEN NEW.hold_reasons <@ ARRAY['conflict_check_pending', 'privacy_reading_pending']::text[]
                  AND NEW.privacy_reading_outcome IS DISTINCT FROM 'refused'
                THEN statement_timestamp() + interval '5 minutes' END
-       WHERE version_id = NEW.version_id;
+       WHERE version_id = NEW.version_id AND NOT retired;
     ELSE
       -- A reviewed revision can supersede and replace the same private version within one transaction.
       UPDATE dossier_publication_jobs SET stage = 'held', stage_at = statement_timestamp(), due_at = NULL,
-        lease = NULL, lease_until = NULL WHERE version_id = NEW.version_id;
+        lease = NULL, lease_until = NULL WHERE version_id = NEW.version_id AND NOT retired;
     END IF;
   END IF;
   RETURN NULL;
@@ -72,11 +106,14 @@ REVOKE ALL ON FUNCTION schedule_dossier_publication() FROM PUBLIC;
 DROP TRIGGER IF EXISTS dossier_publication_append ON research_dossier_versions;
 CREATE TRIGGER dossier_publication_append AFTER INSERT ON research_dossier_versions
   FOR EACH ROW EXECUTE FUNCTION schedule_dossier_publication();
-DROP TRIGGER IF EXISTS dossier_publication_revoked ON research_dossier_publication_grants;
-CREATE TRIGGER dossier_publication_revoked AFTER UPDATE OF epoch OR DELETE ON research_dossier_publication_grants
+-- Name order matters here as well. On withdrawal, handle public copies
+-- before jobs, after withdraw_automatic_dossier_copies on the grant or
+-- research_dossier_public_follow_private on a private event.
+DROP TRIGGER IF EXISTS withdraw_dossier_publication_jobs_after_grant ON research_dossier_publication_grants;
+CREATE TRIGGER withdraw_dossier_publication_jobs_after_grant AFTER UPDATE OF epoch OR DELETE ON research_dossier_publication_grants
   FOR EACH ROW EXECUTE FUNCTION schedule_dossier_publication();
-DROP TRIGGER IF EXISTS dossier_publication_withdrawn ON research_dossier_events;
-CREATE TRIGGER dossier_publication_withdrawn AFTER INSERT ON research_dossier_events
+DROP TRIGGER IF EXISTS withdraw_dossier_publication_jobs_after_event ON research_dossier_events;
+CREATE TRIGGER withdraw_dossier_publication_jobs_after_event AFTER INSERT ON research_dossier_events
   FOR EACH ROW WHEN (NEW.event IN ('withdrawn','erased','rejected')) EXECUTE FUNCTION schedule_dossier_publication();
 DROP TRIGGER IF EXISTS dossier_publication_recheck ON research_dossier_public_versions;
 CREATE TRIGGER dossier_publication_recheck AFTER INSERT OR UPDATE OF state, accepted_at, privacy_reading_outcome,
@@ -97,7 +134,7 @@ DECLARE
 BEGIN
   IF ticket IS NULL THEN RETURN; END IF;
   SELECT j.version_id INTO target FROM dossier_publication_jobs j
-    WHERE j.due_at <= statement_timestamp() AND (j.lease_until IS NULL OR j.lease_until <= statement_timestamp())
+    WHERE NOT j.retired AND j.due_at <= statement_timestamp() AND (j.lease_until IS NULL OR j.lease_until <= statement_timestamp())
     ORDER BY j.due_at, j.version_id LIMIT 1 FOR UPDATE SKIP LOCKED;
   IF NOT FOUND THEN RETURN; END IF;
   SELECT research_dossier_publication_route(d.account_key::text, v.version_id) INTO authorized
@@ -134,7 +171,7 @@ BEGIN
     THEN RETURN false; END IF;
   PERFORM 1 FROM dossier_publication_jobs j JOIN research_dossier_versions v ON v.version_id = j.version_id
     JOIN research_dossiers d ON d.dossier_number = v.dossier_number
-    WHERE j.version_id = target AND j.lease = ticket AND j.lease_until > statement_timestamp()
+    WHERE j.version_id = target AND NOT j.retired AND j.lease = ticket AND j.lease_until > statement_timestamp()
       AND research_dossier_publication_route(d.account_key::text, target) IS NOT NULL
     FOR UPDATE OF j;
   IF NOT FOUND THEN RETURN false; END IF;
@@ -160,6 +197,6 @@ RETURNS TABLE (stage text, count bigint, oldest_seconds bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
   SELECT j.stage, count(*), greatest(0, floor(extract(epoch FROM statement_timestamp() - min(j.stage_at))))::bigint
-    FROM dossier_publication_jobs j GROUP BY j.stage ORDER BY j.stage;
+    FROM dossier_publication_jobs j WHERE NOT j.retired GROUP BY j.stage ORDER BY j.stage;
 $function$;
 REVOKE ALL ON FUNCTION dossier_publication_job_status() FROM PUBLIC;

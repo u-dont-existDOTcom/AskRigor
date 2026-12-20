@@ -236,6 +236,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.set_research_dossier_publication_conse
 GRANT EXECUTE ON FUNCTION living_evidence.claim_dossier_publication_job(uuid) TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.finish_dossier_publication_job(uuid, uuid, text) TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.dossier_publication_job_status() TO askrigor_research_access;
+GRANT EXECUTE ON FUNCTION living_evidence.own_dossier_publication_status(text) TO askrigor_research_access;
 -- Operator-designated owner accounts only. No table access or right to designate an account.
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_own_research_dossier(text, text, integer)
   TO askrigor_research_access;

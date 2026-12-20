@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DossierPublicationJob } from "@askrigor/evidence-repository";
+import type { AtlasPublicationView, DossierPublicationJob } from "@askrigor/evidence-repository";
 import { researchDossierDigest } from "../apps/research-mcp/src/findings/dossier.js";
 import {
   recordMissingDossier, runDossierPublicationJob, startDossierPublicationJobs, type DossierPublicationWorker,
@@ -18,6 +18,18 @@ function scenario() {
     publicNumber: "D-9200", publicVersion: 2, publicState: "shown", topicKey: "synthetic", accepted: false,
   };
   const version = { payload, payloadSha256: digest, dossierNumber: job.dossierNumber, versionNumber: job.versionNumber };
+  const row: AtlasPublicationView = {
+    publicationNumber: "P-9201", cardNumber: stamp.card_number, cardSha256: stamp.card_sha256, findingNumber: 1,
+    state: "unreviewed", atlasNumber: null, heldBecause: null, withdrawnBecause: null, ownerReason: null,
+    publishedAt: "2026-12-20T10:00:00Z", stateChangedAt: "2026-12-20T10:00:00Z", cardForgottenAt: null,
+    textsErasedAt: null, published: {
+      schema: "askrigor.atlas-publication.v2", topic: null, claim: "Synthetic finding", question: "Synthetic question?",
+      certainty: "high", applies_to: "Synthetic condition", kind: null, subject: null, subject_type: null,
+      direction: null, numbers: null, searches: null, sources: ["Synthetic source"], usual_answer: "Synthetic answer",
+      why_not_usual: "Synthetic reason", what_would_change_it: "Synthetic evidence", verified_bases: [],
+      saved_on: "2026-12-20", askrigor_version: "synthetic",
+    },
+  };
   const deps = {
     jobs: {
       claim: vi.fn(async (): Promise<DossierPublicationJob | null> => job),
@@ -32,10 +44,15 @@ function scenario() {
     enabled: vi.fn(() => true),
     publish: vi.fn<DossierPublicationWorker["publish"]>(async () => ({ status: "shown", public_id: "D-9200" })),
     verify: vi.fn<NonNullable<DossierPublicationWorker["verify"]>>(async () => ({ status: "verified", url: "https://example.org" })),
-    releaseCard: vi.fn(async () => true),
+    releaseCard: vi.fn<NonNullable<DossierPublicationWorker["releaseCard"]>>(async () => ({
+      status: "published", findings: [row],
+    })),
+    verifyFinding: vi.fn<NonNullable<DossierPublicationWorker["verifyFinding"]>>(async () => ({
+      status: "verified", url: "https://example.org/P-9201",
+    })),
     onAlert: vi.fn(),
   } satisfies DossierPublicationWorker;
-  return { deps, job, version };
+  return { deps, job, version, row };
 }
 
 afterEach(() => { vi.useRealTimers(); });
@@ -47,6 +64,7 @@ describe("server publication after the research client disconnects", () => {
     deps.enabled.mockReturnValue(false);
     expect(await runDossierPublicationJob(deps)).toBe("idle");
     expect(deps.jobs.claim).not.toHaveBeenCalled();
+    expect(deps.verifyFinding).not.toHaveBeenCalled();
     expect(deps.verify).not.toHaveBeenCalled();
     expect(deps.publish).not.toHaveBeenCalled();
   });
@@ -126,6 +144,63 @@ describe("server publication after the research client disconnects", () => {
     deps.jobs.finish.mockResolvedValueOnce(false);
     expect(await runDossierPublicationJob(deps)).toBe("changed");
     expect(deps.publish).not.toHaveBeenCalled();
+  });
+
+  it("keeps showing disabled, empty releases, and held findings pending without announcing them as public", async () => {
+    const { deps, row } = scenario();
+    deps.releaseCard.mockResolvedValueOnce({ status: "pending" })
+      .mockResolvedValueOnce({ status: "published", findings: [] })
+      .mockResolvedValueOnce({ status: "held" })
+      .mockResolvedValueOnce({ status: "published", findings: [{ ...row, state: "held" }] })
+      .mockRejectedValueOnce(new Error("Synthetic confidential text"));
+    for (const stage of ["card_pending", "card_pending", "card_held", "card_held", "card_pending"]) {
+      expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+      expect(deps.onAlert).toHaveBeenLastCalledWith({ stage, count: 1, oldestSeconds: 0 });
+    }
+    expect(deps.verifyFinding).not.toHaveBeenCalled();
+    expect(await runDossierPublicationJob(deps)).toBe("verified");
+  });
+
+  it("checks every paired finding by its own number and label after the dossier is anonymously searchable", async () => {
+    const { deps, job, row } = scenario();
+    const next = { ...row, publicationNumber: "P-9202", findingNumber: 2, state: "accepted" as const };
+    deps.releaseCard.mockResolvedValue({ status: "published", findings: [row, next] });
+    deps.verifyFinding.mockResolvedValueOnce({ status: "verified", url: "https://example.org/P-9201" })
+      .mockResolvedValueOnce({ status: "missing" });
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    expect(deps.verifyFinding).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      row: next, cardNumber: job.cardNumber, cardSha256: job.cardSha256, findingNumber: 2,
+    }));
+    expect(deps.onAlert).toHaveBeenCalledWith({ stage: "finding_missing", count: 1, oldestSeconds: 0 });
+    deps.verifyFinding.mockRejectedValueOnce(new Error("Synthetic private text"));
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    expect(deps.onAlert).toHaveBeenLastCalledWith({ stage: "finding_missing", count: 1, oldestSeconds: 0 });
+    deps.verifyFinding.mockResolvedValueOnce({ status: "held" });
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    expect(deps.onAlert).toHaveBeenLastCalledWith({ stage: "card_held", count: 1, oldestSeconds: 0 });
+    deps.releaseCard.mockResolvedValueOnce({ status: "published", findings: [row], held: true });
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    expect(deps.onAlert).toHaveBeenLastCalledWith({ stage: "card_held", count: 1, oldestSeconds: 0 });
+    expect(await runDossierPublicationJob(deps)).toBe("verified");
+    expect(deps.publish).not.toHaveBeenCalled();
+  });
+
+  it("rejects wrong cards, repeated findings and a revoked lease between anonymous reads", async () => {
+    const { deps, row } = scenario();
+    const next = { ...row, publicationNumber: "P-9202", findingNumber: 2 };
+    for (const invalid of [
+      [{ ...row, cardNumber: 9 }], [{ ...row, cardSha256: "c".repeat(64) }],
+      [{ ...row, findingNumber: 0 }], [row, { ...next, findingNumber: 1 }], [row, { ...next, publicationNumber: row.publicationNumber }],
+    ]) {
+      deps.releaseCard.mockResolvedValueOnce({ status: "published", findings: invalid });
+      expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    }
+    deps.verifyFinding.mockClear();
+    deps.releaseCard.mockResolvedValueOnce({ status: "published", findings: [row, next] });
+    deps.jobs.confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(deps)).toBe("card_pending");
+    expect(deps.verifyFinding).toHaveBeenCalledOnce();
   });
 
   it("never republishes a taken-down copy or accepts a missing paired digest", async () => {

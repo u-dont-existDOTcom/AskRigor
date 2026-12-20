@@ -1046,13 +1046,20 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const wireDrafts = input.inspectedCardSha256 === undefined ? drafts
       : drafts.map((draft) => ({ ...draft, publicationDigest: input.cardSha256 }));
     const insert = async (client?: PoolClient) => {
-      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
-        `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
-           $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
-         )`,
-        [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
-          input.publishedAt, input.revive], client,
-      );
+      const proof = input.verifiedDossier;
+      const sql = proof
+        ? `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_verified_dossier_findings(
+             $1::uuid, $2::uuid, $3::integer, $4::integer, $5::text, $6::jsonb, $7::timestamptz
+           )`
+        : `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
+             $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
+           )`;
+      const args = proof
+        ? [proof.versionId, proof.lease, proof.publicVersion, input.cardNumber, input.cardSha256,
+          JSON.stringify(wireDrafts), input.publishedAt]
+        : [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
+          input.publishedAt, input.revive];
+      const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(sql, args, client);
       return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
     };
     const reason = input.keepNewUnshownFor;
@@ -1064,16 +1071,9 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     let discardClient = false;
     try {
       await client.query("BEGIN");
-      if (input.verifiedDossier) {
-        const proof = input.verifiedDossier;
-        if (input.revive || input.inspectedCardSha256 || drafts.some((d) => d.state !== "unreviewed" && d.state !== "held")) {
-          throw new Error("DOSSIER_CARD_POLICY");
-        }
-        const check = await client.query<{ allowed: boolean }>(
-          "SELECT " + this.schema + ".lock_verified_dossier_card($1::uuid,$2::uuid,$3::integer,$4::integer,$5::text) AS allowed",
-          [proof.versionId, proof.lease, proof.publicVersion, input.cardNumber, input.cardSha256],
-        );
-        if (check.rows[0]?.allowed !== true) throw new Error("DOSSIER_CARD_VERSION_CHANGED");
+      if (input.verifiedDossier && (input.revive || input.inspectedCardSha256 ||
+          drafts.some((d) => (d.state !== "unreviewed" && d.state !== "held") || d.shownBy === "owner_action"))) {
+        throw new Error("DOSSIER_CARD_POLICY");
       }
       const rows = await insert(client);
       const waiting = rows.filter((row) => row.outcome === "published" && unshown.includes(row.findingNumber))

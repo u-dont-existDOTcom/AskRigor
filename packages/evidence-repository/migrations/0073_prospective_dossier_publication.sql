@@ -66,7 +66,14 @@ BEGIN
   desired := CASE WHEN NOT enabled THEN 'off'
     WHEN EXISTS (SELECT 1 FROM research_dossier_owner_accounts WHERE account_key = target_account_key)
       THEN 'owner' ELSE 'contributor' END;
-  IF prior.route IS DISTINCT FROM desired OR prior.epoch IS NULL THEN
+  -- A plan change or turning saving off stops future work but leaves existing
+  -- publications alone. Honor a subsequent explicit withdrawal even if the
+  -- stored route was already off when the person returned to their settings.
+  IF prior.route IS DISTINCT FROM desired OR prior.epoch IS NULL OR
+     (desired = 'off' AND EXISTS (
+       SELECT 1 FROM research_dossier_publications publication JOIN research_dossiers d USING(dossier_number)
+        WHERE d.account_key = target_account_key
+     )) THEN
     INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
       VALUES (target_account_key, supplement, desired)
     ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route,
@@ -119,8 +126,11 @@ CREATE TRIGGER research_dossier_designation_changed
   AFTER INSERT OR DELETE ON research_dossier_owner_accounts
   FOR EACH ROW EXECUTE FUNCTION sync_dossier_publication_grant();
 
-DROP TRIGGER IF EXISTS research_dossier_permission_lost ON research_use_accounts;
-CREATE TRIGGER research_dossier_permission_lost
+-- PostgreSQL runs triggers of the same kind in name order. On full
+-- revocation 0040 and 0037 must finish with public copies before we retire
+-- grants and their jobs, the same copy-then-job order as a reviewer hold.
+DROP TRIGGER IF EXISTS research_dossiers_withdraw_permission ON research_use_accounts;
+CREATE TRIGGER research_dossiers_withdraw_permission
   AFTER UPDATE OF status, mode, notice_version, findings_save ON research_use_accounts
   FOR EACH ROW WHEN (NEW.status IS DISTINCT FROM 'ACTIVE' OR NEW.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
     OR NEW.findings_save IS NOT TRUE OR NEW.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15')
@@ -185,7 +195,7 @@ REVOKE ALL ON FUNCTION withdraw_automatic_dossier_copies() FROM PUBLIC;
 DROP TRIGGER IF EXISTS withdraw_automatic_dossier_copies ON research_dossier_publication_grants;
 CREATE TRIGGER withdraw_automatic_dossier_copies
   AFTER UPDATE OF route ON research_dossier_publication_grants
-  FOR EACH ROW WHEN (NEW.route = 'off' AND OLD.route <> 'off')
+  FOR EACH ROW WHEN (NEW.route = 'off')
   EXECUTE FUNCTION withdraw_automatic_dossier_copies();
 
 -- The private server stamp is absent on archived versions, even when the account

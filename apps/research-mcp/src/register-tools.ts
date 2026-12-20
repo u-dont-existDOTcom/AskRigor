@@ -3361,6 +3361,7 @@ function defineResearchOperations(
       // switch: developer-findings-review
       const permission = devResearcher && choice.route === "contributor" ? { route: "off" as const } : choice;
       const archive = pairedArchive(permission, input, checkedInput?.findings_card?.public_value?.scope === "personal_only");
+      let pendingCard: Promise<NonNullable<FinalizeResearchOutput["findings_card"]["saved"]>> | undefined;
       let pairedDigest: string | undefined;
       let pairedSafety: readonly number[] | undefined;
       const dossierAsk = !blind && !archive.grant && researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
@@ -3372,6 +3373,8 @@ function defineResearchOperations(
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
+        ...(options.automaticDossiers && archive.personal ? { automaticArchive: "private" as const }
+          : archive.defer ? { automaticArchive: "paired" as const } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
       let result = finalizeResearch(input, gateOptions);
@@ -3576,6 +3579,7 @@ function defineResearchOperations(
           onPublication: publication.observe,
           onOmitted: publication.omit,
         }).then(savedFindings, () => ({ status: "not_saved" as const, reason: "queue_service_unavailable" }));
+        if (archive.defer && archive.grant) pendingCard = save;
         result.findings_card.saved = await withinDeadline(
           save,
           options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS,
@@ -3679,6 +3683,14 @@ function defineResearchOperations(
           ...(archive.grant ? {
             automatic: archive.grant.route, publicationEpoch: archive.grant.epoch,
             publicationSince: archive.grant.since,
+            ...(pendingCard && (!pairedDigest || !savedCardId) ? { resolveCard: async () => {
+              // The foreground card deadline is for the answer. The same in-flight write may still succeed.
+              const late = await withinDeadline(pendingCard!, 60_000, undefined);
+              if (pairedDigest && late?.card_id && (late.status === "saved" || late.status === "already_saved")) {
+                return { cardId: late.card_id, cardSha256: pairedDigest, cardSafetyFindings: pairedSafety };
+              }
+              return undefined;
+            } } : {}),
             ...(pairedDigest && savedCardId ? { cardSha256: pairedDigest,
               ...(pairedSafety === undefined ? {} : { cardSafetyFindings: pairedSafety }) } : {}),
           } : {}),
@@ -4082,7 +4094,8 @@ function registerFindingsSave(
       // account, before any save is tried (the review of 5 Nov 2026). The save itself refuses it too.
       const secret = researchReceiptSecretFromEnv();
       const checked = secret === undefined ? undefined : verifyResearchReceipt(input.finalization_receipt, { secret });
-      if (checked?.ok === true && checked.kind === "finalization" && checked.claims.fs === "off") {
+      if (checked?.ok === true && checked.kind === "finalization" &&
+          (checked.claims.fs === "off" || checked.claims.da === "paired")) {
         return reply({ status: "call_saving_off", retryable: false });
       }
       return reply(await (options.findingsSave ?? saveResearchFindings)({

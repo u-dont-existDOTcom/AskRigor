@@ -1,20 +1,41 @@
 import {
-  DOSSIER_SUPPLEMENT_NOTICE_VERSION, type DossierPublicationConsent as Consent, type PostgresResearchDossierStore,
+  DOSSIER_SUPPLEMENT_NOTICE_VERSION, type OwnDossierStatus, type DossierPublicationConsent as Consent, type PostgresResearchDossierStore,
 } from "@askrigor/evidence-repository";
+import { dossierPagePath } from "../findings/dossier-publication.js";
 import { NOT_CHECKED_LABEL } from "./page-data.js";
 import { ACCOUNT_PATH, hiddenFields, html, type SafeHtml } from "./pages.js";
 
 /** A second, optional decision. Accepting the free-use notice, even again, never gives this permission. */
 export const DOSSIER_CONSENT_PATH = `${ACCOUNT_PATH}/dossier-sharing`;
 export const DOSSIER_CONSENT_NOTICE = DOSSIER_SUPPLEMENT_NOTICE_VERSION;
-export type DossierConsentStore = Pick<PostgresResearchDossierStore, "publicationConsent" | "setPublicationConsent">;
+export type DossierConsentStore = Pick<PostgresResearchDossierStore, "publicationConsent" | "setPublicationConsent"> &
+  Partial<Pick<PostgresResearchDossierStore, "publicationStatus">>;
+
+function recentStatus(item: OwnDossierStatus): SafeHtml {
+  const valid = (item.stage === "verified" || item.stage === "card_pending") && item.publicNumber &&
+    /^D-[1-9][0-9]{3,}$/u.test(item.publicNumber) && Number.isSafeInteger(item.version) && item.version! > 0;
+  const dossier = valid
+    ? html`<a href="${dossierPagePath(item.publicNumber!)}">Public dossier ${item.publicNumber}, version ${item.version}</a>.`
+    : item.stage === "held" ? "Dossier held for review. It will be checked again after a decision."
+    : item.stage === "card_repair" ? "The findings card did not save. Retry the same card and dossier with the original research receipts."
+    : item.stage === "repair" ? "Dossier needs a correction. Contact AskRigor to resolve it."
+    : item.stage === "page_missing" ? "Dossier could not be found on the public site. AskRigor will check again."
+    : "Dossier publication pending. AskRigor will check again.";
+  const findings = !item.paired ? "No findings card attached."
+    : valid && item.stage === "verified" ? "Associated findings verified on the public site."
+    : valid ? "Some findings still await checks or public confirmation."
+    : "Associated findings await dossier clearance.";
+  return html`<li><time datetime="${item.started}">${item.started.slice(0, 16).replace("T", " ")} UTC</time>
+    <br>${dossier} ${findings}</li>`;
+}
 
 // Bind the form to the notice, the action and the exact grant shown. The opaque database epoch never leaves the server.
 function purpose(current: Consent): string {
   return `dossier-sharing:${DOSSIER_CONSENT_NOTICE}:${current.route}:${current.epoch ?? "initial"}`;
 }
 
-export function dossierConsentSection(current: Consent | null | undefined, token: (purpose: string) => string): SafeHtml | undefined {
+export function dossierConsentSection(current: Consent | null | undefined, token: (purpose: string) => string,
+  recent?: OwnDossierStatus[] | null): SafeHtml | undefined {
   if (current === undefined) return undefined;
   if (current === null) return html`<h2 id="dossier-sharing">Public research dossiers</h2>
 <p>AskRigor could not read your publication choice. Reload this page to check it.</p>`;
@@ -49,6 +70,8 @@ ${active ? html`<button type="submit" name="decision" value="withdraw">Withdraw 
 research under this notice.</label>
 <button type="submit" name="decision" value="allow">Allow automatic publication</button>`}
 </form>
+${active && recent === null ? html`<p>Publication status is temporarily unavailable. Reload to try again.</p>` :
+    active && recent?.length ? html`<h3>Recent publications and checks</h3><ul>${recent.map(recentStatus)}</ul>` : ""}
 </section>`;
 }
 

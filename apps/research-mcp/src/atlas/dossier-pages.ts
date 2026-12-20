@@ -385,14 +385,15 @@ export async function loadDossierTopic(source: PublicDossierPageSource, topicKey
   const ranked = rankDossierFindings(dossierRankItems(dossiers.map(({ copy, dossier }) =>
     ({ publicNumber: copy.publicNumber, dossier, shownAt: copy.shownAt, accepted: copy.accepted }))));
   const across = await topicGlance(source, topicKey);
-  const newest = dossiers[0]!.dossier;
+  const searchable = dossiers.filter(({ copy }) => copy.excludeFromSearch === false);
   const known = [...dossiers, ...await conflictPartnersOf(source, dossiers)];
   const forms = [...new Map(dossiers.flatMap(({ dossier }) => dossier.forms)
     .map((form) => [form.toLocaleLowerCase("en"), form])).values()];
   return {
     topicKey,
-    name: dossiers.find(({ copy }) => copy.accepted)?.dossier.topic.name ?? newest.topic.name,
-    otherNames: [...new Set(dossiers.flatMap(({ dossier }) => dossier.topic.other_names))].slice(0, 20),
+    name: searchable.find(({ copy }) => copy.accepted)?.dossier.topic.name ?? searchable[0]?.dossier.topic.name ??
+      "Research dossiers",
+    otherNames: [...new Set(searchable.flatMap(({ dossier }) => dossier.topic.other_names))].slice(0, 20),
     page,
     more: read.length > DOSSIERS_PER_TOPIC_PAGE,
     dossiers,
@@ -832,7 +833,8 @@ export function renderDossierTopicPage(model: DossierTopicModel, reader?: AtlasP
     noindex: model.excludeFromSearch === true || model.dossiers.every(({ copy }) => !copy.accepted),
     reader,
     title: `${model.name}${model.page === 1 ? "" : `, research dossiers page ${model.page}`} | AskRigor Atlas`,
-    description: `Research dossiers about ${model.name} in the AskRigor Atlas: main points first, every study a click away.`,
+    description: model.excludeFromSearch ? "Research dossiers, findings and studies in the AskRigor Atlas."
+      : `Research dossiers about ${model.name} in the AskRigor Atlas: main points first, every study a click away.`,
     body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="/atlas/topics">Topics</a></p>
 <h1>${model.name}</h1>
 ${model.otherNames.length === 0 ? "" : html`<p class="lede">Also called: ${model.otherNames.join(", ")}</p>`}
@@ -871,13 +873,16 @@ export function renderDossierPage(model: DossierPageModel, reader?: AtlasPageRea
   const studies = [...dossier.studies].sort((left, right) =>
     Number(left.decision === "set_aside") - Number(right.decision === "set_aside"));
   const comparisons = dossier.results.filter(resultCompares).length;
+  const topicName = copy.excludeFromSearch === false ? dossier.topic.name : undefined;
   return page({
     path: dossierPagePath(copy.publicNumber),
     noindex: !copy.accepted || copy.excludeFromSearch !== false || model.excludeFromSearch === true,
     reader,
-    title: `${dossier.topic.name}: research dossier ${copy.publicNumber} | AskRigor Atlas`,
-    description: `A research dossier about ${dossier.topic.name}: main points first, then every study, result and check.`,
-    body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${topicPath(dossier.topic.key)}">${dossier.topic.name}</a></p>
+    title: topicName === undefined ? `Research dossier ${copy.publicNumber} | AskRigor Atlas`
+      : `${topicName}: research dossier ${copy.publicNumber} | AskRigor Atlas`,
+    description: topicName === undefined ? "Research findings, studies, results and checks in the AskRigor Atlas."
+      : `A research dossier about ${topicName}: main points first, then every study, result and check.`,
+    body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a> › <a href="${topicPath(dossier.topic.key)}">${topicName ?? "Topic"}</a></p>
 <div${copy.accepted && copy.excludeFromSearch === false && !model.excludeFromSearch ? "" : html` data-nosnippet`}>
 <h1>${dossier.question}</h1>
 ${statusBadge(copy.accepted)}

@@ -47,6 +47,28 @@ describe("optional prospective dossier publication", () => {
     expect(setPublicationConsent).not.toHaveBeenCalled();
   });
 
+  it("reports the dossier and associated findings independently and never links an unverified copy", async () => {
+    const when = "2026-12-20T12:00:00.000Z";
+    const publicationStatus = vi.fn(async () => [
+      { started: when, stage: "verified", publicNumber: "D-8234", version: 3, paired: true },
+      { started: when, stage: "card_pending", publicNumber: "D-8235", version: 1, paired: true },
+      { started: when, stage: "held", publicNumber: "D-8236", version: 1, paired: true },
+      { started: when, stage: "page_missing", publicNumber: "D-8237", version: 2, paired: false },
+    ]);
+    const f = await fixture({ researchDossierConsent: {
+      publicationConsent: async () => on, setPublicationConsent: async () => off, publicationStatus,
+    } });
+    await f.get(ACCOUNT_PATH);
+    expect(publicationStatus).not.toHaveBeenCalled();
+    const { body, response } = await f.get(ACCOUNT_PATH, await f.signIn());
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(body).toContain('href="/atlas/dossiers/D-8234"');
+    expect(body).toContain('href="/atlas/dossiers/D-8235"');
+    expect(body).toContain("Some findings still await");
+    expect(body).toContain("Dossier held for review");
+    expect(body).not.toMatch(/D-823[67]/u);
+  });
+
   it("requires a current session, a current notice and exactly one affirmative choice", async () => {
     const setPublicationConsent = vi.fn(async () => on);
     const f = await fixture({ researchDossierConsent: { publicationConsent: async () => off, setPublicationConsent } });

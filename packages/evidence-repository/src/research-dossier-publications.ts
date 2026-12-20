@@ -444,7 +444,7 @@ export interface PublicDossierQuery {
 export const PUBLIC_DOSSIERS_PER_READ = 500;
 export const PUBLIC_DOSSIERS_MAX_OFFSET = 100_000;
 
-/** A topic with shown dossiers: its newest copy's name, and how many findings and dossiers it shows. */
+/** Only searchable copies contribute the label, findings count and dossier count to the public directory. */
 export interface PublicDossierTopic {
   topicKey: string;
   name: string;
@@ -1100,10 +1100,17 @@ export class PostgresPublicDossierPageSource implements PublicDossierPageSource 
     // The list's order (publicDossierTopicOrder): the label with its ASCII capitals lower-cased, as bytes, then the key.
     const folded = `translate(name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') COLLATE "C"`;
     const result = await this.pool.query<{ topic_key: string; name: string | null; findings: number; dossiers: number }>(
-      `SELECT topic_key, name, findings, dossiers FROM ${this.schema}.research_dossier_public_topics
-        WHERE name IS NOT NULL
-          AND ($1::text[] IS NULL OR topic_key = ANY($1::text[]))
-          AND ($2::text[] IS NULL OR NOT topic_key = ANY($2::text[]))
+      `SELECT topic_key, name, findings, dossiers FROM (
+         SELECT topic_key,
+                (array_agg(public_payload -> 'topic' ->> 'name' ORDER BY shown_at DESC, public_number))[1] AS name,
+                sum(jsonb_array_length(public_payload -> 'findings'))::integer AS findings, count(*)::integer AS dossiers
+           FROM ${this.schema}.research_dossier_public_pages_with_search
+          WHERE exclude_from_search IS FALSE
+            AND ($1::text[] IS NULL OR topic_key = ANY($1::text[]))
+            AND ($2::text[] IS NULL OR NOT topic_key = ANY($2::text[]))
+          GROUP BY topic_key
+        ) AS searchable_topics
+        WHERE name IS NOT NULL AND name <> ''
           AND ($3::text IS NULL OR (${folded}, topic_key COLLATE "C") > ($3::text COLLATE "C", $4::text COLLATE "C"))
         ORDER BY ${folded}, topic_key COLLATE "C"
         LIMIT $5`, [query.keys === undefined ? null : [...query.keys], query.exclude === undefined ? null : [...query.exclude],
@@ -1169,6 +1176,12 @@ interface MemoryCopy {
   acceptedAt: Date | null;
   decidedAt: Date;
   events: Array<{ event: string; reason: string | null; at: Date }>;
+}
+
+// A decision allowing display alone does not clear a claim for indexing.
+function searchableCopy(copy: MemoryCopy): boolean {
+  return copy.namesLivingPerson === false ||
+    (copy.namesLivingPerson === null && copy.livingPersonStatement?.statement === "names_no_living_person");
 }
 
 /** The admission gate's word, as research_dossier_show_refusal returns it. */
@@ -1657,8 +1670,7 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
         publicNumber: copy.publicNumber, versionNumber: copy.versionNumber, topicKey: copy.topicKey!,
         relatedTopicKeys: [...copy.relatedTopicKeys], payload: structuredClone(copy.payload!),
         payloadSha256: copy.payloadSha256!, accepted: copy.acceptedAt !== null, shownAt: copy.decidedAt.toISOString(),
-        excludeFromSearch: !(copy.namesLivingPerson === false ||
-          (copy.namesLivingPerson === null && copy.livingPersonStatement?.statement === "names_no_living_person")),
+        excludeFromSearch: !searchableCopy(copy),
         conflictsWith: [...copy.conflictsWith],
         conflictFindings: [...copy.conflictFindings],
       }));
@@ -1668,8 +1680,8 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
     assertTopicQuery(query);
     this.followPrivate();
     const topics = new Map<string, PublicDossierTopic>();
-    // Every shown copy, newest first, as the view groups them: the topic's name is its newest copy's.
-    for (const copy of [...this.copies.values()].filter((copy) => this.shows(copy))
+    // Exclude before grouping. A newer display-only copy cannot displace an older searchable label.
+    for (const copy of [...this.copies.values()].filter((copy) => this.shows(copy) && searchableCopy(copy))
       .sort((left, right) => right.decidedAt.getTime() - left.decidedAt.getTime() ||
         left.publicNumber.localeCompare(right.publicNumber))) {
       const topic = topics.get(copy.topicKey!) ?? { topicKey: copy.topicKey!,
@@ -1691,7 +1703,7 @@ implements ResearchDossierPublisher, ResearchDossierPublicationReviewStore, Publ
   async generation(): Promise<string> {
     this.followPrivate();
     return sha256(stableJson([...this.copies.values()].map((copy) => [copy.publicNumber, copy.versionNumber, copy.state,
-      copy.acceptedAt?.toISOString() ?? null, copy.payloadSha256, copy.versionId])));
+      copy.acceptedAt?.toISOString() ?? null, copy.payloadSha256, copy.versionId, searchableCopy(copy)])));
   }
 
   async history(publicNumbers: readonly string[]): Promise<PublicDossierHistoryEntry[]> {

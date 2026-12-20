@@ -174,10 +174,13 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       "SELECT has_function_privilege($1, $2, 'EXECUTE') AS allowed", [role, `${SCHEMA}.${signature}`])).rows[0]!.allowed;
     const grants: Record<string, string> = {
       "lock_verified_dossier_card(uuid, uuid, integer, integer, text)": "askrigor_research_review",
+      "publish_verified_dossier_findings(uuid, uuid, integer, integer, text, jsonb, timestamptz)": "askrigor_research_review",
       "withdraw_paired_dossier_findings()": "none",
       "claim_dossier_publication_job(uuid)": "askrigor_research_access",
       "finish_dossier_publication_job(uuid, uuid, text)": "askrigor_research_access",
       "dossier_publication_job_status()": "askrigor_research_access",
+      "own_dossier_publication_status(text)": "askrigor_research_access",
+      "reset_dossier_withdrawal_marker()": "none",
       "schedule_dossier_publication()": "none",
       "research_dossier_publication_consent(text)": "askrigor_research_access",
       "set_research_dossier_publication_consent(text, boolean, text, uuid)": "askrigor_research_access",
@@ -744,7 +747,10 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     // Codex's review, finding 2: a copy whose claim names a living person shows only on the owner's own decision, with
     // his typed reason and who decided, made once; show and accept refuse it, and nothing forces it up.
     const named = await account("named");
-    const n1 = await save(named.accountKey, "named", "named-1", null, (value) => { value.names_living_people = true; });
+    const n1 = await save(named.accountKey, "named", "named-1", null, (value) => {
+      value.names_living_people = true;
+      value.topic = { key: "named-person-only", name: "Named person", other_names: [], related: [] };
+    });
     const namedCopy = await publisher.publish(await copy(named.accountKey, n1));
     assert(namedCopy.outcome === "published" && namedCopy.state === "held", "NAMED_NOT_HELD");
     for (const decision of ["show", "accept"] as const) {
@@ -772,6 +778,8 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       decision: "accept", reason: null, at: AT })).outcome === "decided", "NAMED_ACCEPTANCE_WRONG");
     const namedPage = (await pages.listShown({ publicNumbers: [namedCopy.publicNumber], limit: 1 }))[0];
     assert(namedPage?.accepted && namedPage.excludeFromSearch === true, "ACCEPTED_PERSON_IN_SEARCH");
+    assert((await pages.listTopics({ keys: [namedPage.topicKey], limit: 1 })).length === 0,
+      "ACCEPTED_PERSON_INDEXED_IN_TOPICS");
     checks.push("a_named_living_person_shows_only_on_the_owners_recorded_decision");
 
     // Codex's re-review, P0 (his probe: living_people_undeclared, then the ordinary show): "didn't say" is not "no". A
@@ -1420,7 +1428,8 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     }
     const keys = topicList.map(({ key }) => key);
     const dossierTopics = Number((await admin.query<{ topics: string }>(
-      `SELECT count(*)::text AS topics FROM ${SCHEMA}.research_dossier_public_topics`)).rows[0]!.topics);
+      `SELECT count(DISTINCT topic_key)::text AS topics FROM ${SCHEMA}.research_dossier_public_pages_with_search
+         WHERE exclude_from_search IS FALSE`)).rows[0]!.topics);
     assert(keys.includes("synthetic-topic") && keys.includes("filler-299") && keys.length === dossierTopics + 1 &&
       new Set(keys).size === keys.length &&
       topicList.every((topic, place) => place === 0 || publicDossierTopicOrder(topicList[place - 1]!, topic) < 0),

@@ -36,6 +36,7 @@ export {
 } from "./research-user-counts.js";
 export {
   DOSSIER_SUPPLEMENT_NOTICE_VERSION,
+  type OwnDossierStatus,
   type DossierPublicationConsent,
   InMemoryResearchDossierStore,
   PostgresResearchDossierEraser,

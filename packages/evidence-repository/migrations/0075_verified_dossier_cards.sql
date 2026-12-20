@@ -23,33 +23,119 @@ BEGIN
       AND p.erased_at IS NULL AND p.public_payload IS NOT NULL FOR UPDATE;
   IF NOT FOUND THEN RETURN false; END IF;
   PERFORM 1 FROM dossier_publication_jobs j
-    WHERE j.version_id = target AND j.lease = ticket AND j.lease_until > clock_timestamp() FOR UPDATE;
+    WHERE j.version_id = target AND NOT j.retired AND j.lease = ticket AND j.lease_until > clock_timestamp() FOR UPDATE;
   RETURN FOUND;
 END
 $function$;
 REVOKE ALL ON FUNCTION lock_verified_dossier_card(uuid,uuid,integer,integer,text) FROM PUBLIC;
 
--- The outbox deletes the authorization when a newer private version replaces it, the grant changes
--- or the private record goes away. Removing a displayed version must also remove its automatic
--- unreviewed findings. Separately reviewed findings retain their own existing decision.
+-- This is a random, private marker, never a grant or a version identifier.
+-- Clear it on every subsequent Atlas update, including a separate moderation
+-- decision. A plain card_replaced reason must never suffice to revive a row.
+ALTER TABLE atlas_publications ADD COLUMN IF NOT EXISTS dossier_withdrawal_marker uuid;
+CREATE OR REPLACE FUNCTION reset_dossier_withdrawal_marker()
+RETURNS trigger LANGUAGE plpgsql SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+BEGIN
+  NEW.dossier_withdrawal_marker := NULL;
+  RETURN NEW;
+END
+$function$;
+REVOKE ALL ON FUNCTION reset_dossier_withdrawal_marker() FROM PUBLIC;
+DROP TRIGGER IF EXISTS reset_dossier_withdrawal_marker ON atlas_publications;
+CREATE TRIGGER reset_dossier_withdrawal_marker BEFORE UPDATE ON atlas_publications
+  FOR EACH ROW WHEN (OLD.dossier_withdrawal_marker IS NOT NULL)
+  EXECUTE FUNCTION reset_dossier_withdrawal_marker();
+
+-- The same transaction checks the lease, emits the original Atlas projection
+-- through 0060, and binds only newly written P numbers. An independently
+-- published row may satisfy a duplicate check but never belongs to this job.
+CREATE OR REPLACE FUNCTION publish_verified_dossier_findings(
+  target uuid, ticket uuid, displayed integer, card integer, digest text, drafts jsonb, publish_time timestamptz
+)
+RETURNS TABLE (
+  publication_number text, card_number integer, card_sha256 text, finding_number smallint,
+  published_json jsonb, state text, atlas_number text, held_because jsonb, withdrawn_because text,
+  owner_reason text, published_at timestamptz, state_changed_at timestamptz, card_forgotten_at timestamptz,
+  texts_erased_at timestamptz, outcome text
+)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+DECLARE
+  draft jsonb;
+  written record;
+  resume boolean;
+  job dossier_publication_jobs%ROWTYPE;
+BEGIN
+  IF NOT lock_verified_dossier_card(target, ticket, displayed, card, digest) THEN
+    RAISE EXCEPTION 'DOSSIER_CARD_VERSION_CHANGED';
+  END IF;
+  SELECT * INTO STRICT job FROM dossier_publication_jobs j WHERE j.version_id = target;
+  IF jsonb_typeof(drafts) IS DISTINCT FROM 'array' OR jsonb_array_length(drafts) NOT BETWEEN 1 AND 5
+     OR jsonb_array_length(drafts) <> (SELECT count(DISTINCT item ->> 'findingNumber') FROM jsonb_array_elements(drafts) item)
+     OR EXISTS (SELECT 1 FROM jsonb_array_elements(drafts) item
+       WHERE coalesce(item ->> 'state', '') NOT IN ('unreviewed', 'held')
+          OR coalesce(item ->> 'shownBy', 'automatic_showing') <> 'automatic_showing'
+          OR item ? 'publicationDigest' OR item ? 'reviewedDuplicate') THEN
+    RAISE EXCEPTION 'DOSSIER_CARD_POLICY';
+  END IF;
+  -- Lock findings in a stable order. Check each separately: a card can also
+  -- contain a previously rejected finding or one with an independent decision.
+  FOR draft IN SELECT item FROM jsonb_array_elements(drafts) item ORDER BY item ->> 'findingNumber' LOOP
+    SELECT p.publication_number = ANY(job.paired_publications)
+       AND p.dossier_withdrawal_marker = job.pair_token AND p.card_number = card
+       AND p.state = 'withdrawn' AND p.withdrawn_because = 'card_replaced'
+       AND p.shown_by = 'automatic_showing' AND p.owner_decision IS NULL AND p.owner_reason IS NULL
+       AND p.card_forgotten_at IS NULL AND p.texts_erased_at IS NULL AND p.published_json = draft -> 'published'
+       AND draft ->> 'state' = 'unreviewed' AND draft ->> 'shownBy' = 'automatic_showing'
+      INTO resume FROM atlas_publications p
+      WHERE p.card_sha256 = digest AND p.finding_number::text = draft ->> 'findingNumber' FOR UPDATE;
+    SELECT * INTO STRICT written FROM publish_atlas_findings(card, digest, jsonb_build_array(draft),
+      publish_time, coalesce(resume, false));
+    IF written.outcome IN ('published','revived') THEN
+      UPDATE dossier_publication_jobs j SET paired_publications = array_append(j.paired_publications, written.publication_number)
+       WHERE j.version_id = target AND NOT written.publication_number = ANY(j.paired_publications);
+    END IF;
+    RETURN QUERY SELECT written.publication_number, written.card_number, written.card_sha256, written.finding_number,
+      written.published_json, written.state, written.atlas_number, written.held_because, written.withdrawn_because,
+      written.owner_reason, written.published_at, written.state_changed_at, written.card_forgotten_at,
+      written.texts_erased_at, written.outcome;
+  END LOOP;
+END
+$function$;
+REVOKE ALL ON FUNCTION publish_verified_dossier_findings(uuid,uuid,integer,integer,text,jsonb,timestamptz) FROM PUBLIC;
+
+-- A supersession can temporarily hide the exact findings of the original
+-- version. Only the verified successor can recover them. Deletion, removal of
+-- permission and moderation holds have no such recovery marker.
 CREATE OR REPLACE FUNCTION withdraw_paired_dossier_findings()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
 DECLARE
-  target_card integer;
+  numbers text[];
+  marker uuid;
 BEGIN
-  IF TG_TABLE_NAME = 'research_dossier_public_versions' AND
-    NOT EXISTS (SELECT 1 FROM dossier_publication_jobs j WHERE j.version_id = OLD.version_id) THEN RETURN NULL; END IF;
-  SELECT v.card_number INTO target_card FROM research_dossier_versions v WHERE v.version_id = OLD.version_id;
-  IF target_card IS NOT NULL THEN
-    PERFORM 1 FROM withdraw_atlas_publications(ARRAY[target_card], NULL, 'card_replaced', NULL, clock_timestamp());
+  IF TG_TABLE_NAME = 'dossier_publication_jobs' THEN
+    numbers := OLD.paired_publications;
+    IF TG_OP = 'UPDATE' AND NOT OLD.retired THEN marker := OLD.pair_token; END IF;
+  ELSE
+    SELECT j.paired_publications, CASE WHEN NEW.state = 'superseded' AND NOT j.retired THEN j.pair_token END
+      INTO numbers, marker FROM dossier_publication_jobs j WHERE j.version_id = OLD.version_id FOR UPDATE;
   END IF;
+  IF coalesce(cardinality(numbers), 0) = 0 THEN RETURN NULL; END IF;
+  UPDATE atlas_publications p
+     SET state = 'withdrawn', withdrawn_because = 'card_replaced', owner_reason = NULL,
+         state_changed_at = greatest(clock_timestamp(), p.state_changed_at),
+         dossier_withdrawal_marker = marker
+   WHERE p.publication_number = ANY(numbers) AND p.state IN ('unreviewed','held')
+     AND p.owner_decision IS NULL AND p.shown_by IS DISTINCT FROM 'owner_action'
+     AND p.card_forgotten_at IS NULL AND p.texts_erased_at IS NULL;
   RETURN NULL;
 END
 $function$;
 REVOKE ALL ON FUNCTION withdraw_paired_dossier_findings() FROM PUBLIC;
 DROP TRIGGER IF EXISTS withdraw_paired_dossier_findings_on_revoke ON dossier_publication_jobs;
-CREATE TRIGGER withdraw_paired_dossier_findings_on_revoke AFTER DELETE ON dossier_publication_jobs
+CREATE TRIGGER withdraw_paired_dossier_findings_on_revoke AFTER DELETE OR UPDATE OF version_id ON dossier_publication_jobs
   FOR EACH ROW EXECUTE FUNCTION withdraw_paired_dossier_findings();
 DROP TRIGGER IF EXISTS withdraw_paired_dossier_findings_on_hold ON research_dossier_public_versions;
 CREATE TRIGGER withdraw_paired_dossier_findings_on_hold AFTER UPDATE OF state ON research_dossier_public_versions
@@ -57,6 +143,8 @@ CREATE TRIGGER withdraw_paired_dossier_findings_on_hold AFTER UPDATE OF state ON
 DO $roles$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_research_review') THEN
+    GRANT EXECUTE ON FUNCTION publish_verified_dossier_findings(uuid,uuid,integer,integer,text,jsonb,timestamptz)
+      TO askrigor_research_review;
     GRANT EXECUTE ON FUNCTION lock_verified_dossier_card(uuid,uuid,integer,integer,text) TO askrigor_research_review;
   END IF;
 END

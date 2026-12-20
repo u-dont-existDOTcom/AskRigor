@@ -1,4 +1,5 @@
 import type {
+  AtlasPublicationView,
   DossierPublicationJob,
   DossierPublicationJobs,
   DossierPublicationJobResult,
@@ -6,12 +7,16 @@ import type {
   ResearchDossierStore,
   ResearchDossierVersionRead,
 } from "@askrigor/evidence-repository";
-import { verifyPublicDossier } from "../atlas/dossier-discovery.js";
+import { verifyPublicDossier, verifyPublicFinding } from "../atlas/dossier-discovery.js";
 import { researchDossierDigest } from "./dossier.js";
 import type { DossierPublication } from "./dossier-publication.js";
 
+export type PairedCardRelease =
+  | { status: "pending" | "held" }
+  | { status: "published"; findings: readonly AtlasPublicationView[]; held?: boolean };
+
 export interface DossierPublicationAlert {
-  stage: DossierPublicationJobStage | "worker" | "missing_dossier";
+  stage: DossierPublicationJobStage | "worker" | "missing_dossier" | "card_held" | "finding_missing";
   count: number;
   oldestSeconds: number;
 }
@@ -26,8 +31,9 @@ export interface DossierPublicationWorker {
   publish(job: DossierPublicationJob, version: Version): Promise<DossierPublication>;
   origin?: string;
   verify?: typeof verifyPublicDossier;
+  verifyFinding?: typeof verifyPublicFinding;
   /** The card writer also rechecks the account, current version and paired card digest in its write transaction. */
-  releaseCard?(job: DossierPublicationJob, version: Version): Promise<boolean>;
+  releaseCard?(job: DossierPublicationJob, version: Version): Promise<PairedCardRelease | false>;
   onAlert?(summary: DossierPublicationAlert): void;
 }
 
@@ -48,6 +54,42 @@ function retryable(holds: string[]): boolean {
 
 function eligible(options: DossierPublicationWorker): boolean {
   return !options.blind && options.enabled();
+}
+
+// A held finding can change independently of its dossier. Keep this job on the card retry schedule
+// and distinguish publication holds from failures to find the page without storing the finding text.
+async function checkCard(options: DossierPublicationWorker, job: DossierPublicationJob, version: Version):
+  Promise<DossierPublicationJobResult> {
+  const { cardNumber, cardSha256 } = job;
+  if (cardNumber === null) return "verified";
+  if (!cardSha256 || !/^[a-f0-9]{64}$/u.test(cardSha256)) return "repair";
+  const alert = (stage: "card_held" | "card_pending" | "finding_missing") => {
+    if (eligible(options)) (options.onAlert ?? report)({ stage, count: 1, oldestSeconds: 0 });
+    return "card_pending" as const;
+  };
+  if (!await options.jobs.confirm(job) || !eligible(options)) return "card_pending";
+  const result = await options.releaseCard?.(job, version).catch(() => false as const);
+  if (!result || result.status !== "published") return alert(result && result.status === "held" ? "card_held" : "card_pending");
+  let held = result.held === true;
+  const positions = new Set<number>();
+  const publications = new Set<string>();
+  for (const row of result.findings) {
+    if (row.cardNumber !== cardNumber || row.cardSha256 !== cardSha256 ||
+        !Number.isSafeInteger(row.findingNumber) || row.findingNumber < 1 ||
+        positions.has(row.findingNumber) || publications.has(row.publicationNumber)) return alert("card_pending");
+    positions.add(row.findingNumber);
+    publications.add(row.publicationNumber);
+    if (row.state === "held") { held = true; continue; }
+    if (row.state !== "unreviewed" && row.state !== "accepted" && row.state !== "edited") return alert("card_held");
+    if (!await options.jobs.confirm(job) || !eligible(options)) return "card_pending";
+    const page = await (options.verifyFinding ?? verifyPublicFinding)({
+      origin: options.origin, row, cardNumber, cardSha256, findingNumber: row.findingNumber,
+    }).catch(() => undefined);
+    if (page?.status === "held") held = true;
+    else if (page?.status !== "verified") return alert("finding_missing");
+  }
+  if (held) return alert("card_held");
+  return result.findings.length ? "verified" : alert("card_pending");
 }
 
 async function attempt(options: DossierPublicationWorker, job: DossierPublicationJob): Promise<DossierPublicationJobResult> {
@@ -83,12 +125,9 @@ async function attempt(options: DossierPublicationWorker, job: DossierPublicatio
     topicKey: job.topicKey, accepted: job.accepted,
   });
   if (visible.status !== "verified") return "page_missing";
-  if (job.cardNumber !== null) {
-    if (!job.cardSha256 || !/^[a-f0-9]{64}$/u.test(job.cardSha256)) return "repair";
-    if (!options.releaseCard || !await jobs.confirm(job) || !eligible(options)) return "card_pending";
-    if (!await options.releaseCard(job, checked)) return "card_pending";
-  }
-  return "verified";
+  // A failed queue write must not become a verified, intentionally cardless investigation.
+  if (stamp.card_pending === true && job.cardNumber === null) return "repair";
+  return checkCard(options, job, checked);
 }
 
 /** One leased operation. If an acknowledgement is lost, recovery uses the original immutable version. */

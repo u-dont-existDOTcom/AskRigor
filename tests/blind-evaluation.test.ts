@@ -123,7 +123,8 @@ describe("a dedicated blind evaluation process", () => {
     expect(result.structuredContent).not.toHaveProperty("research_dossier");
     const receipt = verifyResearchReceipt(String(result.structuredContent?.finalization_receipt), { secret });
     expect(receipt).toMatchObject({ ok: true, kind: "finalization", claims: { fs: "off" } });
-    const incomplete = await check({ ...question, safety_question: undefined }, {});
+    const incomplete = await check({ ...question, answer_draft: undefined }, {});
+    expect(incomplete.structuredContent?.status).toBe("not_ready");
     expect(incomplete.structuredContent?.finalization_receipt).toBeUndefined();
     expect(touched).not.toHaveBeenCalled();
   });

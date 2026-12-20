@@ -213,6 +213,7 @@ export function parseFindingsRecordBody(
   if (!record.success) return "tampered";
   const stored = record.data as FindingsRecord;
   if (stored.stamp.saved_at !== metadata.saved_at) return "tampered";
+  if (metadata.paired_card_sha256 !== undefined && metadata.paired_card_sha256 !== stored.card_sha256) return "tampered";
   const linkReplaced = stored.stored_without !== undefined && [stored.card.question,
     ...stored.card.findings.map(({ claim }) => claim)].some((value) => value.includes(YOUTUBE_PLACEHOLDER));
   // Findings left out (owner answer 170) change the claims the fingerprint was taken of, as a replaced link does.

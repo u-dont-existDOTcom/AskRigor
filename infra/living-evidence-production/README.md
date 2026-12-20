@@ -763,10 +763,9 @@ dossier's copies from the private versions and the account and clearing their or
 every half hour, on the planner's paid path (about USD 0.007 each at most), stopping at the first reading that could not
 be made; the owner's `read_dossier_privacy` reads one at once. A copy held for the reading alone that it passes is then
 compared with the shown dossiers it could contradict (one more conflict reading on the same path when any shows) and
-shown if it otherwise qualifies; one whose comparison could not be made is compared again on a later sweep. Nothing is published until both
-`ASKRIGOR_PUBLIC_DOSSIERS=enabled` (off by default; it also needs `ASKRIGOR_RESEARCH_DOSSIERS=enabled`) and the release of
-notice v7, on the owner's yes, which adds its version to `research_dossier_public_notices` and to
-`PUBLIC_DOSSIER_NOTICE_VERSIONS`. Read-only, as the migrator:
+shown if it otherwise qualifies; one whose comparison could not be made is compared again on a later sweep. The legacy
+`ASKRIGOR_PUBLIC_DOSSIERS=enabled` route has no eligible notices. Never put v6 or the optional supplement
+in its blanket public notice lists. The prospective route requires the additional checks below. Read-only, as the migrator:
 `SELECT state, count(*) FROM living_evidence.research_dossier_public_versions GROUP BY state;`. An earlier image never
 reads these tables. Undo no migration; to take everything off the pages at once, set `ASKRIGOR_PUBLIC_DOSSIERS` off
 (the pages stop reading the views) or take copies down with `take_down_dossier`. Its own PostgreSQL acceptance:
@@ -1863,3 +1862,13 @@ sizes or declarations, prepare a new checked revision before publication.
 Rollback by restoring the previous setting and restarting the service. Verify
 dossier routes are closed. The earlier image ignores the additive entry
 points. Leave saved research intact. Remove a designation if consent ends.
+
+## Prospective automatic publication (#477)
+
+Follow [the release and rollback checklist](../../docs/automatic-dossier-acceptance.md).
+Migrate through 0076 first and provision both roles. The optional supplement applies to new work
+within the current authorization interval. The existing owner designation and the new permission
+table must agree. Keep the explicit, exact-version route available. The setting
+`ASKRIGOR_PUBLIC_DOSSIERS=automatic` enables the forms and the HTTP service worker. Reverting to
+`owner` stops new automated work while retaining the explicit action. Never drop authorizations
+or withdrawals as a rollback. Check actual public pages after every transition.

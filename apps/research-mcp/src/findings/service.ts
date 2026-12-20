@@ -304,6 +304,10 @@ export class FindingsSaveService {
       if (receipt.kind !== "finalization") return notChecked("receipt_invalid");
       // A test run's check, marked findings_save "off": nothing from it is saved, whoever asks.
       if (receipt.claims.fs === "off") return result({ status: "call_saving_off", retryable: false });
+      // A dossier-bound receipt can only enter the queue through the same protected publication path.
+      if (receipt.claims.da === "paired" && !context.deferToDossier) {
+        return result({ status: "call_saving_off", retryable: false });
+      }
       const signed = receipt.claims.findings;
       if (typeof signed !== "string" || signed === "") return notChecked("card_not_in_receipt");
       const cardSha256 = findingsCardDigest(input.findings_card);
@@ -439,10 +443,8 @@ export class FindingsSaveService {
       const publisher = context.deferToDossier ? undefined : this.options.publisher;
       const queued = await this.options.queue.submit({
         record,
-        // Never join an independent save or another contributor's thread to a held dossier.
-        fingerprint: context.deferToDossier ? createHash("sha256")
-          .update("dossier:" + findingsThreadKey(secret, input.contributor, target) + ":" + cardSha256).digest("hex")
-          : findingsCardFingerprint(input.findings_card),
+        fingerprint: findingsCardFingerprint(input.findings_card),
+        ...(context.deferToDossier ? { paired: true as const } : {}),
         receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
         thread: findingsThreadKey(secret, input.contributor, target),
         question: findingsQuestionKey(input.findings_card.question),

@@ -160,6 +160,7 @@ GRANT EXECUTE ON FUNCTION living_evidence.inspect_atlas_news(jsonb, timestamptz)
 -- down, accept) through these functions; no table right.
 -- Only the narrowly scoped publication operations. No direct table access.
 GRANT EXECUTE ON FUNCTION living_evidence.lock_verified_dossier_card(uuid, uuid, integer, integer, text) TO askrigor_research_review;
+GRANT EXECUTE ON FUNCTION living_evidence.publish_verified_dossier_findings(uuid, uuid, integer, integer, text, jsonb, timestamptz) TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.list_research_dossier_publications(text, integer)
   TO askrigor_research_review;
 GRANT EXECUTE ON FUNCTION living_evidence.inspect_research_dossier_publication(text)

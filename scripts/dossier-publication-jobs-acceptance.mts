@@ -3,8 +3,9 @@ import type { Pool } from "pg";
 import { PostgresDossierPublicationJobs } from "../packages/evidence-repository/src/dossier-publication-jobs.js";
 
 // Called in the synthetic PostgreSQL acceptance after the first opted-in version commits, before its public
-// write. Only the fixture administrator can advance time. No research record, consent or page is modified.
+// write. The additional synthetic accounts, jobs and corrections below run in a rolled-back transaction.
 export async function checkDossierJobs(admin: Pool, access: Pool, schema: string, versionId: string): Promise<void> {
+  await checkPairedPublicationLifetime(admin, schema);
   const jobs = new PostgresDossierPublicationJobs(access, schema);
   const table = `${schema}.dossier_publication_jobs`;
   const controls = await admin.query(
@@ -36,4 +37,137 @@ export async function checkDossierJobs(admin: Pool, access: Pool, schema: string
   const summaries = await restart.summary();
   assert(summaries.some((row) => row.stage === "retry" && row.count > 0));
   assert(summaries.every((row) => Object.keys(row).sort().join() === "count,oldestSeconds,stage"));
+}
+
+// Test the SQL write itself, including a crash between committing the pair and acknowledging the job.
+// No real accounts, external reads or provider calls. Isolate the fixture from the shared acceptance counts.
+async function checkPairedPublicationLifetime(admin: Pool, schema: string): Promise<void> {
+  assert.match(schema, /^[a-z][a-z0-9_]*$/u);
+  const client = await admin.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`SET LOCAL search_path TO ${schema}, pg_catalog, pg_temp`);
+    await client.query("SET LOCAL plpgsql.check_asserts = on");
+    await client.query("SET LOCAL TIME ZONE 'UTC'");
+    await client.query(`
+DO $pair$
+DECLARE
+  account text;
+  id_key text;
+  card integer;
+  digest text;
+  consent record;
+  job record;
+  ticket uuid;
+  started text;
+  body jsonb;
+  version uuid;
+  prior uuid;
+  page text;
+  result record;
+  drafts jsonb := '[
+    {"findingNumber":1,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"paired"}},
+    {"findingNumber":2,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"moderated"}},
+    {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
+  ]';
+BEGIN
+  FOR i IN 1..3 LOOP
+    account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
+    id_key := repeat('c', 63) || i;
+    card := 84220 + i;
+    digest := repeat('d', 63) || i;
+    INSERT INTO research_use_accounts(account_key,status,mode,notice_version,agreement_json,activated_at,
+      created_at,updated_at,findings_save) VALUES (account,'ACTIVE','FREE_CONTRIBUTOR',
+      'free-contributor-v6-2026-11-15','{"accepted":true}',now(),now(),now(),true);
+    SELECT * INTO STRICT consent FROM set_research_dossier_publication_consent(account,true,
+      'free-contributor-v7-2026-12-20',NULL);
+    PERFORM pg_sleep(0.002);
+    started := to_char(clock_timestamp(), 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+    body := jsonb_build_object(
+      'scope', 'public', 'schema', 'askrigor.research-dossier.v1',
+      'topic', jsonb_build_object('key','paired-'||i,'name','Synthetic paired '||i),
+      'question','Synthetic comparison '||i,
+      'value',jsonb_build_object('saves_work','substantial','judged_by','researching_ai','confidence','high',
+        'quick_answer','Familiar effect','reason','Comparable results across forms','adds','["f1"]'::jsonb),
+      'forms', jsonb_build_array('pair-form-'||i),
+      'studies','[{"id":"s1","read":"full_text_read","decision":"used","participants":120}]'::jsonb,
+      'results','[{"id":"r1","study":"s1","outcome":"Mock outcome"}]'::jsonb,
+      'findings','[{"id":"f1","claim":"No difference","kind":"no_difference","rests_on":["r1"]}]'::jsonb,
+      'names_living_people',false,
+      'stamp',jsonb_build_object('publication_epoch',consent.epoch,'research_started_at',started,'finalized_at',started,
+        'saved_at',started,'privacy_reading','pass','card_number',card,'card_sha256',digest,'receipts_checked',3,
+        'checks','["privacy_screen","receipts"]'::jsonb,'not_checked','["value_judgement"]'::jsonb));
+    PERFORM 1 FROM publish_atlas_findings(card,digest,jsonb_build_array(drafts->2),clock_timestamp(),false);
+    version := NULL;
+    FOR revision IN 1..2 LOOP
+      prior := version;
+      version := gen_random_uuid();
+      body := body || jsonb_build_object('question','Synthetic comparison '||i||' revision '||revision);
+      SELECT * INTO STRICT result FROM append_research_dossier_version(account,id_key,id_key,
+        repeat('a',62)||i||revision,repeat('b',62)||i||revision,body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
+        card,'[]'::jsonb,prior,version,clock_timestamp());
+      ASSERT result.outcome='inserted', 'append failed';
+      IF revision = 2 THEN
+        ASSERT NOT finish_dossier_publication_job(prior,ticket,'confirm'), 'old ticket survived correction';
+        ASSERT (SELECT count(*)=2 FROM atlas_publications WHERE card_number=card AND state='withdrawn'),
+          'replacement withdrew unrelated findings or left a paired row visible';
+        -- A subsequent independent update invalidates even the same card_replaced reason.
+        UPDATE atlas_publications SET state_changed_at=clock_timestamp() WHERE card_number=card AND finding_number=2;
+      END IF;
+      SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
+        research_dossier_public_projection(body), CASE WHEN revision=1 THEN '{}'::text[] ELSE ARRAY[page||'/1'] END,
+        'read','{}'::text[],clock_timestamp());
+      ASSERT result.state='shown' AND result.outcome='published', 'dossier was not shown';
+      page := result.public_number;
+      UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
+      ticket := gen_random_uuid();
+      SELECT * INTO STRICT job FROM claim_dossier_publication_job(ticket);
+      ASSERT job.version_id=version AND job.public_version=revision, 'incorrect claim';
+      ASSERT NOT lock_verified_dossier_card(version,ticket,revision+1,card,digest), 'wrong revision admitted';
+      PERFORM 1 FROM publish_verified_dossier_findings(version,ticket,revision,card,digest,drafts,clock_timestamp());
+      ASSERT (SELECT cardinality(paired_publications)=2 FROM dossier_publication_jobs WHERE version_id=version),
+        'independent publication adopted';
+      ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
+        'verified correction did not restore its finding';
+    END LOOP;
+    ASSERT (SELECT state='withdrawn' FROM atlas_publications WHERE card_number=card AND finding_number=2),
+      'independent moderation was overridden';
+    -- A crash after the pair commits can leave the job still leased.
+    IF i=2 THEN
+      UPDATE research_use_accounts SET mode='PAID_PRIVATE',notice_version=NULL,agreement_json='{}' WHERE account_key=account;
+    ELSE
+      UPDATE research_use_accounts SET findings_save=false WHERE account_key=account;
+    END IF;
+    ASSERT NOT finish_dossier_publication_job(version,ticket,'verified'), 'retired job accepted a lease';
+    ASSERT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version AND retired AND due_at IS NULL
+      AND lease IS NULL), 'retired pair missing or still runnable';
+    ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
+      'a plan or saving change withdrew posted findings';
+    IF i=1 THEN
+      UPDATE research_use_accounts SET findings_save=true WHERE account_key=account;
+      SELECT * INTO STRICT consent FROM research_dossier_publication_consent(account);
+      PERFORM 1 FROM set_research_dossier_publication_consent(account,false,'free-contributor-v7-2026-12-20',consent.epoch);
+    ELSIF i=2 THEN
+      UPDATE research_use_accounts SET status='REVOKED',mode=NULL,activated_at=NULL,revoked_at=clock_timestamp()
+        WHERE account_key=account;
+    ELSE
+      UPDATE research_dossier_public_versions SET state='held',hold_reasons=ARRAY['owner_hold']
+        WHERE version_id=version AND state='shown';
+    END IF;
+    ASSERT (SELECT state='withdrawn' FROM atlas_publications WHERE card_number=card AND finding_number=1),
+      'withdrawal, revocation or hold after retirement left the pair public';
+    ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
+      'independent finding was withdrawn';
+    ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=page), 'page still public';
+  END LOOP;
+END
+$pair$;
+    `);
+  } finally {
+    try {
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+  }
 }

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type PublicDossierCopy, type PublicDossierPageSource,
 } from "@askrigor/evidence-repository";
-import { searchPublicDossiers, verifyPublicDossier } from "../apps/research-mcp/src/atlas/dossier-discovery.js";
+import { searchPublicDossiers, verifyPublicDossier, verifyPublicFinding } from "../apps/research-mcp/src/atlas/dossier-discovery.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { createAtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { html, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
@@ -42,7 +42,8 @@ function fixture() {
       .slice(offset, offset + limit),
     history: async () => [], listTopics: async () => [],
   };
-  const source = new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore() });
+  const publications = new InMemoryAtlasPublicationStore();
+  const source = new InMemoryAtlasPageSource({ publications });
   const handler = createAtlasPagesHandler({ enabled: true, source, dossiers });
   // Dispatch real handler routes without opening a port or sending the synthetic question to a service.
   const requests: string[] = [];
@@ -68,7 +69,7 @@ function fixture() {
     await handler.dispatch(req, res, { pathname: url.pathname, clientIp: "192.0.2.10" });
     return new Response(body, { status, headers });
   };
-  return { dossiers, source, requests, read, row, shown, bump: () => { generation++; } };
+  return { dossiers, source, publications, requests, read, row, shown, bump: () => { generation++; } };
 }
 
 describe("public dossier discovery and readback", () => {
@@ -117,9 +118,10 @@ describe("public dossier discovery and readback", () => {
     expect(body.includes('<meta name="robots" content="noindex">')).toBe(true);
   });
   it("keeps review distinct from permission to index or reuse a claim about a living person", async () => {
-    const { read, row, source, dossiers } = fixture();
+    const { read, row, source, dossiers, shown, bump } = fixture();
     row.accepted = true;
     row.excludeFromSearch = true;
+    row.payload.topic = { key: expected.topicKey, name: "Restricted topic label", other_names: ["Sensitive alias"], related: [] };
     const html = async (path: string) => (await read(expected.origin + path, { cache: "no-store", credentials: "omit",
       redirect: "error", headers: { accept: "text/html" } })).text();
     for (const page of ["/atlas/dossiers/D-3107", "/atlas/topics/paper-folds"]) {
@@ -127,8 +129,17 @@ describe("public dossier discovery and readback", () => {
       expect(body.includes("Checked by supervisors")).toBe(true);
       expect(body.includes('<meta name="robots" content="noindex">')).toBe(true);
       expect(body.includes("data-nosnippet")).toBe(true);
+      expect(body).not.toContain("Restricted topic label");
+      expect(body).not.toContain("Sensitive alias");
     }
-    expect(await html("/atlas/search?q=origami")).not.toContain("D-3107");
+    const safe = fixture().row;
+    shown.push({ ...safe, publicNumber: "D-3106" });
+    bump();
+    const mixed = await html("/atlas/topics/paper-folds");
+    expect(mixed.includes("<h1>Paper folds</h1>")).toBe(true);
+    expect(mixed).not.toContain("Restricted topic label");
+    expect(mixed).not.toContain("Sensitive alias");
+    expect(await html("/atlas/search?q=Restricted")).not.toContain("D-3107");
     for (const flag of [true, undefined]) {
       row.excludeFromSearch = flag;
       expect((await lookupAtlas({ query: "D-3107" }, { source, dossiers })).dossier_leads).toEqual([]);
@@ -181,5 +192,68 @@ describe("public dossier discovery and readback", () => {
     expect(guard).not.toHaveBeenCalled();
     expect(await verifyPublicDossier({ ...expected, fetch: read, blind: true })).toEqual({ status: "isolated" });
     expect(requests).toEqual([]);
+  });
+});
+
+const card = { cardNumber: 4136, cardSha256: "a".repeat(64) };
+async function pairedFinding(keep = false) {
+  const { read, requests, publications } = fixture();
+  const [row] = await publications.publish({
+    ...card, publishedAt: "2026-12-01T01:02:03Z", revive: false, ...(keep ? { keepNewUnshownFor: "Pending review" } : {}),
+    findings: [{ state: "unreviewed", atlasNumber: null, heldBecause: null, findingNumber: 1,
+      ...(keep ? {} : { shownBy: "automatic_showing" as const }),
+      published: {
+        schema: "askrigor.atlas-publication.v2", topic: { key: expected.topicKey, label: "Paper folds" },
+        question: "Which folds last in a room with <10% humidity?", usual_answer: "Use a standard fold.",
+        claim: "Pleats & triangles survived.", applies_to: "A dry room", certainty: "moderate",
+        kind: "effect", subject: null, subject_type: null, direction: "benefit", numbers: null, searches: null,
+        sources: ["11881188"], why_not_usual: "Lower humidity", what_would_change_it: "Results in humid rooms",
+        verified_bases: ["full_text_audit"], saved_on: "2026-12-01", askrigor_version: "1.2.3",
+      } }],
+  });
+  return { input: { ...card, findingNumber: 1, row: row!, origin: expected.origin, fetch: read }, requests };
+}
+
+describe("paired finding readback", () => {
+  it("checks a released card independently of its dossier's review, sending only the public number", async () => {
+    const { input, requests } = await pairedFinding();
+    const route = "/atlas/findings/" + input.row.publicationNumber;
+    expect(await verifyPublicFinding(input)).toEqual({ status: "verified", url: expected.origin + route });
+    expect(requests).toEqual([route, "/atlas/search?q=" + input.row.publicationNumber]);
+    const kept = await pairedFinding(true);
+    expect(await verifyPublicFinding(kept.input)).toEqual({ status: "held" });
+  });
+  it("rejects the wrong card, digest, position, held, withdrawn or erased records before reading", async () => {
+    const { input, requests } = await pairedFinding();
+    const { row } = input;
+    for (const change of [{ cardNumber: 4137 }, { cardSha256: "b".repeat(64) }, { findingNumber: 2 },
+      { row: { ...row, publicationNumber: "P-1001?private" } }, { row: { ...row, state: "withdrawn" as const } },
+      { row: { ...row, published: null } }, { origin: "https://example.org" }])
+      expect(await verifyPublicFinding({ ...input, ...change })).toEqual({ status: "mismatch" });
+    expect(await verifyPublicFinding({ ...input, row: { ...row, state: "held" } })).toEqual({ status: "held" });
+    expect(await verifyPublicFinding({ ...input, blind: true })).toEqual({ status: "isolated" });
+    expect(requests).toEqual([]);
+  });
+  it("matches the visible page and its search result separately and returns no URL on partial success", async () => {
+    const { input } = await pairedFinding();
+    for (const [path, old] of [
+      ["/findings/", input.row.publicationNumber], ["/findings/", "Not checked by supervisors yet"],
+      ["/findings/", "AskRigor 1.2.3"], ["/findings/", "Pleats &amp; triangles"], ["/findings/", "Which folds"],
+      ["/findings/", "pubmed.ncbi.nlm.nih.gov/11881188/"], ["/findings/", "/atlas/topics/paper-folds"],
+      ["/search", "Not checked by supervisors yet"], ["/search", "Pleats &amp; triangles"], ["/search", "Which folds"],
+      ["/search", "/atlas/topics/paper-folds"],
+    ] as const) {
+      const fetch: typeof input.fetch = async (url, init) => {
+        const response = await input.fetch(url, init);
+        if (!String(url).includes(path)) return response;
+        return new Response((await response.text()).replaceAll(old, "STALE"), { headers: response.headers });
+      };
+      expect(await verifyPublicFinding({ ...input, fetch })).toEqual({ status: "mismatch" });
+    }
+    for (const missing of ["/search", "/findings/"]) {
+      const fetch: typeof input.fetch = (url, init) => String(url).includes(missing)
+        ? Promise.resolve(new Response(null, { status: 404 })) : input.fetch(url, init);
+      expect(await verifyPublicFinding({ ...input, fetch })).toEqual({ status: "missing" });
+    }
   });
 });

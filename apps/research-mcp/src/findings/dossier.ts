@@ -890,6 +890,8 @@ export interface ResearchDossierSaveRequest {
   publicationSince?: string;
   /** The authenticated card saved alongside this version. */
   cardSha256?: string;
+  /** Only a pending paired save. An omitted card and a failed write are different outcomes. */
+  resolveCard?: () => Promise<{ cardId: string; cardSha256: string; cardSafetyFindings?: readonly number[] } | undefined>;
   /** Positions in the saved card, after held material is removed. Missing and checked-empty are different. */
   cardSafetyFindings?: readonly number[];
   /** Keep the public declarations for a later explicit decision. This alone cannot publish. */
@@ -1250,6 +1252,10 @@ export async function saveResearchDossier(
   if (automatic !== undefined) {
     const missing = automaticProblems(checked);
     if (missing.length > 0) return insufficient(missing, "dossier_incomplete");
+    if (request.resolveCard) {
+      const card = await request.resolveCard();
+      if (card) Object.assign(request, card);
+    }
     const safety = request.cardSafetyFindings;
     if (request.cardId === undefined ? request.cardSha256 !== undefined || safety !== undefined
       : !/^ARF-0*[1-9][0-9]*$/u.test(request.cardId) || !Number.isSafeInteger(Number(request.cardId.slice(4))) ||
@@ -1309,6 +1315,7 @@ export async function saveResearchDossier(
     ...(request.versions.universal === undefined ? {} : { universal: request.versions.universal }),
     finalized_at: receipt.issued_at,
     ...(automatic === undefined ? {} : { publication_epoch: request.publicationEpoch, research_started_at: registered,
+      ...(cardNumber === null && request.resolveCard ? { card_pending: true } : {}),
       ...(cardNumber === null ? {} : { card_sha256: request.cardSha256,
         ...(request.cardSafetyFindings === undefined ? {} : { card_safety_findings: [...request.cardSafetyFindings] }) }) }),
     receipts_checked: receipts.length,
@@ -1329,7 +1336,8 @@ export async function saveResearchDossier(
   // into the new permission. A new card also needs its own binding. Avoid including the clock in the retry key.
   const inputSha256 = researchDossierDigest(automatic === undefined ? checked.input :
     { dossier: checked.input, epoch: request.publicationEpoch, card: cardNumber, digest: request.cardSha256 ?? null,
-      safety: request.cardSafetyFindings ?? null });
+      safety: request.cardSafetyFindings ?? null,
+      ...(cardNumber === null && request.resolveCard ? { card_pending: true } : {}) });
   const dossierKey = researchDossierKey(request.secret, account.accountKey, target, checked.input.question);
   const identifiers = [...new Map([...checked.studies.values()].flatMap(({ identifiers: own }) => own)
     .map((identifier) => [identifierKey(identifier), identifier])).values()];
@@ -1338,6 +1346,15 @@ export async function saveResearchDossier(
   let latest: Awaited<ReturnType<ResearchDossierStore["latestVersion"]>>;
   try {
     latest = await store.latestVersion(account.accountKey, dossierKey);
+    if (latest && automatic !== undefined) {
+      // A slow card or reading for a previous final check cannot overwrite newer research.
+      const current = await store.readVersion(account.accountKey, latest.versionId);
+      const stamp = current?.payload?.stamp as Record<string, unknown> | undefined;
+      if (!current?.payload || (typeof stamp?.finalized_at === "string" && stamp.finalized_at > receipt.issued_at)) {
+        return { disposition: { status: "unconfirmed", reason: "version_changed" },
+          note: "A newer or unavailable version prevented the delayed save. Check the latest research before retrying." };
+      }
+    }
   } catch {
     return { disposition: { status: "unavailable", reason: "store_unavailable" } };
   }
@@ -1406,7 +1423,9 @@ export async function saveResearchDossier(
       ...(appended.writtenAlongside ? { written_alongside: true } : {}),
       ...(publication === undefined ? {} : { publication }),
     },
-    ...(publicationNote === undefined ? {} : { note: publicationNote }),
+    ...(automatic && request.resolveCard && cardNumber === null ?
+      { note: "The dossier was saved. Its findings card could not be confirmed. Retry the same evidence and card with the original receipts to restore the link." }
+      : publicationNote === undefined ? {} : { note: publicationNote }),
   };
 }
 

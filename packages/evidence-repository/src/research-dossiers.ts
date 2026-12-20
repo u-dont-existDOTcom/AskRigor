@@ -59,6 +59,14 @@ export interface ResearchDossierVersionRead {
 
 /** A separate affirmative choice for future public dossiers. The private v6 agreement is unchanged. */
 export const DOSSIER_SUPPLEMENT_NOTICE_VERSION = "free-contributor-v7-2026-12-20";
+export interface OwnDossierStatus {
+  started: string;
+  stage: string;
+  paired: boolean;
+  publicNumber?: string;
+  version?: number;
+}
+
 export interface DossierPublicationConsent {
   route: "owner" | "contributor" | "off";
   /** Compare-and-set form token. Null only before the account has ever made this choice. Never put it on a public page. */
@@ -129,6 +137,19 @@ function publicationChoice(row: { route: string; epoch: string | null; since: Da
 export class PostgresResearchDossierStore implements ResearchDossierStore {
   constructor(private readonly pool: Pool, private readonly schema: string,
     private readonly reads: Pool = pool) {}
+
+  async publicationStatus(accountKey: string): Promise<OwnDossierStatus[]> {
+    if (!HEX_64.test(accountKey)) return [];
+    const result = await this.pool.query<{
+      started: Date; stage: string; paired: boolean; public_number: string | null; displayed: number | null;
+    }>(`SELECT * FROM ${this.schema}.own_dossier_publication_status($1)`, [accountKey]);
+    return result.rows.map(row => ({
+      started: new Date(row.started).toISOString(), stage: row.stage, paired: row.paired,
+      ...(row.public_number && row.displayed && /^D-[1-9][0-9]{3,}$/u.test(row.public_number) &&
+          (row.stage === "verified" || row.stage === "card_pending")
+        ? { publicNumber: row.public_number, version: row.displayed } : {}),
+    }));
+  }
 
   // Read from the writer. Neither an old replica snapshot nor an old form may enroll this account.
   async publicationConsent(accountKey: string): Promise<DossierPublicationConsent | undefined> {

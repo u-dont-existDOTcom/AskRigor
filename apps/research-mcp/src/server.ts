@@ -543,9 +543,9 @@ export function createAskRigorHttpServer(
     : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
-  const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
-  const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
-  const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
+  const researchErrorLog = blind ? undefined : options.researchErrorLog ?? researchAccessStore?.errorLogStore();
+  const researchFullCallLog = blind ? undefined : options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
+  const researchRecord = blind ? undefined : options.researchRecord ?? researchAccessStore?.researchRecordStore();
   const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
     failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
   });
@@ -1090,8 +1090,11 @@ export function createAskRigorHttpServer(
         store, publisher, accountKey: job.accountKey, noticeVersion: job.noticeVersion, versionId: job.versionId,
         publicationEpoch: job.publicationEpoch, payloadSha256: job.payloadSha256, conflictReader: dossierConflictReaderOf(),
       }),
-      releaseCard: async (job, version) => atlasReview !== undefined &&
-        atlasReview.releasePairedCard(job, version.payload, atlasShowSavedFindingsFromEnv()),
+      releaseCard: async (job, version) => {
+        // switch: developer-findings-review
+        if (job.route !== "owner" && isDevAccount(job.accountKey, devAccountKeysFromEnv())) return { status: "held" };
+        return atlasReview !== undefined && atlasReview.releasePairedCard(job, version.payload, atlasShowSavedFindingsFromEnv());
+      },
     });
     httpServer.once("close", () => worker.stop());
   }

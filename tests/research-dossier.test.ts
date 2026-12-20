@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   InMemoryAtlasCanonicalStore,
@@ -11,6 +11,7 @@ import {
   InMemoryAtlasPublicationStore,
   InMemoryAtlasReviewStore,
   InMemoryResearchContributorAccessStore,
+  InMemoryResearchDossierPublications,
   InMemoryResearchDossierStore,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
@@ -35,6 +36,7 @@ import {
   saveResearchDossier,
   type ResearchDossierSaveRequest,
 } from "../apps/research-mcp/src/findings/dossier.js";
+import { publicDossierOf, publicSizeProblems, readPublicDossier } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
@@ -49,11 +51,14 @@ import {
 import {
   FINAL_CHECK_BLOCKING_RULES,
   finalizeResearchInputSchema,
+  plainAnswerClaimDigest,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest,
   issueResearchReceipt,
+  plainAnswerAccountBinding,
   researchTargetDigest,
+  verifyResearchReceipt,
 } from "../apps/research-mcp/src/research-receipts.js";
 import { VELMOR_CARD } from "./helpers/atlas-scenario.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
@@ -697,6 +702,251 @@ describe("finalize_research saves the dossier of a free contributor's research",
       people_reports: { status: "not_researched", reason: "No real-world outcome." },
     },
   };
+
+  describe("automatic dossier publication through finalize_research", () => {
+    // All claims and papers are invented. Only the connector handler can issue the finalization receipt.
+    const claim = "The fictional velorin cream can irritate the skin.";
+    const finding = "In the synthetic trial, velorin caused more skin irritation than plain cream.";
+    const warning = "The fictional label warns of severe skin reactions.";
+    const doi = "10.0000/synthetic-velorin";
+    const query = "velorin irritation trial";
+    const target = "Compare irritation with velorin and plain cream";
+    const card = findingsCardSchema.parse({
+      ...CARD, question: target, usual_answer: claim,
+      findings: [{ ...CARD.findings[0], claim: finding, answer_quote: finding, sources: [doi], tags: ["full_text_read"],
+        subject: "Velorin cream", subject_type: "product", kind: "harm", direction: "harm", applies_to: "Adults",
+        why_not_usual: "The trial compares irritation against plain cream.",
+        what_would_change_it: "A larger blinded trial." }],
+      public_value: { scope: "public", who_else: "Adults comparing creams",
+        what_it_changes: "Quantifies irritation relative to plain cream." },
+      topic: { key: "velorin", label: "Velorin" }, open_leads: ["Longer follow-up"],
+    });
+    const complete = (work: "some" | "substantial" = "substantial") => ({
+      scope: "public", names_living_people: false, question: target, topic: { key: "velorin", name: "Velorin" },
+      value: { saves_work: work, quick_answer: "Skin irritation is a recognized concern with velorin.",
+        confidence: "high", adds: ["f1"], reason: "Checks a familiar warning against the trial's actual group sizes." },
+      searches: [{ id: "q1", database: "pubmed", query }],
+      studies: [{ id: "s1", identifiers: [doi], kind: "human_trial", population: "Adults",
+        participants: 100, comparator: "Plain cream", decision: "used" }],
+      results: [{ id: "r1", study: "s1", outcome: "Irritation", comparator: "Plain cream", direction: "harm",
+        certainty: "moderate", group_sizes: { option: 46, comparator: 48 } }],
+      findings: [{ id: "f1", claim: finding, kind: "harms", certainty: "moderate", applies_to: "Adults",
+        rests_on: ["r1"], importance: "important", what_would_change_it: "A larger blinded trial." }],
+      coverage: { ...DOSSIER.coverage, harms: { status: "entries" },
+        benefits: { status: "not_researched", reason: "Only irritation was compared." },
+        mainstream_options: { status: "entries" },
+        people_reports: { status: "not_researched", reason: "No community reports were evaluated." } },
+      open_trails: ["Longer follow-up"],
+    });
+
+    async function runFixture(route: "off" | "owner" | "contributor", safety = false, delay = 0) {
+      process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+      const service = await accessService();
+      const accountKey = service.accountKeyForSubject("auth0|free");
+      const epoch = deterministicUuid("automatic-finalization-grant");
+      const started = Date.now() - 30_000;
+      const registered = (account: string) => issueResearchReceipt("plain_answer", {
+        target: researchTargetDigest(target), acct: plainAnswerAccountBinding(SECRET, account),
+        claims: [plainAnswerClaimDigest(claim)], text: sha256(claim), t: started,
+      }, { secret: SECRET, now: () => new Date(started) });
+      const receipts = [registered(accountKey),
+        issueResearchReceipt("atlas_lookup", { target: researchTargetDigest(target), t: started + 1_000 }, { secret: SECRET }),
+        issueResearchReceipt("literature_search", { src: "pubmed", q: discoveryQueryDigest([query]), ret: 1, n: 1,
+          ids: [doi], t: started + 2_000 }, { secret: SECRET }),
+        issueResearchReceipt("study_audit", { id: doi, status: "complete_no_unresolved_fields",
+          t: started + 3_000 }, { secret: SECRET })];
+      const store = Object.assign(new InMemoryResearchDossierStore(), {
+        publicationConsent: async (key: string) => key !== accountKey ? undefined : {
+          route, epoch: route === "off" ? null : epoch, since: new Date(started - 1_000).toISOString(),
+        },
+      });
+      const publications = new InMemoryResearchDossierPublications({ dossiers: store, project: publicDossierOf,
+        sizesComplete: (payload) => {
+          const copy = readPublicDossier(payload);
+          return copy !== undefined && publicSizeProblems(copy).length === 0;
+        } });
+      const cards = new InMemoryAtlasPublicationStore();
+      const queue = new FakeGitHub();
+      const library = new FindingsSaveService({
+        receiptSecret: () => SECRET,
+        limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+        queue: new GitHubFindingsQueue({ tokenProvider: { getToken: async () => "synthetic-findings-token" },
+          fetch: queue.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
+        protocols: async () => [], version: "0.1.0", build: "0123abc",
+        publisher: new AtlasCardPublisher({ store: cards, showOnPages: true }),
+      });
+      const reading = { refused: false };
+      const finalize = finalizeTool({
+        automaticDossiers: true, researchDossiers: store, researchDossierPublisher: publications,
+        researchContributorAccessService: service, dossierPrivacyReading: true, findingsLibrary: true,
+        researchPlanner: { enabled: true, lane: async () => undefined, plan: async () => ({
+          planning: { status: "skipped", reason: "off" }, cached: false, costUsd: 0, milliseconds: 0 }),
+          readDossierPrivacy: async () => reading.refused
+            ? { status: "refuse", reason: "names_a_person", path: "topic.name" } : { status: "pass" } },
+        atlasLookupSource: new InMemoryAtlasPageSource({ publications: cards }),
+        ...(delay ? { findingsSaveDeadlineMilliseconds: 5 } : {}),
+        findingsSave: async (input, context) => {
+          if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+          return library.save(input, context);
+        },
+      });
+      const run = async (dossier?: unknown, change: Record<string, unknown> = {}) => {
+        const result = await finalize({
+          ...call(), receipts, research_target: target, community_evidence: "researched",
+          not_relevant_basis: undefined, not_relevant_reason: undefined,
+          key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: doi, status: "validated" }],
+          answer_draft: [finding, warning, `[Study](https://doi.org/${doi})`].join("\n\n"),
+          plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: finding, sources: [doi] }],
+          findings_card: card,
+          ...(safety ? { safety_claims: [{ quote: finding, direction: "harm", exposure: "Velorin on skin",
+            basis: "not_quantified" }], harm_screen: [{ harm: "severe skin reactions", state: "label_warning",
+            sources_searched: ["label"], answer_quote: warning }] } : {}),
+          ...(dossier === undefined ? {} : { later_inputs: { research_dossier: dossier } }),
+          ...change,
+        });
+        await library.publicationsSettled();
+        expect(result.isError).not.toBe(true);
+        const value = result.structuredContent as Record<string, any>;
+        expect(value.status, JSON.stringify(value.next_steps)).toMatch(/^ready(_with_limits)?$/u);
+        const verified = verifyResearchReceipt(value.finalization_receipt, { secret: SECRET });
+        expect(verified).toMatchObject({ ok: true, kind: "finalization", claims: { target: researchTargetDigest(target) } });
+        return value;
+      };
+      return { run, publications, store, epoch, started, reading, queue, receipts, registered,
+        positions: () => cards.publishedPositions([findingsCardDigest(card)]) };
+    }
+
+    it.each([
+      { route: "owner", work: "some", safety: true, marks: [1] },
+      { route: "contributor", work: "substantial", safety: false, marks: [] },
+    ] as const)("publishes $work research on the $route route with the exact paired safety positions", async ({
+      route, work, safety, marks,
+    }) => {
+      const fixture = await runFixture(route, safety);
+      const result = await fixture.run(complete(work));
+      expect(result.findings_card.saved).toMatchObject({ status: "saved", card_id: "ARF-0042" });
+      expect(result.research_dossier).toMatchObject({ status: "saved", version: 1,
+        publication: { status: "unconfirmed", reason: "awaiting_anonymous_readback" } });
+      expect(JSON.stringify(result.research_dossier)).not.toContain("D-1001");
+      expect(result.saved_line).not.toContain("https://");
+      expect(await fixture.positions()).toEqual([]);
+      const [version] = fixture.store.snapshot();
+      const payload = fixture.store.versionPayload(version!.versionId);
+      expect(payload).toMatchObject({ scope: "public", value: { saves_work: work, confidence: "high" },
+        studies: [{ participants: 100, read: "full_text_audited" }],
+        results: [{ group_sizes: { option: 46, comparator: 48 } }],
+        stamp: { publication_epoch: fixture.epoch, research_started_at: new Date(fixture.started).toISOString(),
+          card_sha256: findingsCardDigest(card), card_number: 42, card_safety_findings: marks, privacy_reading: "pass" } });
+      expect(fixture.publications.snapshot()).toMatchObject([{ state: "shown", accepted: false, versionNumber: 1 }]);
+      const again = await fixture.run(complete(work));
+      expect(again.research_dossier).toMatchObject({ status: "duplicate", version: 1 });
+      expect(fixture.queue.issues).toHaveLength(1);
+      expect(fixture.publications.snapshot()).toHaveLength(1);
+      expect(await fixture.positions()).toEqual([]);
+    });
+
+    it("allows the foreground answer to time out while linking a late save to the same dossier", async () => {
+      const fixture = await runFixture("owner", false, 35);
+      const result = await fixture.run(complete("some"));
+      expect(result.findings_card.saved).toMatchObject({ status: "unconfirmed" });
+      const verified = verifyResearchReceipt(result.finalization_receipt, { secret: SECRET });
+      expect(verified).toMatchObject({ ok: true, claims: { da: "paired" } });
+      await vi.waitFor(() => expect(fixture.store.snapshot()).toHaveLength(1));
+      const [version] = fixture.store.snapshot();
+      expect(fixture.store.versionPayload(version!.versionId)).toMatchObject({
+        stamp: { card_number: 42, card_sha256: findingsCardDigest(card) },
+      });
+      expect(await fixture.positions()).toEqual([]);
+    });
+
+    it("keeps a legacy contributor's dossier private and retains the standalone finding rule for routine work", async () => {
+      const legacy = await runFixture("off");
+      const saved = await legacy.run(complete());
+      expect(saved.research_dossier).toMatchObject({ status: "saved", visibility: "private_review",
+        publication: { status: "not_published" } });
+      expect(legacy.publications.snapshot()).toEqual([]);
+      expect(legacy.store.versionPayload(legacy.store.snapshot()[0]!.versionId)?.stamp).not.toHaveProperty("publication_epoch");
+      expect(await legacy.positions()).toHaveLength(1);
+      const contributor = await runFixture("contributor");
+      const routine = await contributor.run(complete("some"));
+      expect(routine.research_dossier).toMatchObject({ status: "insufficient", reason: "value_not_substantial" });
+      expect(contributor.store.snapshot()).toEqual([]);
+      expect(await contributor.positions()).toHaveLength(1);
+    });
+
+    it("repairs a missing dossier and a corrected privacy refusal on the original receipts without exposing a card", async () => {
+      const fixture = await runFixture("contributor");
+      const missing = await fixture.run();
+      expect(missing.research_dossier).toMatchObject({ status: "not_sent", reason: "dossier_missing",
+        problems: [{ path: "later_inputs.research_dossier", rule: "dossier_missing" }] });
+      expect(missing.saved_line).toContain("same target and receipts");
+      expect(missing.saved_line).not.toContain("https://");
+      expect(await fixture.positions()).toEqual([]);
+      const partial = complete();
+      Reflect.deleteProperty(partial.results[0]!, "group_sizes");
+      const sizes = await fixture.run(partial);
+      expect(sizes.research_dossier.problems).toContainEqual({
+        path: "results[0].group_sizes", rule: "comparison_sizes_missing" });
+      fixture.reading.refused = true;
+      const refused = await fixture.run(complete());
+      expect(refused.research_dossier).toMatchObject({ status: "insufficient", reason: "privacy_reading",
+        problems: [{ path: "topic.name", rule: "privacy_reading_names_a_person" }] });
+      expect(fixture.store.snapshot()).toEqual([]);
+      expect(fixture.publications.snapshot()).toEqual([]);
+      expect(await fixture.positions()).toEqual([]);
+      fixture.reading.refused = false;
+      const corrected = await fixture.run(complete());
+      expect(corrected.research_dossier).toMatchObject({ status: "saved", version: 1 });
+      expect(fixture.store.versionPayload(fixture.store.snapshot()[0]!.versionId)?.stamp)
+        .toMatchObject({ card_number: 42, card_sha256: findingsCardDigest(card) });
+      expect(fixture.queue.issues).toHaveLength(1);
+      expect(fixture.publications.snapshot()).toMatchObject([{ state: "shown", accepted: false }]);
+      expect(await fixture.positions()).toEqual([]);
+    });
+
+    it("keeps the paired finding off the Atlas while a version is held and rechecks an amended version", async () => {
+      const fixture = await runFixture("contributor");
+      const first = complete();
+      first.names_living_people = true;
+      first.value.confidence = "moderate";
+      const held = await fixture.run(first);
+      expect(held.research_dossier).toMatchObject({ status: "saved", version: 1,
+        publication: { status: "held", hold_reasons: ["not_high_confidence", "names_living_people"] } });
+      expect(held.saved_line).not.toContain("https://");
+      expect(fixture.publications.snapshot()).toMatchObject([{ state: "held", accepted: false }]);
+      expect(await fixture.positions()).toEqual([]);
+      const revised = await fixture.run(complete());
+      expect(revised.research_dossier).toMatchObject({ status: "saved", version: 2,
+        publication: { status: "unconfirmed", reason: "awaiting_anonymous_readback" } });
+      expect(fixture.publications.snapshot()).toMatchObject([
+        { state: "superseded", publicNumber: "D-1001", versionNumber: 1 },
+        { state: "shown", publicNumber: "D-1001", versionNumber: 2, accepted: false },
+      ]);
+      expect(fixture.queue.issues).toHaveLength(1);
+      expect(await fixture.positions()).toEqual([]);
+    });
+
+    it("keeps even an owner's personal and saving-off runs out of both stores", async () => {
+      const fixture = await runFixture("owner");
+      await fixture.run({ ...complete(), scope: "personal_only" });
+      await fixture.run(undefined, { later_inputs: { findings_save: "off", research_dossier: complete() } });
+      expect(fixture.queue.issues).toEqual([]);
+      expect(fixture.store.snapshot()).toEqual([]);
+      expect(fixture.publications.snapshot()).toEqual([]);
+      expect(await fixture.positions()).toEqual([]);
+    });
+
+    it("rejects another account's signed registration even though the answer check passes", async () => {
+      const fixture = await runFixture("owner");
+      const result = await fixture.run(complete("some"), {
+        receipts: [fixture.registered(ACCOUNT), ...fixture.receipts.slice(1)],
+      });
+      expect(result.research_dossier).toMatchObject({ status: "consent_blocked", reason: "no_prospective_registration" });
+      expect(fixture.store.snapshot()).toEqual([]);
+      expect(fixture.publications.snapshot()).toEqual([]);
+      expect(await fixture.positions()).toEqual([]);
+    });
+  });
 
   it("saves a free contributor's dossier sent in later_inputs, ends the answer with its line, and changes no blocking check", async () => {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;

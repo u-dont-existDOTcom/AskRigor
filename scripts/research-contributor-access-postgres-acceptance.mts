@@ -3108,12 +3108,12 @@ const DOSSIER_PUBLICATION_ACCESS_FUNCTIONS = [
   "set_research_dossier_publication_consent",
   "claim_dossier_publication_job",
   "finish_dossier_publication_job",
-  "dossier_publication_job_status",
+  "dossier_publication_job_status", "own_dossier_publication_status",
   "inspect_own_research_dossier", "publish_own_research_dossier",
   "publish_research_dossier_version", "research_dossier_conflict_candidates",
 ] as const;
 const DOSSIER_PUBLICATION_REVIEW_FUNCTIONS = [
-  "lock_verified_dossier_card",
+  "lock_verified_dossier_card", "publish_verified_dossier_findings",
   "decide_research_dossier_publication", "inspect_research_dossier_publication", "list_research_dossier_publications",
   "decide_research_dossier_living_person", "research_dossier_show_candidates", "state_research_dossier_living_person",
   "list_research_dossier_privacy_pending", "record_research_dossier_privacy_reading",

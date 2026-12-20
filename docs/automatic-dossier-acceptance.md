@@ -1,0 +1,46 @@
+# Verify automatic Atlas publication before release
+
+This is a release checklist for #477. A successful migration, a private dossier or a public findings card cannot establish that readers can find a complete dossier.
+
+## Before enabling
+
+1. Record the revision, previous settings, approved release window, and rollback image. Apply the forward migrations through 0076, including the exact-version owner actions in 0068. Provision both research roles. Verify the restricted reader view and that neither the reader nor anonymous sessions can list permissions, private versions, jobs or account history.
+2. Verify the designated owner through the existing operator-only designation procedure. An ordinary developer flag is insufficient. Do not enable a generic v6 public notice. Keep existing records private. For other contributors, show the optional v7 supplement in account settings. Only a new, explicit agreement authorizes future dossiers. A planning preference or overall privacy setting cannot supply consent.
+3. Confirm private saving, the findings library, its review inbox, the signed-out Atlas origin, the privacy reader and the existing conflict check are functioning under the approved operating policy. A disabled reader is a failed precondition. Do not enable a paid service for this check. Do not substitute a client assertion for required independent readings.
+4. Use the approved release configuration. Private saving needs `ASKRIGOR_RESEARCH_DOSSIERS=enabled`, the existing reading uses `ASKRIGOR_DOSSIER_PRIVACY_READING=on`, and prospective publication uses `ASKRIGOR_PUBLIC_DOSSIERS=automatic`. Separately verify the existing `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS` policy. Safety claims still wait for checks. A dedicated `ASKRIGOR_BLIND_EVALUATION=enabled` process must have no Atlas access. Never run the following public test on a blind process.
+5. Confirm the explicit owner review path still names the exact version and digest. Only a real review can earn that label. Reconcile earlier requested owner work on that separate path. Do not bulk-enable earlier private dossiers.
+
+## From the research client to the reader
+
+ChatGPT, Claude and the runner use the same research tools. Verify that registration precedes evidence collection, planning returns the correct dossier request, and the first passing finalization carries the research and its signed receipts. A one-fact lookup is outside this workflow. Gemini's read-only check cannot publish. Keep the answer gate independent of the archive status.
+
+Start one new conversation under the designated account and a different conversation under an ordinary, independently consenting account. Confirm the topics are fresh at test time. Example prompts, to be replaced if previously researched, are
+
+- “Does putting a lid on a saucepan reduce energy use by the same amount during heating and simmering? Compare measurements on different cooktops and explain any exceptions.”
+- “How much electricity can line drying laundry save compared with vented, condenser and heat-pump dryers? Compare the measurements per load and per kilogram, including differences in moisture left after spinning.”
+
+The second question is designed to test a familiar conclusion. Record the strong ordinary baseline and whether the comparison genuinely saves substantial retrieval or verification work. Never force a positive judgment. If it does not qualify, keep the result and use another fresh question.
+
+Finish normally. Close each research chat. Do not issue a save, owner review or manual publisher command. Record the dossier and findings statuses independently. Recheck the account page after completion. The latest ten current-grant attempts are private to each signed-in account.
+
+For each account, record the deployment revision, client, UTC time, question, resulting public URLs, displayed versions and actual review labels. Do not record account keys, conversation IDs, raw inputs, private receipts or provider text. From a clean session with no authorization header or cookies, open each page, then search by a natural term and an alias. Follow the topic to the full write-up and associated findings. Compare source identifiers, depth of reading, searches, exclusions, group and outcome sizes, results, uncertainty, disagreements, negative findings and unresolved leads against the checked research. Verify that the summary has not replaced the full dossier. No automatic run may be credited with supervisor review.
+
+Start another permitted research question related to each topic. Record which prior source or comparison was located and reused, what was rechecked and what work it saved. A lookup result alone is insufficient. Leave #477 open until both examples have this evidence.
+
+## Failure and recovery checks
+
+| Exercise | Required observation |
+| --- | --- |
+| v6 only, paid private, saving disabled, personal material, or a blind run | No unauthorized public copy, finding, search result or cache entry. A v6 account can still contribute eligible standalone cards. Blind runs also have no Atlas reads or writes. |
+| Missing dossier, missing sample size or unverified source | A specific repair request while receipts are available. No public card discloses held research. A rejected privacy input must never be persisted to make retry easier. |
+| Incorrect privacy refusal | Correct the flagged field or reading using the original evidence and recheck. Retry only the corrected authorized version. |
+| Important conflict, named person, or safety check | Existing review requirements remain in force. A review change must invalidate earlier confirmation and trigger the appropriate checks. |
+| Timeout before or after the public write, lost lease or worker restart | Recover the committed version without duplicate pages. A late card cannot silently count as a verified cardless run. |
+| Duplicate and corrected version | Repeat the same evidence and confirm the same D number. Change the evidence and confirm the same number with the new version. Check direct, topic, search and cached views. Independent moderation decisions survive. |
+| Withdrawal during a lease and after display | Check public copies, paired findings, topic labels, search, snippets and caches while signed out. No pending write may restore the withdrawn version. An independently accepted copy may remain detached under the existing terms. |
+
+The worker reports stage counts and oldest age through `dossier_publication_job_status()`. Alerts use the event `dossier_publication` and contain only a category, count and age. Investigate a missing dossier during the same run. Check reader availability, review holds and the site for stalled publication or a missing page. Never clear a hold to suppress a warning.
+
+## Rollback
+
+Stop new automatic starts by returning the switch to its prior value and restarting the affected services. The `owner` setting keeps the explicit review path and existing displayed dossiers. Turn public dossiers off to remove the dossier pages from service if necessary. Retain the migrations, consent history, withdrawals and retry state. Check pending work before resuming. For a privacy incident also withdraw the affected records through review, invalidate cached responses and check both cards and dossiers anonymously. Disabling future automation alone does not withdraw published material.
