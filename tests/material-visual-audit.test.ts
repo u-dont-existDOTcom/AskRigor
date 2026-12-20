@@ -112,10 +112,40 @@ describe("visual read depth",()=>{
       outliers:"No isolated point",overlap:"Groups overlap at 3"},finding:"Both groups overlap",synthesis:"Do not assume identical effects"};
     expect(await run({...figure,receipt,panels:[{...panel,observation:data}]})).toMatchObject({summary:{vis:"consistent"}});
   });
+  it("binds caption labels in document order and accepts multiple captions per figure",async()=>{
+    const indexed = (...texts:string[]) => ({...doc,blocks:texts.map((text,i)=>({...doc.blocks[0]!,block_id:"c"+i,text}))});
+    const attempt = (index:AuditableDocumentIndex,figures:unknown[]) =>
+      checkVisualAudit("handle",index,visualAuditSchema.parse({figures}),acquire(graph()));
+    const both = {...figure,caption_block:undefined,caption_blocks:["c0","c1"],panels:[panel,{...panel,id:"B"}]};
+    const parts = indexed("Fig. 1A Study results","Figure 1B. Outcome");
+    expect(delivery(await attempt(parts,[both])).image).toBeDefined();
+    expect(delivery(await attempt(parts,[{...both,panels:[{...panel,id:"B"}]}])).text).toContain("Missing labeled");
+    expect(delivery(await attempt(indexed("Figure 1. Mean","Fig. 2. Change"),
+      [{...figure,caption_block:"c1"},{...figure,id:"2",caption_block:"c0"}])).text).toContain("misassigned");
+  });
+  it.each(["<h4>Fig. 1.</h4>","<figcaption><b>Fig. 1.</b> Outcome</figcaption>"])("reads nested article labels %s",async label=>{
+    const html = Buffer.from('<figure>'+label+'<img src="/chart.png"></figure>');
+    const result = await acquireStudyVisual({...doc.source,content_sha256:hash(html)},"1",[],
+      async u=>page(u,u.endsWith(".png")?graph():html));
+    expect(result.image).toBeDefined();
+  });
+  it("skips a prose reference and caption-only page with rules before the actual plate",async()=>{
+    const pdf = new PDFDocument();
+    for (const text of ["Figure 1 demonstrates the effect.","Figure 1. A caption","FIGURE 1"]) {
+      const c = pdf.beginPage(450,350);
+      c.font = "18px sans-serif"; c.fillText(text,20,310);
+      c.fillRect(10,15,410,1);
+      if (!text.includes(".")) c.fillRect(60,80,90,180);
+      pdf.endPage();
+    }
+    const bytes = pdf.close();
+    const result = await acquireStudyVisual({...doc.source,format:"pdf_text",content_sha256:hash(bytes)},"1",[],async u=>page(u,bytes));
+    expect(result.page).toBe(3);
+  });
   it("does not accept a PDF caption page with no drawing or raster",async()=>{
     const pdf = new PDFDocument();
     const c = pdf.beginPage(450,350);
-    c.font = "20px sans-serif"; c.fillText("Figure 1. Caption only",20,300);
+    c.font = "20px sans-serif"; c.fillText("Figure 1. Caption only",20,300); c.fillRect(10,15,410,1);
     pdf.endPage();
     const bytes = pdf.close();
     const result = await acquireStudyVisual({...doc.source,format:"pdf_text",content_sha256:hash(bytes)},"1",[],async u=>page(u,bytes));

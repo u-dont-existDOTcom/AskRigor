@@ -10,21 +10,24 @@ type Source = AuditableDocumentIndex["source"];
 type Element = DefaultTreeAdapterMap["element"];
 type Node = DefaultTreeAdapterMap["node"];
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-function* elements(root: Node): Generator<Element> {
+function* nodes(root: Node): Generator<Node> {
   const stack = [root];
   while (stack.length) {
     const node = stack.pop()!;
-    if ("tagName" in node) yield node;
+    yield node;
     if ("childNodes" in node) for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]!);
   }
+}
+function* elements(root: Node): Generator<Element> {
+  for (const node of nodes(root)) if ("tagName" in node) yield node;
 }
 function attr(element: Element, key: string) {
   return element.attrs.find(a => a.name === key)?.value;
 }
 function label(root: Element) {
   let text = "";
-  for (const el of elements(root)) {
-    for (const node of el.childNodes) if ("value" in node && node.nodeName === "#text") text += node.value;
+  for (const node of nodes(root)) {
+    if ("value" in node && node.nodeName === "#text") text += " " + node.value;
     if (text.length > 200) break;
   }
   return text.trim();
@@ -75,22 +78,59 @@ async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact:
     useWasm: false, maxImageSize: 16_000_000, verbosity: 0});
   try {
     const pdf = await task.promise;
+    let best = 0;
+    let selected: number | undefined;
     for (let n = 1; n <= Math.min(80, pdf.numPages); n++) {
       const page = await pdf.getPage(n);
-      const lines = (await page.getTextContent()).items.flatMap(i => "str" in i ? [i.str + (i.hasEOL ? "\n" : "")] : []).join("");
+      const lines: string[] = [];
+      let line = "";
+      let lastY: number | undefined;
+      for (const item of (await page.getTextContent()).items) {
+        if (!("str" in item)) continue;
+        const y = item.transform[5] as number;
+        if (lastY !== undefined && Math.abs(y-lastY) > Math.max(item.height, 8)) {
+          lines.push(line);
+          line = "";
+        }
+        line += item.str;
+        if (item.hasEOL) { lines.push(line); line = ""; }
+        lastY = y;
+      }
+      lines.push(line);
       if (n === 1 && !exact && (!source.doi ||
-          declaredArticleDoi(lines,{pdf:true})?.toLowerCase() !== source.doi.toLowerCase())) return;
-      if (!lines.split("\n").some(line => matches(line,figure,panels))) continue;
-      // A page of extracted captions alone cannot supply pixels of a plot.
-      const paint = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject,
-        OPS.paintFormXObjectBegin, OPS.constructPath]);
-      if (!(await page.getOperatorList()).fnArray.some((op:number)=>paint.has(op))) continue;
+          declaredArticleDoi(lines.join("\n"),{pdf:true})?.toLowerCase() !== source.doi.toLowerCase())) return;
+      // Prefer a standalone plate heading to an inline caption. A sentence
+      // beginning "Figure 1 shows ..." is a reference, even on an illustrated page.
+      let score = 0;
+      for (const line of lines) {
+        if (!matches(line,figure,panels)) continue;
+        const rest = line.trim().replace(/^fig(?:ure)?\.?\s*s?\d+[a-z]?/iu,"").trim();
+        score = Math.max(score,!rest ? 3 : /^[.:)|–-]/u.test(rest) ? 2 : /^\p{Lu}/u.test(rest) ? 1 : 0);
+      }
+      if (!score || score < best) continue;
+      // Text, rules, highlights, clipping and form boundaries are not a graph.
+      const ops = await page.getOperatorList();
+      const painted = ops.fnArray.some((op:number,i:number) => {
+        const args = ops.argsArray[i];
+        if (op === OPS.paintImageXObject) return args[1] >= 100 && args[2] >= 80;
+        if (op === OPS.paintInlineImageXObject || op === OPS.paintImageMaskXObject)
+          return args[0]?.width >= 100 && args[0]?.height >= 80;
+        if (op !== OPS.constructPath || args[0] === OPS.endPath) return false;
+        const box = args[2];
+        return box && box[2]-box[0] >= 24 && box[3]-box[1] >= 24;
+      });
+      if (!painted) continue;
+      selected = score === best ? undefined : n;
+      best = score;
+    }
+    if (selected !== undefined) {
+      const page = await pdf.getPage(selected);
       const size = page.getViewport({scale:1});
       const viewport = page.getViewport({scale: 2000 / Math.max(size.width,size.height)});
       const {createCanvas} = await import("@napi-rs/canvas");
       const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
       await page.render({canvas: canvas as unknown as HTMLCanvasElement, viewport}).promise;
-      return {bytes:jpeg(canvas), page:n};
+      return {bytes:jpeg(canvas), page:selected};
     }
   } finally { await task.destroy(); }
 }
@@ -133,7 +173,7 @@ export async function acquireStudyVisual(source: Source, figure: string, candida
       if (source.doi && dois.length && !doi) { attempts.push("identity_conflict"); continue; }
       if (!exact && !pmc && !doi) { attempts.push("identity_missing"); continue; }
       const figures = Array.from(elements(tree)).filter(el => el.tagName === "figure" &&
-        Array.from(elements(el)).some(c => (c.tagName === "figcaption" || c.tagName === "h3" || c.tagName === "h2") &&
+        Array.from(elements(el)).some(c => (c.tagName === "figcaption" || /^h[1-6]$/u.test(c.tagName)) &&
           matches(label(c),figure,panels)));
       if (figures.length !== 1) { attempts.push("label_missing_or_ambiguous"); continue; }
       const images = Array.from(elements(figures[0]!)).filter(el => el.tagName === "img");

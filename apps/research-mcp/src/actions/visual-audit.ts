@@ -13,17 +13,30 @@ function labelInventory(doc:AuditableDocumentIndex) {
     if (panel) panels.add(panel.toLowerCase());
     ids.set(normalized,panels);
   }
+  const owners = new Map<string,string>();
+  let references = doc.unread_visual_components?.more_figures ?? 0;
+  const labeled = new Set<string>();
   for (const ref of doc.unread_visual_components?.figures ?? []) {
-    const match = /^(?:fig(?:ure)?|f)[ _.-]*(s?\d+)$/iu.exec(ref);
-    if (match) add(match[1]!);
+    const match = /^(?:fig(?:ure)?|f)[ _.-]*(s?)(?:0*)(\d+)([a-z])?$/iu.exec(ref);
+    if (!match) { references++; continue; }
+    const id = (match[1]!+match[2]!).toLowerCase();
+    add(id,match[3]);
+    labeled.add(id);
   }
   for (const block of doc.blocks) {
     if (block.kind === "abstract" || block.kind === "table") continue;
-    for (const m of block.text.matchAll(/^\s*fig(?:ure)?\.?\s*(s?\d+)([a-z])?\s*[.:](?=\s|$)/gimu)) {
-      add(m[1]!,m[2]);
+    for (const line of block.text.split(/\r?\n/u)) {
+      const m = /^\s*fig(?:ure)?\.?\s*(s?\d+)([a-z])?(?=[.:|)]|\s|$)/iu.exec(line);
+      if (!m) continue;
+      const rest = line.slice(m[0].length).trim();
+      if (block.kind !== "figure_caption" && rest && !/^[.:|)]/u.test(rest) &&
+          !(m[2] && /^\p{Lu}/u.test(rest))) continue;
+      const id = m[1]!.toLowerCase();
+      if (block.kind === "figure_caption" && !owners.has(block.block_id)) owners.set(block.block_id,id);
+      add(id,m[2]);
     }
   }
-  return ids;
+  return { ids, owners, references:references+labeled.size };
 }
 
 const explanation = z.string().trim().min(8).max(500);
@@ -50,7 +63,8 @@ const panel = z.object({
 });
 const figure = z.object({
   id:z.string().trim().regex(/^[Ss]?\d{1,4}$/u),
-  caption_block:z.string().max(80).optional(), extracted_numbers:z.boolean(),
+  caption_block:z.string().min(1).max(80).optional(), caption_blocks:z.array(z.string().min(1).max(80)).min(1).max(40).optional(),
+  extracted_numbers:z.boolean(),
   panels:z.array(panel).min(1).max(40), receipt:z.string().max(1600).optional(),
   public_copies:z.array(z.url({protocol:/^https$/u}).max(2048)).max(2).optional()
 }).strict();
@@ -67,7 +81,7 @@ const mac = (s:string) => createHmac("sha256",key).update(s).digest("base64url")
 const unique = (ids:string[]) => new Set(ids.map(s=>s.toLowerCase())).size === ids.length;
 function binding(handle:string, doc:Document, f:Figure) {
   return hash(JSON.stringify([handle,doc.source.primary_identifier,doc.source.content_sha256,
-    f.id,f.caption_block,f.panels.map(p=>[p.id,p.exclude]),f.public_copies]));
+    f.id,f.caption_block,f.caption_blocks,f.panels.map(p=>[p.id,p.exclude]),f.public_copies]));
 }
 function issue(bound:string, result:Delivery) {
   const {image,...metadata} = result;
@@ -82,7 +96,7 @@ function verify(bound:string, token:string) {
 }
 export const VISUAL_INPUT = "Study graphs are separate from printed numbers. With the study audit (including reuse) give later_inputs.visual_audit " +
   "{figures:[{id:'1' (without panel suffix),caption_block:caption block ID if indexed,extracted_numbers:false,panels:[{id:'A',claim:'affected conclusion'}]}]}. " +
-  "List every figure and panel, using whole for an undivided figure and exclude with a reason instead of claim for immaterial panels. " +
+  "For separate captions on one figure give caption_blocks with all their IDs. List every figure and panel, using whole for an undivided figure and exclude with a reason instead of claim for immaterial panels. " +
   "If none, give figures:[] and none_reason. Include up to two lawful public_copies article/PDF URLs per figure when available. " +
   "Material figures return pixels for vision inspection. Never infer individuals from means.";
 const inspect = "Pass the image to a vision-capable reader. Return the same inventory with receipt on this figure and observation on each material panel. " +
@@ -100,8 +114,8 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
     acquire:(source:Document["source"], id:string, copies:string[]|undefined, panels:string[])=>Promise<Delivery>): Promise<{pending:CallToolResult}|{summary:VisualSummary}> {
   const captions = new Set(doc.blocks.filter(b=>b.kind==="figure_caption").map(b=>b.block_id));
   const known = doc.unread_visual_components;
-  const labels = labelInventory(doc);
-  const minimum = Math.max(labels.size,captions.size,(known?.figures.length ?? 0)+(known?.more_figures ?? 0));
+  const {ids:labels,owners,references} = labelInventory(doc);
+  const minimum = Math.max(labels.size, references, captions.size && !owners.size ? captions.size : 0);
   const inventory = " Indexed captions "+[...captions].slice(0,100).join(", ")+"; image references "+
     (known?.figures.join(", ") ?? "")+"; minimum count "+minimum+".";
   if (!input || input.figures.length < minimum || !unique(input.figures.map(f=>f.id)) ||
@@ -113,8 +127,10 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   }
   const remaining = new Set(captions);
   for (const f of input.figures) {
-    if (!unique(f.panels.map(p=>p.id)) || (f.caption_block && !remaining.delete(f.caption_block)))
-      return pending("Duplicate panel or invalid caption block."+inventory);
+    const blocks = f.caption_blocks ?? (f.caption_block ? [f.caption_block] : []);
+    if (!unique(f.panels.map(p=>p.id)) || (f.caption_blocks && f.caption_block) ||
+        blocks.some(b => !remaining.delete(b) || (owners.has(b) && owners.get(b)!==f.id.toLowerCase())))
+      return pending("Duplicate panel, invalid or misassigned caption block."+inventory);
   }
   if (remaining.size) return pending("Account for every indexed caption."+inventory);
   const states:string[] = [];
