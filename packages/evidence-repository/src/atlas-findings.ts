@@ -682,7 +682,7 @@ export function atlasPromotionFailureCode(error: unknown): AtlasFindingPromotion
 
 // Labels ------------------------------------------------------------------------------------------------------------
 
-function hasAtlasBasis(content: AtlasVersionContent): boolean {
+export function hasAtlasBasis(content: AtlasVersionContent): boolean {
   return content.verifiedBases.length > 0 || hasReadAtlasRecord(content.research?.record_citations);
 }
 

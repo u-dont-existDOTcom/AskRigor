@@ -678,7 +678,14 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         route: { route: "save", account: saved.account },
         sourceTitles: await cardSourceTitles(saved.record, this.options.sourceTitles),
       });
-      if (plan.leftOut.length > 0) reportNotPublished(plan.leftOut);
+      if (plan.leftOut.length > 0) {
+        // At save there are no owner decisions. A citation waits for review and can still be published later.
+        reportNotPublished(plan.leftOut.map((row) =>
+          row.reason === "not_publishable" &&
+            saved.record.card.findings[row.findingNumber - 1]?.record_citations !== undefined
+            ? { findingNumber: row.findingNumber, reason: "supervisor_review_required" as const }
+            : row));
+      }
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.

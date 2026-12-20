@@ -388,6 +388,28 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(await h.review.inspectIntents(null)).toEqual([]);
   });
 
+  it("lets the reviewer and writer link matched records even without a separate paper", async () => {
+    const { h, readReceipt, save, inspect, accept } = recordFixture();
+    await save();
+    await accept((await inspect()).structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    h.later(1);
+    const claim = "The western reading room opened on a Monday in spring.";
+    await h.save({ ...DOI_CARD, question: "Which day did the western reading room open?",
+      findings: [{ ...DOI_CARD.findings[0]!, claim, answer_quote: claim, sources: [], tags: [],
+        kind: "correction", direction: "descriptive", numbers: [],
+        record_citations: [{ ...RECORD, claim, url: RECORD_PAGE, read_receipt: readReceipt }] }],
+    }, ["none"]);
+    const cardSha256 = await inspected(h, "ARF-0043", 1);
+    const other = await h.call({ action: "accept_finding", card: "ARF-0043", finding: 1, cardSha256 });
+    expect(other.structured.outcome, other.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+    const linked = await h.call({ action: "link_findings", atlasNumber: "F-1002", relation: "narrows", to: "F-1001",
+      rationale: "The second finding adds the weekday of the opening." });
+    expect(linked.structured.outcome, linked.text).toBe("finding_queued");
+    expect((await h.promote()).result.status).toBe("promoted");
+  });
+
   it("waits for owner approval even with automatic showing enabled", async () => {
     const { h, save, inspect, accept } = recordFixture();
     await expect(save()).resolves.toMatchObject({ status: "saved" });

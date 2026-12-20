@@ -33,6 +33,7 @@ import {
   HELD_YOUTUBE_FINDING_BASES,
   HELD_YOUTUBE_FINDING_TAGS,
   atlasLabelOf,
+  hasAtlasBasis,
   atlasNumbersSchema,
   atlasQuestionUse,
   atlasSearchWithoutQuery,
@@ -4048,7 +4049,7 @@ function linkStateOf(state: AtlasState): AtlasLinkState {
       const latest = finding.versions.at(-1)!;
       return {
         number: finding.publicNumber,
-        entryKind: latest.content.verifiedBases.length === 0 ? "lead" as const : "finding" as const,
+        entryKind: hasAtlasBasis(latest.content) ? "finding" as const : "lead" as const,
         withdrawn: latest.status === "invalidated",
       };
     }),

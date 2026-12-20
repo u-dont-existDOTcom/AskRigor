@@ -75,7 +75,7 @@ language or length heuristic to decide what research means.
 
 Otherwise, the latest finalizer must return `ready` or `ready_with_limits`. Failed
 calls and `not_ready` checks send the model back to complete the returned next
-steps. For a usable call, only the [five integrity checks](final-check.md) can
+steps. For a usable call, only the [six integrity checks](final-check.md) can
 return `not_ready`. Other diagnostics are notes and do not consume finalizer
 rounds. Limits stay in the result for the AI to include in its own words; a
 missing or reworded limit is not a step, and the panel displays every limit
@@ -87,10 +87,12 @@ closing lines that call gave for the answer's end, which it writes after reading
 draft: its plain-answer note and saved line when it gives them, then its check line.
 Each must stand on a line of its own, exactly as the check wrote it, in that order.
 A closing line reworded or translated into the answer's language is not compared by
-meaning: the runner sends the AI back for the lines as written. A stored
-`carried_state` must match the latest token returned by a check that used the
-expected token in this thread. A retry that omits or changes it cannot replace
-that token.
+meaning: the runner sends the AI back for the lines as written. A retry must pass the expected `carried_state` for this thread. While
+research is pending, a retry in this turn can use the expected state or the
+provisional token returned by a matching call. An unfinished check can supply
+the next retry token. Only a matching, completed passing check can replace
+the saved state. If a retry omits or changes the expected state, keep the last
+verified state.
 
 Readiness, draft and carried-state fixes share the `--rounds` budget. The single
 research-classification question is separate. A passing receipt can cover a

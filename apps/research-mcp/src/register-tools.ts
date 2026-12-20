@@ -3926,9 +3926,8 @@ function defineResearchOperations(
           (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`) +
           (result.carry_forward === undefined
             ? ""
-            // A turn's first call without the conversation's state: in the 30 Oct rerun 10 of 13 later turns began
-            // so, and their next calls passed back this call's fresh state, so the earlier turns' state was lost.
-            : checkedInput !== undefined && checkedInput.carried_state === undefined && checkedInput.round_token === undefined
+            // A retry can omit state too. Its new token cannot establish continuity with the previous check.
+            : checkedInput !== undefined && checkedInput.carried_state === undefined
               ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
                 "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
                 `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`

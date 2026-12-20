@@ -361,6 +361,7 @@ export {
   atlasEraseIntentSchema,
   atlasFindingIntentSchema,
   atlasLabelOf,
+  hasAtlasBasis,
   atlasLinkIntentSchema,
   atlasMadeWithSchema,
   atlasNumberEntrySchema,

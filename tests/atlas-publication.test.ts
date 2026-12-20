@@ -547,6 +547,27 @@ describe("publishing at the save", () => {
     expect((await h.store.inspect({})).map(({ publicationNumber }) => publicationNumber)).toEqual(["P-1001"]);
   });
 
+  it("reports a pending record as awaiting review while keeping it off public pages", async () => {
+    const record = recordOf(VELMOR_CARD);
+    record.card.findings[0]!.record_citations = [{
+      kind: "book", identifier: "Invented library history", edition_or_version: "First edition",
+      locator: "Chapter two", passage: "The reading room opened in May.", claim: "The room opened in spring.",
+      evidence: { passage: "unread" },
+    }];
+    record.card.findings[1] = { ...record.card.findings[1]!, tags: ["community_checked"] };
+    const rows: unknown[] = [];
+    const store = new InMemoryAtlasPublicationStore();
+    await new AtlasCardPublisher({ store, showOnPages: true }).afterSave({
+      record, issueNumber: 42, kind: "created", setAside: false, replacedCards: [], account: FREE,
+      onNotPublished: (values) => rows.push(...values)
+    });
+    expect(await store.inspect({})).toEqual([]);
+    expect(rows).toEqual([
+      { findingNumber: 1, reason: "supervisor_review_required" },
+      { findingNumber: 2, reason: "youtube_comments" },
+    ]);
+  });
+
   it("reports the plan's left-out position apart from published rows", async () => {
     const record = recordOf(VELMOR_CARD);
     record.card.findings[1] = { ...record.card.findings[1]!, tags: ["community_checked"] };

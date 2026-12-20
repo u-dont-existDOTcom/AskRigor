@@ -287,6 +287,12 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(blocked.text).not.toContain("End the answer with this line");
     expect(blocked.text).not.toContain("word for word");
 
+    const missing = await call(base({ round_token: blocked.output.round_token }));
+    expect(missing.output.status).toBe("ready_with_limits");
+    expect(missing.text).toContain("This retry supplied no conversation state.");
+    expect(missing.text).toContain("If an earlier final check in this conversation returned");
+    expect(missing.text).not.toContain("Pass this as carried_state in this conversation");
+
     const sameTurn = await call(base({
       carried_state: blocked.output.carry_forward, round_token: blocked.output.round_token
     }));
