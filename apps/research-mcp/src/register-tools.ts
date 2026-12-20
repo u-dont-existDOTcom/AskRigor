@@ -2682,6 +2682,9 @@ function defineResearchOperations(
                 ...(typeof verified.claims.sfr === "string" ? { sourceHandle: verified.claims.sfr } : {}),
                 ...(typeof verified.claims.sfv === "string" ? { sourceVersion: verified.claims.sfv } : {}),
                 ...(verified.claims.sfc === "1" ? { sourceContinued: true } : {}),
+                ...(verified.claims.sfm === "1" ? { minimal: true } : {}),
+                ...(typeof verified.claims.sfg === "string"
+                  ? { sourceGrant: verified.claims.sfg, grantAccepted: verified.claims.fr === "1" } : {}),
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.

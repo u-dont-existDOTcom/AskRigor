@@ -535,6 +535,8 @@ export interface ResearchPlannerSource {
    * undefined (or empty) otherwise.
    */
   menuHistory?: readonly MenuHistoryEntry[] | undefined;
+  /** Never use a plan made with learned choices for a restricted repeat, even when the words match. */
+  withoutHistory?: true;
   /**
    * Owner answer 304a (14 November 2026): the newest of the person's messages, when later_inputs.asked came as a list
    * of more than one message; undefined otherwise. Only then can the planner say the person told the AI to go on.
@@ -601,7 +603,7 @@ const CONTINUATION_INSTRUCTION =
 
 /** The history as the bundle carries it: its entries field by field, none of anything else; null when there is none. */
 function menuHistoryOf(source: ResearchPlannerSource): MenuHistoryEntry[] | null {
-  const history = source.menuHistory ?? [];
+  const history = source.withoutHistory ? [] : source.menuHistory ?? [];
   return history.length === 0 ? null : history.map(({ days_ago, lane, you_decide, reason, tasks }) => ({
     days_ago, lane, you_decide, reason,
     tasks: tasks.map(({ kind, recommended, minutes }) => ({ kind, recommended, minutes })),
@@ -1352,7 +1354,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each entry names its account by digest, so a pause (owner answer 395b) can forget the account's plans, and the
   // registration's number (sequence), so one that began before the account's latest pause is never taken.
-  const cache = new Map<string, { until: number; call: Promise<ResearchPlannerCall>; account: string; seq: number }>();
+  const cache = new Map<string, { usedHistory: boolean; until: number; call: Promise<ResearchPlannerCall>; account: string; seq: number }>();
   // The lane of the last plan registered for an account's research target, under a digest of the two: what the final
   // check asks when the person's words it is given are not the ones the plan was made from. Nothing of the target is
   // kept, and no more than 200 entries. An entry lasts as long as its plan does in the cache (until), never longer: a
@@ -1881,6 +1883,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       for (const [entry, kept] of lanes) if (kept.until <= current) lanes.delete(entry);
       const cached = hash === undefined ? undefined : cache.get(hash);
       if (cached !== undefined && afterLatestPause(cached.account, cached.seq)) {
+        // A stricter retry falls back locally. It cannot spend again or reuse the personalized answer.
+        if (source.withoutHistory && cached.usedHistory) return skipped("off");
         const call = await cached.call;
         // The same words registered again for a corrected research target keep the plan, and its lane for that
         // target, for what is left of the plan's hour.
@@ -1898,7 +1902,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       if (hash === undefined) return request(source);
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);
-      cache.set(hash, { until: current + HOUR, call, account, seq });
+      cache.set(hash, { usedHistory: menuHistoryOf(source) !== null, until: current + HOUR, call, account, seq });
       // The plan leaves memory at the hour, also when no later call comes to sweep it out.
       const forget = setTimeout(() => { if (cache.get(hash)?.call === call) cache.delete(hash); }, HOUR);
       forget.unref?.();

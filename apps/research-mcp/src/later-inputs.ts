@@ -385,9 +385,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // screen, and the account's research style.
     source_first: z.enum([...SOURCE_FIRST_START, ...SOURCE_FIRST_RESULT]).optional()
       .describe("With register_plain_answer: supplied, ambiguous_term without a source, or incidental for an unrelated link. " +
-        "With plan_research: inspected, inaccessible_disclosed, ambiguity_disclosed or clarified."),
+        "On a signed continuation use inspected or clarified. With plan_research also allow inaccessible_disclosed or ambiguity_disclosed."),
     source_first_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS).optional()
       .describe("With a repeat registration of the same source-first question: the preceding signed plain-answer receipt."),
+    source_words_checked: z.boolean().optional()
+      .describe("Only on the revised registration: the caller checked all fields for sharing and the latest reply is genuine."),
+    source_glossary: z.string().trim().min(1).max(400).optional()
+      .describe("Only after reading, when permitted: technical terms with paraphrased definitions. Never quote the source."),
+    minimal_context: z.boolean().optional()
+      .describe("On registration, use only essential context for this question without changing the saved preference."),
     framing: framingSchema.optional()
       .describe("With register_plain_answer: the question the person most likely means, premises that look inverted " +
         "or unclear, and questions that could redirect the research."),

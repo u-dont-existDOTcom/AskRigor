@@ -48,6 +48,10 @@ export function beginSourceQuestion(accountKey: string): SourceRevision {
   return { handle, version };
 }
 
+export function hasSourceQuestion(handle: string): boolean {
+  return current(handle) !== undefined;
+}
+
 export function isCurrentSourceRevision(handle: string, version: string): boolean {
   return current(handle)?.version === version;
 }
