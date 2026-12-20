@@ -14,7 +14,7 @@ trial="$private/replay"
 node "$tool" prepare "$trial" evaluation/conversation-learning/fictional.json
 ```
 
-The test exercises all three stages with simulated grades. The example creates 14 separate prompts for three cases. The 20 pairs that follow represent repeated comparisons of those same answers.
+The test exercises preparation, isolation, masking and scoring with simulated model outputs and grades. The example creates 14 separate prompts for three cases. The 20 pairs that follow represent repeated comparisons of those same answers.
 
 ## Prepare a private trial
 
@@ -24,15 +24,23 @@ Copy the example outside the repository. Use only reviewed, de-identified genera
 2. Have someone else supply a new application in a different field (`transfer`) and a similar case where the check should be skipped (`no_action`). A `development` case can reproduce the motivating issue. An optional `pivotal_question` must be a question alone, free of answers, new facts and clues about the preferred method. Omit it if it changes the task.
 3. Use `DEVELOPMENT` to refine methods. For `HELD_OUT`, freeze methods first and use untouched cases. The operator must verify independence. A previously seen case remains development evidence even if renamed.
 
-Run `prepare` on the private file in a new directory. Keep the directory and answer key private. Give each responder only one file from `prompts/` in a fresh context. The empty instruction is current practice. A generic second look and the candidate instructions get the same model, source access and limits. Only the diagnostic arm receives the pivotal question. Review for paraphrased leaks before use.
+## Keep the Atlas out of the trial
 
-## Grade and compare
+A normal AskRigor session can look up previous findings, including checked sources that do not need to be read again. It is useful for discovery. It cannot establish whether an improvement would have worked from the original evidence alone. Keep the question, reviewed general instructions and independently supplied evidence free of earlier answers, Atlas summaries and links, topic identifiers and later user facts. Check paraphrases by hand. Do not use a post-answer Atlas search to grade the result.
 
-Fill a copy of `answers.template.json` in the private directory. Keep each ID, record the answer and elapsed milliseconds, and use null for unknown actual cost. Record `conditions_matched: true` only after verifying the stated conditions. If any run failed or was unmatched, document the failure and repeat the full comparison before scoring. Do not drop weak answers.
+Run `prepare` in a new private directory as above. Only the runner can supply answers for scoring. The model must be an independently reviewed local Docker image with an offline adapter, local weights and no embedded Atlas data, prior answers, account credentials, volumes, other context or retrieval index. Review its provenance before use. Use the full immutable local image ID. The image is an operator choice, never a field of a submission. No image is downloaded. Set the same model, settings, evidence and limits for all arms.
 
 ```sh
-node "$tool" blind "$trial" "$private/answers.json"
+# LOCAL_MODEL_IMAGE_ID is the reviewed sha256:... image ID.
+node "$tool" isolate "$trial" "$LOCAL_MODEL_IMAGE_ID"
+node "$tool" blind "$trial" "$trial/isolated-answers.json"
 ```
+
+One fresh read-only container per answer receives one JSON object on standard input. The fields are `protocol` (the local core HRP and universal sections plus the isolation instruction), `opening` (including the supplied evidence), `instruction` (empty for the baseline), and `max_words`. The adapter prints exactly one JSON object with a single string field `answer`. Input and output use UTF-8. The adapter must work as an unprivileged user with only scratch space in /tmp. No network, MCP server, host files, tools or account settings enter the container. There is no shared session. Only the diagnostic arm sees the pivotal question. This evaluates the protocol with fixed evidence. It cannot establish performance of live source discovery.
+
+A tool request on the output channel is never executed. A detected retrieval reference, tool request, invalid answer, timeout or worker failure stops the run. When a worker fails, `blocked.json` records the packet ID and reason without the payload. Start again in a new directory. Network isolation also prevents direct network access. It does not record every attempted system call. The runner checks the protocol, packet and answer hashes again before masking and scoring. This catches accidental edits, not a dishonest operator with write access. A manual answer, a regular connector answer or a claim that the Atlas was off is insufficient. If there is no eligible offline model, keep the case for future testing.
+
+## Grade and compare
 
 Give the reviewer one file from `pairs/` at a time with the corresponding blank row from `grades.template.json`. Never send the key. The existing instruction-optimization judge's helpers vary answer order and mask some protocol labels. Check for residual identity clues. Have the reviewer check the original evidence, record a winner (`A`, `B`, `tie`), explain it and complete both checklists. Reserve `verified_decisive_gain` for a winner whose improvement changes a conclusion, with the evidence that confirms it. Otherwise use null. Save the completed rows as an array.
 

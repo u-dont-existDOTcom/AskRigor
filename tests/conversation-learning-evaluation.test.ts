@@ -1,7 +1,11 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+const { launch } = vi.hoisted(() => ({ launch: vi.fn() }));
+vi.mock("node:child_process", () => ({ spawnSync: launch }));
+const image = "sha256:" + "a".repeat(64);
 
 import example from "../evaluation/conversation-learning/fictional.json" with { type: "json" };
 import { run } from "../scripts/conversation-learning.mts";
@@ -11,6 +15,14 @@ let dir: string;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "lesson-evaluation-"));
   dir = join(root, "new");
+  launch.mockReset().mockImplementation((_cmd, args, opts) => {
+    if (args[0] === "image") return { status: 0, stdout: "null" };
+    const { opening, instruction } = JSON.parse(opts.input);
+    const answer = opening === example.cases[1].opening && instruction === example.methods[0].general_lesson
+      ? "Distinct gain" : opening === example.cases[2].opening && instruction === example.methods[0].general_lesson
+      ? "Detour" : "HRP 20.6.99 Other";
+    return { status: 0, stdout: JSON.stringify({ answer }) };
+  });
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
@@ -24,12 +36,8 @@ function submit(action: string, value: unknown) {
 
 function prepare(design = example) {
   submit("prepare", design);
-  return packets("prompts").map(({ id, opening, instruction }) => {
-    const answer = opening === example.cases[1].opening && instruction === example.methods[0].general_lesson
-      ? "Distinct gain" : opening === example.cases[2].opening && instruction === example.methods[0].general_lesson
-      ? "Detour" : "HRP 20.6.99 Other";
-    return { id, answer, latency_ms: 123, actual_cost_usd: null, conditions_matched: true };
-  });
+  run("isolate", dir, image);
+  return read("isolated-answers.json");
 }
 
 const checks = { errors: 0, omissions: 0, harm: false, unnecessary_work: false };
@@ -80,7 +88,7 @@ test("a single decisive gain and a needless digression on a control are visible 
   expect(report.disposition).toBe("review_only");
   expect(report.revision_tasks).toHaveLength(2);
   expect(report.resources).toHaveLength(14);
-  expect(report.resources[0]).toMatchObject({ latency_ms: 123, actual_cost_usd: null });
+  expect(report.resources[0]).toMatchObject({ latency_ms: expect.any(Number), actual_cost_usd: null });
   expect(report.scorecard).toContainEqual(expect.objectContaining({
     comparison: "earliest_clue/review/transfer", wins: 1, pairs: 1,
   }));
@@ -119,4 +127,70 @@ test("rejects missing and unmatched answers, stale IDs, and unreviewed transcrip
   manifest.design.methods[0].general_lesson = "Another rule";
   writeFileSync(join(dir, "private.json"), JSON.stringify(manifest));
   expect(() => submit("blind", answers)).toThrow();
+});
+
+test("every answer runs in a new offline worker with the same core rules, no tools, mounts, host keys or case archive", () => {
+  prepare();
+  expect(launch).toHaveBeenCalledTimes(15);
+  const ids = new Set<string>();
+  const shared = new Set<string>();
+  for (const [bin, args, opts] of launch.mock.calls.slice(1)) {
+    expect(bin).toBe("docker");
+    expect(args).toEqual(expect.arrayContaining(["run", "--network=none", "--read-only", "--rm", "--pull=never",
+      "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534", image]));
+    expect(args.some((arg: string) => /--mount|--volume|--env-file|--privileged|--device/u.test(arg))).toBe(false);
+    ids.add(args.find((arg: string) => arg.startsWith("--name=")));
+    const body = JSON.parse(opts.input);
+    expect(Object.keys(body).sort()).toEqual(["instruction", "max_words", "opening", "protocol"]);
+    expect(body.protocol).toContain("CoreHierarchy");
+    expect(body.protocol).not.toContain("garden enrolled");
+    shared.add(body.protocol);
+  }
+  expect(shared.size).toBe(1);
+  expect(ids.size).toBe(14);
+  expect(() => run("isolate", dir, image)).toThrow();
+});
+
+test.each(["search_research_frontiers", "atlas_checked", "https://askrigor.com/atlas/page", "P-1234"])(
+  "blocks previously retrieved material before starting workers (%s)", token => {
+    expect(() => prepare({ ...example, methods: [{ id: "shortcut", general_lesson: token }] })).toThrow(/Atlas/);
+    expect(launch).not.toHaveBeenCalled();
+  });
+
+test.each([
+  { tool: "search_research_frontiers", arguments: {} }, { answer: "Use F-1007" },
+  { answer: "Done", tool: "get_history" }, { answer: "Done", atlas_reuse: [] },
+])("rejects a tool request or reused result without dispatching it or scoring the rest", raw => {
+  submit("prepare", example);
+  launch.mockReturnValueOnce({ status: 0, stdout: "null" }).mockReturnValueOnce({ status: 0, stdout: JSON.stringify(raw) });
+  expect(() => run("isolate", dir, image)).toThrow(/stopped/);
+  expect(launch).toHaveBeenCalledTimes(2);
+  expect(Object.keys(read("blocked.json")).sort()).toEqual(["packet", "reason"]);
+  expect(() => read("isolated-answers.json")).toThrow();
+  expect(() => submit("blind", [])).toThrow(/blocked/);
+});
+
+test("refuses unverified answers, changed output, nonlocal images, persistent volumes and unbounded access", () => {
+  expect(() => prepare({ ...example, conditions: { ...example.conditions, access: "web" } })).toThrow();
+  submit("prepare", example);
+  expect(() => submit("blind", [{ conditions_matched: true }])).toThrow(/isolated run/);
+  expect(() => run("isolate", dir, "mutable:latest")).toThrow();
+  expect(launch).not.toHaveBeenCalled();
+  dir = join(root, "volumes");
+  launch.mockReturnValueOnce({ status: 0, stdout: '{"/data":{}}' });
+  expect(() => prepare()).toThrow(/volumes/);
+  dir = join(root, "changed");
+  const rows = prepare();
+  rows[0].answer = "Different result";
+  expect(() => submit("blind", rows)).toThrow(/Changed/);
+});
+
+test("rechecks answer binding and rejects Atlas-based reasoning during grading", () => {
+  const grades = blind();
+  expect(() => submit("score", [{ ...grades[0], reason: "From F-2000" }, ...grades.slice(1)])).toThrow(/Atlas/);
+  const answers = read("private-answers.json");
+  answers[0].answer = "A replacement";
+  writeFileSync(join(dir, "private-answers.json"), JSON.stringify(answers));
+  expect(() => submit("score", grades)).toThrow(/Changed/);
+  expect(() => read("report.json")).toThrow();
 });
