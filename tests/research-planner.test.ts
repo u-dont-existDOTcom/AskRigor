@@ -3304,7 +3304,7 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         /^later_inputs\.source_first has value "clarified", which does not fit/u);
       expect(pending.structuredContent).not.toHaveProperty("researchMenu");
       expect(pending.structuredContent).toMatchObject({ corrected_later_inputs: {
-        source_first: "<inspected, inaccessible_disclosed or ambiguity_disclosed>",
+        source_first: "<inaccessible_disclosed or ambiguity_disclosed>",
         researchMenu: attempt(original).later_inputs.researchMenu,
       } });
     }
@@ -3646,6 +3646,9 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
           tasks: [{ kind: "full_text", could_change: "conclusion", recommended: true, minutes: 3 }] });
         const initial = await call(start(before));
         const original = read(initial);
+        expect(initial.structuredContent!.menu_outline).toMatchObject({ source_first: before === "supplied"
+          ? "<inaccessible_disclosed or ambiguity_disclosed>" : "<ambiguity_disclosed>" });
+        expect(views(initial)[1]).toContain("what would show it wrong");
         expect(original.claims).toMatchObject({ sf: before, sfr: expect.any(String) });
         expect(original.claims).not.toHaveProperty("sfc");
         for (const view of views(initial)) {
@@ -3696,7 +3699,10 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         const approved = structuredClone(waiting.structuredContent!.you_decide_later_inputs) as {
           researchMenu: Record<string, unknown> };
         for (const view of views(waiting)) {
-          expect(view).toContain("Omit person_reason");
+          expect(view).toContain("Omit person_reason for ordinary task allocations");
+          expect(view).toContain("Use person_reason only for an explicit go-ahead or steer");
+          expect(view).toContain("Include this menu_digest");
+          expect(view).toContain("Never transfer permission to a changed target");
           expect(view).not.toContain("word for word and at most 300");
         }
         approved.researchMenu.person_answered = true;
@@ -3763,6 +3769,20 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(JSON.stringify(memory.seen)).not.toContain(glossary);
       expect(JSON.stringify(memory.seen)).not.toContain("Private marker");
       for (const i of [1, 3]) expect(memory.seen[i]!.source.withoutHistory).toBe(true);
+    });
+
+    it("keeps a request for more research after a light plan on the local source route", async () => {
+      const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf(LIGHT_REPLY, 1)! }));
+      const { call, service } = await tool(memory.planner);
+      await service.setResearchSteering("auth0|dev", { style: "autonomous" });
+      const plan = await call(resume(read(await call(start())).receipt));
+      const more = await call({ action: "plan_research", later_inputs: plan.structuredContent!.planned_later_inputs });
+      for (const view of views(more)) {
+        expect(view).toContain("light look-up");
+        expect(view).toContain("source_first_receipt");
+        expect(view).not.toContain("AskRigor then plans the full research");
+      }
+      expect(memory.seen).toHaveLength(1);
     });
 
     it.each(["aside", "first_look", "urgent"] as const)(

@@ -89,7 +89,7 @@ describe("Personalized research on the private account page", () => {
     expect(f.steps).not.toHaveBeenCalled();
     const body = await privateResponse(await f.post(preview, { ...fields, accountKey: otherKey }, { cookie }));
     expect(f.steps.mock.calls.map(([id]) => id)).toEqual([key]);
-    expect(body).toContain(first.replace("&", "&amp;"));
+    expect(body).toContain(first.replaceAll("&", "&amp;"));
     expect(body).toContain(second);
     expect(body).not.toContain(foreign);
     expect(body).not.toContain("unreviewed text");
@@ -101,7 +101,7 @@ describe("Personalized research on the private account page", () => {
     expect(f.steps.mock.calls.map(([id]) => id)).toEqual([key, key]);
     expect(chosen).toContain('id="selected-passages"');
     expect(chosen).toContain("for this question only, copy and paste");
-    expect(chosen).toContain(`>${first.replace("&", "&amp;")}</textarea>`);
+    expect(chosen).toContain(`>${first.replaceAll("&", "&amp;")}</textarea>`);
     for (const absent of [second, foreign, "forged", 'name="topic"', 'name="passage"']) expect(chosen).not.toContain(absent);
     expect(f.write).not.toHaveBeenCalled();
     expect(f.record.setPreference).not.toHaveBeenCalled();

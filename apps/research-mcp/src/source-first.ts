@@ -94,6 +94,11 @@ export function prerequisite(declared: SourceFirst | undefined, asked: string | 
   return declared === "ambiguous_term" ? declared : undefined;
 }
 
+export const SOURCE_FALLBACK = {
+  supplied: "<inaccessible_disclosed or ambiguity_disclosed>",
+  ambiguous_term: "<ambiguity_disclosed>",
+} as const;
+
 export const SOURCE_FIRST_RETRY = {
   supplied: "<inspected, inaccessible_disclosed or ambiguity_disclosed>",
   ambiguous_term: "<clarified or ambiguity_disclosed>",

@@ -1,4 +1,4 @@
-import { SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, sourceScreen, type Prerequisite } from "./source-first.js";
+import { SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY, SOURCE_FALLBACK, sourceScreen, type Prerequisite } from "./source-first.js";
 import { createHmac } from "node:crypto";
 
 import { z } from "zod";
@@ -553,7 +553,8 @@ export const MENU_PLACEHOLDERS = Object.freeze({
 
 /** The refusal's example, as structuredContent carries it: placeholders stand where a value is missing or not one. */
 export const correctedMenuSchema = z.object({
-  source_first: z.enum([...SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY.supplied, SOURCE_FIRST_RETRY.ambiguous_term]).optional(),
+  source_first: z.enum([...SOURCE_FIRST_RESULT, SOURCE_FIRST_RETRY.supplied, SOURCE_FIRST_RETRY.ambiguous_term,
+    SOURCE_FALLBACK.supplied, SOURCE_FALLBACK.ambiguous_term]).optional(),
   researchMenu: z.object({
     research_target: z.string(),
     plain_answer_receipt: z.string().optional(),
@@ -1096,15 +1097,15 @@ const screenFirst = (accounting: boolean, plain: boolean, before?: Prerequisite,
   (before === undefined ? "Screen first: a few calls (about eight) of searches, abstracts, thread titles and the Atlas, " +
     "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. "
     : sourceScreen(before, resume) + " Then screen the Atlas and other evidence for the resolved or conditional meanings. ") +
-  screenAndMenu(accounting, plain);
+  screenAndMenu(accounting, plain, resume !== undefined);
 
 /** The prerequisite is complete. A local fallback still needs the ordinary screen and consent through the menu. */
 export function afterSourceFallback(accounting: boolean, plain: boolean): string {
   return "Use the completed check and current claims. Screen the Atlas and other evidence for the settled meaning. " +
-    screenAndMenu(accounting, plain);
+    screenAndMenu(accounting, plain, true);
 }
 
-const screenAndMenu = (accounting: boolean, plain: boolean): string =>
+const screenAndMenu = (accounting: boolean, plain: boolean, deferred: boolean): string =>
   "For each claim on a premise of the person's question, include one search for what would show it wrong. " +
   (accounting ? CLAIMS_AT_THE_SCREEN : "") + PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
   TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
@@ -1112,7 +1113,9 @@ const screenAndMenu = (accounting: boolean, plain: boolean): string =>
   "manage_research_access with action plan_research and " + researchMenuShape(accounting) + " AskRigor gives each task a time " +
   (plain
     // W45 (plain-guidance.ts): whose setting decides the ask, and what the reply then is.
-    ? "range and says whether this account's research style puts the menu to the person first; where it does, the reply " +
+    ? deferred ? "range. Only if the result says to ask and wait does the reply end with its question. " +
+      "A menu shown while going ahead does not require an answer."
+    : "range and says whether this account's research style puts the menu to the person first; where it does, the reply " +
       "is the message that result gives, and the turn ends with it."
     : "range and says whether to ask the person first; when it says to ask, your reply is the message it gives, and the " +
       "turn ends there.");
@@ -1235,6 +1238,13 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
             `if ${PREMISE_NOT_YET_A_CLAIM} (${PREMISE_VERDICT})`) +
         `, ${FRAMING_ANSWERED}; ${after === undefined ? "then screening and the plan_research menu follow." : "then " + after + "."}`;
     }
+    if (plain && route === "confirm" && resume) {
+      return "In guided research, the reply asks in one line for the person's yes to the research question" +
+        (doubts.length === 0 ? ". " : `, mentioning what looks inverted, unclear or possibly false (${doubted}). `) +
+        `${ASK_HOLDS_RESEARCH} Proceed only after their yes. Respect a refusal. ` +
+        (doubts.length ? `If ${PREMISE_NOT_YET_A_CLAIM}, include it ${PREMISE_VERDICT} in a single repeat registration, ` +
+          `${FRAMING_ANSWERED}. ` : "") + "Then follow the prerequisite below.";
+    }
     if (plain && route === "confirm") {
       return "In guided research, the reply asks in one line for the person's yes to the research question" +
         (doubts.length === 0 ? ". " : `, mentioning what looks inverted, unclear or possibly false (${doubted}). `) +
@@ -1284,6 +1294,8 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
  */
 export function framingNextStep(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
   plain = false, before?: Prerequisite, resume?: { glossary: boolean }): string {
+  // The deferred call has a conditional fallback. Keep the complete screen and waits together in both views.
+  if (before && resume) return framingGuidance(steering, framing, accounting, plain, before, resume);
   // Owner answer 413a: an app that hands its model only the structured content gets the menu's rule here.
   const questions = framing?.redirecting_questions ?? [];
   const doubts = framing?.premise_doubts ?? [];
@@ -1374,7 +1386,9 @@ export const ASKED_REQUEST = "On this account AskRigor plans the research itself
   "list. Give only what they wrote in this conversation: nothing from memory or from earlier " +
   "conversations, and no note or explanation of yours. On a source or term check, leave out pasted material and " +
   "follow the registration's sharing instructions before planning. AskRigor may send these words to Claude. " +
-  "Your research record and full diagnostic log can retain them if enabled.";
+  "Your research record and full diagnostic log can retain them if enabled. For a supplied source or an ambiguous " +
+  "term, first tell the person you need to read or clarify it. Any planning time estimate starts after that check. " +
+  "If they ask to omit optional context for this question, set later_inputs.minimal_context=true at registration.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
  * registration result that carries the planner's texts also asks for the person's words there.
@@ -2145,7 +2159,7 @@ export const CHATGPT_PLAN_ENDING = "What I did: [each task done, one line]. Not 
   "with their minutes]. To change direction, tell me which, and I'll go on from here without redoing the rest.";
 
 /** One presentation instruction shared by text and structured content. */
-export function planPresentation(result: ResearchPlanResult, chatGpt = false): string {
+export function planPresentation(result: ResearchPlanResult, chatGpt = false, sourceMenu = false): string {
   const assumed = result.assumed_answer_to === undefined ? undefined
     : `${ASSUMED_ANSWER_FIRST} The question: ${JSON.stringify(result.assumed_answer_to)}`;
   const all = result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "";
@@ -2172,7 +2186,8 @@ export function planPresentation(result: ResearchPlanResult, chatGpt = false): s
     : `I didn't wait for your answer before starting. ${change}`;
   const total: [number, number] = [roundEstimate(result.recommended_minutes[0] + ANSWER_MINUTES[0]),
     roundEstimate(result.recommended_minutes[1] + ANSWER_MINUTES[1])];
-  return "Before your first research call, show the person in their language, in this order: " +
+  return (sourceMenu ? "Before the first task on this menu, " : "Before your first research call, ") +
+    "show the person in their language, in this order: " +
     `${READING_FIRST} Then the plan: the recommended tasks, numbered, each with its rough minutes and whether it ` +
     `means a quick look, reading in full or a method audit; then the total with the check and the answer: ${range(total)}. ` +
     `Then the steer line: ${steer} ` + (result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "") +
@@ -2246,7 +2261,8 @@ export const LEARN_MODE_REPLY = LEARN_TOGGLE + "When the person " +
 /** set_research_steering's words once learn mode is on, and once it is off. */
 export const LEARN_MODE_ON = "Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how many " +
   "minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to its own " +
-  "planning call. Say \"learn mode off\" to stop and delete them.";
+  "planning call when permitted. Source and term menus omit the reason. Their plans and Minimal requests skip " +
+  "earlier choices. Say \"learn mode off\" to stop and delete them.";
 export const LEARN_MODE_OFF = "Learn mode is off, and what was kept of this account's menu choices is deleted.";
 /** The refusal for any other account, or while the planning call is off: the whole call, its other settings too. */
 export const LEARN_MODE_UNAVAILABLE = "Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
@@ -2257,7 +2273,8 @@ export function learnModeInspectSentence(on: boolean, kept: number | undefined):
   return on
     ? `Learn mode is on for this account: AskRigor keeps ${kept === undefined ? "its" : `${kept} of its`} menu ` +
       `choices (the newest ${MENU_CHOICES_KEPT} at most, with the person's reasons in their own words) for its own ` +
-      "planning call, and turning it off, when the person asks (action set_research_steering with " +
+      "planning call when permitted. Source and term menus omit the reason. Their plans and Minimal requests skip " +
+      "earlier choices. Turning it off, when the person asks (action set_research_steering with " +
       "later_inputs.researchSteering.learnMenuChoices false), deletes them."
     : "Learn mode is off for this account, so AskRigor keeps none of its menu choices; only when the person asks, " +
       "action set_research_steering with later_inputs.researchSteering.learnMenuChoices true turns it on.";
@@ -2342,7 +2359,7 @@ const NEW_FORK = "A new fork that could change the conclusion comes back to the 
  * The owner (Inbox, 14 Nov): "if askrigor may help but it's still light, go with b". The cost the owner accepted:
  * nothing but the quoted line and the final check is checked.
  */
-export const LIGHT_LOOKUP = "This is a light look-up, as AskRigor's own plan found: one fact that one named source " +
+const LIGHT_ACTION = "This is a light look-up, as AskRigor's own plan found: one fact that one named source " +
   "states. Do only what this menu lists: open the source, find the line or table row that states what the person " +
   "asked, and quote it in the answer with where it stands (table, section or page). No method audit, no forum or " +
   "community search, no second literature search and no findings card. If the source cannot be opened in full, or " +
@@ -2350,7 +2367,8 @@ export const LIGHT_LOOKUP = "This is a light look-up, as AskRigor's own plan fou
   "the answer once with finalize_research (every research_receipt, the draft, and the research target word for word " +
   "as registered) and give it in this turn: a passing check's notes are advice on the answer's wording, not a reason " +
   "for more research or a second check. Start the answer with this line, in the person's language: \"AskRigor light " +
-  "look-up: the source was opened and the line quoted; nothing else was checked. Say 'research it fully' for more.\" " +
+  "look-up: the source was opened and the line quoted; nothing else was checked. Say 'research it fully' for more.\" ";
+export const LIGHT_LOOKUP = LIGHT_ACTION +
   "If the person then asks for more, register the plain answer again with later_inputs.asked holding their question " +
   "and that request: AskRigor then plans the full research.";
 
@@ -2547,13 +2565,13 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       (result.steering_choice === undefined ? "" : ` ${NAMED_ANSWER_STEERS}`) + " If the reply " +
       "asks about a different thing, register the plain answer again for the new research target first, with " +
       `later_inputs.framing for it. Never send an allocation the person did not give or leave to you. ${STYLE_REPLY}` +
-      (learnMode === undefined ? "" : ` ${sourceMenu ? LEARN_TOGGLE + "Omit person_reason on this menu." : LEARN_MODE_REPLY}`) +
+      (learnMode === undefined ? "" : ` ${sourceMenu ? LEARN_TOGGLE + "Omit person_reason for ordinary task allocations." : LEARN_MODE_REPLY}`) +
       (result.menu_changed === true || result.research_started === true ? ` ${STEER_REGISTER}` : "");
     return [
       ...first,
       ...(before.length === 0 ? [] : [before.join(" ")]),
       // AskRigor#467: a person who already said to go ahead is not asked, on the research's first menu.
-      ...(result.go_ahead_may_answer === true ? [plain ? GO_AHEAD_BEFORE_ASK_PLAIN : GO_AHEAD_BEFORE_ASK] : []),
+      ...(result.go_ahead_may_answer === true ? [(plain ? GO_AHEAD_BEFORE_ASK_PLAIN : GO_AHEAD_BEFORE_ASK) + (sourceMenu ? " Otherwise:" : "")] : []),
       // W45: where ASKRIGOR_PLAIN_GUIDANCE holds, the ask's first line as the account's setting and the protocol's rule.
       [plain ? plainAskLine(result, done) : askReason(result, done) + ASK_NOW, ...since].join(" "),
       reply.join("\n"),
@@ -2578,7 +2596,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       // searching, people's reports or a method's adjustments (TASK_PROGRESS, NEW_FORK, the stop-and-re-plan sentence,
       // the leads between people's reports and studies, adjustmentGuidance) or for the reading said first. Neither
       // does WORDS_ARE_NOT_SIZES, whose comparison of a figure with what the question needs can take a second source.
-      : light ? [...before, ...since, ...(videoClaims === undefined ? [] : [videoClaims]), LIGHT_LOOKUP]
+      : light ? [...before, ...since, ...(videoClaims === undefined ? [] : [videoClaims]), sourceMenu ? LIGHT_ACTION + "For more research use the source correction instructions below." : LIGHT_LOOKUP]
       : [
       ...before,
       ...since,
@@ -2593,7 +2611,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
           "Go on now: do these tasks in this order, each within its minutes, showing the menu as what you are " +
           "doing; then check the answer with ") + "finalize_research and give it in this turn.",
       ...(videoClaims === undefined ? [] : [videoClaims]),
-      planPresentation(result, chatGpt),
+      planPresentation(result, chatGpt, sourceMenu),
       ...(chatGpt ? [CHATGPT_TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]
         : [TASK_PROGRESS + TASK_TIME_LIMIT, ...(result.style === "autonomous" ? [] : [NEW_FORK])]),
       ...(result.claims === undefined ? [] : [CLAIMS_ON_A_LATER_CALL]),
@@ -2667,7 +2685,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
       " Send person_answered true only once they have answered this menu in a message of their own: " +
       `${PERSON_ANSWER_DECLARED}, and one sent without it is not used.` +
       (result.steering_choice === undefined ? "" : ` ${NAMED_ANSWER_STEERS}`) + ` ${STYLE_REPLY}` +
-      (learnMode === undefined ? "" : ` ${sourceMenu ? LEARN_TOGGLE + "Omit person_reason on this menu." : LEARN_MODE_REPLY}`) +
+      (learnMode === undefined ? "" : ` ${sourceMenu ? LEARN_TOGGLE + "Omit person_reason for ordinary task allocations." : LEARN_MODE_REPLY}`) +
       (result.menu_changed === true || result.research_started === true ? ` ${STEER_REGISTER}` : "");
   }
   if (notRegistered) return first + NO_GO_AHEAD_YET;
@@ -2675,7 +2693,8 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
   // for a task already recommended and does not ask for another task.
   const videoClaims = videoClaimsGoAhead(result);
   const videoGuidance = videoClaims === undefined ? "" : ` ${videoClaims}`;
-  if (result.lane === "light") return first + (videoClaims === undefined ? "" : `${videoClaims} `) + LIGHT_LOOKUP + notOnPlan;
+  if (result.lane === "light") return first + (videoClaims === undefined ? "" : `${videoClaims} `) +
+    (sourceMenu ? LIGHT_ACTION + "For more research use the source correction instructions below." : LIGHT_LOOKUP) + notOnPlan;
   const discovery = discoveryGoAhead(result);
   return first + (result.style === "autonomous" && result.went_ahead !== "all"
     ? `Do the recommended tasks now; after about ${result.check_back_minutes} minutes of research, check what you ` +
@@ -2683,7 +2702,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
       "and give it in this turn.") + videoGuidance +
-    ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
+    ` ${planPresentation(result, chatGpt, sourceMenu)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
     // AskRigor#527: a recommended open discovery task, with the plan's own searches.
     (discovery === undefined ? "" : ` ${discovery}`) +
     notOnPlan + (result.claims === undefined ? "" : ` ${CLAIMS_ON_A_LATER_CALL}`);

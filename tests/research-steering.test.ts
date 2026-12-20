@@ -3235,7 +3235,8 @@ describe("learn mode's words and record (owner answer 303a)", () => {
       "in later_inputs.researchMenu with their allocation.");
     expect(LEARN_MODE_ON).toBe("Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how " +
       "many minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to " +
-      "its own planning call. Say \"learn mode off\" to stop and delete them.");
+      "its own planning call when permitted. Source and term menus omit the reason. Their plans and Minimal requests " +
+      "skip earlier choices. Say \"learn mode off\" to stop and delete them.");
     expect(LEARN_MODE_OFF).toBe("Learn mode is off, and what was kept of this account's menu choices is deleted.");
     expect(LEARN_MODE_UNAVAILABLE).toBe("Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
       "kept or changed.");

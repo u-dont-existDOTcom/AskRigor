@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { beginSourceQuestion, forgetSourceQuestions, isCurrentSourceRevision, planSourceOnce, reviseSourceQuestion }
   from "../apps/research-mcp/src/source-continuation.js";
@@ -46,6 +47,20 @@ describe("the signed source registration's one-use slot", () => {
     const local = reviseSourceQuestion(owner, start, "ready", "new")!;
     expect(local.canPlan).toBe(false);
     expect(reviseSourceQuestion(owner, local, "ready", "changed")?.canPlan).toBe(false);
+  });
+
+  it("recovers only a local menu when the issuing process has exited", () => {
+    // Separate processes have separate memory even if a caller brings the same valid revision to both.
+    const run = (body: string, arg = "") => execFileSync(process.execPath,
+      ["--import", "tsx", "--input-type=module", "-e",
+        'import * as slots from "./apps/research-mcp/src/source-continuation.ts"; ' + body, arg],
+      { encoding: "utf8" }).trim();
+    const prior = run('console.log(JSON.stringify(slots.beginSourceQuestion("fixture")));');
+    const restored = run(`
+      const recovered = slots.reviseSourceQuestion("fixture", JSON.parse(process.argv[1]), "ready", "same question");
+      await slots.planSourceOnce(recovered, () => { throw new Error("planned after restart"); });
+      console.log(recovered.canPlan);`, prior);
+    expect(restored).toBe("false");
   });
 
   it("never resets the hour or restores spending after eviction", () => {

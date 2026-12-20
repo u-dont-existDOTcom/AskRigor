@@ -83,7 +83,7 @@ deferred request.
    addition or held material yet. Keep both the target and receipt through
    framing replies. A reply before the reading cannot start a plan.
 2. The caller reads the actual content within its permissions. It keeps the
-   full argument and attribution map in the conversation. A link, a title
+   short argument and attribution map in the conversation. A link, a title
    or a declaration by itself is not evidence of what the source says.
    Resolve a remaining material question with the person first. For partial
    access, a refusal or an unresolved meaning, disclose the gap and continue
@@ -106,7 +106,8 @@ deferred request.
    Bind it to the current registered target and current claim numbering.
    Only a matching go-ahead returns `askrigor_holds` from the local Atlas
    and pointers for that target. Keep this lookup on the fallback path too.
-   No stale approval, old tasks or old held results survive a changed target.
+   Reject stale menu digests. The caller must not re-declare a previous go-ahead
+   for the changed target. A new declaration still relies on the caller quoting the person truthfully.
 
 ### What a correction changes
 
@@ -156,8 +157,8 @@ review. Bind the returned lane in that receipt. Never use an ordinary
 words-only hit or a different source's lane for it. A light plan must still
 skip that review. If the current source lane cannot be verified, do not
 start a paid review on the strength of that uncertainty. Report the gap.
-Do not pass the glossary or excerpt to the reviewer or copy it into a
-saved reason for a menu choice. This decision covers planning only.
+Do not add a glossary or excerpt field to the reviewer or copy it into a
+saved reason for a menu choice. The submitted draft can itself contain source wording. This decision covers planning only.
 
 ### Source glossary privacy
 
@@ -220,11 +221,11 @@ account, handle, digest of the allowed inputs and rules. Isolate this result
 and lane from the ordinary words-only cache and other sources. A failed
 attempt consumes the slot. A pause invalidates it. On a changed input after
 dispatch, expired slot, eviction, restart or another process with no slot,
-fall back locally. Never rebuild a slot from a client-supplied receipt.
+fall back locally. Never rebuild a funded slot from a client-supplied receipt.
 Do not extend the hour on replay. A copied or missing handle cannot create
 a fresh paid continuation. An entirely new registration without its
 predecessor cannot reliably be linked by meaning. Require the caller to carry
-the original receipt, and test missing carry separately from an explicit
+the latest receipt to resume and the original for comparison. Test missing carry separately from an explicit
 new question.
 
 ### Proof required before review

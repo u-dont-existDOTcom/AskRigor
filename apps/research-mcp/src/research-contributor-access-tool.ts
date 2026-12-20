@@ -1,7 +1,7 @@
 import { beginSourceQuestion, forgetSourceQuestions, hasSourceQuestion, isCurrentSourceRevision, planSourceOnce, reviseSourceQuestion,
   type SourceRevision } from "./source-continuation.js";
 import { PASSAGE_ATTRIBUTION } from "./source-attribution.js";
-import { prerequisite, SOURCE_FIRST_REGISTER, SOURCE_FIRST_RESULT, SOURCE_FIRST_START, SOURCE_FIRST_RETRY, sourceStepMissing,
+import { prerequisite, SOURCE_FIRST_REGISTER, SOURCE_FIRST_RESULT, SOURCE_FIRST_START, SOURCE_FIRST_RETRY, SOURCE_FALLBACK, sourceStepMissing,
   type Prerequisite, type SourceFirst } from "./source-first.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, createHmac, randomBytes } from "node:crypto";
@@ -2453,6 +2453,7 @@ async function registerPlainAnswer(
   const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   if (outline && outcome) outline.source_first = outcome;
+  else if (outline && before && resume) outline.source_first = SOURCE_FALLBACK[before];
   const fallback = outcome ? "Use the local menu. Do not call the planner again. For corrections repeat register_plain_answer " +
     "with the latest source_first_receipt and the same source_first outcome. Recheck permission. " +
     afterSourceFallback(accounting, plain) : undefined;
@@ -3111,11 +3112,16 @@ async function planResearchAction(
   if (stale()) return staleSource();
   const missing = sourceStepMissing(read?.before, sourceFirst);
   if (missing !== undefined && read?.before !== undefined) {
-    const example = correctedMenuSchema.parse({ ...correctedMenu(plan), source_first: SOURCE_FIRST_RETRY[read.before] });
+    const choices = !read.sourceHandle ? SOURCE_FIRST_RETRY[read.before] : read.sourceContinued
+      ? read.before === "supplied" ? "inspected" : "clarified" : SOURCE_FALLBACK[read.before];
+    const example = correctedMenuSchema.parse({ ...correctedMenu(plan), source_first: choices });
+    const instruction = missing + (!read.sourceHandle ? "" : read.sourceContinued ?
+      " Keep the completed outcome from this revised receipt." :
+      " Only use this menu for a gap. After a successful check repeat register_plain_answer with source_first_receipt instead.");
     return {
-      content: [{ type: "text", text: missing + "\ncorrected_later_inputs: " + JSON.stringify(example) }],
+      content: [{ type: "text", text: instruction + "\ncorrected_later_inputs: " + JSON.stringify(example) }],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
-        ok: false, error: { code: "invalid_request", message: missing },
+        ok: false, error: { code: "invalid_request", message: instruction },
         corrected_later_inputs: example,
       }),
       isError: true,
@@ -3279,7 +3285,14 @@ async function planResearchAction(
       ? " " + PASSAGE_ATTRIBUTION : "";
     const repeatSource = read?.before === undefined ? "" :
       " Keep later_inputs.source_first beside researchMenu on every later plan_research call with this receipt." +
-      (read.sourceContinued ? " " + SOURCE_RECEIPTS : "");
+      " Include this menu_digest with an allocation. Use person_reason only for an explicit go-ahead or steer. " +
+      "Never transfer permission to a changed target or include source wording or glossary. If their instruction " +
+      "cannot be quoted separately, ask for it separately." +
+      (read.sourceContinued ? " For a correction or more research on this question, repeat register_plain_answer " +
+        "with the latest plain_answer_receipt in later_inputs.source_first_receipt and the same outcome. Revise " +
+        "the answer, claims, question and framing together. Use the local menu and recheck permission. " + SOURCE_RECEIPTS : "") +
+      (result.next === "go_on" && result.style === "autonomous" && result.lane !== "light" ?
+        " Check sooner if a finding could change the conclusion or the tasks finish early. List only open tasks." : "");
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain, sourceMenu) + attribution + repeatSource;
     const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
@@ -3305,7 +3318,8 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt, plain, sourceMenu)}${step === undefined ? "" : ` ${step}`}${attribution}${repeatSource}`,
+        next_step: `${read?.sourceHandle && result.next === "ask" ? text :
+          planNextStep(result, learnMode, chatGpt, plain, sourceMenu) + attribution + repeatSource}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
