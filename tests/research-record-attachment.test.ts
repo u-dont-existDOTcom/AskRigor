@@ -1,4 +1,4 @@
-import type { ResearchRecordStep } from "@askrigor/evidence-repository";
+import { FULL_CALL_LOG_TRUNCATED, type ResearchRecordStep } from "@askrigor/evidence-repository";
 import { describe, expect, it } from "vitest";
 import {
   addResearchRecordStep, createResearchRecordDigest, RESEARCH_RECORD_FORMAT, researchRecordAttachment, decodeResearchRecordAttachment,
@@ -14,6 +14,52 @@ const step: ResearchRecordStep = {
 };
 
 describe("the research-record attachment", () => {
+  it("locates the last unfinished check and later receipt candidates only inside one private research", async () => {
+    const existing = "rr1~literature_search~old~1~" + "a".repeat(22);
+    const candidate = "rr1~literature_search~new~1~" + "b".repeat(22);
+    const check = { ...step, tool: "finalize_research",
+      arguments: { receipts: [" " + existing + " "], later_inputs: { source_reading: [{ source: "S", reading: "abstract_only", quote: "private line" }] } },
+      result: { structuredContent: { status: "not_ready", next_steps: ["private problem", "another correction"] } } };
+    const search = { ...step, tool: "search_pubmed", arguments: {}, result: { structuredContent: { research_receipt: candidate } } };
+    const rows = [check, { ...search, result: { structuredContent: { research_receipt: existing } } },
+      { ...search, result: { structuredContent: { data: [{ title: candidate }] } } }, { ...search, cut: true },
+      { ...search, tool: "get_youtube_video" }, { ...search, replyDelivery: "disconnected" as const },
+      { ...search, result: { structuredContent: { research_receipt: "rr1~broken" } } },
+      { ...search, result: { content: [{ type: "text", text: "Prose research_receipt: " + candidate }] } },
+      { ...search, result: { content: [{ type: "text", text: "research_receipt: " + candidate + " directions" }] } },
+      { ...search, result: { ...search.result, content: [{ type: "text", text: "research_receipt: " + candidate }] } },
+      { ...search, result: { structuredContent: { finalization_receipt: candidate } } }];
+    async function render(group: string, steps: ResearchRecordStep[]) {
+      const parts = [];
+      const snapshot = steps.map((entry, i) => ({ ...entry, id: String(i + 1),
+        ...(entry.cut ? { arguments: null, result: "Partial" + FULL_CALL_LOG_TRUNCATED } : {}) }));
+      for await (const part of researchRecordAttachment(group, steps.length, null, async function* () { yield* snapshot; })) parts.push(part);
+      const data = parts.join("");
+      expect(reconstructResearchRecord(data).steps[0]).toEqual(check);
+      return data.split("Complete data (JSON)")[0]!;
+    }
+    const preview = await render("group", rows);
+    expect(preview).toContain("Step 1 returned not_ready with 2 open steps.");
+    expect(preview).toContain("Later steps with a receipt absent from that submission: 6, 9, 10.");
+    expect(preview).toContain("Check relevance and validity");
+    for (const raw of [candidate, existing, "private problem", "private line"]) expect(preview).not.toContain(raw);
+    for (const group of ["all", "ungrouped"]) expect(await render(group, rows)).not.toContain("Resume a check");
+    for (const status of ["ready_with_limits", "stopped", "receipts_unavailable"]) {
+      expect(await render("group", [...rows, { ...check, result: { structuredContent: { status } } }]))
+        .not.toContain("Resume a check");
+    }
+    expect(await render("group", [...rows, { ...check, cut: true }])).not.toContain("Resume a check");
+    const updated = await render("group", [...rows, { ...check, arguments: { receipts: [candidate] } }, search]);
+    expect(updated).toContain("Step 12 returned not_ready");
+    expect(updated).not.toContain("Later steps with a receipt");
+    expect(updated).toContain("Never repeat an unconfirmed save");
+    for (const receipts of [undefined, [3], Array(301).fill(existing)]) {
+      const unsure = await render("group", [check, { ...check, arguments: { receipts } }, search]);
+      expect(unsure).toContain("Step 2 returned not_ready");
+      expect(unsure).not.toContain("Later steps with a receipt");
+    }
+  });
+
   it("quotes recorded words, shows what was read, and preserves the complete original in reconstruction", () => {
     const view = renderResearchRecordStep(step, 1);
     expect(view).toContain("Step 1 · 2026-12-08T22:00:00.000Z · acquire_open_full_text · chatgpt · answered");
