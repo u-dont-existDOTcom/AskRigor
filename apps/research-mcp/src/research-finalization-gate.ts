@@ -3462,21 +3462,22 @@ export function finalizeResearch(
     return { id, pubmedDoi, ids, linkIds, linkPages: papers.pages(linkIds) };
   };
   // The search-result, record, full-text, audit, lead and route-failure receipts naming a source's identifiers or pages.
-  const paperReceipts = ({ linkIds, linkPages }: { linkIds: readonly string[];
+  // Quote searches may need to look inside several copies from a shared
+  // landing page. Locating a sentence does not confer reading or audit credit.
+  const quoteCandidates = ({ linkIds, linkPages }: { linkIds: readonly string[];
     linkPages?: ReadonlyMap<string, string> }): VerifiedReceipt[] => {
     const receiptIds = new Set([...linkIds, ...(linkPages?.values() ?? [])].map(normalizeIdentifier));
     const fields = linkPages === undefined ? PAPER_ID_FIELDS : PAPER_LINK_FIELDS;
-    // The ordinary provenance lookup accepts landing pages. Credit for an audit
-    // or full reading follows identifiers and uniquely attributed pages only.
-    const exact = new Set(receiptsFor(linkIds[0] ?? ""));
-    return verified.filter((receipt) => {
-      const {kind, claims} = receipt;
-      if (SOURCE_TEXT_KINDS.has(kind) && (!exact.has(receipt) || historical.has(receipt))) return false;
-      return (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
+    return verified.filter(({kind, claims}) =>
+      (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
         kind === "full_text_route_failure") &&
       [...fields.map((key) => text(claims[key])), ...list(claims.ids)]
-        .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value)));
-    });
+        .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
+  };
+  const paperReceipts = (links: Parameters<typeof quoteCandidates>[0]): VerifiedReceipt[] => {
+    const exact = new Set(receiptsFor(links.linkIds[0] ?? ""));
+    return quoteCandidates(links).filter(receipt => !SOURCE_TEXT_KINDS.has(receipt.kind) ||
+      (exact.has(receipt) && !historical.has(receipt)));
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -5065,14 +5066,15 @@ export function finalizeResearch(
           for (const source of sources) {
             const id = normalizeIdentifier(source);
             if (!isDoi(id) && !isPmid(id) && !isPmcid(id)) continue;
-            const receipts = paperReceipts(sourceLinks(source));
-            const shown = receiptReadings(receipts, false);
+            const links = sourceLinks(source);
+            const shown = receiptReadings(paperReceipts(links), false);
             if (!auditedStudy(source) && !shown.has("full_text_read") && !shown.has("search_copy_read") &&
               !shown.has("abstract_only")) continue;
             counted.add(source);
             const key = paperKey(source);
             if (seen.has(key)) continue;
             seen.add(key);
+            const receipts = quoteCandidates(links);
             paperList.push({ source,
               handles: [...new Set(receipts.flatMap(({ kind, claims }) =>
                 SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))],
@@ -5406,7 +5408,7 @@ export function finalizeResearch(
   // of a paper names it.
   const quoteRequest = (source: string, line: number, webPages = false): NewsLineRequest => {
     const key = input.key_sources.find(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source));
-    const receipts = key === undefined ? [] : paperReceipts(sourceLinks(key.id));
+    const receipts = key === undefined ? [] : quoteCandidates(sourceLinks(key.id));
     const handles = [...new Set(receipts.flatMap(({ kind, claims }) =>
       SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))];
     const pmids = [...new Set([...(key !== undefined && isPmid(normalizeIdentifier(key.id)) ? [normalizeIdentifier(key.id)] : []),
