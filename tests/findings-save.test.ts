@@ -1048,6 +1048,34 @@ describe("finalize_research, save_research_findings and the findings library", (
         expect(resultText(checked)).not.toContain(reminder);
       });
 
+    it("limits an explicit dossier decision to the owning reviewer and their inspected version", async () => {
+      const service = await accessService();
+      const key = service.accountKeyForSubject(subject);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+      const inspectOwn = vi.fn(async () => null);
+      const publishOwn = vi.fn();
+      const options: RegisterToolsOptions = { ...available, mcpSurface: "/mcp",
+        researchContributorAccessService: service, additionalFindingsReviewerSubjects: new Set([subject]),
+        ownerDossiers: { inspectOwn, publishOwn, conflictCandidates: vi.fn() } };
+      const manage = connectorTool("manage_research_access", options);
+      const ownerDossier = { number: "ARD-0042", version: 1 };
+      const call = { action: "inspect_own_dossier", later_inputs: { ownerDossier } };
+      const inspect = await manage({ action: "inspect" }, subject, scopes);
+      expect(inspect.structuredContent?.settings_guidance).toContain("publish_own_dossier");
+      expect(inspectOwn).not.toHaveBeenCalled();
+      await manage(call, subject);
+      await manage(call, "auth0|paid", scopes);
+      await manage({ ...call, action: "publish_own_dossier" }, subject, scopes);
+      await manage({ ...call, action: "revoke" }, subject, scopes);
+      expect(inspectOwn).not.toHaveBeenCalled();
+      await manage(call, subject, scopes);
+      expect(inspectOwn).toHaveBeenCalledExactlyOnceWith(key, ownerDossier.number, 1);
+      await manage({ action: "set_findings_save", findingsSave: false }, subject, scopes);
+      await manage(call, subject, scopes);
+      expect(inspectOwn).toHaveBeenCalledTimes(1);
+      expect(publishOwn).not.toHaveBeenCalled();
+    });
+
     it("gives no acceptance instruction for an excluded or unconfirmed card", async () => {
       const service = await accessService();
       vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));

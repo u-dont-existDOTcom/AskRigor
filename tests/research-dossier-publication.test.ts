@@ -202,6 +202,19 @@ function stores() {
 }
 
 describe("a saved dossier's public copy (332a: the researching AI's own judgement decides)", () => {
+  it("prepares an owner's sizes and privacy attestation without publishing a background save", async () => {
+    const { dossiers, publications } = stores();
+    const outcome = await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
+    expect(outcome?.disposition?.status).toBe("saved");
+    expect(outcome?.disposition?.publication).toBeUndefined();
+    const [version] = dossiers.snapshot();
+    const stored = await dossiers.readVersion(ACCOUNT, version!.versionId);
+    expect(stored?.payload).toMatchObject({ names_living_people: false, stamp: { privacy_reading: "pass" } });
+    expect(await publications.listShown({ limit: 5 })).toEqual([]);
+    expect(publicDossiersEnabledFromEnv("owner")).toBe(false);
+    expect(PUBLIC_DOSSIER_NOTICE_VERSIONS).toEqual([]);
+  });
+
   it("is off by default: the setting, the empty list of covering notices and the live notice stay as they were", () => {
     expect(publicDossiersEnabledFromEnv(undefined)).toBe(false);
     expect(publicDossiersEnabledFromEnv("on")).toBe(false);
