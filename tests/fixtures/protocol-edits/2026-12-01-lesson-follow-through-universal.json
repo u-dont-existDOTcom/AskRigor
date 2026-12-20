@@ -2,23 +2,23 @@
   "purpose": "Owner-approved use of exact wording in Universal core. Reversible for historical protocol tests.",
   "universal": {
     "from": {
-      "version": "20.5.48",
-      "revisionDate": "2026-12-02",
-      "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
+      "version": "20.5.50",
+      "revisionDate": "2026-12-17",
+      "sha256": "c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5"
     },
     "to": {
-      "version": "20.5.49",
-      "revisionDate": "2026-12-09",
-      "sha256": "58bd4d47c03d0d4347be4e7141b028a28210b9253c03a5701f0f5332626c60c5"
+      "version": "20.5.51",
+      "revisionDate": "2026-12-20",
+      "sha256": "2ef40776d291c51599e8301ad94a0256aa6a96661db15e6105278d6227a14dd0"
     },
     "edits": [
       [
-        "version=\"20.5.48\" revisionDate=\"2026-12-02\"",
-        "version=\"20.5.49\" revisionDate=\"2026-12-09\""
+        "version=\"20.5.50\" revisionDate=\"2026-12-17\"",
+        "version=\"20.5.51\" revisionDate=\"2026-12-20\""
       ],
       [
         "<revision_history>",
-        "<revision_history>\n<revision version=\"20.5.49\" priority=\"Critical\">\nOwner-approved, 2026-12-01: compare confidentiality by jurisdiction, role and conversation setting in sources. Before delivery, compare the answer with the latest corrected question in output_style.\n</revision>"
+        "<revision_history>\n<revision version=\"20.5.51\" priority=\"Critical\">\nOwner-approved, 2026-12-01: compare confidentiality by jurisdiction, role and conversation setting in sources. Before delivery, compare the answer with the latest corrected question in output_style.\n</revision>"
       ],
       [
         "</sources>",

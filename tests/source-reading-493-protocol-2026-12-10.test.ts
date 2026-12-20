@@ -6,6 +6,7 @@ import {
   loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage
 } from "@askrigor/protocol";
 
+import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
 import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 import { undoSourceReading493Hrp, undoSourceReading493Universal } from "./helpers/undo-source-reading-493.js";
 
@@ -31,7 +32,7 @@ const coreServed = (name: "hrp" | "universal", text: string) => {
 };
 
 describe("owner answer 493 2b: how each source was read goes beside the source (10 Dec 2026)", () => {
-  it("binds both versions to their bytes: the recorded edits take 20.6.56 and 20.5.49 to the running files", async () => {
+  it("binds both versions to their bytes: the recorded edits take 20.6.56 and 20.5.49 to the source-reading versions", async () => {
     const { hrp, universal } = await recorded();
     const runningHrp = await loadProtocol("hrp");
     const runningUniversal = await loadProtocol("universal");
@@ -40,13 +41,14 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     await expectCurrentProtocol("hrp", runningHrp);
     await expectCurrentProtocol("universal", runningUniversal);
     expect(hrp.to.sha256).toBe(hash(runningHrp));
-    expect(universal.to.sha256).toBe(hash(runningUniversal));
+    const sourceReadingUniversal = undoLessonFollowThroughUniversal(runningUniversal);
+    expect(universal.to.sha256).toBe(hash(sourceReadingUniversal));
     // The bytes before: HRP 20.6.56 after #700/#708 and Universal 20.5.49 from main.
     expect(hash(undoSourceReading493Hrp(runningHrp))).toBe("88ce021bb3eee839ffe0d90ce2f2f03cff63553f0b0e7ec50c81f00f1dac0ae9");
     expect(hash(undoSourceReading493Universal(runningUniversal)))
       .toBe("86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31");
     expect(replay(undoSourceReading493Hrp(runningHrp), hrp.edits)).toBe(runningHrp);
-    expect(replay(undoSourceReading493Universal(runningUniversal), universal.edits)).toBe(runningUniversal);
+    expect(replay(undoSourceReading493Universal(runningUniversal), universal.edits)).toBe(sourceReadingUniversal);
     // Seven HRP edits (the version, the revision entry and the five passages) and three Universal ones; nothing else.
     expect(hrp.edits).toHaveLength(7);
     expect(universal.edits).toHaveLength(3);
@@ -105,9 +107,10 @@ describe("owner answer 493 2b: how each source was read goes beside the source (
     expect(Buffer.byteLength(coreServed("hrp", hrp))).toBe(39_995);
     const universal = await loadProtocol("universal");
     const before = Buffer.byteLength(coreServed("universal", undoSourceReading493Universal(universal)));
-    const after = Buffer.byteLength(coreServed("universal", universal));
+    const after = Buffer.byteLength(coreServed("universal", undoLessonFollowThroughUniversal(universal)));
     expect([before, after]).toEqual([28_696, 29_883]);
     expect(after).toBeLessThanOrEqual(PROTOCOL_PAGE_MAX_BYTES);
+    expect(Buffer.byteLength(coreServed("universal", universal))).toBe(30_734);
     expect(protocolTextPage(Buffer.from(coreServed("universal", universal)), 1)).toMatchObject({ complete: true });
   });
 });

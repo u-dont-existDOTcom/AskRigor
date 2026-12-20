@@ -1,4 +1,6 @@
 import { loadProtocol, coreSectionNames, protocolNamedElements } from "@askrigor/protocol";
+import { readFileSync } from "node:fs";
+import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 
@@ -16,6 +18,22 @@ const approved = [
 ];
 
 describe("approved follow-through in Universal core", () => {
+  it("rewinds the two additions to the released Universal and replays only their recorded edits", async () => {
+    const running = await loadProtocol("universal");
+    const prior = undoLessonFollowThroughUniversal(running);
+    expect(prior).toContain('version="20.5.50" revisionDate="2026-12-17"');
+    const { edits } = JSON.parse(readFileSync(new URL(
+      "./fixtures/protocol-edits/2026-12-01-lesson-follow-through-universal.json", import.meta.url,
+    ), "utf8")).universal as { edits: [string, string][] };
+    expect(edits).toHaveLength(4);
+    let replay = prior;
+    for (const [before, after] of edits) {
+      expect(replay.split(before)).toHaveLength(2);
+      replay = replay.replace(before, () => after);
+    }
+    expect(replay).toBe(running);
+  });
+
   it.each(approved)("serves $rule in $section with the exact approved wording", async ({ section, rule, wording }) => {
     const universal = await loadProtocol("universal");
     expect(XMLValidator.validate(universal)).toBe(true);

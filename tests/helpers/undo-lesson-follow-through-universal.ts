@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-/** Rebuild Universal 20.5.48 exactly before testing a historical protocol layer. */
+/** Rebuild Universal 20.5.50 exactly before testing a historical protocol layer. */
 export function undoLessonFollowThroughUniversal(text: string): string {
-  if (!text.includes('version="20.5.49" revisionDate="2026-12-09"')) return text;
+  if (!text.includes('version="20.5.51" revisionDate="2026-12-20"')) return text;
   const recorded = JSON.parse(readFileSync(new URL(
     "../fixtures/protocol-edits/2026-12-01-lesson-follow-through-universal.json", import.meta.url,
   ), "utf8")).universal as {
