@@ -1,3 +1,4 @@
+import { figureFreeStudy } from "./helpers/figure-free-study.js";
 import { createHash } from "node:crypto";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -249,7 +250,7 @@ async function onSurface<T>(
     const published = (name: string) => tools.find((tool) => tool.name === name)?.outputSchema as
       { required?: string[] } | undefined;
     const call = (name: string, args: Record<string, unknown>, meta?: Record<string, unknown>) =>
-      client.callTool({ name, arguments: args, ...(meta === undefined ? {} : { _meta: meta }) }) as Promise<Result>;
+      client.callTool({ name, arguments: figureFreeStudy(name,args), ...(meta === undefined ? {} : { _meta: meta }) }) as Promise<Result>;
     return await run({
       call,
       published,
@@ -289,7 +290,7 @@ describe("validate_study_method_audit through the connector (AskRigor#431)", () 
         handlers.set(name, execute);
       },
     } as unknown as McpServer, { findingsLibrary: false, mcpSurface: "/mcp/claude" });
-    const call = (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, {});
+    const call = (name: string, input: Record<string, unknown>) => handlers.get(name)!(figureFreeStudy(name,input), {});
 
     const acquired = await call("acquire_open_full_text", { pmcid: PMCID });
     expect(acquired.isError).not.toBe(true);
@@ -460,7 +461,7 @@ describe("a refused study audit through the MCP surface (Greptile, 12 Nov 2026)"
         status: "audit_not_validated",
         error: { code: "invalid_input" },
         problems: ['later_inputs.synthetic_future_input: Unknown later input "synthetic_future_input" for ' +
-          "validate_study_method_audit. Its later inputs: audit, findings_save."],
+          "validate_study_method_audit. Its later inputs: visual_audit, audit, findings_save."],
       });
       expect(fits("validate_study_method_audit", unknownLater.structuredContent)).toEqual({ declared: true, runtime: true });
     });
@@ -568,7 +569,7 @@ describe("method-audit diagnostic regression through the real MCP response path 
     async function call(name: string, args: Record<string, unknown>, overrideRun = run): Promise<CallToolResult> {
       const id = ++nextId;
       transport.onmessage?.({ jsonrpc: "2.0", id, method: "tools/call", params: { name,
-        arguments: { ...args, ...(overrideRun === undefined ? {} : { run: overrideRun }) } } }, extra);
+        arguments: { ...figureFreeStudy(name,args), ...(overrideRun === undefined ? {} : { run: overrideRun }) } } }, extra);
       await vi.waitFor(() => expect(sent.mock.calls.some(([message]) => "id" in message && message.id === id)).toBe(true));
       const reply = sent.mock.calls.find(([message]) => "id" in message && message.id === id)![0];
       if (!("result" in reply)) throw new Error("Expected a tool result");

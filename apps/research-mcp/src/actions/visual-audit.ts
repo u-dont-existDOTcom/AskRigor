@@ -3,6 +3,29 @@ import type { AuditableDocumentIndex, acquireStudyVisual } from "@askrigor/sourc
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
+// Use explicit caption labels as structural evidence only. The caller still has
+// to inventory unlabeled graphics and decide which panels affect the question.
+function labelInventory(doc:AuditableDocumentIndex) {
+  const ids = new Map<string,Set<string>>();
+  function add(id:string, panel?:string) {
+    const normalized = id.toLowerCase();
+    const panels = ids.get(normalized) ?? new Set<string>();
+    if (panel) panels.add(panel.toLowerCase());
+    ids.set(normalized,panels);
+  }
+  for (const ref of doc.unread_visual_components?.figures ?? []) {
+    const match = /^(?:fig(?:ure)?|f)[ _.-]*(s?\d+)$/iu.exec(ref);
+    if (match) add(match[1]!);
+  }
+  for (const block of doc.blocks) {
+    if (block.kind === "abstract" || block.kind === "table") continue;
+    for (const m of block.text.matchAll(/^\s*fig(?:ure)?\.?\s*(s?\d+)([a-z])?\s*[.:](?=\s|$)/gimu)) {
+      add(m[1]!,m[2]);
+    }
+  }
+  return ids;
+}
+
 const explanation = z.string().trim().min(8).max(500);
 const observation = z.object({
   axes_units: explanation, scale: explanation, legend: explanation,
@@ -26,7 +49,7 @@ const panel = z.object({
     ctx.addIssue({code:"custom",message:"Give the affected claim or the reason this panel cannot affect it."});
 });
 const figure = z.object({
-  id:z.string().trim().regex(/^[Ss]?\d{1,4}[a-zA-Z]?$/u),
+  id:z.string().trim().regex(/^[Ss]?\d{1,4}$/u),
   caption_block:z.string().max(80).optional(), extracted_numbers:z.boolean(),
   panels:z.array(panel).min(1).max(40), receipt:z.string().max(1600).optional(),
   public_copies:z.array(z.url({protocol:/^https$/u}).max(2048)).max(2).optional()
@@ -58,7 +81,7 @@ function verify(bound:string, token:string) {
   return data.bound === bound ? data : undefined;
 }
 export const VISUAL_INPUT = "Study graphs are separate from printed numbers. With the study audit (including reuse) give later_inputs.visual_audit " +
-  "{figures:[{id:'1',caption_block:caption block ID if indexed,extracted_numbers:false,panels:[{id:'A',claim:'affected conclusion'}]}]}. " +
+  "{figures:[{id:'1' (without panel suffix),caption_block:caption block ID if indexed,extracted_numbers:false,panels:[{id:'A',claim:'affected conclusion'}]}]}. " +
   "List every figure and panel, using whole for an undivided figure and exclude with a reason instead of claim for immaterial panels. " +
   "If none, give figures:[] and none_reason. Include up to two lawful public_copies article/PDF URLs per figure when available. " +
   "Material figures return pixels for vision inspection. Never infer individuals from means.";
@@ -74,14 +97,20 @@ function pending(text:string, image?:Uint8Array): {pending:CallToolResult} {
 
 export type VisualSummary = {vis:string; vref:string; vlim:string; note:string};
 export async function checkVisualAudit(handle:string, doc:Document, input:Inventory | undefined,
-    acquire:typeof acquireStudyVisual): Promise<{pending:CallToolResult}|{summary:VisualSummary}> {
+    acquire:(source:Document["source"], id:string, copies:string[]|undefined, panels:string[])=>Promise<Delivery>): Promise<{pending:CallToolResult}|{summary:VisualSummary}> {
   const captions = new Set(doc.blocks.filter(b=>b.kind==="figure_caption").map(b=>b.block_id));
   const known = doc.unread_visual_components;
-  const minimum = Math.max(captions.size,(known?.figures.length ?? 0)+(known?.more_figures ?? 0));
-  const inventory = " Indexed captions "+[...captions].join(", ")+"; image references "+
+  const labels = labelInventory(doc);
+  const minimum = Math.max(labels.size,captions.size,(known?.figures.length ?? 0)+(known?.more_figures ?? 0));
+  const inventory = " Indexed captions "+[...captions].slice(0,100).join(", ")+"; image references "+
     (known?.figures.join(", ") ?? "")+"; minimum count "+minimum+".";
   if (!input || input.figures.length < minimum || !unique(input.figures.map(f=>f.id)) ||
       (!!input.none_reason !== (input.figures.length===0))) return pending("Not attempted. "+VISUAL_INPUT+inventory);
+  for (const [id,panels] of labels) {
+    const f = input.figures.find(f=>f.id.toLowerCase()===id);
+    if (!f || [...panels].some(panel=>!f.panels.some(p=>p.id.toLowerCase()===panel)))
+      return pending("Missing labeled figure "+id+" or panels "+[...panels].join(", ")+". "+VISUAL_INPUT);
+  }
   const remaining = new Set(captions);
   for (const f of input.figures) {
     if (!unique(f.panels.map(p=>p.id)) || (f.caption_block && !remaining.delete(f.caption_block)))
@@ -89,6 +118,7 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   }
   if (remaining.size) return pending("Account for every indexed caption."+inventory);
   const states:string[] = [];
+  const affected:string[] = [];
   const limits:string[] = [];
   let inspected = false;
   for (const f of input.figures) {
@@ -100,7 +130,7 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
     }
     const bound = binding(handle,doc,f);
     if (!f.receipt) {
-      const result = await acquire(doc.source,f.id,f.public_copies);
+      const result = await acquire(doc.source,f.id,f.public_copies,material.map(p=>p.id));
       if (!result.attempts.length) return pending("Not attempted. Supply a lawful article copy for figure "+f.id+".");
       const token = issue(bound,result);
       return pending("Figure "+f.id+" "+(result.image ? "retrieved but not inspected. "+inspect :
@@ -116,11 +146,13 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
         if (o) return pending("No pixels for "+id+". Remove unsupported visual findings.");
         states.push(id+" inaccessible");
         limits.push(id+" inaccessible");
+        affected.push(id+" — "+p.claim);
         continue;
       }
       if (!o) return pending(id+" retrieved but not inspected. "+inspect);
       inspected = true;
       states.push(id+" inspected ("+o.comparison+")");
+      if (o.comparison !== "consistent" || o.display.kind==="aggregate_only") affected.push(id+" — "+p.claim);
       if (o.comparison !== "consistent") limits.push(id+" "+o.comparison);
       if (o.display.kind==="aggregate_only") limits.push(id+" aggregates only");
     }
@@ -128,9 +160,9 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   const vis = ["discrepant","inaccessible","unclear","aggregates only"].filter(reason=>limits.some(s=>s.endsWith(" "+reason))).join(",");
   return {summary:{vis:vis || (inspected ? "consistent" : states.length ? "excluded" : "none"),
     vref:hash(JSON.stringify([handle,doc.source.content_sha256,input])),
-    vlim:limits.join(", ").slice(0,220),
+    vlim:Array.from(limits.join(", ")).slice(0,220).join(""),
     note:"Visual audit (server acquisition, reader-reported interpretations). "+(states.join(", ") || "No figures reported.")+
-      " Numeric fig checks never verify graphs. "+(limits.length ? "Place each restriction beside its claim. Withhold contradicted or visually unsupported conclusions. Never infer responders from aggregates." : "")}};
+      " Printed-number checks never verify graphs. "+(limits.length ? "Place each restriction beside its claim. Withhold contradicted or visually unsupported conclusions. Never infer responders from aggregates. Affected claims as supplied by the reader — "+affected.join(" / ").slice(0,1400) : "")}};
 }
 
 // Called only on verified study receipts linked to one key source. A later

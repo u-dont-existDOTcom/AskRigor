@@ -1,3 +1,4 @@
+import { figureFreeStudy } from "./helpers/figure-free-study.js";
 import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 
@@ -68,7 +69,7 @@ function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude",
     },
   } as unknown as McpServer, { findingsLibrary: false, mcpSurface: surface,
     ...(service === undefined ? {} : { researchContributorAccessService: service }) });
-  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, subject === undefined ? {} : {
+  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(figureFreeStudy(name,input), subject === undefined ? {} : {
     authInfo: { token: "invented", clientId: "invented", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } }
   });
@@ -163,7 +164,8 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     expect(verified).toMatchObject({ kind: "study_audit" });
     expect(verified.claims).toEqual({
       id: index.source.primary_identifier, doi: index.source.doi, pmcid: index.source.pmcid,
-      handle: handleOf(acquired), status: "complete_with_unresolved_fields", fig: "none_reported",
+      handle: handleOf(acquired), status: "complete_with_unresolved_fields", numbers: "none_reported",
+      vis: "none", vref: expect.stringMatching(/^[a-f0-9]{64}$/u),
       url: index.source.canonical_url, t: expect.any(String),
       lim: ["cmp"], unc: ["alb"], pnd: ["int"],
     });
@@ -322,7 +324,7 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     const { token, verified } = receiptOf(validated);
     expect(verified.claims).toMatchObject({
       id: doi, doi, pmid: "39000049", pmcid: "PMC11000049", retrieval_provider: "client_search_index",
-      host: "eprints.repository-of-invented-papers.example", fig: "consistent",
+      host: "eprints.repository-of-invented-papers.example", numbers: "consistent",
       lim: ["src", "pop", "cmp", "den", "res", "fund", "rep"], unc: ["reg", "int", "alb", "out", "harm", "data"],
       pnd: ["int", "cmp"],
     });

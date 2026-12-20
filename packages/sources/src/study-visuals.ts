@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
-import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { AuditableDocumentIndex } from "./auditable-document-index.js";
+import { declaredArticleDoi } from "./full-text-admission.js";
+import { doiUrl } from "./doi.js";
 import { fetchDiscoveredDocument } from "./http.js";
 
 type Source = AuditableDocumentIndex["source"];
 type Element = DefaultTreeAdapterMap["element"];
 type Node = DefaultTreeAdapterMap["node"];
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-const normalize = (s: string) => s.toLowerCase().replace(/\s+/gu, "");
 function* elements(root: Node): Generator<Element> {
   const stack = [root];
   while (stack.length) {
@@ -31,8 +31,12 @@ function label(root: Element) {
 }
 
 // Only structural labels, never the meaning or relevance of a graph.
-function matches(text: string, figure: string) {
-  return normalize(text).match(/^(?:fig(?:ure)?\.?)(s?\d+[a-z]?)(?=[.:)|\-]|$)/u)?.[1] === figure.toLowerCase();
+function matches(text: string, figure: string, panels: string[]) {
+  const m = text.trim().match(/^fig(?:ure)?\.?\s*(s?\d+)([a-z])?(?=[.:)|\s\-]|$)/iu);
+  if (m?.[1]?.toLowerCase() !== figure.toLowerCase()) return false;
+  // A page specifically labeled 1A cannot back 1B. An unsuffixed label
+  // identifies the whole figure. Whether all panels are visible is a reader check.
+  return !m[2] || (panels.length === 1 && panels[0]!.toLowerCase() === m[2].toLowerCase());
 }
 function jpeg(canvas: { toBuffer(mime: "image/jpeg", quality: number): Buffer }) {
   const bytes = canvas.toBuffer("image/jpeg", 91);
@@ -56,6 +60,7 @@ async function decode(bytes: Uint8Array) {
     }
   }
   if (width < 160 || height < 100 || width * height > 16_000_000) throw Error("Invalid image");
+  const {createCanvas,loadImage} = await import("@napi-rs/canvas");
   const image = await loadImage(b);
   const scale = Math.min(1, 2000 / Math.max(width,height));
   const canvas = createCanvas(Math.ceil(width*scale), Math.ceil(height*scale));
@@ -65,7 +70,7 @@ async function decode(bytes: Uint8Array) {
   ctx.drawImage(image,0,0,canvas.width,canvas.height);
   return jpeg(canvas);
 }
-async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact: boolean) {
+async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact: boolean, panels:string[]) {
   const task = getDocument({data: new Uint8Array(bytes), stopAtErrors: true, useSystemFonts: false,
     useWasm: false, maxImageSize: 16_000_000, verbosity: 0});
   try {
@@ -73,11 +78,16 @@ async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact:
     for (let n = 1; n <= Math.min(80, pdf.numPages); n++) {
       const page = await pdf.getPage(n);
       const lines = (await page.getTextContent()).items.flatMap(i => "str" in i ? [i.str + (i.hasEOL ? "\n" : "")] : []).join("");
-      if (n === 1 && !exact && (!source.doi || !lines.toLowerCase().split(/[\s<>"]+/u)
-          .some(s => s.replace(/^https?:\/\/(?:dx\.)?doi\.org\/|^doi:/u,"") === source.doi!.toLowerCase()))) return;
-      if (!lines.split("\n").some(line => matches(line,figure))) continue;
+      if (n === 1 && !exact && (!source.doi ||
+          declaredArticleDoi(lines,{pdf:true})?.toLowerCase() !== source.doi.toLowerCase())) return;
+      if (!lines.split("\n").some(line => matches(line,figure,panels))) continue;
+      // A page of extracted captions alone cannot supply pixels of a plot.
+      const paint = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject,
+        OPS.paintFormXObjectBegin, OPS.constructPath]);
+      if (!(await page.getOperatorList()).fnArray.some((op:number)=>paint.has(op))) continue;
       const size = page.getViewport({scale:1});
       const viewport = page.getViewport({scale: 2000 / Math.max(size.width,size.height)});
+      const {createCanvas} = await import("@napi-rs/canvas");
       const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
       await page.render({canvas: canvas as unknown as HTMLCanvasElement, viewport}).promise;
       return {bytes:jpeg(canvas), page:n};
@@ -86,20 +96,30 @@ async function pdfPage(bytes: Uint8Array, source: Source, figure: string, exact:
 }
 
 export async function acquireStudyVisual(source: Source, figure: string, candidates: string[] = [],
-  fetcher = fetchDiscoveredDocument) {
+  fetcher = fetchDiscoveredDocument, heldPdf?: () => Promise<Uint8Array>, panels:string[] = []) {
   const routes = new Set<string>();
-  if (source.provider !== "owner_library" && source.provider !== "client_supplied") routes.add(source.canonical_url);
-  if (source.pmcid) routes.add("https://pmc.ncbi.nlm.nih.gov/articles/" + source.pmcid + "/");
-  if (source.doi) routes.add("https://doi.org/" + source.doi);
-  for (const url of candidates) routes.add(url);
   const attempts: string[] = [];
+  if (heldPdf && source.provider === "owner_library") {
+    try {
+      const bytes = await heldPdf();
+      if (bytes.length <= 64*1024*1024 && sha(bytes) === source.content_sha256) {
+        const page = await pdfPage(bytes,source,figure,true,panels);
+        if (page) return {attempts:["held_pdf_page"], image:page.bytes, page:page.page, document:source.content_sha256};
+      }
+      attempts.push("held_identity_or_label_missing");
+    } catch { attempts.push("held_fetch_or_render_failed"); }
+  }
+  if (source.provider !== "client_supplied") routes.add(source.canonical_url);
+  if (source.pmcid) routes.add("https://pmc.ncbi.nlm.nih.gov/articles/" + source.pmcid + "/");
+  if (source.doi) routes.add(doiUrl(source.doi));
+  for (const url of candidates) routes.add(url);
   for (const url of routes) {
     try {
       const doc = await fetcher(url, {timeoutMs:6000, maximumBytes:30*1024*1024});
       const hash = sha(doc.bytes);
       const exact = hash === source.content_sha256 && source.provider !== "client_supplied";
       if (Buffer.from(doc.bytes.subarray(0,5)).toString() === "%PDF-") {
-        const page = await pdfPage(doc.bytes,source,figure,exact);
+        const page = await pdfPage(doc.bytes,source,figure,exact,panels);
         if (page) return {attempts:[...attempts,"pdf_page"], image:page.bytes, page:page.page, document:hash};
         attempts.push("pdf_identity_or_label_missing");
         continue;
@@ -107,12 +127,14 @@ export async function acquireStudyVisual(source: Source, figure: string, candida
       if (doc.bytes.length > 8_000_000) { attempts.push("markup_limit"); continue; }
       const tree = parse(new TextDecoder().decode(doc.bytes));
       const pmc = source.pmcid && doc.finalUrl === "https://pmc.ncbi.nlm.nih.gov/articles/"+source.pmcid+"/";
-      const doi = source.doi && Array.from(elements(tree)).some(el => el.tagName === "meta" &&
-        attr(el,"name")?.toLowerCase() === "citation_doi" && attr(el,"content")?.toLowerCase() === source.doi!.toLowerCase());
+      const dois = Array.from(elements(tree)).filter(el=>el.tagName === "meta" &&
+        attr(el,"name")?.toLowerCase() === "citation_doi").map(el=>attr(el,"content")?.toLowerCase());
+      const doi = source.doi && dois.length === 1 && dois[0] === source.doi.toLowerCase();
+      if (source.doi && dois.length && !doi) { attempts.push("identity_conflict"); continue; }
       if (!exact && !pmc && !doi) { attempts.push("identity_missing"); continue; }
       const figures = Array.from(elements(tree)).filter(el => el.tagName === "figure" &&
         Array.from(elements(el)).some(c => (c.tagName === "figcaption" || c.tagName === "h3" || c.tagName === "h2") &&
-          matches(label(c),figure)));
+          matches(label(c),figure,panels)));
       if (figures.length !== 1) { attempts.push("label_missing_or_ambiguous"); continue; }
       const images = Array.from(elements(figures[0]!)).filter(el => el.tagName === "img");
       if (images.length !== 1) { attempts.push("asset_missing_or_ambiguous"); continue; }

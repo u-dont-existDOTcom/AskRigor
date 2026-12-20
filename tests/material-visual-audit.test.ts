@@ -32,9 +32,10 @@ function graph() {
   return canvas.toBuffer("image/png");
 }
 const page = (finalUrl:string,bytes:Uint8Array)=>({finalUrl,bytes,contentLength:bytes.length,redirects:[]});
-const acquire = (asset:Buffer) => ((s,id,copies)=>acquireStudyVisual(s,id,copies,
-  async u=>page(u,u===url ? markup : asset))) satisfies typeof acquireStudyVisual;
-async function run(f:unknown, provider:typeof acquireStudyVisual=acquire(graph()), source=doc) {
+type Reader = Parameters<typeof checkVisualAudit>[3];
+const acquire = (asset:Buffer) => ((s,id,copies,panels)=>acquireStudyVisual(s,id,copies,
+  async u=>page(u,u===url ? markup : asset),undefined,panels)) satisfies Reader;
+async function run(f:unknown, provider:Reader=acquire(graph()), source=doc) {
   return checkVisualAudit("handle",source,visualAuditSchema.parse({figures:[f]}),provider);
 }
 function delivery(result:Awaited<ReturnType<typeof run>>) {
@@ -102,6 +103,29 @@ describe("visual read depth",()=>{
     expect(visualAuditSchema.safeParse({figures:[{...figure,panels:[{...panel,observation:{
       ...observation,display:{kind:"aggregate_only",responders:30}}}]}]}).success).toBe(false);
     expect(visualDepth([{kind:"study_audit",claims:{fig:"consistent"}}]).missing).toBe(true);
+  });
+  it("keeps labeled panels open even when the inventory omits them",async()=>{
+    const index = {...doc,blocks:[{...doc.blocks[0]!,text:"Figure 1A. Mean\nFigure 1B. Individual data"}]};
+    expect(delivery(await run(figure,acquire(graph()),index)).text).toContain("Missing labeled");
+    const {receipt} = delivery(await run(figure));
+    const data = {...observation,comparison:"consistent",display:{kind:"individual",variation:"Values range from 2 to 4",
+      outliers:"No isolated point",overlap:"Groups overlap at 3"},finding:"Both groups overlap",synthesis:"Do not assume identical effects"};
+    expect(await run({...figure,receipt,panels:[{...panel,observation:data}]})).toMatchObject({summary:{vis:"consistent"}});
+  });
+  it("does not accept a PDF caption page with no drawing or raster",async()=>{
+    const pdf = new PDFDocument();
+    const c = pdf.beginPage(450,350);
+    c.font = "20px sans-serif"; c.fillText("Figure 1. Caption only",20,300);
+    pdf.endPage();
+    const bytes = pdf.close();
+    const result = await acquireStudyVisual({...doc.source,format:"pdf_text",content_sha256:hash(bytes)},"1",[],async u=>page(u,bytes));
+    expect(result.image).toBeUndefined();
+  });
+  it("does not bind a panel-specific asset to another panel",async()=>{
+    const partial = Buffer.from('<figure><figcaption>Figure 1A. Means</figcaption><img src="/a.png"></figure>');
+    const result = await acquireStudyVisual({...doc.source,content_sha256:hash(partial)},"1",[],
+      async u=>page(u,u.endsWith(".png")?graph():partial),undefined,["B"]);
+    expect(result.image).toBeUndefined();
   });
   it("renders the labeled PDF page in the admitted copy",async()=>{
     const pdf = new PDFDocument();

@@ -7,3 +7,38 @@ The existing HRP separates uninspected components from extracted text, requires 
 3. Test omissions, misbindings, access failures, exclusions, numeric-only records, contradictions and a real image round trip. Record limits and verification on the draft.
 
 Development guidance loaded from both live GitHub roots and AskRigor's development inheritance and GPT worker rules. No paid inference or deployment. Synthetic evidence only in tests.
+
+## Implementation and reader contract
+
+The live GitHub instructions, development inheritance, UDA lesson index, development assurance and reasoning-selection patterns guided this draft. The local policy validator passed through Node's tsx import. The authenticated lesson queue returned auth_unavailable. No queue counts inferred.
+
+The existing ExtractedAndUninspectedPaperComponents, MandatoryProviderNeutralFullTextEscalation, SpreadOfIndividualResults, StudyMethodReliabilityGate, ProtocolExecutionAndComplianceGate and FinalSelfCheck already distinguish evidence from reporting. Escalation is strongest when the full text itself is absent. A complete text extraction did not start a separate graph workflow. The JATS reader reported a sample of omitted graphic identifiers, then lost those identifiers in conversion. The method checker compared numbers against text and tables. The receipt, reuse and finalizer had no image-dependent predicate. No canonical XML changes.
+
+After reading the text, pass this additional field in later_inputs on validate_study_method_audit, including repository reuse.
+
+```json
+{
+  "visual_audit": {
+    "figures": [
+      {
+        "id": "1",
+        "extracted_numbers": false,
+        "panels": [
+          {"id": "A", "claim": "Group means differ"},
+          {"id": "B", "exclude": "Illustration of a device unrelated to the outcome"}
+        ]
+      }
+    ]
+  }
+}
+```
+
+Give each existing figure_caption block ID once as caption_block on its figure. Include the available alternative public article or PDF URLs in public_copies. The first unresolved figure returns an incomplete tool result with a receipt and, on success, JPEG pixels. Continue with the same handle, inventory and receipt for each figure. A repeated call without its receipt retries acquisition. Read the actual pixels with a vision-capable client. For each material panel return observation with axes_units, scale, legend, denominator, uncertainty, missing, display, finding, comparison and synthesis. Individual displays require variation, outliers and overlap. Aggregate displays cannot carry structured individual fields. On failed acquisition only, return the failed receipt without findings. If there are no figures, give an empty inventory and none_reason.
+
+Acquisition receipts bind the exhausted handle, source ID and hash, figure, caption link, panel identifiers and exclusions, candidate routes, server attempts and, when available, the representation and delivered pixel hashes. The process-local key has the handle's lifetime. The research receipt signs a digest of the complete inventory with findings, visual status and compact panel restrictions. The study method record remains a text-and-numbers audit. No persistent graph cache, full images, new paid vision service or new public tool. A repository hit reuses only that method record. Historical fig values mean arithmetic only. New credentials for research use numbers for that check. Old Atlas reading attributes retain their original numeric meaning.
+
+## Validation and limits
+
+Use the material-visual-audit, research-receipts, mcp-full-text-read-receipt and study-audit-reported-figures suites. A separate live vision check with synthetic randomized bars yielded 4 ms West and 9 ms East before revealing the hidden values. The returned signed restrictions preserved both the conflict with equality and the aggregate-only caution. This exercises the reader loop on synthetic evidence, not the three published studies or a deployed connector.
+
+Structural labels cannot enumerate every unlabeled panel, validate relevance, or detect every wrong graphic on a labeled page. Some vector, multi-image, supplemental, localized or unlabelled layouts may need another public copy. A model could still misread pixels, omit an unknown panel or misstate a justification. The client must support image content. The server cannot witness perception or guarantee that the final prose incorporates each caveat. Only the MCP study signing path issues this visual depth. Direct method validators and cached analyses still cover method evidence only. No migration of historical rows.

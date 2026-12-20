@@ -1,3 +1,4 @@
+import { figureFreeStudy } from "./helpers/figure-free-study.js";
 import { DECISION_MAP_MAX_BYTES } from "@askrigor/contracts";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { analysisDecisionMap, reviewDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
@@ -519,7 +520,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       findingsLibrary: false,
       mcpSurface,
     });
-    const call = (name: string, input: Record<string, unknown>, subject: string) => handlers.get(name)!(input, {
+    const call = (name: string, input: Record<string, unknown>, subject: string) => handlers.get(name)!(figureFreeStudy(name,input), {
       authInfo: {
         token: "synthetic-token",
         clientId: "synthetic-client",
@@ -725,7 +726,7 @@ describe("the server sends a free contributor's validated analyses when the fina
     const receipt = (validated.structuredContent as { research_receipt: string }).research_receipt;
     // The audit's figures check rides in its receipt (owner questions 87 and 89).
     if (!review) expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({
-      ok: true, kind: "study_audit", claims: { fig: "none_reported" }
+      ok: true, kind: "study_audit", claims: { numbers: "none_reported" }
     });
     const done = await finalize([receipt]);
     expect(done.structuredContent).toMatchObject({

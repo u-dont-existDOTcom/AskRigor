@@ -5326,6 +5326,22 @@ function registerOpenFullTextMcpTools(
   options: RegisterToolsOptions
 ): void {
   const infoAccess = options.infoAccess ?? infoAccessClientFromEnv();
+  async function libraryRuntime(extra: ResearchOperationExtra | undefined): Promise<AcquireOpenFullTextRuntime | undefined> {
+    // From the call's start, so its earlier routes' time counts too.
+    const libraryDeadline = Date.now() + LIBRARY_CALL_DEADLINE_MS;
+    let runtime: AcquireOpenFullTextRuntime | undefined;
+    const auth = authorizedSubject(extra as ResearchOperationExtra | undefined, options.oauthResourceMetadataUrl, options.signIn);
+    if (infoAccess !== undefined && "subject" in auth) {
+      // Owner answer 157a (2026-10-22): every active research account, free contributor or paid private, reads the
+      // library under the same public-basis rule. researchUseAccount gives none for an unregistered or revoked
+      // account, a free account without the current notice, or a lapsed paid entitlement.
+      const access = options.allowedReviewerSubjects?.has(auth.subject) === true ? "owner" :
+        (await researchUseAccount(extra as ResearchOperationExtra | undefined, options.researchContributorAccessService)) !== undefined
+          ? "public_only" : undefined;
+      if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
+    }
+    return runtime;
+  }
   registrar.registerTool(
     "acquire_open_full_text",
     {
@@ -5335,19 +5351,7 @@ function registerOpenFullTextMcpTools(
       annotations: READ_ONLY_ANNOTATIONS
     },
     async (input, extra) => {
-      // From the call's start, so its earlier routes' time counts too.
-      const libraryDeadline = Date.now() + LIBRARY_CALL_DEADLINE_MS;
-      let runtime: AcquireOpenFullTextRuntime | undefined;
-      const auth = authorizedSubject(extra as ResearchOperationExtra | undefined, options.oauthResourceMetadataUrl, options.signIn);
-      if (infoAccess !== undefined && "subject" in auth) {
-        // Owner answer 157a (2026-10-22): every active research account, free contributor or paid private, reads the
-        // library under the same public-basis rule. researchUseAccount gives none for an unregistered or revoked
-        // account, a free account without the current notice, or a lapsed paid entitlement.
-        const access = options.allowedReviewerSubjects?.has(auth.subject) === true ? "owner" :
-          (await researchUseAccount(extra as ResearchOperationExtra | undefined, options.researchContributorAccessService)) !== undefined
-            ? "public_only" : undefined;
-        if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
-      }
+      let runtime = await libraryRuntime(extra as ResearchOperationExtra | undefined);
       // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
       if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini");
@@ -5385,8 +5389,15 @@ function registerOpenFullTextMcpTools(
       const { findings_save: marker, visual_audit, ...audit } = input as typeof input & {
         findings_save?: unknown; visual_audit?: z.output<typeof visualAuditSchema>
       };
+      const acquirePanel: Parameters<typeof checkVisualAudit>[3] = async (source,id,copies,panels) => {
+        const library = source.provider === "owner_library" && source.doi
+          ? (await libraryRuntime(extra as ResearchOperationExtra | undefined))?.ownerLibrary : undefined;
+        const allowed = library && (library.access === "owner" || source.public_basis);
+        return acquireStudyVisual(source,id,copies,undefined,allowed
+          ? async () => (await library.fetchPdf(source.doi!)).bytes : undefined,panels);
+      };
       return compactDecisionMapResult(await stageValidatedAnalysis("study", await invokeOpenFullTextMcp("validate_study_method_audit", audit, undefined,
-        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), visual_audit),
+        options.mcpSurface === "/mcp/gemini", decisionMapForCall(options, extra as ResearchOperationExtra | undefined), visual_audit, acquirePanel),
         extra, options, findingsSaveOff({ findings_save: marker })));
     }
   );
@@ -5502,7 +5513,9 @@ async function invokeOpenFullTextMcp(
   // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
   gemini = false,
   decisionMap = false,
-  visualInput?: z.output<typeof visualAuditSchema>
+  visualInput?: z.output<typeof visualAuditSchema>,
+  acquirePanel: Parameters<typeof checkVisualAudit>[3] = (source,id,copies,panels) =>
+    acquireStudyVisual(source,id,copies,undefined,undefined,panels)
 ): Promise<CallToolResult> {
   const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
@@ -5599,7 +5612,7 @@ async function invokeOpenFullTextMcp(
     const handle = (body as {document_handle:string}).document_handle;
     const doc = OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle);
     if (!doc) return {isError:true,content:[{type:"text",text:"Reacquire the expired study handle."}]};
-    const checked = await checkVisualAudit(handle,doc,visualInput,acquireStudyVisual);
+    const checked = await checkVisualAudit(handle,doc,visualInput,acquirePanel);
     if ("pending" in checked) return checked.pending;
     visual = checked.summary;
   }
@@ -5646,7 +5659,7 @@ async function invokeOpenFullTextMcp(
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
     openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
-    (visual ? " " + visual.note : (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
+    (visual ? (visual.vis === "none" ? "" : " " + visual.note) : (result.body as {coverage_receipt?:{exhausted?:boolean}}).coverage_receipt?.exhausted ? " " + VISUAL_INPUT : "") +
     (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
       ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
@@ -5844,7 +5857,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown, visual?
 function studyFigureClaims(check: ReportedFiguresCheck | undefined): ResearchReceiptClaims {
   if (check === undefined) return {};
   return {
-    fig: check.status,
+    numbers: check.status,
     ...(check.values.length === 0 ? {} : { figv: check.values.slice(0, 20).map(String) }),
     ...(check.impossible_as_printed.length === 0 ? {} : {
       imp: check.impossible_as_printed.slice(0, 3).map((value) => receiptText(value, 40))

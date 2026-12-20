@@ -262,7 +262,7 @@ describe("finalize_research reads each key study's figures check", () => {
   const A = "10.1000/paper-2017";
   const B = "10.1000/paper-2018";
   const sign = (claims: Parameters<typeof issueResearchReceipt>[1]) =>
-    issueResearchReceipt("study_audit", { status: "complete_no_unresolved_fields", ...claims }, { secret: SECRET });
+    issueResearchReceipt("study_audit", { vis:"none", vref:"a".repeat(64), status: "complete_no_unresolved_fields", ...claims }, { secret: SECRET });
   const declaration = { status: "not_applicable" as const, reason: "Synthetic fixture isolates figure checks." };
   const LINKS = `[Paper 2017](https://doi.org/${A}) and [Paper 2018](https://doi.org/${B}) were read.`;
   // The answer states the community search its no_real_world_outcome declaration skipped (owner question 125); it
@@ -282,6 +282,17 @@ describe("finalize_research reads each key study's figures check", () => {
   } satisfies FinalizeResearchInput, { secret: SECRET }));
   const IDENTICAL = "Two studies that report identical results: Paper 2017; Paper 2018. They are counted once, not as " +
     "independent replication.";
+
+  it("separates historic arithmetic, failed visual routes and discrepancies at finalization", () => {
+    const legacy = issueResearchReceipt("study_audit",{id:A,fig:"consistent"},{secret:SECRET});
+    const b = sign({id:B,fig:"consistent"});
+    expect(check([legacy,b]).next_steps.join(" ")).toContain("visual_audit");
+    const limited = check([sign({id:A,fig:"consistent",vis:"inaccessible",vlim:"1/A inaccessible"}),b]);
+    expect(limited.status).toBe("ready_with_limits");
+    expect(limited.limits.join(" ")).toContain("1/A inaccessible");
+    const conflict = check([sign({id:A,fig:"consistent",vis:"discrepant",vlim:"2/B discrepant"}),b]);
+    expect(conflict.limits.join(" ")).toContain("withhold");
+  });
 
   it("asks a new audit without figures to declare them, and leaves audits signed before the check alone", () => {
     const missing = check([sign({ id: A, fig: "not_declared" }), sign({ id: B, fig: "none_reported" })]);

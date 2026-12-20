@@ -3377,9 +3377,10 @@ export function finalizeResearch(
     const { claims } = receipt;
     const order = receiptOrder(receipt);
     studyAuditLimits.add(claims, order);
-    if (typeof claims.fig === "string") {
+    const numbers = claims.numbers ?? claims.fig; // Before visual audits, fig meant arithmetic only.
+    if (typeof numbers === "string") {
       const figures = {
-        status: claims.fig,
+        status: numbers,
         values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
         impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
         order
@@ -3485,7 +3486,11 @@ export function finalizeResearch(
     const sourceReceipts = paperReceipts(keyLinks[index]!);
     const depth = visualDepth(sourceReceipts);
     const visualMarker = source.answer_marker ?? source.id;
-    if (depth.missing) {
+    // Before the numbers check, bare method records made no figure assertion.
+    // Leave that historical text evidence intact. Every current issuer signs
+    // numbers (even not_declared), and every legacy fig claim needs a recheck.
+    if (depth.missing && sourceReceipts.some(({kind,claims}) => kind === "study_audit" &&
+        (claims.fig !== undefined || claims.numbers !== undefined || claims.vis !== undefined))) {
       addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt and a lower depth.`);
     }
     for (const restriction of depth.restrictions) {
@@ -5768,8 +5773,11 @@ export function finalizeResearch(
     const links = sourceLinks(source);
     const receipts = paperReceipts(links);
     const audits = receipts.filter(({ kind }) => kind === "study_audit" || kind === "review_audit");
-    const figures = audits.flatMap(({ kind, claims }) => kind === "study_audit" &&
-      (claims.fig === "consistent" || claims.fig === "internally_inconsistent") ? [claims.fig as SourceFigures] : []);
+    const figures = audits.flatMap(({ kind, claims }) => {
+      const numbers = claims.numbers ?? claims.fig;
+      return kind === "study_audit" && (numbers === "consistent" || numbers === "internally_inconsistent")
+        ? [numbers as SourceFigures] : [];
+    });
     const shown = figures.includes("internally_inconsistent") ? "internally_inconsistent" as const
       : figures.length > 0 ? "consistent" as const : undefined;
     const withFigures = (read: SourceReading) => ({ read, ...(shown === undefined ? {} : { figures: shown }) });

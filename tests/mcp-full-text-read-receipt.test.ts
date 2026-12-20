@@ -1,3 +1,8 @@
+import { VISUAL_INPUT } from "../apps/research-mcp/src/actions/visual-audit.js";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { STUDY_METHOD_AUDIT_DOMAINS, type StudyMethodAuditSubmission } from "../apps/research-mcp/src/actions/study-method-audit.js";
+import { acquireStudyVisual } from "../packages/sources/src/study-visuals.js";
+const images = vi.hoisted(() => vi.fn());
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
@@ -11,7 +16,7 @@ import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
+  ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire, acquireStudyVisual: images
 }));
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 const SECRET = "full-text-reading-test-secret-0123456789ab";
@@ -217,7 +222,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));
     const whole = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: DOI } });
     expect((whole.content as Array<{ text: string }>)[0]!.text).toContain(sentence);
-    expect(whole).toHaveProperty("structuredContent.full_text_guidance", sentence);
+    expect(whole).toHaveProperty("structuredContent.full_text_guidance", sentence+" "+VISUAL_INPUT);
     const index = documentIndex("Synthetic method-rich source paragraph. ".repeat(4_000));
     acquire.mockResolvedValueOnce(acquisition(index));
     const first = await call("acquire_open_full_text", { doi: DOI });
@@ -229,7 +234,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       const response = await client.callTool({ name: "continue_open_full_text", arguments: { document_handle: handle } });
       last = (response.content as Array<{ text: string }>)[0]!.text;
       if ((response.structuredContent as { coverage_receipt: { exhausted: boolean } }).coverage_receipt.exhausted) {
-        expect(response).toHaveProperty("structuredContent.full_text_guidance", sentence);
+        expect(response).toHaveProperty("structuredContent.full_text_guidance", sentence+" "+VISUAL_INPUT);
         break;
       }
       expect(response).toHaveProperty("structuredContent.full_text_guidance", readingResultNote(SOURCE_RESULT_WHEN.partial, "partial_text"));
@@ -259,4 +264,104 @@ describe("full_text_read receipts through the MCP endpoint", () => {
     }
     expect(pages).toBeGreaterThan(2); checkReceipt(page, index);
   });
+});
+
+function studyAudit(index: AuditableDocumentIndex): StudyMethodAuditSubmission {
+  const blockId = index.blocks[0]!.block_id;
+  return {
+    source_primary_identifier: DOI,
+    source_content_sha256: index.source.content_sha256,
+    design_label: "parallel group comparison",
+    design_capability_statement: "The design label does not establish reliability; implementation and analysis remain separately audited.",
+    population_and_stage: "The exact enrolled population and baseline stage described in the full text.",
+    intervention_program: {
+      name: "specified intervention program",
+      components: ["component described in the source"],
+      dose_or_intensity: "described in the source",
+      frequency: "described in the source",
+      duration: "described in the source",
+      supervision: "described in the source",
+      adherence: "measured as described in the source",
+      co_interventions: [],
+      care_stage: "nonsurgical",
+    },
+    comparator_program: {
+      name: "specified comparator program",
+      components: ["comparator described in the source"],
+      dose_or_intensity: "described in the source",
+      frequency: "described in the source",
+      duration: "described in the source",
+      supervision: "described in the source",
+      adherence: "measured as described in the source",
+      co_interventions: [],
+      care_stage: "nonsurgical",
+    },
+    outcome_and_horizon: "The exact outcome and horizon described in the source.",
+    domain_findings: STUDY_METHOD_AUDIT_DOMAINS.map((domain) => ({
+      domain,
+      status: "limitation_identified" as const,
+      plain_language_finding: `The ${domain.replaceAll("_", " ")} domain was inspected and retains a bounded limitation.`,
+      evidence_block_ids: [blockId],
+      unresolved_fields: [],
+    })),
+    claim_capabilities: [
+      {
+        claim: "The exact compared programs can be described for the recorded outcome horizon.",
+        capability: "can_support",
+        reason: "The source-linked method block defines that bounded contrast.",
+        evidence_block_ids: [blockId],
+      },
+      {
+        claim: "The study proves every treatment in the umbrella category works.",
+        capability: "cannot_support",
+        reason: "Only the exact source programs and population were audited.",
+        evidence_block_ids: [],
+      },
+    ],
+  };
+}
+
+it("delivers graph pixels over MCP and signs visual depth only after the reader returns findings", async () => {
+  const index = documentIndex("Methods and results. Figure 1. Group means.");
+  const html = '<figure><figcaption>Figure 1. Means</figcaption><img src="/trial.png"></figure>';
+  index.source.format = "html_text";
+  index.source.content_sha256 = hash(html);
+  const chart = createCanvas(400,300);
+  const ctx = chart.getContext("2d");
+  ctx.fillStyle = "blue";
+  ctx.fillRect(70,100,80,160);
+  ctx.fillStyle = "red";
+  ctx.fillRect(245,180,80,80);
+  images.mockImplementationOnce((source,id) => acquireStudyVisual(source,id,[],async finalUrl => {
+    const bytes = finalUrl.endsWith(".png") ? chart.toBuffer("image/png") : Buffer.from(html);
+    return {bytes,finalUrl,contentLength:bytes.length,redirects:[]};
+  }));
+  acquire.mockResolvedValueOnce(acquisition(index));
+  const {coverage_receipt:{document_handle}} = await call("acquire_open_full_text",{doi:DOI});
+  const audit = studyAudit(index);
+  const panel = {id:"whole",claim:"The bars have equal heights."};
+  const figure = {id:"1",extracted_numbers:false,panels:[panel]};
+  const submit = (f:unknown)=>client.callTool({name:"validate_study_method_audit",
+    arguments:{document_handle,audit,later_inputs:{visual_audit:{figures:[f]}}}});
+  const first = await submit(figure);
+  expect(first.isError).toBe(true);
+  expect(first.structuredContent?.research_receipt).toBeUndefined();
+  const blocks = first.content as Array<{type:string;text?:string;data?:string}>;
+  const receipt = blocks.find(b=>b.type==="text")!.text!.split("receipt=")[1]!.split(/\s/u)[0]!;
+  const image = await loadImage(Buffer.from(blocks.find(b=>b.type==="image")!.data!,"base64"));
+  ctx.clearRect(0,0,400,300);
+  ctx.drawImage(image,0,0);
+  const left = ctx.getImageData(110,130,1,1).data;
+  const right = ctx.getImageData(285,130,1,1).data;
+  expect(left[0]).toBeLessThan(30);
+  expect(right[0]).toBeGreaterThan(230);
+  expect((await submit({...figure,receipt})).isError).toBe(true);
+  const observation = {axes_units:"Axes are unlabeled",scale:"No ticks shown",legend:"Blue left, red right",
+    denominator:"Group sizes missing",uncertainty:"No intervals",missing:"Missingness unknown",
+    display:{kind:"aggregate_only"},finding:"Left bar taller than right",comparison:"discrepant",
+    synthesis:"Do not claim equality."};
+  const done = await submit({...figure,receipt,panels:[{...panel,observation}]});
+  expect(done.isError).not.toBe(true);
+  expect(verifyResearchReceipt(String(done.structuredContent?.research_receipt),{secret:SECRET}))
+    .toMatchObject({ok:true,kind:"study_audit",claims:{vis:"discrepant,aggregates only",doi:DOI}});
 });
