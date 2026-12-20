@@ -3505,7 +3505,13 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         expect(view.slice(wait, view.indexOf(screen))).toContain("Research and finalize_research wait");
         if (withDoubts) {
           expect(view.indexOf("same later_inputs.framing")).toBeGreaterThan(wait);
-          expect(view.slice(wait, view.indexOf("same later_inputs.framing"))).toContain("without the answered framing");
+          const askBranch = view.slice(wait, view.indexOf("Only when no answer is needed:"));
+          expect(askBranch).toContain("one line on the unchecked answer and any premise doubts");
+          expect(askBranch).not.toContain("just the question");
+          expect(askBranch).toContain("without the answered framing");
+          expect(askBranch).toContain("with a sentence giving your quick verdict");
+          expect(askBranch.indexOf("with a sentence giving your quick verdict")).toBeGreaterThan(
+            askBranch.indexOf("Research and finalize_research wait"));
         }
       }
       if (withDoubts) {

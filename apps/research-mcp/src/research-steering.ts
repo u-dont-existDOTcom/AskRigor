@@ -1156,10 +1156,14 @@ function beforeReadingException(before: Prerequisite | undefined, framing?: Fram
   if (before === undefined) return "";
   const needs = before === "supplied" ? "Only ask for what you still need from the person to read the source."
     : "Ask only if you need their answer to proceed.";
-  const missing = framing?.premise_doubts?.length ? " or a possibly false premise is missing from the claims" : "";
+  const hasDoubts = (framing?.premise_doubts?.length ?? 0) > 0;
+  const reply = hasDoubts ? "the question with at most one line on the unchecked answer and any premise doubts"
+    : "just the question";
+  const after = hasDoubts ? ` or if ${PREMISE_NOT_YET_A_CLAIM}, register again without the answered framing ${PREMISE_VERDICT}.`
+    : ", register again without the answered framing.";
   return "A required permission or clarification takes priority over going on without asking. " + needs +
-    " When asking, give the urgent action first if needed, then just the question. " + ASK_HOLDS_RESEARCH +
-    " After that reply, if the question changes" + missing + ", register again without the answered framing." +
+    ` When asking, give the urgent action first if needed, then ${reply}. ${ASK_HOLDS_RESEARCH}` +
+    " After that reply, if the question changes" + after +
     (framing === undefined ? "" : " Only when no answer is needed: ");
 }
 
