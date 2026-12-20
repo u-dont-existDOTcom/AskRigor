@@ -65,9 +65,11 @@ their own assertions.
 
 ## One plan after the reading · 20 December 2026
 
-**Proposed, awaiting the owner's privacy choice.** The owner chose on 19 December
+**Under development.** The owner chose on 19 December
 to hold this fix for AskRigor's own plan after the reading. The code at
-`5e6451bbf` stops before that call. Nothing in this design enables it.
+`5e6451bbf` stops before that call. The owner chose B by default on 20 December,
+with an individual switch on the signed-in account’s privacy page.
+Turning the switch off selects A. Neither setting permits quotations.
 
 ### Order and ownership of the question
 
@@ -150,7 +152,7 @@ start a paid review on the strength of that uncertainty. Report the gap.
 Do not pass the glossary or excerpt to the reviewer or copy it into a
 saved reason for a menu choice. This decision covers planning only.
 
-### Data boundary awaiting the owner
+### Source glossary privacy
 
 Use a fresh allowlist for this request. Send the fixed planner instructions
 and schema, date, question and clarifications about it, current research
@@ -168,23 +170,19 @@ them from the pasted material. Reject malformed input and obvious links.
 If the caller cannot separate the allowed words, use the local fallback.
 Structural checks cannot establish origin or public status from prose.
 
-The privacy alternatives are exclusive. All use that same base.
+The owner selected the following two settings. Both use the same base.
 
 - **A** adds nothing.
 - **B** adds a caller-written glossary of at most 400 characters in total.
   It may name the technical terms. Explain their meanings in new words.
-- **C** uses B's limit, including at most one verbatim excerpt of up to
-  160 characters inside that total, only where sharing is permitted.
-- **D** uses B only when the owner has already identified the source as
-  public. Otherwise use A, including mixed and uncertain cases. A reachable
-  URL or a claim in the source cannot establish the owner's designation.
 
 Treat any permitted addition as untrusted data. Count it inside the existing
 6,000-character question allowance, never on top. Do not clip the question
 to make room. Drop the optional addition first. Reject out-of-bounds inputs.
 Keep all other field, request, output and search limits. The [privacy map](../../privacy-data-map.md#source-planner-proposal)
-records recipients and retention. Replace the alternatives with the chosen
-one in the implementation and test the actual serialized request against it.
+records recipients and retention. Check the actual serialized request under both settings. A preference
+lookup that fails must never authorize a glossary. This switch does not
+turn on planning or grant access to a new account.
 
 ### One request, including on replay
 

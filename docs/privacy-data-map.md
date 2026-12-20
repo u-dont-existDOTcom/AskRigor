@@ -3086,7 +3086,7 @@ The runtime role can append under the account's locked preference and expire row
 
 <a id="source-planner-proposal"></a>
 
-## Proposed planning after a supplied source is read (20 December 2026, awaiting a decision)
+## Planning after a supplied source is read (20 December 2026, in development)
 
 **Current draft.** A source prerequisite suppresses the automatic planner and
 paid additions. The planner receives nothing from that registration. The
@@ -3102,11 +3102,11 @@ clarifications, current target, revised quick answer and claims, optional
 likely question, premise doubts and redirecting questions. With several
 messages it may receive the latest eligible unedited reply again. No past
 menus, source URL, file, full source, full argument map, receipts, account
-key or local matches. The owner has yet to select the only optional addition
-in the [draft plan](superpowers/plans/2026-12-19-source-first-and-attribution.md#data-boundary-awaiting-the-owner).
-A sends none. B allows technical terms and paraphrased definitions up to 400
-characters total. C permits one quotation of up to 160 characters inside
-those 400. D uses B for sources the owner identifies as public and A otherwise.
+key or local matches. The [draft plan](superpowers/plans/2026-12-19-source-first-and-attribution.md#source-glossary-privacy)
+allows a glossary by default. The signed-in user can turn this off.
+It contains technical terms and definitions in the AI’s own words, at
+most 400 characters counting against the question allowance. Neither setting
+permits excerpts. If the preference is unavailable, omit the glossary.
 Even a paraphrase can convey private facts. The same provider terms and same-request
 fallback apply. The model can draw words for up to two web searches from
 any allowed field. No second request when there was no search.

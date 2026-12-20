@@ -198,7 +198,7 @@ Not done: every account (the owner's direction, with about 10 calls a day for a 
 
 <a id="source-first-planning"></a>
 
-**Hold the supplied-source fix until the owner's development accounts can plan after reading.** On 19 December 2026 the owner chose to keep this work in one draft. A plan made before the reading can pick the wrong meaning. Skipping the planner altogether loses AskRigor's own plan. The [draft design](../superpowers/plans/2026-12-19-source-first-and-attribution.md) keeps the initial answer for comparison and defers the existing planning request. The owner has yet to choose which source words may reach it. No change to provider access or spending authority.
+**Hold the supplied-source fix until the owner's development accounts can plan after reading.** On 19 December 2026 the owner chose to keep this work in one draft. A plan made before the reading can pick the wrong meaning. Skipping the planner altogether loses AskRigor's own plan. The [draft design](../superpowers/plans/2026-12-19-source-first-and-attribution.md) keeps the initial answer for comparison and defers the existing planning request. On 20 December the owner chose to allow up to 400 characters of technical terms and paraphrased definitions by default. Each person can turn that off in the account privacy settings and keep just the revised question, answer, claims and framing. Neither choice allows quotations. No change to provider access or spending authority.
 
 <a id="draft-reviewer"></a>
 
