@@ -983,6 +983,84 @@ describe("finalize_research, save_research_findings and the findings library", (
       .not.toMatch(/check the answer again|call finalize_research|call again|closing questions|questions whose answers/u);
   });
 
+  describe("the owner's explicit Atlas save", () => {
+    const scopes = ["research:use", "cases:review"];
+    const subject = "auth0|free";
+    const reminder = "explicitly asks to save these findings to the Atlas";
+
+    it.each(["primary", "additional"] as const)("guides the %s reviewer on both a new and a prior save", async (role) => {
+      const service = await accessService();
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+      vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+      const options: RegisterToolsOptions = {
+        researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+        ...(role === "primary" ? { allowedReviewerSubjects: new Set([subject]) }
+          : { additionalFindingsReviewerSubjects: new Set([subject]) }),
+      };
+      const inspect = await connectorTool("manage_research_access", options)({ action: "inspect" }, subject, scopes);
+      expect(inspect.structuredContent?.settings_guidance).toContain(reminder);
+      expect(resultText(inspect)).toContain(reminder);
+      for (const status of ["saved", "existing_card"] as const) {
+        const { calls, findingsSave } = recorder({ status, retryable: false, card_id: "ARF-0042" });
+        const finalize = connectorTool("finalize_research", { ...options, findingsSave });
+        const result = await finalize(request(), subject, scopes);
+        const guidance = result.structuredContent?.owner_atlas_save;
+        expect(guidance).toContain(reminder);
+        for (const term of ["ARF-0042", "inspect_finding", "accept_finding", "cardSha256", "automatic",
+          "confirmation", "lead", "public page", "dossier"]) expect(guidance).toContain(term);
+        expect(resultText(result)).toContain(guidance);
+        // A save has no authority to decide an item. The separate reviewer call must still happen.
+        expect(calls).toHaveLength(1);
+        expect(calls[0]![1].account?.requiresSupervisorReview).toBe(true);
+        expect(result.structuredContent?.saved_line).toContain("visibility not confirmed");
+        expect(result.structuredContent?.saved_line).not.toContain("accept_finding");
+        expect(result.structuredContent?.next_steps).toEqual([]);
+      }
+    });
+
+    it.each(["wrong login", "no scope", "not developer", "paid private", "saving off"])(
+      "withholds the review instruction for %s", async (scenario) => {
+        const service = await accessService();
+        const who = scenario === "paid private" ? "auth0|paid" : subject;
+        const granted = scenario === "no scope" ? ["research:use"] : scopes;
+        vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", scenario === "not developer" ? "" : service.accountKeyForSubject(who));
+        vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+        const options: RegisterToolsOptions = {
+          researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+          allowedReviewerSubjects: new Set([scenario === "wrong login" ? "auth0|other" : who]),
+          findingsSave: recorder().findingsSave,
+        };
+        const manage = connectorTool("manage_research_access", options);
+        if (scenario === "saving off") await manage({ action: "set_findings_save", findingsSave: false }, who, granted);
+        const inspected = await manage({ action: "inspect" }, who, granted);
+        expect(inspected.structuredContent?.ok).toBe(true);
+        expect(JSON.stringify(inspected)).not.toContain(reminder);
+        const checked = await connectorTool("finalize_research", options)(request(), who, granted);
+        expect(checked.structuredContent?.status).toBe("ready_with_limits");
+        expect(checked.structuredContent).not.toHaveProperty("owner_atlas_save");
+        expect(resultText(checked)).not.toContain(reminder);
+      });
+
+    it("gives no acceptance instruction for an excluded or unconfirmed card", async () => {
+      const service = await accessService();
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
+      vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+      const finalize = connectorTool("finalize_research", {
+        researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+        allowedReviewerSubjects: new Set([subject]), findingsSaveDeadlineMilliseconds: 15,
+        findingsSave: () => new Promise<FindingsSaveResult>(() => undefined),
+      });
+      for (const data of [request(), request({ later_inputs: { findings_save: "off" } }),
+        request({ findings_card: { ...CHECKED_CARD, public_value: { scope: "personal_only" } } })]) {
+        const checked = await finalize(data, subject, scopes);
+        expect(checked.structuredContent?.findings_card).toMatchObject({ saved: {
+          status: expect.stringMatching(/^(?:not_saved|unconfirmed)$/u),
+        } });
+        expect(checked.structuredContent).not.toHaveProperty("owner_atlas_save");
+      }
+    });
+  });
+
   it("shows findings-card saving to dev accounts only, and only they can switch their own setting", async () => {
     const service = await accessService();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
