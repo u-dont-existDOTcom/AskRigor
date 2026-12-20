@@ -15,7 +15,7 @@ export interface ApifyReadStore {
 type Reading<T>={at:number;value:T};
 type MonitorSnapshot={limits:Reading<ApifyLimits>|null;month:Reading<ApifyMonthlyCost>|null;variance:Variance|null};
 const empty=():MonitorSnapshot=>({limits:null,month:null,variance:null});
-const safeId=(s:string)=>/^[A-Za-z0-9_-]{1,100}$/.test(s);
+const safeId=(s:unknown):s is string=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(s);
 const inCycle=(v:{start:number;end:number},at:number)=>v.start<=at&&at<v.end;
 const sameCycle=(a:{start:number;end:number},b:{start:number;end:number})=>a.start===b.start&&a.end===b.end;
 
@@ -30,8 +30,7 @@ export class FakeApifyReader {
   }
   // Private call sites use fixed GET paths only; never follow redirects, log bodies,
   // persist private identity fields or release a real provider credential.
-  async #get<T>(path:string,parse:(raw:string)=>T):Promise<Reading<T>|null>{
-    const at=this.clock();
+  async #get<T>(path:string,parse:(raw:string)=>T,at=this.clock()):Promise<Reading<T>|null>{
     if(!Number.isSafeInteger(at)||at<0)return null;
     try{
       const res=await fetch(this.#origin+path,{method:"GET",headers:{authorization:"Bearer synthetic-apify-token",accept:"application/json"},
@@ -53,7 +52,7 @@ export class FakeApifyReader {
   }
   async refresh():Promise<MonitorSnapshot>{
     const account=await this.#get("/v2/users/me",parseApifyIdentity);
-    if(account?.value!==this.identity)return empty();
+    if(!account||account.value!==this.identity)return empty();
     const snapshot=empty();
     const limits=await this.#get("/v2/users/me/limits",parseApifyLimits);
     if(limits&&inCycle(limits.value,limits.at))snapshot.limits=limits;
@@ -67,22 +66,24 @@ export class FakeApifyReader {
           runReadsComplete=true;
           for(const {op,run} of bindings){
             if(!safeId(op)||!safeId(run)){runReadsComplete=false;continue;}
-            const at=this.clock(),r=await this.#get("/v2/actor-runs/"+run,parseApifyRunCost);
+            const at=this.clock(),r=await this.#get("/v2/actor-runs/"+run,parseApifyRunCost,at);
             // DB validates actor, starter, timestamps, and immutable binding.
             if(r?.value.run===run){
               try{await this.store.apifyObserveRun(op,r.value,r.at);continue;}catch{/* record failed observation below */}
             }
-            try{await this.store.apifyObserveMissing(op,run,r?.at??at);}catch{runReadsComplete=false;}
+            try{await this.store.apifyObserveMissing(op,run,at);}catch{runReadsComplete=false;}
           }
         }
       }catch{runReadsComplete=false;}
     }
-    const monthly=await this.#get("/v2/users/me/usage/monthly",parseApifyMonthlyCost);
+    // Even a failed read is ordered by its start, so a late failure cannot mask a newer poll.
+    const monthlyAt=this.clock();
+    const monthly=await this.#get("/v2/users/me/usage/monthly",parseApifyMonthlyCost,monthlyAt);
     // Only trust an actual returned current cycle. A failed monthly read with known
     // limits cycle is persisted as unknown, never treated as zero or history-as-current.
     const current=monthly&&inCycle(monthly.value,monthly.at)?monthly:null;
-    const m=current??(snapshot.limits?{at:this.clock(),value:{start:snapshot.limits.value.start,end:snapshot.limits.value.end,cost:null}}:null);
-    if(!m||!inCycle(m.value,m.at))return snapshot;
+    const m=current??(snapshot.limits?{at:monthlyAt,value:{start:snapshot.limits.value.start,end:snapshot.limits.value.end,cost:null}}:null);
+    if(!m||!Number.isSafeInteger(m.at)||!inCycle(m.value,m.at))return snapshot;
     try{
       const result=await this.store.apifyObserveMonth(this.alias,m.value,m.at);
       if(result==="historical")return snapshot;
@@ -129,7 +130,8 @@ export function apifyMonitorRows(s:MonitorSnapshot,now:number):AtlasFeatureRow[]
   if(fresh(s.month,now)&&s.month.value.cost!==null){
     costs="Reported monthly usage: "+money(s.month.value.cost)+". Observed "+when(s.month.at)+".";
     const v=s.variance;
-    if(v&&v.read_at===String(s.month.at)){
+    // The limits read precedes every run lookup and bounds the age of the entire poll.
+    if(v&&v.read_at===String(s.month.at)&&fresh(s.limits,now)&&sameCycle(s.limits.value,s.month.value)){
       costs+=" Known same-cycle run subtotal: "+(v.known_run_usd===null?"unknown":money(v.known_run_usd))+
         "; partial difference: "+(v.variance_usd===null?"unknown":money(v.variance_usd))+". "+
         v.known_count+" known, "+v.unresolved_count+" unresolved, "+v.outside_count+" outside the cycle.";

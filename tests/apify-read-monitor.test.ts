@@ -12,12 +12,13 @@ const run=JSON.stringify({data:{id:"run1",actId:"actor1",userId:"starter-not-bil
 const identity='{"data":{"id":"billing1","proxy":{"password":"do-not-display"}}}';
 const servers:ReturnType<typeof createServer>[]=[];
 afterEach(async()=>{await Promise.all(servers.splice(0).map(s=>new Promise<void>(resolve=>{s.closeAllConnections();s.close(()=>resolve());})));});
-async function fake(overrides:Record<string,string|number|{redirect:string}>={}){
+async function fake(overrides:Record<string,string|number|{redirect:string}>={},onRequest?:(path:string)=>void){
   const requests:string[]=[];
   const paths:Record<string,string|number|{redirect:string}>={"/v2/users/me":identity,"/v2/users/me/limits":limits,
     "/v2/users/me/usage/monthly":month,"/v2/actor-runs/run1":run,...overrides};
   const server=createServer((req,res)=>{
     requests.push(req.method+" "+req.url);
+    onRequest?.(req.url??"");
     if(req.headers.authorization!=="Bearer synthetic-apify-token"||req.method!=="GET"){res.writeHead(403).end();return;}
     const response=paths[req.url??""]??404;
     if(typeof response==="number"){res.writeHead(response).end();return;}
@@ -60,6 +61,15 @@ describe("offline Apify monitor",()=>{
     const rows=apifyMonitorRows(await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>at).refresh(),at);
     expect(s.requests).toEqual(["GET /v2/users/me"]);expect(calls).toEqual([]);
     expect(rows.every(r=>r.forYou.includes("Unknown"))).toBe(true);
+  });
+  it("rejects missing or non-string account configuration before any request",async()=>{
+    const s=await fake({"/v2/users/me":401}),{db,calls}=store();
+    for(const value of [undefined,null,42,["billing1"]]){
+      const bad=value as unknown as string;
+      expect(()=>new FakeApifyReader(s.origin,bad,"alias1",db,()=>at)).toThrow();
+      expect(()=>new FakeApifyReader(s.origin,"billing1",bad,db,()=>at)).toThrow();
+    }
+    expect(s.requests).toEqual([]);expect(calls).toEqual([]);
   });
   it.each([403,404,429,500,'{"data":{"id":"run1","id":"run1"}}',run.replace('"id":"run1"','"id":"other"')])("failed run read %s marks unknown",async bad=>{
     const s=await fake({"/v2/actor-runs/run1":bad}),{db,calls}=store();
@@ -109,6 +119,37 @@ describe("offline Apify monitor",()=>{
     const x=await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>at).refresh();
     expect(calls).toContainEqual(["month","alias1",{start,end,cost:null},at]);
     expect(apifyMonitorRows(x,at)[1].forYou).toContain("Unknown");
+  });
+  it("timestamps failed reads at request start so a slow failure cannot replace newer usage",async()=>{
+    let tick=at,runStart=0,monthStart=0,newerRead=0;
+    const s=await fake({"/v2/actor-runs/run1":403,"/v2/users/me/usage/monthly":429},path=>{
+      if(path==="/v2/actor-runs/run1")runStart=tick;
+      if(path==="/v2/users/me/usage/monthly"){
+        monthStart=tick;
+        newerRead=++tick; // A second poll records usage while this response is pending.
+      }
+    });
+    const {db,calls}=store();
+    db.apifyObserveMonth=async(_alias,m,readAt)=>{
+      calls.push(["month",readAt,m.cost]);
+      return readAt<newerRead?"historical":"observed";
+    };
+    await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>++tick).refresh();
+    expect(calls).toContainEqual(["missing","op1","run1",runStart]);
+    expect(calls).toContainEqual(["month",monthStart,null]);
+    expect(calls.some(c=>c[0]==="variance")).toBe(false);
+  });
+  it("keeps a fresh monthly observation visible after the earlier run poll expires",async()=>{
+    const s=await fake(),{db}=store();
+    let tick=at-100;
+    db.apifyObserveRun=async()=>{tick=at;return "observed";};
+    const x=await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>tick).refresh();
+    expect(apifyMonitorRows(x,at-100+900000)[1].forYou).toContain("$7.98");
+    const rows=apifyMonitorRows(x,at-100+900001);
+    expect(rows[0].forYou).toContain("Unknown");
+    expect(rows[1].forYou).toContain("$8");
+    expect(rows[1].forYou).toContain("reconciliation unknown");
+    expect(rows[1].forYou).not.toContain("$7.98");
   });
   it("limits failure leaves headroom unknown, still shows independently observed account usage",async()=>{
     const s=await fake({"/v2/users/me/limits":403}),{db,calls}=store();
