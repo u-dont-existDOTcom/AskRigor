@@ -17,3 +17,21 @@ the account or the fact that the card was saved.
    scope, unrelated accounts, private and disabled saves. Verify that a
    background save still has no review side effect and the tool lists stay
    unchanged. Dossier publication has a separate permission and consent path.
+
+## Full dossier follow-up
+
+1. The live notice only authorizes public findings. Leave the ordinary
+   publisher and the accepted notices alone. Add a separate owner mode that
+   enables public reading and explicitly requested publication only. Bind
+   each decision to a live authenticated reviewer, a designated developer
+   account and the current version of that account's own dossier.
+2. Give the assistant an inspection step and a separate publication action
+   with the inspected digest. Never infer consent from sign-in, prior saves
+   or a background call. Preserve the same projection, checks, conflict
+   locks, erasure, history and pages. Keep private identifiers out of Git.
+3. Older records lack structured sample sizes and public declarations.
+   Recheck missing details from the sources. Preserve the original and
+   require a fresh privacy check on any completed revision before release.
+4. Check refusal cases, idempotency, PostgreSQL privileges, public rendering
+   and the full build. Confirm production availability and the public URL
+   separately. No public publication for other accounts under notice v6.
