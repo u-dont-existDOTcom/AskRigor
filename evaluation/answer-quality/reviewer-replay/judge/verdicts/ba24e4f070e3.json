@@ -1,0 +1,27 @@
+{
+  "blind_id": "ba24e4f070e3",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 6510,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the types differ a little on average but not enough to tell them apart in any one person, and the next sentences note the overlap and the need for a scan."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The shared signs and the hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) are listed separately before the per-type section 'The two types.'"
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart and that anyone with stroke symptoms needs emergency care straight away, and it stresses that the scan must come first."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

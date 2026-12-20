@@ -33,6 +33,13 @@ for historical checks only.
 
 ## Validation and release
 
+After a successful deploy, use the released checkout and copy only public receipts into a
+repository-local JSON file (see the [example inputs](../tests/release-record.test.ts)).
+Run `npx tsx scripts/release-record.mts --inputs .artifacts/release.json` once. Write the
+decisions, changes, quiet window, rollback, migrations, boundaries, other checks and follow-ups
+by hand at the markers. Add the roadmap entry or quiet date, then run
+`npx tsx scripts/release-record.mts --check <record>` on the printed path.
+
 The [PostgreSQL workflow](../.github/workflows/postgres-acceptance.yml) runs contributor access and
 dossier publications when a pull request or a push to `main` changes a listed path, including the
 workflow itself. To run both checks on any pull request, add the `postgres-acceptance` label.
@@ -50,6 +57,8 @@ The coordinator must create that label in the repository before it can be used.
   193a, 195a and 217b, advisory notes, material limits and the folded passing-answer panel
 - [Changes waiting for the next tool-list change](tool-list-changes-waiting.md): fixes that need the fixed tool list
   itself (owner answer 189a), with what holds meanwhile
+- [Study checks across passages and tables](reviewed-study-checks.md) covers reviewer-selected operands, exact locations, missing responses, rounding and the development-only setting.
+- [Table figures from named cells](table-facts.md) covers the development switch, percentage warnings, cell references, requested figures and limits. [Build plan](superpowers/plans/2026-12-10-table-facts-build-1.md).
 
 - `forum-outlier-and-reddit-retrieval-playbook.md`: source-checked operational reference for strict outcome/dose/duration admission of forum cases and portable ChatGPT-native-web / connected-scraper Reddit retrieval fallbacks. It is not a deployed protocol or a substitute for the canonical `FORUM_SIGNAL_MODULE.md`.
 
@@ -360,6 +369,7 @@ The coordinator must create that label in the repository before it can be used.
   or none (tables, flattened tables, a supplement, a figure image, an embedded instruction), two with a table in
   AskRigor's own one-line form, and three real papers whose published correction names a table error; blinded
   two-reader scoring; fixtures, keys and held-out cases in `evaluation/planted-errors/`.
+- [Long drafts and AskRigor’s own review, 9 December 2026](audits/2026-12-09-long-draft-review-test.md) compares how reviewers read six long answers and one reconstruction.
 - `audits/2026-10-21-owner-answers-125-137-production-release.md`: release of #350 (owner answers 125 to 137 and
   128b, the book-review item): HRP 20.6.28, Universal 20.5.45, the final check's serious-harm screen, the October
   ledger reset (145a), production acceptance and the plugin reinstall, and the owner regressions run with the
@@ -728,6 +738,8 @@ The coordinator must create that label in the repository before it can be used.
   approved Phase G host-scheduled deployment boundary
 
 ## Plans
+
+- [Optional analysis decision maps](superpowers/plans/2026-12-07-analysis-decision-map-prototype.md) and [draft status](state/2026-12-07-analysis-decision-map-prototype-CURRENT-STATE.md)
 
 - `WORK-QUEUE.md`: durable owner-facing future product and architecture
   questions; currently includes the cumulative living evidence repository

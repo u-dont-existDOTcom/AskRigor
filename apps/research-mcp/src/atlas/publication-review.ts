@@ -310,7 +310,7 @@ export class AtlasPublicationReview {
     return { ok: true, outcome: "publications_listed", publications, text: lines.join("\n") };
   }
 
-  /** Open cards whose marker says their account's card is published at its save, with no publication yet. */
+  /** Open cards missing a publication the save marker promised, even after a duplicate was adopted. */
   private async waitingToPublish(): Promise<string[] | null> {
     let open: Awaited<ReturnType<FindingsCardInbox["openCards"]>>;
     try {
@@ -319,16 +319,32 @@ export class AtlasPublicationReview {
       return null;
     }
     const marked = open.filter((card) => card.marks?.atlasPublish === true &&
-      card.marks.supervisorReviewRequired !== true && !isSetAside(card.labels))
-      .map(({ number }) => number);
-    if (marked.length === 0) return [];
-    const published = new Set<number>();
+      !card.marks.paidPrivate && card.marks.supervisorReviewRequired !== true && !isSetAside(card.labels));
+    const waiting: number[] = [];
     for (let start = 0; start < marked.length; start += 100) {
-      const rows = await this.deps.publications.inspect({ cardNumbers: marked.slice(start, start + 100), limit: 500 });
-      for (const row of rows) published.add(row.cardNumber);
+      const batch = marked.slice(start, start + 100);
+      const digests = batch.flatMap(({ record }) => record === undefined ? [] : [record.card_sha256]);
+      const rows = await this.deps.publications.publishedPositions(digests);
+      const published = new Set(rows.map((row) => `${row.cardSha256}:${row.findingNumber}`));
+      // A malformed record has no trustworthy digest. Keep the original number lookup only for those cards.
+      const unreadable = batch.filter(({ record }) => record === undefined).map(({ number }) => number);
+      const known = unreadable.length === 0 ? [] :
+        await this.deps.publications.inspect({ cardNumbers: unreadable, limit: 500 });
+      for (const { number, record } of batch) {
+        if (record === undefined) {
+          if (!known.some((row) => row.cardNumber === number)) waiting.push(number);
+          continue;
+        }
+        // The save marker already established eligibility. Exclude positions the save deliberately left out.
+        const { drafts } = planCardPublication({
+          record, setAside: false, route: { route: "owner", paidPrivate: false },
+        });
+        if (drafts.some(({ findingNumber }) => !published.has(`${record.card_sha256}:${findingNumber}`))) {
+          waiting.push(number);
+        }
+      }
     }
-    return marked.filter((number) => !published.has(number)).sort((left, right) => left - right)
-      .map(publicFindingsCardId);
+    return waiting.sort((left, right) => left - right).map(publicFindingsCardId);
   }
 
   // unpublish_finding -------------------------------------------------------------------------------------------------

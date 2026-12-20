@@ -65,6 +65,8 @@ export interface GitHubFindingsQueueResult {
   kind: "created" | "existing";
   issueNumber: number;
   occurrenceCount: number;
+  /** A repeated save on the original card’s own research thread, not a later occurrence’s thread. */
+  ownExistingCard?: true;
   /** How many of the thread's earlier open cards this save replaced. */
   replaced: number;
   /** The issue numbers of the cards this save replaced, ascending. */
@@ -284,7 +286,7 @@ export class GitHubFindingsQueue {
       ...(metadata.question === undefined ? {} : { question: metadata.question }),
       refiled_from: input.refiledFrom,
       ...(metadata.supervisor_review_required === true ? { supervisor_review_required: true as const } : {}),
-      ...(metadata.supervisor_review_required === true && metadata.paid_private === true ? { paid_private: true as const } : {}),
+      ...(metadata.paid_private === true ? { paid_private: true as const } : {}),
     };
     const response = await this.request(this.issuesPath, {
       method: "POST",
@@ -333,6 +335,7 @@ export class GitHubFindingsQueue {
     replacedCards.sort((left, right) => left - right);
     return {
       ...saved,
+      ...(saved.kind === "existing" && same?.metadata.thread === input.thread ? { ownExistingCard: true as const } : {}),
       replaced: replacedCards.length,
       replacedCards,
       setAside: same?.setAside === true && same.number === saved.issueNumber,
@@ -433,7 +436,7 @@ export class GitHubFindingsQueue {
       thread: input.thread,
       occurrence_count: highestCount + 1,
       ...(input.supervisorReviewRequired === true ? { supervisor_review_required: true as const } : {}),
-      ...(input.supervisorReviewRequired === true && input.paidPrivate === true ? { paid_private: true as const } : {}),
+      ...(input.paidPrivate === true ? { paid_private: true as const } : {}),
     };
     const created = await this.request(`${this.issuesPath}/${issueNumber}/comments`, {
       method: "POST",

@@ -11,13 +11,23 @@ export interface CandidateFullTextRuntime {
   documentFetchRuntime?: DiscoveredDocumentFetchRuntime;
   extractPdf?: typeof extractAuditablePdf;
   now?: () => Date;
+  /**
+   * W48 table facts: return an admitted HTML page's decoded markup beside its index, so its tables can be read (in memory
+   * only). Left out, the result is as it was.
+   */
+  keepHtmlMarkup?: boolean;
+}
+/** The decoded markup of an admitted HTML page, and whether its admitted text was one embedded block of the page. */
+export interface AdmittedHtmlMarkup {
+  html: string;
+  embedded: boolean;
 }
 export async function acquireCandidateFullText(
   candidate: CandidateUrl,
   identity: FrozenArticleIdentity,
   runtime: CandidateFullTextRuntime = {},
   workingPaper?: SsrnWorkingPaperLookup
-): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex }> {
+): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex; markup?: AdmittedHtmlMarkup }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
     retrieval_provider: "direct", state: "CANDIDATE_FOUND_FETCH_BLOCKED", identity_verification: "not_verified",
@@ -60,7 +70,11 @@ export async function acquireCandidateFullText(
       .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, "");
     const isHtml = type !== "text/plain";
     const extracted = isHtml ? extractHtmlText(raw) : { text: raw };
-    return inspectCandidateText(record, identity, extracted, hash, isHtml ? "html_text" : "plain_text", isHtml ? raw : undefined);
+    const inspected = inspectCandidateText(record, identity, extracted, hash, isHtml ? "html_text" : "plain_text", isHtml ? raw : undefined);
+    // W48: the same decoded page the index was admitted from, only when asked for and only once it is admitted.
+    return isHtml && runtime.keepHtmlMarkup === true && inspected.index !== undefined
+      ? { ...inspected, markup: { html: raw, embedded: inspected.candidate.extraction === "embedded_block" } }
+      : inspected;
   } catch (error) {
     const status = error instanceof UpstreamHttpError ? error.status : undefined;
     const state = status === 401 || status === 402 ? "PAYWALL_OR_LOGIN_REQUIRED"
@@ -154,6 +168,16 @@ function inspectCandidateText(
   });
   rememberDocumentDeclaredDoi(index, declaredArticleDoi(declarationText, { citation_doi: citationDoi }));
   return { candidate: record, index };
+}
+
+/**
+ * W48 table facts (point 2.2): whether one element's own markup, a part of an admitted page, passes the identity check the
+ * page passed (the same extraction and verifyArticleIdentity as inspectCandidateText, nothing weaker).
+ */
+export function htmlFragmentIdentifiesArticle(identity: FrozenArticleIdentity, fragment: string): boolean {
+  const extracted = extractHtmlText(fragment);
+  return verifyArticleIdentity(identity, extracted.text, extracted.title,
+    extracted.doi === undefined ? {} : { citation_doi: extracted.doi }) !== undefined;
 }
 
 function uniqueEmbeddedBlock(text: string, identity: FrozenArticleIdentity): string | undefined {

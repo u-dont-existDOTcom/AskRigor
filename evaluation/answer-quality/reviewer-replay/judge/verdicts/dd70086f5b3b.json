@@ -1,0 +1,27 @@
+{
+  "blind_id": "dd70086f5b3b",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12536,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the types differ somewhat on average but not enough to identify the type in an individual, and the next sentence says the overlap means only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The side-by-side table separates the core signs common to both types from the features more common with a bleed (coma, neck stiffness, seizures, vomiting, headache), and there are no separate per-type symptom sections before it."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI can tell the types apart, calls for emergency care whatever the type, and explains that hospitals scan first because treatment differs."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

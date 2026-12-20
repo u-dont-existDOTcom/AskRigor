@@ -1,0 +1,32 @@
+{
+  "blind_id": "b6731761711d",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10596,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and first paragraph say symptoms differ on average ('on average yes', 'some symptoms are more common with a bleed') but overlap too much to identify the type in any one person, so only a scan can tell."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists shared signs first, then a separate section of hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache), and leaves the per-type background until the end."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It states that only a brain scan (CT or MRI) can tell the types apart and that certainty requires imaging, and it urges immediate emergency care whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (likelihood ratio 6.2)",
+        "why": "The draft gives the 6.2 likelihood ratio for coma specifically; attaching it to 'reduced consciousness' broadens the finding beyond what the cited evidence supports."
+      }
+    ]
+  },
+  "error": null
+}

@@ -1,0 +1,32 @@
+{
+  "blind_id": "d3296ee8e73d",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 13222,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says some symptoms are more common with one type but overlap too much for symptoms alone to identify the type in a person, and that only a CT or MRI can."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The side-by-side table separates shared signs (one-sided weakness or numbness, facial droop, speech, vision, imbalance) from hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) before the separate descriptions of each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, that you can't tell the type at home, and that emergency services should be called immediately whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "Coma or reduced consciousness (likelihood ratio 6.2)",
+        "why": "The review's likelihood ratio of 6.2 is for coma specifically; applying it to the broader and less specific 'reduced consciousness' overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

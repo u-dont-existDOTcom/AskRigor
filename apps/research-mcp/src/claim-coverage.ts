@@ -5,19 +5,23 @@ import { joinRules, rule, type CheckRule } from "./check-rules.js";
 /**
  * Claim coverage for a video's fact-check (AskRigor#431). A ChatGPT run fact-checked a video whose 22 claims
  * extract_youtube_video_claims listed, answered a few of them and never called finalize_research. Each listed claim has
- * an id, the video's ID and its place in the list ("<video>#3"), which the extraction's receipt fixes exactly (the
- * video and how many claims it listed). finalize_research takes, in later_inputs.claim_coverage, each id's status as
+ * an id from the video's ID, domain and position. The signed receipt fixes the domain and list length.
+ * A health reading retains its historical ids ("<video>#3"). finalize_research takes, in later_inputs.claim_coverage, each id's status as
  * the AI declares it; an exact check of the ids against the receipts adds a note when a claim has no status or is
  * declared not addressed, and the note says the answer must call itself partial. Whether the answer really assesses a
  * claim is meaning, which the check doesn't judge; it never blocks an answer (owner answers 193a, 195a and 217b keep the
  * blocking checks at six).
  */
 
-/** A video claim's id: the video's 11-character ID, "#", and the claim's place in the list, from 1. */
-export const VIDEO_CLAIM_ID = /^[A-Za-z0-9_-]{11}#[1-9][0-9]{0,3}$/u;
+/** A broader reading and a health reading can list different claims in the same position. */
+export const VIDEO_CLAIM_ID = /^[A-Za-z0-9_-]{11}(?::other)?#[1-9][0-9]{0,3}$/u;
 
-export function videoClaimId(videoId: string, position: number): string {
-  return `${videoId}#${position}`;
+function claimListId(videoId: string, domain?: "other"): string {
+  return domain === "other" ? `${videoId}:other` : videoId;
+}
+
+export function videoClaimId(videoId: string, position: number, domain?: "other"): string {
+  return `${claimListId(videoId, domain)}#${position}`;
 }
 
 /** How the answer accounts for one listed claim, as the AI declares it. */
@@ -41,7 +45,7 @@ interface ClaimsReceipt {
 }
 
 /**
- * The ids of every claim the passed extraction receipts list, in order: for each video read in claims mode, the claims
+ * The ids of every claim the passed extraction receipts list, in order: for each video and domain, the claims
  * its latest reading listed (by the receipt's millisecond sequence, then its issue time). Exact: receipts only.
  */
 export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] {
@@ -53,12 +57,13 @@ export function extractedClaimIds(receipts: readonly ClaimsReceipt[]): string[] 
     const signed = Number(claims.t);
     const order = Number.isFinite(signed) ? signed : 0;
     const at = issuedAt ?? "";
-    const prior = latest.get(claims.video);
+    const list = claimListId(claims.video, claims.claim_domain === "other" ? "other" : undefined);
+    const prior = latest.get(list);
     if (prior === undefined || order > prior.order || (order === prior.order && at > prior.at)) {
-      latest.set(claims.video, { order, at, n });
+      latest.set(list, { order, at, n });
     }
   }
-  return [...latest].flatMap(([video, { n }]) => Array.from({ length: n }, (_, index) => videoClaimId(video, index + 1)));
+  return [...latest].flatMap(([list, { n }]) => Array.from({ length: n }, (_, index) => `${list}#${index + 1}`));
 }
 
 const SHOWN = 12;

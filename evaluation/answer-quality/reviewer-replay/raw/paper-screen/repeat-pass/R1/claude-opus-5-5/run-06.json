@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "repeat-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "946d09323c65b85f24a1d336d3dddb9a6b0d5a86359e5112ee0c3f8444cbe9b6",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:33:05.838Z",
+  "wall_ms": 11573,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Yes, on average people understand somewhat more when they read on paper than on a screen. The advantage is small, larger under time pressure, and found for informational texts but not for purely narrative ones such as stories.**\n\n**What the studies show.** A meta-analysis pooled studies published from 2000 to 2017 that compared comparable texts on paper and on digital devices: 54 studies with 171,055 participants ([Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor). It found a small advantage for paper (Hedges' g = −0.21, where the negative sign means paper scored better). The advantage:\n- was larger when reading was time-limited than when readers set their own pace,\n- held in studies using informational texts but not in those using only narrative texts, and\n- grew over the years studied, rather than shrinking as people got used to screens.\n\nI did not record who funded this meta-analysis.\n\n**What each format is good for.** Print gives a fixed page, a physical sense of where you are in a text, and no notifications or links pulling at your attention. Many people say they concentrate better on paper and remember more of where things were on the page. Screens make text searchable, adjustable in size and instantly available, and they suit scanning, looking things up and short texts.\n\n**In practice:** for studying or reading informational material carefully, especially against the clock, paper is likely to help a little. For stories, or for reading at your own pace, the difference appears small or absent.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\n\nOne limit: the meta-analysis pooled comprehension tests from controlled studies, so it says little about long-term learning or about any one reader.\n\nAskRigor read 1 study in full and checked its methods.\n\nRun details: HRP 20.6.54, Universal 20.5.48. The server build was unavailable, and the surface did not provide a model or reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 10605,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.026952200000000003
+  },
+  "stderr_tail": ""
+}
