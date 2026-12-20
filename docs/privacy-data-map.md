@@ -3135,6 +3135,45 @@ command-line tool only where the person has authorized that provider to see thes
 between the person's AI and the other company: AskRigor neither sees nor controls it, and that company's own terms
 apply to it. The second reader is not given the first reader's diagnosis or proposed fix.
 
+## No per-account call counts, and ASKRIGOR_OWN_AI_PLANNER dev (draft #650)
+
+**No per-account call counts.** AskRigor's own planning call and its review of a draft no longer count calls per
+account, in any mode. In the two rows above, the number of calls per account and day
+(`ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS`, `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS`) and each account's
+count under a digest of its key no longer apply: their state files hold the UTC day and the day's spend in USD only,
+beneath the same daily caps. A state file written before, with counts by account, still loads with its spend, and its
+counts are dropped at the next write.
+
+**ASKRIGOR_OWN_AI_PLANNER.** With `off`, the default, the rows above apply as they say. With `trial`, a development
+account's own test window chooses who plans its research: its own AI (`own_ai`), or AskRigor's own planning call
+(`paid`), which sends what the planning call's row above says. These are the two arms of the owner's blind comparison.
+With `dev`, for development accounts only:
+
+- **Planning:** the app that sends the call (or an authenticated local Claude, Codex or Gemini CLI, where that app's
+  environment has one) receives the planning rubric and schema, makes the screen and the plan itself, and submits
+  `own_ai_plan` with the signed registration receipt. AskRigor checks the plan's structure, its declarations and the
+  receipt. The server sends nothing of the question, the quick answer or the plan to Anthropic for it, makes no paid
+  model API call for it and does not fall back to one. There is no first look on development accounts, since only
+  AskRigor's own planning call makes one.
+- **Final AI readings:** a development account's final check leaves the review of the draft, the second reading and the
+  meaning judge to the app that sends the call, as a call marked `later_inputs.ai_readings` `"caller"` does (owner
+  answer 310a): AskRigor still receives the draft and the declarations for its rule checks and receipts, and sends the
+  draft to no model for these readings. On the Gemini route the readings run as the rows above say.
+- **Inside the apps:** in ChatGPT or Claude with the plugin, the server cannot reach a command-line AI on the owner's
+  laptop. There, "caller-owned readings" means the AI that wrote the draft also reviews it, and AskRigor's own reviewer,
+  second reading and meaning judge no longer run on developer accounts.
+- **Unchanged:** AskRigor's rule checks, receipts and the published tool list.
+
+### Caller-owned learn-mode history (ASKRIGOR_OWN_AI_PLANNER dev)
+
+With `dev`, learn mode stays available to development accounts, off by default. When the account turns it on,
+AskRigor reads that account's newest 20 menu choices and reasons from the research-access store and puts them in the
+planning request it gives the account's own AI, as preference context, not as evidence or as instructions over the
+rubric. The exact history is bound into the signed registration's digest: if it changes before the plan is submitted,
+the earlier registration no longer validates, and a new one is needed. While learn mode is off, no history is read or
+sent, and turning it off deletes the stored choices. AskRigor sends this history to no model API. With `off` or
+`trial`, learn mode is as the row "Learn mode" above says.
+
 ### Shared planning and review budgets (draft #650)
 
 The planner and reviewer retain the UTC day and shared amount spent or reserved.

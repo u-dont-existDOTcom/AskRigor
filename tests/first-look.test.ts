@@ -35,6 +35,7 @@ import {
 import { FULL_RESEARCH_PENDING_REQUEST } from "../apps/research-mcp/src/full-research.js";
 import { FULL_PROTOCOL_INSPECT } from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { OWN_AI_REGISTER, OWN_AI_REGISTER_DEV } from "../apps/research-mcp/src/own-ai-planner.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { manageResearchAccessRuntimeOutputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import * as researchReceipts from "../apps/research-mcp/src/research-receipts.js";
@@ -57,6 +58,7 @@ import {
   type ResearchPlannerCall,
   type ResearchPlannerSource,
 } from "../apps/research-mcp/src/research-planner.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
 
 afterEach(() => {
@@ -493,6 +495,43 @@ function withoutReceipts(result: Result): unknown {
   return JSON.parse(JSON.stringify(result).replace(/rr1~[A-Za-z0-9_~.=%+,!*'()-]+/gu, "<receipt>"));
 }
 
+// The fix round of draft #650, point 3b: the first look does not end silently. With ASKRIGOR_OWN_AI_PLANNER off, or
+// trial with no window or the paid arm, AskRigor's own planning call makes the first look as before; with dev, a dev
+// account's own AI plans, so there is no first look: the result is the planning request for the account's own AI. No
+// test seam: the switch is read as the server reads it.
+describe("the first look under ASKRIGOR_OWN_AI_PLANNER (draft #650, point 3b)", () => {
+  it("gives the planned first look with the switch off or trial, and the caller's planning request with dev", async () => {
+    for (const [mode, window, firstLook] of [[undefined, undefined, true], ["off", undefined, true],
+      ["trial", undefined, true], ["trial", false, true], ["trial", true, false], ["dev", undefined, false]] as const) {
+      const label = `${String(mode)} ${String(window)}`;
+      vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+      const memory = memoryPlanner(() => firstLookPlan());
+      const { call } = await tool("enabled", memory.planner, { researchTrialWindows: createResearchTrialWindows() });
+      if (window !== undefined) {
+        const opened = await call({ action: "set_research_trial", later_inputs: { researchTrial: {
+          claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30, ownAiPlanner: window } } });
+        expect(opened.isError, label).not.toBe(true);
+      }
+      const result = await call(register);
+      expect(result.isError, words(result)).not.toBe(true);
+      const content = result.structuredContent as Record<string, unknown>;
+      if (firstLook) {
+        expect(memory.sources.map((source) => source.firstLook === true), label).toEqual([true]);
+        expect(content.research_plan, label).toMatchObject({ source: "askrigor_planning_call", lane: "first_look" });
+        expect(content.next_step, label).toBe(TEXT_B_NEXT_STEP);
+        expect(content, label).not.toHaveProperty("own_ai_planner");
+      } else {
+        expect(memory.sources, label).toEqual([]);
+        expect(content, label).not.toHaveProperty("research_plan");
+        expect(content, label).toMatchObject({ planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
+          own_ai_planner: expect.any(Object) });
+        expect(words(result), label).not.toContain(FIRST_LOOK_LINE);
+        expect(String(content.next_step), label).toContain(mode === "dev" ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER);
+      }
+    }
+  });
+});
+
 describe("register_plain_answer in lane first_look (text B)", () => {
   it("hands over the first look and nothing of the research", async () => {
     const { call } = await tool("enabled", memoryPlanner(() => firstLookPlan()).planner);
@@ -628,6 +667,8 @@ describe("register_plain_answer when the planning call was not used (owner answe
     expect(words(on).includes(FULL_RESEARCH_PENDING_REQUEST)).toBe(authorized);
   });
 
+  // The per-account call ceiling is retired (draft #650), so its reason, account_limit, is gone; the shared day's budget
+  // is the one limit left, and it is a case here as before.
   const reasons = ["error", "timeout", "refusal", "unreadable", "daily_budget"] as const;
   const cases: Array<[string, () => ResearchPlanner | undefined, typeof reasons[number]?]> = [
     ["not configured", () => undefined],

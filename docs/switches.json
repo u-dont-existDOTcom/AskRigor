@@ -390,10 +390,11 @@
       "setting": "ASKRIGOR_OWN_AI_PLANNER",
       "modes": [
         "off",
-        "trial"
+        "trial",
+        "dev"
       ],
       "who": "dev",
-      "gates": "Inside a dev account's own test window, the person's AI can submit the research plan itself instead of AskRigor's paid planning call, for a comparison.",
+      "gates": "In trial, a development account can compare plans in a timed window. In dev, its own AI plans without a server first look and performs the three AI readings outside Gemini. Off preserves server planning.",
       "owner_answer": "Approved for building 30 Nov 2026; release, switching it on and running the comparison each need the owner's yes (docs/design-decisions/spending.md#own-ai-planner-trial)",
       "since": null,
       "finished": "untested",
@@ -403,6 +404,7 @@
       "note": "Released off on 2 Dec 2026 (docs/audits/2026-12-02-owner-answer-460a-production-release.md#switched-off).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_OWN_AI_PLANNER",
+        "apps/research-mcp/src/atlas/account-features.ts#callerOwnedAi",
         "apps/research-mcp/src/register-tools.ts#ownAiPlannerFor",
         "apps/research-mcp/src/research-contributor-access-tool.ts#trialArm",
         "apps/research-mcp/src/research-contributor-access-tool.ts#ownAi",

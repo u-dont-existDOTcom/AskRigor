@@ -1,5 +1,15 @@
 # Reciprocal research access and contribution proposals
 
+> **ASKRIGOR_OWN_AI_PLANNER (draft #650):** `off`, the default, leaves the sections below as they are. `trial` lets a
+> development account's own test window choose who plans: its own AI or AskRigor's paid planning call, the two arms of
+> the owner's blind comparison (owner answer 494a, 10 December 2026). `dev` has every development account's own AI make
+> its plan and its final check's three AI readings (except on the Gemini route), with no paid model API call and no
+> fallback to one; it ends the first look on development accounts. In ChatGPT or Claude with the plugin, the server
+> cannot reach a command-line AI on the owner's laptop. There, "caller-owned readings" means the AI that wrote the
+> draft also reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer
+> accounts. In every mode, AskRigor's planning call and review of a draft keep no per-account daily call limit; their
+> shared daily USD caps stay.
+
 Status: implementation contract for the 2026-09-01 vertical slice
 
 ## Product rule
@@ -1782,3 +1792,11 @@ The scheduler release evidence is in
 `audits/2026-09-01-promotion-scheduler-production-release.md` and its machine
 JSON. It does not alter scientific review, proposal contents, or canonical
 writer semantics.
+
+## Learn mode with ASKRIGOR_OWN_AI_PLANNER dev
+
+With `dev`, learn mode stays available to development accounts, off by default. When it is on, the newest 20 menu
+choices and reasons of the account go in the planning request AskRigor gives the account's own AI, as preference
+context. The exact history is bound into the signed registration's digest, so a changed history invalidates a
+registration given before it. Turning learn mode off deletes the stored choices, and no history is read or sent while
+it is off. With `off` or `trial`, learn mode is as owner answer 303a describes above.

@@ -96,6 +96,7 @@ import {
   COULD_CHANGE,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
+  LEARN_MODE_ON_OWN_AI,
   LEARN_MODE_UNAVAILABLE,
   MENU_PLACEHOLDERS,
   PERSON_ANSWER_DECLARED,
@@ -154,8 +155,8 @@ import { discoverySearchSchema } from "./open-discovery.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
 import {
-  OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REPAIR, checkedOwnAiPlan, ownAiAdditionsGiven,
-  ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
+  OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REGISTER_DEV, OWN_AI_REPAIR,
+  checkedOwnAiPlan, ownAiAdditionsGiven, ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
 } from "./own-ai-planner.js";
 import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
@@ -991,7 +992,7 @@ function plannerTrialArm(options: ResearchContributorToolOptions, accountKey: st
 function additionsWindowOpen(options: ResearchContributorToolOptions, accountKey: string, devAccount: boolean): boolean {
   // switch: own-ai-plan-additions, own-ai-planner
   const trial = devAccount ? options.researchTrial?.() : undefined;
-  return trial !== undefined && ownAiPlanAdditionsTrial(trial.modes, trial.windows.window(accountKey));
+  return trial?.modes.ownAiPlanner === "trial" && ownAiPlanAdditionsTrial(trial.modes, trial.windows.window(accountKey));
 }
 
 /**
@@ -1005,6 +1006,15 @@ function plannerAdditions(options: ResearchContributorToolOptions, accountKey: s
   const planner = options.researchPlanner?.();
   return { planner: planner?.enabled === true && planner.addToPlan !== undefined &&
     planner.pausedUntil?.(accountKey) === undefined ? planner : undefined };
+}
+
+/**
+ * ASKRIGOR_OWN_AI_PLANNER dev (config.ts): a dev account's own AI always plans, with no paid planning call and no window.
+ * Mode trial's own_ai arm is not this: it stays the comparison's arm as designed.
+ */
+function ownAiAlways(options: ResearchContributorToolOptions, devAccount: boolean): boolean {
+  // switch: own-ai-planner
+  return devFeatureEnabled(devAccount, () => options.researchTrial?.()?.modes.ownAiPlanner === "dev");
 }
 
 const NOTICE_QUESTION = "Do you accept the terms so I can use AskRigor? Here are the terms:";
@@ -1565,8 +1575,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         return ownerPointerResult(options.askrigorHolds, parsed.ownerPointer!);
       }
       if (parsed.action === "register_plain_answer") {
-        // Owner answer 298b: on a dev account, AskRigor's own planning call makes the plan. Any other account's
-        // later_inputs.asked is read only for the YouTube videos the person named (owner answer 307b), and not kept.
+        // Owner answer 298b: on a dev account, AskRigor's own planning call makes the plan, unless ASKRIGOR_OWN_AI_PLANNER
+        // gives it to the account's own AI (the trial's own_ai arm, or dev). Any other account's later_inputs.asked is
+        // read only for the YouTube videos the person named (owner answer 307b), and not kept.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
         // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, named-question, same-depth, health-declaration
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
@@ -1615,8 +1626,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           trialArm === undefined ? undefined : {
             arm: trialArm, submission: parsed.own_ai_plan, latest,
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
-            // Owner answer 497b: the third arm, only with the own-AI arm on this account's own window.
-            ...(trialArm === "own_ai" ? { additions: plannerAdditions(options, accountKey, devAccount) } : {}),
+            // Owner answer 497b: only the trial's third arm can use paid additions. Dev ignores any old window.
+            ...(ownAiAlways(options, devAccount) ? { always: true as const }
+              : trialArm === "own_ai" ? { additions: plannerAdditions(options, accountKey, devAccount) } : {}),
           },
           fullResearchAuthorized(parsed.asked, parsed.full_research_authorization),
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
@@ -1625,14 +1637,16 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           health);
       }
       if (parsed.action === "set_research_steering") {
-        // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
-        // pause (owner answer 395b) leaves the setting free: it is a setting kept for later, not a use of the call.
-        // switch: learn-mode
+        // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on, or while
+        // ASKRIGOR_OWN_AI_PLANNER dev has the account's own AI plan (its planning request then carries the choices). A test
+        // round's pause (owner answer 395b) leaves the setting free: it is a setting kept for later, not a use of the call.
+        // switch: learn-mode, own-ai-planner
         const devAccount = isDevAccount(options.service.accountKeyForSubject(auth.subject),
           options.devAccountKeys?.() ?? new Set());
         return await setResearchSteering(options.service, auth.subject, parsed.researchSteering!, devAccount,
-          // switch: learn-mode
-          devFeatureEnabled(devAccount, () => options.researchPlanner?.()?.enabled === true));
+          // switch: learn-mode, own-ai-planner
+          devFeatureEnabled(devAccount, () => ownAiAlways(options, devAccount) || options.researchPlanner?.()?.enabled === true),
+          ownAiAlways(options, devAccount));
       }
       if (parsed.action === "plan_research") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
@@ -1640,10 +1654,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         // Owner answer 303a: on a dev account while AskRigor's own planning call is on, the menu names learn mode, and a
         // call that carries the person's answer is kept while learn mode is on; not while a test round has paused the
-        // call (owner answer 395b).
-        const learning = activePlanner(options, accountKey, devAccount) !== undefined
-          ? { log: options.log ?? defaultLog, active: () => activePlanner(options, accountKey, devAccount) !== undefined }
-          : undefined;
+        // call (owner answer 395b). With ASKRIGOR_OWN_AI_PLANNER dev the same holds while the account's own AI plans.
+        const learningNow = () => ownAiAlways(options, devAccount) ||
+          activePlanner(options, accountKey, devAccount) !== undefined;
+        const learning = learningNow() ? { log: options.log ?? defaultLog, active: learningNow } : undefined;
         // Owner answer 395b: while a test round has paused this dev account's call, a light lane, which AskRigor's own
         // plan alone sets, is not honoured: a menu handed over before the pause goes as research (Codex's recheck).
         // switch: planner-pause
@@ -1720,6 +1734,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             "window of its research; this account is not listed, so nothing was changed.");
         }
         const trial = options.researchTrial?.();
+        // ASKRIGOR_OWN_AI_PLANNER dev: no window chooses who plans, so a window that asks says why, even when no other
+        // switch is in trial mode.
+        if (parsed.researchTrial?.ownAiPlanner !== undefined && trial?.modes.ownAiPlanner === "dev") {
+          return accessError("invalid_request", "Planning by the account's own AI is on for every dev account on this " +
+            "server (ASKRIGOR_OWN_AI_PLANNER dev), so a test window cannot change it; nothing was changed.");
+        }
         if (trial === undefined || !trialOffered(trial.modes)) {
           return {
             content: [{ type: "text", text: TRIAL_OFF_NOTHING_CHANGED }],
@@ -1902,7 +1922,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
             roleMessage +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
-            (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
+            (learnMode === undefined ? ""
+              : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept, ownAiAlways(options, devAccount))}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
             (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${SAFETY_LIMITS_INSPECT_SENTENCE}` : "") +
             (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
@@ -2118,7 +2139,8 @@ async function registerPlainAnswer(
   hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown },
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
-  trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean;
+  // W13: who plans (the trial's arm), the caller's plan when it sends one, and always when ASKRIGOR_OWN_AI_PLANNER is dev.
+  trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean; always?: true;
     // Owner answer 497b (plan-additions.ts): present in the trial's third arm, with the paid planner that adds, if any.
     additions?: { planner: ResearchPlanner | undefined } | undefined },
   fullResearch = false,
@@ -2145,9 +2167,23 @@ async function registerPlainAnswer(
   });
   if (problems.length > 0) return rejectedPlainAnswer(problems);
   const ownAi = trial?.arm === "own_ai";
+  // ASKRIGOR_OWN_AI_PLANNER dev: the account's own AI always plans. The trial's own_ai arm keeps its request as designed.
+  const ownAiAlways = ownAi && trial.always === true;
   const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth };
+  // Owner answer 303a: with learn mode on, AskRigor's own planning call gets the account's own earlier menu choices; a
+  // history that cannot be read is none. With ASKRIGOR_OWN_AI_PLANNER dev, the account's own AI's planning request
+  // carries them instead, and the registration's digest binds them, so a changed history needs a new registration.
+  // With learn mode off, no history is read or sent.
+  const choices = (ownAiAlways || planning !== undefined) && account.steering.learnMenuChoices
+    ? await service.menuChoices(account.accountKey).catch(() => []) : [];
+  const menuHistory = menuHistoryOf(choices, Date.now());
+  // Display elapsed days, but sign stable choice times. A day boundary does not change the person's preferences.
+  const historyBinding = ownAiAlways ? choices.map(({ chosenAt }, i) => ({
+    ...menuHistory[i], chosenAt, days_ago: undefined,
+  })) : undefined;
   // The submission repeats the inputs registered before the AI screened. No plan or input text is stored here.
-  const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules, [plainAnswer, personWords, trial.latest, framing]) : undefined;
+  const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules,
+    [plainAnswer, personWords, trial.latest, framing, ...(ownAiAlways ? [historyBinding] : [])]) : undefined;
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
   if (ownAi && trial.submission !== undefined) {
@@ -2236,10 +2272,6 @@ async function registerPlainAnswer(
     (account.note ? NOTE_ON : NOTE_OFF) + (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "");
   // Owner answer 298b: AskRigor's own planning call, for a dev account, once the plain answer is signed. It never
   // stops the registration: without a plan, the result is the one every account gets, with one sentence on why.
-  // Owner answer 303a: with learn mode on, it also gets the account's own earlier menu choices; a history that cannot be
-  // read is none.
-  const menuHistory = planning === undefined || !account.steering.learnMenuChoices ? []
-    : menuHistoryOf(await service.menuChoices(account.accountKey).catch(() => []), Date.now());
   // What AskRigor already holds is read while the plan is made, so it adds no wait; it never fails a registration.
   const holding = heldFor(holds, plainAnswer.researchTarget).catch(() => undefined);
   let controlMeasurement: ResearchPlannerCall | undefined;
@@ -2270,7 +2302,8 @@ async function registerPlainAnswer(
   const outlined = plan === undefined;
   const notUsed = notPlanned === undefined ? undefined
     : plannerNotUsedSentence(notPlanned.reason);
-  // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too.
+  // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too. Only the shared
+  // daily budget is one now: the per-account call ceiling is retired.
   const limitReached = notPlanned?.reason === "daily_budget";
   // Owner answer 412a: what becomes of HRP's core here when the result does not carry it. Nothing for a plain look-up (lane
   // aside or light), as without it; a word when the AI says this conversation holds it, or that it comes with the next
@@ -2306,7 +2339,9 @@ async function registerPlainAnswer(
   const selected = improved?.menu ?? plan;
   const made = selected === undefined ? undefined : { ...selected, later_inputs: { researchMenu: selected.menuFor(given) },
     ...(ownAi ? { ownAi: true as const } : {}) };
-  const request = plannerTrial?.status === "pending" && !omitTrialRequest ? ownAiPlannerRequest(plannerRules, given) : undefined;
+  const request = plannerTrial?.status === "pending" && !omitTrialRequest
+    ? ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined) : undefined;
+  const ownAiRegister = ownAiAlways ? OWN_AI_REGISTER_DEV : OWN_AI_REGISTER;
   const isFallback = callerFallback || omitTrialRequest;
   const trialFields = plannerTrial === undefined ? {} : {
     planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : review === undefined
@@ -2318,7 +2353,7 @@ async function registerPlainAnswer(
     : coreElsewhereSaid(status, plain);
   const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
-  const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
+  const firstStep = request !== undefined ? ownAiRegister : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
     : framingGuidance(account.steering, framing, accounting, plain);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
@@ -2384,7 +2419,7 @@ async function registerPlainAnswer(
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
-      next_step: `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
+      next_step: `${(request !== undefined ? ownAiRegister : made !== undefined ? plannedNextStep(framing, made)
         : `${framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
@@ -2735,9 +2770,10 @@ function plannedMenu(
 
 /**
  * Changes the account's research style when the person asks (owner answer 279a); only the choice is stored. Learn mode
- * (owner answer 303a) is turned on only for a dev account while AskRigor's own planning call is on
- * (learnModeAvailable); any other call that turns it on is refused whole, its other settings too, with nothing kept
- * or changed. Turning it off is never refused, since it deletes what was kept.
+ * (owner answer 303a) is turned on only for a dev account while AskRigor's own planning call is on, or while
+ * ASKRIGOR_OWN_AI_PLANNER dev has the account's own AI plan (learnModeAvailable; ownAi says which, for its words); any
+ * other call that turns it on is refused whole, its other settings too, with nothing kept or changed. Turning it off is
+ * never refused, since it deletes what was kept.
  */
 async function setResearchSteering(
   service: ResearchContributorAccessService,
@@ -2745,6 +2781,7 @@ async function setResearchSteering(
   change: ResearchSteeringInput,
   devAccount = false,
   learnModeAvailable = false,
+  ownAi = false,
 ): Promise<CallToolResult> {
   const style = change.style !== undefined || change.checkBackMinutes !== undefined ||
     change.adjustmentDetail !== undefined;
@@ -2752,8 +2789,9 @@ async function setResearchSteering(
     return accessError("invalid_request", "later_inputs.researchSteering needs at least one of style, " +
       "checkBackMinutes and adjustmentDetail.");
   }
-  // Turning learn mode on needs a dev account with the planning call on. Turning it off never does: it deletes what
-  // was kept, and an account taken off the list, or one whose planning call was switched off, must still be able to.
+  // Turning learn mode on needs a dev account with the planning call on, or whose own AI plans (dev). Turning it off
+  // never does: it deletes what was kept, and an account taken off the list, or one whose planning call was switched
+  // off, must still be able to.
   if (change.learnMenuChoices === true && !learnModeAvailable) return learnModeUnavailable();
   // Turning learn mode off is done by itself, for an account in any state (forgetMenuChoices): revoked access must
   // not keep a person from deleting what was kept. Whatever else the call sets still needs active access, after it.
@@ -2765,7 +2803,8 @@ async function setResearchSteering(
   const text = [
     ...(style ? [`${steeringSentence(steering!)} This applies to this account's research until the person changes it.`]
       : []),
-    ...(learnMenuChoices === undefined ? [] : [learnMenuChoices ? LEARN_MODE_ON : LEARN_MODE_OFF]),
+    ...(learnMenuChoices === undefined ? []
+      : [learnMenuChoices ? ownAi ? LEARN_MODE_ON_OWN_AI : LEARN_MODE_ON : LEARN_MODE_OFF]),
   ].join(" ");
   return {
     content: [{ type: "text", text }],
@@ -3024,8 +3063,9 @@ async function planResearchAction(
   // 12 Nov 2026: an ask hands over the "you decide" call ready to copy, in its text and as a runtime field, with
   // person_answered's placeholder in it, so the call copied as it is asks again.
   const youDecide = youDecideLaterInputs(plan, result);
-  // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, and a call that carries
-  // the person's answer is kept while learn mode is on (menuChoiceOf decides whether it does), after the result.
+  // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, or while its own AI plans
+  // (ASKRIGOR_OWN_AI_PLANNER dev), and a call that carries the person's answer is kept while learn mode is on
+  // (menuChoiceOf decides whether it does), after the result.
   const learnMode = learningNow === undefined ? undefined : account.steering.learnMenuChoices;
   // Not a choice on a menu whose claims the call dropped, when a task of it is detail: the menu shown may have recommended
   // that task for a claim it covers, so what the person chose among can't be told.

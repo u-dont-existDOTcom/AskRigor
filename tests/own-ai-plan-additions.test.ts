@@ -517,7 +517,8 @@ describe("the paid planner's addition request (owner answer 497b)", () => {
 
 describe("waiting for the addition request (owner answer 497b)", () => {
   const plannerWith = (addToPlan: ResearchPlanner["addToPlan"]): ResearchPlanner =>
-    ({ enabled: true, dailyCapUsd: 3, plan: async () => { throw new Error("unused"); }, addToPlan });
+    ({ enabled: true, dailyCapUsd: 3, lane: async () => undefined,
+      plan: async () => { throw new Error("unused"); }, addToPlan });
 
   it("goes on without additions whatever the planner does, and passes on what it gives", async () => {
     expect(await additionsWithin(undefined, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("off"));
@@ -581,7 +582,7 @@ function memoryPlanner(additions: (source: ResearchPlannerSource, plan: Research
   const plans: ResearchPlannerSource[] = [];
   const adds: Array<{ source: ResearchPlannerSource; plan: ResearchPlan; accountKey: string }> = [];
   const planner: ResearchPlanner = {
-    enabled: true, dailyCapUsd: 3,
+    enabled: true, dailyCapUsd: 3, lane: async () => undefined,
     plan: async (source) => {
       plans.push(source);
       return { planning: { status: "planned", plan: researchPlanOf({ ...SUBMITTED.reply }, 1)! }, cached: false,
@@ -692,7 +693,11 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     const refused = await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
     expect(refused.isError).toBe(true);
     const plain = await call(registration);
-    expect(plain.structuredContent).not.toHaveProperty("planner_trial");
+    if (mode === "dev") {
+      expect(plain.structuredContent).toMatchObject({ planner_trial: { source: "caller", status: "pending", cost_usd: 0 } });
+    } else {
+      expect(plain.structuredContent).not.toHaveProperty("planner_trial");
+    }
     expect(memory.adds).toHaveLength(0);
   });
 

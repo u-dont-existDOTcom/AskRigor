@@ -171,7 +171,7 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * names (a read-only mounted secret, never the runtime environment). Paid from the owner's monthly Claude API credit
  * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD shared by every
  * account; the per-account calls a day are retired (draft #650). ASKRIGOR_OWN_AI_PLANNER (config.ts) decides whether a
- * dev account's own AI plans instead: in the trial's own_ai arm. AskRigor stores nothing it sends or
+ * dev account's own AI plans instead: in the trial's own_ai arm, or always with dev. AskRigor stores nothing it sends or
  * receives here: a plan lives for an hour in process memory, for the same account's same words, and the day's spend is a
  * number in process memory. With learn mode (owner answer 303a) the call also reads the account's own earlier menu
  * choices; the hour's plan stays the plan for the same words whatever is chosen meanwhile, so a research under way keeps

@@ -15,6 +15,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import {
+  CALLER_READINGS_IN_APPS,
   atlasFeatureRows,
   atlasServerFeaturesFromEnv,
   devOnlyFeaturesFromRegistry,
@@ -68,7 +69,7 @@ const SERVER: AtlasServerFeatures = {
   gemini: true,
   aiBudgetLeftNanoUsd: 30_000_000_000,
   videoSecondsLeft: 20_000,
-  meaningJudge: { on: true, dailyCapUsd: 3 }, researchPlanner: { on: false, dailyCapUsd: null },
+  meaningJudge: { on: true, dailyCapUsd: 3 }, callerOwnedAi: false, researchPlanner: { on: false, dailyCapUsd: null },
   ownerLibrary: true,
   sharedAnswers: true,
   findingsLibrary: true,
@@ -397,9 +398,38 @@ describe("the features' words", () => {
     expect(noticeWords("another-notice")).toBe("the current version");
   });
 
+  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): the account page says plainly what caller-owned
+  // readings mean inside the apps.
+  it("shows the dev switch's own planning and final readings, with no per-account call ceiling", () => {
+    const server = { callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null },
+      researchPlanner: { on: false, dailyCapUsd: null } };
+    const dev = rows({ devAccount: true }, server);
+    expect(row(dev, "meaning-judge")).toMatchObject({
+      on: true, name: "Caller-owned final AI readings",
+      forYou: `${CALLER_READINGS_IN_APPS} AskRigor's exact rule checks still run.`,
+      whoPays: expect.stringContaining("authenticated local CLI"),
+      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply.",
+    });
+    expect(CALLER_READINGS_IN_APPS).toContain("In ChatGPT or Claude with the plugin, the server cannot reach a " +
+      "command-line AI on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also " +
+      "reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts.");
+    expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, AskRigor's own readings run as before.");
+    expect(row(dev, "research-planner")).toMatchObject({
+      on: true, name: "Caller-owned research plan",
+      whoPays: expect.stringContaining("authenticated local CLI"),
+      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply.",
+    });
+    const other = rows({ devAccount: false }, server);
+    expect(row(other, "meaning-judge")).toMatchObject({ on: false,
+      forYou: "Caller-owned final readings are enabled only on the owner's dev accounts." });
+    expect(row(other, "research-planner")).toMatchObject({ on: false,
+      forYou: "Caller-owned planning is enabled only on the owner's dev accounts." });
+  });
+
   it("says when a server feature is not set up, closed, used up or unreadable", () => {
     const off = rows({}, { redditReader: false, youtube: false, gemini: false, aiBudgetLeftNanoUsd: null,
-      videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false,
+      videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, callerOwnedAi: false,
+      researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false,
       findingsLibrary: false });
     expect(row(off, "forums")).toMatchObject({ on: true, forYou: "Your AI can read public forum pages. AskRigor's Reddit " +
       "reader isn't set up on this server, so Reddit stays with your AI's own search.", limit: "No limit of its own." });
@@ -566,8 +596,8 @@ describe("the features from the server's settings", () => {
         // No video ledger yet: the whole day is left.
         videoSecondsLeft: 28_800,
         // The process's own judge and shared answers, which these tests' environment leaves off.
-        meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: true, sharedAnswers: false, findingsLibrary: true,
-        devOnlyFeatures: REGISTRY_DEV_ONLY,
+        callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+        ownerLibrary: true, sharedAnswers: false, findingsLibrary: true, devOnlyFeatures: REGISTRY_DEV_ONLY,
       });
       for (const value of Object.values(secrets)) expect(JSON.stringify(features)).not.toContain(value);
 
@@ -575,8 +605,17 @@ describe("the features from the server's settings", () => {
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_GEMINI_BILLING: "paid" })()).toMatchObject({
         gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
-        aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
-        ownerLibrary: false, sharedAnswers: false, findingsLibrary: false, devOnlyFeatures: REGISTRY_DEV_ONLY });
+        aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null },
+        researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false, findingsLibrary: false,
+        devOnlyFeatures: REGISTRY_DEV_ONLY });
+      // ASKRIGOR_OWN_AI_PLANNER dev: the rows describe the account's own AI, and the judge and planner are not read.
+      for (const mode of ["dev", " dev "]) {
+        expect(await atlasServerFeaturesFromEnv({ ASKRIGOR_OWN_AI_PLANNER: mode })()).toMatchObject({ callerOwnedAi: true,
+          meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null } });
+      }
+      for (const mode of ["off", "trial", "on", ""]) {
+        expect(await atlasServerFeaturesFromEnv({ ASKRIGOR_OWN_AI_PLANNER: mode })()).toMatchObject({ callerOwnedAi: false });
+      }
       // A ledger in an unsafe place cannot be read: null, and the page says so.
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_AI_BUDGET_LEDGER: "relative/ai-budget.json" })())
         .toMatchObject({ gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });

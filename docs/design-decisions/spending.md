@@ -8,6 +8,18 @@ The planner also reserves funds for plan additions. Both services read older sta
 the day's spend, discarding account counters before validation. New writes omit the counters.
 Provider limits and subscription allowances remain in effect. Draft #650, 7 December 2026.
 
+<a id="own-ai-planner-dev"></a>
+
+**Keep the comparison and make the developer setting reversible.**
+The comparison approved on 10 December 2026 (owner answer 494a) still needs the paid planner.
+In `off`, the default, the planner runs under its usual settings. In `trial`, a development
+account can compare the paid plan and the caller's plan inside its own timed window. Optional
+paid additions stay confined to the authorized trial arm (497b). In `dev`, the caller makes
+the plan without a paid planning fallback. Expired or stale trial windows cannot enable additions.
+The caller conducts the three final AI readings on development accounts outside Gemini.
+The server's evidence checks and dossier privacy checks remain in place. Only the server's
+planner produces a first look. A development account in `dev` must continue from the caller's plan.
+
 <a id="own-ai-planner-trial"></a>
 
 **Compare the paid planner with the person's ChatGPT using AskRigor's planning rules.**\
