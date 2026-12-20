@@ -56,7 +56,6 @@ export class SandboxWallet {
       ["pending","paid","reversed"].includes(payment.state));
     demand(!this.payments.has(payment.paymentId) || this.payments.get(payment.paymentId) === order.id);
     demand(!this.orderPayments.has(order.id) || this.orderPayments.get(order.id) === payment.paymentId);
-    if (payment.state === "pending") return;
     const lot = this.lots.get(payment.paymentId);
     if (payment.state === "paid" && !lot && !this.reversed.has(payment.paymentId)) {
       let total = order.units;
@@ -67,9 +66,17 @@ export class SandboxWallet {
     }
     this.payments.set(payment.paymentId, order.id);
     this.orderPayments.set(order.id, payment.paymentId);
+    if (payment.state === "pending") return;
     if (payment.state === "reversed") {
       this.reversed.add(payment.paymentId);
-      if (lot) lot.reversed = true;
+      if (lot && !lot.reversed) {
+        lot.reversed = true;
+        // A split reservation can no longer settle. Free the other lots now,
+        // keeping the supplier hold until actual use is known.
+        for (const [id, op] of this.operations) {
+          if (op.allocations.some(part => part.lot === lot)) this.abandon(order.account, id);
+        }
+      }
     } else if (!lot && !this.reversed.has(payment.paymentId)) {
       this.lots.set(payment.paymentId, {order, spent:0, held:0, reversed:false});
     }

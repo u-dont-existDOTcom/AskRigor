@@ -39,6 +39,36 @@ describe("offline unified AskRigor service credit contract", () => {
     expect(() => w.applyPayment({ ...paid, orderId:"other", account:"bob" })).toThrow();
     expect(w.balance("bob").available).toBe(0);
   });
+  it("binds a verified pending payment to the same account and order without granting credit", () => {
+    const w = build();
+    w.addOrder(order);
+    w.addOrder({ ...order, id: "other", account: "bob" });
+    w.applyPayment({ ...paid, state: "pending" });
+    expect(() => w.applyPayment({ ...paid, orderId: "other", account: "bob" })).toThrow();
+    expect(() => w.applyPayment({ ...paid, paymentId: "another" })).toThrow();
+    expect(w.balance("alice").available).toBe(0);
+    w.applyPayment(paid);
+    expect(w.balance("alice").available).toBe(100);
+    expect(w.balance("bob").available).toBe(0);
+  });
+  it("releases the entire customer hold when one of two funding lots is reversed", () => {
+    const w = build();
+    w.addOrder({ ...order, units: 10 });
+    w.applyPayment(paid);
+    w.addOrder({ ...order, id: "order-b" });
+    w.applyPayment({ ...paid, orderId: "order-b", paymentId: "payment-b" });
+    w.reserve("alice", "split", "literature", 30);
+    w.reserve("alice", "unrelated", "comparison", 40);
+    w.applyPayment({ ...paid, state: "reversed" });
+    w.applyPayment({ ...paid, state: "reversed" });
+    expect(w.balance("alice")).toEqual({ available: 60, held: 40, consumed: 0 });
+    expect(w.reserve("alice", "split", "literature", 30)).toBe("already-abandoned");
+    expect(w.provider("example-search").held).toBe(30);
+    w.finish("alice", "split", true, { "example-search": 15 });
+    expect(w.provider("example-search")).toEqual({ limit: 100, held: 10, spent: 15 });
+    w.finish("alice", "unrelated", true, { "example-search": 7, "example-model": 20 });
+    expect(w.balance("alice")).toEqual({ available: 60, held: 0, consumed: 40 });
+  });
   it("rejects a second grant that would exceed the exact integer range without mutating either order", () => {
     const w = build();
     w.addOrder({...order, units:Number.MAX_SAFE_INTEGER});
