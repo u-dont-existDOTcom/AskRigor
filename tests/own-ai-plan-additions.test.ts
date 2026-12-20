@@ -566,6 +566,7 @@ describe("the third arm's switch (owner answer 497b)", () => {
     expect(researchTrialState(TRIAL, third)).toMatchObject({ ownAiPlanner: true, ownAiPlanAdditions: true });
     expect(researchTrialText(TRIAL, third)).toContain("AskRigor's planner adding to your own AI's plan is on");
     expect(ownAiPlanAdditionsTrial({ ...TRIAL, ownAiPlanner: "off" }, third)).toBe(false);
+    expect(ownAiPlanAdditionsTrial({ ...TRIAL, ownAiPlanner: "dev" }, third)).toBe(false);
     expect(ownAiPlanAdditionsTrial(TRIAL, windows.window("another account"))).toBe(false);
     at += base.minutes * 60_000;
     expect(ownAiPlanAdditionsTrial(TRIAL, windows.window("account"))).toBe(false);

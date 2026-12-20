@@ -420,7 +420,9 @@ describe("the features' words", () => {
       limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply.",
     });
     const other = rows({ devAccount: false }, server);
-    expect(row(other, "meaning-judge")).toMatchObject({ on: false,
+    expect(row(dev, "meaning-judge").whoPays).toContain("Gemini's usual final readings");
+    expect(row(other, "meaning-judge")).toMatchObject({ on: false, name: "The meaning judge",
+      whoPays: "Unavailable for this account.",
       forYou: "Caller-owned final readings are enabled only on the owner's dev accounts." });
     expect(row(other, "research-planner")).toMatchObject({ on: false,
       forYou: "Caller-owned planning is enabled only on the owner's dev accounts." });

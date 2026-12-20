@@ -46,7 +46,7 @@ The server cannot directly spawn a CLI on the owner's laptop. The supported serv
 - Do not provide a paid-API fallback when the caller plan is unavailable. Keep the existing no-paid-call ordinary-screen fallback.
 - Make `ai_readings: caller` the default for dev-account final checks, while retaining the explicit marker for any other account.
 - Ensure the server skips all three model-based readings for a dev account in this mode. The deterministic finalization rules and receipt checks continue to run unchanged.
-- Disable the server-side paid planner/reviewer/meaning-judge route for the dev-account workflow, including dossier reads that reuse the planner client.
+- In dev mode, use the caller for planning and for ChatGPT and Claude final readings on developer accounts. Keep the existing Gemini final readings and the separately configured dossier privacy and conflict checks. Those checks can still use the planner client.
 - Tell the caller to prefer an authenticated local CLI when available, never to invoke a paid model API, and otherwise use the caller's own subscription-backed AI/search tools.
 
 ### C. Documentation and governance
