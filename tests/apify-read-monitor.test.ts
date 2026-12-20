@@ -85,9 +85,18 @@ describe("offline Apify monitor",()=>{
   });
   it("cycle mismatch never presents previous-cycle run subtotal as current",async()=>{
     const s=await fake({"/v2/users/me/usage/monthly":month.replace(cycle.startAt,new Date(start-1000).toISOString())}),{db,calls}=store();
-    const rows=apifyMonitorRows(await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>at).refresh(),at);
+    const snapshot=await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>at).refresh();
+    expect(snapshot.variance).toBeNull();
+    const rows=apifyMonitorRows(snapshot,at);
     expect(rows[1].forYou).toContain("$8");expect(rows[1].forYou).toContain("reconciliation unknown");
     expect(calls).toContainEqual(["variance","alias1",start-1000,end]);
+  });
+  it("preserves a reported zero rather than hiding the remaining cap",async()=>{
+    const current=limits.replace('"monthlyUsageUsd":9','"monthlyUsageUsd":0');
+    const s=await fake({"/v2/users/me/limits":current}),{db}=store();
+    const snapshot=await new FakeApifyReader(s.origin,"billing1","alias1",db,()=>at).refresh();
+    expect(apifyMonitorRows(snapshot,at)[0].forYou).toContain("$10 remaining");
+    expect(apifyMonitorRows(snapshot,at)[0].forYou).toContain("$0 used");
   });
   it("bounded poll overflow makes reconciliation incomplete and never requests arbitrary runs",async()=>{
     const s=await fake(),{db}=store();

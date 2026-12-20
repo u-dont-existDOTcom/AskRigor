@@ -2,6 +2,8 @@
 
 Owner goal: one optional AskRigor service balance across approved underlying providers, standard research remains free. Extends the executable [in-memory contract](2026-12-18-unified-service-credit-prototype.md) in draft #734. The prior head passed all applicable hosted checks. This is deliberately test-only, not a production wallet or a provider integration. Neither service offers, pricing, payment account access, provider paid use, real checkout, app activation, publication, deployment nor merging is authorized by this fixture.
 
+This report describes `8cfd6992b`. The subsequent [writer fixture](2026-12-18-credit-writer-fixture.md) also gives both buyer roles their own reserve and cancel commands.
+
 ## Actual PostgreSQL acceptance
 
 Run from the repository worktree on Node 24.18.0:

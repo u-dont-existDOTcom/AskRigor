@@ -1,5 +1,7 @@
 # Restricted transaction entry points — 18 December 2026
 
+This is the `92df76c0d` checkpoint. Later offline tests cover checkout, signed notifications and recovery. The login itself receives trusted instructions. Only the adapter checks the processor signature.
+
 Continuation of [the durable credit fixture](2026-12-18-durable-credit-transaction-fixture.md), draft #734. This remains disposable test code, not production billing. One AskRigor balance covers approved optional research services; standard research remains free. No credentials, real payment, external call, price, migration, deployment, or merge.
 
 ## Proof
