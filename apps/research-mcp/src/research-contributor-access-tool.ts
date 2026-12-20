@@ -1867,6 +1867,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const learningGuidance = learning === undefined ? undefined : learning
         ? LEARNING_GUIDANCE + (sharing === "suggestions" ? SUGGESTION_GUIDANCE : COUNTS_GUIDANCE)
         : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
+      const manualLearning = options.followUpSignals && parsed.action === "inspect" && settings !== undefined
+        ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
+        : undefined;
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
       const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
         ? "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only " +
@@ -1925,6 +1928,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
             (learningGuidance === undefined ? "" : ` ${learningGuidance}`) +
+            (manualLearning === undefined ? "" : ` ${manualLearning}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
@@ -1955,9 +1959,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           accountReference,
           ...(learning === undefined ? {} : { conversation_learning: learning, follow_up_sharing: sharing }),
           settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance,
-            parsed.action === "inspect" && settings !== undefined
-              ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
-              : undefined]
+            manualLearning]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),

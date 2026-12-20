@@ -58,20 +58,6 @@ or reject only on explicit instruction with a concise reason.
 not a canonical write or scientific validation. Use `status` to confirm its
 exact receipt. Never expose or infer contributor identity.
 
-## Learn from this conversation
-
-When someone asks AskRigor to learn from the current chat, including an ordinary chat before they invoked AskRigor,
-call `manage_research_access` with `action: "inspect"` and `later_inputs: {"learn_from_conversation":true}`.
-Process only that chat where it is. Never upload a transcript. Follow the returned guide. Show the exact generalized
-candidate and wait for permission before submitting it for private review. A request to prepare it is not permission to send it.
-
-During research, follow the current account's `conversation_learning` guidance from inspect. When on, identify the most
-useful gap exposed by a follow-up and pass the two categories in `later_inputs.follow_up` at the final check.
-Only when `follow_up_sharing` is `suggestions`, include a general candidate if one is useful. Follow inspect’s format.
-Invent the example in a different field. Never send chat text, identifiers, personal details, uploads or actual case facts.
-If the person declines for this answer, pass `"off"` there instead. Leave it out when disabled or when the follow-up
-only changes the task. A separate manual report always needs approval for the exact draft.
-
 ## Protocol gate
 
 Give `finalize_research` every `research_receipt`, the `research_target`, key studies and a `findings_card` of key findings. In parentheses after each source's name or citation at its first use as evidence, say: all of it; part of it, saying which part; only a summary of it or a search result, saying which; or not read for this answer. Sources named together and read the same way can share one note. For studies, specify full text with methods and results, extracted or partial text, abstract, conference abstract, only a search result, only a secondary description, or not read for this answer; say whether its method audit was validated, or that it was not audited. Where AskRigor has no record of that reading, add "unseen by AskRigor" in the answer's language. Give the reading and quote in `later_inputs.source_reading`. On `not_ready`, do its next steps; otherwise copy its `caveats`. Call `save_research_findings` only after the user says yes. Claim verified steps only.

@@ -32,7 +32,34 @@ const vocabulary = new Set(`
   group groups sample samples selection population size base baseline average rate rates percentage share
   ratio denominator numerator sum range uncertainty score scores scale period periods time length duration
   start end window frequency coverage success failure failures cost costs sales visits visitors loans returns
-  books items orders deliveries delays trips routes attendance days months years
+  enough least many much several once twice multiple single repeated repeat repeating
+  just exactly directly separately overall together apart within outside among about up down because
+  who whom whose ever unless instead already always sometimes previously
+  its their them they these those none nobody might must rather entire whole part parts
+  original current previous former eligible matched random typical similar relevant equal comparable
+  taken took came applies apply concerns describes represent represents represented
+  belong belongs covers cover covered lasted lasting expect expects
+  decide decides define defines defined means mean compares repeats reversed
+  divide divides divided added add adds counting checking
+  looked recording surveyed seen watching watched treating treated involve involves
+  happened occurred missed misses happens concludes assume assumes
+  amount amounts quantity proportion proportions unit units totals percentages
+  increase increases increased decrease decreases decreased higher lower
+  distinct unique individual individuals participant participants people person object objects
+  sampling inclusion exclusion loss losses response responses
+  intervals interval variation error errors margin median
+  event events observation observations gap gaps absence presence chance pattern patterns
+  control controls order factor factors reasons
+  follow times hour hours day days week weeks month months year years
+  criteria criterion rule rules category categories findings label labels
+  threshold thresholds measurement measurements
+  item items book books loan return orders delivery deliveries delay delays
+  trip trips route routes stop stops team teams attendance visit visitor
+  customer customers pupil pupils student students member members class classes lunch
+  seed seeds tray trays plant plants tree trees flower flowers device devices machine machines
+  goods damaged damage repair repairs working failed broken mark marks place finish
+  sale purchase purchases price prices spending income profit revenue
+  dismiss dismisses spill spills spot watch floor open closed arrived
 `.trim().split(/\s+/u));
 
 function safeSentence(text: string, field: "lesson" | "example" | "skip"): boolean {

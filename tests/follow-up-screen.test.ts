@@ -12,6 +12,20 @@ describe("screening an automatic suggestion for private review", () => {
     expect(screenFollowUpLesson(comparison)).toEqual(comparison);
   });
 
+  it.each([
+    ["Check whether the records for each outcome cover the same period.",
+      "A fictional shop records sales for longer than it records returns.",
+      "Skip when the question asks only for total sales."],
+    ["Check whether repeated events can involve the same person or object.",
+      "A fictional library counts visits to estimate how many different people came in.",
+      "Skip when the question asks how many visits took place."],
+    ["Check whether a gap in observation affects the claim that an event occurred or only how often it occurred.",
+      "A fictional warehouse dismisses a spill seen during a spot check because nobody watched the floor all day.",
+      "Skip when the question concerns only how long the watch lasted."],
+  ])("keeps common method wording for a rare observation (%s)", (lesson, example, skip) => {
+    expect(screenFollowUpLesson({ lesson, example, skip })).toEqual({ lesson, example, skip });
+  });
+
   it("requires all three fields, with no room for a transcript or metadata", () => {
     for (const raw of [null, [], "text", { ...FOLLOW_UP_EXAMPLE, extra: "" }, { ...FOLLOW_UP_EXAMPLE, skip: undefined },
       { ...FOLLOW_UP_EXAMPLE, example: { text: "raw" } }, { ...FOLLOW_UP_EXAMPLE, skip: "Skip if the question is " + "a ".repeat(90) + "test." }]) {

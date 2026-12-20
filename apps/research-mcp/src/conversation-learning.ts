@@ -18,7 +18,8 @@ export const SUGGESTION_GUIDANCE =
   " If the gap is useful beyond this question, also include candidate inside follow_up, even for a single exception. " +
   "Write a general check that the opening question could have triggered, a wholly invented example in a different " +
   "field, and a case to skip. Only common English method words, no names, numbers, quotes or specifics. " +
-  "One short sentence per field, up to 180 characters. Example form only, never copy it: " +
+  "One short sentence per field, up to 180 characters. Start with Check, Compare or Verify and Skip when. " +
+  "Prefer simple words about counts, samples, records, visits, sales, trips or items. Example form only, never copy it: " +
   JSON.stringify(FOLLOW_UP_EXAMPLE) + ". Begin the example with A fictional library, garden, shop, bus, school, " +
   "park, factory or warehouse. If unsure send only the categories. Never submit the same lesson twice.";
 

@@ -112,6 +112,9 @@ describe("Learning from follow-ups", () => {
 
   it("keeps the manual chat route available while automatic counting is off and submits nothing", async () => {
     const { inspect, lesson, record, call } = await session();
+    const available = await inspect();
+    expect(available.content).toContainEqual(expect.objectContaining({ text: expect.stringContaining("learn_from_conversation") }));
+    expect(available.structuredContent?.settings_guidance).toContain("learn_from_conversation");
     const guide = await inspect({ learn_from_conversation: true });
     expect(guide.structuredContent?.next_step).toContain("earliest clue");
     expect(guide.structuredContent?.next_step).toContain("Only after explicit approval");
