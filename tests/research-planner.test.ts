@@ -49,8 +49,9 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
   manageResearchAccessInputSchema, manageResearchAccessRuntimeOutputSchema, planBuildingLine, menuHistoryOf,
   personReasonOf, plannerPausedText, waitForPendingMenuChoices }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
-import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
+import { evidenceSaveRequested, researchRequiredByRegistration } from "../apps/research-mcp/src/full-research.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { OWN_AI_REGISTER } from "../apps/research-mcp/src/own-ai-planner.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
@@ -793,6 +794,26 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
     expect((await made.planner.plan(save, "account-a")).cached).toBe(true);
     expect(made.bodies).toHaveLength(3);
     expect(JSON.parse(made.bodies[2]!.messages[0]!.content as string).research_required).toBe(true);
+  });
+
+  it("binds the save declaration to exact user words, and its signed lane requirement to account, target and receipt order", () => {
+    const quote = "Save the evidence to the Atlas.";
+    expect(evidenceSaveRequested([quote, "Yes."], quote)).toBe(true);
+    expect(evidenceSaveRequested(["Do not publish.", "Yes."], quote)).toBe(false);
+    const target = "Example target";
+    const account = "account-a";
+    const start = Date.now();
+    const sign = (t: number, route: Record<string, string>, who = account, what = target) =>
+      issueResearchReceipt("plain_answer", { acct: plainAnswerAccountBinding(SECRET, who),
+        target: researchTargetDigest(what), t, ...route }, { secret: SECRET });
+    const saved = sign(start, { rr: "1" });
+    const normal = sign(start + 1, {});
+    const complete = sign(start + 2, { fr: "1" });
+    expect(researchRequiredByRegistration([saved], SECRET, account, target.toUpperCase())).toBe(true);
+    expect(researchRequiredByRegistration([saved], SECRET, "account-b", target)).toBe(false);
+    expect(researchRequiredByRegistration([saved], SECRET, account, "Other target")).toBe(false);
+    expect(researchRequiredByRegistration([normal, saved], SECRET, account, target)).toBe(false);
+    expect(researchRequiredByRegistration([complete, normal, saved], SECRET, account, target)).toBe(true);
   });
 
   it("does not let an aside replace requested research or let its failure restore a light exemption", async () => {
