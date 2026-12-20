@@ -449,8 +449,9 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(store.allAccounts()[0]?.conversationLearning).toBe(choice);
     await expect(service.failedSearchPreference(key)).resolves.toEqual({ enabled: undefined });
     // A replay with a changed checkbox cannot overwrite the first submission.
-    await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
+    const retry = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
       decision: "accept", learning_offer: "v1", ...(choice ? {} : { conversation_learning: "true" }) });
+    expect(retry.body).toContain("Your optional choices could not be saved.");
     expect(store.allAccounts()[0]?.conversationLearning).toBe(choice);
   });
 

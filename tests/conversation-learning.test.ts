@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, PostgresFollowUpSignalStore,
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS } from "@askrigor/evidence-repository";
 import { NOTICE_AGREEMENT } from "../apps/research-mcp/src/account-terms/decision.js";
-import { noteFollowUp, splitFollowUp } from "../apps/research-mcp/src/conversation-learning.js";
+import { noteFollowUp, splitFollowUp, withoutFollowUpForLogs } from "../apps/research-mcp/src/conversation-learning.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 
 const SIGNAL = { gap: "counterexample", effect: "conclusion" } as const;
@@ -112,16 +112,44 @@ describe("Learning from follow-ups", () => {
     expect(lesson).not.toHaveBeenCalled();
   });
 
-  it("accepts declared corrections on prior clients but never infers a problem from a second message", async () => {
+  it("respects opt-out on a subsequent attempt of the same check", async () => {
+    const { key, service, record, finalize } = await session();
+    await service.setConversationLearning(key, true);
+    const first = await finalize("off", { key_sources: [{ id: "10.5555/offline",
+      status: "validated", read_depth: "partial_text", answer_marker: "garden" }] });
+    expect(first.structuredContent?.status).toBe("not_ready");
+    const pass = await finalize(SIGNAL, { round_token: first.structuredContent?.round_token,
+      carried_state: first.structuredContent?.carry_forward });
+    expect(pass.structuredContent?.status).toBe("ready_with_limits");
+    expect(record).not.toHaveBeenCalled();
+    await finalize(SIGNAL);
+    expect(record).toHaveBeenCalledOnce();
+  });
+
+  it("never infers a signal or duplicates a report, and bounds waiting for an optional count", async () => {
     const record = vi.fn(async () => true);
     const args = { account: { mode: "FREE_CONTRIBUTOR", accountKey: "synthetic" }, store: { record },
-      access: { conversationLearningEnabled: async () => true }, declaration: undefined, correctedByUser: true, reportOffered: true };
-    expect(await noteFollowUp({ ...args, correctedByUser: false })).toBeUndefined();
+      access: { conversationLearningEnabled: async () => true }, declaration: SIGNAL, reportOffered: true };
+    expect(await noteFollowUp({ ...args, declaration: undefined })).toBeUndefined();
     expect(await noteFollowUp({ ...args, declaration: "off" })).toBeUndefined();
     expect(await noteFollowUp({ ...args, account: { ...args.account, mode: "PAID_PRIVATE" } })).toBeUndefined();
     expect(record).not.toHaveBeenCalled();
     expect(await noteFollowUp(args)).not.toContain("submit_lesson_candidate");
-    expect(record.mock.calls).toEqual([["synthetic", {gap: "other", effect: "correction"}]]);
+    expect(record.mock.calls).toEqual([["synthetic", SIGNAL]]);
+    vi.useFakeTimers();
+    try {
+      record.mockImplementationOnce(() => new Promise<boolean>(() => {}));
+      const result = noteFollowUp(args);
+      await vi.advanceTimersByTimeAsync(750);
+      expect(await result).toContain("Could not confirm");
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("does not copy even rejected feedback into the call logs", () => {
+    const raw = { follow_up: "off", later_inputs: { asked: "ordinary", follow_up: { private: "sensitive" } } };
+    expect(splitFollowUp(raw).declaration).toBe("off");
+    expect(withoutFollowUpForLogs(raw)).toEqual({ later_inputs: { asked: "ordinary" } });
+    expect(withoutFollowUpForLogs({ later_inputs: "invalid" })).toEqual({});
   });
 
   it("strips only its own input and prevents arbitrary values reaching SQL", async () => {

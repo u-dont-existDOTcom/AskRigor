@@ -1,3 +1,4 @@
+import { withinDeadline } from "./deadline.js";
 import {
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type FollowUpSignalStore, type ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
@@ -20,6 +21,7 @@ export const MANUAL_LESSON_GUIDE =
   "If the person was mistaken, check whether the explanation could still have prevented confusion. " +
   "Do not invent a lesson. A single verified exception can be valuable. Find the earliest clue, " +
   "the check it suggests and a case where using that check would hurt. Consult the current protocols. " +
+  "For a chat without AskRigor, describe what happened as an external observation, never an AskRigor failure. " +
   "Distinguish an untested suggestion from a reproduced failure. Show one general lesson and an invented " +
   "cross-domain example with its negative control, including all fields to be sent. Exclude chat text, quotes, " +
   "identities, personal details, uploads and private facts. Ask if the person wants this exact draft sent for " +
@@ -34,12 +36,28 @@ const followUp = z.strictObject({
 /** Optional input stays outside research validation. Bad feedback can never block an answer. */
 export function splitFollowUp<T extends Record<string, unknown>>(raw: T): { ordinary: T; declaration?: unknown } {
   const envelope = raw.later_inputs;
+  // A misplaced off also wins over a conflicting positive pair. Never accept a top-level positive.
+  if (Object.hasOwn(raw, "follow_up")) {
+    const { follow_up: top, ...rest } = raw;
+    const inner = splitFollowUp(rest);
+    return { ordinary: inner.ordinary as T, declaration: top === "off" || inner.declaration === "off" ? "off" : null };
+  }
   if (!envelope || typeof envelope !== "object" || Array.isArray(envelope) || !Object.hasOwn(envelope, "follow_up")) {
     return { ordinary: raw };
   }
   const { follow_up: declaration, ...rest } = envelope as Record<string, unknown>;
   const { later_inputs: _later, ...fields } = raw;
   return { ordinary: (Object.keys(rest).length ? { ...fields, later_inputs: rest } : fields) as T, declaration };
+}
+
+/** Keep even rejected feedback out of both optional history projections. Never alter the dispatched call. */
+export function withoutFollowUpForLogs(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const { ordinary } = splitFollowUp(value as Record<string, unknown>);
+  if (typeof ordinary.later_inputs !== "string") return ordinary;
+  // Invalid envelopes are not a supported way of sending feedback.
+  const { later_inputs: _malformed, ...rest } = ordinary;
+  return rest;
 }
 
 const PROPOSE = " A single well-founded exception deserves review. If the check could help in another field, " +
@@ -52,25 +70,22 @@ export async function noteFollowUp(input: {
   access: Pick<ResearchContributorAccessService, "conversationLearningEnabled"> | undefined;
   account: { accountKey: string; mode: string } | undefined;
   declaration: unknown;
-  correctedByUser: boolean;
   reportOffered: boolean;
 }): Promise<string | undefined> {
-  const { store, access, account, declaration, correctedByUser, reportOffered } = input;
-  if (!store || !access || account?.mode !== "FREE_CONTRIBUTOR" || declaration === "off") return;
-  // A verified correction reported in the existing contract is usable even with an older client.
-  // Never infer a gap just from the length, subject or sentiment of the exchange.
-  const parsed = followUp.safeParse(declaration === undefined && correctedByUser
-    ? { gap: "other", effect: "correction" } : declaration);
-  if (declaration === undefined && !correctedByUser) return;
-  try {
-    if (!await access.conversationLearningEnabled(account.accountKey)) return;
-    if (!parsed.success) return "No follow-up counted. Only the two named categories are accepted. No retry needed.";
-    const { gap, effect } = parsed.data;
-    if (!await store.record(account.accountKey, { gap, effect })) return;
-    const unusual = gap === "other" || gap === "counterexample" || effect === "conclusion";
-    return "Follow-up counted by category only. No lesson was submitted or rule changed." +
-      (unusual && !reportOffered ? PROPOSE : "");
-  } catch {
-    return "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
-  }
+  const { store, access, account, declaration, reportOffered } = input;
+  if (!store || !access || account?.mode !== "FREE_CONTRIBUTOR" || declaration === "off" || declaration === undefined) return;
+  // Require an explicit pair from the caller on a passing check. A correction or a
+  // second message alone is not consent or a claim about the nature of the gap.
+  const parsed = followUp.safeParse(declaration);
+  const enabled = await withinDeadline(access.conversationLearningEnabled(account.accountKey)
+    .catch(() => false), 350, false);
+  if (!enabled) return;
+  if (!parsed.success) return "No follow-up counted. Only the two named categories are accepted. No retry needed.";
+  const { gap, effect } = parsed.data;
+  const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect })
+    .catch(() => undefined), 400, undefined);
+  if (recorded === false) return;
+  const status = recorded ? "Follow-up counted by category only. No lesson was submitted or rule changed."
+    : "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
+  return status + (reportOffered ? "" : PROPOSE);
 }

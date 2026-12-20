@@ -151,7 +151,7 @@ function summarize(manifest: Manifest, answers: unknown, grades: unknown) {
     } : {}),
     // Keep individual leads even if they arose once or the same method lost on other cases.
     inspect_individually: outcomes.filter(o => o.verified_decisive_gain !== null || o.candidate_checks.harm ||
-      o.control_checks.harm || o.result === "loss" || (o.kind === "no_action" && o.candidate_checks.unnecessary_work)),
+      o.control_checks.harm || o.result === "loss" || (o.kind === "no_action" && (o.candidate_checks.unnecessary_work || o.control_checks.unnecessary_work))),
     resources: results.map(({ arm, caseId, result }) => ({
       arm, caseId, latency_ms: result.latency_ms, actual_cost_usd: result.actual_cost_usd, characters: result.answer.length,
     })),

@@ -1981,6 +1981,7 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  skipFollowUp?: boolean;
   secret: string | undefined;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -5301,6 +5302,7 @@ export function finalizeResearch(
     checkSteps,
     {
       ...roundOptions,
+      skipFollowUp: options.skipFollowUp,
       call: callRound,
       countRound: checkSteps.length > 0,
       comparison: comparison.comparison,

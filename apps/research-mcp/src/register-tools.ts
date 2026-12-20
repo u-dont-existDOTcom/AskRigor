@@ -3342,7 +3342,8 @@ function defineResearchOperations(
       const newsMode = options.atlasNews?.mode ?? "off";
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
-      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+      let gateOptions: FinalizeResearchOptions = { ...finalizeOptions,
+        skipFollowUp: followUp === "off", onCommentsRead: (read) => { commentsRead = read; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
@@ -3762,11 +3763,14 @@ function defineResearchOperations(
         }
         senseText = "\n" + senseCheckText(result.sense_check);
       }
-      if (connectorCall && passing && checkedInput && !researchPending && !result.turn_already_passed) {
+      const signedRound = connectorCall && passing && checkedInput && !researchPending && !result.turn_already_passed &&
+        followUp !== undefined && secret && result.round_token ? readCheckRound(result.round_token, {
+          secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+        }).previous : undefined;
+      if (signedRound && !signedRound.skipFollowUp && checkedInput) {
         const followUpNote = await noteFollowUp({
           store: options.followUpSignals, access: options.researchContributorAccessService,
           account: researcher, declaration: followUp,
-          correctedByUser: checkedInput.corrections?.some(c => c.by_user === true) === true,
           reportOffered: checkedInput.corrections?.some(c => c.report !== undefined) === true,
         });
         if (followUpNote) result.notes = [...(result.notes ?? []), followUpNote];

@@ -1,3 +1,4 @@
+import { withinDeadline } from "./deadline.js";
 import { LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -1803,7 +1804,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) : undefined;
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (options.followUpSignals
+          ? " Tell the person that automatic follow-up counts stay off when joining in chat. " +
+            "They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       // switch: learn-mode
@@ -1856,7 +1859,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // A chat acceptance alone never enrolls the account in learning. The web control is independent.
       const learning = options.followUpSignals && settings?.mode === "FREE_CONTRIBUTOR" &&
         (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
-        ? await options.service.conversationLearningEnabled(accountKey).catch(() => undefined) : undefined;
+        ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
       const learningGuidance = learning === undefined ? undefined : learning ? LEARNING_GUIDANCE
         : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;

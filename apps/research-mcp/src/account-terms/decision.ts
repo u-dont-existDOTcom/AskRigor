@@ -37,7 +37,8 @@ export const NOTICE_PREFERENCES_NOT_SAVED =
   "Your optional choices could not be saved. Check them on your Atlas account page.";
 export const CONVERSATION_LEARNING_LABEL = "Help improve AskRigor using my follow-up questions";
 export const CONVERSATION_LEARNING_DISCLOSURE =
-  "When a follow-up changes an answer, AskRigor can automatically count the kind of gap it exposed and what changed. " +
+  "This account setting applies in ChatGPT and Claude connectors that run the full AskRigor check. " +
+  "When a follow-up improves an answer, your AI can automatically report the kind of gap and what changed. " +
   "These counts contain no chat text or account ID. Sharing a written example still takes your permission.";
 export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";
@@ -132,7 +133,8 @@ export async function decideNotice(input: {
     const { status, account } = await access.readSignInNotice(subject);
     const recorded = answerWithoutAsking(status);
     if (recorded !== undefined) return { kind: "answer", answer: recorded,
-      ...(claim.claimed && (input.keepFailedSearches || input.conversationLearning !== undefined)
+      ...((claim.claimed && input.keepFailedSearches) ||
+        (input.conversationLearning !== undefined && input.conversationLearning !== account?.conversationLearning)
         ? { checkboxChoiceNotSaved: true } : {}) };
     // Only the request that claimed the token can record the submission.
     if (!claim.claimed) return { kind: "answer", answer: { notRecorded: "already_answered" } };

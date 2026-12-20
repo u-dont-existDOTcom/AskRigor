@@ -1,3 +1,4 @@
+import { withoutFollowUpForLogs } from "./conversation-learning.js";
 import { randomUUID } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { researchRecordMessage, researchRecordReplyText, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
@@ -248,6 +249,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     { receivedAt, started }: { receivedAt: Date; started: number }, { result, rpcKind, rpcError, httpChallenge }: ToolReply,
     write: CallWrite): Promise<ResearchRecordReply | undefined> {
     const name = typeof params.name === "string" ? params.name : "";
+    if (name === "finalize_research") params = { ...params, arguments: withoutFollowUpForLogs(params.arguments) };
     const schema = inputSchemas.get(name);
     const tool = schema === undefined ? "unknown_tool" : name;
     const app = this.identity.chatgpt || isChatGptCall({ _meta: params._meta, requestInfo: extra?.requestInfo }) ? "chatgpt"
