@@ -109,13 +109,45 @@ function pending(text:string, image?:Uint8Array): {pending:CallToolResult} {
   }] : [])]}};
 }
 
+// The signed token has a fixed budget. Never cut through a panel identifier
+// or let a long list of group means hide a later conflict.
+const reasons = ["discrepant","inaccessible","unclear","aggregates only"] as const;
+type Reason = typeof reasons[number];
+function compactLimits(limits:Map<Reason,string[]>) {
+  const present = reasons.filter(reason=>limits.has(reason));
+  const budget = Math.floor(220 / Math.max(1,present.length)) - 3;
+  return {
+    vis:present.join(","),
+    vlim:present.map(reason=>{
+      const ids = limits.get(reason)!;
+      const shown:string[] = [];
+      let used = reason.length+1;
+      for (const id of ids) {
+        const length = Array.from(id).length+(shown.length ? 2 : 0);
+        if (used+length > budget) break;
+        shown.push(id);
+        used += length;
+      }
+      if (shown.length < ids.length) {
+        while (shown.length>1 && Array.from(shown.join(", ")).length+reason.length+14>budget) shown.pop();
+        return shown.join(", ")+" +"+(ids.length-shown.length)+" more "+reason;
+      }
+      return shown.join(", ")+" "+reason;
+    }).join(" | ")
+  };
+}
+
 export type VisualSummary = {vis:string; vref:string; vlim:string; note:string};
 export async function checkVisualAudit(handle:string, doc:Document, input:Inventory | undefined,
     acquire:(source:Document["source"], id:string, copies:string[]|undefined, panels:string[])=>Promise<Delivery>): Promise<{pending:CallToolResult}|{summary:VisualSummary}> {
   const captions = new Set(doc.blocks.filter(b=>b.kind==="figure_caption").map(b=>b.block_id));
   const known = doc.unread_visual_components;
   const {ids:labels,owners,references} = labelInventory(doc);
-  const minimum = Math.max(labels.size, references, captions.size && !owners.size ? captions.size : 0);
+  // JATS keeps the label outside the caption. Several image references and
+  // unlabeled caption blocks can therefore describe the same figure.
+  const grouped = Math.max(owners.size-new Set(owners.values()).size,
+    (known?.figures.length ?? 0)+(known?.more_figures ?? 0)-references);
+  const minimum = Math.max(labels.size,references,captions.size-grouped);
   const inventory = " Indexed captions "+[...captions].slice(0,100).join(", ")+"; image references "+
     (known?.figures.join(", ") ?? "")+"; minimum count "+minimum+".";
   if (!input || input.figures.length < minimum || !unique(input.figures.map(f=>f.id)) ||
@@ -135,7 +167,11 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
   if (remaining.size) return pending("Account for every indexed caption."+inventory);
   const states:string[] = [];
   const affected:string[] = [];
-  const limits:string[] = [];
+  const limits = new Map<Reason,string[]>();
+  function limit(reason:Reason,id:string) {
+    if (!limits.has(reason)) limits.set(reason,[]);
+    limits.get(reason)!.push(id);
+  }
   let inspected = false;
   for (const f of input.figures) {
     const material = f.panels.filter(p=>!p.exclude);
@@ -161,7 +197,7 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
       if (!proof.pixels) {
         if (o) return pending("No pixels for "+id+". Remove unsupported visual findings.");
         states.push(id+" inaccessible");
-        limits.push(id+" inaccessible");
+        limit("inaccessible",id);
         affected.push(id+" — "+p.claim);
         continue;
       }
@@ -169,16 +205,16 @@ export async function checkVisualAudit(handle:string, doc:Document, input:Invent
       inspected = true;
       states.push(id+" inspected ("+o.comparison+")");
       if (o.comparison !== "consistent" || o.display.kind==="aggregate_only") affected.push(id+" — "+p.claim);
-      if (o.comparison !== "consistent") limits.push(id+" "+o.comparison);
-      if (o.display.kind==="aggregate_only") limits.push(id+" aggregates only");
+      if (o.comparison !== "consistent") limit(o.comparison,id);
+      if (o.display.kind==="aggregate_only") limit("aggregates only",id);
     }
   }
-  const vis = ["discrepant","inaccessible","unclear","aggregates only"].filter(reason=>limits.some(s=>s.endsWith(" "+reason))).join(",");
+  const {vis,vlim} = compactLimits(limits);
   return {summary:{vis:vis || (inspected ? "consistent" : states.length ? "excluded" : "none"),
     vref:hash(JSON.stringify([handle,doc.source.content_sha256,input])),
-    vlim:Array.from(limits.join(", ")).slice(0,220).join(""),
+    vlim,
     note:"Visual audit (server acquisition, reader-reported interpretations). "+(states.join(", ") || "No figures reported.")+
-      " Printed-number checks never verify graphs. "+(limits.length ? "Place each restriction beside its claim. Withhold contradicted or visually unsupported conclusions. Never infer responders from aggregates. Affected claims as supplied by the reader — "+affected.join(" / ").slice(0,1400) : "")}};
+      " Printed-number checks never verify graphs. "+(limits.size ? "Place each restriction beside its claim. Withhold contradicted or visually unsupported conclusions. Never infer responders from aggregates. Affected claims as supplied by the reader — "+affected.join(" / ").slice(0,1400) : "")}};
 }
 
 // Called only on verified study receipts linked to one key source. A later
@@ -191,11 +227,12 @@ export function visualDepth(receipts:readonly {kind:string; claims:Readonly<Reco
   const restrictions = new Set<string>();
   for (const {claims:c} of current) {
     const status = String(c.vis).split(",");
-    const ids = typeof c.vlim==="string" ? c.vlim : "";
-    if (status.includes("discrepant")) restrictions.add("Report the graph/text conflict beside the affected conclusion and withhold the contradicted interpretation. "+ids);
+    const groups = typeof c.vlim==="string" ? c.vlim.split(" | ") : [];
+    const ids = (...selected:Reason[]) => groups.filter(group=>selected.some(reason=>group.endsWith(reason))).join(" | ");
+    if (status.includes("discrepant")) restrictions.add("Report the graph/text conflict beside the affected conclusion and withhold the contradicted interpretation. "+ids("discrepant"));
     if (status.includes("inaccessible") || status.includes("unclear"))
-      restrictions.add("Only independent evidence supports this conclusion. State the missing or unclear visual evidence beside it. "+ids);
-    if (status.includes("aggregates only")) restrictions.add("Group summaries cannot establish individual responses or responder counts. "+ids);
+      restrictions.add("Rely only on independently supported results. State the missing or unclear visual evidence beside the affected conclusion. "+ids("inaccessible","unclear"));
+    if (status.includes("aggregates only")) restrictions.add("Group summaries cannot establish individual responses or responder counts. "+ids("aggregates only"));
   }
   return {missing:studies.length>0 && !current.length,restrictions:[...restrictions]};
 }

@@ -3862,6 +3862,7 @@ export function finalizeResearch(
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     // Each key source's paper as the linked studies tie it: its identifiers, and the paper its web address names.
+    const visualPapers = new Set(keyLinks.map(({id})=>auditKey(id)));
     const keyPapers = new Set<string>();
     for (const { ids, linkIds } of keyLinks) {
       for (const id of [...ids, ...linkIds]) {
@@ -3887,9 +3888,11 @@ export function finalizeResearch(
         if (linkHoldsDoi(url) && !keyLinked(url)) noteInexact(label, url);
         continue;
       }
-      if (keyPapers.has(paper)) continue;
-      restrictVisuals(paper,paper);
-      if (linkedReadings.length >= LINKED_READINGS_SHOWN) continue;
+      if (!visualPapers.has(auditKey(paper))) {
+        restrictVisuals(paper,paper);
+        visualPapers.add(auditKey(paper));
+      }
+      if (keyPapers.has(paper) || linkedReadings.length >= LINKED_READINGS_SHOWN) continue;
       const linkIds = linkedPapers.identifiers(paper);
       const linkPages = linkedPapers.pages(linkIds);
       const names = [...linkIds, ...linkPages.keys()];

@@ -299,8 +299,9 @@ describe("finalize_research reads each key study's figures check", () => {
   });
   it("keeps restrictions on a linked non-key paper",()=>{
     const extra = "10.1000/extra";
-    const other = sign({id:extra,vis:"discrepant",vlim:"6/B discrepant"});
-    const r = check([sign({id:A}),sign({id:B}),other],LINKS+" See [another study](https://doi.org/"+extra+").");
+    const url = "https://journal.example/issue";
+    const other = sign({id:extra,url,vis:"discrepant",vlim:"6/B discrepant"});
+    const r = check([sign({id:A,url}),sign({id:B}),other],LINKS+" See [another study](https://doi.org/"+extra+").");
     expect(r.limits.join(" ")).toContain("6/B discrepant");
   });
 

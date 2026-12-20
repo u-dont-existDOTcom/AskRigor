@@ -104,6 +104,16 @@ describe("visual read depth",()=>{
       ...observation,display:{kind:"aggregate_only",responders:30}}}]}]}).success).toBe(false);
     expect(visualDepth([{kind:"study_audit",claims:{fig:"consistent"}}]).missing).toBe(true);
   });
+  it("does not lose the late conflict in a large set of aggregate plots",async()=>{
+    const panels = Array.from({length:30},(_,i)=>({...panel,id:"subgroup"+i}));
+    const {receipt} = delivery(await run({...figure,panels}));
+    const result = await run({...figure,receipt,panels:panels.map((p,i)=>({...p,observation:{
+      ...observation,comparison:i===29 ? "discrepant" : "consistent"}}))});
+    if (!("summary" in result)) throw Error("No summary");
+    expect(result.summary.vlim.length).toBeLessThanOrEqual(220);
+    expect(result.summary.vlim).toContain("more aggregates only");
+    expect(result.summary.vlim).toContain("1/subgroup29 discrepant");
+  });
   it("keeps labeled panels open even when the inventory omits them",async()=>{
     const index = {...doc,blocks:[{...doc.blocks[0]!,text:"Figure 1A. Mean\nFigure 1B. Individual data"}]};
     expect(delivery(await run(figure,acquire(graph()),index)).text).toContain("Missing labeled");
@@ -119,6 +129,10 @@ describe("visual read depth",()=>{
     const both = {...figure,caption_block:undefined,caption_blocks:["c0","c1"],panels:[panel,{...panel,id:"B"}]};
     const parts = indexed("Fig. 1A Study results","Figure 1B. Outcome");
     expect(delivery(await attempt(parts,[both])).image).toBeDefined();
+    const jats = {...indexed("Group means","Observed values"),unread_visual_components:{
+      figures:["F0001A","F0001B"],more_figures:0,tables:[],more_tables:0}};
+    expect(delivery(await attempt(jats,[both])).image).toBeDefined();
+    expect(delivery(await attempt(jats,[{...both,panels:[panel]}])).text).toContain("Missing labeled");
     expect(delivery(await attempt(parts,[{...both,panels:[{...panel,id:"B"}]}])).text).toContain("Missing labeled");
     expect(delivery(await attempt(indexed("Figure 1. Mean","Fig. 2. Change"),
       [{...figure,caption_block:"c1"},{...figure,id:"2",caption_block:"c0"}])).text).toContain("misassigned");
