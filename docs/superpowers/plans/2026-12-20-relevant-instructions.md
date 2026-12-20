@@ -76,3 +76,13 @@ Sol scored 183/240 plain, 198 with two rules during both steps, and 186.5 with t
 The all-events check gained points on five of six questions. The component check's solo advantage depended on one question about a theatre-wide policy. Removing that question changes the solo difference from +4 to −1.5. The adverse-event checks were tested on service and follow-up problems by analogy. Do not change clinical guidance or drop rules based on these six-case comparisons. Carry the measure of source choice into future evaluations and use unseen tasks for confirmation.
 
 The same revised selection probes run on two hosted clients gave 26 of 28 minimum passes for each. In a secondary blind check for clearly unrelated declarations, Sol passed 28, DeepSeek 26, Qwen 24 and Luna 21. The review allowed plausible borderline choices and did not assess every clause of the XML. This does not authorize a release.
+
+## Practical intent and actual client adoption (owner follow-up)
+
+- [ ] Evaluate fresh evidence-backed decisions, research-only questions and mixed requests, including genuinely urgent and nonurgent cases. Sol only for answers, no Atlas, no paid API calls. Freeze materials and score for intent, factual support, feasible action, proportionality and under- or over-escalation separately.
+- [ ] Reuse the existing primary-task, clinical action-map, patient-specific intervention, and precaution tradeoff rules. Add explicit scoped declarations; test that these resolve across the actual server without dropping mandatory clinical checks or loading clinical modules for ordinary nonmedical decisions. Compare with plain Sol and prior selection guidance.
+- [ ] Update MCP startup and installed skill guidance to execute the joint plan, reassess when scope changes, preserve access, source, forum, finalization and safety requirements. No automatic expansion into irrelevant advice for research-only questions.
+- [ ] Trace the controlled Custom GPT/Hermes full-policy input contract separately. Do not weaken its validated v1 integrity contract. A follow-on versioned selective contract needs both worker and server verification.
+- [ ] Verify draft against real registered handler and updated client instructions; distinguish test deployment, released backend and installed client. Keep production unchanged pending explicit owner approval of reduced automatic context and consequential advice changes.
+
+This follow-up tests whether practical usefulness improves without equating blanket referrals with safety or skipping genuinely time-sensitive care. Real-life tasks span both kinds of intent; fixed public-source packets allow equal access and independent replay, but are not an open-web or live clinical validation.
