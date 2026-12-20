@@ -4,11 +4,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { coreSectionNames, getProtocolManifest, protocolNamedElements, protocolSections } from "@askrigor/protocol";
+import { coreSectionNames, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
   undoOwnerQuestion109Hrp, undoOwnerQuestion125Hrp, undoOwnerQuestions152And153Hrp, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // Independent of the recorded edit fixture: owner question 125's approved sentence, word for word (answer "125a",
 // 2026-10-20, from lesson #38), the first sentence it follows, the stress case from the report's own example, and the
@@ -96,7 +97,6 @@ const loadCurrent = () => readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf
 const load = async () => undoOwnerQuestions152And153Hrp(await loadCurrent());
 // The state before this layer, from the current file.
 const undo125 = async () => undoOwnerQuestion125Hrp(await loadCurrent());
-const CURRENT = { version: "20.6.49", revisionDate: "2026-11-30", sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee" } as const;
 interface Edits {
   from: { version: string; sha256: string }; to: { version: string; sha256: string };
   edits: Array<[string, string]>;
@@ -220,10 +220,7 @@ describe('owner-approved question 125: "125a" (2026-10-20), with 126, 128, 130 a
     await expect(undoOwnerQuestion109Hrp(await loadCurrent())).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(), "hrp"))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: CURRENT.version, revisionDate: CURRENT.revisionDate, sha256: CURRENT.sha256,
-    });
-    expect(hash(await loadCurrent())).toBe(CURRENT.sha256);
+    await expectCurrentProtocol("hrp", await loadCurrent());
   });
 
   it("adds the approved sentence word for word to ForumSignalNonTrigger, directly after its first sentence", async () => {

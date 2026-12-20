@@ -127,7 +127,7 @@ interface Reply {
 }
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
-function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
+function harness(options: { enabled?: boolean; configured?: boolean; additionalReviewer?: string } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
@@ -159,6 +159,9 @@ function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
   });
   const handler = createResearchContributionReviewHandler({
     allowedReviewerSubjects: new Set([OWNER]),
+    ...(options.additionalReviewer === undefined ? {} : {
+      additionalFindingsReviewerSubjects: new Set([options.additionalReviewer]),
+    }),
     resourceMetadataUrl: new URL("https://mcp.askrigor.test/.well-known/oauth-protected-resource"),
     atlas: {
       enabled: options.enabled ?? true,
@@ -225,6 +228,25 @@ async function acceptedLowDose(h: Harness) {
 }
 
 describe("the findings actions' calls", () => {
+  it("accepts and promotes a source-free verified search without inventing a study", async () => {
+    await stubProviders();
+    const h = harness();
+    const searches = [{ database: "pubmed", query: '"invented model Y"[Title/Abstract]' }];
+    await h.save({ ...DOI_CARD, question: "Is the invented device model Y indexed in PubMed?", findings: [{
+      ...DOI_CARD.findings[0]!, claim: "The exact PubMed model-name search returned zero records.",
+      answer_quote: "The exact PubMed model-name search returned zero records.", sources: [],
+      tags: ["documented_absence"], kind: "nothing_found", direction: "descriptive", numbers: [], searches,
+    }] }, ["bounded_absence"]);
+    const check = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
+    expect(check.structured, check.text).toMatchObject({ checks: { community: "none", wouldBecome: "checked", problems: [] } });
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
+      cardSha256: check.structured.card.cardSha256 });
+    expect(accepted.structured, accepted.text).toMatchObject({ outcome: "finding_queued", atlas: { entryKind: "finding" } });
+    const [intent] = await h.review.inspectIntents(["F-1001"]);
+    expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence"], searchScope: searches } });
+    expect((await h.promote()).result.status).toBe("promoted");
+  });
+
   it("takes the phone flow's short calls: inspect, then accept with the hash, the card giving the topic, numbers and fields", async () => {
     await stubProviders();
     const h = harness();
@@ -411,6 +433,7 @@ describe("the findings actions' calls", () => {
       cardSha256: await inspected(h, "ARF-0042", 1), topicKey: "velmor-syndrome", topicLabel: "Velmor syndrome",
       numbers: [LOW_DOSE], sources: [kept, other] });
     expect(edited.structured.outcome, edited.text).toBe("finding_queued");
+    expect(await h.review.inspectCards([42])).toMatchObject([{ reviewerRole: "primary" }]);
     const [accepted] = await h.review.inspectIntents(["F-1001"]);
     const research = (accepted!.payload as { content: { research: AtlasResearch } }).content.research;
     expect(research.backing!.map(({ source }) => source)).toEqual([kept, other]);
@@ -494,11 +517,56 @@ describe("the findings actions' calls", () => {
     ];
     for (const input of calls) {
       expect((await h.call(input, {})).structured.error?.code).toBe("authorization_required");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("owner_reviewer_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error?.code).toBe("insufficient_scope");
     }
     expect(h.github.writes).toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("admits an explicitly configured findings reviewer without granting unrelated owner actions", async () => {
+    const additional = "auth0|synthetic-findings-reviewer";
+    const h = harness({ additionalReviewer: additional });
+    expect((await h.call({ action: "list_findings" }, owner(additional))).isError).toBe(false);
+    expect((await h.call({ action: "list_findings" }, owner(additional, ["research:use"]))).structured.error?.code)
+      .toBe("insufficient_scope");
+    expect((await h.call({ action: "list_findings" }, owner("auth0|unlisted"))).structured.error?.code)
+      .toBe("owner_reviewer_required");
+    for (const input of [
+      { action: "list_shared_answers" },
+      { action: "inspect" },
+      { action: "forget_card", card: "ARF-0042" },
+      { action: "edit_finding", atlasNumber: "F-1001", version: 2, eraseWording: true },
+      { action: "publish_cards" },
+    ]) {
+      expect((await h.call(input, owner(additional))).structured.error?.code).toBe("owner_reviewer_required");
+    }
+    expect((await h.call({ action: "list_findings" }, owner())).isError).toBe(false);
+    expect(h.github.writes).toEqual([]);
+  });
+
+  it("lets the additional reviewer make a real hash-bound acceptance, not merely read the queue", async () => {
+    await stubProviders();
+    const additional = "auth0|synthetic-findings-reviewer";
+    const h = harness({ additionalReviewer: additional });
+    await h.save(DOI_CARD);
+    const shown = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 }, owner(additional));
+    expect(shown.structured.outcome).toBe("finding_inspected");
+    const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
+      cardSha256: shown.structured.card.cardSha256 }, owner(additional));
+    expect(accepted.structured).toMatchObject({
+      ok: true, outcome: "finding_queued", atlas: { labelAfter: "checked" },
+    });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(await h.review.inspectCards([42])).toMatchObject([{ decision: "accepted", reviewerRole: "findings_only" }]);
+    for (const focus of [{}, { finding: 1 }]) {
+      const inspected = await h.call({ action: "inspect_finding", card: "ARF-0042", ...focus });
+      expect(inspected.text).toContain("by the findings-only reviewer login");
+    }
+    expect(JSON.stringify(await h.review.inspectIntents(null))).not.toContain("findings_only");
+    expect(JSON.stringify(h.github.comments.get(42))).not.toContain("findings_only");
+    expect(researchContributionReviewInputSchema.safeParse({ action: "accept_finding", card: "ARF-0042",
+      finding: 1, cardSha256: shown.structured.card.cardSha256, reviewerRole: "primary" }).success).toBe(false);
   });
 
   it("answers atlas_review_closed while the switch is off, and review_service_unavailable when not configured", async () => {
@@ -593,7 +661,8 @@ describe("what binds a decision to the card the owner inspected", () => {
     expect(reply.text).toBe("Rejected ARF-0042 finding 2; nothing from it is written to the Atlas, and your reason " +
       "stays private, on the decision.");
     expect(await h.review.inspectCards([42])).toMatchObject([{ itemNumber: 2, decision: "rejected",
-      ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
+      reviewerRole: "primary", ownerReason: "Too speculative for the Atlas.", publicNumber: null, intent: null }]);
+    expect((await h.call({ action: "list_findings" })).text).toContain("Finding 2 decided by the main reviewer login.");
     const comments = h.github.comments.get(42)!.map(({ body }) => body);
     expect(comments.at(-1)).toContain("Finding 2: rejected, 4 Nov 2026.");
     expect(comments.join("\n")).not.toContain("speculative");
@@ -1054,7 +1123,7 @@ describe("the card's Atlas fields at acceptance (phase 3 design, section 5)", ()
       researchCheckedOn: "2026-10-30",
       madeWith: { askrigorVersion: "0.1.0", build: "0123abc", protocols: PROTOCOLS, depth: "standard", status: "ready" },
     });
-    const decided = await h.review.decide({ cardNumber: 900, itemKind: "finding", itemNumber: 1, decision: "accepted",
+    const decided = await h.review.decide({ reviewerRole: "primary", cardNumber: 900, itemKind: "finding", itemNumber: 1, decision: "accepted",
       cardSha256: sha256("phase-2-card-record"), ownerReason: null, decidedAt: "2026-11-04T09:00:00.000Z",
       intent: { intentId: deterministicUuid("phase-2-accept"), ...phase2 }, recheckedPublicNumber: null });
     expect(decided.publicNumber).toBe("F-1002");

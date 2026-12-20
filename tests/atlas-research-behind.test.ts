@@ -235,6 +235,7 @@ describe("the exact checks (owner answer 252a)", () => {
     comparableThread: (url) => url.replace(/[?#].*$/u, ""),
     threadCapacity: (url) => url.startsWith("https://www.reddit.com/") ? 41 : undefined,
     literatureSearched: (query) => query === SEARCH,
+    zeroResultSearch: () => false,
   };
   const problems = (given: ReturnType<typeof card>, overrides: Partial<ResearchBehindContext> = {}) =>
     researchBehindProblems(laterFindingsCardSchema.parse(given), { ...context, ...overrides });
@@ -342,6 +343,22 @@ describe("the final check signs the research behind each finding", () => {
     // Read from this call's receipts: the audit, with its printed figures matching its own data.
     expect(signedClaims(first.finalization_receipt).rd).toEqual(["1.1:full_text_audited:consistent"]);
     expect(signedClaims(first.finalization_receipt)).not.toHaveProperty("bl");
+  });
+
+  it("keeps an outside reading out of AskRigor's signed full readings", () => {
+    const given = fixture();
+    const lead = receipt("full_text_lead", { doi: STUDY, state: "CANDIDATE_FOUND_FETCH_BLOCKED" });
+    const record = receipt("pubmed_record", { doi: STUDY, pmid: "123" });
+    for (const [records, depth] of [[[], "not_read"], [[record], "abstract_only"]] as const) {
+      const result = finalizeResearch(fixture({
+        receipts: [lead, ...records, ...given.receipts.slice(1)],
+        key_sources: [{ ...given.key_sources[0]!, status: "lead_only", read_depth: "full_text_read", other_route: "read" }],
+        findings_card: laterFindingsCardSchema.parse(card({ quote: { backing: undefined } })),
+      }), OPTIONS);
+      expect(result.next_steps).toEqual([]);
+      expect(result.findings_card).toMatchObject({ status: "checked", problems: [] });
+      expect(signedClaims(result.finalization_receipt).rd).toEqual([`1.1:${depth}:-`]);
+    }
   });
 
   // Owner answer 254a: the threads AskRigor's reader read count as work a quick answer can't do, as studies it read do.
@@ -501,9 +518,13 @@ describe("the final check signs the research behind each finding", () => {
     expect(byAsked.findings_card).toMatchObject({ status: "checked", beyond_quick_answer: 1, problems: [] });
     expect(signedClaims(byAsked.finalization_receipt).bases).toEqual(["forum_read"]);
     expect(byAsked.caveats.join(" ")).toContain("These findings rest on 2 forum threads read in full");
-    // The research's own count: two threads read, not three links.
-    const reminded = finalizeResearch(fixture({ receipts }),
-      { ...OPTIONS, researchMap: { mode: "remind" as const, account: "acct0123456789ab" } });
+    // A web page of unknown kind does not count until declared as a discussion. The two aliases count once.
+    const researchMap = { mode: "remind" as const, account: "acct0123456789ab" };
+    const unknown = finalizeResearch(fixture({ receipts }), { ...OPTIONS, researchMap });
+    expect(unknown.research_map?.note).toContain(" 1 forum thread read in full");
+    const community_searches = [{ community: "Longecity", platform: "forum" as const, queries: ["knee squats"],
+      threads_read: [{ url: asked }, { url: landed }] }];
+    const reminded = finalizeResearch(fixture({ receipts, community_searches }), { ...OPTIONS, researchMap });
     expect(reminded.research_map?.note).toContain(" 2 forum threads read in full");
     const both = finalizeResearch(fixture({ receipts, findings_card: forumOnly([THREAD, asked, landed]) }), OPTIONS);
     expect(both.findings_card?.status).toBe("rejected");

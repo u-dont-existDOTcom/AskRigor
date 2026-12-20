@@ -1,0 +1,27 @@
+{
+  "blind_id": "039393071445",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7368,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold opening says that on average people understand somewhat more on paper, and limits this to a small advantage that is larger under time pressure and found for informational but not narrative texts."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It says where the paper advantage holds and where it does not: larger when reading is time-limited than self-paced, and present for informational texts but not purely narrative ones."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the effect small (g about 0.2), says the format makes a modest difference, and says a screen costs little or nothing for a novel, so it never claims paper is much better or better for all texts."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

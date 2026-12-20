@@ -11,6 +11,10 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoSixMethodRules } from "./helpers/undo-six-method-rules.js";
+import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
+import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
+import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -133,6 +137,44 @@ describe("protocol sections", () => {
     expect(protocolNamedElements(text, "NoSuchRuleAnywhere")).toEqual([]);
   });
 
+  it("keeps the exact follow-up rule beside the complex-answer footer in the output writing guidance", async () => {
+    const { text, sections } = await loadProtocolSectionSnapshot("hrp");
+    const [rule, ...duplicates] = protocolNamedElements(text, "QuestionsTheReaderWouldAskNext");
+    expect(duplicates).toEqual([]);
+    expect(rule).toMatchObject({ tag: "Rule", section: "OutputFormatting" });
+    const output = sections.find(({ name }) => name === "OutputFormatting")!;
+    expect(output).toMatchObject({ runtime: true, core: false });
+
+    const bytes = Buffer.from(text, "utf8");
+    const outputText = bytes.subarray(output.byte_start, output.byte_end_exclusive).toString("utf8");
+    expect(outputText).toMatch(/<\/ComplexAnswerFooter>\s*<Rule name="QuestionsTheReaderWouldAskNext"/u);
+    expect(sha256(bytes.subarray(rule!.byte_start, rule!.byte_end_exclusive)))
+      .toBe("a97dd9cd9cb067e6384e267fbc517fbe2581cadbee84ad82fe682e27d4e8e781");
+  });
+
+  it("replays the recorded edits over release 460a and preserves its complete one-page HRP core", async () => {
+    const { text, sections } = await loadProtocolSectionSnapshot("hrp");
+    const withNextQuestions = undoW14EvidenceAndContact(undoApprovedLessonRules(text));
+    const previous = undoAnswerQuality(withNextQuestions);
+    expect(sha256(Buffer.from(previous))).toBe("bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463");
+
+    const fixture = new URL("./fixtures/protocol-edits/2026-12-03-likely-next-questions.json", import.meta.url);
+    const { hrp } = JSON.parse(await readFile(fixture, "utf8")) as { hrp: { edits: Array<[string, string]> } };
+    expect(hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), previous)).toBe(withNextQuestions);
+
+    const coreParts = (source: string, index: typeof sections) => {
+      const bytes = Buffer.from(source, "utf8");
+      return index.filter(({ core }) => core)
+        .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8"));
+    };
+    const parts = coreParts(text, sections);
+    expect(parts).toEqual(coreParts(previous, protocolSections("hrp", previous)));
+    expect(Buffer.byteLength(parts.join(""))).toBe(39_983);
+    const served = parts.join("\n\n");
+    expect(Buffer.byteLength(served)).toBe(39_995);
+    expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served });
+  });
+
   it("matches name and id attributes and nested tags, not the root or quoted text", () => {
     const xml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
@@ -203,7 +245,10 @@ describe("protocol sections", () => {
     const summary = (sections: typeof hrp.sections, name: string) =>
       sections.find((section) => section.name === name)!.summary;
 
-    expect(summary(hrp.sections, "StatisticalAndClinicalInterpretation")).toMatch(/^Rules: HardOutcomesFirst, AbsoluteImpact, /u);
+    const prior = protocolSections("hrp", undoSixMethodRules(hrp.text));
+    expect(summary(prior, "StatisticalAndClinicalInterpretation")).toMatch(/^Rules: HardOutcomesFirst, AbsoluteImpact, /u);
+    expect(summary(hrp.sections, "StatisticalAndClinicalInterpretation"))
+      .toMatch(/^Rules: HardOutcomesFirst, MinimalImportantDifferenceAndCoreOutcomes, AbsoluteImpact, /u);
     expect(summary(hrp.sections, "ResearchQuestionAndEstimandGate")).toMatch(/^Rules: OrchestrationHandoff, /u);
     // Its first activation belongs to the nested task_mode_integration block.
     expect(summary(universal.sections, "reasoning_selection"))

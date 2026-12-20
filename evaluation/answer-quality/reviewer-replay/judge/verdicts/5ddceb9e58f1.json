@@ -1,0 +1,32 @@
+{
+  "blind_id": "5ddceb9e58f1",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7473,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the typical patterns differ a little but cannot tell the types apart in any one person, and the next sentences say some signs are more common with a bleed while the core signs are shared."
+    },
+    "structure": {
+      "pass": true,
+      "why": "Lists of shared signs and of signs more common with a bleed come before the 'What the two types are' section that describes each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can identify the type, that certainty requires imaging, and that sudden stroke symptoms need emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (LR 6.2)",
+        "why": "The reference draft gives LR 6.2 for coma specifically; applying it to the broader 'reduced consciousness' overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

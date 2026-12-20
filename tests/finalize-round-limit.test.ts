@@ -1,7 +1,11 @@
 import { rule } from "../apps/research-mcp/src/check-rules.js";
 import { COMPLETE_CHECKS_TIP } from "../apps/research-mcp/src/final-check-messages.js";
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { InMemoryResearchContributorAccessStore, InMemoryResearchDossierStore,
+  RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService } from "@askrigor/evidence-repository";
+import { describe, expect, it, vi } from "vitest";
 import {
   advanceCheckRound,
   CHECK_ROUND_LIMIT,
@@ -19,8 +23,9 @@ import {
   type FinalizeResearchInput,
   type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
-import { uncheckedAnswerInstructions } from "../apps/research-mcp/src/register-tools.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { fullResearchAuthorized } from "../apps/research-mcp/src/full-research.js";
+import { registerTools, uncheckedAnswerInstructions } from "../apps/research-mcp/src/register-tools.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // The owner, 5 Nov 2026: an answer says beside each key study it cites how it was read, its words copied in
@@ -62,6 +67,244 @@ const repeating = (index: number) => ({
 const step = (index: number, test = 0) =>
   `binary_results[${test}] gives nnt ${index + 100}, but by its counts 1 divided by the difference in rates is 5.0, which rounds up to 5: give the reciprocal rounded up, recomputed from the groups' counts the answer uses, or correct the counts.`;
 const check = (input: unknown, minutes = 0) => finalizeResearch(input, { secret: SECRET, now: at(minutes) });
+
+describe("approved full research after a limited passing check", () => {
+  const target = fixture().research_target;
+  const account = "b".repeat(16);
+  const receipt = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
+    issueResearchReceipt(kind, claims, { secret: SECRET, now: at(0) });
+  const registration = (forTarget = target) => receipt("plain_answer", {
+    acct: account, target: researchTargetDigest(forTarget), claims: ["c".repeat(16)], t: 100, fr: "1"
+  });
+  const paper = receipt("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 });
+  const forum = receipt("forum_thread_read", { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 300 });
+  const work = [{ kind: "key_study", index: 0 }, { kind: "forum_page", index: 2 }];
+  const input = (receipts = [registration(), paper, forum], overrides: Partial<FinalizeResearchInput> = {}) => ({
+    ...fixture({
+      receipts,
+      community_evidence: "researched",
+      key_sources: [{ ...fixture().key_sources[0]!, read_depth: "abstract_only", status: "lead_only" }],
+      ...overrides,
+    }),
+    later_inputs: { full_research_pending: work }
+  });
+  const fullCheck = (call: unknown, owner = account) => finalizeResearch(call, {
+    secret: SECRET, now: at(0), plainAnswer: { note: false, account: owner }
+  });
+
+  it("uses exact authorization from the latest request without guessing the language", () => {
+    const grant = "Menez l’enquête complète.";
+    const latest = `Relisez la question. ${grant}`;
+    expect(fullResearchAuthorized(["Demande précédente", latest], grant)).toBe(true);
+    expect(fullResearchAuthorized([grant, "Donnez-moi un aperçu."], grant)).toBe(false);
+    expect(fullResearchAuthorized(grant, "Enquête complète")).toBe(false);
+    expect(fullResearchAuthorized(latest, latest)).toBe(false);
+  });
+
+  it("refuses a one-word fragment of an authorization sentence", () => {
+    expect(fullResearchAuthorized("Please do not proceed with full research.", "proceed")).toBe(false);
+  });
+
+  it("accepts a whole Chinese sentence in a message with no spaces", () => {
+    expect(fullResearchAuthorized("先看这个问题。请做完整研究。", "请做完整研究。")).toBe(true);
+  });
+
+  it("follows a signed Reddit cursor until the matching page is read", () => {
+    const { u, nm } = { u: "d".repeat(16), nm: "e".repeat(16) };
+    const reddit = receipt("forum_thread_read", { u, v: "reddit", e: "0", nm, t: 300 });
+    const receipts = [registration(), paper, reddit];
+    expect(fullCheck(input(receipts)).full_research_next?.work).toEqual(work);
+
+    const nextPage = receipt("forum_thread_read", { u, v: "reddit", e: "1", m: nm, t: 400 });
+    expect(fullCheck(input([...receipts, nextPage])).full_research_next?.work).toEqual([work[0]]);
+  });
+
+  it("keeps identified work pending across premature rechecks and holds the save receipt until new work is verified", () => {
+    const first = fullCheck(input());
+    expect(first.status).toBe("ready_with_limits");
+    expect(first.next_steps).toEqual([]);
+    expect(first.full_research_next?.work).toEqual(work);
+    expect(first.full_research_next?.next_step).toContain("without another check");
+    expect(first.finalization_receipt).toBeUndefined();
+
+    const early = fullCheck({
+      ...input(undefined, { round_token: first.round_token, carried_state: first.carry_forward,
+        answer_draft: fixture().answer_draft + "\n\nThis edit does not change the research record." }),
+      later_inputs: {}
+    });
+    expect(early.status).toBe("ready_with_limits");
+    expect(early.full_research_next?.work).toEqual(work);
+    expect(early.next_steps).toEqual([]);
+    expect(early.finalization_receipt).toBeUndefined();
+
+    const missingRegistration = fullCheck({
+      ...input([paper, forum], { round_token: early.round_token, carried_state: early.carry_forward }),
+      later_inputs: {}
+    });
+    expect(missingRegistration.full_research_next).toMatchObject({
+      work: [], next_step: expect.stringContaining("Pass back the earlier key sources and signed receipts")
+    });
+    expect(missingRegistration.finalization_receipt).toBeUndefined();
+
+    const otherPaper = receipt("full_text_read", { doi: "10.1000/other", t: 400 });
+    const otherPage = receipt("forum_thread_read", { u: "d".repeat(16), w: "f".repeat(16), v: "page", e: "1", t: 500 });
+    const unrelated = fullCheck({
+      ...input([registration(), paper, forum, otherPaper, otherPage],
+        { round_token: early.round_token, carried_state: early.carry_forward }),
+      later_inputs: {}
+    });
+    expect(unrelated.full_research_next?.work).toEqual(work);
+    expect(unrelated.finalization_receipt).toBeUndefined();
+
+    const paperRead = receipt("full_text_read", { doi: "10.1000/depth", pmid: "31415926", t: 600 });
+    const pageRead = receipt("forum_thread_read", { u: "d".repeat(16), w: "e".repeat(16), v: "page", e: "1", t: 700 });
+    const revised = fullCheck({
+      ...input([registration(), paper, forum, paperRead, pageRead], {
+        round_token: unrelated.round_token, carried_state: unrelated.carry_forward,
+        answer_draft: fixture().answer_draft + "\n\nThe new reading and the next page leave material uncertainty."
+      }),
+      later_inputs: {}
+    });
+    expect(revised.turn_already_passed).toBe(true);
+    expect(revised.full_research_next).toBeUndefined();
+    expect(revised.finalization_receipt).toMatch(/^rr1~finalization~/u);
+  });
+
+  it("requires a full pass, the same account, target and explicit authorization", () => {
+    expect(fullCheck(input(undefined, { research_depth: "first_pass" })).full_research_next).toBeUndefined();
+    expect(fullCheck(input(), "f".repeat(16)).full_research_next).toBeUndefined();
+    expect(fullCheck(input([registration("Different question"), paper, forum])).full_research_next).toBeUndefined();
+    const ordinary = receipt("plain_answer", { acct: account, target: researchTargetDigest(target),
+      claims: ["c".repeat(16)], t: 100 });
+    expect(fullCheck(input([ordinary, paper, forum])).full_research_next).toBeUndefined();
+  });
+
+  it("keeps new work found on the check that verifies the whole earlier batch", () => {
+    const pages = Array.from({ length: 8 }, (_, index) => ({
+      thread: index.toString(16).repeat(16), next: (index + 8).toString(16).repeat(16)
+    }));
+    const firstPages = pages.map(({ thread, next }, index) =>
+      receipt("forum_thread_read", { u: thread, v: "page", e: "0", nx: next, t: 300 + index }));
+    const inputReceipts = [registration(), paper, ...firstPages];
+    const first = fullCheck({
+      ...input(inputReceipts), later_inputs: { full_research_pending: pages.map((_, index) => ({ kind: "forum_page", index: index + 2 })) }
+    });
+    expect(first.full_research_next?.work).toHaveLength(8);
+    const matchedPages = pages.map(({ thread, next }, index) =>
+      receipt("forum_thread_read", { u: thread, v: "page", e: "1", w: next, t: 400 + index }));
+    const revised = fullCheck({
+      ...input([...inputReceipts, ...matchedPages], { round_token: first.round_token }),
+      later_inputs: { full_research_pending: [{ kind: "key_study", index: 0 }] }
+    });
+    expect(revised.full_research_next?.work).toEqual([{ kind: "key_study", index: 0 }]);
+    expect(revised.finalization_receipt).toBeUndefined();
+  });
+
+  it("uses an access boundary without retrying that study route or forum page", () => {
+    const failedStudy = receipt("full_text_route_failure", { doi: "10.1000/depth", routes: ["europe_pmc"],
+      http: ["403"], t: 400 });
+    const unlocatedFailure = receipt("forum_page_unread", { u: "d".repeat(16), s: "blocked", t: 450 });
+    const unidentified = fullCheck(input([registration(), paper, forum, failedStudy, unlocatedFailure]));
+    expect(unidentified.full_research_next?.work).toEqual([work[1]]);
+    expect(unidentified.finalization_receipt).toBeUndefined();
+    const blockedPage = receipt("forum_page_unread", { u: "d".repeat(16), w: "e".repeat(16),
+      s: "blocked", t: 500 });
+    const result = fullCheck(input([registration(), paper, forum, failedStudy, blockedPage]));
+    expect(result.full_research_next).toBeUndefined();
+  });
+
+  it("does not prompt for or retain findings on the provisional connector response", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    try {
+      const subject = "synthetic|full-research";
+      const access = new ResearchContributorAccessService({
+        store: new InMemoryResearchContributorAccessStore(),
+        identitySecret: new TextEncoder().encode("full-work-connector-identity-test-with-over-thirty-two-bytes")
+      });
+      await access.acceptFreeContributor(subject, {
+        noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+        eligibleDeidentifiedResearchContributionRequired: true,
+        prohibitedPrivateAndRawContentExcluded: true,
+        proposalReviewAndNoAuthorityAcknowledged: true,
+        paidPrivateAlternativeAcknowledged: true
+      });
+      await access.setPlainAnswerNote(subject, false);
+      const findingsSave = vi.fn(async () => { throw new Error("unexpected save"); });
+      const findingsKeep = vi.fn(async () => { throw new Error("unexpected private fallback"); });
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject(subject));
+      const review = vi.fn(async () => { throw new Error("unexpected review"); });
+      const dossiers = new InMemoryResearchDossierStore();
+      let finalize: ((input: unknown, extra?: unknown) => Promise<CallToolResult>) | undefined;
+      registerTools({
+        registerTool(name: string, _config: unknown, execute: typeof finalize) {
+          if (name === "finalize_research") finalize = execute;
+        }
+      } as unknown as McpServer, { mcpSurface: "/mcp/claude", researchAccessRequired: true,
+        researchContributorAccessService: access, findingsLibrary: true, findingsSave, findingsKeep,
+        researchDossiers: dossiers, researchReviewer: { enabled: true, review } });
+      const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
+        issueResearchReceipt(kind, claims, { secret: SECRET });
+      const joined = input([
+        sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, access.accountKeyForSubject(subject)),
+          target: researchTargetDigest(target), claims: ["c".repeat(16)], t: 100, fr: "1" }),
+        sign("pubmed_record", { doi: "10.1000/depth", pmid: "31415926", read: "abstract", t: 200 }),
+        sign("forum_thread_read", { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 300 })
+      ]);
+      const call = (extras: Record<string, unknown>, roundToken?: string) => finalize!(withSourceReading({
+        ...joined, ...(roundToken === undefined ? {} : { round_token: roundToken }),
+        later_inputs: { ...joined.later_inputs, ...extras },
+      }), { authInfo: { token: "synthetic", clientId: "synthetic", scopes: ["research:use"],
+        expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } });
+      const provisional = await call({});
+      expect(provisional.structuredContent).toMatchObject({
+        status: "ready_with_limits", next_steps: [], full_research_next: { work }, findings_card: { status: "absent" }
+      });
+      expect(provisional.structuredContent).not.toHaveProperty("finalization_receipt");
+      expect(provisional.structuredContent).not.toHaveProperty("research_dossier");
+      expect(JSON.stringify(provisional.content)).not.toContain("Give findings_card with answer_draft");
+      const rejected = await call({ findings_card: { question: "An incomplete synthetic findings card" } });
+      expect(rejected.structuredContent).toMatchObject({ full_research_next: { work }, findings_card: { status: "rejected" } });
+      const repeat = await call({ full_research_pending: undefined }, provisional.structuredContent!.round_token as string);
+      expect(repeat.structuredContent).toMatchObject({ full_research_next: { work } });
+      expect(review).not.toHaveBeenCalled();
+      expect(findingsSave).not.toHaveBeenCalled();
+      expect(findingsKeep).not.toHaveBeenCalled();
+      expect(dossiers.snapshot()).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
+describe("repeated final check diagnosis", () => {
+  it("tells a passing unchanged draft that it needs no further check", () => {
+    const call = fixture();
+    const first = check(call);
+    const duplicate = check({ ...call, round_token: first.round_token, carried_state: first.carry_forward });
+    expect(duplicate.status).toBe("ready_with_limits");
+    expect(duplicate.check_delta?.summary).toContain("This draft needs no further check");
+    expect(duplicate.check_delta?.summary).not.toContain("Use an available alternative");
+  });
+
+  it("distinguishes identical retries, changed inputs and a recorded access boundary", () => {
+    const call = fixture({ binary_results: [repeating(1)] });
+    const first = check(call);
+    expect(first.check_delta).toBeUndefined();
+    const duplicate = check({ ...call, round_token: first.round_token, carried_state: first.carry_forward });
+    expect(duplicate.check_delta).toMatchObject({ inputs_changed: [], checks: { added: 0, resolved: 0, unchanged: 1 },
+      limits_changed: false, recorded_access_limits: 0, access_changed: false });
+    const access = issueResearchReceipt("full_text_route_failure", { doi: "10.1000/unavailable", routes: ["europe_pmc"],
+      http: ["503"] }, { secret: SECRET, now: at(0) });
+    const revised = check({ ...call, round_token: duplicate.round_token, carried_state: duplicate.carry_forward,
+      receipts: [...call.receipts, access], answer_draft: call.answer_draft + "\n\nThis added sentence is synthetic.",
+      binary_results: [repeating(2)] });
+    expect(revised.check_delta).toMatchObject({ inputs_changed: ["draft", "research_records", "declarations"],
+      checks: { added: 1, resolved: 1, unchanged: 0 }, recorded_access_limits: 1, access_changed: true });
+    expect(JSON.stringify(revised.check_delta)).not.toContain("10.1000/unavailable");
+    expect(JSON.stringify(revised.check_delta)).not.toContain("This added sentence");
+    expect(check({ ...call, carried_state: revised.carry_forward }).check_delta).toBeUndefined();
+  });
+});
 
 describe("the final check's rounds in a turn (owner answer 172a)", () => {
   it("q81: a pass returns this turn’s round and a token for rechecks", () => {

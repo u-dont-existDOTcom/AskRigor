@@ -350,13 +350,11 @@ type DossierCheckRule = keyof typeof DOSSIER_CHECK_PROBLEMS;
 export function dossierProblemExplanation(rule: string): string | undefined {
   if (Object.hasOwn(DOSSIER_CHECK_PROBLEMS, rule)) return DOSSIER_CHECK_PROBLEMS[rule as DossierCheckRule];
   if (Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) {
-    return `it looks like it holds ${DOSSIER_PRIVACY_PROBLEMS[rule as DossierPrivacyRule]}, which refuses the ` +
-      "dossier for good in this research";
+    return `it looks like it holds ${DOSSIER_PRIVACY_PROBLEMS[rule as DossierPrivacyRule]}, which blocks this submission`;
   }
   const reading = /^privacy_reading_([a-z_]+)$/u.exec(rule)?.[1];
   return reading !== undefined && (DOSSIER_PRIVACY_REFUSALS as readonly string[]).includes(reading)
-    ? `AskRigor's privacy reading found ${reading.replaceAll("_", " ")}, which refuses the dossier for good in this ` +
-      "research"
+    ? `AskRigor's privacy reading found ${reading.replaceAll("_", " ")}, which blocks this submission`
     : undefined;
 }
 
@@ -441,11 +439,16 @@ function decimalsOf(value: number): number {
   return /e/iu.test(String(value)) ? 6 : fraction.length;
 }
 
+// A complete Boolean operand only. In particular, a number continuing after a space or dash stays visible.
+const EUROPE_PMC_ID_OPERAND = /(?<=^|\(\s*|\b(?:AND|OR|NOT)\s+)EXT_ID:([1-9]\d{0,8})(?=\)*(?:\s*$|\s+(?:AND|OR|NOT)\b))/giu;
+
 /** The exact checks; problems name a path and a rule, never a value. */
 export function checkResearchDossier(
   input: ResearchDossierInput,
   context: {
     receipts: readonly DossierReceipt[];
+    /** Server-configured reading that must pass the exact text before storage. */
+    privacyReading?: DossierPrivacyReader;
     atlasSources: ReadonlySet<string>;
     /** Whether this research read YouTube comments, as the final check itself decides it (owner answer 219b). */
     commentsRead: boolean;
@@ -458,12 +461,6 @@ export function checkResearchDossier(
   const problems: DossierProblem[] = [];
   // Every rule a check names has its explanation (DOSSIER_CHECK_PROBLEMS, DOSSIER_PRIVACY_PROBLEMS).
   const problem = (path: string, rule: DossierCheckRule | DossierPrivacyRule) => problems.push({ path, rule });
-  // A problem of the privacy screen or of YouTube material: final for the research (RESEARCH_DOSSIER_GUARDS).
-  let final = false;
-  const refuse = (path: string, rule: DossierCheckRule | DossierPrivacyRule) => {
-    final = true;
-    problem(path, rule);
-  };
 
   // Identities: one id per entry, across every list.
   const ids = new Map<string, "search" | "study" | "result" | "finding">();
@@ -480,6 +477,7 @@ export function checkResearchDossier(
   // Searches: each one this call's literature-search receipt signed, by its database, query and date range.
   const searchReceipts = context.receipts.filter(({ kind }) => kind === "literature_search");
   const searches = new Map<string, { recordsFound: number | null }>();
+  const europePmcQueries = new Set<string>();
   input.searches.forEach((search, index) => {
     const digest = discoveryQueryDigest([search.query]);
     const range = search.date_range === undefined ? undefined : `${search.date_range.start}/${search.date_range.end}`;
@@ -489,6 +487,7 @@ export function checkResearchDossier(
       problem(`searches[${index}]`, "search_not_in_receipts");
       return;
     }
+    if (search.database === "europepmc") europePmcQueries.add(`searches[${index}].query`);
     const total = Number(receipt.claims.n ?? receipt.claims.ret);
     searches.set(search.id, { recordsFound: Number.isSafeInteger(total) && total >= 0 ? total : null });
   });
@@ -536,6 +535,7 @@ export function checkResearchDossier(
   const forms = new Set(input.forms.map((form) => form.toLowerCase()));
   const studies = new Map<string, CheckedStudy>();
   const papers = new Map<string, number>();
+  const reviewedDescriptions = new Set<string>();
   input.studies.forEach((study, index) => {
     const own = study.identifiers.map((value, at) => {
       const identifier = identifiersOf(value);
@@ -544,7 +544,7 @@ export function checkResearchDossier(
         // An identifier is stored as given when no receipt names it, so its words pass the privacy screen too; its
         // digits and separators are no words (a DOI's runs of digits would read as a phone number).
         const rule = dossierPrivacyRule(identifier.value.replace(/[0-9]+/gu, " ").replace(/[-_/()]+/gu, " "));
-        if (rule !== undefined) refuse(`studies[${index}].identifiers[${at}]`, rule);
+        if (rule !== undefined) problem(`studies[${index}].identifiers[${at}]`, rule);
       }
       return identifier;
     }).flatMap((identifier) => identifier ?? []);
@@ -574,6 +574,11 @@ export function checkResearchDossier(
     if (duplicate !== undefined) problem(`studies[${index}]`, "duplicate_paper");
     for (const key of all.keys()) if (!papers.has(key)) papers.set(key, index);
     studies.set(study.id, { identifiers: [...all.values()], read });
+    if (context.privacyReading !== undefined && paper !== undefined && BACKING_READINGS.has(read) &&
+      study.decision === "used" && (study.kind === "human_trial" || study.kind === "human_observational")) {
+      reviewedDescriptions.add(`studies[${index}].design`);
+      reviewedDescriptions.add(`studies[${index}].decision_reason`);
+    }
   });
   const backed = (studyId: string) => {
     const study = studies.get(studyId);
@@ -626,7 +631,7 @@ export function checkResearchDossier(
   const threadsRead = new Set<string>();
   input.community?.threads.forEach((thread, index) => {
     if (holdsYouTubeReference(thread) || /youtu\.?be/iu.test(thread)) {
-      refuse(`community.threads[${index}]`, "youtube_reference");
+      problem(`community.threads[${index}]`, "youtube_reference");
       return;
     }
     const digest = forumThreadDigest(thread);
@@ -687,12 +692,12 @@ export function checkResearchDossier(
     if (declarationsDue && finding.draws_on_youtube_comments === undefined) {
       problem(`${at}.draws_on_youtube_comments`, "youtube_origin_undeclared");
     } else if (finding.draws_on_youtube_comments === true) {
-      refuse(`${at}.draws_on_youtube_comments`, "youtube_comment_material");
+      problem(`${at}.draws_on_youtube_comments`, "youtube_comment_material");
     }
     if (heldPlaces.size > 0) {
       const place = finding.card_finding;
       if (place === undefined) problem(`${at}.card_finding`, "card_finding_undeclared");
-      else if (place !== "none" && heldPlaces.has(place)) refuse(`${at}.card_finding`, "held_card_finding");
+      else if (place !== "none" && heldPlaces.has(place)) problem(`${at}.card_finding`, "held_card_finding");
       else if (place !== "none" && context.cardFindings !== undefined && place > context.cardFindings) {
         problem(`${at}.card_finding`, "unknown_reference");
       }
@@ -718,9 +723,22 @@ export function checkResearchDossier(
   // Every supplied text, the topic key and the ids included, through the dossier's privacy screen; identifiers are
   // papers the receipts named, and thread links are checked against their reads and never stored.
   for (const [path, value] of dossierTexts(input)) {
-    const rule = dossierPrivacyRule(value);
-    if (rule !== undefined) refuse(path, rule);
+    // Only a signed Europe PMC query can refer to a verified PMID as EXT_ID. Present that operand to
+    // the existing identifier screen as a PMID. Keep the original for the reader, storage and replay.
+    const screened = europePmcQueries.has(path)
+      ? value.replace(EUROPE_PMC_ID_OPERAND,
+        (operand, id: string) => {
+          const key = identifierKey({ scheme: "pmid", value: id });
+          return paperOf.has(key) || found.has(key) ? `PMID:${id}` : operand;
+        })
+      : value;
+    const rule = dossierPrivacyRule(screened, reviewedDescriptions.has(path));
+    if (rule !== undefined) problem(path, rule);
   }
+  // Decide from all problems, before the response is shortened. Only the YouTube exclusion applies
+  // to the whole research run. A fresh submission must still pass every check.
+  const final = problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
+    rule === "held_card_finding");
   return problems.length > 0 ? { problems, final }
     : { problems, final, checked: { input, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
 }
@@ -915,13 +933,18 @@ export const RESEARCH_DOSSIER_REQUEST = "For the AI: before the first final chec
   "ask the person for permission to save it. If this research is personal to the conversation, send no dossier. This " +
   "does not change any separate question AskRigor asks the person or delay urgent help.";
 
+const YOUTUBE_REFUSAL = "A YouTube refusal is final for this research. Leave the dossier unsaved.";
+const PRIVACY_RECHECK = "Never disguise or resubmit personal details. For a verified false positive, check the " +
+  "flagged field against the public source. After correcting the public description or fixing the screen, you may " +
+  "submit the dossier for the same research with a fresh final check. All checks apply again. Never retry " +
+  "automatically or keep submitting an unchanged refusal.";
+
 /** What follows the shape wherever the shape is given (the same red team, item 1). */
 export const RESEARCH_DOSSIER_GUARDS = "Include all approved parts supplied by the AI; let AskRigor add its stamp. " +
   "Preserve material benefits, harms, measured null results, conflicts and limits; describe missing work honestly. " +
   "Include no person's details, even reworded in the third person. Describe the ordinary-answer baseline afresh; never " +
   "copy the registered plain answer or the person's answer. Include nothing drawn from YouTube comments, and no video " +
-  "IDs or links. Declare origin truthfully. After a privacy or YouTube refusal, leave the dossier unsaved; do not " +
-  "rewrite it to get past the screen.";
+  `IDs or links. Declare origin truthfully. ${YOUTUBE_REFUSAL} ${PRIVACY_RECHECK}`;
 
 /** The reminder at a check that is not ready, and after a passing one without a dossier (the same red team, item 2). */
 export const RESEARCH_DOSSIER_REMINDER = researchDossierReminder(false);
@@ -930,8 +953,9 @@ export const RESEARCH_DOSSIER_REMINDER = researchDossierReminder(false);
 export function researchDossierReminder(publicDossiers: boolean): string {
   return "At the next final check already needed for this research, include later_inputs.research_dossier only if " +
     "the completed research saves a later reader substantial work beyond a good ordinary one-turn answer and saving " +
-    "remains allowed. A card need not qualify. A missing or rejected dossier does not change the check's result. Do " +
-    `not make another check solely to add or repair it. ${researchDossierShape(publicDossiers)} ` +
+    "remains allowed. A card need not qualify. A missing or rejected dossier does not change the check's result. " +
+    "Except for a verified false positive, do not make another check solely to add or repair it. " +
+    `${researchDossierShape(publicDossiers)} ` +
     RESEARCH_DOSSIER_GUARDS;
 }
 
@@ -993,9 +1017,8 @@ export async function saveResearchDossier(
       note: reason === "value_not_substantial"
         ? "Research dossier not saved: its value statement does not say it saves a reader substantial work."
         : `Research dossier not saved, nothing of it was stored. ${problemsByRule(shown)}` +
-          (final
-            ? " A privacy or YouTube refusal is final for this research: leave the dossier unsaved, and do not rewrite " +
-              "it to get past the screen."
+          (final ? ` ${YOUTUBE_REFUSAL}`
+            : problems.some(({ rule }) => Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)) ? ` ${PRIVACY_RECHECK}`
             : " Correct them and send it again only with a final check already needed for this research; do not make " +
               "another check solely to repair it."),
     };
@@ -1028,20 +1051,24 @@ export async function saveResearchDossier(
   // The held places the receipt signs, 1 for the first, within the call's card (or a card's most, five, without one).
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
     .map((index) => index + 1));
+  const { privacyReading } = request;
   const { problems, checked, final } = checkResearchDossier(parsed.data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
+    ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
   if (checked === undefined) return insufficient(problems, "checks_failed", final);
 
-  // With the privacy reading on, nothing is saved unread: a refusal is final for the research, as the screen's is, and a
-  // reading that could not be made keeps the dossier unsaved with its reason (Codex's final check). It reads the checked
-  // input, which the payload below is made from, so its pass can be kept in the saved record.
+  // A reader's verdict covers exactly this submission. Never persist a failed attempt or reuse
+  // an earlier pass on a new one, even when the store might later return a duplicate.
   let privacyPassed = false;
-  if (request.privacyReading !== undefined) {
+  if (privacyReading !== undefined) {
     let reading: DossierPrivacyReading;
     try {
-      reading = await request.privacyReading(dossierReadingTexts(checked.input));
+      reading = await privacyReading(dossierReadingTexts(checked.input));
+      if (reading.status !== "pass" && reading.status !== "refuse" && reading.status !== "unavailable") {
+        reading = { status: "unavailable", reason: "unreadable" };
+      }
     } catch {
       reading = { status: "unavailable", reason: "error" };
     }
@@ -1051,8 +1078,7 @@ export async function saveResearchDossier(
         disposition: { status: "insufficient", reason: "privacy_reading", problems: refused,
           explanations: dossierProblemExplanations(refused) },
         note: `Research dossier not saved, nothing of it was stored: AskRigor's privacy reading found ${
-          reading.reason.replaceAll("_", " ")}${reading.path === undefined ? "" : ` in ${reading.path}`}. A privacy refusal ` +
-          "is final for this research: leave the dossier unsaved, and do not rewrite it to get past the reading.",
+          reading.reason.replaceAll("_", " ")}${reading.path === undefined ? "" : ` in ${reading.path}`}. ${PRIVACY_RECHECK}`,
       };
     }
     if (reading.status === "unavailable") {
@@ -1185,15 +1211,12 @@ export function researchOrigin(surface: string | undefined, run: "runner" | unde
  */
 export function researchDossierLine(disposition: ResearchDossierDisposition): string {
   switch (disposition.status) {
-    case "saved": {
-      const published = dossierPublicationSentence(disposition.publication);
-      return `Research dossier ${disposition.dossier_id} was saved privately for AskRigor's owner to review ` +
-        `(version ${disposition.version})${published === undefined ? "; it is not public." : `. ${published}`}`;
-    }
+    case "saved":
     case "duplicate": {
       const published = dossierPublicationSentence(disposition.publication);
-      return `Research dossier ${disposition.dossier_id} was already saved privately for AskRigor's owner to review ` +
-        `(version ${disposition.version}).${published === undefined ? "" : ` ${published}`}`;
+      const saved = disposition.status === "duplicate" ? "already saved" : "saved";
+      return `Research dossier ${disposition.dossier_id} was ${saved} privately for AskRigor's owner to review ` +
+        `(version ${disposition.version})${published === undefined ? "; it is not public." : `. ${published}`}`;
     }
     case "insufficient":
       return disposition.reason === "final_check_not_passed"

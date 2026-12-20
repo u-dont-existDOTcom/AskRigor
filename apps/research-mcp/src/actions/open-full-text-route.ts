@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import {
   acquireOpenFullText,
+  requestTableFigures, tableFigureRequestsSchema, requestStudyChecks, studyCheckInput, studyCheckOutput,
   publicBasisSchema,
   type AcquireOpenFullTextRuntime,
   acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema,
@@ -18,6 +19,7 @@ import { RESEARCH_ACTION_RESPONSE_MAX_BYTES } from "../config.js";
 import { noteAdmittedDocument } from "../research-error-log-attempts.js";
 import {
   reviewMethodAuditReceiptSchema,
+  reviewMethodAuditPublishedSubmissionSchema,
   reviewMethodAuditSubmissionSchema,
   validateReviewMethodAudit
 } from "./review-method-audit.js";
@@ -45,6 +47,9 @@ import {
 } from "./open-full-text-handle-store.js";
 import { verifyAuditSource } from "./audit-source.js";
 import {
+  tableHandleIndex, tableIndexPage, TABLE_FACTS_OUTPUT_SHAPE, type TableFactsHandleState
+} from "./table-facts-delivery.js";
+import {
   resolveStudyAuditReuse,
   studyAuditRepositoryReuseProjectionSchema,
   studyAuditReuseReasonSchema,
@@ -61,9 +66,18 @@ const SEGMENT_CHARACTERS = 10_000;
 // documents with many short blocks.
 const RESPONSE_PAGE_CHARACTERS = 34_000;
 const SEGMENT_METADATA_CHARACTERS = 200;
+// The budget counts serialized UTF-8 bytes, which are never fewer than the characters, so a page stays inside both the
+// clients' character limit and the action's 60,000-byte limit. Counting characters let a page of Chinese text reach
+// 92 KB (Codex's review of #616): such a character takes three bytes.
+function serializedSize(value: unknown): number {
+  return Buffer.byteLength(JSON.stringify(value), "utf8");
+}
 const handleSchema = z.string().regex(/^aft1_[A-Za-z0-9_-]{32}$/u);
+// The published pattern takes "<" and ">" too since the research record's refresh (owner answer 484b, 10 Dec 2026), as
+// runtimeActionDoiSchema does. An app that has not refreshed keeps the older pattern, so the runtime form, the
+// percent-escaped reading and later_inputs.doi stay.
 const actionDoiSchema = z.string().trim().max(2_048).regex(
-  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:A-Za-z0-9]+$/u
+  /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
 );
 export const acquireOpenFullTextActionInputSchema = z.object({
   doi: actionDoiSchema.optional(),
@@ -74,21 +88,26 @@ export const acquireOpenFullTextActionInputSchema = z.object({
   public_copy_search: publicCopySearchSchema.optional()
 }).strict();
 /**
- * The doi a call may give at runtime: the published pattern, which the tool lists keep as they froze it (owner answer
- * 189a), with "<" and ">" too, which older SICI-form DOIs carry (the owner regressions on #412's build, judged 6 Nov 2026:
- * a Wiley DOI was refused at the schema). A percent-escaped DOI ("%3C" for "<") fits the published pattern already and
- * is read as its characters. The MCP tool takes this form at the top level or in later_inputs (later-inputs.ts).
+ * The doi a call may give at runtime: the older published pattern with "<" and ">" too, which older SICI-form DOIs carry
+ * (the owner regressions on #412's build, judged 6 Nov 2026: a Wiley DOI was refused at the schema). The published
+ * pattern is the same since the research record's refresh; an app holding the older list still sends such a DOI
+ * percent-escaped ("%3C" for "<"), which is read as its characters, or in later_inputs (later-inputs.ts).
  */
 export const runtimeActionDoiSchema = z.string().trim().max(2_048).regex(
   /^(?:[Hh][Tt][Tt][Pp][Ss]?:\/\/(?:[Dd][Xx]\.)?[Dd][Oo][Ii]\.[Oo][Rr][Gg]\/)?10\.\d{4,9}\/[!#$%&'*+\-._;()/:<>A-Za-z0-9]+$/u
 );
 /** acquire_open_full_text's input as it is checked when it runs: its published form, with runtimeActionDoiSchema. */
 export const acquireOpenFullTextRuntimeInputSchema = acquireOpenFullTextActionInputSchema.extend({
+  table_figures: tableFigureRequestsSchema,
   doi: runtimeActionDoiSchema.optional()
 });
 export const continueOpenFullTextActionInputSchema = z.object({
   document_handle: handleSchema
 }).strict();
+const continueOpenFullTextRuntimeInputSchema = continueOpenFullTextActionInputSchema.extend({
+  table_figures: tableFigureRequestsSchema,
+  study_checks: studyCheckInput.optional()
+});
 const blockSegmentSchema = z.object({
   block_id: z.string().regex(/^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$/u),
   segment_number: z.number().int().positive(),
@@ -162,6 +181,14 @@ export const openFullTextLeadActionOutputSchema = z.object({
 export const openFullTextActionOutputSchema = z.union([
   availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional() }),
   openFullTextLeadActionOutputSchema
+]);
+// W48: what a call is checked against when it runs. The published schemas above stay as they are; only a handle
+// acquired with the table-facts switch holding carries the runtime-only table_facts field (table-facts-delivery.ts).
+export const availableOpenFullTextRuntimeOutputSchema = availableOpenFullTextActionOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE);
+const leadRuntimeOutputSchema = openFullTextLeadActionOutputSchema.extend({table_figures: TABLE_FACTS_OUTPUT_SHAPE.table_figures});
+export const openFullTextRuntimeOutputSchema = z.union([
+  availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional(), ...TABLE_FACTS_OUTPUT_SHAPE }),
+  leadRuntimeOutputSchema
 ]);
 export const openFullTextMcpOutputSchema = z.object({
   status: z.enum(["full_text_available", "possibly_useful_lead"]),
@@ -312,7 +339,8 @@ export const studyMethodAuditRouteOutputSchema = z.object({
     context.addIssue({ code: "custom", message: "a fresh-audit boundary requires its reason and next capability" });
   }
 });
-const { publication_integrity_assessments: _runtimeIntegrityAssessments, ...publishedAuditReceiptShape } =
+const { publication_integrity_assessments: _runtimeIntegrityAssessments, analysis_decision_map: _runtimeMap,
+  ...publishedAuditReceiptShape } =
   studyMethodAuditReceiptSchema.shape;
 export const studyMethodAuditPublishedRouteOutputSchema = studyMethodAuditRouteOutputSchema.safeExtend({
   audit_receipt: z.object(publishedAuditReceiptShape).strict().extend({
@@ -324,6 +352,15 @@ export const reviewMethodAuditActionOutputSchema = z.object({
   audit_receipt: reviewMethodAuditReceiptSchema,
   coverage_receipt: auditCoverageSchema
 }).strict();
+// Keep map fields out of the wire catalog, including nested receipt schemas.
+export const reviewMethodAuditPublishedActionInputSchema = z.object({
+  document_handle: handleSchema,
+  audit: reviewMethodAuditPublishedSubmissionSchema
+}).strict();
+const { review_decision_map: _reviewMap, ...publishedReviewReceiptShape } = reviewMethodAuditReceiptSchema.shape;
+export const reviewMethodAuditPublishedActionOutputSchema = reviewMethodAuditActionOutputSchema.extend({
+  audit_receipt: z.object(publishedReviewReceiptShape).strict()
+});
 export const openFullTextActionErrorSchema = z.object({
   error: z.object({
     code: z.enum([
@@ -343,6 +380,13 @@ export interface CreateOpenFullTextActionRoutesOptions {
     runtime?: AcquireOpenFullTextRuntime
   ) => ReturnType<typeof acquireOpenFullText>;
   unpaywallConfig?: UnpaywallConfig;
+  /**
+   * W48: whether the table-facts switch is not off now. Continuation carries a handle's planned table facts only while
+   * it is; otherwise the rest of the document is paged as today. Left out, it is off.
+   */
+  tableFactsSwitchOn?: () => boolean;
+  // Server-only. Both the issuing and continuing calls must be eligible.
+  studyChecksEnabled?: boolean;
   studyAuditReuse?: {
     reader: StudyAuditReuseReader;
     currentProtocolManifests: () => Promise<ProtocolManifest[]>;
@@ -352,12 +396,12 @@ export interface CreateOpenFullTextActionRoutesOptions {
 export interface OpenFullTextExecutor {
   readAuditMaterial?(documentHandle: string): AuditableDocumentIndex;
   acquire(
-    input: z.output<typeof acquireOpenFullTextActionInputSchema>,
+    input: z.output<typeof acquireOpenFullTextRuntimeInputSchema>,
     runtime?: AcquireOpenFullTextRuntime
-  ): Promise<z.output<typeof openFullTextActionOutputSchema>>;
+  ): Promise<z.output<typeof openFullTextRuntimeOutputSchema>>;
   continue(
-    input: z.output<typeof continueOpenFullTextActionInputSchema>
-  ): Promise<z.output<typeof availableOpenFullTextActionOutputSchema>>;
+    input: z.output<typeof continueOpenFullTextRuntimeInputSchema>
+  ): Promise<z.output<typeof availableOpenFullTextRuntimeOutputSchema>>;
   validateStudyAudit(
     input: z.output<typeof freshStudyMethodAuditActionInputSchema>
   ): Promise<z.output<typeof studyMethodAuditActionOutputSchema>>;
@@ -406,12 +450,13 @@ export function createOpenFullTextExecutor(
       return structuredClone(state.index);
     },
     async acquire(input, runtime) {
-      const parsed = acquireOpenFullTextRuntimeInputSchema.parse(input);
+      const { table_figures: requests, ...parsed } = acquireOpenFullTextRuntimeInputSchema.parse(input);
       const result = await acquire(parsed, unpaywallConfig, runtime);
       const data = result.data as OpenFullTextAcquisitionData;
       if (result.access_status !== "complete" || data.document_index === undefined ||
           data.acquisition_state !== undefined && data.acquisition_state !== "FULL_TEXT_READABLE") {
-        return openFullTextLeadActionOutputSchema.parse({
+        return leadRuntimeOutputSchema.parse({
+          ...(requests ? {table_figures:requestTableFigures(undefined,requests)} : {}),
           status: "possibly_useful_lead",
           ...(data.requested_doi === undefined ? {} : { requested_doi: data.requested_doi }),
           ...(data.requested_pmcid === undefined
@@ -433,42 +478,50 @@ export function createOpenFullTextExecutor(
         ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " +
           "own methods, findings, and interpretation in the Article body blocks. Cite those blocks for supported claims. " +
           "Report missing details in the audit and distinguish cited earlier work from this paper’s findings."
-        : undefined;
-      const extraMetadataCharacters = JSON.stringify({
+        : data.access_boundary;
+      const extraMetadataCharacters = serializedSize({
         source: data.document_index.source,
         discovery_attempts: data.discovery_attempts,
         candidates: data.candidates,
         public_copy_search: data.public_copy_search,
         repository_study_audit: repositoryStudyAudit?.projection,
         access_boundary: accessBoundary
-      }).length;
-      const page = pageFrom(data.document_index, initialCursor(),
-        Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters));
+      });
+      const firstPageBudget = Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters);
+      const tables = tableHandleIndex(data.table_facts, data.document_index.source.content_sha256);
+      const { page, fields } = readingPage(data.document_index, initialCursor(), firstPageBudget, tables, requests, true);
       const advertisedVersionId = repositoryStudyAudit?.projection.status === "reusable"
         ? repositoryStudyAudit.projection.repository_analysis_version_id
         : undefined;
       const handle = store.issue(
         data.document_index,
         page.cursor,
-        advertisedVersionId
+        advertisedVersionId,
+        tables,
+        options.studyChecksEnabled
       );
       const output = availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
       noteAdmittedDocument(data.document_index);
-      return accessBoundary === undefined ? output : { ...output, access_boundary: accessBoundary };
+      const withBoundary = accessBoundary === undefined ? output : { ...output, access_boundary: accessBoundary };
+      return { ...withBoundary, ...fields };
     },
-    async continue({ document_handle: handle }) {
-      const parsedHandle = continueOpenFullTextActionInputSchema.parse({
-        document_handle: handle
-      }).document_handle;
+    async continue(input) {
+      const { document_handle: parsedHandle, table_figures: requests, study_checks: checks } = continueOpenFullTextRuntimeInputSchema.parse(input);
       const state = store.claim(parsedHandle);
       try {
-        if (state.cursor.exhausted) {
-          store.rollback(parsedHandle);
+        const { table_facts: stored, ...source } = state;
+        const tables = options.tableFactsSwitchOn?.() === true ? stored : undefined;
+        if (checks) {
+          if (!options.studyChecksEnabled || !state.study_checks_enabled) throw new OpenFullTextHandleError();
+          if (!state.cursor.exhausted) throw new OpenFullTextNotReadError();
+        }
+        if (state.cursor.exhausted && !requests && !checks && !(tables && tables.table < tables.tables.length)) {
           throw new OpenFullTextAlreadyExhaustedError();
         }
-        const page = pageFrom(state.index, state.cursor);
-        store.replace(parsedHandle, { ...state, cursor: page.cursor });
-        return availableOutput({
+        const { page, fields } = readingPage(state.index, state.cursor, RESPONSE_PAGE_CHARACTERS,
+          tables, requests, false, checks ? requestStudyChecks(state.index, tables, checks) : undefined);
+        store.replace(parsedHandle, { ...source, cursor: page.cursor, ...(tables ? { table_facts:tables } : {}) });
+        const output = availableOutput({
           ...(state.index.source.doi === undefined ? {} : { requested_doi: state.index.source.doi }),
           ...(state.index.source.pmcid === undefined
             ? {}
@@ -476,6 +529,7 @@ export function createOpenFullTextExecutor(
           ...(state.index.source.pmid === undefined ? {} : { requested_pmid: state.index.source.pmid }),
           discovery_attempts: []
         }, state.index, parsedHandle, page);
+        return { ...output, ...fields };
       } catch (error) {
         store.rollback(parsedHandle);
         throw error;
@@ -656,6 +710,7 @@ export function createOpenFullTextActionRoutes(
       inputSchema: acquireOpenFullTextActionInputSchema,
       runtimeInputSchema: acquireOpenFullTextRuntimeInputSchema,
       outputSchema: openFullTextActionOutputSchema,
+      runtimeOutputSchema: openFullTextRuntimeOutputSchema,
       async handle(input) {
         return executor.acquire(input);
       }
@@ -667,7 +722,9 @@ export function createOpenFullTextActionRoutes(
       operationId: "continue_open_full_text",
       description: "Continue the exact open full-text document from its server-owned cursor. Calls cannot skip or mix document blocks.",
       inputSchema: continueOpenFullTextActionInputSchema,
+      runtimeInputSchema: continueOpenFullTextRuntimeInputSchema,
       outputSchema: availableOpenFullTextActionOutputSchema,
+      runtimeOutputSchema: availableOpenFullTextRuntimeOutputSchema,
       async handle(input) {
         return executor.continue(input);
       }
@@ -716,14 +773,15 @@ interface Page {
 function pageFrom(
   index: AuditableDocumentIndex,
   start: OpenFullTextHandleState["cursor"],
-  maximumCharacters = RESPONSE_PAGE_CHARACTERS
+  maximumCharacters = RESPONSE_PAGE_CHARACTERS,
+  segmentLimit = Number.POSITIVE_INFINITY
 ): Page {
   const blocks: z.output<typeof blockSegmentSchema>[] = [];
   let usedCharacters = 0;
   let blockIndex = start.block_index;
   let characterOffset = start.character_offset;
   let retrieved = start.segments_retrieved;
-  while (blockIndex < index.blocks.length) {
+  while (blockIndex < index.blocks.length && blocks.length < segmentLimit) {
     const block = index.blocks[blockIndex]!;
     const remaining = block.text.length - characterOffset;
     if (remaining <= 0) {
@@ -733,9 +791,7 @@ function pageFrom(
     }
     const length = Math.min(SEGMENT_CHARACTERS, remaining);
     const text = block.text.slice(characterOffset, characterOffset + length);
-    // Count the serialized text: JSON escaping doubles newline-heavy segments.
-    const cost = JSON.stringify(text).length + SEGMENT_METADATA_CHARACTERS +
-      JSON.stringify(block.section_path).length + block.kind.length;
+    const cost = segmentCost(block, text);
     if (blocks.length > 0 && usedCharacters + cost > maximumCharacters) break;
     const segmentNumber = Math.floor(characterOffset / SEGMENT_CHARACTERS) + 1;
     const segmentCount = Math.ceil(block.text.length / SEGMENT_CHARACTERS);
@@ -766,6 +822,63 @@ function pageFrom(
       exhausted: blockIndex >= index.blocks.length
     },
     totalSegments: countSegments(index)
+  };
+}
+
+// Count the serialized text: JSON escaping doubles newline-heavy segments.
+function segmentCost(block: AuditableDocumentBlock, text: string): number {
+  return serializedSize(text) + SEGMENT_METADATA_CHARACTERS + serializedSize(block.section_path) + block.kind.length;
+}
+
+/** Table requests can refer back to an exhausted handle. The frozen result requires one real source segment.
+ * On a table-only continuation, repeat a short source segment as context and keep the source receipt unchanged. */
+function readingPage(
+  index: AuditableDocumentIndex,
+  cursor: OpenFullTextHandleState["cursor"],
+  budget: number,
+  tables: TableFactsHandleState | undefined,
+  requests: z.output<typeof tableFigureRequestsSchema>,
+  first: boolean,
+  checked?: z.output<typeof studyCheckOutput>
+) {
+  if (!tables && !requests && !checked) return { page: pageFrom(index, cursor, budget), fields: {} };
+
+  let start = cursor;
+  if (cursor.exhausted) {
+    let leastBytes = Infinity;
+    for (const [blockIndex, block] of index.blocks.entries()) {
+      // A block's last segment is generally shorter. Use its real offset and segment number.
+      const offset = Math.floor((block.text.length - 1) / SEGMENT_CHARACTERS) * SEGMENT_CHARACTERS;
+      const cost = segmentCost(block, block.text.slice(offset));
+      if (cost < leastBytes) {
+        leastBytes = cost;
+        start = { ...initialCursor(), block_index: blockIndex, character_offset: offset };
+      }
+    }
+  }
+  const block = index.blocks[start.block_index]!;
+  const nextCost = segmentCost(
+    block,
+    block.text.slice(start.character_offset, start.character_offset + SEGMENT_CHARACTERS)
+  );
+  // The continuation must include one real segment. Account for the actual
+  // requested fields, with no reserve for unrequested figures. A refusal
+  // rolls the handle back rather than dropping evidence or advancing a page.
+  if (checked) budget -= serializedSize({ study_checks: checked }) + 1;
+  const figures = requests ? requestTableFigures(tables, requests, budget - nextCost - 512) : undefined;
+  const remaining = budget - (figures ? serializedSize({ table_figures: figures }) + 1 : 0);
+  if (checked && remaining < nextCost) throw new StudyCheckSizeError();
+  const payload = tableIndexPage(tables, remaining - nextCost, first, cursor.exhausted && !requests && !checked);
+  const page = pageFrom(
+    index,
+    start,
+    remaining - (payload ? serializedSize({ table_facts: payload }) + 1 : 0),
+    cursor.exhausted ? 1 : Infinity
+  );
+  if (cursor.exhausted) page.cursor = cursor;
+  return {
+    page,
+    fields: { ...(checked ? { study_checks: checked } : {}), ...(payload ? { table_facts: payload } : {}), ...(figures ? { table_figures: figures } : {}) }
   };
 }
 
@@ -858,6 +971,8 @@ interface RouteDefinition<I extends z.ZodType, O extends z.ZodType> {
   /** What a call is checked against when it runs, when that differs from the published inputSchema. */
   runtimeInputSchema?: I;
   outputSchema: O;
+  /** What a result is checked against when it runs, when that differs from the published outputSchema (W48). */
+  runtimeOutputSchema?: z.ZodType;
   handle(input: z.output<I>): Promise<z.output<O>>;
 }
 
@@ -886,7 +1001,7 @@ function route<I extends z.ZodType, O extends z.ZodType>(
       try {
         return {
           status: 200,
-          body: definition.outputSchema.parse(await definition.handle(input.data))
+          body: (definition.runtimeOutputSchema ?? definition.outputSchema).parse(await definition.handle(input.data))
         };
       } catch (error) {
         if (error instanceof OpenFullTextHandleError || error instanceof OpenFullTextAlreadyExhaustedError) {
@@ -922,5 +1037,10 @@ function createAuditHash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 }
 
+export class StudyCheckSizeError extends Error {
+  constructor() {
+    super("Not enough space beside a source segment for these checks. Request fewer figures or inspect the printed values directly.");
+  }
+}
 class OpenFullTextNotReadError extends Error {}
 class OpenFullTextAlreadyExhaustedError extends Error {}

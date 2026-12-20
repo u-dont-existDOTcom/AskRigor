@@ -643,15 +643,69 @@ sentence it rests on, copied whole and exactly, with the whole comparison sent i
 the note shows that sentence when AskRigor finds it in the study's text it holds, and otherwise says the AI says the
 research found the point. The final check's side is in `docs/final-check.md`. Off, the result is as before.
 
+### The first look (owner answer 457, 2 December 2026; built, switched off, not released)
+
+Where `ASKRIGOR_FIRST_LOOK` is `enabled`, for the dev accounts only (any other value, or none, is off; it is not one of
+the test window's switches): AskRigor's own planning call may put a question in lane `first_look` (text A in the
+rubric's step 4, `apps/research-mcp/src/first-look.ts`), for a person who must be asked before research can help. Its
+reply then drafts one to ten danger signs (each with how soon and where), one to three questions and the pages its own
+searches returned; `researchPlanOf` keeps it only with the word none, the person's own words, those counts and only
+pages its searches returned, and `register_plain_answer` only from a call that searched the web; anything else is read
+as research. In that lane `register_plain_answer` returns a result of its own: the first look's instructions (text B,
+which opens with "AskRigor's first look, before any research: nothing below is checked yet." and says to make no other
+call and end the turn, on every research style), or only the urgent action when the person's words describe a sign
+that needs care now or today (`research_plan.urgent_now`); `research_plan` with `lane` `first_look`, the danger signs,
+questions and pages; `next_step`; and the receipt, kept for a later research. Under owner answer 466a (3 December
+2026), when the planning call was not used for the registration, the result is the same as with the first-look switch
+off. `inspect` starts with the sentence to give any urgent action first. The final check treats a first_look lane as
+research, and the call record keeps no lane for
+it. Nothing is stored; with the switch off every text, rubric and result is as before. Plan:
+`docs/superpowers/plans/2026-12-02-first-look-457.md`.
+
+### Results that read as reference, not orders (W45, the owner's request of 4 December 2026; built, switched off, not released)
+
+The owner, Inbox, 4 December 2026: "we need to fix askrigor so it doesn't look suspicious to gpt if possible". Where
+`ASKRIGOR_PLAIN_GUIDANCE` holds (off, the default and any other value; dev for the dev accounts; on for every account;
+it has no test window), AskRigor's results say what a tool does, takes, returns, refuses and records, and whose rule or
+setting applies, instead of orders in the tool's own voice (`apps/research-mcp/src/plain-guidance.ts`):
+`load_protocol`'s page names the published protocol and its version and, for Universal, says its "I" is the person;
+`register_plain_answer`'s and `plan_research`'s texts and `next_step` give HRP's reading order and distinguish the
+available sections from those the question needs. They present each ask as the person's research style and the
+protocol's rule that puts the question to them, with urgent action first as HRP's safety rule; the reminder allows the
+partial answer a stopped final check calls for; `inspect` gives the notice and the failed-searches question word for
+word with why, the active full-protocol setting and what the final check verifies, and, for a paid private account, that
+the person has not agreed to share the research with any other service; the tool-list notice says what the person can
+do; and `finalize_research` says every round, in its text and in `other_providers` (runtime only), the owner's rule of
+21 October 2026 on other providers' summaries, rankings, scores, ads and footers. The protocols' bytes and hashes, the
+tool list and every structured field but `other_providers` are the same either way; with the switch off every text is as
+before (`tests/plain-guidance.test.ts` compares each with main's).
+
+### The health-and-safety declaration (owner answer 482c, 9 December 2026; released 17 December 2026 at `trial`, owner answer 532 2a)
+
+Where `ASKRIGOR_HEALTH_DECLARATION` holds for the account, `inspect` asks for `later_inputs.health_question` with
+`register_plain_answer`, and again with `finalize_research` (`HEALTH_QUESTION_REQUEST` in
+`apps/research-mcp/src/health-declaration.ts`): `touches_health_or_safety`, true or false for this research target, and
+`reason`, one line in the AI's own words and the person's language, of at most 300 characters, saying why (needed with
+false). The registration's receipt signs `hq`, 1 or 0, never the reason. Declared false, the registration's result adds
+one paragraph that repeats the reason, says that the final check goes only by the declaration given with it, and says
+what that check will and will not ask; declared true, the result is as before. A declaration that can't be used is not
+signed, the result says so, and the registration goes ahead. The input goes only with `register_plain_answer`: with any
+other action it is refused, whatever the switch says. AskRigor's own planning call (dev accounts) opens its rubric with
+"You plan research for AskRigor, a research service for questions in any field." in place of "a health and science
+research service" (version suffix `+any_field.1`); the own-AI planner's trial is unchanged. The final check's side is in
+`docs/final-check.md`. Off, every text, rubric and result is as before, and a `health_question` given with
+`register_plain_answer` is ignored.
+
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
-`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
-any other value), trial, dev or on
-(`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL`, `ASKRIGOR_GEMINI_FINAL_CHECK` and `ASKRIGOR_HEALTH_DECLARATION`
+are each off (the default, and any other value), trial, dev or on (`apps/research-mcp/src/research-trial.ts`). dev holds
+for every dev account, on for every account. In mode trial a switch
 holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
 list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
-closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+closingComparison, fullProtocol, geminiFinalCheck and healthDeclaration, off when left out} opens one for 1 to 120 whole
+minutes from now, never more than 120 minutes after it began
 however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
 (`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
 what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it
@@ -1106,6 +1160,19 @@ status, next steps, receipts and findings card are the same with it as without i
   the lane of the planning call's plan, below, and nothing else of its outcome). The Atlas account page does not list
   the review.
 
+## Account-settings guidance (owner answer 472a, 5 December 2026)
+
+The account-settings tool gives its directions in results. Its runtime `settings_guidance` field carries the
+account-reference instruction and applicable settings guidance. An active account's inspect returns the same
+plain-answer request in the text and in `plain_answer_request` when plain-answer registration is available.
+
+With `ASKRIGOR_INSPECT_REMINDER=enabled` (off by default), discovery results for active accounts on `/mcp` and
+`/mcp/claude` add an opening text block and the runtime field `inspect_reminder` when the last hour of the account's
+call record contains no inspect. Public discovery tools first check the signed-in caller's access status. A failed or
+timed-out lookup leaves the result ordinary. Each extra read and inspect's wait for its write are bounded at 300 ms.
+If the write takes longer, inspect replies and the write finishes in the background. Content-only errors, including
+JSON input errors, keep their original payload.
+
 ## The call record (owner answer 280a, 9 November 2026; released the same day)
 
 So a person can tell "never called" from "called and refused" (AskRigor#434), the server keeps a content-free record of
@@ -1183,6 +1250,17 @@ but skips the card save and reports "not saved: this dev account's card saving i
 turns the setting off before a run and on after it, and the release record shows both. The setting does not change
 paid-private saves or research-map and source-analysis contributions. This adds no connector tool; the catalog
 stays at 33.
+
+Developer enrollment is separate from the research-sharing mode and from owner-review authorization. At save, the
+server derives `requiresSupervisorReview` from `ASKRIGOR_DEV_ACCOUNT_KEYS` and writes the private
+`supervisor_review_required` marker on the card and its occurrences. Such a card is not automatically published, and
+`publish_cards` refuses it even when automatic showing is enabled. Only a hash-bound `accept_finding` or `edit_finding`
+decision publishes the corresponding finding with its reviewed status; `reject_finding` publishes nothing. The marker
+is not itself a review decision. When identical content already has an unchecked publication, migration `0049` permits
+adopting its existing P number only when the database also finds the actual acceptance/edit decision for the card being
+reviewed; withdrawn, rejected, forgotten, erased and previously reviewed publications are not adopted. Ordinary
+free-contributor publication remains unchanged. Owner review separately requires both the exact configured Auth0
+subject and the `cases:review` token scope.
 
 ## Private research dossiers (AskRigor#477 stage 1; owner answer 329a, 16 November 2026; built, not yet released)
 

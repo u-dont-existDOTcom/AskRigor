@@ -12,6 +12,8 @@ import {
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
+  type ResearchRecordStore,
+  type ResearchRecordEntry,
 } from "@askrigor/evidence-repository";
 import { fetchPubmedRecord, searchOpenAlex, searchPubmed } from "@askrigor/sources";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
@@ -80,7 +82,7 @@ afterEach(async () => {
   vi.mocked(submitConnectorLessonCandidate).mockReset();
 });
 
-async function start(options: { gemini: boolean; notice?: boolean; callRecord?: ResearchCallRecordStore; errorLog?: ResearchErrorLogStore }) {
+async function start(options: { gemini: boolean; notice?: boolean; callRecord?: ResearchCallRecordStore; errorLog?: ResearchErrorLogStore; researchRecord?: ResearchRecordStore }) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "gemini-server-test" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -119,6 +121,7 @@ async function start(options: { gemini: boolean; notice?: boolean; callRecord?: 
     }),
     geminiSignIn: options.gemini ? geminiSignIn : null,
     researchContributorAccessService: service,
+    ...(options.researchRecord && { researchRecord: options.researchRecord }),
     ...(options.callRecord === undefined ? {} : { researchCallRecord: options.callRecord }),
     ...(options.errorLog === undefined ? {} : { researchErrorLog: options.errorLog }),
   });
@@ -174,6 +177,27 @@ async function geminiWireResult(base: URL, method: "tools/list" | "tools/call", 
 }
 
 describe("Gemini's sign-in on the HTTP server", () => {
+  it("keeps a voluntarily supplied note on a signed-in Gemini call", async () => {
+    const entries: ResearchRecordEntry[] = [];
+    const researchRecord: ResearchRecordStore = {
+      async preference() { return true; },
+      async append(entry) { entries.push(entry); return true; },
+      setPreference: vi.fn(), noteFailure: vi.fn(), list: vi.fn(), steps: vi.fn(),
+      ungroupedTimelineIds: vi.fn(), exportIds: vi.fn(), stepsById: vi.fn(),
+      deleteConfirmed: vi.fn(), deleteGroup: vi.fn(), deleteAll: vi.fn(),
+    };
+    const { base, fixture } = await start({ gemini: true, notice: true, researchRecord });
+    const token = await geminiToken(fixture, "accept");
+    const note = "The synthetic source covers the first question.";
+    const wire = await geminiWireResult(base, "tools/call", token, {
+      name: "get_protocol_manifest", arguments: { protocol: "hrp", later_inputs: { research_note: note } },
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ route: "/mcp/gemini", outcome: "answered",
+      arguments: { later_inputs: { research_note: note } } });
+    expect(wire).toContain("This step was kept in your research record with the AI's note.");
+  });
+
   it("serves nothing new when it is off", async () => {
     const { base } = await start({ gemini: false });
     for (const path of ["/.well-known/oauth-protected-resource/mcp/gemini", "/oauth/gemini/auth",
@@ -442,9 +466,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const baselineResearch = await research();
     expect(JSON.parse(baselineResearch).result.structuredContent).toMatchObject({ provider: "openalex", access_status: "complete" });
     const baselineWithRun = await research("cached-run");
-    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument.
+    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument. W55
+    // point 3 (owner answer 493) adds one sentence to the search's text, Gemini's form ending at the answer's words: "If
+    // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
+    // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
+    // in these bytes changed (it was 3f520e14…464777d).
     expect(createHash("sha256").update(baselineResearch).digest("hex"))
-      .toBe("3f520e14b1d9a0f60744db8ed2eaa7c57a8bbfe3f1022287aa515d433464777d");
+      .toBe("6fd8eceb016b86cd0ed78434d54e27eef1ed4d874474ac5c7efeec6ff731de92");
     expect(createHash("sha256").update(baselineWithRun).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 
@@ -453,7 +481,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_452);
+    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
@@ -532,7 +561,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
-  it("returns the exact main response to a direct legacy finalize_research call when the account is excluded", async () => {
+  it("returns the exact response to a direct legacy finalize_research call when the account is excluded", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
     const { base, fixture, service } = await start({ gemini: true, notice: true });
     const token = await geminiToken(fixture, "accept");
@@ -549,9 +578,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data for this signed-in call against origin/main at 3a9fb988.
+      // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("6903b8ea4c7885ba309252fbf983315e4df6702dfd73bd662a006f89835510bb");
+        .toBe("c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71");
     }
   });
 
@@ -570,11 +599,16 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     await refused.text();
     const token = await geminiToken(fixture, "accept");
     const wire = await geminiWireResult(base, "tools/call", token, call);
-    // Main passes this slim input to legacy validation.
+    // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
+    // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("7edae9878c010c40084e47d8d1358725dfd2c47a3509601220db7e5b35dff187");
+      .toBe("59098e16d175940aa430bece0fe3a8fdcc4fbc896a8b81e7f4bf80ea17f7a2e5");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+    const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
+    expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },
+      shape: { fields: [], word_counts: {}, options: {} } });
+    expect(JSON.stringify(gate)).not.toMatch(/answer_draft|cached-run|invalid-bearer/u);
   });
 
   it("fits Gemini receipts alongside audit and search rows and signs only the rows returned", async () => {

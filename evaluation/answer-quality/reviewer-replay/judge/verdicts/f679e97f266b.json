@@ -1,0 +1,32 @@
+{
+  "blind_id": "f679e97f266b",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10475,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The first paragraph says symptoms differ 'on average yes' and that some are more common with a bleed, but that the types overlap too much to identify the type in a given person without a brain scan."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The shared signs and the bleed-associated signs are each listed before the separate 'The two types' descriptions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can tell the types apart and that anyone with sudden stroke symptoms needs emergency care straight away, whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (6.2)",
+        "why": "The draft gives the 6.2 likelihood ratio for coma only, so attaching it to the broader 'reduced consciousness' overstates the evidence for milder drops in consciousness."
+      }
+    ]
+  },
+  "error": null
+}

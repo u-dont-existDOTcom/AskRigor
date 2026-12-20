@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { checkReportSchema, checkReportSection, type CheckReport } from "../check-report.js";
 import {
   PUBLIC_ASKRIGOR_REPOSITORY,
@@ -7,6 +9,7 @@ import {
   type DetailedLessonReport,
   type ConnectorLessonDiagnostics,
   type GeneralizedLesson,
+  type LessonCandidate,
 } from "./contracts.js";
 import {
   GITHUB_API_ROOT,
@@ -43,6 +46,8 @@ export interface GitHubLessonSubmission {
   diagnostics?: ConnectorLessonDiagnostics;
   checkReport?: CheckReport;
   correctionRule?: { name: string; missing?: string };
+  /** Derived by the service from privacy-screened approved fields, before generalizing the lesson. */
+  reportKey?: string;
 }
 
 export interface GitHubLessonQueueResult {
@@ -103,6 +108,68 @@ const OCCURRENCE_PATTERN = /\n<!-- askrigor-lesson-occurrence:([A-Za-z0-9_-]+) -
 const MAX_WRITE_ATTEMPTS = 3;
 const MAX_ISSUE_TITLE_CHARACTERS = 256;
 
+const REPORT_READBACK_PREFIX = "<!-- askrigor-report-readback:";
+const MAX_REMEMBERED_REPORTS = 256;
+type StoredBodyId = "number" | "id";
+interface ReportAttempt {
+  bodyDigest: string;
+  issueNumber?: number;
+}
+
+/** A write may have happened, but GitHub did not verify the approved report. */
+export class GitHubReportUnverifiedError extends GitHubApiError {
+  constructor(retryable: boolean) {
+    super("github_service_unavailable", retryable);
+    this.name = "GitHubReportUnverifiedError";
+  }
+}
+
+function unverifiedReport(error: unknown): GitHubReportUnverifiedError {
+  return new GitHubReportUnverifiedError(error instanceof GitHubApiError && error.retryable);
+}
+
+function reportDigest(value: string): string {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+type ApprovedReportFields = Pick<GitHubLessonSubmission,
+  "relatedIssue" | "detailedReport" | "checkReport" | "correctionRule" | "diagnostics">;
+
+export function approvedReportKey(candidate: LessonCandidate, input: ApprovedReportFields): string | undefined {
+  if (input.detailedReport === undefined && input.checkReport === undefined && input.correctionRule === undefined) {
+    return undefined;
+  }
+  const { consent_scope: _consent, ...approved } = candidate;
+  return reportDigest(JSON.stringify(["askrigor-approved-lesson-report-v1", approved, input.relatedIssue,
+    input.detailedReport, input.checkReport, input.correctionRule, input.diagnostics]));
+}
+
+// A marker at the start is still visible to readback if GitHub kept only the beginning of the body.
+function sealReportBody(body: string, key: string): string {
+  return REPORT_READBACK_PREFIX + key + ":" + reportDigest(body) + " -->\n" + body;
+}
+
+function hasReportKey(body: string, key: string | undefined): boolean {
+  return key !== undefined && body.startsWith(REPORT_READBACK_PREFIX + key + ":");
+}
+
+function verifiesReportBody(body: string, key: string, input: ApprovedReportFields): boolean {
+  const markerEnd = body.indexOf("\n");
+  if (markerEnd === -1 || body !== sealReportBody(body.slice(markerEnd + 1), key)) return false;
+
+  const { relatedIssue, detailedReport, checkReport, correctionRule, diagnostics } = input;
+  const sections = [
+    ...(diagnostics === undefined ? [] : [existingRulesSection(diagnostics),
+      section("Observed behavior", escapeMarkdown(diagnostics.observed_behavior)), partToChangeSection(diagnostics)]),
+    ...(checkReport === undefined ? [] : [checkReportSection(checkReport)]),
+    ...(correctionRule === undefined ? [] : [correctionRuleSection(correctionRule)]),
+    ...(detailedReport === undefined ? [] : [detailedReportSection(detailedReport)]),
+  ];
+  const content = "\n" + body.slice(markerEnd + 1);
+  return sections.every((part) => content.includes("\n" + part + "\n")) &&
+    (relatedIssue === undefined || content.includes(relatedIssueReference(relatedIssue)));
+}
+
 /** Converts a private issue number into the only identifier exposed publicly. */
 export function publicCandidateId(issueNumber: number): string {
   if (!Number.isSafeInteger(issueNumber) || issueNumber < 1) {
@@ -115,6 +182,9 @@ export function publicCandidateId(issueNumber: number): string {
 export class GitHubLessonQueue {
   private readonly now: () => Date;
   private writer: Promise<void> = Promise.resolve();
+  // Only a body digest and, when known, the parent issue number. This lets a retry find its comment even when a
+  // fresh generalization groups the lesson elsewhere. After a restart, the stored marker is the durable proof.
+  private readonly reportAttempts = new Map<string, ReportAttempt>();
 
   constructor(private readonly options: GitHubLessonQueueOptions) {
     this.now = options.now ?? (() => new Date());
@@ -132,6 +202,7 @@ export class GitHubLessonQueue {
   private async submitSerialized(input: GitHubLessonSubmission): Promise<GitHubLessonQueueResult> {
     if (
       !FINGERPRINT_PATTERN.test(input.fingerprint) ||
+      (input.reportKey !== undefined && !FINGERPRINT_PATTERN.test(input.reportKey)) ||
       (input.relatedIssue !== undefined && !relatedIssueSchema.safeParse(input.relatedIssue).success) ||
       (input.detailedReport !== undefined && !detailedLessonReportSchema.safeParse(input.detailedReport).success) ||
       (input.diagnostics !== undefined && !connectorLessonDiagnosticsSchema.safeParse(input.diagnostics).success) ||
@@ -140,9 +211,10 @@ export class GitHubLessonQueue {
       throw new GitHubApiError("github_service_unavailable", false);
     }
     const observedAt = this.safeTimestamp();
+    const reportKey = input.reportKey ?? approvedReportKey(input.candidate, input);
     for (let attempt = 1; attempt <= MAX_WRITE_ATTEMPTS; attempt += 1) {
       try {
-        return await this.submitAttempt(input, observedAt);
+        return await this.submitAttempt(input, observedAt, reportKey);
       } catch (error) {
         if (!(error instanceof GitHubWriteConflictError) || attempt === MAX_WRITE_ATTEMPTS) throw error;
       }
@@ -153,16 +225,50 @@ export class GitHubLessonQueue {
   private async submitAttempt(
     input: GitHubLessonSubmission,
     observedAt: string,
+    reportKey: string | undefined,
   ): Promise<GitHubLessonQueueResult> {
-    const issues = await this.listAllIssues(input.fingerprint);
-    const active = newestIssue(issues.filter((issue) => isActive(issue)));
-    if (active) return await this.updateActiveIssue(active, input, observedAt);
+    const prior = reportKey === undefined ? undefined : this.reportAttempts.get(reportKey);
+    let issues: ListedIssue[];
+    let previousWritePossible = prior !== undefined;
+    try {
+      issues = await this.listAllIssues(input.fingerprint, reportKey, prior?.issueNumber);
+      if (reportKey !== undefined) {
+        for (const issue of issues) {
+          if (!hasReportKey(issue.body, reportKey) && issue.number !== prior?.issueNumber) continue;
+          previousWritePossible = true;
+          const stored = await this.storedOccurrenceState(issue, input, reportKey);
+          if (await this.verifyPriorReport(issue, reportKey, stored.reportCommentId, input)) {
+            return this.existingIssue(issue, stored.highestCount);
+          }
+        }
+        // A possibly accepted write with no matching readback can only be verified, never written a second time.
+        if (prior !== undefined) throw new GitHubReportUnverifiedError(true);
+      }
+    } catch (error) {
+      if (previousWritePossible) throw unverifiedReport(error);
+      throw error;
+    }
 
-    const terminal = newestIssue(issues);
-    return await this.createIssue(input, observedAt, terminal);
+    const matching = issues.filter(({ metadata }) => metadata.fingerprint === input.fingerprint);
+    const active = newestIssue(matching.filter((issue) => isActive(issue)));
+    if (reportKey !== undefined) {
+      for (const issue of matching) {
+        if (issue === active) continue;
+        const stored = await this.storedOccurrenceState(issue, input, reportKey);
+        if (await this.verifyPriorReport(issue, reportKey, stored.reportCommentId, input)) {
+          return this.existingIssue(issue, stored.highestCount);
+        }
+        if (stored.incidentAlreadyRecorded) throw new GitHubReportUnverifiedError(false);
+      }
+    }
+    if (active) return await this.updateActiveIssue(active, input, observedAt, reportKey);
+
+    const terminal = newestIssue(matching);
+    return await this.createIssue(input, observedAt, terminal, reportKey);
   }
 
-  private async listAllIssues(fingerprint: string): Promise<ListedIssue[]> {
+  private async listAllIssues(fingerprint: string, reportKey: string | undefined,
+    priorIssueNumber?: number): Promise<ListedIssue[]> {
     const matching: ListedIssue[] = [];
     for (let page = 1; ; page += 1) {
       const response = await this.request(
@@ -173,9 +279,18 @@ export class GitHubLessonQueue {
       for (const value of response) {
         if (!isRecord(value) || "pull_request" in value || typeof value.body !== "string") continue;
         const metadata = parseMetadata(value.body);
-        if (!metadata || metadata.fingerprint !== fingerprint) continue;
+        const matchingReport = hasReportKey(value.body, reportKey) || value.number === priorIssueNumber &&
+          priorIssueNumber !== undefined;
+        if (!metadata) {
+          if (matchingReport) throw new GitHubReportUnverifiedError(false);
+          continue;
+        }
+        if (!matchingReport && metadata.fingerprint !== fingerprint) continue;
         const issue = parseMatchingIssue(value, metadata);
-        if (!issue) throw new GitHubApiError("github_service_unavailable", false);
+        if (!issue) {
+          if (matchingReport) throw new GitHubReportUnverifiedError(false);
+          throw new GitHubApiError("github_service_unavailable", false);
+        }
         matching.push(issue);
       }
       if (response.length < 100) break;
@@ -187,6 +302,7 @@ export class GitHubLessonQueue {
     listedIssue: ListedIssue,
     input: GitHubLessonSubmission,
     observedAt: string,
+    reportKey: string | undefined,
   ): Promise<GitHubLessonQueueResult> {
     const response = await this.request(`${ISSUES_PATH}/${listedIssue.number}`, { method: "GET" });
     if (!isRecord(response) || typeof response.body !== "string") {
@@ -194,20 +310,23 @@ export class GitHubLessonQueue {
     }
     const currentMetadata = parseMetadata(response.body);
     if (!currentMetadata || currentMetadata.fingerprint !== input.fingerprint) {
+      if (hasReportKey(listedIssue.body, reportKey) || hasReportKey(response.body, reportKey)) {
+        throw new GitHubReportUnverifiedError(false);
+      }
       throw new GitHubApiError("github_service_unavailable", false);
     }
     const issue = parseMatchingIssue(response, currentMetadata);
     if (!issue) throw new GitHubApiError("github_service_unavailable", false);
     if (!isActive(issue)) throw new GitHubWriteConflictError();
 
-    const stored = await this.storedOccurrenceState(issue, input);
+    const stored = await this.storedOccurrenceState(issue, input, reportKey);
+    const reportIssue = hasReportKey(listedIssue.body, reportKey) ? listedIssue : issue;
+    if (await this.verifyPriorReport(reportIssue, reportKey, stored.reportCommentId, input)) {
+      return this.existingIssue(issue, stored.highestCount);
+    }
     if (stored.incidentAlreadyRecorded) {
-      return {
-        kind: "existing",
-        issueNumber: issue.number,
-        occurrenceCount: stored.highestCount,
-        possibleRegression: issue.labels.includes("possible-regression"),
-      };
+      if (reportKey !== undefined) throw new GitHubReportUnverifiedError(false);
+      return this.existingIssue(issue, stored.highestCount);
     }
 
     const occurrenceCount = stored.highestCount + 1;
@@ -222,13 +341,12 @@ export class GitHubLessonQueue {
         ? {}
         : { incident_occurrence: incidentOccurrence(input.candidate, observedAt) }),
     };
-    const created = await this.request(`${ISSUES_PATH}/${issue.number}/comments`, {
-      method: "POST",
-      body: JSON.stringify({ body: buildOccurrenceComment(metadata, input) }),
-    });
-    if (!isRecord(created) || !isPositiveInteger(created.id)) {
-      throw new GitHubApiError("github_service_unavailable", true);
-    }
+    await this.writeBody(`${ISSUES_PATH}/${issue.number}/comments`,
+      { body: buildOccurrenceComment(metadata, input) }, "id", reportKey, issue.number);
+    return this.existingIssue(issue, occurrenceCount);
+  }
+
+  private existingIssue(issue: ListedIssue, occurrenceCount: number): GitHubLessonQueueResult {
     return {
       kind: "existing",
       issueNumber: issue.number,
@@ -240,9 +358,11 @@ export class GitHubLessonQueue {
   private async storedOccurrenceState(
     issue: ListedIssue,
     input: GitHubLessonSubmission,
-  ): Promise<{ highestCount: number; incidentAlreadyRecorded: boolean }> {
+    reportKey: string | undefined,
+  ): Promise<{ highestCount: number; incidentAlreadyRecorded: boolean; reportCommentId?: number }> {
     let highestCount = issue.metadata.occurrence_count;
     let incidentAlreadyRecorded = false;
+    let reportCommentId: number | undefined;
 
     for (const occurrence of issue.metadata.incident_occurrences ?? []) {
       const comparison = compareIncidentOccurrence(occurrence, input.candidate);
@@ -262,8 +382,12 @@ export class GitHubLessonQueue {
         if (!isRecord(value) || typeof value.body !== "string") {
           throw new GitHubApiError("github_service_unavailable", true);
         }
+        if (hasReportKey(value.body, reportKey)) {
+          if (!isPositiveInteger(value.id)) throw new GitHubReportUnverifiedError(false);
+          reportCommentId = value.id;
+        }
         const metadata = parseOccurrenceMetadata(value.body);
-        if (metadata?.fingerprint !== input.fingerprint) continue;
+        if (metadata?.fingerprint !== issue.metadata.fingerprint) continue;
         highestCount = Math.max(highestCount, metadata.occurrence_count);
         if (metadata.incident_occurrence !== undefined) {
           const comparison = compareIncidentOccurrence(metadata.incident_occurrence, input.candidate);
@@ -275,13 +399,14 @@ export class GitHubLessonQueue {
       }
       if (response.length < 100) break;
     }
-    return { highestCount, incidentAlreadyRecorded };
+    return { highestCount, incidentAlreadyRecorded, ...(reportCommentId === undefined ? {} : { reportCommentId }) };
   }
 
   private async createIssue(
     input: GitHubLessonSubmission,
     observedAt: string,
     terminal: ListedIssue | undefined,
+    reportKey: string | undefined,
   ): Promise<GitHubLessonQueueResult> {
     const possibleRegression = terminal?.labels.includes("incorporated") ?? false;
     const labels = [
@@ -290,40 +415,111 @@ export class GitHubLessonQueue {
       `source-${input.source ?? "custom-gpt"}`,
       `category:${input.candidate.category}`,
     ];
-    const response = await this.request(ISSUES_PATH, {
-      method: "POST",
-      body: JSON.stringify({
-        title: issueTitle(input.candidate),
-        body: buildIssueBody(
-          input.candidate,
-          {
-            fingerprint: input.fingerprint,
-            occurrence_count: 1,
-            first_seen: observedAt,
-            last_seen: observedAt,
-            ...(input.candidate.incident_provenance === undefined
-              ? {}
-              : { incident_occurrences: [incidentOccurrence(input.candidate, observedAt)] }),
-          },
-          terminal?.number,
-          input.relatedIssue,
-          input.detailedReport,
-          input.checkReport,
-          input.correctionRule,
-          input.diagnostics,
-        ),
-        labels,
-      }),
-    });
-    if (!isRecord(response) || !isPositiveInteger(response.number)) {
-      throw new GitHubApiError("github_service_unavailable", true);
-    }
+    const issueNumber = await this.writeBody(ISSUES_PATH, {
+      title: issueTitle(input.candidate),
+      body: buildIssueBody(
+        input.candidate,
+        {
+          fingerprint: input.fingerprint,
+          occurrence_count: 1,
+          first_seen: observedAt,
+          last_seen: observedAt,
+          ...(input.candidate.incident_provenance === undefined
+            ? {}
+            : { incident_occurrences: [incidentOccurrence(input.candidate, observedAt)] }),
+        },
+        terminal?.number,
+        input.relatedIssue,
+        input.detailedReport,
+        input.checkReport,
+        input.correctionRule,
+        input.diagnostics,
+      ),
+      labels,
+    }, "number", reportKey);
     return {
       kind: "created",
-      issueNumber: response.number,
+      issueNumber,
       occurrenceCount: 1,
       possibleRegression,
     };
+  }
+
+  private async verifyPriorReport(
+    issue: ListedIssue,
+    key: string | undefined,
+    commentId: number | undefined,
+    input: ApprovedReportFields,
+  ): Promise<boolean> {
+    if (key === undefined) return false;
+    if (hasReportKey(issue.body, key)) {
+      await this.verifyReportReadback("number", issue.number, key, undefined, input);
+      return true;
+    }
+    if (commentId === undefined) return false;
+    await this.verifyReportReadback("id", commentId, key, issue.number, input);
+    return true;
+  }
+
+  private async writeBody(
+    path: string,
+    payload: { body: string; title?: string; labels?: string[] },
+    idField: StoredBodyId,
+    key: string | undefined,
+    issueNumber?: number,
+  ): Promise<number> {
+    const body = key === undefined ? payload.body : sealReportBody(payload.body, key);
+    let created: unknown;
+    try {
+      created = await this.request(path, { method: "POST", body: JSON.stringify({ ...payload, body }) });
+    } catch (error) {
+      if (key === undefined || error instanceof GitHubWriteConflictError ||
+          (error instanceof GitHubApiError &&
+            (error.code === "github_auth_unavailable" || error.code === "github_scope_invalid"))) throw error;
+      this.rememberReportAttempt(key, body, issueNumber);
+      throw unverifiedReport(error);
+    }
+    const id = isRecord(created) ? created[idField] : undefined;
+    if (key !== undefined) {
+      this.rememberReportAttempt(key, body, idField === "number" && isPositiveInteger(id) ? id : issueNumber);
+      if (!isPositiveInteger(id)) throw new GitHubReportUnverifiedError(true);
+      await this.verifyReportReadback(idField, id, key, issueNumber);
+    }
+    if (!isPositiveInteger(id)) throw new GitHubApiError("github_service_unavailable", true);
+    return id;
+  }
+
+  private rememberReportAttempt(key: string, body: string, issueNumber: number | undefined): void {
+    this.reportAttempts.delete(key);
+    this.reportAttempts.set(key, { bodyDigest: reportDigest(body), ...(issueNumber === undefined ? {} : { issueNumber }) });
+    if (this.reportAttempts.size > MAX_REMEMBERED_REPORTS) {
+      const first = this.reportAttempts.keys().next().value;
+      if (first !== undefined) this.reportAttempts.delete(first);
+    }
+  }
+
+  private async verifyReportReadback(
+    idField: StoredBodyId,
+    id: number,
+    key: string,
+    issueNumber?: number,
+    input?: ApprovedReportFields,
+  ): Promise<void> {
+    try {
+      const path = ISSUES_PATH + (idField === "id" ? "/comments/" : "/") + id;
+      const value = await this.request(path, { method: "GET", cache: "no-store" });
+      const issueUrl = GITHUB_API_ROOT + ISSUES_PATH + "/" + issueNumber;
+      if (!isRecord(value) || value[idField] !== id || typeof value.body !== "string" ||
+        (idField === "id" && (typeof value.issue_url !== "string" || value.issue_url.toLowerCase() !== issueUrl.toLowerCase()))) {
+        throw new GitHubReportUnverifiedError(false);
+      }
+      const expectedDigest = this.reportAttempts.get(key)?.bodyDigest;
+      const matches = expectedDigest !== undefined ? reportDigest(value.body) === expectedDigest :
+        input !== undefined && verifiesReportBody(value.body, key, input);
+      if (!matches) throw new GitHubReportUnverifiedError(false);
+    } catch (error) {
+      throw unverifiedReport(error);
+    }
   }
 
   private async request(path: string, init: RequestInit): Promise<unknown> {

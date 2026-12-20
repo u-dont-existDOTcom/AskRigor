@@ -1,5 +1,7 @@
 # AskRigor Custom GPT Action Bridge Implementation Plan
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a bounded Custom GPT Action compatibility bridge for the exact 17 frozen AskRigor research operations, retain the isolated consequential lesson write, and produce one deterministic editor synchronization packet.
@@ -64,7 +66,7 @@
 - `README.md` — document the two interfaces, flags, generator, and editor handoff.
 - `docs/INDEX.md` — index the new plan, artifacts, and acceptance evidence.
 - `docs/release-evidence-v0.1.0.md` — add candidate evidence first and live evidence only after deployment.
-- `project/CODEX-CURRENT-STATE.md` — maintain the durable recovery boundary.
+- `docs/archive/CODEX-CURRENT-STATE.md` — maintain the durable recovery boundary.
 - `tests/action-openapi.test.ts` — cover router-owned research responses.
 - `tests/action-openapi-snapshot.test.ts` — expect 17 reads plus one write.
 - `tests/action-http.test.ts` — preserve all existing lesson and generic route behavior.
@@ -873,7 +875,7 @@ git commit -m "feat: generate Custom GPT synchronization packet"
 - Modify: `README.md`
 - Modify: `docs/INDEX.md`
 - Modify: `docs/release-evidence-v0.1.0.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 - Modify: `tests/release-packet.test.ts`
 - Modify: `tests/public-site.test.ts`
 
@@ -940,7 +942,7 @@ inventory verification. Mark every result `pending` until actually run.
 
 - [ ] **Step 6: Update recovery and candidate evidence**
 
-`project/CODEX-CURRENT-STATE.md` records the branch, latest commits, exact
+`docs/archive/CODEX-CURRENT-STATE.md` records the branch, latest commits, exact
 current task, tests run, unpushed/unmerged/deployment state, pending GPT editor
 work, and next safe action. `release-evidence-v0.1.0.md` records only local
 candidate evidence until deployment; historical production evidence remains
@@ -960,7 +962,7 @@ Expected: PASS with no deployment claim.
 - [ ] **Step 8: Commit documentation and privacy reconciliation**
 
 ```bash
-git add docs/custom-gpt-action-live-acceptance.md docs/custom-gpt-actions-setup.md docs/privacy-data-map.md site/privacy/index.html README.md docs/INDEX.md docs/release-evidence-v0.1.0.md project/CODEX-CURRENT-STATE.md tests/release-packet.test.ts tests/public-site.test.ts
+git add docs/custom-gpt-action-live-acceptance.md docs/custom-gpt-actions-setup.md docs/privacy-data-map.md site/privacy/index.html README.md docs/INDEX.md docs/release-evidence-v0.1.0.md docs/archive/CODEX-CURRENT-STATE.md tests/release-packet.test.ts tests/public-site.test.ts
 git commit -m "docs: add Custom GPT bridge handoff and privacy boundary"
 ```
 
@@ -971,7 +973,7 @@ git commit -m "docs: add Custom GPT bridge handoff and privacy boundary"
 **Files:**
 - Modify after fresh evidence only: `docs/custom-gpt-action-live-acceptance.md`
 - Modify after fresh evidence only: `docs/release-evidence-v0.1.0.md`
-- Modify: `project/CODEX-CURRENT-STATE.md`
+- Modify: `docs/archive/CODEX-CURRENT-STATE.md`
 
 **Interfaces:**
 - Consumes: all prior task commits, maintainer GitHub authentication, existing VPS access, existing protected runtime secrets, and the Custom GPT editor.
@@ -1091,7 +1093,7 @@ second repository supports universal promotion. Update the current-state next
 action to none only when all deployment and editor gates are complete.
 
 ```bash
-git add docs/custom-gpt-action-live-acceptance.md docs/release-evidence-v0.1.0.md project/CODEX-CURRENT-STATE.md
+git add docs/custom-gpt-action-live-acceptance.md docs/release-evidence-v0.1.0.md docs/archive/CODEX-CURRENT-STATE.md
 git commit -m "docs: record Custom GPT bridge acceptance"
 ```
 

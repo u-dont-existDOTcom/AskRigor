@@ -333,6 +333,7 @@ export {
   ATLAS_RETRACTION_STATUSES,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
+  hasAtlasSearchOnlyBasis,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
   ATLAS_SOURCE_KINDS,
@@ -387,6 +388,7 @@ export {
   type AtlasChangeKind,
   type AtlasClaimType,
   type AtlasDecideInput,
+  type AtlasReviewerRole,
   type AtlasDecisionView,
   type AtlasFindingDirection,
   type AtlasFindingIntent,
@@ -742,4 +744,9 @@ export * from "./atlas-person-claims.js";
 
 export * from "./research-error-log.js";
 
+export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignInLogFacts,
+  type ResearchLogRoute } from "./research-error-log.js";
+export * from "./research-full-call-log.js";
+export * from "./research-stored-result.js";
+export * from "./research-record.js";
 export * from "./bug-index.js";
