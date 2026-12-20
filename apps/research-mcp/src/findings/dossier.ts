@@ -874,6 +874,8 @@ export function researchDossierAllowed(
 }
 
 export interface ResearchDossierSaveRequest {
+  /** Keep the public declarations for a later explicit decision. This alone cannot publish. */
+  prepareOwnerCopy?: boolean;
   dossier: { given: false } | { given: true; value: unknown };
   account: ResearchDossierAccount | undefined;
   /** later_inputs.findings_save "off": a test run's call. */
@@ -981,7 +983,7 @@ export async function saveResearchDossier(
   const researched = !request.shortLookup && request.validatedSources > 0;
   // Stage 2's declarations, its guidance and its connector record only while public dossiers are on (a publisher is
   // given); otherwise stage 1 exactly as released under notice 6 (Codex's review of stage 2, finding 6).
-  const publicDossiers = request.publication !== undefined;
+  const publicDossiers = request.publication !== undefined || request.prepareOwnerCopy === true;
   const reminderText = researchDossierReminder(publicDossiers);
   if (request.finalizationReceipt === undefined) {
     // Not ready: a dossier waits for the check that passes, and the run is reminded of one, whether or not one came.

@@ -28,6 +28,7 @@ import {
   type ResearchFullCallLogStore,
   type ResearchRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
 } from "@askrigor/evidence-repository";
@@ -60,6 +61,7 @@ import {
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
+  ownerDossiersEnabledFromEnv,
   researchSessionCheckpointConfigFromEnv,
   researchActionsAreEnabled,
   SERVER_INSTRUCTIONS,
@@ -169,6 +171,7 @@ export interface AskRigorMcpServerOptions {
   atlasNews?: AtlasNewsOptions;
   /** AskRigor#477 stage 2: where a saved dossier's public copy is published; none without it. */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   infoAccess?: InfoAccessClient;
   publicEvidenceGapReviewService?: PublicEvidenceGapIntakeService;
   oauthResourceMetadataUrl?: URL;
@@ -548,6 +551,8 @@ export function createAskRigorHttpServer(
   // Each publication drops the pages' cache, so a shown dossier shows at once.
   const researchDossierPublisher = configuredPublisher === undefined ? undefined
     : announcingDossierPublisher(configuredPublisher);
+  const ownerDossiers = researchDossiers !== undefined && ownerDossiersEnabledFromEnv()
+    ? researchAccessStore?.dossierPublisher() : undefined;
   const researchContributorAccessService =
     options.researchContributorAccessService ??
     (researchContributorAccessConfig === undefined || researchAccessStore === undefined
@@ -641,6 +646,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl,
     allowedReviewerSubjects: oauthResourceServer?.reviewerSubjects,
@@ -665,6 +671,7 @@ export function createAskRigorHttpServer(
     ...(researchDossiers === undefined ? {} : { researchDossiers }),
     ...(atlasNews === undefined ? {} : { atlasNews }),
     ...(researchDossierPublisher === undefined ? {} : { researchDossierPublisher }),
+    ...(ownerDossiers === undefined ? {} : { ownerDossiers }),
     publicEvidenceGapReviewService,
     oauthResourceMetadataUrl: claudeOAuthResourceServer === undefined
       ? undefined

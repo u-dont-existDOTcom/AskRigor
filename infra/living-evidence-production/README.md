@@ -1840,3 +1840,26 @@ The [28 November audit](../../docs/audits/2026-11-28-owner-answers-436a-437a-pro
 5. To stop future exports, disable both timers with `systemctl disable --now askrigor-research-record-export.timer askrigor-research-record-freshness.timer` and let any running export finish. Secure the surviving archives and handle them under the same retention and deletion policy.
 
 Use the dedicated maintainer login in an interactive terminal. Set its existing database URL and schema as for the error-log reader. Run `npx tsx scripts/read-research-record.mts list ACCOUNT_KEY_OR_REFERENCE` for the research list and notices, or `npx tsx scripts/read-research-record.mts steps ACCOUNT_KEY_OR_REFERENCE GROUP_ID FROM_UTC TO_UTC` for an ordered window. The group selector also accepts `all` and `ungrouped`. To check which apps supplied a usable conversation hint, run `npx tsx scripts/read-research-record.mts hints ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC`. Each line gives the total saved steps for one app and how many carried a supported hint in that UTC window, up to but excluding the ending time. The command reads counts alone and prints zeroes for apps with no matching steps. Never direct these rows to public output. On rollback, account for the capture gap and preserve the record tables; use the record-capable image before promising someone their steps are being saved.
+
+## Owner-requested Atlas dossiers (migration 0068)
+
+For the next regular release, apply the migration and provision the access
+role before changing the setting. The new owner table starts empty. Only
+the operator can designate an account in research_dossier_owner_accounts.
+Resolve the full key on the host from the authenticated owner's own record,
+cross-check the signed-in developer reviewer, and verify exactly one intended
+account. Never put a key in a commit or a log. The API has no enrollment
+action for this table.
+
+Use ASKRIGOR_PUBLIC_DOSSIERS=owner. The value enabled is the separate
+contributor-notice route. Verify the notice table remains empty, ordinary
+accounts keep their private workflow, a background save creates no public
+copy and a mismatched or outdated version fails. Use manage_research_access
+with inspect_own_dossier before publish_own_dossier on the exact selected
+version. Check the returned public URL, supervisor label and topic from a
+signed-out client. A hold is a separate result. For an older record lacking
+sizes or declarations, prepare a new checked revision before publication.
+
+Rollback by restoring the previous setting and restarting the service. Verify
+dossier routes are closed. The earlier image ignores the additive entry
+points. Leave saved research intact. Remove a designation if consent ends.

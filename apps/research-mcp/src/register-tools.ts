@@ -88,6 +88,7 @@ import {
   type ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierStore,
 } from "@askrigor/evidence-repository";
 import {
@@ -1213,6 +1214,7 @@ export interface RegisterToolsOptions {
    * the server only when ASKRIGOR_PUBLIC_DOSSIERS=enabled; without it nothing is published.
    */
   researchDossierPublisher?: ResearchDossierPublisher;
+  ownerDossiers?: OwnerDossierPublisher;
   /** For tests: the notices that cover public dossiers, in place of PUBLIC_DOSSIER_NOTICE_VERSIONS (none until v7). */
   publicDossierNotices?: readonly string[];
   /**
@@ -2595,6 +2597,10 @@ function defineResearchOperations(
     },
     createManageResearchAccessHandler({
       atlasReviewAvailable,
+      ...(atlasReviewAvailable && options.ownerDossiers !== undefined ? {
+        ownerDossiers: options.ownerDossiers,
+        ownerConflictReader: () => dossierConflictReaderOf(options),
+      } : {}),
       service: options.researchContributorAccessService,
       callRecord: options.researchCallRecord,
       ...(options.geminiLinks === undefined ? {} : { geminiLinks: options.geminiLinks }),
@@ -3638,6 +3644,7 @@ function defineResearchOperations(
         const saveStopsAt = Date.now() + saveDeadline;
         const outcome = await withinDeadline(saveResearchDossier(dossierStore, {
           dossier: researchDossierFromCall(input),
+          prepareOwnerCopy: ownerSave && options.ownerDossiers !== undefined,
           account: researcher,
           callSavingOff,
           finalizationReceipt: result.finalization_receipt,
@@ -3781,7 +3788,7 @@ function defineResearchOperations(
       // draft, a failed save or an unconfirmed write cannot identify the findings to accept.
       const saveGuidance = passing && ownerSave && card.status === "checked" &&
         cardId !== undefined && (card.saved?.status === "saved" || card.saved?.status === "already_saved")
-        ? ownerAtlasSaveGuidance(cardId) : undefined;
+        ? ownerAtlasSaveGuidance(cardId, options.ownerDossiers !== undefined) : undefined;
       const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
       const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
         ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);

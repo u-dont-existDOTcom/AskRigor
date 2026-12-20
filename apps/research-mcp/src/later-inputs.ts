@@ -362,6 +362,12 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    ownerDossier: z.object({
+      number: z.string().regex(/^ARD-[0-9]{4,12}$/u),
+      version: z.number().int().positive().max(2147483647),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/u).optional(),
+      decision: z.literal("publish_reviewed").optional(),
+    }).strict().optional(),
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
@@ -782,7 +788,7 @@ export function withLaterInputs(
         return inputError(["Give table_figures only in later_inputs."]);
       }
       if (tool === "manage_research_access") {
-        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion", "ownerDossier"]) {
           if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
         }
       }

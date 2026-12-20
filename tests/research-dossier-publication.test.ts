@@ -30,7 +30,7 @@ import {
 } from "../apps/research-mcp/src/atlas/dossier-ranking.js";
 import { atlasPageProblems, rowPassesPageGuard } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { atlasRouteOf, createAtlasPagesHandler, type AtlasPagesHandler } from "../apps/research-mcp/src/atlas/pages-http.js";
-import { publicDossiersEnabledFromEnv } from "../apps/research-mcp/src/config.js";
+import { dossierPagesEnabledFromEnv, ownerDossiersEnabledFromEnv, publicDossiersEnabledFromEnv } from "../apps/research-mcp/src/config.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
@@ -44,6 +44,7 @@ import {
 } from "../apps/research-mcp/src/findings/dossier.js";
 import {
   dossierDisagreements,
+  ownerDossierAction,
   publicDossierOf,
   publicSizeProblems,
   readPublicDossier,
@@ -213,6 +214,48 @@ describe("a saved dossier's public copy (332a: the researching AI's own judgemen
     expect(await publications.listShown({ limit: 5 })).toEqual([]);
     expect(publicDossiersEnabledFromEnv("owner")).toBe(false);
     expect(PUBLIC_DOSSIER_NOTICE_VERSIONS).toEqual([]);
+  });
+
+  it("publishes only an explicitly selected current version and reuses the public checks", async () => {
+    expect(ownerDossiersEnabledFromEnv("owner")).toBe(true);
+    expect(ownerDossiersEnabledFromEnv("enabled")).toBe(false);
+    expect(dossierPagesEnabledFromEnv("owner")).toBe(true);
+    expect(dossierPagesEnabledFromEnv("enabled")).toBe(true);
+    expect(dossierPagesEnabledFromEnv("disabled")).toBe(false);
+    const { dossiers, publications } = stores();
+    await saveResearchDossier(dossiers, request({ prepareOwnerCopy: true }));
+    const [version] = dossiers.snapshot();
+    const { versionId, dossierNumber: number, versionNumber } = version!;
+    const stored = (await dossiers.readVersion(ACCOUNT, versionId))!;
+    const digest = stored.payloadSha256!;
+    let writes = 0;
+    const store = {
+      inspectOwn: async (key: string, num: string, v: number) =>
+        key === ACCOUNT && num === number && v === versionNumber ? { versionId, digest, payload: stored.payload! } : null,
+      publishOwn: async (input: Parameters<typeof publications.publish>[0], sha: string) => {
+        writes++;
+        expect(sha).toBe(digest);
+        return publications.publish(input);
+      },
+      conflictCandidates: publications.conflictCandidates.bind(publications),
+    };
+    const choose = { number, version: versionNumber };
+    const shown = await ownerDossierAction(store, ACCOUNT, "inspect_own_dossier", choose);
+    expect(shown).toMatchObject({ status: "inspected", sha256: digest, preview: { question: stored.payload!.question } });
+    expect(JSON.stringify(shown)).not.toContain(versionId);
+    expect(JSON.stringify(shown)).not.toContain("askrigor_build");
+    const commit = { ...choose, sha256: digest, decision: "publish_reviewed" as const };
+    for (const item of [choose, { ...commit, version: 2 }, { ...commit, sha256: "a".repeat(64) }]) {
+      expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", item)).toBeUndefined();
+    }
+    expect(await ownerDossierAction(store, OTHER, "publish_own_dossier", commit)).toBeUndefined();
+    expect(writes).toBe(0);
+    const visible = await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", commit);
+    expect(visible).toMatchObject({ status: "shown", page: expect.stringContaining("/atlas/dossiers/D-") });
+    expect(writes).toBe(1);
+    stored.payload!.question = "Changed after inspection";
+    expect(await ownerDossierAction(store, ACCOUNT, "publish_own_dossier", commit)).toBeUndefined();
+    expect(writes).toBe(1);
   });
 
   it("is off by default: the setting, the empty list of covering notices and the live notice stay as they were", () => {
