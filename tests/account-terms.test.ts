@@ -209,11 +209,11 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(page.body).toContain(`<input type="hidden" name="state" value="${STATE}">`);
     expect(page.body).toContain(`<input type="hidden" name="notice_version" value="${RESEARCH_USE_NOTICE_VERSION}">`);
     expect(page.body).toContain("You can use AskRigor with both off.");
-    expect(page.body).toContain('<input type="hidden" name="learning_offer" value="v1">');
+    expect(page.body).toContain('<input type="hidden" name="learning_offer" value="v2">');
     expect(page.body).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
       'aria-describedby="learning-disclosure" checked>');
     expect(page.body).toContain("These counts contain no chat text or account ID.");
-    expect(page.body).toContain("Sharing a written example still takes your permission.");
+    expect(page.body).toContain("Minimal keeps counts only.");
     expect(page.body).toContain('<p id="learning-disclosure">');
     expect(page.body).toContain("You can change this anytime on your Atlas account page.");
     expect(page.body).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" aria-describedby="failed-searches-disclosure"> ' +
@@ -426,14 +426,14 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
   });
 
   it.each([
-    ["default", "learning_offer=v1&conversation_learning=true", true],
-    ["opt-out", "learning_offer=v1", false],
+    ["default", "learning_offer=v2&conversation_learning=true", true],
+    ["opt-out", "learning_offer=v2", false],
     ["legacy", "", undefined],
-    ["stale submission", "learning_offer=v0&conversation_learning=true", undefined],
+    ["stale submission", "learning_offer=v1&conversation_learning=true", undefined],
     ["missing offer", "conversation_learning=true", undefined],
-    ["ambiguous offer", "learning_offer=v1&learning_offer=v1&conversation_learning=true", undefined],
-    ["ambiguous choice", "learning_offer=v1&conversation_learning=true&conversation_learning=true", false],
-    ["unrecognized choice", "learning_offer=v1&conversation_learning=1", false],
+    ["ambiguous offer", "learning_offer=v2&learning_offer=v2&conversation_learning=true", undefined],
+    ["ambiguous choice", "learning_offer=v2&conversation_learning=true&conversation_learning=true", false],
+    ["unrecognized choice", "learning_offer=v2&conversation_learning=1", false],
   ] as const)("accepts free use independently of conversation learning (%s)", async (_case, fields, choice) => {
     const { base, service, store } = await start();
     const token = await actionToken();
@@ -450,7 +450,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     await expect(service.failedSearchPreference(key)).resolves.toEqual({ enabled: undefined });
     // A replay with a changed checkbox cannot overwrite the first submission.
     const retry = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
-      decision: "accept", learning_offer: "v1", ...(choice ? {} : { conversation_learning: "true" }) });
+      decision: "accept", learning_offer: "v2", ...(choice ? {} : { conversation_learning: "true" }) });
     expect(retry.body).toContain("Your optional choices could not be saved.");
     expect(store.allAccounts()[0]?.conversationLearning).toBe(choice);
   });
@@ -466,7 +466,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(notice.body).toContain("Learning from your follow-up questions stays off.");
     expect(notice.body).not.toContain('name="conversation_learning"');
     const page = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,
-      decision: "accept", learning_offer: "v1", conversation_learning: "true" });
+      decision: "accept", learning_offer: "v2", conversation_learning: "true" });
     expect((await answerOf(page.body)).payload).toMatchObject({ accepted: true });
     await expect(service.conversationLearningEnabled(key)).resolves.toBe(false);
   });
@@ -632,7 +632,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
   it("records nothing on Decline and goes back declined, with no way on, for a new account and one under an earlier notice", async () => {
     const { base, store, service } = await start();
     const page = await post(base, { session_token: await actionToken(), state: STATE,
-      notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "decline", keep_failed_searches: "true", learning_offer: "v1", conversation_learning: "true" });
+      notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "decline", keep_failed_searches: "true", learning_offer: "v2", conversation_learning: "true" });
     expect(page.response.status).toBe(200);
     expect(store.allAccounts()).toEqual([]);
     const answer = await answerOf(page.body);

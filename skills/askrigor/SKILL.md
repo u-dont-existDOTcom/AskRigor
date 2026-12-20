@@ -66,9 +66,11 @@ Process only that chat where it is. Never upload a transcript. Follow the return
 candidate and wait for permission before submitting it for private review. A request to prepare it is not permission to send it.
 
 During research, follow the current account's `conversation_learning` guidance from inspect. When on, identify the most
-useful gap exposed by a follow-up and pass just the two categories in `later_inputs.follow_up` at the final check.
+useful gap exposed by a follow-up and pass the two categories in `later_inputs.follow_up` at the final check.
+Only when `follow_up_sharing` is `suggestions`, include a general candidate if one is useful. Follow inspect’s format.
+Invent the example in a different field. Never send chat text, identifiers, personal details, uploads or actual case facts.
 If the person declines for this answer, pass `"off"` there instead. Leave it out when disabled or when the follow-up
-only changes the task. Sharing words, including an invented example, still needs separate approval.
+only changes the task. A separate manual report always needs approval for the exact draft.
 
 ## Protocol gate
 

@@ -2,6 +2,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   ATLAS_CALLER_READINGS_SENTENCE,
+  RESEARCH_PRIVACY_LEVELS,
+  type ResearchPrivacy,
   type AtlasForumSignalStudies,
   type AtlasLabel,
   type AtlasPublishedRetraction,
@@ -1612,11 +1614,41 @@ export interface AtlasAccountView {
   tokens: null | { name: string; signOut: string; signOutEverywhere: string; forget: string };
   /** The signed-in reader's AskRigor features, or why they are not shown; null or absent shows no section. */
   features?: AtlasAccountFeatures | null;
+  researchPrivacy?: { level: ResearchPrivacy; csrf: string } | null;
   conversationLearning?: { enabled: boolean; csrf: string } | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
   researchRecord?: SafeHtml;
   forgetRecord?: { summary: string; snapshot: string; csrf: string };
+}
+
+const privacyNames: Record<ResearchPrivacy, string> = {
+  minimal: "Minimal", balanced: "Balanced", personalized: "Personalized",
+};
+
+// The native slider announces a number as it moves. Keep its key visible and linked to the control.
+function privacySection(privacy: AtlasAccountView["researchPrivacy"]): SafeHtml {
+  if (privacy === undefined) return html``;
+  if (privacy === null) return html`<h2 id="research-privacy">Research privacy</h2>
+<p>AskRigor couldn't read your privacy level. Reload this page to try again.</p>`;
+  const { level, csrf } = privacy;
+  return html`<section aria-labelledby="research-privacy">
+<h2 id="research-privacy">Research privacy</h2>
+<form method="post" action="/atlas/account/research-privacy" autocomplete="off">
+${hiddenFields(csrf, ACCOUNT_PATH)}
+<p>Saved level: <strong>${privacyNames[level]}</strong></p>
+<label for="privacy-level">Privacy level</label>
+<input type="range" id="privacy-level" name="level" min="1" max="3" step="1" value="${RESEARCH_PRIVACY_LEVELS.indexOf(level) + 1}"
+ list="privacy-stops" aria-describedby="privacy-labels privacy-learning">
+<datalist id="privacy-stops">${RESEARCH_PRIVACY_LEVELS.map((choice, i) =>
+    html`<option value="${i + 1}" label="${privacyNames[choice]}"></option>`)}</datalist>
+<div id="privacy-labels">${RESEARCH_PRIVACY_LEVELS.map((choice, i) =>
+    html`<span>${i + 1} ${privacyNames[choice]}</span>`)}</div>
+<p id="privacy-learning">${CONVERSATION_LEARNING_DISCLOSURE}
+Turning conversation learning off stops both at every level.</p>
+<button type="submit" class="quiet">Save privacy level</button>
+</form>
+</section>`;
 }
 
 /**
@@ -1680,12 +1712,13 @@ from your account, never your email address. Votes are shown only as totals; com
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>
+${privacySection(view.researchPrivacy)}
 ${view.conversationLearning === undefined ? "" : html`<h2 id="conversation-learning">Learning from conversations</h2>
 ${view.conversationLearning === null ? html`<p>AskRigor couldn't read this setting. Reload this page to try again.</p>`
     : html`<form method="post" action="/atlas/account/conversation-learning">
 ${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
-<p><strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong> · ${CONVERSATION_LEARNING_DISCLOSURE}</p>
-<p>You can use AskRigor with this off.</p>
+<p><strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong> · ${view.researchPrivacy == null
+      ? CONVERSATION_LEARNING_DISCLOSURE : "You can use AskRigor with this off."}</p>
 <details><summary>Learn from a conversation I choose</summary>
 <p>In the original chat, even one you started without AskRigor, connect AskRigor and send this request.</p>
 <blockquote>@AskRigor Learn from this conversation. Show me the lesson and a made-up example before sending anything for review.</blockquote>
@@ -1695,7 +1728,7 @@ ${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
 </form>`}`}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
-<h2 id="keep-failed-searches">Research privacy</h2>
+<h2 id="keep-failed-searches">Failed searches</h2>
 <p>Allow AskRigor to keep search words from failed calls for up to 30 days to diagnose faults. Search words can include health details.</p>
 <label for="keep-failed-searches-choice">Keep my failed searches</label>
 <select name="keep" id="keep-failed-searches-choice">
@@ -2116,6 +2149,11 @@ pre.record-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .name-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 label { display: block; font-weight: 700; margin-bottom: 0.25rem; }
 .name-form label { display: inline; margin: 0; }
+#privacy-level, #privacy-labels { width: 100%; max-width: 32rem; margin: 0; }
+#privacy-level { accent-color: var(--accent); min-height: 2rem; cursor: pointer; }
+#privacy-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 0.9rem; overflow-wrap: anywhere; }
+#privacy-labels span:nth-child(2) { text-align: center; }
+#privacy-labels span:last-child { text-align: right; }
 input[type="text"], input:not([type]), textarea {
   width: 100%;
   max-width: 72ch;

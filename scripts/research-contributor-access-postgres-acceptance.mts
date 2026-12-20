@@ -1383,7 +1383,24 @@ async function verifyConversationLearning(context: {
   assert(await service.acceptFreeContributorFromNotice(subject, FREE_AGREEMENT, null, false, true),
     "LEARNING_SIGNUP_FAILED");
   assert(await service.conversationLearningEnabled(key), "LEARNING_CHOICE_NOT_SAVED");
-  assert(await signals.record(key, signal) && await signals.record(key, signal), "LEARNING_UPSERT_FAILED");
+  const proposal = { ...signal, candidate: {
+    lesson: "Check how long each outcome was measured.",
+    example: "A fictional library counts loans for longer than it tracks returns.",
+    skip: "Skip when only the number of loans is requested.",
+  } };
+  const lessons = `${SCHEMA}.follow_up_lessons`;
+  assert(await service.storedResearchPrivacy(key) === "balanced", "LEARNING_BAD_DEFAULT");
+  assert(await signals.record(key, proposal) === "lesson" && await signals.record(key, proposal) === "lesson",
+    "LEARNING_UPSERT_FAILED");
+  assert(await service.setResearchPrivacy(key, "minimal") && await signals.record(key, proposal) === true,
+    "LEARNING_MINIMAL_FAILED");
+  assert(await service.setResearchPrivacy(key, "personalized") && await signals.record(key, proposal) === "lesson",
+    "LEARNING_PERSONALIZED_FAILED");
+  assert(isDeepStrictEqual((await maintainer.query(`SELECT observations FROM ${lessons}`)).rows,
+    [{ observations: "3" }]), "LEARNING_LESSONS_INCORRECT");
+  await expectPermissionDenied(() => restricted.query(`DELETE FROM ${lessons}`));
+  await expectPermissionDenied(() => restricted.query(`UPDATE ${lessons} SET lesson = 'changed'`));
+  await admin.query(`DELETE FROM ${lessons} WHERE gap = 1 AND effect = 1`);
   assert(await service.setConversationLearning(key, false) && !await signals.record(key, signal), "LEARNING_OPT_OUT_FAILED");
   assert(!await signals.record(service.accountKeyForSubject(PAID_SUBJECT), signal), "LEARNING_PAID_PRIVATE");
   assert(await service.setConversationLearning(key, true), "LEARNING_REENABLE_FAILED");
@@ -1393,7 +1410,7 @@ async function verifyConversationLearning(context: {
   assert(previous?.conversationLearning === false, "LEARNING_REVOKE_NOT_CLEARED");
   assert(await service.acceptFreeContributorFromNotice(subject, FREE_AGREEMENT, previous, false, true) &&
     !await service.conversationLearningEnabled(key), "LEARNING_OPT_OUT_NOT_PRESERVED");
-  assert(isDeepStrictEqual(await totals(), [{ gap: 1, effect: 1, observations: "2" }]), "LEARNING_AGGREGATES_INCORRECT");
+  assert(isDeepStrictEqual(await totals(), [{ gap: 1, effect: 1, observations: "4" }]), "LEARNING_AGGREGATES_INCORRECT");
   await expectPermissionDenied(() => restricted.query(`UPDATE ${table} SET gap = 2`));
   await expectPermissionDenied(() => restricted.query(`DELETE FROM ${table}`));
   await expectCode(() => restricted.query(`INSERT INTO ${table} (gap, effect) VALUES (13, 1)`), "23514");

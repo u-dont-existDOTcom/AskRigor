@@ -37,12 +37,13 @@ export const NOTICE_PREFERENCES_NOT_SAVED =
   "Your optional choices could not be saved. Check them on your Atlas account page.";
 export const CONVERSATION_LEARNING_LABEL = "Help improve AskRigor using my follow-up questions";
 export const CONVERSATION_LEARNING_DISCLOSURE =
-  "This account setting applies in ChatGPT and Claude connectors that run the full AskRigor check. " +
-  "When a follow-up improves an answer, your AI can automatically report the kind of gap and what changed. " +
-  "These counts contain no chat text or account ID. Sharing a written example still takes your permission.";
+  "On full AskRigor checks in ChatGPT and Claude, your AI can automatically send what a follow-up changed. " +
+  "Balanced (default) and Personalized allow a screened general lesson and a made-up example for private review. " +
+  "Even a general lesson could reveal something unusual. Minimal keeps counts only. " +
+  "These counts contain no chat text or account ID.";
 export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";
-export const LEARNING_OFFER_VERSION = "v1";
+export const LEARNING_OFFER_VERSION = "v2";
 
 /** Only the current form offers this choice. Unchecking the box is an explicit opt-out.
  * A legacy form never enables learning or changes a previously saved choice. */

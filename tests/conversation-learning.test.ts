@@ -5,6 +5,7 @@ import { InMemoryResearchContributorAccessStore, ResearchContributorAccessServic
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS } from "@askrigor/evidence-repository";
 import { NOTICE_AGREEMENT } from "../apps/research-mcp/src/account-terms/decision.js";
 import { noteFollowUp, splitFollowUp, withoutFollowUpForLogs } from "../apps/research-mcp/src/conversation-learning.js";
+import { FOLLOW_UP_EXAMPLE } from "../apps/research-mcp/src/lessons/follow-up-screen.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 
 const SIGNAL = { gap: "counterexample", effect: "conclusion" } as const;
@@ -23,7 +24,7 @@ async function session(surface: "/mcp" | "/mcp/claude" = "/mcp") {
   });
   await service.acceptFreeContributor(subject, NOTICE_AGREEMENT);
   const key = service.accountKeyForSubject(subject);
-  const record = vi.fn(async () => true);
+  const record = vi.fn(async (): Promise<boolean | "lesson"> => true);
   const lesson = vi.fn(async () => { throw Error("never auto-submit a written lesson"); });
   type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
   const handlers = new Map<string, Handler>();
@@ -70,6 +71,43 @@ describe("Learning from follow-ups", () => {
     await finalize(SIGNAL);
     expect(record).toHaveBeenCalledTimes(1);
     expect(lesson).not.toHaveBeenCalled();
+  });
+
+  it("saves an exceptional screened idea on Balanced and Personalized, and honors a stricter slider immediately", async () => {
+    const { service, key, record, lesson, inspect, finalize } = await session();
+    const proposal = { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE };
+    await service.setConversationLearning(key, true);
+    expect(await service.storedResearchPrivacy(key)).toBe("balanced");
+    for (const level of ["balanced", "personalized"] as const) {
+      if (level === "personalized") await service.setResearchPrivacy(key, level);
+      expect((await inspect()).structuredContent?.follow_up_sharing).toBe("suggestions");
+      record.mockResolvedValueOnce("lesson");
+      const pass = await finalize(proposal);
+      expect(record).toHaveBeenLastCalledWith(key, proposal);
+      expect(pass.structuredContent?.notes).toContainEqual(expect.stringContaining("saved privately"));
+      expect(JSON.stringify(pass)).not.toContain(FOLLOW_UP_EXAMPLE.lesson);
+      await service.setResearchPrivacy(key, "minimal");
+      await finalize(proposal);
+      expect(record).toHaveBeenLastCalledWith(key, SIGNAL);
+      expect((await inspect()).structuredContent).toMatchObject({ follow_up_sharing: "counts" });
+    }
+    await service.setConversationLearning(key, false);
+    await service.setResearchPrivacy(key, "personalized");
+    await finalize(proposal);
+    expect(record).toHaveBeenCalledTimes(4);
+    expect((await inspect()).structuredContent?.follow_up_sharing).toBe("off");
+    expect(lesson).not.toHaveBeenCalled();
+  });
+
+  it("discards unscreened text and falls back to categories if the slider cannot be checked", async () => {
+    const { service, key, record, finalize } = await session();
+    await service.setConversationLearning(key, true);
+    const bad = { ...SIGNAL, candidate: { ...FOLLOW_UP_EXAMPLE, example: "Private name from user." } };
+    const result = await finalize(bad);
+    expect(JSON.stringify(result)).not.toContain("Private name");
+    vi.spyOn(service, "storedResearchPrivacy").mockRejectedValue(new Error("unavailable"));
+    await finalize({ ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
+    expect(record.mock.calls).toEqual([[key, SIGNAL], [key, SIGNAL]]);
   });
 
   it("keeps the manual chat route available while automatic counting is off and submits nothing", async () => {
@@ -156,13 +194,13 @@ describe("Learning from follow-ups", () => {
     const raw = { later_inputs: { follow_up: SIGNAL, asked: "ordinary", sense_check: { keep: true } } };
     expect(splitFollowUp(raw).ordinary).toEqual({ later_inputs: { asked: "ordinary", sense_check: { keep: true } } });
     expect(raw.later_inputs.follow_up).toEqual(SIGNAL);
-    const query = vi.fn(async () => ({ rowCount: 1 }));
+    const query = vi.fn(async () => ({ rowCount: 1, rows: [{ saved: false }] }));
     const db = new PostgresFollowUpSignalStore({ query } as never);
     expect(await db.record("active", { ...SIGNAL, gap: "anything" } as never)).toBe(false);
     await db.record("active", SIGNAL);
     expect(query).toHaveBeenCalledTimes(1);
     expect(query).toHaveBeenCalledWith(expect.stringContaining("FOR UPDATE"),
-      ["active", expect.any(Array), FOLLOW_UP_GAPS.counterexample, FOLLOW_UP_EFFECTS.conclusion]);
+      ["active", expect.any(Array), FOLLOW_UP_GAPS.counterexample, FOLLOW_UP_EFFECTS.conclusion, null, null, null]);
     expect(Object.keys(FOLLOW_UP_GAPS)).toHaveLength(12);
     expect(Object.keys(FOLLOW_UP_EFFECTS)).toHaveLength(5);
   });

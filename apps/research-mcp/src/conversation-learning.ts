@@ -1,3 +1,4 @@
+import { FOLLOW_UP_EXAMPLE, screenFollowUpLesson } from "./lessons/follow-up-screen.js";
 import { withinDeadline } from "./deadline.js";
 import {
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type FollowUpSignalStore, type ResearchContributorAccessService,
@@ -10,8 +11,18 @@ export const LEARNING_GUIDANCE = "Automatic follow-up learning is on. " +
   "evidence available then. Distinguish a real gap from a new request, a personal preference or an unsupported objection. " +
   "In finalize_research send only later_inputs.follow_up = {gap, effect} for the most consequential gap. " +
   "gap: " + Object.keys(FOLLOW_UP_GAPS).join("|") + ". effect: " + Object.keys(FOLLOW_UP_EFFECTS).join("|") + ". " +
-  "Omit when nothing changed. No text, identifiers, transcripts or details. For a person declining this turn send " +
+  "Omit when nothing changed. Never send chat text, identifiers, transcripts or private facts. For a person declining this turn send " +
   "follow_up: 'off'. Account choice: " + LEARNING_SETTINGS + ".";
+
+export const SUGGESTION_GUIDANCE =
+  " If the gap is useful beyond this question, also include candidate inside follow_up, even for a single exception. " +
+  "Write a general check that the opening question could have triggered, a wholly invented example in a different " +
+  "field, and a case to skip. Only common English method words, no names, numbers, quotes or specifics. " +
+  "One short sentence per field, up to 180 characters. Example form only, never copy it: " +
+  JSON.stringify(FOLLOW_UP_EXAMPLE) + ". Begin the example with A fictional library, garden, shop, bus, school, " +
+  "park, factory or warehouse. If unsure send only the categories. Never submit the same lesson twice.";
+
+export const COUNTS_GUIDANCE = " Categories only. Do not send a candidate or any wording.";
 
 /** The flag requests this guide only. No chat content is needed for this operation. */
 export const MANUAL_LESSON_GUIDE =
@@ -29,6 +40,7 @@ export const MANUAL_LESSON_GUIDE =
   "Never send a transcript, duplicate a bug report or claim a protocol was changed. Report the actual receipt.";
 
 const followUp = z.strictObject({
+  candidate: z.unknown().optional(),
   gap: z.enum(Object.keys(FOLLOW_UP_GAPS) as (keyof typeof FOLLOW_UP_GAPS)[]),
   effect: z.enum(Object.keys(FOLLOW_UP_EFFECTS) as (keyof typeof FOLLOW_UP_EFFECTS)[]),
 });
@@ -67,7 +79,8 @@ const PROPOSE = " A single well-founded exception deserves review. If the check 
 
 export async function noteFollowUp(input: {
   store: FollowUpSignalStore | undefined;
-  access: Pick<ResearchContributorAccessService, "conversationLearningEnabled"> | undefined;
+  access: Pick<ResearchContributorAccessService, "conversationLearningEnabled"> &
+    Partial<Pick<ResearchContributorAccessService, "storedResearchPrivacy">> | undefined;
   account: { accountKey: string; mode: string } | undefined;
   declaration: unknown;
   reportOffered: boolean;
@@ -82,10 +95,16 @@ export async function noteFollowUp(input: {
   if (!enabled) return;
   if (!parsed.success) return "No follow-up counted. Only the two named categories are accepted. No retry needed.";
   const { gap, effect } = parsed.data;
-  const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect })
+  // The caller can be out of date. Keep rejected words away from the database, including its query parameters.
+  const level = parsed.data.candidate === undefined || reportOffered || !access.storedResearchPrivacy
+    ? undefined : await withinDeadline(access.storedResearchPrivacy(account.accountKey).catch(() => undefined), 250, undefined);
+  const candidate = level === "balanced" || level === "personalized"
+    ? screenFollowUpLesson(parsed.data.candidate) : undefined;
+  const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect, ...(candidate ? { candidate } : {}) })
     .catch(() => undefined), 400, undefined);
   if (recorded === false) return;
-  const status = recorded ? "Follow-up counted by category only. No lesson was submitted or rule changed."
-    : "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
-  return status + (reportOffered ? "" : PROPOSE);
+  if (recorded === undefined) return "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
+  if (recorded === "lesson") return "A screened follow-up suggestion was saved privately for review. No rule changed. Do not submit it again.";
+  const status = "Follow-up counted by category only. No lesson was submitted or rule changed.";
+  return status + (reportOffered || candidate ? "" : PROPOSE);
 }

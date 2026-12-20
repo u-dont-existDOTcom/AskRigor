@@ -32,18 +32,34 @@ CREATE TABLE IF NOT EXISTS follow_up_signals (
 );
 REVOKE ALL ON TABLE follow_up_signals FROM PUBLIC;
 
+-- Screened private hypotheses only. The account and chat are not foreign keys.
+-- Identical submissions share one entry, even if the same check is delivered twice.
+CREATE TABLE IF NOT EXISTS follow_up_lessons (
+  gap smallint NOT NULL CHECK (gap BETWEEN 1 AND 12),
+  effect smallint NOT NULL CHECK (effect BETWEEN 1 AND 5),
+  lesson text NOT NULL CHECK (length(lesson) BETWEEN 16 AND 180 AND lesson ~ '^[A-Z][a-z ,]+[.]$'),
+  example text NOT NULL CHECK (length(example) BETWEEN 16 AND 180 AND example ~ '^A fictional [a-z ,]+[.]$'),
+  skip_case text NOT NULL CHECK (length(skip_case) BETWEEN 16 AND 180 AND skip_case ~ '^Skip (when|if) [a-z ,]+[.]$'),
+  observations bigint NOT NULL DEFAULT 1 CHECK (observations > 0),
+  PRIMARY KEY (gap, effect, lesson, example, skip_case)
+);
+REVOKE ALL ON TABLE follow_up_lessons FROM PUBLIC;
+
 DO $grants$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_research_access') THEN
     GRANT UPDATE (conversation_learning) ON TABLE research_use_accounts TO askrigor_research_access;
     GRANT SELECT, INSERT, UPDATE (observations) ON TABLE follow_up_signals TO askrigor_research_access;
+    GRANT SELECT, INSERT, UPDATE (observations) ON TABLE follow_up_lessons TO askrigor_research_access;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
     REVOKE ALL ON TABLE follow_up_signals FROM askrigor_reader;
+    REVOKE ALL ON TABLE follow_up_lessons FROM askrigor_reader;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_reader') THEN
     GRANT USAGE ON SCHEMA __SCHEMA__ TO askrigor_error_log_reader;
     GRANT SELECT ON TABLE follow_up_signals TO askrigor_error_log_reader;
+    GRANT SELECT ON TABLE follow_up_lessons TO askrigor_error_log_reader;
   END IF;
 END
 $grants$;

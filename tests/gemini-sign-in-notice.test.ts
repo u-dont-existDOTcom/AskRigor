@@ -201,8 +201,8 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     expect(form.token).toMatch(/^[A-Za-z0-9_-]{43}$/u);
     expect(form.version).toBe(RESEARCH_USE_NOTICE_VERSION);
     expect(page.html).toContain("These counts contain no chat text or account ID.");
-    expect(page.html).toContain("Sharing a written example still takes your permission.");
-    expect(page.html).toContain('<input type="hidden" name="learning_offer" value="v1">');
+    expect(page.html).toContain("Minimal keeps counts only.");
+    expect(page.html).toContain('<input type="hidden" name="learning_offer" value="v2">');
     expect(page.html).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
       'aria-describedby="learning-disclosure" checked>');
     expect(page.html).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" ' +
@@ -249,7 +249,7 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     const { browser, service } = await start();
     const notice = await begin(browser);
     const accepted = await answer(browser, notice.html, "accept", {
-      learning_offer: "v1", ...(enabled ? { conversation_learning: "true" } : {}),
+      learning_offer: "v2", ...(enabled ? { conversation_learning: "true" } : {}),
     });
     expect(isConsentPage(accepted.html)).toBe(true);
     const key = service.accountKeyForSubject(PERSON);
@@ -261,7 +261,7 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     const { fixture, store, service, answers, browser } = await start();
     const notice = await begin(browser);
     const declined = await answer(browser, notice.html, "decline", {
-      learning_offer: "v1", conversation_learning: "true",
+      learning_offer: "v2", conversation_learning: "true",
     });
     expect(declined.response.status).toBe(200);
     expect(isConsentPage(declined.html)).toBe(true);

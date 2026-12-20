@@ -1,5 +1,5 @@
 import { withinDeadline } from "./deadline.js";
-import { LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
+import { COUNTS_GUIDANCE, SUGGESTION_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -341,6 +341,7 @@ const noticeAcceptanceSchema = z.object({
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
   conversation_learning: z.boolean().optional(),
+  follow_up_sharing: z.enum(["off", "counts", "suggestions"]).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -1805,7 +1806,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // the text too, for an app that shows the model a tool's text alone.
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
         ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (options.followUpSignals
-          ? " Tell the person that automatic follow-up counts stay off when joining in chat. " +
+          ? " Tell the person that automatic follow-up learning stays off when joining in chat. " +
             "They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
@@ -1860,7 +1861,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const learning = options.followUpSignals && settings?.mode === "FREE_CONTRIBUTOR" &&
         (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
         ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
-      const learningGuidance = learning === undefined ? undefined : learning ? LEARNING_GUIDANCE
+      const privacy = learning ? await withinDeadline(options.service.storedResearchPrivacy(accountKey)
+        .catch(() => undefined), 250, undefined) : undefined;
+      const sharing = !learning ? "off" : privacy === "balanced" || privacy === "personalized" ? "suggestions" : "counts";
+      const learningGuidance = learning === undefined ? undefined : learning
+        ? LEARNING_GUIDANCE + (sharing === "suggestions" ? SUGGESTION_GUIDANCE : COUNTS_GUIDANCE)
         : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
       const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
@@ -1948,7 +1953,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          ...(learning === undefined ? {} : { conversation_learning: learning }),
+          ...(learning === undefined ? {} : { conversation_learning: learning, follow_up_sharing: sharing }),
           settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance,
             parsed.action === "inspect" && settings !== undefined
               ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."

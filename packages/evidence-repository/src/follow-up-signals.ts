@@ -12,13 +12,20 @@ export const FOLLOW_UP_EFFECTS = {
   conclusion: 1, confidence: 2, evidence: 3, understanding: 4, correction: 5,
 } as const;
 
+export interface FollowUpLesson {
+  lesson: string;
+  example: string;
+  skip: string;
+}
+
 export interface FollowUpSignal {
   gap: keyof typeof FOLLOW_UP_GAPS;
   effect: keyof typeof FOLLOW_UP_EFFECTS;
+  candidate?: FollowUpLesson;
 }
 
 export interface FollowUpSignalStore {
-  record(accountKey: string, signal: FollowUpSignal): Promise<boolean>;
+  record(accountKey: string, signal: FollowUpSignal): Promise<boolean | "lesson">;
 }
 
 export class PostgresFollowUpSignalStore implements FollowUpSignalStore {
@@ -26,24 +33,36 @@ export class PostgresFollowUpSignalStore implements FollowUpSignalStore {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
   }
 
-  async record(accountKey: string, signal: FollowUpSignal): Promise<boolean> {
+  async record(accountKey: string, signal: FollowUpSignal): Promise<boolean | "lesson"> {
     if (!Object.hasOwn(FOLLOW_UP_GAPS, signal.gap) || !Object.hasOwn(FOLLOW_UP_EFFECTS, signal.effect)) return false;
     // Only the current notice and any predecessors connected by wording-only revisions.
     const notices = RESEARCH_USE_NOTICE_CHANGES.slice(RESEARCH_USE_NOTICE_CHANGES.findLastIndex(x => x.material))
       .map(x => x.version);
     // Serialize with opt-out or revocation. If either wins, the SELECT produces no row to upsert.
-    const result = await this.pool.query(
+    const candidate = signal.candidate;
+    const result = await this.pool.query<{ saved: boolean }>(
       `WITH eligible AS (
-         SELECT 1 FROM ${this.schema}.research_use_accounts
+         SELECT research_privacy FROM ${this.schema}.research_use_accounts
          WHERE account_key = $1 AND status = 'ACTIVE' AND mode = 'FREE_CONTRIBUTOR'
            AND conversation_learning IS TRUE AND notice_version = ANY($2::text[])
          FOR UPDATE
+       ), counted AS (
+         INSERT INTO ${this.schema}.follow_up_signals AS totals (gap, effect)
+         SELECT $3::smallint, $4::smallint FROM eligible
+         ON CONFLICT (gap, effect) DO UPDATE SET observations = totals.observations + 1
+         RETURNING gap, effect
+       ), saved AS (
+         INSERT INTO ${this.schema}.follow_up_lessons AS suggestions (gap, effect, lesson, example, skip_case)
+         SELECT gap, effect, $5::text, $6::text, $7::text FROM counted CROSS JOIN eligible
+         WHERE $5::text IS NOT NULL AND research_privacy IN ('balanced', 'personalized')
+         ON CONFLICT (gap, effect, lesson, example, skip_case) DO UPDATE SET observations = suggestions.observations + 1
+         RETURNING 1
        )
-       INSERT INTO ${this.schema}.follow_up_signals AS totals (gap, effect)
-       SELECT $3::smallint, $4::smallint FROM eligible
-       ON CONFLICT (gap, effect) DO UPDATE SET observations = totals.observations + 1`,
-      [accountKey, notices, FOLLOW_UP_GAPS[signal.gap], FOLLOW_UP_EFFECTS[signal.effect]],
+       SELECT EXISTS (SELECT FROM saved) AS saved FROM counted`,
+      [accountKey, notices, FOLLOW_UP_GAPS[signal.gap], FOLLOW_UP_EFFECTS[signal.effect],
+        candidate?.lesson ?? null, candidate?.example ?? null, candidate?.skip ?? null],
     );
-    return result.rowCount === 1;
+    if (result.rowCount !== 1) return false;
+    return result.rows[0]?.saved ? "lesson" : true;
   }
 }
