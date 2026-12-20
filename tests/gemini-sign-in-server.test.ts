@@ -578,8 +578,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact legacy SSE data with the check-fit line (483a) and source-reading description (493).
-      expect(createHash("sha256").update(wire).digest("hex"), mode)
+      // W38 clarifies that the calling app's AI readings do not imply a card was saved.
+      // Check the new words and reproduce the original SSE bytes with just that wording restored.
+      const previous = "A findings card from this call is saved as any call's is, and each of its findings' Atlas pages says";
+      const current = "The usual rules for saving a findings card still apply. If a finding appears in the Atlas, its page says";
+      expect(wire, mode).toContain(current);
+      expect(wire, mode).not.toContain(previous);
+      expect(createHash("sha256").update(wire.replaceAll(current, previous)).digest("hex"), mode)
         .toBe("c4ce24459579f83c9eba029b15a97744c8116f06128ce9c86fee8c57ea515e71");
     }
   });
