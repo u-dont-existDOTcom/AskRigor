@@ -14,6 +14,7 @@ import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
 import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
+import { FINDINGS_RECEIPT_RECOVERY } from "./findings/connector-tool.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
@@ -825,6 +826,21 @@ export function withLaterInputs(
         { reportInput: true });
       if (!parsed.success) {
         const issues = parsed.error.issues;
+        if (tool === "save_research_findings" &&
+            issues.some(({ path }) => path.length === 1 && path[0] === "finalization_receipt")) {
+          // A receipt is signed. Never suggest lengthening or shortening it. Keep the original error envelope
+          // for text-only clients and a valid refusal for clients enforcing the published save result schema.
+          const consentMissing = issues.some(({ path }) => path[0] === "user_consent");
+          const remaining = issues.filter(({ path }) => path[0] !== "finalization_receipt" && path[0] !== "user_consent");
+          return {
+            ...inputError([
+              "finalization_receipt: a signed receipt is required. " + (consentMissing
+                ? "user_consent: do not attempt a save without permission for this card." : FINDINGS_RECEIPT_RECOVERY),
+              ...issueProblems(remaining, [], additions, true),
+            ]),
+            structuredContent: { status: "card_not_checked", retryable: false, reason_code: "invalid_request" },
+          };
+        }
         const correction = inputCorrection(tool, runtimeSchema, issues);
         return inputError(issueProblems(issues, [], additions, correction !== undefined), correction);
       }

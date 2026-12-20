@@ -20,11 +20,20 @@ const UNAVAILABLE: FindingsSaveResult = {
   reason_code: "queue_service_unavailable",
 };
 
+// This is recovery advice only. An earlier check may have passed, stopped, or never finished.
+export const FINDINGS_RECEIPT_RECOVERY =
+  "If this card was already saved or the save is unconfirmed, do not repeat it. Use only a valid " +
+  "finalization_receipt for the exact checked card from this run. If none is available, resume the matching " +
+  "check on this account. If stopped, report the blocker. For not_ready, finish next_steps. Repeat missing " +
+  "or expired retrievals only as authorized. Then resubmit finalize_research with the earlier valid receipts " +
+  "and any new ones. Use round_token only within the same turn. Save only after a pass, with permission for " +
+  "this card and saving enabled.";
+
 // Why a card was not saved as checked, for the user.
 const NOT_CHECKED: Partial<Record<FindingsSaveReason, string>> = {
   receipts_unavailable: "this AskRigor server cannot verify research receipts",
   receipt_invalid: "the finalization receipt is not valid",
-  receipt_expired: "the finalization receipt has expired, so run finalize_research again",
+  receipt_expired: "the finalization receipt has expired",
   card_not_in_receipt: "that finalize_research call did not check a findings card",
   card_changed: "the card is not the one finalize_research checked",
   public_value_missing: "the card does not say whom its findings would help, so check it again with finalize_research, " +
@@ -61,6 +70,10 @@ export function findingsSaveToolResult(raw: FindingsSaveResult): CallToolResult 
         true,
       );
     case "card_not_checked":
+      if (result.reason_code === "receipt_invalid" || result.reason_code === "receipt_expired" ||
+          result.reason_code === "card_not_in_receipt" || result.reason_code === "card_changed") {
+        return receipt(`Not saved: ${NOT_CHECKED[result.reason_code]}. ${FINDINGS_RECEIPT_RECOVERY}`, result, true);
+      }
       return receipt(
         `Not saved: ${NOT_CHECKED[result.reason_code ?? "invalid_request"] ?? NOT_CHECKED.invalid_request}. Save the ` +
           "card exactly as the last finalize_research call checked it, with the finalization_receipt it returned.",

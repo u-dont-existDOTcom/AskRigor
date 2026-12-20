@@ -198,9 +198,17 @@ describe("findings library save", () => {
       [{ findings_card: { ...CARD, findings: [{ ...CARD.findings[0], certainty: "high" }] } }, "card_changed"],
     ];
     for (const [overrides, reason] of cases) {
-      await expect(save.save(saveInput(overrides), CONTEXT)).resolves.toEqual({
-        status: "card_not_checked", retryable: false, reason_code: reason,
-      });
+      const declined = await save.save(saveInput(overrides), CONTEXT);
+      expect(declined).toEqual({ status: "card_not_checked", retryable: false, reason_code: reason });
+      const reply = findingsSaveToolResult(declined);
+      expect(reply.isError).toBe(true);
+      expect(reply.structuredContent).toEqual(declined);
+      const message = JSON.stringify(reply.content);
+      expect(message).toContain("exact checked card from this run");
+      expect(message).toContain("resubmit finalize_research");
+      expect(message).toContain("only as authorized");
+      expect(message).not.toContain("rr1~");
+      expect(message).not.toContain(CARD.question);
     }
     await expect(service(github, { secret: undefined }).save(saveInput(), CONTEXT)).resolves.toMatchObject({
       status: "card_not_checked", reason_code: "receipts_unavailable",
