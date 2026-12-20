@@ -3084,6 +3084,57 @@ The private research_full_call_log row holds the account's derived HMAC key, a r
 The runtime role can append under the account's locked preference and expire rows via database functions. The separate error-log reader group can read a requested account and time window in a terminal. The site, public reports and weekly files never show full rows. This table is unlogged and excluded from logical backups. A startup and hourly sweep keeps rows for at most 30 days. Turning the preference off or revoking the account deletes its full rows in the same transaction and stops new ones for that account. Revoking access also clears a saved on choice and preserves a saved off choice. After accepting research access again, an account without a saved choice uses its default. An ordinary account must opt in again. The ordinary content-free call record and the anonymous error log keep their own retention rules.
 
 
+<a id="source-planner-proposal"></a>
+
+## Proposed planning after a supplied source is read (20 December 2026, awaiting a decision)
+
+**Current draft.** A source prerequisite suppresses the automatic planner and
+paid additions. The planner receives nothing from that registration. The
+ordinary planner row above still applies to questions without a prerequisite.
+The local-only descriptions of registration, framing and menu checks concern
+those checks themselves. The planner and the two recording paths have their
+own rules.
+
+**Proposed request.** Only on the owner's eligible development accounts,
+the caller registers the revised question after reading. Anthropic's Claude
+API receives the existing instructions and schema, date, question and
+clarifications, current target, revised quick answer and claims, optional
+likely question, premise doubts and redirecting questions. With several
+messages it may receive the latest eligible unedited reply again. No past
+menus, source URL, file, full source, full argument map, receipts, account
+key or local matches. The owner has yet to select the only optional addition
+in the [draft plan](superpowers/plans/2026-12-19-source-first-and-attribution.md#data-boundary-awaiting-the-owner).
+A sends none. B allows technical terms and paraphrased definitions up to 400
+characters total. C permits one quotation of up to 160 characters inside
+those 400. D uses B for sources the owner identifies as public and A otherwise.
+Even a paraphrase can convey private facts. The same provider terms and same-request
+fallback apply. The model can draw words for up to two web searches from
+any allowed field. No second request when there was no search.
+
+**Scope.** These choices govern planning. The existing separate review
+of a draft can receive the question, target, draft and date on eligible
+accounts. A draft may contain source wording. Read the signed current
+continuation's lane before that review. Skip it on a light plan or when
+the current continuation cannot be verified. Separately, learn mode can
+save a person's menu choices and stated reasons for future ordinary
+planning. Do not add the glossary or quote to either request or reason.
+
+**What can remain.** The caller keeps the signed receipts and returned plan.
+The proposed planner keeps an account-bound one-use handle, a digest for
+matching, revision, status, plan and lane in process memory for at most
+one hour. A plan may repeat submitted details. A restart clears this state.
+The existing spending file, when configured, keeps the UTC day, daily spend
+including holds and per-account counts under shortened account hashes. No
+question, glossary or quote goes into that file. Planner diagnostics record
+event classes. The separate account research record can retain submitted tool
+arguments and returned results, including a glossary, quote, receipt or plan,
+until deletion under the recording and backup rules below. It defaults on
+for development accounts unless turned off. A separate full diagnostic log,
+also on by default for development accounts, can keep a scrubbed copy
+of up to 256 KiB per call for up to 30 days.
+Turning off the research record stops new writes and leaves previous entries
+in place. No new persistent store is proposed.
+
 ## My research record (owner decision, 8 December 2026, draft)
 
 **Whose record.** An active account's saved preference wins. Without one, recording starts on only for accounts in `ASKRIGOR_DEV_ACCOUNT_KEYS`. A free or paid account outside that list must choose it on its own signed-in Atlas account page. Choosing off pauses new writes and keeps the existing record. A separate confirmed action deletes it. The ordinary-account revoke tool offers a download and asks for confirmation before erasing the record, including a paused record. An access change by an older client or a database operator stops recording and preserves the rows unless the person explicitly confirmed erasure in that transaction. Leaving active status clears an ordinary account’s saved on choice. For a developer account, leaving active status stops recording and preserves the record for private readback or explicit deletion. The 30-day diagnostic preference is independent.

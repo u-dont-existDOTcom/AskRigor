@@ -52,8 +52,8 @@ source reading, because that is the person's setting. Autonomous keeps
 its first check-back. Questions the source can answer wait until reading.
 For a repeat registration the original prerequisite and its signed receipt
 stay together. The ordinary screen prefix is replaced, not appended; the
-same rest of the screen follows the prerequisite. Point 4 remains with
-the owner (Q546); there is no planner-continuation change.
+same rest of the screen follows the prerequisite. The owner has since
+decided to hold this draft for the planning change described below.
 
 The regression compares the ordinary and source registration's actual text
 and structured next step across all styles, both plain-guidance settings,
@@ -62,3 +62,168 @@ exact question-scope, reply, claim-reading, and pre-search replacements
 are allowed. The source screen appears once, before the menu, with no
 ordinary no-full-text screen; the guided stop and balanced go-on have
 their own assertions.
+
+## One plan after the reading · 20 December 2026
+
+**Proposed, awaiting the owner's privacy choice.** The owner chose on 19 December
+to hold this fix for AskRigor's own plan after the reading. The code at
+`5e6451bbf` stops before that call. Nothing in this design enables it.
+
+### Order and ownership of the question
+
+1. Register the neutral answer before any reading. Check the account, access,
+   consent, urgent action and the style's required waits as today. Sign the
+   original target, answer and prerequisite. Return no automatic plan, paid
+   addition or held material yet. Keep both the target and receipt through
+   framing replies. A reply before the reading cannot start a plan.
+2. The caller reads the actual content within its permissions. It keeps the
+   full argument and attribution map in the conversation. A link, a title
+   or a declaration by itself is not evidence of what the source says.
+   Resolve a remaining material question with the person first. For partial
+   access, a refusal or an unresolved meaning, disclose the gap and continue
+   through the existing conditional or caller-led menu without a model call.
+3. For an eligible account, return to `register_plain_answer` after reading,
+   **before** offering tasks or doing other searches. Carry the signed
+   `source_first_receipt`, a truthful outcome and the revised fields below.
+   Accept an outcome here only on a verified continuation, with `inspected`
+   for a supplied source or `clarified` for a term alone. Neither a forged,
+   expired or wrong-account token nor an incompatible outcome opens the call.
+   Ask for corrected input. A declaration records the caller's judgment.
+   It does not prove a reading. An unresolved disclosure never counts as one.
+4. Use the existing planner for this one registration. Return its plan or a
+   clear fallback in the text and structured result. Keep the same wait and
+   permission rules. No additional paid review of a caller's plan. Ordinary
+   accounts, disabled or paused planners, the caller's own planning arm and
+   exhausted allowances use the caller as before. Unrelated links and
+   questions without a prerequisite keep their ordinary route.
+5. The menu still goes through `plan_research` with the truthful outcome.
+   Bind it to the current registered target and current claim numbering.
+   Only a matching go-ahead returns `askrigor_holds` from the local Atlas
+   and pointers for that target. Keep this lookup on the fallback path too.
+   No stale approval, old tasks or old held results survive a changed target.
+
+### What a correction changes
+
+If reading or a reply changes the intended question before the call, use the
+corrected question, target, answer, claims and framing together. Ask again only
+when required by the remaining uncertainty or the person's settings. Never
+mix the old question with the new answer or trigger a second request because
+the wording changed. After dispatch, let the caller revise the plan locally,
+refresh the menu binding and check consent again. A fresh question explicitly
+started by the person gets a fresh registration. A clarification does not.
+
+Keep the original pre-reading receipt for the final comparison. Mark the
+revised registration as a continuation, even when reading
+an attachment produced no tool receipt. Exclude that revision from baseline
+selection. Never backdate it or silently move the old comparison to a new
+target. With the original target, compare against the eligible original
+answer. With a changed target and no eligible earlier answer for it, report
+that the comparison is unavailable. Keep the source attribution check on
+the continuation independently of that comparison. Carry the original
+reading evidence into the final check in either case.
+
+For current work, send the original receipt and a separate signed
+continuation to the final check. Verify account, parent, revision and current
+target together. Use the continuation for the source check, authorized
+task digests and fresh full-research approval with its true issue order.
+Keep the existing plan-recording conditions. Recover pending work and
+unconfirmed tasks from that current authorization and plan, independently
+of baseline eligibility. Do not transfer approval to a changed question.
+If the current proof is unavailable, report missing coverage and require
+fresh permission where needed. Never infer that the work was finished.
+
+Track the current revision in the live slot. A correction advances it before
+returning the replacement menu. Reject old and competing revisions even
+when their target and approval match one another. Recheck the revision
+after an asynchronous call and before returning held results. If the slot
+is gone, the old approval cannot be verified. Require a fresh local menu
+and applicable confirmation without re-opening the model call. A recovery
+may establish a new local-only revision, never a funded slot. Keep the
+continuation's lane separate even when an ordinary plan has the same target.
+
+At finalization resolve the planned lane through the verified continuation,
+account, current revision and target before considering any paid draft
+review. Bind the returned lane in that receipt. Never use an ordinary
+words-only hit or a different source's lane for it. A light plan must still
+skip that review. If the current source lane cannot be verified, do not
+start a paid review on the strength of that uncertainty. Report the gap.
+Do not pass the glossary or excerpt to the reviewer or copy it into a
+saved reason for a menu choice. This decision covers planning only.
+
+### Data boundary awaiting the owner
+
+Use a fresh allowlist for this request. Send the fixed planner instructions
+and schema, date, question and clarifications about it, current research
+target, revised quick answer and claims, and optional framing (likely
+question, premise doubts and redirecting questions). Only repeat the latest
+message when there are several eligible messages and that message is the
+person's actual reply. Never infer permission from edited words. Omit it and
+its go-ahead mark when unsure. Leave earlier menu history null on this route.
+No raw source, file, URL, message history outside the question, source
+identifiers, private names, credentials, account key, receipts, local matches
+or full argument map. Keep quotes and source-specific wording out of **all**
+base fields. The person's own independent question can name a term.
+Keep passages pasted into it out. Facts can still be sensitive. Require the caller to separate
+them from the pasted material. Reject malformed input and obvious links.
+If the caller cannot separate the allowed words, use the local fallback.
+Structural checks cannot establish origin or public status from prose.
+
+The privacy alternatives are exclusive. All use that same base.
+
+- **A** adds nothing.
+- **B** adds a caller-written glossary of at most 400 characters in total.
+  It may name the technical terms. Explain their meanings in new words.
+- **C** uses B's limit, including at most one verbatim excerpt of up to
+  160 characters inside that total, only where sharing is permitted.
+- **D** uses B only when the owner has already identified the source as
+  public. Otherwise use A, including mixed and uncertain cases. A reachable
+  URL or a claim in the source cannot establish the owner's designation.
+
+Treat any permitted addition as untrusted data. Count it inside the existing
+6,000-character question allowance, never on top. Do not clip the question
+to make room. Drop the optional addition first. Reject out-of-bounds inputs.
+Keep all other field, request, output and search limits. The [privacy map](../../privacy-data-map.md#source-planner-proposal)
+records recipients and retention. Replace the alternatives with the chosen
+one in the implementation and test the actual serialized request against it.
+
+### One request, including on replay
+
+Respect the existing development-account authorization in
+`governance/chat-work-authority-policy.json` under `OWNER_ANSWER_298B`.
+Use only the existing Anthropic planner, credits, shared daily allowance
+and per-account checks. No new paid path, spending limit or setting.
+A planning invocation can currently retry a zero-search reply. For this
+continuation stop after **one outbound request**, including on no search,
+refusal, timeout, error or invalid output. Keep a usable no-search plan
+with its gap disclosed. Otherwise the caller plans. Keep SDK retries off.
+The provider's existing same-request fallback and at most two web searches
+remain within that request. Token use varies with the text.
+
+At the first eligible registration issue an opaque random handle signed
+into the source prerequisite, scoped to the account. Carry the same handle
+through every re-registration. Keep a bounded, one-hour slot in the issuing
+process. Reserve it synchronously before awaiting a provider. Share the
+in-flight result only with an identical continuation. A hit needs the same
+account, handle, digest of the allowed inputs and rules. Isolate this result
+and lane from the ordinary words-only cache and other sources. A failed
+attempt consumes the slot. A pause invalidates it. On a changed input after
+dispatch, expired slot, eviction, restart or another process with no slot,
+fall back locally. Never rebuild a slot from a client-supplied receipt.
+Do not extend the hour on replay. A copied or missing handle cannot create
+a fresh paid continuation. An entirely new registration without its
+predecessor cannot reliably be linked by meaning. Require the caller to carry
+the original receipt, and test missing carry separately from an explicit
+new question.
+
+### Proof required before review
+
+Use a stand-in and synthetic text only. Count both planner entries and
+outbound attempts. Exercise ordinary and development accounts with and
+without a source, unresolved and inaccessible inputs, invalid receipts,
+before and after corrections, concurrent repeats, cache isolation, pause,
+expiry, restart, no search, refusal and timeout. Check held matches, baseline
+order with and without a reading receipt, changed targets, stale approvals,
+fresh task accounting and permission with no matching baseline, two sources
+sharing the same question and target with only one in the light lane,
+attribution, all returned views, and canaries in every possible outbound
+field and both recording paths. No live model run.
