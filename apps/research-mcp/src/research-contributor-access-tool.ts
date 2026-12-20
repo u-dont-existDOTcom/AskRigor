@@ -956,7 +956,8 @@ export function planBuildingLine(planned: boolean): string {
     "then you will show it and say whether you are waiting for their choice or starting, and how they can change it.";
 }
 
-function registrationMenuOutline(target: string, receipt: string, devAccount: boolean, accounting: boolean) {
+function registrationMenuOutline(target: string, receipt: string, devAccount: boolean, accounting: boolean,
+  before?: Prerequisite) {
   // Supply only the registered target and opaque receipt, never the quick answer, claims or person's words.
   const outline = correctedMenu({ research_target: target.length <= 300 ? target : undefined,
     plain_answer_receipt: receipt });
@@ -970,6 +971,8 @@ function registrationMenuOutline(target: string, receipt: string, devAccount: bo
     outline.researchMenu.tasks[0]!.claims = [MENU_PLACEHOLDERS.claims];
     outline.researchMenu.left_out = [{ claim: MENU_PLACEHOLDERS.left_out_claim, why: MENU_PLACEHOLDERS.left_out_why }];
   }
+  // Show the same choices as the repair path. Only the caller can declare the outcome.
+  if (before !== undefined) outline.source_first = SOURCE_FIRST_RETRY[before];
   return outline;
 }
 
@@ -2345,7 +2348,8 @@ async function registerPlainAnswer(
       ? plannerTrial : { source: "caller", status: "accepted", ...additionMeasurements(review.call),
         additions: additionsReport(review.call, added !== undefined, callerPlan!.tasks.length, review.sizeFallback === true) },
   };
-  const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
+  const outline = outlined && request === undefined
+    ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting, before) : undefined;
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
     : coreElsewhereSaid(status, plain);
   const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;

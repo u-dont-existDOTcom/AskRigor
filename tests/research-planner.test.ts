@@ -3419,6 +3419,12 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     expect(sourced.structuredContent).not.toHaveProperty("askrigor_holds");
     expect(tail(sourced)).toEqual(tail(ordinary));
     expect(words(sourced)).not.toContain("no full-text reading, long threads or video audits yet");
+    expect(ordinary.structuredContent?.menu_outline).not.toHaveProperty("source_first");
+    expect(sourced.structuredContent?.menu_outline).toMatchObject({
+      source_first: source_first === "supplied" ? "<inspected, inaccessible_disclosed or ambiguity_disclosed>"
+        : "<clarified or ambiguity_disclosed>",
+      researchMenu: { plain_answer_receipt: sourced.structuredContent?.research_receipt },
+    });
     const ordinaryViews = [text(ordinary), String(ordinary.structuredContent?.next_step)];
     const sourceViews = [text(sourced), String(sourced.structuredContent?.next_step)];
     const supplied = source_first === "supplied";
@@ -3532,6 +3538,23 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       }
     }
   });
+
+  it.each([["supplied", "inspected"], ["ambiguous_term", "clarified"]] as const)(
+    "hands a dev account an outline it can complete after the %s check", async (source_first, outcome) => {
+      const memory = memoryPlanner();
+      const { call } = await tool(memory.planner);
+      const result = await call({ action: "register_plain_answer", plainAnswer, later_inputs: { source_first } });
+      const outline = structuredClone(result.structuredContent?.menu_outline) as {
+        source_first: string; researchMenu: Record<string, unknown> };
+      expect(outline.source_first).toContain(outcome);
+      expect(outline.source_first).not.toBe(outcome);
+      outline.source_first = outcome;
+      Object.assign(outline.researchMenu, { tasks: [task], steering_choice: "none" });
+      const planned = await call({ action: "plan_research", later_inputs: outline });
+      expect(planned.structuredContent, words(planned)).toMatchObject({ ok: true, researchMenu: {
+        target_matches_plain_answer: true }, askrigor_holds: expect.any(Object) });
+      expect(memory.seen).toEqual([]);
+    });
 
   it("carries the signed attachment prerequisite across a framing answer without guessing a meaning", async () => {
     const memory = memoryPlanner();
