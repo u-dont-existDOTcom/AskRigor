@@ -1620,7 +1620,10 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(inspected.structuredContent).toMatchObject({ ok: true, next_step: `${ASKED_REQUEST} ${planBuildingLine(true)}` });
     expect(ASKED_REQUEST).toContain("later_inputs.asked: the person's own words about this question, word for word");
     expect(ASKED_REQUEST).toContain("leave out pasted material");
-    for (const view of [words(inspected), String(inspected.structuredContent?.next_step)]) {
+    // The last block intentionally echoes structuredContent for text-only clients. Count each view separately.
+    expect(inspected.content.at(-1)).toEqual({ type: "text", text: JSON.stringify(inspected.structuredContent) });
+    const prose = words({ ...inspected, content: inspected.content.slice(0, -1) });
+    for (const view of [prose, String(inspected.structuredContent?.next_step)]) {
       expect(view.match(/minimal_context=true/gu)).toHaveLength(1);
       expect(view).toContain("at registration and omit the glossary");
     }
