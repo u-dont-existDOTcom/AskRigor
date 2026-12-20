@@ -109,5 +109,13 @@ export function omittedYoutubeResult(result: unknown, errorCode?: string): Omitt
 }
 
 export function storedResearchResult(tool: string, result: unknown, errorCode?: string): unknown {
+  // The live reader needs page pixels. Neither persisted copy needs a reproduction.
+  if (tool === "validate_study_method_audit") {
+    const { content } = fields(result);
+    if (Array.isArray(content) && content.some(block => fields(block).type === "image")) {
+      return { ...fields(result), content: content.map(block => fields(block).type === "image"
+        ? { type: "text", text: "[Study figure image omitted from storage]" } : block) };
+    }
+  }
   return isYoutubeResearchTool(tool) ? omittedYoutubeResult(result, errorCode) : result;
 }

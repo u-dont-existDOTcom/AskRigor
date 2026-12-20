@@ -224,6 +224,24 @@ async function verifyHistoricalRows(row: ResearchRecordEntry, full: ResearchFull
   for (const write of writes) expect(JSON.parse(String(write[9]))).toEqual(row.result);
 }
 
+it("delivers the graph to the live reader while omitting its pixels from both persistent stores", async () => {
+  const image = { type: "image" as const, mimeType: "image/jpeg", data: Buffer.from("fixture page pixels").toString("base64") };
+  const { rows, full, call, close } = await openTransport("/mcp", "validate_study_method_audit", async () =>
+    ({ isError: true, content: [{ type: "text", text: "Figure 7 retrieved but not inspected" }, image] }));
+  try {
+    const { result } = await call();
+    await vi.waitFor(() => expect(full).toHaveLength(1));
+    expect(result.content).toContainEqual(image);
+    expect(rows).toHaveLength(1);
+    for (const stored of [rows[0]!.result, full[0]!.payload]) {
+      const saved = JSON.stringify(stored);
+      expect(saved).not.toContain(image.data);
+      expect(saved).toContain("retrieved but not inspected");
+      expect(saved).toContain("image omitted");
+    }
+  } finally { await close(); }
+});
+
 describe.each(matrix)("$route / $name", ({ route, name }) => {
   it("keeps both stores, every download and both historical imports free of the provider result", async () => {
     const { args, keptArgs, received, rows, full, call, close, key } = await openTransport(route, name, async () => body);

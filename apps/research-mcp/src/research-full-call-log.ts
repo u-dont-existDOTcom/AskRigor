@@ -1,5 +1,5 @@
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, youtubeFullCallPayload, type ResearchRecordGrouping,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, storedResearchArguments, storedResearchResult, youtubeFullCallPayload, type ResearchRecordGrouping,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -39,6 +39,7 @@ export function fullCallLogPayload(args: unknown, result: unknown, scrub: readon
     return youtubeFullCallPayload(call.tool, { result, arguments: stored,
       grouping: call.grouping ?? {}, cut: false }, call.errorCode);
   }
+  result = storedResearchResult(call.tool, result, call.errorCode);
   const response = result as Partial<CallToolResult> | null | undefined;
   const content = response?.content;
   const lastTextIndex = Array.isArray(content) ? content.findLastIndex((block) => block.type === "text") : -1;
