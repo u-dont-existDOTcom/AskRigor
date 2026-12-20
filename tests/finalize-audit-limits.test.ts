@@ -61,7 +61,7 @@ function audited(study: Study): { status: string; marks: AuditLimitMarks } {
 function auditReceipt(study: Study, { order = 1, withBuild = true, kind = "study_audit" as "study_audit" | "review_audit" } = {}) {
   const { status, marks } = audited(study);
   return issueResearchReceipt(kind, {
-    id: study.pmcid, doi: study.doi, pmcid: study.pmcid, status, fig: "none_reported", t: String(T0 + order),
+    id: study.pmcid, doi: study.doi, pmcid: study.pmcid, status, numbers: "none_reported", vis: "none", vref: "b".repeat(64), t: String(T0 + order),
     ...(withBuild ? auditLimitClaims(marks) : {}),
   }, { secret: SECRET });
 }
@@ -543,9 +543,9 @@ describe("receipt-linked audit identifiers", () => {
   const study = { doi: "10.5555/invented.alias", pmcid: "PMC7000049", marker: "Alias study" };
   const pmid = "39000049";
   const record = issueResearchReceipt("pubmed_record", { pmid, pmcid: study.pmcid, doi: study.doi }, { secret: SECRET });
-  const older = issueResearchReceipt("study_audit", { id: pmid, lim: ["cmp"], unc: [], fig: "consistent",
+  const older = issueResearchReceipt("study_audit", { id: pmid, lim: ["cmp"], unc: [], numbers: "consistent", vis: "none", vref: "b".repeat(64),
     imp: ["earlier figure"], t: T0 + 1 }, { secret: SECRET });
-  const newer = issueResearchReceipt("study_audit", { id: study.doi, lim: [], unc: ["alb"], fig: "consistent",
+  const newer = issueResearchReceipt("study_audit", { id: study.doi, lim: [], unc: ["alb"], numbers: "consistent", vis: "none", vref: "b".repeat(64),
     imp: ["latest figure"], t: T0 + 2 }, { secret: SECRET });
 
   it.each([pmid, study.doi, study.pmcid])("uses the latest marks and figures for key source %s", (keyId) => {

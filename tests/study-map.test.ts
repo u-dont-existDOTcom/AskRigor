@@ -457,7 +457,7 @@ describe("groups of people counted once", () => {
   it("asks about identical audited figures, and counts studies of the same group once", async () => {
     const map: StudyMap = { studies: [TRIAL_A, TRIAL_B], claims: [{ quote: twoTrials, studies: ["A", "B"], groups: 2,
       passages: [{ study: "A", passage: A_RESULT }, { study: "B", passage: B_RESULT }] }] };
-    const receipts = [audit(A, { fig: "consistent", figv: ["9", "2", "120"] }), audit(B, { fig: "consistent", figv: ["9", "2"] }), audit(C)];
+    const receipts = [audit(A, { numbers: "consistent", vis: "none", vref: "b".repeat(64), figv: ["9", "2", "120"] }), audit(B, { numbers: "consistent", vis: "none", vref: "b".repeat(64), figv: ["9", "2"] }), audit(C)];
     const figures = await check({ ...quoted(twoTrials), study_map: map, receipts });
     expect(figures.notes).toEqual(["study_map: A and B report identical figures (9, 2): HRP " +
       "IdenticalResultsAcrossPublications treats them as possibly one dataset; count them once unless they're shown to differ."]);

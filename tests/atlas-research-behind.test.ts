@@ -173,7 +173,7 @@ const PAGE_READ = { n: 4_000, v: "page" };
 function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchInput {
   return {
     receipts: [
-      receipt("study_audit", { doi: STUDY, content: "a".repeat(16), handle: HANDLE, fig: "consistent" }),
+      receipt("study_audit", { doi: STUDY, content: "a".repeat(16), handle: HANDLE, numbers: "consistent", vis: "none", vref: "b".repeat(64) }),
       receipt("literature_search", { src: "pubmed", q: discoveryQueryDigest([SEARCH]), n: 0 }),
       threadRead(THREAD),
       threadRead(FORUM_THREAD, PAGE_READ),

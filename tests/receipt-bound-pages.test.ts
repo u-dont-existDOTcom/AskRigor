@@ -1,3 +1,4 @@
+import { figureFreeStudy } from "./helpers/figure-free-study.js";
 import { createHash } from "node:crypto";
 
 import { okEnvelope } from "@askrigor/contracts";
@@ -89,7 +90,7 @@ describe("receipt-bound pages through the MCP endpoint", () => {
   afterEach(async () => { await client?.close(); await server?.close(); });
 
   async function call(name: string, input: Record<string, unknown>) {
-    const result = await client.callTool({ name, arguments: input });
+    const result = await client.callTool({ name, arguments: figureFreeStudy(name,input) });
     expect(result.isError, JSON.stringify(result.content)).not.toBe(true);
     return result.structuredContent as {
       research_receipt?: string;
