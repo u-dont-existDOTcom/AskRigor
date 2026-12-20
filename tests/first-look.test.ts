@@ -230,6 +230,14 @@ describe("the reply read as a first look only under its guard (owner answer 457)
     }
   });
 
+  it("keeps an urgent first look even for explicitly required research, but does not substitute a nonurgent first look", () => {
+    expect(researchPlanOf(look({ ...DRAFT, urgent_now: true }), 1, KEY, false, true, undefined, SEARCHED, true))
+      .toMatchObject({ lane: "first_look", firstLook: { urgentNow: true, questions: [] } });
+    expect(researchPlanOf(FIRST_LOOK_REPLY, 1, KEY, false, true, undefined, SEARCHED, true)).toBeUndefined();
+    expect(researchPlanOf(look(DRAFT, { tasks: [TASK] }), 1, KEY, false, true, undefined, SEARCHED, true))
+      .toMatchObject({ lane: "research" });
+  });
+
   it("reads any other first_look reply as research, which a reply with no task is not", () => {
     const tooMany = Array.from({ length: FIRST_LOOK_LIMITS.dangerSigns + 1 }, (_, index) =>
       ({ sign: `Sign ${index + 1}`, how_soon: "today", where: "their doctor" }));

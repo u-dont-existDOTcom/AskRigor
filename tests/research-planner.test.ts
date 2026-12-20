@@ -1990,6 +1990,32 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(mismatched.structuredContent).toMatchObject({ research_plan: { lane: "light" } });
   });
 
+  it("runs final draft review for a signed save request even if the planner still reports a light lane", async () => {
+    const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf(LIGHT_REPLY, 1)! }));
+    const review = vi.fn<ResearchReviewer["review"]>().mockResolvedValue({
+      reviewing: { status: "skipped", reason: "off" }, costUsd: 0, milliseconds: 0,
+    });
+    const staleLane = vi.fn(async () => "light" as const);
+    const { call, finalize } = await tool({ ...memory.planner, lane: staleLane }, ["auth0|dev"],
+      { findingsLibrary: false, researchReviewer: { enabled: true, review } });
+    const save = "Save the checked evidence to the Atlas.";
+    const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+      later_inputs: { asked: [SOURCE.asked, save], atlas_save_request: save } });
+    const token = String(registered.structuredContent?.research_receipt);
+    const source = issueResearchReceipt("pubmed_record", { pmid: "99410731", t: Date.now() + 1_000 }, { secret: SECRET });
+    const result = await finalize({
+      research_target: PLAIN.researchTarget, receipts: [token, source], safety_question: false, research_depth: "first_pass",
+      treatment_choice: "not_compared", community_evidence: "not_relevant",
+      not_relevant_basis: "no_real_world_outcome", question_about: "other",
+      not_relevant_reason: "A bounded check of one named source.", answer_draft: PLAIN.text,
+      key_sources: [], absence_claims: [], scale_results: [], binary_results: [], user_observations: [],
+      proposed_tests: [], safety_claims: [], key_terms: [], mechanism_claims: [], recommendations: [],
+    });
+    expect(result.isError, words(result)).not.toBe(true);
+    expect(review).toHaveBeenCalled();
+    expect(staleLane).not.toHaveBeenCalled();
+  });
+
   it("gives a research plan as before, with its lane in research_plan and none in the menu", async () => {
     const { call } = await tool(memoryPlanner().planner);
     const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
