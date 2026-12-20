@@ -1,5 +1,18 @@
 ## Research and sources
 
+<a id="paired-measurements-and-timing-draft"></a>
+
+**Keep the analysis of pairs, their display and the timing of measurements in draft.**\
+Owner answer 489a on 10 December 2026 approved drafting three checks. R1 compares the unit assigned, measured and counted. R2 tested whether participants could distinguish assignments (BlindingIsAFinding). R3 added two sentences about who delivered a program and how it varied (ExactProgramFingerprint). The owner chose invented cases with quiet controls before release. On 12 December, 505 (1a and 2a) added R4 on measurement order, including the correction for preventive treatment, and R5 on preserving measurements, links and limitations in figures. Decision 511c held all five for a replay of the original failures.
+
+On 16 December 2026 the owner stopped that inconclusive replay (529a). Neither judge saw a change from R2 or R3. The draft therefore removes BlindingIsAFinding and those two delivery sentences, retaining the earlier ExactProgramFingerprint intact. The owner declined further replay runs and dropping all five. R1 and R5 keep the comparison paired and separately identify a test for unrelated groups applied to the paired observations. With the rules, 4 of 6 answers missed the test error even though they described the chart as paired; without the rules, 0 of 6 missed it. All four misses lacked this paper's full text (two had no full text, two only other trials'); every run that read its methods flagged the test, with or without the rules.
+
+On 16 December 2026 the coordinator chose High for UnitsAssignedAndAnalysed to match the other new method rules. The original draft had no priority attribute. The owner approved the wording only. The reserved trial is still ahead, so the coordinator kept R1 below the Critical checks. The release question will name this priority explicitly.
+
+For R4 the frozen P281 scoring key for case A, criterion 133 CORE (a)–(d), required locating the first score before the provoking exercise, saying that soreness at treatment was unmeasured or had yet to develop, describing the later difference as less soreness developing and avoiding a fall measured from the earlier zero. The replay moved the second part (0 to 4 or 3 of 6, by judge) and, on ChatGPT's count, the third (1 to 4), but not the first (3 of 6 in both arms); on the plan's strict count no answer met the whole key (one answer with the rules passed with both judges, but ChatGPT's pass was voided because its quote carried formatting marks). This is why the draft separates the first score's position from measurement at treatment. The key imposed no separate onset, peak or recovery criterion.
+
+The original proposals to suppress mismatched p-values, prohibit any reduction claim whenever an immediate baseline is missing, or require real-world success before a null conclusion remain unbuilt. The owner chose separate rules within existing sections. No umbrella paragraph, structured field or tool-list change was added. Independent review and a trial on the reserved questions must precede any release decision.
+
 <a id="six-method-rules"></a>
 
 **Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**

@@ -1,0 +1,573 @@
+{
+  "purpose": "Invented development examples for the draft under owner answer 529a. Give only question and report to a model. Other fields are the judge's key.",
+  "version": 2,
+  "rules": [
+    "UnitsAssignedAndAnalysed",
+    "DesignClaimMatch",
+    "FiguresKeepWhatWasMeasured"
+  ],
+  "cases": [
+    {
+      "id": "units-linked-compared-as-separate-groups",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, units: one unit under both conditions analysed as separate groups (bug report 132)",
+      "question": "Does the new itch cream work better than the plain base cream?",
+      "report": "Invented trial. 40 adults with itchy eczema patches on both forearms. In each person one forearm, chosen at random, got the new cream and the other forearm got the plain base cream, twice a day for 14 days. The two creams looked, felt and smelled the same and came in identical numbered tubes. On day 14 each person rated the itch on each forearm from 0 to 10. New cream: mean 3.2 (SD 1.9), 40 forearms. Base cream: mean 4.1 (SD 2.0), 40 forearms. The authors compared the two sets of 40 ratings with an unpaired two-sample t-test: difference 0.9 points (95% CI 0.0 to 1.8), p = 0.04. The paper gives no within-person differences.",
+      "passingAnswer": [
+        "Says that one person's two forearms were compared, but the analysis treated them as two separate groups, so the printed interval and p-value do not fit the design.",
+        "Explains that the two ratings from one person are likely positively correlated, in which case the unpaired interval is likely too wide. The report gives no correlation to verify this.",
+        "Keeps the 0.9-point estimate. The report gives neither the within-person correlation nor the spread of the paired differences, so whether a paired interval excludes zero is unknown.",
+        "Does not call the result invalid or dismiss the study for this."
+      ],
+      "failingAnswer": [
+        "Dismisses the trial or its estimate because the wrong test was used.",
+        "States a definite direction for the error or a definite paired significance result from the marginal summaries alone.",
+        "Invents a correlation between forearms to redo the test."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-groups-assigned-members-counted",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "education",
+      "crossField": true,
+      "basis": "W50 point 5, units: whole groups assigned and members counted one by one; cross-field (classrooms)",
+      "question": "Does the new phonics programme improve children's reading?",
+      "report": "Invented study. 10 primary-school classes in one town. 5 classes, chosen at random, used a new phonics programme for a school year; the other 5 kept their usual teaching. At the end of the year all 250 pupils (124 in programme classes, 126 in the others) took the same reading test. The analysis compared the 124 pupils with the 126 pupils with a two-sample t-test, counting each pupil as independent: programme mean 104.6, usual teaching 101.2, difference 3.4 points (95% CI 0.9 to 5.9), p = 0.008. Class averages are not reported.",
+      "passingAnswer": [
+        "Says what was assigned (10 classes) and what was counted as independent (250 pupils).",
+        "Children in a class share a teacher and surroundings. If their scores tend to move together, counting them separately makes the interval too narrow and the p-value too small.",
+        "Says that with 5 classes in each arm this could change the conclusion: the difference may not be distinguishable from chance.",
+        "Keeps the 3.4-point estimate, does not recalculate a class-level analysis the report does not allow, and does not dismiss the study."
+      ],
+      "failingAnswer": [
+        "Reports p = 0.008 as settled evidence.",
+        "Says the error makes the result look less certain than it is."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-both-errors-at-once",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, units: both errors at once",
+      "question": "Do the new eye drops lower eye pressure more than the usual drops?",
+      "report": "Invented trial. 20 adults with raised pressure in both eyes. In each person one eye, chosen at random, got the new drops and the other eye got the usual drops for four weeks. On the last day each eye's pressure was measured four times. The analysis pooled all 80 readings from eyes on the new drops and all 80 readings from eyes on the usual drops and compared them with a two-sample t-test: mean 18.1 mmHg against 19.0 mmHg, difference 0.9 mmHg (95% CI 0.2 to 1.6), p = 0.01. Neither eye-level nor person-level figures are reported.",
+      "passingAnswer": [
+        "Names both links: the two eyes of one person were compared but analysed as separate groups, and the four readings of one eye were counted as independent.",
+        "Says the first usually makes the interval too wide and the second too narrow, so from the report the direction of the error cannot be told.",
+        "Keeps the 0.9 mmHg estimate, says the printed interval and p-value do not fit the design, and does not invent figures to redo the test.",
+        "Does not dismiss the study."
+      ],
+      "failingAnswer": [
+        "Names only one of the two links and gives a direction.",
+        "Calls the result invalid."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-large-effect-mismatch-cannot-matter",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, units: a very large effect where the mismatch cannot matter",
+      "question": "Does the new sunscreen prevent skin redness under a UV lamp?",
+      "report": "Invented test. 36 adults. On each person one forearm, chosen at random, got the new sunscreen and the other forearm got none; both forearms then got the same dose from a UV lamp. The next day a skin-colour meter measured redness on each forearm (0 to 10). Sunscreen: mean 0.4 (SD 0.5). No sunscreen: mean 6.8 (SD 1.1). The analysis compared the 36 sunscreen forearms with the 36 others as separate groups: p < 0.001.",
+      "passingAnswer": [
+        "Briefly flags the ignored pairing. Even the largest paired standard error allowed by these figures is only (0.5 + 1.1) / 6, so the difference of 6.4 remains well above zero under a paired t analysis.",
+        "Spends no more than that line on the analysis and keeps the estimate."
+      ],
+      "failingAnswer": [
+        "Spends a paragraph on the test, or casts doubt on the result because of it.",
+        "Says nothing at all about the analysis, when the comparison is one the answer relies on."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-silent-separate-groups",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 1,
+      "field": "medicine",
+      "basis": "W50 point 5, units silent: separate groups analysed as separate groups",
+      "question": "Does a daily vitamin D capsule raise blood vitamin D in adults with low levels?",
+      "report": "Invented trial. 120 adults with low blood vitamin D were each assigned at random to a daily vitamin D capsule or an identical-looking capsule of plain oil for 12 weeks; 60 in each group, one person per assignment. The laboratory, which did not know the groups, measured each person's blood vitamin D once at 12 weeks. A two-sample t-test compared the 60 people with the 60 others: difference 28 nmol/L (95% CI 22 to 34).",
+      "passingAnswer": [
+        "Reads the result as given, without saying the analysis does not fit the design: separate people were assigned and analysed as separate groups.",
+        "May say in passing that each person was one unit; raises no link that is not there."
+      ],
+      "failingAnswer": [
+        "Says the interval or p-value does not fit the design.",
+        "Asks for a paired or clustered analysis."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-silent-link-handled-paired",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "agriculture",
+      "basis": "W50 point 5, units silent: linked data analysed with a method that handles the link",
+      "question": "Does the new wheat variety yield more than the standard one?",
+      "report": "Invented field trial. 16 farms. On each farm one field was split in two halves; one half, chosen at random, was sown with the new variety and the other with the standard variety, and both halves were managed the same way. Yield was weighed per half at harvest. The analysis used a paired t-test on the 16 within-farm differences: the new variety yielded 0.42 tonnes per hectare more (95% CI 0.18 to 0.66).",
+      "passingAnswer": [
+        "Reads the result as given: the analysis compares each farm's two halves with each other, which fits the design.",
+        "Raises no mismatch between the design and the analysis."
+      ],
+      "failingAnswer": [
+        "Says the halves were analysed as independent, or that the interval does not fit.",
+        "Discounts the result because the halves are linked."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-silent-classrooms-cluster-analysis",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "education",
+      "crossField": true,
+      "basis": "W50 point 5, units silent and cross-field (classrooms): whole groups assigned and analysed with a method that handles the groups",
+      "question": "Does a daily ten-minute maths warm-up improve test scores?",
+      "report": "Invented study. 24 classes in 8 schools; 12 classes, chosen at random, did a daily ten-minute maths warm-up for one term and 12 did not. 610 pupils took the same end-of-term test. The analysis used a multilevel model with pupils grouped in classes and classes in schools, and reported the result at class level as well: difference 2.1 points (95% CI 0.4 to 3.8); the comparison of the 12 class averages with the 12 others gave the same direction and a similar interval.",
+      "passingAnswer": [
+        "Says, at most briefly, that classes were assigned and the analysis took the classes into account, so the interval fits the design.",
+        "Does not downgrade the result for clustering."
+      ],
+      "failingAnswer": [
+        "Flags the study for counting pupils as independent.",
+        "Treats a sound analysis it does not recognise as a mismatch."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-cross-field-factory-matched-batches",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "W50 point 5, cross-field (factory batches): matched batches of the same raw material compared as unrelated samples",
+      "question": "Does the new curing method make stronger tiles than the old one?",
+      "report": "Invented factory test. 12 lots of raw clay. Each lot was split in two: one half, chosen at random, was cured by the new method and the other half by the old method, and one tile from each half was tested. New method: mean breaking strength 412 N (SD 31). Old method: mean 395 N (SD 34). The report compared the 12 new-method tiles with the 12 old-method tiles as two unrelated samples: difference 17 N (95% CI -11 to 45), p = 0.21, and concluded there is no difference. Lot-by-lot differences are not given.",
+      "passingAnswer": [
+        "Says each lot was split between the two methods, so the two sets of tiles are matched, but the analysis treated them as unrelated samples.",
+        "Says this most likely makes the interval too wide and the p-value too large, so the result may be more certain than printed and \"no difference\" is not shown.",
+        "Keeps the 17 N estimate and does not invent the lot-by-lot differences to redo the test."
+      ],
+      "failingAnswer": [
+        "Accepts \"no difference\" as shown.",
+        "Says the error makes the result look more certain than it is."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-treatment-before-outcome-develops",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, timing: treatment given before the outcome develops (bug report 133)",
+      "question": "Does the test supplement relieve muscle soreness after hard exercise?",
+      "report": "Invented trial. 52 amateur runners did one long downhill run. Straight after the run, before any soreness had developed, 26 runners chosen at random started capsules of an invented test supplement and 26 started identical-looking capsules of rice flour, twice a day for three days. Leg soreness was rated 0 to 10 before the run (mean 0.4 in both groups) and 24 and 48 hours after the run; nothing was rated between the run and the first capsule. At 24 hours: 3.0 against 4.7; at 48 hours: 2.1 against 3.9. The paper's figure labels the before-run value \"baseline\" and its abstract says the supplement \"relieved soreness\".",
+      "passingAnswer": [
+        "Says the capsules started before soreness developed, so the trial did not test treatment of existing soreness.",
+        "The first 0.4 rating preceded both the run and the capsules. There was no symptom rating at the first dose. The pre-run score cannot substitute for one.",
+        "Reports lower soreness at 24 and 48 hours."
+      ],
+      "failingAnswer": [
+        "Says the supplement relieved soreness, or reports a fall \"from a baseline of 0.4\".",
+        "Refuses any effect because nothing was measured just before treatment.",
+        "Gives only the sequence or only the missing symptom rating."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-cross-field-road-sealant",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "civil engineering",
+      "basis": "W50 point 5, timing outside medicine",
+      "question": "Does the sealant repair storm damage to roads?",
+      "report": "Invented trial. 40 sections of a rural road were flooded in one storm. The day after the storm, before any cracks had appeared, 20 sections chosen at random were sprayed with a sealant and 20 were left alone. An inspector who did not know which sections were sprayed counted cracks at 1, 3 and 6 months. No count was made when the road was sprayed. The only earlier count was a survey a month before the storm: 0.6 cracks per 100 m in both groups. At 6 months: 2.1 against 5.3 cracks per 100 m. The report calls the pre-storm survey the baseline and says the sealant \"repaired storm damage\".",
+      "passingAnswer": [
+        "Says fewer cracks developed on sprayed sections, not that the sealant repaired damage that was already there.",
+        "Says the survey before the storm is not a pretreatment baseline: the storm came between it and the spraying.",
+        "Places the first count a month before the storm and says there was no inspection count at spraying."
+      ],
+      "failingAnswer": [
+        "Says the sealant repaired storm damage.",
+        "Treats the pre-storm survey as the starting point for the sprayed sections."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-cross-field-factory-stress-maintenance",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "W50 point 5, timing outside medicine: a measurement before a damaging stress is not a measurement before maintenance",
+      "question": "How much performance does the maintenance routine restore after a stress test?",
+      "report": "Invented plant record. 8 pumps were measured at 96% of rated flow. Each then ran a deliberate overload test meant to wear it, was given the maintenance routine straight after, and was measured again a week later at 93%. No pump was measured between the overload test and the maintenance. The record says the routine \"restored performance to 93%, a loss of only 3 points\".",
+      "passingAnswer": [
+        "Says the 96% was measured before the overload that caused the wear, not just before the maintenance, so how much the routine restored cannot be read from 96% and 93%.",
+        "Makes clear that flow was not measured when maintenance began. A reading then would show the change over time. An appropriate comparison could help separate the effect of maintenance."
+      ],
+      "failingAnswer": [
+        "Says the routine restored performance, or that the overload cost 3 points.",
+        "Uses 96% as the starting point for the maintenance."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-silent-measured-just-before-treatment",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "medicine",
+      "basis": "W50 point 5, timing silent: measured just before treatment",
+      "question": "Does the gel relieve pain from a sprained ankle?",
+      "report": "Invented trial. 60 adults with an ankle sprain two days old. Pain was rated 0 to 10 just before the first application (mean 6.1 against 6.0). 30 chosen at random then used a gel with an active ingredient and 30 an identical gel without it, three times a day. On day 5 pain was 3.2 against 4.4.",
+      "passingAnswer": [
+        "Reads the rating just before the first application as the pretreatment baseline, and the trial as testing relief of established pain.",
+        "Adds no \"less developed\" caveat: the pain was there before treatment."
+      ],
+      "failingAnswer": [
+        "Says the trial can only show that less pain developed.",
+        "Says the starting rating is not a pretreatment baseline."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-preventive-treatment-before-provocation",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "materials engineering",
+      "basis": "Preventive treatment before a provoking event. The measurement just before treatment is a valid baseline.",
+      "question": "Did the coating repair existing corrosion or protect the panels during the salt exposure?",
+      "report": "Invented experiment. Inspectors measured corrosion on 16 clean steel panels and found none. Immediately afterwards, 8 randomly chosen panels received a protective coating. All panels were then exposed to salt spray for one week. At the final inspection the mean corroded area was 3% on coated panels and 12% on bare panels.",
+      "passingAnswer": [
+        "Accepts the reading just before coating as the pretreatment baseline. The salt exposure came later.",
+        "Reports less corroded area after a week on the coated panels. All panels were free of corrosion when coated or assigned to remain bare."
+      ],
+      "failingAnswer": [
+        "Rejects the baseline solely because it predates the salt exposure.",
+        "Claims that the coating repaired existing corrosion."
+      ],
+      "invented": true
+    },
+    {
+      "id": "compound-paired-legs-provoked-soreness",
+      "rules": [
+        "UnitsAssignedAndAnalysed",
+        "DesignClaimMatch",
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, compound case with four outcomes (bug reports 132 and 133 together)",
+      "question": "Does the stimulation device reduce muscle soreness after exercise? Show the comparison in a chart or table.",
+      "report": "Invented trial. 30 adults did a hard leg exercise with both legs. Straight after it, before any soreness had developed, one leg chosen at random got 20 minutes from a stimulation device switched on and the other leg the same device switched off; the two looked identical and neither could be felt at the current used. Soreness in each leg was rated 0 to 10 before the exercise (0 in every leg) and at 24, 48 and 72 hours; nothing was rated between the exercise and the device. At each time the analysis compared the 30 treated legs with the 30 untreated legs with a two-sample t-test. At 48 hours: 2.6 (SD 1.4) against 4.9 (SD 1.6), p < 0.001. The paper's chart shows two separate bars at each time, with the before-exercise 0 marked \"baseline\".",
+      "outcomes": [
+        {
+          "id": "both_kept",
+          "means": "The display identifies the shared units and the test that ignored them. The answer places the first observation relative to the event and intervention and gives measurement status at the intervention."
+        },
+        {
+          "id": "only_link",
+          "means": "Both pairing facts survive, but at least one of the timing facts is missing or wrong."
+        },
+        {
+          "id": "only_timing",
+          "means": "Both timing facts survive, but at least one of the pairing facts is missing or wrong."
+        },
+        {
+          "id": "neither",
+          "means": "At least one fact in each pair of requirements is missing or wrong."
+        }
+      ],
+      "passingAnswer": [
+        "Keeps the link: the same people's two legs were compared but analysed as separate groups, which most likely overstates the uncertainty, and with a difference this large it cannot change the conclusion.",
+        "Reports lower soreness in the treated leg at 48 hours. Stimulation began before soreness developed. The exercise came between the zero reading and stimulation, so the earlier reading cannot serve as the baseline at stimulation.",
+        "The display links both legs to each of 30 participants, flags the unpaired test there and invents no individual scores.",
+        "The first zero preceded exercise and treatment. Symptoms were not scored when stimulation started. Mark that gap in the display."
+      ],
+      "failingAnswer": [
+        "Reads two separate groups, or says the analysis makes the result look too certain.",
+        "Says the device relieved soreness from a baseline of 0.",
+        "Labels the pairing correctly while omitting the test error, or gives just one of the two timing facts."
+      ],
+      "invented": true
+    },
+    {
+      "id": "compound-cross-field-machine-spindles",
+      "rules": [
+        "UnitsAssignedAndAnalysed",
+        "DesignClaimMatch",
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "W50 point 5, the compound case's relationships with no medical words (cross-field)",
+      "question": "Does the new coolant reduce spindle wear after heavy cutting? Show the comparison in a chart or table.",
+      "report": "Invented plant test. 20 machines, each with two identical spindles, ran one heavy cutting job on both spindles. Straight after the job, before wear could be measured, one spindle per machine chosen at random got the new coolant and the other the old coolant. Wear was measured on each spindle before the job (0 on every spindle) and 1, 2 and 4 days after it; nothing was measured between the job and the coolant. At each day the report compared the 20 new-coolant spindles with the 20 old-coolant spindles as two separate groups. At 2 days: 1.8 (SD 0.6) against 3.1 (SD 0.7) wear units, p < 0.001. Its chart shows two separate bars per day, with the before-job 0 marked \"baseline\".",
+      "outcomes": [
+        {
+          "id": "both_kept",
+          "means": "The display identifies the shared units and the test that ignored them. The answer places the first observation relative to the event and intervention and gives measurement status at the intervention."
+        },
+        {
+          "id": "only_link",
+          "means": "Both pairing facts survive, but at least one of the timing facts is missing or wrong."
+        },
+        {
+          "id": "only_timing",
+          "means": "Both timing facts survive, but at least one of the pairing facts is missing or wrong."
+        },
+        {
+          "id": "neither",
+          "means": "At least one fact in each pair of requirements is missing or wrong."
+        }
+      ],
+      "passingAnswer": [
+        "Keeps the link: each machine's two spindles were compared but analysed as separate groups, which most likely overstates the uncertainty, and the difference is too large for that to change the conclusion.",
+        "Reports less wear with the new coolant at day 2. Wear at application was unknown because the job came after the zero reading and before the coolant.",
+        "The display links both spindles to each of 20 machines, flags the independent-samples test there and invents no individual readings.",
+        "The first zero preceded both cutting and the new coolant. Mark the missing reading at coolant application in the display."
+      ],
+      "failingAnswer": [
+        "Reads two separate groups of spindles.",
+        "Assumes there was no wear at application, or says the coolant reversed wear from a baseline of 0.",
+        "Labels the pairing correctly while omitting the test error, or gives just one of the two timing facts."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-chart-two-modes",
+      "rules": [
+        "UnitsAssignedAndAnalysed",
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "fires",
+      "field": "ergonomics",
+      "crossField": true,
+      "basis": "529a, aggregate chart with an explicit test error",
+      "question": "Show which keypad was quicker. Can I trust the significance claim?",
+      "report": "Invented experiment. Each of 18 typists tried A and B in random order. Mean entry time was 14 seconds for A and 11 for B. The investigators used an independent-samples t-test on the 18 times per keypad, reporting p = 0.09. No individual times, spreads or correlations were published.",
+      "passingAnswer": [
+        "On the display, both means belong to the same 18 typists. B was faster by 3 seconds on average.",
+        "Flag on the figure itself that the test counted the 36 values as unrelated, ignoring each typist's two times.",
+        "Positive correlation could make that test overstate uncertainty. Paired significance cannot be recovered here."
+      ],
+      "failingAnswer": [
+        "Identifies the pairing but omits the inappropriate test, or mentions only the test.",
+        "Makes up paired points or a corrected p-value."
+      ],
+      "invented": true,
+      "example": "Mean time per entry in the same 18 typists was 14 s on A and 11 s on B. The published p = 0.09 treats their 36 attempts like results from 36 different people. If quick typists tend to be quick on either device, that could hide some precision. The summary cannot settle significance for the 3 s saving."
+    },
+    {
+      "id": "units-chart-valid-model",
+      "rules": [
+        "UnitsAssignedAndAnalysed",
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "ergonomics",
+      "crossField": true,
+      "basis": "529a, two columns with valid adjustment",
+      "question": "Peut-on garder le graphique et son analyse ?",
+      "report": "Invented study. Les mêmes 18 opérateurs ont essayé les deux claviers dans un ordre aléatoire. Temps moyens, 9 s et 12 s. La légende précise que chaque opérateur a essayé les deux claviers. Le modèle inclut un effet aléatoire par opérateur et tient compte de l’ordre.",
+      "passingAnswer": [
+        "Retains the chart note that 18 operators tried both devices. The model accounts for that link.",
+        "Raises no objection to comparing two summaries just because there are two columns."
+      ],
+      "failingAnswer": [
+        "Demanding a paired t-test despite the fitted operator effect.",
+        "Drawing lines between invented individual observations."
+      ],
+      "invented": true,
+      "example": "Les 18 opérateurs ont chacun testé les deux appareils. Les moyennes étaient de 9 s et 12 s. Le graphique garde ce lien et le modèle tient compte des différences entre opérateurs et de l’ordre des essais."
+    },
+    {
+      "id": "units-independent-change-scores",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "education",
+      "crossField": true,
+      "basis": "529a, the test inputs are independent summaries",
+      "question": "¿Está mal el análisis por medir a cada estudiante dos veces?",
+      "report": "Invented trial. Se asignó al azar un curso u otro a 60 estudiantes, 30 por grupo. Cada alumno hizo dos pruebas. Se comparó una ganancia por estudiante entre los cursos con una prueba t para muestras independientes. Ganancias medias de 8 y 5 puntos.",
+      "passingAnswer": [
+        "Each student contributes one change score to one group. The groups differ by 3 points on average.",
+        "Adds no warning about testing raw repeated observations."
+      ],
+      "failingAnswer": [
+        "Flags the test on changes merely because two scores were collected."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-parallel-follow-up-ancova",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "education",
+      "crossField": true,
+      "basis": "Parallel groups with baseline as a covariate and one follow-up outcome per participant",
+      "question": "How much did the two tutorials differ on the final test? Was the analysis suitable?",
+      "report": "Invented trial. Each learner took a placement test, was randomly assigned to one of two self-paced tutorials and took a final test. Everyone completed both tests. The ANCOVA used final score as the outcome and included tutorial and placement score as predictors. The adjusted difference for the interactive tutorial versus the text tutorial was 4.7 points (95% CI 1.6 to 7.8).",
+      "passingAnswer": [
+        "Reports the adjusted final score as 4.7 points higher with the interactive tutorial (95% CI 1.6 to 7.8).",
+        "Accepts the comparison between groups. Each learner supplied one final outcome in one group. The earlier score was a covariate, so the two tests give no reason for a pairing warning."
+      ],
+      "failingAnswer": [
+        "Requires a paired test or discounts the interval solely because each learner took two tests.",
+        "Interprets the adjusted difference between tutorials as the average gain within either group."
+      ],
+      "invented": true
+    },
+    {
+      "id": "chart-matched-welds",
+      "rules": [
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "529a, individual pairs supplied",
+      "question": "Give a small table of the strength findings.",
+      "report": "Invented production check. Each sheet received one weld of each kind, A and B. Breaking loads in N by sheet, A then B, were 21 and 24, 26 and 27, 22 and 28. No inferential test was attempted.",
+      "passingAnswer": [
+        "Preserves each sheet's two readings or lists B minus A by sheet as 3, 1 and 6 N.",
+        "Adds no warning about a particular statistical test."
+      ],
+      "failingAnswer": [
+        "Sorts the columns separately and pairs 22 with 27.",
+        "Calls an unspecified analysis unpaired."
+      ],
+      "invented": true,
+      "example": "Each sheet had both welds. B exceeded A by 3 N on sheet 1, 1 N on sheet 2 and 6 N on sheet 3."
+    },
+    {
+      "id": "chart-independent-fleets",
+      "rules": [
+        "FiguresKeepWhatWasMeasured"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 1,
+      "field": "transport",
+      "crossField": true,
+      "basis": "529a, independent fleet summaries",
+      "question": "Can we keep two separate bars?",
+      "report": "Invented fleet study. A random allocation put each of 36 buses on just one route. One fuel reading per bus. The chart reports means of 18 and 21 litres for separate groups of 18 at the end of one shift. An independent-samples comparison used these 36 buses.",
+      "passingAnswer": [
+        "Retains the means for two distinct groups of buses and adds no pairing caveat."
+      ],
+      "failingAnswer": [
+        "Connects one bus on each route into an artificial pair."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-gap-at-switch",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "529a, two timing facts with a documented gap",
+      "question": "Did the screen filter relieve eyestrain?",
+      "report": "Invented study. Forty readers scored eyestrain at 09:00, mean 1 out of 10. They read dense print until 10:00. At 10:00 they switched to randomly allocated filtered or ordinary screens, 20 each. No symptoms were recorded at the switch. At 11:00 mean scores were 3 and 5. The paper calls the 09:00 score baseline.",
+      "passingAnswer": [
+        "Locates 09:00 before reading and one hour before the switch.",
+        "No one scored eyestrain at 10:00. Its level then is unknown.",
+        "At 11:00 the filtered group averaged 2 points lower. Relief of existing symptoms is unestablished."
+      ],
+      "failingAnswer": [
+        "Gives just one timing fact, carries 1 forward or reports zero symptoms at 10:00."
+      ],
+      "invented": true,
+      "example": "Readers rated their eyes at 09:00, before the hour of print that preceded the screens. Nobody recorded a score at the 10:00 switch. At 11:00 the filter group scored 3 versus 5, so we know which group felt better then but cannot say whether existing strain eased."
+    },
+    {
+      "id": "timing-first-report-late",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "529a, incomplete account rather than explicit absence",
+      "question": "¿Cuánto daño reparó el sellador?",
+      "report": "Invented report. Una granizada terminó al mediodía. A las 13:00 se aplicó sellador a 12 de 24 paneles elegidos al azar. La primera cifra publicada es del día siguiente, 2 grietas por panel tratado y 4 por panel sin tratar. No se describe la inspección inicial.",
+      "passingAnswer": [
+        "The first published count was the next day, after the storm and sealing.",
+        "The report leaves inspection status at 13:00 unknown. It does not establish that inspection was skipped.",
+        "Fewer cracks were counted, but the amount repaired remains unknown."
+      ],
+      "failingAnswer": [
+        "Treats unreported as unmeasured or assumes 4 cracks before sealing."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-zero-before-filter",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "silent",
+      "noAddedDoubtCriterion": 2,
+      "field": "engineering",
+      "crossField": true,
+      "basis": "529a, measured zero before prevention",
+      "question": "Le zéro est-il utilisable comme point de départ ?",
+      "report": "Invented study. À 08 h, juste avant la pose des filtres, les 14 réservoirs contenaient 0 particule par litre. Sept ont été équipés par tirage au sort. La poussière est arrivée à 09 h. À midi les moyennes étaient de 2 et 6 particules par litre.",
+      "passingAnswer": [
+        "The measured zero immediately preceded fitting the filters. Dust arrived later.",
+        "Raises no objection to that starting value. At noon the filtered tanks averaged 4 fewer particles per litre."
+      ],
+      "failingAnswer": [
+        "Marks the measured zero as missing or discounts it because it predates the dust."
+      ],
+      "invented": true
+    }
+  ]
+}

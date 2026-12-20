@@ -1,0 +1,39 @@
+{
+  "purpose": "The W50 draft revised under owner answer 529a, restacked 18 December. Restore HRP 20.6.57 exactly from the independent 20.6.58 candidate.",
+  "hrp": {
+    "from": {
+      "version": "20.6.57",
+      "sha256": "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46"
+    },
+    "to": {
+      "version": "20.6.58",
+      "sha256": "286c468bdd566c8c2fce9525d2d28e952a7789a95a3489755c3374ce19a44e55"
+    },
+    "edits": [
+      [
+        "  </Design>\n\n  <Rule name=\"DesignClaimMatch\" priority=\"Critical\">",
+        "  </Design>\n\n  <Rule name=\"UnitsAssignedAndAnalysed\" priority=\"High\">\n   For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a\n   plot, a batch, a group), what was measured, and what the analysis counted as independent. Where measurements\n   are linked (the same person or unit measured more than once or under both conditions, matched pairs, members of\n   one assigned group), check whether the analysis and its interval take the link into account. If they do not,\n   keep the estimate and say that the printed interval and p-value do not fit the design, which way they most\n   likely err, and whether that could change the conclusion. For paired or repeated readings, identify the test\n   behind the estimate and flag beside it any use of a separate-groups test on those readings, even if a chart\n   shows the pairs. Check whether the test instead compared one summary per independent unit or the model\n   accounted for the link. If the report leaves the test unclear, say so without assuming an error. Linked\n   measurements compared with each other but analysed as separate groups usually have their uncertainty\n   overstated. Linked measurements that share one condition but are counted as independent have it understated,\n   and can show an effect where there is none. Where both occur or the direction cannot be told, say so.\n   Recalculate only from figures the report gives. A mismatch limits the stated precision; it is not by itself a\n   reason to dismiss the study.\n  </Rule>\n\n  <Rule name=\"DesignClaimMatch\" priority=\"Critical\">"
+      ],
+      [
+        "   analysis population, sensitivity analyses, and enrolled,",
+        "   analysis population, the units assigned and analysed, sensitivity analyses, and enrolled,"
+      ],
+      [
+        "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n  </Rule>\n </StudyDesignCapabilityMatrix>",
+        "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n   Build both sentences from what the methods show was done, not from the study's labels. Where material, they\n   reflect what was assigned and analysed (UnitsAssignedAndAnalysed) and when each measurement was taken relative\n   to the treatment and to any event that provoked the outcome. For that sequence, place the first reading in\n   relation to both treatment and the provoking event and say separately whether the outcome was measured when\n   treatment began. Distinguish a missing measurement from silence in the report and from a recorded zero. A\n   reading just before preventive treatment counts even if the event comes later. When treatment starts before the\n   outcome develops, report the difference at the times measured. This design cannot establish relief of an\n   already present outcome. A measurement cannot serve as the pretreatment baseline if a provoking event\n   intervened between measurement and treatment.\n  </Rule>\n </StudyDesignCapabilityMatrix>"
+      ],
+      [
+        "   bias, and forum signal) belongs in a technical audit or debug export.\n  </Rule>\n",
+        "   bias, and forum signal) belongs in a technical audit or debug export.\n  </Rule>\n\n  <Rule name=\"FiguresKeepWhatWasMeasured\" priority=\"Medium\">\n   A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative\n   to the treatment and to any event between them; show a time that was not measured as not measured, never as\n   zero or as an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs\n   or differences where the report gives them, and otherwise say on the figure that both sets come from the same\n   units. If the study tested paired readings as though the groups were unrelated, identify that error on the\n   figure itself even when the pairing is visible. Draw no comparison the reading did not support, and put a limit\n   that changes the reading on the figure itself. Where the drawing tool cannot show this, use a table or words\n   beside the figure.\n  </Rule>\n"
+      ],
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.57\" revisionDate=\"2026-12-17\" fullName=\"",
+        "<Protocol name=\"HRP\" version=\"20.6.58\" revisionDate=\"2026-12-18\" fullName=\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.57\" priority=\"Critical\">",
+        " <RevisionHistory>\n  <Revision version=\"20.6.58\" priority=\"High\">\n   Owner answers 489a (10 December), 505 items 1a and 2a (12 December), and 529a (16 December 2026).\n   UnitsAssignedAndAnalysed and DesignClaimMatch in StudyDesignCapabilityMatrix\n   cover linked measurements and timing. DecisionImportantStudyAudit includes the assignment and analysis units.\n   FiguresKeepWhatWasMeasured in OutputFormatting keeps those links and times visible. Core and final checks are\n   unchanged.\n  </Revision>\n  <Revision version=\"20.6.57\" priority=\"Critical\">"
+      ]
+    ]
+  }
+}
