@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-import { deliverySnapshot } from "./protocol-delivery.js";
+import { protocolNamedElements } from "@askrigor/protocol";
+import { chooseElement, deliverySnapshot, selectionRequest } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
 import { z } from "zod";
@@ -136,22 +137,50 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   const research = receipts.filter(({ tool }) => tool !== "load_protocol");
   const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
     ({ protocol, ...await deliverySnapshot(protocol) })));
-  const unknown = new Set(sections);
-  const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical }) => canonical.flatMap((section) => {
-    const { name, core, byte_start, byte_end_exclusive } = section;
-    const required = unknown.delete(name) || (protocol === "hrp" && core);
-    if (!required) return [];
-    const steps = core ? research : relevantStep(name, research);
-    const before = Math.min(...(steps ?? []).map(({ started }) => started));
-    const matching = receipts.filter((receipt) => receipt.protocol?.protocol === protocol &&
-      receipt.protocol.version === manifest.version && receipt.protocol.sha256 === manifest.sha256);
-    const range: ByteRange = [byte_start, byte_end_exclusive];
-    const beforeStep = covers(range, matching.filter(({ issued }) => issued < before).flatMap(({ protocol }) => protocol!.ranges));
-    const anyTime = beforeStep || covers(range, matching.flatMap(({ protocol }) => protocol!.ranges));
-    const status = beforeStep ? "served" : anyTime ? "served_late" : "missing";
-    return [{ protocol, section: name, status }];
-  }));
-  const community = sections.some((section) => COMMUNITY_MODULES.has(section));
+  const requestedNames = new Set(sections.flatMap((entry) => entry.split(",").map((name) => name.trim())));
+  const unknown = new Set(requestedNames);
+  const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical, text }) => {
+    const needed = new Map<string, { core: boolean; byte_start: number; byte_end_exclusive: number; parent: string }>();
+    const addSection = (name: string) => {
+      const item = canonical.find((s) => s.name === name)!;
+      needed.set(name, { ...item, parent: name });
+    };
+    if (protocol === "hrp") canonical.filter((s) => s.core).forEach((s) => addSection(s.name));
+    for (const requested of requestedNames) {
+      const names = selectionRequest(protocol, requested).split(",").map((name) => name.trim());
+      for (const name of names) {
+        if (name === "core") {
+          canonical.filter((s) => s.core).forEach((s) => addSection(s.name));
+          unknown.delete(requested);
+          continue;
+        }
+        if (canonical.some((s) => s.name === name)) {
+          addSection(name);
+          unknown.delete(requested);
+          continue;
+        }
+        // Section names belong to their own protocol. A matching tag elsewhere
+        // does not create a second obligation for a client that named a section.
+        if (snapshots.some((s) => s.sections.some((item) => item.name === name))) continue;
+        const rule = chooseElement(protocolNamedElements(text, name));
+        if (!rule) continue;
+        needed.set(name, { ...rule, core: false, parent: rule.section });
+        unknown.delete(requested);
+      }
+    }
+    return [...needed].map(([name, { core, byte_start, byte_end_exclusive, parent }]) => {
+      const steps = core ? research : relevantStep(parent, research);
+      const before = Math.min(...(steps ?? []).map(({ started }) => started));
+      const matching = receipts.filter((receipt) => receipt.protocol?.protocol === protocol &&
+        receipt.protocol.version === manifest.version && receipt.protocol.sha256 === manifest.sha256);
+      const range: ByteRange = [byte_start, byte_end_exclusive];
+      const beforeStep = covers(range, matching.filter(({ issued }) => issued < before).flatMap(({ protocol }) => protocol!.ranges));
+      const anyTime = beforeStep || covers(range, matching.flatMap(({ protocol }) => protocol!.ranges));
+      const status = beforeStep ? "served" : anyTime ? "served_late" : "missing";
+      return { protocol, section: name, status };
+    });
+  });
+  const community = [...requestedNames].some((section) => COMMUNITY_MODULES.has(section));
   const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
     // A caller's checked list counts only when it found a video: its searches were never AskRigor's.
     research.some(({ tool, failed, callerList, sources }) => (tool === "search_youtube" || tool === "survey_youtube_community") &&
@@ -161,9 +190,9 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   const moduleSteps = [
     ...(communityStep === undefined ? [] : [{ step: "youtube_community", status: communityStep,
       ...(auditStates.length === 0 ? {} : { audit_states: auditStates }) }]),
-    ...(sections.includes("UniversalFullTextAcquisitionProtocol") ? [{ step: "full_text_acquisition",
+    ...(requestedNames.has("UniversalFullTextAcquisitionProtocol") ? [{ step: "full_text_acquisition",
       status: research.some(({ tool }) => tool === "acquire_open_full_text") ? "attempt_seen" : "missing" }] : []),
-    ...(sections.includes("StudyMethodReliabilityGate") ? [{ step: "method_audit",
+    ...(requestedNames.has("StudyMethodReliabilityGate") ? [{ step: "method_audit",
       status: audited ? "completed" : "missing" }] : []),
   ];
   return { coverage, unknown: [...unknown], moduleSteps, communityStep, gap: unknown.size > 0 || coverage.some(({ status }) => status !== "served") ||

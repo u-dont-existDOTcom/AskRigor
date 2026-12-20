@@ -14,7 +14,7 @@ import {
 import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SELECTION_GUIDE } from "../apps/research-mcp/src/protocol-delivery.js";
+import { selectionGuide } from "../apps/research-mcp/src/protocol-delivery.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import {
@@ -144,6 +144,49 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const section of index.index.filter(({ runtime }) => !runtime)) expect(core.furtherSections).not.toContain(section.name);
   });
 
+  it("keeps reader, health and statistical rules out of startup and selects them independently", async () => {
+    const { call, register } = await server("on");
+    const start = data(await register()).hrp_core!;
+    expect(start.sections).toEqual(["NotFlatMerge"]);
+    expect(start.how_to_use).toContain("CountsNeedTheirGroupSizes");
+    expect(start.how_to_use).toContain("@health");
+    for (const reminder of [HRP_CORE_ALREADY_HELD, HRP_CORE_LOAD_FIRST]) expect(reminder).toContain("HRP index");
+    const info = await call("load_protocol", { protocol: "hrp", section: "rules,QuantitativeRiskAndResearchAudit" });
+    expect(info.structuredContent).toMatchObject({ index: [{ name: "QuantitativeRiskAndResearchAudit",
+      summary: expect.stringContaining("ArithmeticCoherence") }] });
+    expect(info.structuredContent).not.toHaveProperty("text");
+    expect((await call("load_protocol", { protocol: "hrp", section: "rules,RevisionHistory" })).isError).toBe(true);
+    expect(start.further_sections).toContain("Architecture");
+    expect(start.text).not.toMatch(/ReaderFacingAnswer|SafetyAndScopeGate|Multiplicity/u);
+    expect(start.text).toEqual((await call("load_protocol", { protocol: "hrp", section: "NotFlatMerge" })).structuredContent!.text);
+    const load = async (protocol: string, section: string) => {
+      const result = await call("load_protocol", { protocol, section });
+      expect(result.isError, texts(result)[0]).not.toBe(true);
+      const record = result.structuredContent!;
+      const text = String(record.text);
+      expect(record.scope_sha256).toEqual(sha256(text));
+      return text;
+    };
+    // A family of tests. Neither its containing module nor clinical advice is needed.
+    const narrow = await load("hrp", "core, Multiplicity");
+    expect(narrow).toBe(start.text + "\n\n" + await load("hrp", "Multiplicity"));
+    expect(narrow).not.toMatch(/SafetyAndScopeGate|ReaderFacingAnswer|AIPerformanceClaims/u);
+    const counts = await load("hrp", "core,CountsNeedTheirGroupSizes,ArithmeticCoherence");
+    expect(counts).toContain("CountsNeedTheirGroupSizes");
+    expect(counts).not.toMatch(/HistoricalDoseAndRecipeTranslation|SafetyAndScopeGate|HarmWarningCalibration/u);
+    // The same session now asks whether an unstudied exposure is safe. Both controls apply.
+    const mixed = await load("hrp", "core, @health, @absence, SafetyAndScopeGate, @health");
+    expect(mixed).toBe(await load("hrp", "core, CoreHierarchy, SafetyAndScopeGate, EpistemicSafetyRules, NullEvidenceAndSafetyLanguage"));
+    expect(mixed).toContain("ParallelEmergencyAndAdjunctQuestions");
+    expect(mixed).not.toContain('name="Multiplicity"');
+    expect(await load("universal", "core, @health, @absence")).toEqual(
+      await load("universal", "core, health_labs_supplements_environmental_health, null_evidence_and_safety_language"));
+    expect(await load("universal", "core")).not.toMatch(/<health_labs|<null_evidence|<sources>/u);
+    expect(await load("hrp", "core, Architecture")).toBe(await load("hrp", "Architecture"));
+    expect(await load("hrp", "core")).toBe(start.text);
+    expect((await call("load_protocol", { protocol: "hrp", section: "core, @unlisted" })).isError).toBe(true);
+  });
+
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {
     const core = (await currentHrpCore())!;
     expect(hrpCoreDigest(core)).toBe(core.sha256.slice(0, 16));
@@ -210,7 +253,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       }
     }
     expect(hrpCoreText(core, true)).toContain("hrp_core.text in its structured content, not in this text");
-    expect(data(result).hrp_core!.how_to_use).toBe(SELECTION_GUIDE + " HRP's core rules, exact canonical text: the rules this research and its answer " +
+    expect(data(result).hrp_core!.how_to_use).toBe(selectionGuide("hrp") + " HRP's core rules, exact canonical text: the rules this research and its answer " +
       "are held to. next_step says when to read them and what to load. If you register the plain answer again in this " +
       `conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     // What the paragraph says of the Architecture section stands there.

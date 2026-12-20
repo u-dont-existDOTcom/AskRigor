@@ -1,4 +1,4 @@
-import { SELECTION_GUIDE } from "./protocol-delivery.js";
+import { selectionGuide } from "./protocol-delivery.js";
 
 /**
  * HRP's core handed over when the plain answer is registered (owner answer 412a, 24 November 2026). An AI can research
@@ -81,7 +81,7 @@ export function hrpCoreStructured(core: HrpCore) {
     further_sections: [...core.furtherSections],
     // The paragraph itself is in the result's text and, shorter, in next_step: here it would only take the room of what
     // AskRigor holds for the question.
-    how_to_use: SELECTION_GUIDE + " HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
+    how_to_use: selectionGuide("hrp") + " HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
       `when to read them and what to load. ${registerAgain(core)}`,
     characters: Array.from(core.text).length,
     ends_with: hrpCoreEnd(core),
@@ -128,7 +128,7 @@ export const HRP_CORE_WITH_PLAN = "HRP's core rules come with plan_research's re
 
 /** In place of the core, when the call says this conversation holds it (later_inputs.hrpCoreHeld), in text and next_step. */
 export const HRP_CORE_ALREADY_HELD = "You already hold HRP's core rules in this conversation, so they are not sent " +
-  "again. Select the additional rules for this question afresh and give finalize_research the research_receipt that came with them too.";
+  'again. Check the HRP index for this question, loading it if missing. Give finalize_research the research_receipt that came with the core too.';
 
 /** Beside the receipt that came with the core (load_protocol's, or plan_research's when it hands the core over). */
 export const HRP_CORE_RECEIPT_USE = "Give finalize_research this research_receipt with the others: it shows that HRP's " +
@@ -154,8 +154,8 @@ export const HRP_CORE_CLAIM = /^[0-9a-f]{16}$/u;
 
 /** In place of the core, when the result has no room for it or the server could not read it, in text and next_step. */
 export const HRP_CORE_LOAD_FIRST = "Before the first search, call load_protocol with protocol \"hrp\" and section " +
-  "\"core\", and follow what it gives.";
+  "\"core\", and follow what it gives. Check the HRP index for this question, loading it if missing.";
 /** W45: the same in short, where ASKRIGOR_PLAIN_GUIDANCE holds: where the core is, and the reading order. */
 export const HRP_CORE_LOAD_FIRST_PLAIN = 'Before the first search, load_protocol (protocol "hrp", section "core") ' +
   "supplies HRP's core for reading in full. After any required clarification, only the further sections this " +
-  "question needs are loaded before that search, in one call with their comma-separated names.";
+  "question needs are loaded before that search, in one call with their comma-separated names. Use the HRP index, loading it if missing.";

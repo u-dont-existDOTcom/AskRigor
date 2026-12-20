@@ -1,4 +1,4 @@
-import { deliverySnapshot, selectionGuide, selectionRequest } from "./protocol-delivery.js";
+import { chooseElement, deliverySnapshot, selectionGuide, selectionRequest } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -95,6 +95,7 @@ import {
   getProtocolManifest,
   loadProtocol,
   protocolNamedElements,
+  protocolRuleMenu,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -535,8 +536,7 @@ function protocolParts(
       continue;
     }
     const named = protocolNamedElements(text, name);
-    const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-    const element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+    const element = chooseElement(named);
     if (element !== undefined) {
       parts.push({ label: `${element.tag} ${name}`, byte_start: element.byte_start, byte_end_exclusive: element.byte_end_exclusive });
     } else if (named.length === 0) {
@@ -1471,6 +1471,24 @@ function defineResearchOperations(
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
         }
+        if (section === "rules" || section?.startsWith("rules,")) {
+          if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
+          const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
+          const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
+          if (selected.size && selected.size !== groups.length) {
+            return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
+          }
+          const menu = protocolRuleMenu(snapshot.text);
+          const index = groups.map(({ name, bytes, pages, core, runtime, sha256 }) => ({
+            name, bytes, pages, core, runtime, sha256, summary: menu.get(name)?.join(", ") || "",
+          })).filter(({ summary }) => summary.length || selected.size);
+          (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+            protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
+          });
+          return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
+            "Request applicable names separated by commas. An empty list means use the section itself if needed.",
+            { ok: true, protocol, manifest, index });
+        }
         if (section === PROTOCOL_INDEX_SECTION) {
           if (page !== undefined && page !== 1) {
             return protocolRequestError(
@@ -1560,8 +1578,7 @@ function defineResearchOperations(
         let alsoNamed: ProtocolElement[] = [];
         if (section !== undefined && target === undefined) {
           const named = protocolNamedElements(snapshot.text, section);
-          const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
-          element = named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+          element = chooseElement(named);
           if (element === undefined) {
             return named.length === 0
               ? protocolRequestError(

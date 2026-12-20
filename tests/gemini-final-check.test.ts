@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
 import { describe, expect, it } from "vitest";
 
 import { finalizeGeminiResearch } from "../apps/research-mcp/src/gemini-final-check.js";
@@ -227,6 +227,22 @@ describe("Gemini's two read-only final checks", () => {
         { protocol: "hrp", section: name, status },
       ]) });
     }
+  });
+
+  it("checks the signed span for an individual rule without crediting the entire section", async () => {
+    const run = session();
+    const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
+    const [part] = protocolNamedElements(text, "Multiplicity");
+    const receipt = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
+      ranges: [[part!.byte_start, part!.byte_end_exclusive]] } }, 10);
+    const result = await check(run.token, [run.sign("fetch_pubmed_record", abstract), receipt],
+      { sections: ["Multiplicity,UnknownCheck", part!.section, "@absence"] });
+    expect(result.structuredContent).toMatchObject({ notes: { unknown_sections: ["UnknownCheck"], sections: expect.arrayContaining([
+      { protocol: "hrp", section: "Multiplicity", status: "served" },
+      { protocol: "hrp", section: part!.section, status: "missing" },
+      { protocol: "hrp", section: "NullEvidenceAndSafetyLanguage", status: "missing" },
+      { protocol: "universal", section: "null_evidence_and_safety_language", status: "missing" },
+    ]) } });
   });
 
   it("reports missed or late canonical protocol pages and distinguishes discovery from a completed comment audit", async () => {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { loadProtocolSectionSnapshot, protocolNamedElements, protocolTextPage, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements, protocolTextPage, type ProtocolElement, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
 
 // The historical publication groups in the protocol package remain useful to
 // audit earlier releases. Only this projection decides which bytes the client
@@ -23,6 +23,12 @@ const DECLARATIONS = {
   },
 } as const;
 
+/** Use the same ambiguity policy for signed coverage and for both forms of load. */
+export function chooseElement(named: ProtocolElement[]): ProtocolElement | undefined {
+  const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
+  return named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
+}
+
 export function deliverySections(protocol: ProtocolName, sections: readonly ProtocolSection[], text: string): ProtocolSection[] {
   const required = new Set(INITIAL[protocol]);
   // Architecture also includes rules about drafting the public answer. Do
@@ -35,7 +41,7 @@ export function deliverySections(protocol: ProtocolName, sections: readonly Prot
     }
     const { byte_start, byte_end_exclusive } = rule;
     const bytes = Buffer.from(text).subarray(byte_start, byte_end_exclusive);
-    entries.push({ name: "NotFlatMerge", ordinal: entries.length + 1, byte_start, byte_end_exclusive, bytes: bytes.length,
+    entries.push({ name: "NotFlatMerge", ordinal: entries.length, byte_start, byte_end_exclusive, bytes: bytes.length,
       pages: protocolTextPage(bytes, 1).page_count, sha256: createHash("sha256").update(bytes).digest("hex"),
       runtime: true, core: true, summary: "Architecture rule for selecting the modules that govern this step." });
   }
@@ -62,18 +68,18 @@ export function selectionRequest(protocol: ProtocolName, request: string): strin
 
 export const SELECTION_GUIDE = "Choose by meaning for this question and step. Recheck when the scope changes. " +
   "Use exact section names or individual rule names for a narrower need. Include every triggered requirement. " +
-  "For health, exposure or clinical safety, include @health in each applicable protocol before analysis " +
-  "(urgent action first). For absence of evidence or a claim of safety, include @absence. " +
-  "These expand to the applicable safeguards. Add the specific clinical or research modules the question requires. " +
+  'To see individual rules and steps before loading a whole section, use section "rules" or "rules,SectionName". ' +
+  "Choose a whole section only if its full workflow applies. For clinical, exposure or health decisions or interpretation, " +
+  "include @health in each applicable protocol before analysis (urgent action first). For claims of safety, including " +
+  "undetected harm, include @absence. Neither is triggered by a calculation alone, a missing field or a nonclinical null. " +
+  "Add the specific clinical or research modules the question requires. " +
   "A held core covers only the initial rules. Reassess the other sections on each new question.";
 
 export function selectionGuide(protocol: ProtocolName): string {
   return SELECTION_GUIDE + " " + (protocol === "hrp"
-    ? "For a study check its design and method. Select the relevant quantitative, evidence, bias and interpretation " +
-      "rules. Individual rules include LogicArithmeticAndCitationIntegrity, InferentialContrastBeforeInterpretation, " +
-      "ReconstructableArithmeticDisclosure, Multiplicity, ResultsThatDependOnAnalysisChoices, AIPerformanceClaims, " +
-      "CausalInferenceDiscipline and CitationChainAudit. For a correction use EvidenceUpdateAndCorrectionProtocol. " +
-      "For the public answer include ReaderFacingAnswer and applicable output checks."
+    ? "For counts check CountsNeedTheirGroupSizes. For partial sources use UnverifiedSpecificsLimitConfidence. " +
+      "For narrow calculations select relevant steps such as ArithmeticCoherence and RawCountsAndDenominators. " +
+      "For studies check the design and method. For public answers include ReaderFacingAnswer and applicable output checks."
     : "For evidence, sources, comparisons, corrections or reader-facing prose, select the corresponding rules only where applicable.") +
     " " + Object.entries(DECLARATIONS).map(([name, parts]) => name + " = " + parts[protocol].join(", ")).join(". ") + ".";
 }

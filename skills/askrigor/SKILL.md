@@ -64,7 +64,7 @@ Give `finalize_research` every `research_receipt`, the `research_target`, key st
 
 Load Universal first: `load_protocol` with `section: "index"`, then core sections and any that apply. Use its activation boundary. HRP applies unless the health/research task is both very simple and genuinely uncontroversial; if unclear, ask.
 
-Choose by the meaning of this question and step. Request exact rule names when part of a section applies. Include `@health` for health, exposure or clinical safety, and `@absence` for absence of evidence or claims of safety, in each applicable protocol. Urgent action comes first. A held core covers only the starting rules. Reconsider the rest on every new question or change of scope.
+Choose by the meaning of this question and step. Use `section: "rules,SectionName"` to find exact rules for a narrower step. Include `@health` for health or exposure decisions and clinical interpretation and `@absence` for safety claims including undetected harm, in each applicable protocol. Urgent action comes first. A held core covers only the starting rules. Reconsider the rest on every new question or change of scope.
 
 For HRP repeat the sequence with `protocol: "hrp"`, loading each section whose purpose or activation applies before the step that uses it. HRP wins conflicts; Universal supplies compatible rules. Use one orchestration/approval and applicability ledger. Execute every triggered module; claim compliance only after all checks pass, otherwise use an authorized bounded path.
 
