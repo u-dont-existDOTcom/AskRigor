@@ -10,6 +10,7 @@ import {
   InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
+  type ResearchUseNoticeVersion,
   researchAccountKeyForSubject,
   researchAccountReference,
 } from "@askrigor/evidence-repository";
@@ -44,6 +45,7 @@ import {
   closeAtlasServers,
   expectPageHeaders,
   fixture,
+  tokenFor,
 } from "./helpers/atlas-participation-fixture.js";
 
 // The owner, 5 Nov 2026: "i should be able to see all of the features i'm using on the askrigor accounts page". The
@@ -75,7 +77,7 @@ const SERVER: AtlasServerFeatures = {
   devOnlyFeatures: DEV_ONLY,
 };
 
-const agreement = (noticeVersion: string = RESEARCH_USE_NOTICE_VERSION) => ({
+const agreement = (noticeVersion: ResearchUseNoticeVersion = RESEARCH_USE_NOTICE_VERSION) => ({
   noticeVersion,
   eligibleDeidentifiedResearchContributionRequired: true,
   prohibitedPrivateAndRawContentExcluded: true,
@@ -334,6 +336,7 @@ describe("Your AskRigor features on the account page", () => {
       noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS[2], agreement: agreement(EARLIER_RESEARCH_USE_NOTICE_VERSIONS[2]),
       activatedAt: NOW, revokedAt: null, createdAt: NOW, updatedAt: NOW });
     expect(featureOf(await page(), "research-access").forYou).toMatch(/^Not chosen yet, or AskRigor's free-use notice now collects or publishes more/u);
+    expect(await service.sourceGlossaryPreference(accountKey)).toBe(false);
 
     await service.revoke(SUBJECT);
     body = await page();
@@ -347,6 +350,7 @@ describe("Your AskRigor features on the account page", () => {
     expect(featureOf(await page(), "research-access").on).toBe("On");
     // Inspect still says active once the entitlement lapses; the research tools refuse, and so does this page.
     clock.now = "2026-11-07T00:00:00.000Z";
+    expect(await service.sourceGlossaryPreference(accountKey)).toBe(false);
     body = await page();
     expect(featureOf(body, "research-access")).toMatchObject({ on: "Off", forYou: "Your paid private entitlement is no " +
       "longer active, so AskRigor's research tools don't run for you. Your AI app can offer you free contributor use " +
@@ -512,9 +516,9 @@ describe("the features' words", () => {
 });
 
 describe("the features from the server's settings", () => {
-  it("builds the runtime with the connector's service and the owner's account key, or makes its own service", () => {
+  function participationEnv() {
     const secret = (fill: number) => Buffer.from(bytes(fill)).toString("base64url");
-    const env = {
+    return {
       ASKRIGOR_ATLAS_PARTICIPATION: "enabled",
       ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL: secret(1),
       ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL: secret(2),
@@ -526,6 +530,10 @@ describe("the features from the server's settings", () => {
       ASKRIGOR_OAUTH_ISSUER_URL: ISSUER,
       ASKRIGOR_OAUTH_JWKS_URL: `${ISSUER}.well-known/jwks.json`,
     };
+  }
+
+  it("builds the runtime with the connector's service and the owner's account key, or makes its own service", () => {
+    const env = participationEnv();
     const research = { inspectByAccountKey: async () => { throw new Error("unused"); },
       activeAccountByKey: async () => { throw new Error("unused"); } };
     const shared = atlasParticipationFromEnv(env, { researchAccess: research, ownerSubjects: new Set([OWNER, " bad"]) });
@@ -534,6 +542,92 @@ describe("the features from the server's settings", () => {
     const own = atlasParticipationFromEnv(env);
     expect(own?.features?.research).toBeInstanceOf(ResearchContributorAccessService);
     expect(own?.features?.ownerAccountKeys.size).toBe(0);
+  });
+
+  it("saves each privacy level for the signed-in account without granting access or changing other settings", async () => {
+    const store = new InMemoryResearchContributorAccessStore();
+    const service = new ResearchContributorAccessService({ store, identitySecret: bytes(11), now: () => NOW });
+    const env = { ...participationEnv(), ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: Buffer.from(bytes(11)).toString("base64url") };
+    const runtime = atlasParticipationFromEnv(env, { researchAccess: service })!;
+    const f = await fixture({ researchPrivacy: runtime.researchPrivacy, fullCallLog: runtime.fullCallLog,
+      features: { ...runtime.features!, server: async () => SERVER } });
+    const action = "/atlas/account/research-privacy";
+    const cookie = await f.signIn();
+    const other = await f.signIn(OTHER_SUBJECT);
+    const key = service.accountKeyForSubject(SUBJECT);
+    const otherKey = service.accountKeyForSubject(OTHER_SUBJECT);
+    const page = async () => (await f.get("/atlas/account", cookie)).body;
+    expect(await page()).not.toContain(action);
+    expect(await service.sourceGlossaryPreference(key)).toBe(false);
+    expect(await service.setResearchPrivacy(key, "personalized")).toBe(false);
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    await store.grantPrivateEntitlement({ entitlementId: "88888888-8888-4888-a888-888888888888", accountKey: otherKey,
+      status: "ACTIVE", source: "OWNER_GRANTED", externalReferenceSha256: null, grantedAt: "2026-11-01T00:00:00.000Z",
+      expiresAt: "2026-11-06T00:00:00.000Z", revokedAt: null });
+    await service.activatePaidPrivate(OTHER_SUBJECT);
+    expect(await service.sourceGlossaryPreference(key)).toBe(true);
+    expect(await service.sourceGlossaryPreference(SUBJECT)).toBe(false);
+    expect((await f.get("/atlas/account")).body).not.toContain(action);
+    expect((await f.get(action, cookie)).response.status).toBe(405);
+    const body = await page();
+    expect(atlasPageProblems(body)).toEqual([]);
+    expect(body).toContain('type="range" id="privacy-level" name="level" min="1" max="3" step="1" value="2"');
+    expect(body).toContain('aria-describedby="privacy-labels"');
+    expect(body).toContain("Saved level: <strong>Balanced</strong>");
+    expect(body).toContain("up to 400 characters in total");
+    expect(body).toContain("no choices learned from your earlier research, even if Learn Mode is on");
+    expect(body).toContain("leaves out your earlier menu choices at every level");
+    expect(body).toContain("leave out the glossary for one question");
+    expect(body).toContain("separate storage controls");
+    expect(body).toContain("Claude still receives your question and clarifications");
+    expect(body).toContain("This planner is off for your account.");
+    const csrf = tokenFor(body, action);
+    const choice = { level: "1", csrf };
+    expect((await f.post(action, choice)).status).toBe(403);
+    expect((await f.post(action, choice, { cookie: other })).status).toBe(403);
+    expect((await f.post(action, choice, { cookie, origin: "https://other.example" })).status).toBe(403);
+    expect((await f.post(action, { level: "1", csrf: tokenFor(body, "/atlas/account/keep-full-call-log") },
+      { cookie })).status).toBe(403);
+    for (const level of ["0", "4", "1.5", "3e0", "on", ""]) {
+      expect((await f.post(action, { csrf, level }, { cookie })).status).toBe(400);
+    }
+    expect((await f.post(action, { csrf }, { cookie })).status).toBe(400);
+    expect((await fetch(f.base + action, { method: "POST", headers: { cookie, origin: f.base },
+      body: new URLSearchParams([["csrf", csrf], ["level", "1"], ["level", "3"]]) })).status).toBe(400);
+    expect(await service.storedResearchPrivacy(key)).toBe("balanced");
+    const before = await service.activeAccountByKey(key);
+    const log = await service.fullCallLogPreference(key);
+    for (const [level, name] of [["1", "Minimal"], ["3", "Personalized"], ["2", "Balanced"]] as const) {
+      const result = await f.post(action, { csrf, level, accountKey: otherKey }, { cookie });
+      expect(result.status).toBe(303);
+      expect(result.headers.get("location")).toBe("/atlas/account?done=research-privacy-saved#research-privacy");
+      expect(await service.sourceGlossaryPreference(key)).toBe(level !== "1");
+      expect(await service.storedResearchPrivacy(otherKey)).toBe("balanced");
+      const saved = await f.get(result.headers.get("location")!, cookie);
+      expect(saved.response.headers.get("cache-control")).toBe("private, no-store");
+      expect(saved.body).toContain("Your research privacy level is saved.");
+      expect(saved.body).toContain(`Saved level: <strong>${name}</strong>`);
+      expect(saved.body).toContain(`step="1" value="${level}"`);
+      expect(saved.body).not.toContain(`${action}/preview`);
+      expect(saved.body.includes("Your research record is unavailable")).toBe(level === "3");
+      expect(featureOf(saved.body, "research-planner").on).toBe("Off");
+      expect(await service.activeAccountByKey(key)).toEqual(before);
+      expect(await service.fullCallLogPreference(key)).toEqual(log);
+    }
+    const paid = (await f.get("/atlas/account", other)).body;
+    expect((await f.post(action, { csrf: tokenFor(paid, action), level: "1" }, { cookie: other })).status).toBe(303);
+    expect(await service.storedResearchPrivacy(otherKey)).toBe("minimal");
+    expect(await service.storedResearchPrivacy(key)).toBe("balanced");
+    await service.revoke(SUBJECT);
+    expect(await service.sourceGlossaryPreference(key)).toBe(false);
+    expect(await page()).not.toContain(action);
+    expect((await f.post(action, choice, { cookie })).status).toBe(404);
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    store.storedResearchPrivacy = async () => { throw new Error("synthetic outage"); };
+    expect(await service.sourceGlossaryPreference(key)).toBe(false);
+    const unavailable = await page();
+    expect(unavailable).not.toContain(action);
+    expect(unavailable).toContain("read your privacy level");
   });
 
   it("reads whether each feature is set up and what the ledgers leave, never a secret's value", async () => {
