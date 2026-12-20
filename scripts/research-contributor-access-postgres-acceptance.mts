@@ -329,6 +329,33 @@ async function verify(
     assert((await service.activeAccount(PAID_SUBJECT)).plainAnswerNote, "PLAIN_ANSWER_NOTE_NOT_TURNED_ON");
     checks.push("plain_answer_note_stored_on_by_default_and_kept_by_save");
 
+    const privacyMigration = await admin.query(
+      `SELECT migration_id FROM ${SCHEMA}.schema_migrations WHERE migration_id = '0063_research_privacy'`,
+    );
+    assert(privacyMigration.rowCount === 1, "MIGRATION_0063_NOT_APPLIED");
+    const revokedKey = service.accountKeyForSubject(FREE_SUBJECT);
+    assert(await service.storedResearchPrivacy(paidKey) === "balanced", "RESEARCH_PRIVACY_DEFAULT_INCORRECT");
+    assert(await service.sourceGlossaryPreference(paidKey), "GLOSSARY_OFF_FOR_BALANCED");
+    assert(await service.setResearchPrivacy(paidKey, "minimal"), "MINIMAL_NOT_SAVED");
+    await service.activatePaidPrivate(PAID_SUBJECT);
+    assert(await service.storedResearchPrivacy(paidKey) === "minimal", "MINIMAL_CHANGED_BY_SAVE");
+    assert(!await service.sourceGlossaryPreference(paidKey), "GLOSSARY_ON_FOR_MINIMAL");
+    assert(await service.storedResearchPrivacy(revokedKey) === undefined, "PRIVACY_READ_FOR_REVOKED_ACCOUNT");
+    assert(!await service.sourceGlossaryPreference(revokedKey), "GLOSSARY_ON_FOR_REVOKED_ACCOUNT");
+    assert(!await service.setResearchPrivacy(revokedKey, "personalized"), "PRIVACY_SAVED_FOR_REVOKED_ACCOUNT");
+    assert(await service.setResearchPrivacy(paidKey, "personalized"), "PERSONALIZED_NOT_SAVED");
+    assert(await service.storedResearchPrivacy(paidKey) === "personalized", "PERSONALIZED_NOT_DISTINCT");
+    assert(await service.sourceGlossaryPreference(paidKey), "GLOSSARY_OFF_FOR_PERSONALIZED");
+    await expectPgCode(() => restricted.query(
+      `UPDATE ${SCHEMA}.research_use_accounts SET research_privacy = 'other' WHERE account_key = $1`, [paidKey],
+    ), "23514");
+    await expectPermissionDenied(() => restricted.query(
+      `UPDATE ${SCHEMA}.research_use_accounts SET account_key = account_key WHERE account_key = $1`, [paidKey],
+    ));
+    assert(await service.setResearchPrivacy(paidKey, "balanced"), "BALANCED_NOT_SAVED");
+    assert(await service.storedResearchPrivacy(paidKey) === "balanced", "BALANCED_NOT_RESTORED");
+    checks.push("research_privacy_defaults_to_balanced_and_preserves_each_active_account_choice");
+
     // Owner question 154: detailed lesson reports are a stored choice on the account row, off by default, which the
     // restricted role turns on and off, which saving the account again leaves as it is, and which holds no report.
     const reportsMigrationRows = await admin.query<{ migration_id: string }>(
