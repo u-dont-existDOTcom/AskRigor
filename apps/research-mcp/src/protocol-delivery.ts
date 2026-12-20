@@ -17,6 +17,18 @@ const DECLARATIONS = {
     universal: ["health_labs_supplements_environmental_health"],
     hrp: ["CoreHierarchy", "SafetyAndScopeGate", "EpistemicSafetyRules"],
   },
+  "@decision": {
+    hrp: ["PrimaryTaskFirst", "ModuleBudget"],
+    universal: [],
+  },
+  "@precaution": {
+    hrp: ["PrecautionaryAdviceTradeoff"],
+    universal: [],
+  },
+  "@clinical": {
+    hrp: ["ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate"],
+    universal: [],
+  },
   "@absence": {
     universal: ["null_evidence_and_safety_language"],
     hrp: ["NullEvidenceAndSafetyLanguage"],
@@ -77,12 +89,27 @@ export function selectionRequest(protocol: ProtocolName, request: string): strin
     const name = part.trim();
     // A single-protocol request must never silently drop an out-of-scope
     // declaration, especially if there is another valid name in the list.
-    const local = declaration(name)?.[protocol];
+    // A direct clinical declaration must carry its local safety dependencies too.
+    // It still needs the other protocol's load; joint planning is preferred.
+    const local = name === "@clinical"
+      ? [...jointNames([name])].flatMap((need) => [...(declaration(need)?.[protocol] ?? [])])
+      : declaration(name)?.[protocol];
     return local?.length ? [...local] : [part];
   }).join(",");
 }
 
+export const PRACTICAL_INTENT_GUIDANCE = "Identify the primary purpose before choosing sources or modules: explanation/evidence, a choice or action, or both. " +
+  "Do not turn a research-only question into an unsolicited personal action plan. For a choice, identify the goal and realistic options, including waiting or nonaction, their costs, timing and reversibility. " +
+  "Lead with the supported next action or conditional options. Ask only for missing facts that could change the decision; give useful conditional guidance when possible. " +
+  "Distinguish emergency, prompt assessment, routine follow-up and monitoring/self-care where supported. Give time-critical action first. " +
+  "Neither assume worst-case risk from possibility alone nor dismiss material danger. Do not invent risks, reassurance or decision thresholds. " +
+  "For mixed questions give the requested practical and evidence components. Search for unresolved facts that materially change the conclusion; apply every mandatory module its trigger requires.";
+
 export const TASK_GUIDE = "Choose all needs by meaning for this step, in any language. " +
+  PRACTICAL_INTENT_GUIDANCE + " " +
+  "@decision for a requested or clearly implied choice or practical action, in any domain. " +
+  "@clinical for direct diagnosis, workup, treatment, prevention or management; includes @health and @decision. " +
+  "@precaution when materially recommending a precaution such as calling for help, seeking care, testing or stopping an exposure, including as a later drafting step. " +
   "@health to judge health outcomes, risks of injury or illness, clinical decisions or exposure effects (urgent action first). " +
   "@safe when judging a claim that something is safe for people or that no harms occurred. This includes @health. " +
   "Missing records, null results outside health, and math alone trigger neither. " +
@@ -94,6 +121,10 @@ export const TASK_GUIDE = "Choose all needs by meaning for this step, in any lan
 
 export function jointNames(request: string[]) {
   const names = new Set(request.map((name) => canonicalNeed(name.trim())));
+  if (names.has("@clinical")) {
+    names.add("@health");
+    names.add("@decision");
+  }
   if (names.has("@absence")) names.add("@health");
   return names;
 }
@@ -150,4 +181,14 @@ export function selectionGuide(protocol: ProtocolName): string {
     ? " @counts includes CountsNeedTheirGroupSizes. For partial sources check UnverifiedSpecificsLimitConfidence. " +
       "For inconsistent estimates check ArithmeticCoherence. For studies check design and method. For public answers include ReaderFacingAnswer and applicable output checks."
     : " Add applicable source, comparison, correction and writing checks.");
+}
+
+// Core handoffs share a tight byte budget with an account's other holdings.
+// Keep the full task guide at the index/selector, not copied into each handoff.
+export function selectionStartupGuide(): string {
+  return 'Identify the primary task: evidence, practical decision, or both. Give urgent action first. ' +
+    'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
+    'Read all returned loads and pages before the relevant step; reassess on scope changes. ' +
+    '@health, @clinical, @decision, @precaution and @counts (CountsNeedTheirGroupSizes) are scoped needs; ' +
+    'add exact names from the index where applicable. Plans alone confer no rule coverage.';
 }

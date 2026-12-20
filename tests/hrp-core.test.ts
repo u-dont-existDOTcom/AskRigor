@@ -15,7 +15,7 @@ import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GEMINI_FINAL_CHECK_INPUT } from "../apps/research-mcp/src/gemini-final-check.js";
-import { selectionGuide } from "../apps/research-mcp/src/protocol-delivery.js";
+import { selectionGuide, selectionStartupGuide } from "../apps/research-mcp/src/protocol-delivery.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import {
@@ -222,6 +222,27 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     }
     expect(await plan("@none")).toEqual([]);
     expect(await plan("@rates")).toEqual([{ protocol: "hrp", section: "RawCountsAndDenominators" }]);
+    expect(await plan("@decision")).toEqual([{ protocol: "hrp", section: "PrimaryTaskFirst,ModuleBudget" }]);
+    expect(await plan("@precaution")).toEqual([{ protocol: "hrp", section: "PrecautionaryAdviceTradeoff" }]);
+    const clinical = await plan("@clinical,@precaution,@health");
+    const names = clinical.flatMap(({ section }) => section.split(","));
+    for (const name of ["ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate",
+      "CoreHierarchy", "SafetyAndScopeGate", "EpistemicSafetyRules", "PrimaryTaskFirst", "ModuleBudget",
+      "PrecautionaryAdviceTradeoff", "health_labs_supplements_environmental_health"]) expect(names).toContain(name);
+    for (const args of clinical) {
+      const loaded = (await call("load_protocol", args)).structuredContent!;
+      expect(loaded.ok).toBe(true);
+      expect(loaded.text).not.toContain("AIPerformanceClaims");
+    }
+    expect(await plan("@clinical", "universal")).toEqual(await plan("@clinical"));
+    for (const args of await plan("@clinical")) {
+      const direct = await call("load_protocol", { protocol: args.protocol, section: "@clinical" });
+      const planned = await call("load_protocol", args);
+      expect(direct.structuredContent!.scope_sha256).toBe(planned.structuredContent!.scope_sha256);
+    }
+    expect((await call("load_protocol", { protocol: "hrp", section: "select" })).structuredContent!.selection_guide)
+      .toContain("Do not turn a research-only question into an unsolicited personal action plan");
+
     expect(await plan("@ai,@validation")).toEqual([{ protocol: "hrp", section: "AIPerformanceClaims" },
       { protocol: "universal", section: "epistemic_phase_router" }]);
     expect(await plan("LogicArithmeticAndCitationIntegrity,@calculate", "universal"))
@@ -299,7 +320,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       }
     }
     expect(hrpCoreText(core, true)).toContain("hrp_core.text in its structured content, not in this text");
-    expect(data(result).hrp_core!.how_to_use).toBe(selectionGuide("hrp") + " HRP's core rules, exact canonical text: the rules this research and its answer " +
+    expect(data(result).hrp_core!.how_to_use).toBe(selectionStartupGuide() + " HRP's core rules, exact canonical text: the rules this research and its answer " +
       "are held to. next_step says when to read them and what to load. If you register the plain answer again in this " +
       `conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     // What the paragraph says of the Architecture section stands there.

@@ -1,4 +1,4 @@
-import { selectionGuide } from "./protocol-delivery.js";
+import { selectionStartupGuide } from "./protocol-delivery.js";
 
 /**
  * HRP's core handed over when the plain answer is registered (owner answer 412a, 24 November 2026). An AI can research
@@ -79,7 +79,7 @@ export function hrpCoreStructured(core: HrpCore) {
     further_sections: [...core.furtherSections],
     // The paragraph itself is in the result's text and, shorter, in next_step: here it would only take the room of what
     // AskRigor holds for the question.
-    how_to_use: selectionGuide("hrp") + " HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
+    how_to_use: selectionStartupGuide() + " HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
       `when to read them and what to load. ${registerAgain(core)}`,
     characters: Array.from(core.text).length,
     ends_with: hrpCoreEnd(core),
