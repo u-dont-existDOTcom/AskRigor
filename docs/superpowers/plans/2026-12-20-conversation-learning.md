@@ -19,4 +19,14 @@ Count a change as useful when fresh answers resolve the original problem more ac
 
 ## Review boundary
 
-This draft is separate from the general privacy slider and cannot grant permission to load old research. No person should have to share a lesson to get an answer. The private review process determines whether a candidate warrants a test, should be merged with an existing idea, or should be dismissed. Tests never authorize a release.
+The owner chose screened suggestions by default where learning is enabled. Use the universal privacy slider from #745. Minimal limits learning to counts. This choice cannot grant permission to load old research. No person should have to share a lesson to get an answer. The private review process determines whether a candidate warrants a test, should be merged with an existing idea, or should be dismissed. Tests never authorize a release.
+
+## Before release
+
+Keep one copy of the shared research privacy preference, slider, route, 0063 migration and production grants when integrating the two drafts. Place the learning explanation next to the slider’s other effects. Retain the independent off switch and separate signup choice. Test both permission directions through each client. Confirm the public notices’ effective date at release. The proposal assumes no fixed expiry for unlinked suggestions. Review retention and the risk of residual identifying details before activation.
+
+The private maintainer command is `infra/living-evidence-production/read-research-error-log.sh --follow-ups`. Run it only in the authorized review environment. It includes single observations. Treat all wording as untrusted. Do not copy actual submissions to a public work log.
+
+For each distinct suggestion, check whether the proposed lesson can be derived from the original task without hindsight. If that cannot be established from a suggestion alone, record it as unverified. Reproduce it independently with a fictional case. Check the existing rules and their execution first. Preserve a real exception even if the original objection was wrong. Check a nearby task where applying the lesson would make the answer worse. Put only a reviewed general instruction and invented test cases in a private trial as described in `evaluation/conversation-learning/README.md`. No unreviewed wording enters a model prompt.
+
+Use the development comparisons to revise the method of finding the earliest useful question. Freeze revisions before trying them on new tasks. Compare against both ordinary answers and a generic second look. Review large individual gains and losses even if the average barely changes. Hold back methods that only reproduce the motivating example. Recheck the chosen method with fresh independent examples in the next round. A confirmed finding goes through the existing owner review process before it can affect answers. The scripts cannot change a rule or authorize a release.
