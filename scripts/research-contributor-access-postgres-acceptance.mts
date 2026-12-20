@@ -508,6 +508,7 @@ async function verify(
     // the owner's standing instruction for the owner's own login, at activated_at; a write that changes activated_at
     // without it (an image from before 0031) clears both, and only the two named ways are admitted.
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
+    await verifyConversationLearning({ admin, restricted, maintainer, store, service, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
     await verifyFullCallLogs({ admin, restricted, maintainer, checks, accessUrl });
@@ -1055,6 +1056,7 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; main
       // the login lacks table writes, raw record access, record erasure and SET ROLE.
       for (const sql of [
         `UPDATE ${errorTable} SET duration_ms = 1 WHERE false`,
+        `UPDATE ${SCHEMA}.follow_up_signals SET observations = 1 WHERE false`,
         `DELETE FROM ${table} WHERE false`,
         `SELECT * FROM ${SCHEMA}.research_record_steps LIMIT 0`,
         `SELECT * FROM ${SCHEMA}.research_use_accounts LIMIT 0`,
@@ -1361,6 +1363,42 @@ async function verifyMenuLearning(context: {
   checks.push("learn_mode_off_by_default_newest_20_while_on_deleted_when_off");
   checks.push("learn_mode_concurrent_answers_keep_20_and_off_works_after_revoke");
   checks.push("call_record_plan_lane_on_its_rows_only");
+}
+
+async function verifyConversationLearning(context: {
+  admin: Pool;
+  restricted: Pool;
+  maintainer: Pool;
+  store: PostgresResearchContributorAccessStore;
+  service: ResearchContributorAccessService;
+  checks: string[];
+}): Promise<void> {
+  const { admin, restricted, maintainer, store, service, checks } = context;
+  const subject = "auth0|synthetic-postgres-conversation-learning";
+  const key = service.accountKeyForSubject(subject);
+  const signals = store.followUpSignalStore();
+  const signal = { gap: "measurement", effect: "conclusion" } as const;
+  const table = `${SCHEMA}.follow_up_signals`;
+  const totals = async () => (await maintainer.query(`SELECT * FROM ${table}`)).rows;
+  assert(await service.acceptFreeContributorFromNotice(subject, FREE_AGREEMENT, null, false, true),
+    "LEARNING_SIGNUP_FAILED");
+  assert(await service.conversationLearningEnabled(key), "LEARNING_CHOICE_NOT_SAVED");
+  assert(await signals.record(key, signal) && await signals.record(key, signal), "LEARNING_UPSERT_FAILED");
+  assert(await service.setConversationLearning(key, false) && !await signals.record(key, signal), "LEARNING_OPT_OUT_FAILED");
+  assert(!await signals.record(service.accountKeyForSubject(PAID_SUBJECT), signal), "LEARNING_PAID_PRIVATE");
+  assert(await service.setConversationLearning(key, true), "LEARNING_REENABLE_FAILED");
+  await service.revoke(subject);
+  assert(!await signals.record(key, signal), "LEARNING_REVOKED");
+  const previous = (await service.readSignInNotice(subject)).account;
+  assert(previous?.conversationLearning === false, "LEARNING_REVOKE_NOT_CLEARED");
+  assert(await service.acceptFreeContributorFromNotice(subject, FREE_AGREEMENT, previous, false, true) &&
+    !await service.conversationLearningEnabled(key), "LEARNING_OPT_OUT_NOT_PRESERVED");
+  assert(isDeepStrictEqual(await totals(), [{ gap: 1, effect: 1, observations: "2" }]), "LEARNING_AGGREGATES_INCORRECT");
+  await expectPermissionDenied(() => restricted.query(`UPDATE ${table} SET gap = 2`));
+  await expectPermissionDenied(() => restricted.query(`DELETE FROM ${table}`));
+  await expectCode(() => restricted.query(`INSERT INTO ${table} (gap, effect) VALUES (13, 1)`), "23514");
+  await admin.query(`DELETE FROM ${table} WHERE gap = 1 AND effect = 1`);
+  checks.push("learning_only_when_enabled_on_active_free_use_with_bounded_counters");
 }
 
 async function verifyNoticeAcceptance(context: {

@@ -742,6 +742,7 @@ export {
 export * from "./atlas-person-claims.js";
 
 export * from "./research-error-log.js";
+export * from "./follow-up-signals.js";
 
 export { SIGN_IN_REFUSALS, type SignInRefusal, type SignInChallenge, type SignInLogFacts,
   type ResearchLogRoute } from "./research-error-log.js";

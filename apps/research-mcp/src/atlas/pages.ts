@@ -10,6 +10,7 @@ import {
   type AtlasSourceReading,
 } from "@askrigor/evidence-repository";
 
+import { CONVERSATION_LEARNING_DISCLOSURE } from "../account-terms/decision.js";
 import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
@@ -1611,6 +1612,7 @@ export interface AtlasAccountView {
   tokens: null | { name: string; signOut: string; signOutEverywhere: string; forget: string };
   /** The signed-in reader's AskRigor features, or why they are not shown; null or absent shows no section. */
   features?: AtlasAccountFeatures | null;
+  conversationLearning?: { enabled: boolean; csrf: string } | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
   researchRecord?: SafeHtml;
@@ -1678,6 +1680,15 @@ from your account, never your email address. Votes are shown only as totals; com
 of which pages you read. See the <a href="${CANONICAL_ORIGIN}/privacy">privacy page</a>.</p>
 <p>You can withdraw votes and delete comments on your votes and comments page, or delete them all, with your reports,
 using the form below.</p>
+${view.conversationLearning === undefined ? "" : html`<h2 id="conversation-learning">Learning from conversations</h2>
+${view.conversationLearning === null ? html`<p>AskRigor couldn't read this setting. Reload this page to try again.</p>`
+    : html`<form method="post" action="/atlas/account/conversation-learning">
+${hiddenFields(view.conversationLearning.csrf, ACCOUNT_PATH)}
+<p><strong>${view.conversationLearning.enabled ? "On" : "Off"}</strong> · ${CONVERSATION_LEARNING_DISCLOSURE}</p>
+<p>You can use AskRigor with this off.</p>
+<button type="submit" class="quiet" name="keep" value="${view.conversationLearning.enabled ? "off" : "on"}">${view.conversationLearning.enabled
+      ? "Turn off conversation learning" : "Turn on conversation learning"}</button>
+</form>`}`}
 ${view.failedSearches === undefined ? "" : html`<form method="post" action="/atlas/account/keep-failed-searches">
 ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
 <h2 id="keep-failed-searches">Research privacy</h2>
