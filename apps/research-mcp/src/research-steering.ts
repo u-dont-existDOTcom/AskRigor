@@ -1127,7 +1127,7 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  * instructions in the same string reads as leave to go on, so the ask says the whole reply is the questions and the turn
  * ends there, as HRP's preflight-only response allows when steering is required.
  */
-type FramingRoute = "ask" | "confirm" | "go";
+type FramingRoute = "ask" | "confirm" | "go_on";
 
 /**
  * Both result views use this route. For a supplied source the caller, not the server, decides which questions require
@@ -1137,11 +1137,11 @@ type FramingRoute = "ask" | "confirm" | "go";
 function framingRoute(steering: ResearchSteering, framing: Framing | undefined, before: Prerequisite | undefined,
   render: (route: FramingRoute, deferQuestions?: boolean) => string): string {
   const asks = (framing?.redirecting_questions ?? []).length > 0;
-  if (framing === undefined || steering.style === "autonomous") return render("go");
-  if (!asks) return render(steering.style === "guided" ? "confirm" : "go");
+  if (framing === undefined || steering.style === "autonomous") return render("go_on");
+  if (!asks) return render(steering.style === "guided" ? "confirm" : "go_on");
   if (before === "supplied" && steering.style === "balanced") {
     return "If a framing question requires the person's answer before reading (such as permission): " + render("ask") +
-      " If none requires their answer before reading: " + render("go", true);
+      " If none requires their answer before reading: " + render("go_on", true);
   }
   return render("ask");
 }
