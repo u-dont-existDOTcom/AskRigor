@@ -282,8 +282,11 @@ describe("the unchecked line and the previous check in finalize_research's resul
     // A turn's first call without the conversation's state asks for an earlier check's state first (the 30 Oct rerun:
     // 10 of 13 later turns began without it, and their next calls passed back the fresh one).
     expect(blocked.text).toContain("This call passed no carried_state. If an earlier final check in this conversation returned " +
-      "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
-      "it carried still holds; otherwise pass this one, in this turn or a later one: cs2~");
+      "carry_forward, pass the latest verified value as carried_state on the next permitted finalize_research call, " +
+      "in this turn or a later one.");
+    expect(blocked.text).toContain("If the client cannot verify the signed-in account and conversation, " +
+      "keep the last verified state and report that continuity could not be verified.");
+    expect(blocked.text).toContain("Only for a verified match with no prior state, use this value: cs2~");
     expect(blocked.text).not.toContain("End the answer with this line");
     expect(blocked.text).not.toContain("word for word");
 
@@ -291,6 +294,9 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(missing.output.status).toBe("ready_with_limits");
     expect(missing.text).toContain("This retry supplied no conversation state.");
     expect(missing.text).toContain("If an earlier final check in this conversation returned");
+    expect(missing.text).toContain("pass the latest verified value as carried_state on the next permitted");
+    expect(missing.text).toContain("Only for a verified match with no prior state, use this value: cs2~");
+    expect(missing.text).not.toContain("as carried_state in this turn's next");
     expect(missing.text).not.toContain("Pass this as carried_state in this conversation");
 
     const sameTurn = await call(base({

@@ -1113,6 +1113,8 @@ describe("finalize_research, save_research_findings and the findings library", (
       findings_card: { status: "absent", problems: [FINDINGS_CARD_REMINDER] } });
     expect(output.notes?.some((note) => note.startsWith(FINDINGS_CARD_REQUEST_START))).toBe(true);
     expect(output).not.toHaveProperty("turn_already_passed");
+    expect((first.content as Array<{ text: string }>)[0]!.text)
+      .not.toContain("For a later answer, use these fields when preparing a findings card.");
     expect((first.content as Array<{ text: string }>)[0]!.text).toContain(`\nFindings card: ${FINDINGS_CARD_REMINDER}`);
     expect(FINDINGS_CARD_REMINDER).toContain("Harms and safety signals the research found count, even outside the question");
     expect(calls).toEqual([]);
@@ -1711,9 +1713,9 @@ describe("finalize_research, save_research_findings and the findings library", (
       findings_card: { status: "absent" } });
     expect(((marked.structuredContent as FinalizeResearchOutput).notes ?? []).filter(askedFor))
       .toEqual((asked.notes ?? []).filter(askedFor));
-    expect(resultText(marked)).toContain("A findings card from this call is saved as any call's is, and each of its " +
-      "findings' Atlas pages says that AskRigor's server checked the sources and the app that ran the research made " +
-      "the AI readings.");
+    expect(resultText(marked)).toContain("The usual rules for saving a findings card still apply. If a finding " +
+      "appears in the Atlas, its page says that AskRigor's server checked the sources and the app that ran the research " +
+      "made the AI readings.");
     // A card that doesn't read is kept for review, from a marked call as from any other.
     const tooLong = { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], claim: "An invented claim. ".repeat(60) }] };
     const unread = await finalize({ ...withoutCard, later_inputs: { findings_card: tooLong, ai_readings: "caller" } }, "auth0|free");

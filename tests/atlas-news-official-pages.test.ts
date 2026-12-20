@@ -431,6 +431,9 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(instruction).toContain("record_citations[0].passage");
     expect(instruction).toContain("exact excerpt");
     expect(instruction).toContain("whole card");
+    expect(instruction).toContain("For a later answer, use these fields when preparing a findings card.");
+    expect(instruction).toContain("If the answer passed, wait until a later answer to resubmit.");
+    expect(instruction).not.toContain("A findings card from this call is saved");
     expect(instruction).not.toContain("SampleIdQ42");
     expect(instruction).not.toContain("rewrite it in general");
     expect(claims(blocked).findings).toBeUndefined();
@@ -439,6 +442,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(textOfLastCall()).toContain("exact excerpt");
     expect(textOfLastCall()).not.toContain("rewrite it in general");
     expect(textOfLastCall()).not.toContain("archivist@example.test");
+    expect(textOfLastCall()).toContain("If the answer passed, wait until a later answer to resubmit.");
     citation.passage = ACTION;
     const checked = await check();
     expect(checked, JSON.stringify(checked)).toMatchObject({

@@ -3875,7 +3875,8 @@ function defineResearchOperations(
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
           (finalizeOptions.findings === "save" || finalizeOptions.findings === "offer"
-            ? `\n${RECORD_CITATION_GUIDANCE}` : "") +
+            ? `\n${passing && !researchPending && cardReminder === undefined
+              ? "For a later answer, use these fields when preparing a findings card. " : ""}${RECORD_CITATION_GUIDANCE}` : "") +
           (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
@@ -3929,8 +3930,10 @@ function defineResearchOperations(
             // A retry can omit state too. Its new token cannot establish continuity with the previous check.
             : checkedInput !== undefined && checkedInput.carried_state === undefined
               ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
-                "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
-                `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`
+                "carry_forward, pass the latest verified value as carried_state on the next permitted " +
+                "finalize_research call, in this turn or a later one. If the client cannot verify the signed-in " +
+                "account and conversation, keep the last verified state and report that continuity could not be verified. " +
+                `Only for a verified match with no prior state, use this value: ${result.carry_forward}`
               : "\nOnly if the client verified the account and conversation match, use the following instruction. " +
                 `Pass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
