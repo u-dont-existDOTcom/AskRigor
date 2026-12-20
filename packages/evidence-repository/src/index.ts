@@ -107,6 +107,7 @@ export {
   type ResearchDossierPublishInput,
   type ResearchDossierPublishResult,
   type ResearchDossierPublisher,
+  type OwnerDossierPublisher,
   type ResearchDossierShowCheck,
   type ResearchDossierTopicCopy,
 } from "./research-dossier-publications.js";
