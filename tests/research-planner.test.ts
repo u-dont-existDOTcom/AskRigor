@@ -3771,6 +3771,25 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       for (const i of [1, 3]) expect(memory.seen[i]!.source.withoutHistory).toBe(true);
     });
 
+    it.each(["balanced", "autonomous"] as const)("separates active %s steering from reopening after a final check", async style => {
+      const memory = transitPlanner();
+      const { call, service } = await tool(memory.planner);
+      await service.setResearchSteering("auth0|dev", { style });
+      for (const view of views(await call({ action: "inspect" }))) {
+        expect(view).toContain("replace the usual planning announcement");
+      }
+      const plan = await call(resume(read(await call(start())).receipt));
+      const response = await call({ action: "plan_research", later_inputs: plan.structuredContent!.planned_later_inputs });
+      expect(response.structuredContent).toMatchObject({ researchMenu: { next: "go_on" } });
+      for (const view of views(response)) {
+        expect(view).toContain("a change to the tasks alone keeps the same registration");
+        expect(view).toContain("reopen this question after the final check");
+        expect(view).not.toContain("Register the plain answer again only when");
+        expect(view).toContain("Before the first task on this menu");
+        if (style === "autonomous") expect(view).toContain("Check sooner if a finding could change the conclusion");
+      }
+    });
+
     it("keeps a request for more research after a light plan on the local source route", async () => {
       const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf(LIGHT_REPLY, 1)! }));
       const { call, service } = await tool(memory.planner);

@@ -3288,7 +3288,8 @@ async function planResearchAction(
       " Include this menu_digest with an allocation. Use person_reason only for an explicit go-ahead or steer. " +
       "Never transfer permission to a changed target or include source wording or glossary. If their instruction " +
       "cannot be quoted separately, ask for it separately." +
-      (read.sourceContinued ? " For a correction or more research on this question, repeat register_plain_answer " +
+      (read.sourceContinued ? " To correct the registered answer or target, or to reopen this question after the final check, " +
+        "repeat register_plain_answer " +
         "with the latest plain_answer_receipt in later_inputs.source_first_receipt and the same outcome. Revise " +
         "the answer, claims, question and framing together. Use the local menu and recheck permission. " + SOURCE_RECEIPTS : "") +
       (result.next === "go_on" && result.style === "autonomous" && result.lane !== "light" ?

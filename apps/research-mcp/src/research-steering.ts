@@ -1387,7 +1387,8 @@ export const ASKED_REQUEST = "On this account AskRigor plans the research itself
   "conversations, and no note or explanation of yours. On a source or term check, leave out pasted material and " +
   "follow the registration's sharing instructions before planning. AskRigor may send these words to Claude. " +
   "Your research record and full diagnostic log can retain them if enabled. For a supplied source or an ambiguous " +
-  "term, first tell the person you need to read or clarify it. Any planning time estimate starts after that check. " +
+  "term, replace the usual planning announcement below with a line saying you need to read or clarify it first. " +
+  "Give any planning time estimate only after that check. " +
   "If they ask to omit optional context for this question, set later_inputs.minimal_context=true at registration.";
 /**
  * Owner answer 301a (13 Nov 2026): on a dev account whose drafts AskRigor's own review reads at the final check, the
@@ -2155,6 +2156,10 @@ export const STEER_REGISTER = "Register the plain answer again only when their m
   "thing (another substance, product, claim, study or person), not when it narrows, widens or redirects the same " +
   "question; then tell them in one line which finished work still applies, and pass those receipts to the final " +
   "check too.";
+const registrationAfterSteering = (sourceMenu: boolean) => sourceMenu
+  ? "During this menu, a change to the tasks alone keeps the same registration. A different subject needs a new " +
+    "registration. Say which completed work still applies and pass its receipts to the final check."
+  : STEER_REGISTER;
 export const CHATGPT_PLAN_ENDING = "What I did: [each task done, one line]. Not done: [the open tasks, numbered, " +
   "with their minutes]. To change direction, tell me which, and I'll go on from here without redoing the rest.";
 
@@ -2170,13 +2175,13 @@ export function planPresentation(result: ResearchPlanResult, chatGpt = false, so
         "task, and keep its receipts for the final check." : "";
     return `Open the answer with the ${assumed === undefined ? "reading" : "assumed-answer"} line only, then answer first. ` +
       `${assumed ?? READING_FIRST} ${all}End the answer with, in the person's language: ${CHATGPT_PLAN_ENDING}` +
-      `${steeredEnding} ${STEER_REPLAN} ${STEER_REGISTER}`;
+      `${steeredEnding} ${STEER_REPLAN} ${registrationAfterSteering(sourceMenu)}`;
   }
-  if (result.person_steered === true) return `${STEER_PROGRESS} ${STEER_REPLAN} ${STEER_REGISTER}`;
+  if (result.person_steered === true) return `${STEER_PROGRESS} ${STEER_REPLAN} ${registrationAfterSteering(sourceMenu)}`;
   // A later menu or an allocation already answered must not claim to start before the person's answer.
   if (result.first_menu !== true || result.style === "guided") {
     return (assumed === undefined ? (result.say_reading_first === true ? `${READING_FIRST} ` : "") : `${assumed} `) +
-      `${all}${STEER_REPLAN} ${STEER_REGISTER}`;
+      `${all}${STEER_REPLAN} ${registrationAfterSteering(sourceMenu)}`;
   }
   const change = "To change the plan, tell me what to change (stop me first if I'm still working).";
   const steer = result.assumed_answer_to !== undefined
@@ -2191,7 +2196,7 @@ export function planPresentation(result: ResearchPlanResult, chatGpt = false, so
     `${READING_FIRST} Then the plan: the recommended tasks, numbered, each with its rough minutes and whether it ` +
     `means a quick look, reading in full or a method audit; then the total with the check and the answer: ${range(total)}. ` +
     `Then the steer line: ${steer} ` + (result.went_ahead === "all" ? `${WENT_AHEAD_ALL} ` : "") +
-    `${STEER_REPLAN} ${STEER_REGISTER}`;
+    `${STEER_REPLAN} ${registrationAfterSteering(sourceMenu)}`;
 }
 
 /** Whether a task reads people's own reports: a thread, a video's comments, or a look prompted by a study finding. */
@@ -2566,7 +2571,7 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
       "asks about a different thing, register the plain answer again for the new research target first, with " +
       `later_inputs.framing for it. Never send an allocation the person did not give or leave to you. ${STYLE_REPLY}` +
       (learnMode === undefined ? "" : ` ${sourceMenu ? LEARN_TOGGLE + "Omit person_reason for ordinary task allocations." : LEARN_MODE_REPLY}`) +
-      (result.menu_changed === true || result.research_started === true ? ` ${STEER_REGISTER}` : "");
+      (result.menu_changed === true || result.research_started === true ? ` ${registrationAfterSteering(sourceMenu)}` : "");
     return [
       ...first,
       ...(before.length === 0 ? [] : [before.join(" ")]),
@@ -2686,7 +2691,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
       `${PERSON_ANSWER_DECLARED}, and one sent without it is not used.` +
       (result.steering_choice === undefined ? "" : ` ${NAMED_ANSWER_STEERS}`) + ` ${STYLE_REPLY}` +
       (learnMode === undefined ? "" : ` ${sourceMenu ? LEARN_TOGGLE + "Omit person_reason for ordinary task allocations." : LEARN_MODE_REPLY}`) +
-      (result.menu_changed === true || result.research_started === true ? ` ${STEER_REGISTER}` : "");
+      (result.menu_changed === true || result.research_started === true ? ` ${registrationAfterSteering(sourceMenu)}` : "");
   }
   if (notRegistered) return first + NO_GO_AHEAD_YET;
   // Owner answer 302: a light look-up goes on with LIGHT_LOOKUP, in any style; the video hint only names an input
