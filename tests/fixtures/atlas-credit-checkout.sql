@@ -15,7 +15,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE q checkout_offers%ROWTYPE; old checkout_purchases%ROWTYPE; o orders%ROWTYPE; ref text; pi text;
 BEGIN
   IF p_account IS NULL OR p_account !~ '^[a-f0-9]{64}$' OR p_request IS NULL OR p_request !~ '^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$' OR p_offer IS NULL OR p_price IS NULL OR p_price<1 OR p_currency IS NULL OR p_units IS NULL OR p_units<1 THEN RAISE EXCEPTION 'invalid checkout binding'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO old FROM checkout_purchases WHERE account=p_account AND request=p_request;
   IF FOUND THEN
     SELECT * INTO o FROM orders WHERE id=old.order_id;

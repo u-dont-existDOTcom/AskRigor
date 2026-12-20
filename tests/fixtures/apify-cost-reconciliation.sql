@@ -31,7 +31,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE old apify_run_bindings%ROWTYPE; result text; key text;
 BEGIN
   IF NOT apify_valid_id(p_provider) OR NOT apify_valid_id(p_actor) OR NOT apify_valid_id(p_starter) OR NOT apify_valid_tick(p_start) OR NOT apify_valid_tick(p_end) OR NOT apify_valid_tick(p_at) OR p_start>p_at OR p_at>=p_end THEN RAISE EXCEPTION 'invalid Apify registration'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   result:=queue_supplier(p_account,p_op,p_quote,p_price,p_tick);
   SELECT s.dispatch_key INTO STRICT key FROM supplier_outbox s WHERE s.op=p_op;
   SELECT * INTO old FROM apify_run_bindings WHERE op=p_op;
@@ -49,7 +49,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE b apify_run_bindings%ROWTYPE;
 BEGIN
   IF NOT apify_valid_id(p_run) OR NOT apify_valid_tick(p_at) THEN RAISE EXCEPTION 'invalid run binding'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO b FROM apify_run_bindings WHERE op=p_op;
   IF NOT FOUND OR b.dispatch_key IS DISTINCT FROM p_key OR p_at<b.registered_at OR NOT EXISTS(SELECT 1 FROM ops o WHERE o.id=p_op AND o.dispatched) THEN RAISE EXCEPTION 'wrong run binding'; END IF;
   IF b.run_id IS NOT NULL THEN
@@ -64,7 +64,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE b apify_run_bindings%ROWTYPE; old apify_run_observations%ROWTYPE;
 BEGIN
   IF NOT apify_valid_tick(p_read) OR NOT apify_valid_cost(p_cost) THEN RAISE EXCEPTION 'invalid run cost'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO b FROM apify_run_bindings WHERE op=p_op;
   IF NOT FOUND OR b.run_id IS NULL OR b.run_id IS DISTINCT FROM p_run OR p_read<b.bound_at THEN RAISE EXCEPTION 'unbound or wrong run'; END IF;
   IF p_status IS NULL THEN
@@ -91,7 +91,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE old apify_month_observations%ROWTYPE;
 BEGIN
   IF NOT apify_valid_id(p_provider) OR NOT apify_valid_tick(p_start) OR NOT apify_valid_tick(p_end) OR NOT apify_valid_tick(p_read) OR p_end<=p_start OR p_read<p_start OR NOT apify_valid_cost(p_cost) THEN RAISE EXCEPTION 'invalid month observation'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO old FROM apify_month_observations WHERE provider_account=p_provider AND cycle_start=p_start AND cycle_end=p_end AND read_at=p_read;
   IF FOUND THEN
     IF p_cost IS DISTINCT FROM old.cost_usd THEN RAISE EXCEPTION 'conflicting month observation'; END IF;

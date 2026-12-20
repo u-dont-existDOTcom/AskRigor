@@ -22,6 +22,8 @@ function n(x:unknown):number{const v=Number(x);if(!nat(v))throw Error("amount ou
 const schema=`
 CREATE SCHEMA credit_fixture;
 SET search_path TO credit_fixture,pg_catalog;
+-- Each writer updates this singleton, even when the value stays the same. A row lock alone
+-- lets an older repeatable-read snapshot miss a committed change to a different order.
 CREATE TABLE mutex(id integer PRIMARY KEY CHECK(id=1)); INSERT INTO mutex VALUES(1);
 CREATE TABLE orders(seq bigserial UNIQUE,id text PRIMARY KEY,account text NOT NULL,amount bigint NOT NULL CHECK(amount>0),currency text NOT NULL,units bigint NOT NULL CHECK(units>0));
 CREATE TABLE payments(id text PRIMARY KEY,order_id text UNIQUE REFERENCES orders(id),revision bigint NOT NULL,paid boolean NOT NULL,refunded bigint NOT NULL CHECK(refunded>=0));
@@ -89,7 +91,7 @@ export class DurableCreditFixture {
   }
   private async tx<T>(fn:(c:Client)=>Promise<T>):Promise<T>{
     const c=await this.pool.connect();
-    try{await c.query("BEGIN");await c.query("SET LOCAL search_path TO credit_fixture,pg_catalog");await c.query("SELECT id FROM mutex WHERE id=1 FOR UPDATE");
+    try{await c.query("BEGIN");await c.query("SET LOCAL search_path TO credit_fixture,pg_catalog");await c.query("UPDATE mutex SET id=1 WHERE id=1");
       const result=await fn(c);await c.query("COMMIT");return result;
     }catch(e){await c.query("ROLLBACK").catch(()=>undefined);throw e;}finally{c.release();}
   }
@@ -122,6 +124,11 @@ export class DurableCreditFixture {
   }
   async registerProcessorAttempt(order:string,intent:string,inboxOnly=false){
     await this.tx(async c=>{
+      // A pending synthetic receipt already binds the order. Only a payment from an
+      // existing processor attempt on this same order permits another attempt.
+      if((await c.query(`SELECT 1 FROM payments p WHERE p.order_id=$1 AND NOT EXISTS
+        (SELECT 1 FROM processor_attempts a WHERE a.order_id=p.order_id AND a.intent=p.id)`,[order])).rowCount)
+        throw Error("synthetic payment already bound");
       if((await c.query("SELECT 1 FROM processor_attempts WHERE order_id=$1 AND inbox_only<>$2",[order,inboxOnly])).rowCount)throw Error("mixed processor attempt mode");
       await c.query("INSERT INTO processor_attempts(intent,order_id,inbox_only) VALUES($1,$2,$3)",[intent,order,inboxOnly]);
     });
@@ -223,7 +230,7 @@ export class DurableCreditFixture {
   async abortBeforeCommit(account:string,op:string,quote:string){
     // Release a destroyed connection with an open, uncommitted transaction; PostgreSQL must roll it back.
     const c=await this.pool.connect();
-    try{await c.query("BEGIN");await c.query("SET LOCAL search_path TO credit_fixture,pg_catalog");await c.query("SELECT id FROM mutex WHERE id=1 FOR UPDATE");await this.reserveTx(c,account,op,quote,30);}
+    try{await c.query("BEGIN");await c.query("SET LOCAL search_path TO credit_fixture,pg_catalog");await c.query("UPDATE mutex SET id=1 WHERE id=1");await this.reserveTx(c,account,op,quote,30);}
     finally{c.release(true);}
   }
 }

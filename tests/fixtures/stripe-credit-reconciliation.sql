@@ -16,7 +16,7 @@ BEGIN
     OR p_refund IS NULL OR p_refund<0 OR p_refund>p_amount OR p_review IS NULL
     OR (p_paid AND (p_received<>p_amount OR p_charge IS NULL OR p_charge !~ '^ch_[a-zA-Z0-9_]{1,97}$'))
     OR (NOT p_paid AND (p_charge IS NOT NULL OR p_refund<>0 OR p_review)) THEN RAISE EXCEPTION 'invalid processor snapshot'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO a FROM processor_attempts WHERE intent=p_intent;
   IF NOT FOUND THEN RAISE EXCEPTION 'unregistered processor attempt'; END IF;
   SELECT * INTO o FROM orders WHERE id=a.order_id;
@@ -66,8 +66,11 @@ REVOKE ALL ON FUNCTION reconcile_processor_snapshot_internal(text,text,text,bigi
 CREATE FUNCTION apply_synthetic_payment(p_event text,p_payment text,p_order text,p_account text,p_currency text,p_amount bigint,p_revision bigint,p_paid boolean,p_refunded bigint) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   IF EXISTS(SELECT 1 FROM processor_attempts WHERE order_id=p_order) THEN RAISE EXCEPTION 'processor-managed order'; END IF;
+  -- The two adapters share notification and payment keys, including pending receipts.
+  -- Reserve the processor namespaces even before an intent or event is registered.
+  IF starts_with(p_event,'evt_') OR starts_with(p_payment,'pi_') THEN RAISE EXCEPTION 'reserved processor identifier'; END IF;
   PERFORM apply_verified_payment(p_event,p_payment,p_order,p_account,p_currency,p_amount,p_revision,p_paid,p_refunded);
 END $fn$;
 GRANT CREATE ON SCHEMA credit_fixture TO credit_fixture_writer_definer;

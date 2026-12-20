@@ -131,6 +131,57 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
       async()=>paid("signed","signed",{payment:"different"}))).rejects.toThrow();
     expect(await db.balance("signed")).toBe(100);
   });
+  it("refuses a stale transaction that missed a disputed capture on a sibling attempt",async()=>{
+    const order="snapshot-order";
+    await db.order(order,order,100,"USD",7);
+    await db.registerProcessorAttempt(order,"pi_snapshot_first");
+    await db.registerProcessorAttempt(order,"pi_snapshot_second");
+    const second="SELECT credit_fixture.reconcile_processor_snapshot("+
+      "'evt_snapshot_second','pi_snapshot_second','USD',100,100,true,0,'ch_snapshot_second',false) AS result";
+    await db.withFixtureRole("stripePayment",async c=>{
+      await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+      try {
+        await c.query("SELECT 1");
+        expect(await db.applyProcessorSnapshot({
+          event:"evt_snapshot_first",intent:"pi_snapshot_first",currency:"USD",amount:100,received:100,
+          paid:true,refundedMinor:0,charge:"ch_snapshot_first",review:true
+        })).toBe("manual_review");
+        await expect(c.query(second)).rejects.toMatchObject({code:"40001"});
+      } finally {
+        await c.query("ROLLBACK");
+      }
+      expect((await c.query(second)).rows[0].result).toBe("manual_review");
+    });
+    expect(await db.balance(order)).toBe(0);
+    expect(await db.journalCount(order,"grant")).toBe(0);
+  });
+  it("synthetic receipts cannot claim another order's processor payment or event IDs",async()=>{
+    const intent="pi_namespace",event="evt_namespace";
+    await db.order("ns-synthetic","ns-synthetic",500,"USD",13);
+    await db.order("ns-stripe","ns-stripe",100,"USD",17);
+    await db.registerProcessorAttempt("ns-stripe",intent,true);
+    await db.withFixtureRole("payment",async c=>{
+      const pending=(e:string,p:string)=>c.query(
+        "SELECT credit_fixture.apply_synthetic_payment($1,$2,'ns-synthetic','ns-synthetic','USD',500,1,false,0)",[e,p]);
+      await expect(pending("ns-event",intent)).rejects.toThrow(/reserved processor identifier/i);
+      await expect(pending(event,"ns-payment")).rejects.toThrow(/reserved processor identifier/i);
+    });
+    expect(await acceptStripeNotice(stripeEvent(event,intent),stripeSecret,stripeNow,db)).toBe("queued");
+    expect(await processStripeInboxOnce(db,async()=>stripeSnapshot(intent),()=>stripeNow)).toBe("granted");
+    expect(await db.balance("ns-stripe")).toBe(17);
+    expect(await db.balance("ns-synthetic")).toBe(0);
+    await db.registerProcessorAttempt("ns-stripe","pi_namespace_second",true);
+  });
+  it("pending and paid synthetic orders cannot switch to either processor adapter",async()=>{
+    const order="ns-bound",payment="pay-"+order;
+    await db.order(order,order,500,"USD",23);
+    await db.notice(signed({event:"ns-pending",payment}),key,now,async()=>paid(order,order,{paid:false}));
+    await expect(db.registerProcessorAttempt(order,"pi_bound_pending")).rejects.toThrow(/synthetic payment already bound/i);
+    await db.notice(signed({event:"ns-paid",payment}),key,now,async()=>paid(order,order,{revision:2}));
+    await expect(db.registerProcessorAttempt(order,"pi_bound_paid",true)).rejects.toThrow(/synthetic payment already bound/i);
+    expect(await db.balance(order)).toBe(23);
+    expect(await db.journalCount(order,"grant")).toBe(1);
+  });
   it("restricted buyer and owner DB roles see only their authorized projections, not raw ledger or mutations",async()=>{
     await fund("role-buyer",100); await fund("role-other",73);
     await db.provider("role-pool",100);

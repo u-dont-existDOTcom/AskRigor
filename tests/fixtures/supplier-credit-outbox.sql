@@ -16,14 +16,14 @@ REVOKE EXECUTE ON FUNCTION worker_claim_internal(text,text),worker_finish_intern
 CREATE FUNCTION worker_claim(p_account text,p_op text) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   IF EXISTS(SELECT 1 FROM supplier_outbox WHERE op=p_op) THEN RAISE EXCEPTION 'managed supplier outbox'; END IF;
   RETURN worker_claim_internal(p_account,p_op);
 END $fn$;
 CREATE FUNCTION worker_finish(p_account text,p_op text,p_usable boolean,p_actual jsonb) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   IF EXISTS(SELECT 1 FROM supplier_outbox WHERE op=p_op) THEN RAISE EXCEPTION 'managed supplier outbox'; END IF;
   PERFORM worker_finish_internal(p_account,p_op,p_usable,p_actual);
 END $fn$;
@@ -36,7 +36,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE result text;
 BEGIN
   PERFORM supplier_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   result:=reserve_internal(p_account,p_op,p_quote,p_price);
   IF result='duplicate' THEN
     IF NOT EXISTS(SELECT 1 FROM supplier_outbox WHERE op=p_op) THEN RAISE EXCEPTION 'legacy operation cannot change mode'; END IF;
@@ -54,7 +54,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE j supplier_outbox%ROWTYPE; o ops%ROWTYPE; may_send boolean;
 BEGIN
   PERFORM supplier_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   LOOP
     SELECT s.* INTO j FROM supplier_outbox s
       WHERE (p_op IS NULL OR s.op=p_op) AND p_now>=s.updated_at
@@ -85,7 +85,7 @@ DECLARE j supplier_outbox%ROWTYPE; o ops%ROWTYPE; next_state text;
 BEGIN
   PERFORM supplier_tick(p_now);
   IF p_reason IS NULL OR p_reason NOT IN ('unknown_receipt','lookup_unavailable','invalid_receipt','apply_rejected') THEN RAISE EXCEPTION 'invalid reason'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO j FROM supplier_outbox WHERE op=p_op;
   IF NOT FOUND OR j.state<>'leased' OR p_generation IS DISTINCT FROM j.generation OR p_now<j.updated_at OR p_now>=j.lease_until THEN RETURN 'stale'; END IF;
   next_state:=CASE WHEN j.tries>=3 THEN 'review' ELSE 'retry' END;
@@ -101,7 +101,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE j supplier_outbox%ROWTYPE; o ops%ROWTYPE;
 BEGIN
   PERFORM supplier_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO j FROM supplier_outbox WHERE op=p_op;
   IF NOT FOUND OR j.state<>'leased' OR p_generation IS DISTINCT FROM j.generation OR p_now<j.updated_at OR p_now>=j.lease_until THEN RETURN 'stale'; END IF;
   IF p_key IS DISTINCT FROM j.dispatch_key OR p_receipt IS NULL OR p_receipt !~ '^[a-zA-Z0-9_-]{1,100}$' THEN RAISE EXCEPTION 'supplier receipt binding'; END IF;
@@ -130,7 +130,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE j supplier_outbox%ROWTYPE; o ops%ROWTYPE;
 BEGIN
   PERFORM supplier_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO j FROM supplier_outbox WHERE op=p_op;
   IF NOT FOUND OR j.state<>'review' OR p_now<j.updated_at THEN RETURN 'not_reviewable'; END IF;
   SELECT * INTO STRICT o FROM ops WHERE id=p_op;

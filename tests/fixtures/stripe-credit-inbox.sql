@@ -31,7 +31,7 @@ BEGIN
      OR (p_kind<>'charge.refunded' AND p_hint_minor IS NOT NULL)
      OR (p_kind LIKE 'refund.%' AND (p_hint_status IS NULL OR p_hint_status NOT IN ('pending','requires_action','succeeded','failed','canceled')))
      OR (p_kind NOT LIKE 'refund.%' AND p_hint_status IS NOT NULL) THEN RAISE EXCEPTION 'invalid refund receipt hint'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   IF NOT EXISTS(SELECT 1 FROM processor_attempts WHERE intent=p_intent AND inbox_only) THEN RAISE EXCEPTION 'unregistered inbox attempt'; END IF;
   SELECT * INTO old FROM processor_inbox WHERE event=p_event;
   IF FOUND THEN
@@ -49,7 +49,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE job processor_inbox%ROWTYPE;
 BEGIN
   PERFORM inbox_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   -- Exhausted crashed leases enter the same durable attention queue as explicit errors.
   FOR job IN SELECT * FROM processor_inbox i WHERE i.state='leased' AND i.lease_until<=p_now AND i.tries>=3 LOOP
     UPDATE processor_inbox i SET state='manual_review',reason='lease_expired',lease_until=NULL,updated_at=p_now WHERE i.event=job.event;
@@ -71,7 +71,7 @@ DECLARE job processor_inbox%ROWTYPE; next_state text;
 BEGIN
   PERFORM inbox_tick(p_now);
   IF p_reason IS NULL OR p_reason NOT IN ('lookup_unavailable','invalid_receipt','awaiting_canonical','apply_rejected') THEN RAISE EXCEPTION 'invalid failure classification'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO job FROM processor_inbox WHERE event=p_event;
   IF NOT FOUND OR job.state<>'leased' OR job.generation IS DISTINCT FROM p_generation OR p_now<job.updated_at OR p_now>=job.lease_until THEN RETURN 'lease_lost'; END IF;
   next_state:=CASE WHEN job.tries>=3 THEN 'manual_review' ELSE 'retry' END;
@@ -85,7 +85,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE job processor_inbox%ROWTYPE; disposition text; next_state text; why text;
 BEGIN
   PERFORM inbox_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO job FROM processor_inbox WHERE event=p_event;
   IF NOT FOUND OR job.state<>'leased' OR job.generation IS DISTINCT FROM p_generation OR p_now<job.updated_at OR p_now>=job.lease_until THEN RETURN 'lease_lost'; END IF;
   IF job.intent IS DISTINCT FROM p_intent THEN RAISE EXCEPTION 'attempt binding mismatch'; END IF;
@@ -123,7 +123,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE job processor_inbox%ROWTYPE;
 BEGIN
   PERFORM inbox_tick(p_now);
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO job FROM processor_inbox WHERE event=p_event;
   IF NOT FOUND OR job.state<>'manual_review' OR job.reason NOT IN ('lookup_unavailable','invalid_receipt','awaiting_canonical','apply_rejected','lease_expired') OR p_now<job.updated_at THEN RETURN 'not_reviewable'; END IF;
   UPDATE processor_inbox SET state='queued',tries=0,due_at=p_now,reason=NULL,result=NULL,updated_at=p_now WHERE event=p_event;
@@ -135,7 +135,7 @@ END $fn$;
 CREATE FUNCTION reconcile_processor_snapshot(p_event text,p_intent text,p_currency text,p_amount bigint,p_received bigint,p_paid boolean,p_refund bigint,p_charge text,p_review boolean) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   IF EXISTS(SELECT 1 FROM processor_attempts WHERE order_id=(SELECT order_id FROM processor_attempts WHERE intent=p_intent) AND inbox_only) OR EXISTS(SELECT 1 FROM processor_inbox WHERE event=p_event) THEN RAISE EXCEPTION 'inbox-managed attempt'; END IF;
   RETURN reconcile_processor_snapshot_internal(p_event,p_intent,p_currency,p_amount,p_received,p_paid,p_refund,p_charge,p_review);
 END $fn$;

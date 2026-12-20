@@ -16,7 +16,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE q quotes%ROWTYPE; old ops%ROWTYPE; l record; h record; pool providers%ROWTYPE;
   needed bigint:=p_price; take bigint; allocation jsonb:='[]';
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO q FROM quotes WHERE id=p_quote;
   IF NOT FOUND OR p_price IS NULL OR p_price<1 OR p_price>9007199254740991 OR q.units<>p_price OR p_op IS NULL OR p_op !~ '^[a-zA-Z0-9_-]{1,100}$' OR p_account IS NULL THEN RAISE EXCEPTION 'quote mismatch'; END IF;
   SELECT * INTO old FROM ops WHERE id=p_op;
@@ -51,7 +51,7 @@ CREATE FUNCTION abandon_internal(p_account text,p_op text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 DECLARE o ops%ROWTYPE; h record;
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO o FROM ops WHERE id=p_op AND account=p_account;
   IF NOT FOUND THEN RAISE EXCEPTION 'invalid operation'; END IF;
   IF o.closed OR o.abandoned THEN RETURN; END IF;
@@ -85,7 +85,7 @@ CREATE FUNCTION worker_claim(p_account text,p_op text) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_temp AS $fn$
 DECLARE o ops%ROWTYPE;
 BEGIN
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO o FROM ops WHERE id=p_op AND account=p_account;
   IF NOT FOUND THEN RAISE EXCEPTION 'invalid operation'; END IF;
   IF o.dispatched OR o.abandoned OR o.closed THEN RETURN false; END IF;
@@ -99,7 +99,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE o ops%ROWTYPE; h record; pool providers%ROWTYPE; val numeric;
 BEGIN
   IF p_usable IS NULL OR p_actual IS NULL OR jsonb_typeof(p_actual)<>'object' OR p_actual='{}'::jsonb THEN RAISE EXCEPTION 'invalid settlement'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO o FROM ops WHERE id=p_op AND account=p_account;
   IF NOT FOUND THEN RAISE EXCEPTION 'invalid operation'; END IF;
   IF o.closed THEN
@@ -127,7 +127,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,credit_fixture,pg_t
 DECLARE ord orders%ROWTYPE; prior payments%ROWTYPE; prior_event text; affected record; has_prior boolean;
 BEGIN
   IF p_event IS NULL OR p_event !~ '^[a-zA-Z0-9_-]{1,100}$' OR p_payment IS NULL OR p_payment !~ '^[a-zA-Z0-9_-]{1,100}$' OR p_order IS NULL OR p_account IS NULL OR p_currency IS NULL OR p_amount IS NULL OR p_amount<1 OR p_amount>9007199254740991 OR p_revision IS NULL OR p_revision<1 OR p_revision>9007199254740991 OR p_paid IS NULL OR p_refunded IS NULL OR p_refunded<0 OR (NOT p_paid AND p_refunded<>0) THEN RAISE EXCEPTION 'canonical data rejected'; END IF;
-  PERFORM id FROM mutex WHERE id=1 FOR UPDATE;
+  UPDATE mutex SET id=1 WHERE id=1;
   SELECT * INTO ord FROM orders WHERE id=p_order;
   IF NOT FOUND OR ord.account<>p_account OR ord.currency<>p_currency OR ord.amount<>p_amount OR p_refunded>ord.units THEN RAISE EXCEPTION 'order mismatch'; END IF;
   SELECT payment INTO prior_event FROM notifications WHERE id=p_event;
