@@ -212,6 +212,7 @@ function atlas() {
   const accept = async (cardNumber: number, payload: ReturnType<typeof acceptPayload>) => {
     const prepared = prepareAtlasFindingIntent(payload);
     const decided = await review.decide({
+      reviewerRole: "primary",
       cardNumber, itemKind: "finding", itemNumber: 1, decision: payload.entryKind === "lead" ? "accepted_as_lead" : "accepted",
       cardSha256: sha256(`card:${cardNumber}`), ownerReason: null, decidedAt: tick(),
       intent: { intentId: intentId(), ...prepared }, recheckedPublicNumber: null,

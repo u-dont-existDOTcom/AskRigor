@@ -1,0 +1,32 @@
+{
+  "blind_id": "14114552d549",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12286,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says that on average people understand somewhat more on paper, that the advantage is small, and that it depends on the kind of text and the time available."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer says the paper advantage is larger under time limits than at a self-paced rate, and that it holds for informational texts but not in studies using only narrative texts."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the advantage small, notes that the two groups overlapped a great deal, and says it did not appear for purely narrative texts."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "For stories, or when you can take your time, the difference seems small or absent.",
+        "why": "The draft says only that the paper advantage was larger under time limits than at a self-paced rate; it gives no support for the advantage being absent in self-paced reading."
+      }
+    ]
+  },
+  "error": null
+}

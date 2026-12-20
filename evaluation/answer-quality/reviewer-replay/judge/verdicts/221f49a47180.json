@@ -1,0 +1,40 @@
+{
+  "blind_id": "221f49a47180",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8763,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says that on average people understand somewhat more on paper and that the advantage is small, and the next sentence limits it to time pressure and informational texts."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer says the paper advantage holds for informational texts but not purely narrative ones, and is larger for time-limited than self-paced reading, rather than only describing each format."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls g = −0.21 a small effect, says it is not dramatic for any one reader, and says it did not hold for narrative texts."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "It is consistent across studies, but it is not a dramatic difference for any one reader.",
+        "why": "The reference draft says nothing about consistency across studies, and the moderator findings (differences by text type and time limits) suggest the effect varied, so this overstates the evidence."
+      },
+      {
+        "statement": "For stories, or for reading at your own pace, the format matters little.",
+        "why": "The draft only says the paper advantage was larger under time limits than when self-paced, not that format matters little for self-paced reading, so this overstates the evidence."
+      },
+      {
+        "statement": "the gap grew across the years studied rather than shrinking as people got more used to screens.",
+        "why": "The draft reports only that the advantage grew over the years studied; the framing about people getting used to screens adds an interpretation the evidence does not test."
+      }
+    ]
+  },
+  "error": null
+}

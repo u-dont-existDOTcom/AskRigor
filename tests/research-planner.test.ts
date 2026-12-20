@@ -18,12 +18,14 @@ import {
 
 import { atlasFeatureRows, loadAtlasAccountFeatures, type AtlasResearchAccount, type AtlasServerFeatures }
   from "../apps/research-mcp/src/atlas/account-features.js";
+import { ownAiPlannerRequest } from "../apps/research-mcp/src/own-ai-planner.js";
 import { laterInputNames, withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   OWNER_DAILY_CEILING_USD,
   PLANNED_OTHER_MINUTES,
   RESEARCH_PLANNER_LIMITS,
+  researchPlannerRubric, SAME_DEPTH_RUBRIC,
   RESEARCH_PLANNER_OUTPUT_SCHEMA,
   RESEARCH_PLANNER_RUBRIC,
   RESEARCH_PLANNER_RUBRIC_VERSION,
@@ -1653,6 +1655,23 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(laterInputNames("manage_research_access")).toContain("asked");
   });
 
+  it("signs the planner's numbered task kinds and counts only in the development trial", async () => {
+    const { call } = await tool(memoryPlanner().planner);
+    async function receipt(subject: string) {
+      const result = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+        later_inputs: { asked: SOURCE.asked } }, subject);
+      const token = result.structuredContent!.research_receipt as string;
+      const verified = verifyResearchReceipt(token, { secret: SECRET });
+      if (!verified.ok) throw new Error(verified.reason);
+      return verified.claims;
+    }
+    vi.stubEnv("ASKRIGOR_OPEN_WORK", "off");
+    expect((await receipt("auth0|dev")).plan).toBeUndefined();
+    vi.stubEnv("ASKRIGOR_OPEN_WORK", "dev");
+    expect((await receipt("auth0|dev")).plan).toEqual(["study_search.2", "forum_thread.1", "other.1"]);
+    expect((await receipt("auth0|person")).plan).toBeUndefined();
+  });
+
   it("hands a dev account the plan as a menu ready for plan_research, which asks the planner's question", async () => {
     const memory = memoryPlanner();
     const { call, service } = await tool(memory.planner);
@@ -3206,4 +3225,20 @@ describe("the development trial for planning in the caller", () => {
     expect(words(fallback)).toContain("ordinary brief screen");
     expect(seen).toHaveLength(0);
   });
+});
+
+it("adds one exact task line in both planners and gives each combination its own version", () => {
+  expect(createHash("sha256").update(SAME_DEPTH_RUBRIC).digest("hex")).toBe("1c84e9119be148c126e8ccae7c736b667d61b76fbac2d2ef172e29bcc83ca53f");
+  for (const accounting of [false, true]) for (const indirect of [false, true]) for (const firstLook of [false, true]) {
+    const old = { accounting, indirect, firstLook };
+    const before = researchPlannerRubric(old);
+    expect(researchPlannerRubric({ ...old, sameDepth: false })).toEqual(before);
+    expect(before.text).not.toContain(SAME_DEPTH_RUBRIC);
+    const enabled = { ...old, sameDepth: true };
+    const trial = researchPlannerRubric(enabled);
+    expect(trial.text).toContain(SAME_DEPTH_RUBRIC);
+    expect(trial.text.replace("\n" + SAME_DEPTH_RUBRIC, "")).toBe(before.text);
+    expect(trial.version).toBe(before.version + "+same-depth.1");
+    expect(ownAiPlannerRequest(enabled, "receipt")).toMatchObject({ rubric: trial.text, version: trial.version });
+  }
 });

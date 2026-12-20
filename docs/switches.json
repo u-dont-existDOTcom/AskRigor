@@ -7,11 +7,30 @@
     "code: cite file#symbol for the setting, function or check. Cite decisions by area file and stable ID, and records by heading or explicit anchor. Keep these names when moving text."
   ],
   "as_of": {
-    "main": "9012995d",
-    "newest_release_record": "docs/audits/2026-12-13-research-record-and-reviewer-production-release.md",
-    "written": "2026-12-13, after the 13 Dec release"
+    "main": "3fca76b5",
+    "newest_release_record": "docs/audits/2026-12-18-owner-answer-537a-production-release.md",
+    "written": "2026-12-18, after the 18 Dec release"
   },
   "switches": [
+    {
+      "id": "lean-chatgpt",
+      "setting": "ASKRIGOR_LEAN_CHATGPT",
+      "modes": ["dev"],
+      "who": "dev",
+      "gates": "The separate /mcp/lean connector serves short descriptions to verified dev accounts.",
+      "owner_answer": "W40, 15 Dec 2026; owner answer 537 3a, 18 Dec 2026: open it for the owner's development accounts, for the blind comparison (docs/design-decisions/releases.md#lean-chatgpt)",
+      "since": "docs/audits/2026-12-18-owner-answer-537a-production-release.md#deployed-settings",
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "The owner adds a second AskRigor connector at https://mcp.askrigor.com/mcp/lean in his ChatGPT, signed in with his development account; then compare the same questions blind in both ChatGPT connections, including first-call errors and total cost (docs/audits/2026-12-18-owner-answer-537a-production-release.md#follow-ups).",
+      "next_step_due": null,
+      "note": "Trial only. Unset disables the route. Released at dev on 18 Dec 2026 (owner answer 537 3a): only verified development accounts reach /mcp/lean (docs/audits/2026-12-18-owner-answer-537a-production-release.md#deployed-settings).",
+      "code": [
+        "apps/research-mcp/src/server.ts#ASKRIGOR_LEAN_CHATGPT",
+        "apps/research-mcp/src/server.ts#leanAccount",
+        "apps/research-mcp/src/lean-tool-catalog.ts#leanPublication"
+      ]
+    },
     {
       "id": "research-planner",
       "setting": "ASKRIGOR_RESEARCH_PLANNER",
@@ -129,6 +148,33 @@
         "apps/research-mcp/src/research-trial.ts#switchHolds",
         "apps/research-mcp/src/research-finalization-gate.ts#evidenceMatch",
         "apps/research-mcp/src/claim-evidence-match.ts#evidenceMatchNotes"
+      ]
+    },
+    {
+      "id": "health-declaration",
+      "setting": "ASKRIGOR_HEALTH_DECLARATION",
+      "modes": [
+        "off",
+        "trial",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "The AI declares whether this research target touches health or physical safety. A usable outside declaration at the final check omits health-only requests and keeps the six blocking checks.",
+      "owner_answer": "Owner answer 482c, 9 Dec 2026; owner answer 532 2a, 17 Dec 2026: trial on the development accounts first, then a short question about every account (docs/design-decisions/final-check.md#health-declaration)",
+      "since": "docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings",
+      "finished": "untested",
+      "paid": "no additional call",
+      "next_step": "A real try in a test window on the owner's development accounts, then the owner's short question whether it goes on for every account (docs/audits/2026-12-17-owner-answer-532a-production-release.md#follow-ups).",
+      "next_step_due": null,
+      "note": "Released at trial on 17 Dec 2026 (owner answer 532 2a): it holds only for a development account inside a test window (docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings).",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_HEALTH_DECLARATION",
+        "apps/research-mcp/src/register-tools.ts#healthDeclaration",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#healthRequest",
+        "apps/research-mcp/src/research-finalization-gate.ts#outsideHealth",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
       ]
     },
     {
@@ -256,6 +302,32 @@
       ]
     },
     {
+      "id": "same-depth",
+      "setting": "ASKRIGOR_SAME_DEPTH",
+      "modes": [
+        "off",
+        "trial",
+        "dev",
+        "on"
+      ],
+      "who": "dev",
+      "gates": "The plan covers downsides and alternatives. The final check shows how many sources on each side were read in full.",
+      "owner_answer": "Owner answer 525.6a, 15 Dec 2026; owner answer 532 1a, 17 Dec 2026: trial with the release, for the measurement (docs/design-decisions/final-check.md#same-depth)",
+      "since": "docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings",
+      "finished": "untested",
+      "paid": "no extra model calls",
+      "next_step": "Measure the trial against the two controls before a release decision.",
+      "next_step_due": null,
+      "note": "Even on is limited to development accounts. Released at trial on 17 Dec 2026 (owner answer 532 1a): it holds only for a development account inside a test window (docs/audits/2026-12-17-owner-answer-532a-production-release.md#deployed-settings).",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_SAME_DEPTH",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState",
+        "apps/research-mcp/src/research-trial.ts#switchHolds"
+      ]
+    },
+    {
       "id": "plan-indirect",
       "setting": "ASKRIGOR_PLAN_INDIRECT",
       "modes": [
@@ -303,6 +375,23 @@
         "apps/research-mcp/src/research-contributor-access-tool.ts#firstLook",
         "apps/research-mcp/src/research-contributor-access-tool.ts#firstLookLine",
         "apps/research-mcp/src/register-tools.ts#firstLookEnabledFromEnv"
+      ]
+    },
+    {
+      "id": "decision-map",
+      "setting": "ASKRIGOR_DECISION_MAP",
+      "modes": ["off", "dev"],
+      "who": "dev",
+      "gates": "An ordinary validated audit result tells the AI that material analysis choices can be mapped; routine audits need no map.",
+      "owner_answer": "Owner, 8 Dec 2026: “yes draft branch is good then i will have claude review and merge” (docs/design-decisions/research.md#analysis-decision-maps); draft and paired development trial only.",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Compare otherwise identical development calls with the invitation on and off before deciding whether to release.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_DECISION_MAP",
+        "apps/research-mcp/src/register-tools.ts#decisionMapForCall"
       ]
     },
     {
@@ -416,6 +505,33 @@
         "apps/research-mcp/src/register-tools.ts#senseCheckFor",
         "apps/research-mcp/src/register-tools.ts#senseCheckHoldsFor",
         "apps/research-mcp/src/research-contributor-access-tool.ts#senseCheckFor"
+      ]
+    },
+    {
+      "id": "table-facts",
+      "setting": "ASKRIGOR_TABLE_FACTS",
+      "modes": [
+        "off",
+        "trial",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "AskRigor warns when a printed percentage disagrees with its count and computes other figures when the AI names the cells and declares their roles.",
+      "owner_answer": "Owner answer 516a, 12 Dec 2026 (docs/design-decisions/research.md#table-facts)",
+      "since": null,
+      "finished": "no",
+      "paid": "no",
+      "next_step": "Review the named-cell build and its reading-result sizes before a development-account trial.",
+      "next_step_due": null,
+      "note": "Draft. The switch defaults to off. The cell index expires with the document handle.",
+      "code": [
+        "apps/research-mcp/src/config.ts#ASKRIGOR_TABLE_FACTS",
+        "apps/research-mcp/src/register-tools.ts#tableFactsSwitchOn",
+        "apps/research-mcp/src/register-tools.ts#tableFactsFor",
+        "apps/research-mcp/src/register-tools.ts#switchHoldsFor",
+        "apps/research-mcp/src/research-trial.ts#switchHolds",
+        "apps/research-mcp/src/research-trial.ts#switchWords",
+        "apps/research-mcp/src/research-trial.ts#researchTrialState"
       ]
     },
     {
@@ -776,13 +892,13 @@
       ],
       "who": "everyone_by_setting",
       "gates": "A saved finding that passed AskRigor's checks shows on the Atlas pages at once, labelled \"Not checked by supervisors yet\", except a finding the final check tied to a safety claim the answer declared, and every finding of a card whose tie can't be told, which wait for the daily quick-answer test.",
-      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions/atlas.md#publish-checked-findings); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim (docs/design-decisions/atlas.md#safety-claim-quote-check)",
-      "since": null,
+      "owner_answer": "The owner, 17 Nov 2026 (docs/design-decisions/atlas.md#publish-checked-findings); owner answer 490a with 2b, 10 Dec 2026, for a finding tied to a declared safety claim, and owner answer 525.1a, 15 Dec 2026, for a card whose final check sends no safety list (docs/design-decisions/atlas.md#safety-claim-quote-check)",
+      "since": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#deployed-settings",
       "finished": "yes",
       "paid": "no",
-      "next_step": "A release turns it on in runtime.env; the owner's answer of 10 Dec 2026 switches it on with the next release (docs/design-decisions/atlas.md#safety-claim-quote-check).",
+      "next_step": "Check the first real save by a free contributor account that is not a development account: its passing findings show at once, while a safety-claim finding, and every finding of a card with no safety list, wait for the daily test (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#follow-ups).",
       "next_step_due": null,
-      "note": "Records since 21 Nov read it as not set (docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md#settings-after-release). Not yet asked of the owner: whether a card whose answer sends no safety list waits, as built, or shows at once (docs/design-decisions/atlas.md#safety-claim-quote-check). The 13 Dec 2026 release left it unset (docs/audits/2026-12-13-research-record-and-reviewer-production-release.md#deployed-settings).",
+      "note": "Switched on for everyone on 15 Dec 2026 (owner answer 525.1a), on the running build; not yet observed on a real save. A development account's save can't show it: those cards publish nothing until an owner reviewer accepts or edits them (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#acceptance).",
       "code": [
         "apps/research-mcp/src/config.ts#ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS",
         "apps/research-mcp/src/findings/runtime.ts#atlasShowSavedFindingsFromEnv",
@@ -1234,12 +1350,12 @@
       "who": "everyone_by_setting",
       "gates": "Discovery results for an active account on /mcp and /mcp/claude open with a reminder to call inspect when the account's call record holds no inspect in the last hour.",
       "owner_answer": "Owner answer 472a, 5 Dec 2026 (docs/design-decisions/releases.md#tool-description-safety-review)",
-      "since": null,
+      "since": "docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#deployed-settings",
       "finished": "untested",
       "paid": "no",
-      "next_step": null,
+      "next_step": "Check that the reminder opens a search result in a real ChatGPT research run that skips inspect (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#follow-ups).",
       "next_step_due": null,
-      "note": "Left unset by the 13 Dec 2026 release, whose question did not name it; the production runbook sets it to enabled (infra/living-evidence-production/README.md#inspect-reminder), so it goes into a later release that names it to the owner.",
+      "note": "Switched on for everyone on 15 Dec 2026 (owner answer 525.1a). The release's search through Claude Code's AskRigor connector, on the owner's development account, returned the inspect_reminder field; that client doesn't show the result text, and no ChatGPT chat has shown it yet (docs/audits/2026-12-15-owner-answer-525-1a-settings-production-release.md#acceptance).",
       "code": [
         "apps/research-mcp/src/research-call-recording.ts#ASKRIGOR_INSPECT_REMINDER"
       ]
@@ -1264,6 +1380,29 @@
         "apps/research-mcp/src/research-contributor-access-tool.ts#reviewAccess",
         "apps/research-mcp/src/research-contributor-access-tool.ts#roleMessage",
         "apps/research-mcp/src/research-contributor-access-tool.ts#developerAccount"
+      ]
+    },
+    {
+      "id": "open-work",
+      "setting": "ASKRIGOR_OPEN_WORK",
+      "modes": [
+        "off",
+        "dev"
+      ],
+      "who": "dev",
+      "gates": "A passing final check can list unfinished research tasks, repeated notes and earlier findings to review.",
+      "owner_answer": "Owner decision of 2 Dec 2026 (docs/design-decisions/final-check.md#open-work)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Test whether an AI acts on the list in development chats before deciding on release.",
+      "next_step_due": null,
+      "code": [
+        "apps/research-mcp/src/open-work.ts#ASKRIGOR_OPEN_WORK",
+        "apps/research-mcp/src/open-work.ts#openWorkFor",
+        "apps/research-mcp/src/research-contributor-access-tool.ts#openWorkFor",
+        "apps/research-mcp/src/register-tools.ts#openWorkFor",
+        "apps/research-mcp/src/research-finalization-gate.ts#openWorkList"
       ]
     }
   ],

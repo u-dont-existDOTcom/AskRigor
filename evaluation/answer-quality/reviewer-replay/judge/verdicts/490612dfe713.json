@@ -1,0 +1,32 @@
+{
+  "blind_id": "490612dfe713",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8071,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says the typical patterns differ a little and some signs are more common with a bleed, but that they overlap too much to identify the type in one person."
+    },
+    "structure": {
+      "pass": true,
+      "why": "Shared signs and hemorrhage-associated features are listed in separate sections before the per-type background section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It states that only a CT or MRI scan can tell the types apart and urges immediate emergency care whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (likelihood ratio 6.2)",
+        "why": "The draft gives the 6.2 likelihood ratio for coma only, so applying it to reduced consciousness in general overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

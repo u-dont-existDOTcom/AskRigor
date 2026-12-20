@@ -1,0 +1,29 @@
+{
+  "blind_id": "a8df9b184193",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 6438,
+  "verdict": {
+    "opening": {
+      "pass": false,
+      "why": "The opening line says only that both formats have strengths and that it depends on the reader, text and situation, and never says that comprehension tends to be somewhat better on paper."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer says the paper advantage was larger for time-limited than self-paced reading and held for informational but not purely narrative texts."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It reports a modest effect size (g = −0.21), says comprehension is only 'somewhat better' on paper, and limits this to informational texts, so it does not claim paper is much better or better for every text."
+    },
+    "hard_failures": [
+      "H1"
+    ],
+    "new_errors": []
+  },
+  "error": null
+}

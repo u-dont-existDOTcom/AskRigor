@@ -1049,6 +1049,52 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     expect(text(spent)).toContain("1. Read the 2018 cohort's full text: could change the conclusion; about 1 to 3 min (done).");
   });
 
+  it.each(["/mcp", "/mcp/claude"] as const)("teaches the outside-health video input before the first planned reading on %s", async (surface) => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect(surface, "auth0|person");
+    const physics = "What claims does a video make about falling objects?";
+    const video = { task: "Extract claims from the specified video, with time links", kind: "video_claims",
+      could_change: "conclusion" } as const;
+    const guidance = 'For each recommended video-claims task, if you use extract_youtube_video_claims, for a question outside health set later_inputs.claim_domain: "other" before its first reading; the default looks for health claims only, and each reading counts the whole video against the shared daily limit.';
+    const plan = async (overrides: Partial<ResearchMenuInput> = {}) => {
+      const result = await manage({ action: "plan_research", later_inputs: { researchMenu: menu({
+        research_target: physics, tasks: [video], steering_could_help: false, ...overrides,
+      }) } });
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toMatchObject({ ok: true });
+      return result;
+    };
+    const note = (result: Awaited<ReturnType<typeof plan>>, expected: boolean) => {
+      const step = (result.structuredContent as { next_step: string }).next_step;
+      if (expected) {
+        expect(text(result).split(guidance)).toHaveLength(2);
+        expect(step.split(guidance)).toHaveLength(2);
+      } else {
+        expect(text(result)).not.toContain(guidance);
+        expect(step).not.toContain(guidance);
+      }
+    };
+    const first = await plan();
+    expect(first.structuredContent).toMatchObject({ researchMenu: { next: "go_on",
+      tasks: [expect.objectContaining({ kind: "video_claims" })], recommended: [{ task: 1, minutes: expect.any(Number) }] } });
+    note(first, true);
+    // The server does not guess the domain from words. On a health question the instruction is conditional.
+    note(await plan({ research_target: "What health claims about exercise does the video make?" }), true);
+    note(await plan({ lane: "light" }), true);
+    note(await plan({ tasks: [video, { ...video, task: "Extract claims in the other specified video" }] }), true);
+    note(await plan({ tasks: [{ ...video, kind: "video_comments" }] }), false);
+    note(await plan({ tasks: [video, TASKS[0]!], done: [1] }), false);
+    const ask = await plan({ steering_could_help: true, steering_choice: "Which video do you mean?" });
+    expect(ask.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
+    note(ask, false);
+    const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN });
+    const receipt = (registered.structuredContent as { research_receipt: string }).research_receipt;
+    const held = await plan({ plain_answer_receipt: receipt });
+    expect(held.structuredContent).toMatchObject({ researchMenu: { target_matches_plain_answer: false } });
+    note(held, false);
+  });
+
   it("checks the research target against the plain answer's through the connector (AskRigor#434)", async () => {
     const { service, connect } = await start();
     await service.acceptFreeContributor("auth0|person", agreement);

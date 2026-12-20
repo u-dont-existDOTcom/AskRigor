@@ -500,6 +500,18 @@ export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_M
   return mode === "on" ? "off" : mode;
 }
 
+/**
+ * W48 table facts: ASKRIGOR_TABLE_FACTS, off (the default, and any other value), trial or dev (research-trial.ts). Where it
+ * holds for the caller's account at acquisition, acquire_open_full_text reads the tables of a JATS or admitted HTML full
+ * text. The result indexes cells, warns on a disagreeing printed percentage and computes explicitly requested figures.
+ * Continuation uses the acquired index while the switch is enabled (docs/table-facts.md). "on" acts as off.
+ * The cell index expires with the document handle.
+ */
+export function tableFactsModeFromEnv(value = process.env.ASKRIGOR_TABLE_FACTS): ResearchSwitchMode {
+  const mode = researchSwitchMode(value);
+  return mode === "on" ? "off" : mode;
+}
+
 export type GeminiFinalCheckMode = ResearchSwitchMode;
 
 export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {
@@ -512,6 +524,20 @@ export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_
  * and says how, and shows the paper's sentence AskRigor finds, or says the AI says it (closing-comparison.ts).
  */
 export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSING_COMPARISON): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/** Optional decision-map invitation, only for development accounts during the paired trial. */
+export function decisionMapModeFromEnv(value = process.env.ASKRIGOR_DECISION_MAP): "off" | "dev" {
+  return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
+/**
+ * Owner answer 482c: ASKRIGOR_HEALTH_DECLARATION, off (the default, and any other value), trial, dev or on
+ * (research-trial.ts). Where it holds, inspect asks whether the research target touches health or safety, and the
+ * final check asks research declared outside them for no health-only declarations (health-declaration.ts).
+ */
+export function healthDeclarationModeFromEnv(value = process.env.ASKRIGOR_HEALTH_DECLARATION): ResearchSwitchMode {
   return researchSwitchMode(value);
 }
 
@@ -637,3 +663,8 @@ export const HEALTH_PAYLOAD = {
   service: SERVICE_NAME,
   version: SERVICE_VERSION
 } as const;
+
+/** Owner answer 525.6a. Even "on" is limited to development accounts by switchHoldsFor. */
+export function sameDepthModeFromEnv(value = process.env.ASKRIGOR_SAME_DEPTH): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}

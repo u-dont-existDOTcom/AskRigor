@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 
 import { okEnvelope } from "@askrigor/contracts";
-import { sha256, type AnalysisReuseCandidate } from "@askrigor/evidence-repository";
+import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, sha256, type AnalysisReuseCandidate } from "@askrigor/evidence-repository";
 import { getProtocolManifest } from "@askrigor/protocol";
 import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -51,14 +51,27 @@ afterAll(() => {
   delete process.env.ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL;
 });
 
-function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude") {
+function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude",
+  service?: ResearchContributorAccessService, subject?: string) {
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({
-    registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
-      handlers.set(name, execute);
+    registerTool: (name: string, config: { outputSchema?: { parse: (value: unknown) => unknown } }, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
+      handlers.set(name, async (input, extra) => {
+        const result = await execute(input, extra);
+        // Match the server's strict runtime check.
+        // Runtime-only result field: the published output schemas accept later fields, so the tool list need not change.
+        if (result.structuredContent?.full_text_guidance !== undefined) {
+          expect(config.outputSchema?.parse(result.structuredContent)).toHaveProperty("full_text_guidance", result.structuredContent.full_text_guidance);
+        }
+        return result;
+      });
     },
-  } as unknown as McpServer, { findingsLibrary: false, mcpSurface: surface });
-  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, {});
+  } as unknown as McpServer, { findingsLibrary: false, mcpSurface: surface,
+    ...(service === undefined ? {} : { researchContributorAccessService: service }) });
+  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, subject === undefined ? {} : {
+    authInfo: { token: "invented", clientId: "invented", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } }
+  });
 }
 
 function acquisition(index: AuditableDocumentIndex) {
@@ -103,6 +116,30 @@ const receiptOf = (result: CallToolResult) => {
   if (!verified.ok) throw new Error("receipt did not verify");
   return { token: token!, verified };
 };
+
+it("invites an optional decision map only on the development switch and supported client", async () => {
+  const index = inventedIndex({ text: "An invented study with a choice of analysis." });
+  acquire.mockResolvedValue(acquisition(index));
+  const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: new TextEncoder().encode("invented-decision-map-identity-secret") });
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|dev"));
+  for (const [mode, subject, surface, invited] of [
+    ["off", "auth0|dev", "/mcp/claude", false],
+    ["dev", "auth0|dev", "/mcp/claude", true],
+    ["dev", "auth0|person", "/mcp/claude", false],
+    ["on", "auth0|dev", "/mcp/claude", false],
+    ["dev", "auth0|dev", "/mcp/gemini", false],
+  ] as const) {
+    vi.stubEnv("ASKRIGOR_DECISION_MAP", mode);
+    const call = tools(surface, service, subject);
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      audit: inventedAudit(index, {}), later_inputs: { findings_save: "off" } });
+    expect(validated.isError).not.toBe(true);
+    expect(JSON.stringify(validated).includes("decision_map_hint")).toBe(invited);
+    expect(JSON.stringify(validated).includes("later_inputs.audit:")).toBe(invited);
+  }
+});
 
 describe("a study audit's receipt signs what the audit marked (W49 point 3)", () => {
   it("signs lim, unc and pnd on a fresh audit, and nothing new on the full reading", async () => {
@@ -212,8 +249,12 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
         { claim: "An invented broad claim", capability: "cannot_support", reason: "Invented limit", evidence_block_ids: [] }],
     } });
     expect(review.isError).not.toBe(true);
-    const { verified } = receiptOf(review);
+    const { verified, token } = receiptOf(review);
     expect(verified.kind).toBe("review_audit");
+    const guidance = receiptReadingNote(token, SECRET);
+    expect(guidance).not.toBe("");
+    expect(review).toHaveProperty("structuredContent.full_text_guidance", `${guidance} ${STUDY_MAP_AT_AUDIT}`);
+    expect((review.content as Array<{ text: string }>)[0]!.text).toContain(guidance);
     for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
   });
 
@@ -329,6 +370,7 @@ describe("the audit result says what the audit marked, once (W49 point 4)", () =
     const limits = auditLimitsResultNote(token, SECRET, finalCheck);
     expect(limits).not.toBe("");
     expect(validated.structuredContent?.audit_limits_guidance).toBe(limits);
+    expect(validated.structuredContent?.full_text_guidance).toBe(`${reading} ${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI}`);
     expect(textOf(validated)).toBe(`validate study method audit completed. ${reading} ` +
       `${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI} ${limits}`);
     expect(textOf(validated).split(limits)).toHaveLength(2);

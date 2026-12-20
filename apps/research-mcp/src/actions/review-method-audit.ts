@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 
 import {
+  decisionMapEvidenceBlockIds,
+  reviewDecisionMapSchema,
+} from "@askrigor/contracts";
+import {
   auditableDocumentIndexSchema,
   jatsStudyIndexSchema,
   toAuditableDocumentIndex,
@@ -81,7 +85,7 @@ const reviewCapabilitySchema = z.object({
   }
 });
 
-export const reviewMethodAuditSubmissionSchema = z.object({
+export const reviewMethodAuditPublishedSubmissionSchema = z.object({
   source_primary_identifier: boundedText(2_048),
   source_content_sha256: z.string().regex(/^[a-f0-9]{64}$/u),
   review_type: z.enum(["systematic_review", "meta_analysis", "guideline", "other_review"]),
@@ -118,6 +122,10 @@ export const reviewMethodAuditSubmissionSchema = z.object({
       message: "must state at least one explicit review non-capability"
     });
   }
+});
+
+export const reviewMethodAuditSubmissionSchema = reviewMethodAuditPublishedSubmissionSchema.safeExtend({
+  review_decision_map: reviewDecisionMapSchema.optional()
 });
 
 export type ReviewMethodAuditSubmission = z.output<
@@ -158,6 +166,8 @@ export function validateReviewMethodAudit(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
+  // Check the map's sources without counting them as method-audit coverage.
+  verifyBlocks(decisionMapEvidenceBlockIds(submission.review_decision_map), knownBlockIds);
   const unresolved = submission.domain_findings.some((finding) =>
     finding.status === "unclear" || finding.unresolved_fields.length > 0
   );
@@ -201,12 +211,12 @@ export class ReviewAuditSourceLinkError extends Error {
 function verifyBlocks(
   blockIds: string[],
   knownBlockIds: ReadonlySet<string>,
-  citedBlockIds: Set<string>
+  citedBlockIds?: Set<string>
 ): void {
   for (const blockId of blockIds) {
     if (!knownBlockIds.has(blockId)) {
       throw new ReviewAuditSourceLinkError();
     }
-    citedBlockIds.add(blockId);
+    citedBlockIds?.add(blockId);
   }
 }

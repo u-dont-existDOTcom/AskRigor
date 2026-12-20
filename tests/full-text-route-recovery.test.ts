@@ -54,18 +54,55 @@ describe("Phase 1 full-text route recovery", () => {
   it("records exact expanded search without candidates, returning no query text", async () => {
     const result = await acquireOpenFullText({ doi: IDENTITY.doi, public_copy_search: SEARCH }, CONFIG, closedRuntime());
     expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", public_copy_search: { status: "declared", query_count: 2 } });
+    expect(result.data.access_boundary).toContain("AskRigor did not run these queries: public_copy_search only records searches you report, so this result shows neither that a web search ran nor that no public copy exists.");
+    expect(result.data.access_boundary).toContain("search the web now for the exact title and identifiers");
+    expect(result.data.access_boundary).toContain(JSON.stringify(IDENTITY.title));
+    expect(result.data.access_boundary).toContain("Pass any untried public copy to acquire_open_full_text as candidate_urls");
+    expect(result.data.access_boundary).toContain("candidate_texts");
+    expect(result.data.access_boundary).toContain('with retrieved_via "client_search_index". Give only searches actually run as public_copy_search.');
+    expect(result.data.access_boundary).toContain("If you already searched and found no untried copy, say in your answer which searches you ran and what they found.");
+    expect(result.data.document_index).toBeUndefined();
     for (const query of SEARCH.queries) expect(JSON.stringify(result)).not.toContain(query);
     expect(JSON.stringify(result)).not.toContain('"queries":');
     expect(result.data.discovery_attempts.every(({ result }) => result !== "error")).toBe(true);
     const unpaywall = await acquireUnpaywallFullText(IDENTITY.doi, CONFIG, closedRuntime().unpaywallRuntime);
     expect(unpaywall.data.acquisition_state).toBe("PRIMARY_OA_ROUTES_EXHAUSTED");
   });
+  it("guides a declared search with no known title to look up the identifier first", async () => {
+    const rt = closedRuntime(html(), { doi: IDENTITY.doi });
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi,
+      public_copy_search: { queries: [`${IDENTITY.doi} synthetic DOI lookup`, "synthetic public-copy lookup"] } }, CONFIG, rt);
+    expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", public_copy_search: { status: "declared" } });
+    expect(result.data.access_boundary).toContain("title unknown (metadata unavailable)");
+    expect(result.data.access_boundary).toContain("If the title is unknown, look it up by the available identifier first.");
+  });
+  it.each([false, true])("gives no-copy guidance for a 404 candidate only with a declared search (%s)", async (declared) => {
+    const rt = runtime("", { failure: 404 });
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi, candidate_urls: [{ url: URL }],
+      ...(declared ? { public_copy_search: SEARCH } : {}) }, CONFIG, rt);
+    expect(result.data).toMatchObject({ acquisition_state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH", candidates: [{ state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }] });
+    expect(result.data.access_boundary!.includes("AskRigor did not run these queries")).toBe(declared);
+  });
+  it.each([403, 503])("gives no search guidance when a declared search's copy answers HTTP %i", async (status) => {
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi, candidate_urls: [{ url: URL }], public_copy_search: SEARCH },
+      CONFIG, runtime("", { failure: status }));
+    expect(result.data).toMatchObject({ public_copy_search: { status: "declared" },
+      acquisition_state: status === 403 ? "CANDIDATE_FOUND_FETCH_BLOCKED" : "PROVIDER_UNAVAILABLE" });
+    expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
+  });
   it.each(["doi", "title"] as const)("reports a declaration missing the exact %s without echoing queries", async (missing) => {
     const queries = SEARCH.queries.map((query, n) => n === (missing === "doi" ? 0 : 1) ? "synthetic query lacking identifier" : query);
     const result = await acquireOpenFullText({ doi: IDENTITY.doi, public_copy_search: { queries } }, CONFIG, closedRuntime());
     expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED", public_copy_search: { status: "missing_exact_identifiers", missing: [missing], query_count: 2 } });
     expect(result.data.access_boundary).toContain(`lack the exact ${missing}`);
+    expect(result.data.access_boundary).not.toContain("AskRigor did not run these queries");
+    expect(result.data.access_boundary).toContain("public_copy_search records the searches you actually ran, including a search that found nothing");
     for (const query of queries) expect(JSON.stringify(result)).not.toContain(query);
+  });
+  it("tells an undeclared lead to record searches actually run, not just query strings", async () => {
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi }, CONFIG, closedRuntime());
+    expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED", public_copy_search: { status: "not_declared" } });
+    expect(result.data.access_boundary).toContain("public_copy_search records the searches you actually ran, including a search that found nothing");
   });
   it("validates trimmed, bounded queries in a strict public-copy search object", () => {
     expect(publicCopySearchSchema.parse({ queries: ["  abc  ", "def"] }).queries).toEqual(["abc", "def"]);
@@ -112,6 +149,49 @@ describe("Phase 1 full-text route recovery", () => {
       expect(partial.acquisition_state).not.toBe("FULL_TEXT_READABLE");
       expect(partial).not.toHaveProperty("coverage_receipt");
     });
+  it("lesson 86: explains a combined-heading report that was not admitted without loosening admission", async () => {
+    const text = `${FRONT}\nAbstract\nSynthetic abstract.\nMethods and Findings\n${syntheticBody("methods")}\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;
+    const output = await acquire(syntheticPdf(text), { type: "application/pdf" });
+    expect(output).toMatchObject({ status: "possibly_useful_lead", acquisition_state: "PARTIAL_TEXT_READABLE",
+      candidates: [{ state: "PARTIAL_TEXT_READABLE", identity_verification: "doi_exact" }] });
+    expect(output.access_boundary).toContain("At least one route returned partial text");
+    expect(output.access_boundary).toContain("does not establish that the paper itself is incomplete or scientifically invalid");
+    expect(output.access_boundary).toContain("sections_observed");
+    expect(output.access_boundary).toContain("candidate_texts");
+    expect(output.access_boundary).not.toContain("another tool");
+    expect(output.access_boundary).toContain("A different public copy can be passed as candidate_urls or candidate_texts.");
+    expect(output).not.toHaveProperty("coverage_receipt");
+    expect(output).not.toHaveProperty("blocks");
+  });
+  it("lesson 86: does not repeat discovery inputs after a partial primary route without a declaration", async () => {
+    const bytes = syntheticPdf(`${FRONT}\nMethods\nSynthetic partial methods.`);
+    const rt = closedRuntime();
+    const location = { pdf_url: "https://repository.example.test/partial.pdf", transport: "https" as const, host_type: "repository", version: "publishedVersion" };
+    rt.unpaywallRuntime = {
+      resolve: async () => okEnvelope({ provider: "unpaywall", recordType: "open_access_location_resolution",
+        accessStatus: "metadata_only", pagination: { exhausted: true }, returned: 1,
+        data: { doi: IDENTITY.doi, title: IDENTITY.title, is_oa: true, oa_status: "green",
+          full_text_lead_status: "open_location_available", best_location: location, oa_locations: [location] } }),
+      fetchDocument: async (url) => ({ finalUrl: url, contentType: "application/pdf", bytes, contentLength: bytes.byteLength, redirects: [] })
+    };
+    const result = await acquireOpenFullText({ doi: IDENTITY.doi }, CONFIG, rt);
+    expect(result.data).toMatchObject({ acquisition_state: "PRIMARY_OA_ROUTES_EXHAUSTED",
+      discovery_attempts: expect.arrayContaining([expect.objectContaining({ route: "unpaywall", result: "partial_text" })]) });
+    expect(result.data.access_boundary).toContain("At least one route returned partial text");
+    expect(result.data.access_boundary).toContain("candidate_urls records public copies found; candidate_texts accepts AI-supplied search-index copies");
+    expect(result.data.access_boundary).not.toContain("A different public copy can be passed");
+    expect(result.data.access_boundary).not.toContain("another tool");
+  });
+  it("lesson 86: keeps the spaced heading positive and abstract-only control distinct", async () => {
+    const text = syntheticArticleText(FRONT).replace("\nMethods\n", "\nM E T H O D S\n");
+    const full = await acquire(syntheticPdf(text), { type: "application/pdf" });
+    expect(full).toMatchObject({ status: "full_text_available", acquisition_state: "FULL_TEXT_READABLE" });
+    expect(full.access_boundary ?? "").not.toContain("At least one route returned partial text");
+    const abstractOnly = await acquire(syntheticPdf(`${FRONT}\nAbstract\n${syntheticBody("abstract")}`), { type: "application/pdf" });
+    expect(abstractOnly).toMatchObject({ status: "possibly_useful_lead", acquisition_state: "ABSTRACT_ONLY" });
+    expect(abstractOnly.access_boundary).not.toContain("At least one route returned partial text");
+    expect(abstractOnly).not.toHaveProperty("coverage_receipt");
+  });
   it.each(["footer", "second page"])("verifies a PDF DOI in the %s after the abstract", async (area) => {
     const prefix = area === "second page" ? Array(65).fill("Synthetic cover page line").join("\n") + "\n" : "";
     const text = `${prefix}Synthetic front matter\nAbstract\nSynthetic abstract.\nDOI ${IDENTITY.doi}\nMethods\n${syntheticBody("methods")}\nResults\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;

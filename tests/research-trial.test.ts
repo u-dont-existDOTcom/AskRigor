@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CLAIMS_ON_THE_MENU } from "../apps/research-mcp/src/claim-accounting.js";
 import {
-  claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv
+  claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv, sameDepthModeFromEnv
 } from "../apps/research-mcp/src/config.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { manageResearchAccessInputSchema, manageResearchAccessOutputSchema, plainAnswerRequest }
@@ -82,15 +82,22 @@ describe("the research switches' modes", () => {
 });
 
 describe("a dev account's test window", () => {
+  it("says that computing facts from the paper's own tables is off when no trial window runs", () => {
+    const text = researchTrialText({ claimAccounting: "off", hrpCore: "off", indirectEvidence: "off",
+      fullProtocol: "off", closingComparison: "off", geminiFinalCheck: "off", evidenceMatch: "off", healthDeclaration: "off", tableFacts: "trial" }, undefined);
+    expect(text).toContain("checking printed percentages and calculating figures from AI-selected table cells is off, with no window");
+  });
+
   it("runs for 1 to 120 whole minutes, for the account it was set on alone, and ends at once with 0", () => {
     let at = START;
     const windows = createResearchTrialWindows(() => at);
     expect(windows.window("account-a")).toBeUndefined();
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: false, indirectEvidence: false, minutes: 30 }))
-      .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false, evidenceMatch: false,
-        until: START + 30 * MINUTE });
+      .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false,
+        evidenceMatch: false, tableFacts: false, healthDeclaration: false, until: START + 30 * MINUTE });
     expect(windows.window("account-a")).toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false,
-      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, evidenceMatch: false, until: START + 30 * MINUTE });
+      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, evidenceMatch: false, tableFacts: false, healthDeclaration: false,
+      until: START + 30 * MINUTE });
     expect(windows.window("account-b")).toBeUndefined();
     at += 30 * MINUTE - 1;
     expect(windows.window("account-a")).toBeDefined();
@@ -114,8 +121,8 @@ describe("a dev account's test window", () => {
     // Set again for longer, and with the other switch on: at most two hours after it began.
     expect(windows.set("account-a", { claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true,
       minutes: RESEARCH_TRIAL_MAX_MINUTES }))
-      .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false, evidenceMatch: false,
-        until: START + 120 * MINUTE });
+      .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false,
+        evidenceMatch: false, tableFacts: false, healthDeclaration: false, until: START + 120 * MINUTE });
     at += 59 * MINUTE;
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 90 }))
       .toMatchObject({ until: START + 120 * MINUTE });
@@ -159,7 +166,7 @@ const words = (result: Result): string => result.content.map((block) => block.ty
 /** The tool's own text, before the copy of the structured content that apps reading only text get. */
 const said = (result: Result): string => (result.content[0] as { text: string }).text;
 
-async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string; gemini?: string } = {},
+async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string; gemini?: string; health?: string } = {},
   windows: ResearchTrialWindows = createResearchTrialWindows()) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "research-trial-test-secret-0123456789abcdef");
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", modes.claims ?? "");
@@ -167,6 +174,7 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
   vi.stubEnv("ASKRIGOR_PLAN_INDIRECT", modes.indirect ?? "");
   vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", modes.full ?? "");
   vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", modes.comparison ?? "");
+  vi.stubEnv("ASKRIGOR_HEALTH_DECLARATION", modes.health ?? "");
   vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", modes.gemini ?? "off");
   const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
     identitySecret: new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes") });
@@ -186,6 +194,17 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
 const ON = { claimAccounting: true, hrpCore: true, indirectEvidence: true, fullProtocol: true, minutes: 30 };
 
 describe("set_research_trial", () => {
+  it("defaults to off and lets a development window turn on the reading comparison alone", async () => {
+    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "");
+    expect(sameDepthModeFromEnv()).toBe("off");
+    for (const mode of RESEARCH_SWITCH_MODES) expect(sameDepthModeFromEnv(mode)).toBe(mode);
+    const { set } = await tool({});
+    vi.stubEnv("ASKRIGOR_SAME_DEPTH", "trial");
+    expect((await set({ ...ON, sameDepth: true })).structuredContent?.researchTrial).toMatchObject({ sameDepth: true });
+    expect((await set(ON)).structuredContent?.researchTrial).toMatchObject({ sameDepth: false });
+    expect((await set({ ...ON, sameDepth: true }, "auth0|person")).isError).toBe(true);
+  });
+
   it("says what is on and until when, that a restart ends it, and that it is for a test round", async () => {
     let at = START;
     const { set } = await tool({ claims: "trial", core: "trial", indirect: "trial", full: "trial" },
@@ -193,14 +212,15 @@ describe("set_research_trial", () => {
     const opened = await set({ claimAccounting: true, hrpCore: false, indirectEvidence: true, fullProtocol: true, minutes: 45 });
     expect(opened.isError, words(opened)).not.toBe(true);
     expect(opened.structuredContent).toEqual({ ok: true,
-      researchTrial: { claimAccounting: true, hrpCore: false, indirectEvidence: true, fullProtocol: true, closingComparison: false,
+      researchTrial: { claimAccounting: true, hrpCore: false, indirectEvidence: true, fullProtocol: true, closingComparison: false, healthDeclaration: false,
         until: "2026-11-24T10:45:00.000Z" } });
     const text = words(opened);
     for (const part of ["Test window for this dev account, for a test round, until 10:45 UTC (2026-11-24T10:45:00.000Z)",
       "the menu's accounting of the quick answer's claims is on; HRP's core with the registration of the quick answer is off; " +
       "AskRigor's own plan reaching for evidence one step away is on; the full-protocol line in AskRigor's first result is on; " +
       "the closing comparison's count of what was read and the paper's sentence is off, by this server's own setting (off), " +
-      "which a window does not change.",
+      "which a window does not change; " +
+      "the health-and-safety declaration with the planner's opening for any field is off, by this server's own setting (off), which a window does not change.",
       "0 minutes ends it now", "a restart of AskRigor's server ends it too", "at most 120 minutes after it"]) {
       expect(text).toContain(part);
     }
@@ -212,29 +232,32 @@ describe("set_research_trial", () => {
     at += 10 * MINUTE;
     const ended = await set({ claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 0 });
     expect(ended.structuredContent).toEqual({ ok: true,
-      researchTrial: { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, until: null } });
+      researchTrial: { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, healthDeclaration: false, until: null } });
     expect(said(ended)).toBe("No test window runs for this dev account now: the menu's accounting of the quick answer's " +
       "claims is off, with no window; HRP's core with the registration of the quick answer is off, with no window; " +
       "AskRigor's own plan reaching for evidence one step away is off, with no window; " +
       "the full-protocol line in AskRigor's first result is off, with no window; the closing comparison's count of what was read and " +
-      "the paper's sentence is off, by this server's own setting (off), which a window does not change.");
+      "the paper's sentence is off, by this server's own setting (off), which a window does not change; " +
+      "the health-and-safety declaration with the planner's opening for any field is off, by this server's own setting (off), which a window does not change.");
   });
 
   it("says of a switch the server sets itself that the window does not change it", async () => {
     const until = START + 30 * MINUTE;
-    const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, geminiFinalCheck: false, evidenceMatch: false, until };
-    expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial", geminiFinalCheck: "off", evidenceMatch: "off" },
+    const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, geminiFinalCheck: false, evidenceMatch: false, tableFacts: false, healthDeclaration: false, until };
+    expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial", geminiFinalCheck: "off", evidenceMatch: "off", tableFacts: "off", healthDeclaration: "off" },
       window)).toContain("claims is on; HRP's core with the registration of the quick answer is off, by this server's own " +
       "setting (off), which a window does not change; AskRigor's own plan reaching for evidence one step away is on; " +
       "the full-protocol line in AskRigor's first result is on; the closing comparison's count of what was read and the " +
-      "paper's sentence is on.");
-    expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial", geminiFinalCheck: "off", evidenceMatch: "off" },
+      "paper's sentence is on; " +
+      "the health-and-safety declaration with the planner's opening for any field is off, by this server's own setting (off), which a window does not change.");
+    expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial", geminiFinalCheck: "off", evidenceMatch: "off", tableFacts: "off", healthDeclaration: "off" },
       { ...window, claimAccounting: false, hrpCore: false }))
       .toContain("claims is on, by this server's own setting (on), which a window does not change; HRP's core with the " +
         "registration of the quick answer is off; AskRigor's own plan reaching for evidence one step away is off, by this " +
         "server's own setting (off), which a window does not change; the full-protocol line in AskRigor's first result is on; " +
         "the closing comparison's count of what was read and the paper's sentence is on, by this server's own setting (dev), " +
-        "which a window does not change.");
+        "which a window does not change; " +
+      "the health-and-safety declaration with the planner's opening for any field is off, by this server's own setting (off), which a window does not change.");
     const { set } = await tool({ claims: "trial", core: "dev" });
     expect((await set({ claimAccounting: true, hrpCore: false, indirectEvidence: true, minutes: 5 })).structuredContent).toMatchObject({
       researchTrial: { claimAccounting: true, hrpCore: true, indirectEvidence: false } });
@@ -272,12 +295,12 @@ describe("set_research_trial", () => {
 
   it("opens a window while any one switch is in trial mode", async () => {
     for (const modes of [{ claims: "trial" }, { core: "trial" }, { indirect: "trial" }, { full: "trial" }, { comparison: "trial" },
-      { gemini: "trial" }]) {
+      { gemini: "trial" }, { health: "trial" }]) {
       const { set } = await tool(modes);
-      const result = await set({ ...ON, closingComparison: true, geminiFinalCheck: true });
+      const result = await set({ ...ON, closingComparison: true, geminiFinalCheck: true, healthDeclaration: true });
       expect(result.structuredContent, JSON.stringify(modes)).toMatchObject({ ok: true, researchTrial: {
         claimAccounting: "claims" in modes, hrpCore: "core" in modes, indirectEvidence: "indirect" in modes,
-        fullProtocol: "full" in modes, closingComparison: "comparison" in modes,
+        fullProtocol: "full" in modes, healthDeclaration: "health" in modes, closingComparison: "comparison" in modes,
         ...("gemini" in modes ? { geminiFinalCheck: true } : {}) } });
     }
   });
@@ -298,7 +321,7 @@ describe("set_research_trial", () => {
   it("takes the closing comparison's switch, and opens a window without it, which is then off", async () => {
     const { set } = await tool({ comparison: "trial" });
     expect((await set(ON)).structuredContent).toEqual({ ok: true, researchTrial: { claimAccounting: false, hrpCore: false,
-      indirectEvidence: false, fullProtocol: false, closingComparison: false, until: expect.any(String) } });
+      indirectEvidence: false, fullProtocol: false, closingComparison: false, healthDeclaration: false, until: expect.any(String) } });
     expect((await set({ ...ON, closingComparison: true })).structuredContent).toMatchObject({ ok: true,
       researchTrial: { claimAccounting: false, closingComparison: true } });
     for (const wrong of [{ ...ON, closingComparison: "yes" }, { ...ON, closingComparison: 1 }, { ...ON, closingComparison: null }]) {

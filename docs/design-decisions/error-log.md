@@ -8,6 +8,16 @@ A row records the time, duration, tool, known app and provider-confirmed public 
 
 The log excludes accounts, user/session/request IDs, network addresses, credentials, tokens, headers, URLs, tool results, answers, source text and raw errors. YouTube-capable and unknown destinations keep shape only. · Decided 27–28 Nov 2026, owner answers 432 1b 2a 3a and 433a.
 
+<a id="error-log-maintainer"></a>
+
+**One read-only login for the maintainer, restricted to fault diagnosis through coordinator sessions on the server; weekly counts for the daily bug checker.**
+
+The owner chose 438a on 28 November 2026, 19:26 UTC: “one read-only login for you as maintainer, used by your coordinator sessions on your server only to find and fix faults, and weekly counts (no search words) for the daily bug checker.” Not chosen: 438b (no login, each fault-specific read waits for his yes in chat) or 438c (same login without weekly summary).
+
+The separate login inherits the NOLOGIN diagnostic reader group's migration-granted reads only. The coordinator's fixed command returns counts and unexpired error rows for an explicit UTC window; its weekly output contains counts by day, tool, outcome, kind, source and app, never search words, paper identifiers, or argument shapes. It does not give the bug checker a database login. Keep raw date-window output private, and use the separate weekly counts-only input. Subsequent migrations 0054 and 0055 extend that shared read-only group to the full-call-log SELECT and four research-record reading functions; reconciliation preserves those exact grants, not underlying record-table reads or writes.
+
+Released 18 Dec 2026, with #726 at 3fca76b5: the maintainer login, the fixed reader and the weekly counts are live, and the weekly timer's first run is due on Mon 21 Dec 2026 at 00:00 UTC (docs/audits/2026-12-18-owner-answer-537a-production-release.md#boundaries). Owner answer 533 1a 2b (chat, 17 Dec 2026, 04:37 UTC) keeps the retained search words visible to the maintainer login and keeps the coordinator Unix account as root. The fixed command is a convenience, not an access limit, because through root the sessions can read the password, the full call log and the research records, as before. The password stays root-only, included in the explicitly listed encrypted secrets backup if that separately approved backup is activated (508, #679). The use approved in 438a started with the release. On 18 Dec 2026, owner answer 537 2a (chat, 00:17 UTC) approved the coordinator disclosure (including its full server access, transcripts on the owner's computer without automatic deletion, and Anthropic in the providers sentence), and owner answer 539 1a (chat, 01:09 UTC) approved the three consistency edits, which confine 30-day deletion to the error log on the server and explain that copies can remain in the local transcripts. The page words are pinned in tests and recorded in the privacy data map. · Decided 28 Nov 2026; review fixes 16 Dec 2026; owner answers 17 and 18 Dec 2026; released 18 Dec 2026.
+
 <a id="search-word-screen"></a>
 
 **Release the improved search-word screen and delete pre-fix error-log entries at release.**
@@ -85,3 +95,11 @@ Research sharing mode (including free contributor) remains independent of develo
 
 **Preserve the primary owner and separately authorize an explicitly verified second login for Atlas findings review.**\
 Owner approved the current connected developer login for owner review on 13 December 2026. Its Auth0 subject was verified against the connected account reference, and it differs from the primary owner. Preserve the existing primary subject and unrelated owner-only privileges. The optional exact additional subject is limited to listing, inspecting, accepting, editing and rejecting findings without erasing wording on the primary ChatGPT connector, and still requires cases:review. Developer enrollment alone gives no review authority. The actual subject belongs only in private runtime configuration after release review, never in Git.
+
+When the owner instructs the AI to do so, the second login may accept, edit or reject findings on cards saved by the owner’s own development accounts. ChatGPT normally asks the owner first.
+
+The second login may list, inspect, accept, edit or reject findings on every card, including cards saved by ordinary contributors.
+
+Developer findings published before the 13 December 2026 release stay published with the label “Not checked by supervisors yet”. Leave them in place without setting them aside or unpublishing them.
+
+Owner answer 523a, 13 Dec 2026 (chat); the questions page records the options.

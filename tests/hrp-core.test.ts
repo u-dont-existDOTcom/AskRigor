@@ -157,6 +157,31 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
 });
 
 describe("the registration that hands it over (owner answer 412a)", () => {
+  it("keeps the trial rule intact beside the real core in both client formats, and only on development accounts", async () => {
+    const instruction = "With finalize_research, declare later_inputs.balance.";
+    const researchPlanner = planner({ lane: "research" });
+    const plan = vi.spyOn(researchPlanner, "plan");
+    const { register } = await server("on", { researchPlanner });
+    for (const chatGpt of [true, false]) {
+      const dev = { subject: "auth0|dev", chatGpt };
+      vi.stubEnv("ASKRIGOR_SAME_DEPTH", "off");
+      expect(JSON.stringify(await register(dev))).not.toContain(instruction);
+      vi.stubEnv("ASKRIGOR_SAME_DEPTH", "on");
+      expect(JSON.stringify(await register({ chatGpt }))).not.toContain(instruction);
+      const result = await register(dev);
+      expect(plan.mock.lastCall?.[0].sameDepth).toBe(true);
+      const message = texts(result).find((line) => line.endsWith(instruction))!;
+      expect(sha256(message.split("\n\n")[0]!)).toEqual("0a22a70cd2523d699eb7c05596c4ad87434d778d412899c03474364bdf43fb20");
+      expect(data(result).next_step).toContain(message);
+      expect(data(result).hrp_core_status).toBe("here");
+      expect(data(result).hrp_core).toBeDefined();
+      const bytes = Buffer.byteLength(JSON.stringify({ content: result.content, structuredContent: result.structuredContent }));
+      console.log("registration with same-depth", { chatGpt, bytes, structured: JSON.stringify(result.structuredContent).length });
+      expect(bytes).toBeLessThanOrEqual(chatGpt ? HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.wholeBytes);
+      if (!chatGpt) expect(sizeOf(result, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
+    }
+  });
+
   it("carries it once, in the structured content, for ChatGPT, whose text says where it is", async () => {
     const core = (await currentHrpCore())!;
     const { register } = await server("on");
@@ -466,6 +491,26 @@ describe("the core with plan_research, when the registration has no room for it"
         .join("\n").replaceAll(data(from).research_receipt, "R").replace(/"go_on_asked":"[^"]+"/gu, "G");
       expect(plainTexts(result, HRP_CORE_WITH_PLAN)).toBe(plainTexts(off, HRP_CORE_WITH_PLAN));
     }
+  });
+
+  it("names the entry and all own readings on the first plan only", async () => {
+    const { menu, planned } = await plannedBy("off");
+    const { later } = await menu(false);
+    const first = texts(await planned(later));
+    const guidance = first.filter((text) => text.includes("later_inputs.source_reading"));
+    expect(guidance).toHaveLength(1);
+    for (const name of ["own_not_opened", "own_search_result", "own_read_in_part", "own_read_to_end",
+      "own_read_in_part_examined", "own_read_to_end_examined"]) expect(guidance[0]).toContain(name);
+    expect(guidance[0]).toContain("{source, reading, quote}");
+    const next = await planned({ ...later, researchMenu: { ...later.researchMenu, done: [1] } });
+    expect(next.isError).not.toBe(true);
+    expect(texts(next).join(" ")).not.toContain("own_not_opened");
+  });
+
+  it("distinguishes bracket placement guidance from what the final check verifies", async () => {
+    const { menu, planned } = await plannedBy("off");
+    const { later } = await menu(false);
+    expect(texts(await planned(later)).join(" ")).toContain("Placement is writing guidance. The final check verifies that the quoted words appear in the answer.");
   });
 
   it.each(["off", "on"])("hands the first menu the exact core and its receipt with plain guidance %s", async (mode) => {

@@ -1,5 +1,38 @@
 ## Research and sources
 
+<a id="six-method-rules"></a>
+
+**Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**
+
+The owner chose A through E as new rules in `StatisticalAndClinicalInterpretation` and F as an addition to existing base-rate guidance. The K6 verdict supplies the wording. On 16 December 2026 the coordinator confirmed that F follows all five original sentences in `RiskAdjectiveRequiresReferenceClass`. F inherits Critical priority there. A through E have High priority.
+
+Each method addresses a previous case where it could have changed the answer. Each also has a case where it should stay quiet. The examples need a comparison with the current rules before a release decision.
+
+The alternatives of adopting only some methods (525.7b) and adopting none (525.7c) were set aside. The note on the source for B stays in the plan. The optional design calculation for E was never put to the owner.
+
+Decided on 15 December 2026 in 525.7a.
+
+<a id="individual-spreads-and-one-person-trials"></a>
+
+**How individual results vary and what a trial in one person can tell us**
+
+Chosen. On 16 December 2026 the owner chose 531a (E2) to replace the spread wording in 525.4a. The two passages approved in 525.5a stay as written. They add the planned trial in one person to the design matrix and keep the existing sentence about stopping and restarting alongside the new guidance on expectation.
+
+Why. Similar spreads cannot tell us whether people respond alike. When the standard deviations clearly differ, their observed gap estimates a lower bound on the standard deviation of individual treated-minus-untreated differences on that occasion and scale. A gap that is small relative to its uncertainty is biased upward. Differences in dropout, measurement or allocation can make the spreads incomparable. In that case the observed gap gives no bound on the treatment effect. When the arms are comparable, steadier readings or the same percentage change at different untreated levels preserve the bound on that occasion and scale but change its interpretation. Neither explanation by itself establishes different long-run responses. Groups defined before treatment generally tell us which groups gain more on average. They cannot by themselves identify individual responders or count them.
+
+Three rounds of review with Gemini shaped the correction. The first distinguished persistent effects from variation between occasions and challenged a single period of each treatment. The second challenged the blanket comparison of chance variation in spreads and averages and clarified percentage effects. The third exposed allocation differences and the danger of withholding a clear conclusion by listing causes the trial has ruled out.
+
+For a known stop and restart, expectation can follow the timing. A large visible change in an outcome that expectation and effort cannot easily move carries more weight.
+
+Alternatives considered. The owner declined to keep the 525.4a words (531b) or take only the two one-person passages (531c). Earlier alternatives were the draft replacement in #640 (491b), description alone (491c), a computed spread difference (491d), keeping the previous rule (491e), adding only the design entry (496b and 525.5b), adding neither passage (496c and 525.5c) and using the original December wording (525.4b).
+
+Decided on 10 December 2026 (491a and 496a). The owner approved the first wording on 15 December and corrected the spread rule on 16 December 2026.
+
+<a id="analysis-decision-maps"></a>
+
+**Trial optional maps of analytical choices inside existing audits.**\
+Memo 17 in the separate unmerged draft #640 proposed recording the choices behind different estimates. The draft uses `later_inputs.audit` for study maps and the ordinary top-level review audit beside `later_inputs.review_decision_map` for review maps, without expanding the tool list. A map records declared judgments and sources, without a robustness score or a new blocking check. The owner approved a draft and a comparison of answers on 8 Dec 2026. Release remains open.
+
 <a id="later-inputs-and-provenance"></a>
 
 **Tell apps how to send later inputs and make run provenance, source coverage, save visibility and missing fields explicit.**\
@@ -258,6 +291,11 @@ Not done: AskRigor's planning call choosing the findings and the pointers by mea
 Why: the owner (Inbox, 14 Nov 2026, 21:52 UTC): "the atlas can carry video links. youtube prohibits using what they supply via their api for building public metrics and whatnot i guess but this is not that."; then option b of question 307, chosen in the Inbox on 15 Nov at 00:21 UTC (the link, the new notice sentence, and an email telling YouTube). It replaces, for this one case, the rule that stored cards and Atlas pages hold no YouTube link (owner answers 170 and 171, 24 and 25 Oct 2026). How it stays inside what AskRigor told YouTube on 25 Oct: the link is the address the person gave, never data from YouTube's API; a finding keeps it in a field of its own (`named_videos`), stored as the video's watch page; the final check signs only a video it can tie to the person: one the person's own words linked when the plain answer was registered for the same research target (the latest such registration); every text the Atlas keeps still holds no YouTube link, and a page writes the link in one fixed form, which its last check sets aside. A video is never a source, and a finding drawn from YouTube comments is still held for the owner (owner answers 173 and 219b). The free notice's version 6 says "A card may link a video that a person named." and asks every free account again.\
 Not done: a link in a person's own report (a report's texts still take no link); the lookup tool's output (its published form is frozen, so it gives the finding's page, which shows the link); the owner's two pointers as Atlas findings with their links, and the removal of the pointer list (a second step, after the release); words that widen which questions find a finding ("tags"). · Decided: 15 Nov 2026 (owner answer 307b, in the owner's Inbox); built 15 Nov 2026, not released yet.
 
+<a id="video-domain-before-reading"></a>
+
+**Tell the AI how to request nonhealth video claims before it spends the first reading.**\
+Why: a 17 Dec 2026 live physics-video test (owner answer 532 3a) asked for one extraction and received zero health claims; the broad-domain input was taught only after the single reading. When a plan goes on with a recommended video-claims task, both the plan text and structured next step now tell the AI to set `later_inputs.claim_domain: "other"` before the first `extract_youtube_video_claims` reading for a question outside health, if using that tool, and remind it of the whole-video daily limit. The AI judges the domain, not a server keyword list. No hint on held or asking plans, completed tasks or comments-only tasks; no additional reading, allocation, schema, tool list or protocol change. Health remains the reader's default. Tier-2 draft, 17 Dec 2026; release pending.
+
 <a id="balanced-repeat-menu"></a>
 
 **On a dev account, balanced research does not ask again for the menu's length alone when the person's newest message told the AI to go on: AskRigor's own planning call judges whether it did, and the menu it hands over carries a signed mark for it.**\
@@ -359,3 +397,13 @@ Not done: parallel requests again after the library added a queue, until a bigge
 **AskRigor researches any field; health is the owner's focus, not a limit.**\
 Why: the owner, 3 Nov: "AskRigor isn't only for health, that's just what i focus on".\
 Not done: dismissing a tool or source because it's outside medicine. · Decided: 3 Nov 2026 (the owner).
+
+### Figures from a paper’s tables
+
+<a id="table-facts"></a>
+
+**AskRigor warns when a printed percentage disagrees with its own count and stated total. The AI chooses the cells and declares their roles for every other figure.** AskRigor verifies those cells in the indexed copy, performs the requested arithmetic and quotes the inputs beside the result. A refused request gives the reader a note. The owner rejected automatic comparisons based on table layout or symbols. On 69 readable papers cited in his saved answers, the draft produced figures for six papers. Of 747 figures, 470 compared baseline groups, 34 misread the meaning and 62 were useful. A large trial’s main result received no figure. · Decided 12 Dec 2026, owner answer 516a.
+
+<a id="table-cell-references"></a>
+
+**Counting across a long table can silently select a different number.** Each displayed row gives its first cell ID, and each reference gives the number the AI read. A decimal mismatch refuses that figure. If two cells hold the same number, the AI must check the quoted labels and text. · Draft 681 correction, 12 Dec 2026.

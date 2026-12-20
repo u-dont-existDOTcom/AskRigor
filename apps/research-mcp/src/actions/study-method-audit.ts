@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
 import {
+  analysisDecisionMapSchema,
+  decisionMapEvidenceBlockIds,
   publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding,
   type PublicationIntegrityAssessment,
   externalEvidenceProviderSchema,
@@ -273,6 +275,7 @@ export const studyMethodAuditPublishedSubmissionSchema = z.object(submissionShap
   validateSubmissionCoverage(audit, context);
 });
 export const studyMethodAuditSubmissionSchema = studyMethodAuditPublishedSubmissionSchema.safeExtend({
+  analysis_decision_map: analysisDecisionMapSchema.optional(),
   publication_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional(),
   reported_figures: z.array(reportedFigureRuntimeSchema).max(30).optional()
 });
@@ -288,6 +291,7 @@ export const studyMethodAuditExternalSubmissionSchema = z.object({
   reported_figures: z.array(reportedFigureRuntimeSchema).max(30).optional(),
   domain_findings: z.array(externalDomainFindingSchema).length(STUDY_METHOD_AUDIT_DOMAINS.length),
   external_evidence_binding: studyMethodAuditExternalBindingSchema,
+  analysis_decision_map: analysisDecisionMapSchema.optional(),
   publication_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional()
 }).strict().superRefine((audit, context) => {
   validateSubmissionCoverage(audit, context);
@@ -416,6 +420,8 @@ export function validateStudyMethodAudit(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
+  // Check the map's sources without counting them as method-audit coverage.
+  verifyBlocks(decisionMapEvidenceBlockIds(submission.analysis_decision_map), knownBlockIds);
   const figuresCheck = checkReportedFigures(index, submission, knownBlockIds, citedBlockIds);
 
   const unresolved = submission.domain_findings.some((finding) =>
@@ -510,6 +516,8 @@ export function validateStudyMethodAuditWithExternalEvidence(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
+  // Check the map's sources without counting them as method-audit coverage.
+  verifyBlocks(decisionMapEvidenceBlockIds(submission.analysis_decision_map), knownBlockIds);
   const figuresCheck = checkReportedFigures(index, submission, knownBlockIds, citedBlockIds);
   if (citedExternalItems.size === 0) {
     throw new Error("External-evidence-bound study audit requires a verified external reference");
@@ -768,13 +776,13 @@ function shownValue(value: number): number {
 function verifyBlocks(
   blockIds: string[],
   knownBlockIds: ReadonlySet<string>,
-  citedBlockIds: Set<string>
+  citedBlockIds?: Set<string>
 ): void {
   for (const blockId of blockIds) {
     if (!knownBlockIds.has(blockId)) {
       throw new Error("Study audit cited an unknown source block");
     }
-    citedBlockIds.add(blockId);
+    citedBlockIds?.add(blockId);
   }
 }
 
