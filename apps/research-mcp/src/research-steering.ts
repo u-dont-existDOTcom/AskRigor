@@ -1159,11 +1159,11 @@ function beforeReadingException(before: Prerequisite | undefined, framing?: Fram
   const hasDoubts = (framing?.premise_doubts?.length ?? 0) > 0;
   const reply = hasDoubts ? "the question with at most one line on the unchecked answer and any premise doubts"
     : "just the question";
-  const after = hasDoubts ? ` or if ${PREMISE_NOT_YET_A_CLAIM}, register again without the answered framing ${PREMISE_VERDICT}.`
-    : ", register again without the answered framing.";
+  const missing = hasDoubts ? ` or if ${PREMISE_NOT_YET_A_CLAIM}` : "";
+  const verdict = hasDoubts ? ` Only for such a missing claim, complete the answer ${PREMISE_VERDICT}.` : "";
   return "A required permission or clarification takes priority over going on without asking. " + needs +
     ` When asking, give the urgent action first if needed, then ${reply}. ${ASK_HOLDS_RESEARCH}` +
-    " After that reply, if the question changes" + after +
+    ` After that reply, if the question changes${missing}, register again without the answered framing.${verdict}` +
     (framing === undefined ? "" : " Only when no answer is needed: ");
 }
 

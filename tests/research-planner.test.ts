@@ -3509,7 +3509,11 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
           expect(askBranch).toContain("one line on the unchecked answer and any premise doubts");
           expect(askBranch).not.toContain("just the question");
           expect(askBranch).toContain("without the answered framing");
-          expect(askBranch).toContain("with a sentence giving your quick verdict");
+          // Rewording a target, e.g. expanding the ambiguous term DRT, does not by itself
+          // give the caller a potentially false premise to judge.
+          expect(askBranch).toContain("if the question changes or if a doubt that could be false, not only unclear, " +
+            "is not yet a claim of the plain answer, register again without the answered framing.");
+          expect(askBranch).toContain("Only for such a missing claim, complete the answer with a sentence giving your quick verdict");
           expect(askBranch.indexOf("with a sentence giving your quick verdict")).toBeGreaterThan(
             askBranch.indexOf("Research and finalize_research wait"));
         }
