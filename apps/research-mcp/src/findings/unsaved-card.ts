@@ -217,9 +217,11 @@ export const UNSAVED_CARD_WHY_SENTENCES: Readonly<Record<UnsavedCardWhy, string>
 /** What the AI is told once a copy is kept. */
 export function unsavedCardNote(cardId: string): string {
   return `AskRigor kept a private copy of this findings card, ${cardId}, for review, so its findings aren't lost. It ` +
-    "isn't saved or public. A card's checks are about its form, not a finding's worth, so don't drop a finding because " +
-    "its card was refused, and don't invent a citation to pass them. If a later card from this research carries the " +
-    "same findings, the copy closes by itself.";
+    "is an unsaved-card issue in the owner's private findings review repository, not a saved library card or a public " +
+    "Atlas finding. The Atlas inspect_finding action cannot open it. A card's checks are about its form, not a finding's " +
+    "worth, so don't drop a finding because its card was refused, and don't invent a citation to pass them. Correct the " +
+    "card or renew the evidence as the check requires, then run finalize_research again. If a later card from this " +
+    "research carries the same findings, the copy closes by itself.";
 }
 
 /** The line a passing answer ends with, so the person can name the copy, as they can a saved card. */
