@@ -36,7 +36,8 @@ export const AMBIGUOUS_TERM_SCREEN =
   "beside researchMenu as \"clarified\" once settled or \"ambiguity_disclosed\" for conditional readings.";
 
 export function sourceScreen(before: Prerequisite): string {
-  return before === "supplied" ? SOURCE_FIRST_SCREEN : AMBIGUOUS_TERM_SCREEN;
+  return (before === "supplied" ? SOURCE_FIRST_SCREEN : AMBIGUOUS_TERM_SCREEN) +
+    " Say in one line which reading you take once it is settled, or distinguish the remaining meanings conditionally.";
 }
 
 export function prerequisite(declared: SourceFirst | undefined, asked: string | undefined, target: string,

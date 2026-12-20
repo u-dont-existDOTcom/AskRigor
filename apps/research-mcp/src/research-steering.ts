@@ -1137,20 +1137,37 @@ type FramingRoute = "ask" | "confirm" | "go_on";
 function framingRoute(steering: ResearchSteering, framing: Framing | undefined, before: Prerequisite | undefined,
   render: (route: FramingRoute, deferQuestions?: boolean) => string): string {
   const asks = (framing?.redirecting_questions ?? []).length > 0;
-  if (framing === undefined || steering.style === "autonomous") return render("go_on");
-  if (!asks) return render(steering.style === "guided" ? "confirm" : "go_on");
+  // Any exceptional ask must take precedence over the instructions for proceeding without one,
+  // including immediate re-registration of a missing premise with the same framing.
+  if (framing === undefined || steering.style === "autonomous" || (!asks && steering.style === "balanced")) {
+    return beforeReadingException(before, framing) + render("go_on");
+  }
+  if (!asks) return render("confirm") + (before === undefined ? "" :
+    " If confirmation changes the question, register again for the new target without the answered framing before reading.");
   if (before === "supplied" && steering.style === "balanced") {
     return "If a framing question requires the person's answer before reading (such as permission): " + render("ask") +
       " If none requires their answer before reading: " + render("go_on", true);
   }
-  return render("ask");
+  return render("ask") + (before === "supplied" && steering.style === "guided"
+    ? " When asking for permission or another necessary answer, confirm the research question in that same reply." : "");
+}
+
+function beforeReadingException(before: Prerequisite | undefined, framing?: Framing): string {
+  if (before === undefined) return "";
+  const needs = before === "supplied" ? "Only ask for what you still need from the person to read the source."
+    : "Ask only if you need their answer to proceed.";
+  const missing = framing?.premise_doubts?.length ? " or a possibly false premise is missing from the claims" : "";
+  return "A required permission or clarification takes priority over going on without asking. " + needs +
+    " When asking, give the urgent action first if needed, then just the question. " + ASK_HOLDS_RESEARCH +
+    " After that reply, if the question changes" + missing + ", register again without the answered framing. " +
+    "Only when no answer is needed: ";
 }
 
 const sourceQuestionLimit = "Leave questions the source can answer until after reading.";
 const necessaryQuestions = "only those of these questions that require the person's answer before reading (such as permission)";
 const guidedFallback = "or, if none requires their answer before reading, one line confirming the research question and asking for their yes";
 const readingTaken = (before?: Prerequisite): string => before === undefined ? "which reading you take"
-  : "which reading you take once it is settled, or distinguish the remaining meanings conditionally";
+  : "what remains open until the check below";
 
 function framingGoOn(questions: readonly string[], asked: string, before?: Prerequisite, deferQuestions = false): string {
   if (deferQuestions) return "No question needs the person's answer before reading, so go on without asking.";
@@ -1164,7 +1181,6 @@ function framingGoOn(questions: readonly string[], asked: string, before?: Prere
 function framingBeforeSearch(before: Prerequisite | undefined, hasDoubts: boolean): string {
   if (before === undefined) return "";
   return (hasDoubts ? "The quick verdict can be provisional; it does not settle a source-dependent doubt or guess a term's meaning. " : "") +
-    "If an answer to the framing changes the question, register the plain answer again for the new target, without the answered framing, before research. " +
     `For any repeat registration carry the prerequisite with later_inputs.source_first="${before}" and ` +
     "later_inputs.source_first_receipt (the research_receipt from this result), even if the target changes.";
 }
@@ -1179,7 +1195,8 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
       "likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
       "redirecting_questions, up to three questions whose answers could change what to research. " + FORM_PEOPLE_USE +
-      " " + screenFirst(accounting, plain, before);
+      " " + (before === undefined ? "" : beforeReadingException(before) + framingBeforeSearch(before, false) + " ") +
+      screenFirst(accounting, plain, before);
   }
   const doubts = framing.premise_doubts ?? [];
   const questions = framing.redirecting_questions ?? [];
@@ -1305,10 +1322,11 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
       "titles, the Atlas), then call action plan_research with later_inputs.researchMenu; its result says whether to ask " +
       "the person first." : framing === undefined ? "" : framingGoOn(questions, asked, before, deferQuestions));
   });
-  const carry = framing === undefined ? "" : framingBeforeSearch(before, doubts.length > 0);
+  const carry = framingBeforeSearch(before, doubts.length > 0);
   const prerequisite = before === undefined ? "" : sourceScreen(before) +
     " Then screen and call action plan_research with later_inputs.researchMenu; its result says whether to ask the person first.";
-  return [routed, supplied && questions.length > 0 ? sourceQuestionLimit : "", detail.trimEnd(), carry, prerequisite, screens]
+  const urgent = before === undefined ? "" : plain ? URGENT_FIRST_PLAIN : URGENT_FIRST;
+  return [urgent, routed, supplied && questions.length > 0 ? sourceQuestionLimit : "", detail.trimEnd(), carry, prerequisite, screens]
     .filter(Boolean).join(" ");
 }
 

@@ -3403,6 +3403,22 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(block.type).toBe("text");
       return block.type === "text" ? block.text : "";
     };
+    // The connector appends structuredContent as JSON. Check that copy too. Only the ordinary
+    // answer gets the held material now. The source path defers it until the menu can go ahead.
+    const tail = (r: Result) => {
+      const copy = r.content.at(-1)!;
+      expect(copy).toEqual({ type: "text", text: JSON.stringify(r.structuredContent) });
+      const held = r.structuredContent?.askrigor_holds;
+      const blocks = r.content.slice(1, -1).map(block => block.type === "text"
+        ? block.text.replace(String(r.structuredContent?.research_receipt), "<receipt>") : block);
+      if (held === undefined) return blocks;
+      const deferred = heldText(held as Parameters<typeof heldText>[0]);
+      expect(blocks).toContain(deferred);
+      return blocks.filter(block => block !== deferred);
+    };
+    expect(sourced.structuredContent).not.toHaveProperty("askrigor_holds");
+    expect(tail(sourced)).toEqual(tail(ordinary));
+    expect(words(sourced)).not.toContain("no full-text reading, long threads or video audits yet");
     const ordinaryViews = [text(ordinary), String(ordinary.structuredContent?.next_step)];
     const sourceViews = [text(sourced), String(sourced.structuredContent?.next_step)];
     const supplied = source_first === "supplied";
@@ -3433,7 +3449,7 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       { name: "after confirmation, do prerequisite before compact screen", from: ", before screening and plan_research.",
         to: ". Then follow the prerequisite step below." },
       { name: "leave reading open until prerequisite", from: "which reading you take",
-        to: "which reading you take once it is settled, or distinguish the remaining meanings conditionally" },
+        to: "what remains open until the check below" },
       ...(supplied ? [
         { name: "only questions needing an answer before source reading", from: "Ask the person these questions now",
           to: `Ask the person ${necessary} now` },
@@ -3474,6 +3490,18 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       expect(view.indexOf(screen)).toBeLessThan(view.indexOf("action plan_research", view.indexOf(screen)));
       expect(view.split("source_first_receipt")).toHaveLength(2);
       expect(view).not.toContain("If you ask now");
+      expect(view.startsWith(plain === "on" ? "Under HRP's safety rules" : "If the question is about an emergency")).toBe(true);
+      expect(view).toContain("which reading you take once it is settled, or distinguish the remaining meanings conditionally");
+      if (style === "autonomous" || (style === "balanced" && !withQuestions)) {
+        const wait = view.indexOf("A required permission or clarification takes priority");
+        expect(wait).toBeGreaterThan(-1);
+        expect(wait).toBeLessThan(view.indexOf(screen));
+        expect(view.slice(wait, view.indexOf(screen))).toContain("Research and finalize_research wait");
+        if (withDoubts) {
+          expect(view.indexOf("same later_inputs.framing")).toBeGreaterThan(wait);
+          expect(view.slice(wait, view.indexOf("same later_inputs.framing"))).toContain("without the answered framing");
+        }
+      }
       if (withDoubts) {
         expect(view).toContain(doubt);
         expect(view).toContain("quick verdict");
@@ -3486,7 +3514,11 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         const stop = /end your turn|question ends this turn|ends this guided turn/u.exec(view);
         expect(stop, view).not.toBeNull();
         expect(stop!.index).toBeLessThan(view.indexOf(screen));
-        if (supplied && withQuestions) expect(view).toContain("if none requires their answer before reading, one line confirming");
+        if (supplied && withQuestions) {
+          expect(view).toContain("if none requires their answer before reading, one line confirming");
+          expect(view).toContain("confirm the research question in that same reply");
+        }
+        if (!withQuestions) expect(view).toContain("If confirmation changes the question, register again for the new target");
         if (!withQuestions) expect(view).toMatch(/one line.*(?:confirm|yes)|One line asking for confirmation/u);
         expect(view).not.toContain("go on without asking");
       } else if (!withQuestions) {
@@ -3519,6 +3551,11 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     } });
     expect(second.isError, words(second)).not.toBe(true);
     expect(memory.seen).toEqual([]);
+    for (const view of [words(second), String(second.structuredContent?.next_step)]) {
+      expect(view).toContain("source_first_receipt");
+      expect(view).toContain("which reading you take once it is settled");
+      expect(view).toContain("A required permission or clarification takes priority");
+    }
     const receipt = second.structuredContent!.research_receipt as string;
     expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({ ok: true, claims: { sf: "supplied" } });
     expect((await call(attempt(receipt))).isError).toBe(true);
