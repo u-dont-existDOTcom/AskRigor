@@ -49,3 +49,7 @@ Explicitly requesting a rule that exists in both protocols still requires its pr
 A model read the short guide and one question at a time, with no tools. The harness executed its declarations through the MCP handler and checked every page and scope hash. A pass required the specified controls and no unwarranted health or safety sections. This threshold allows other superfluous names. It does not prove the model itself called each tool or applied every rule.
 
 The first 16 prompts found a missed injury comparison and confusion between missing records and absent harm. On these 16 the initial guide yielded 15 passes for Sol and 11 for Luna. The revision distinguishes human safety, injury risk, calculations and missing group sizes. It keeps the previous safety declaration as an alias. Replays passed 16 and 15 respectively. On 12 new prompts both passed the stated minimum. Luna still asked for an AI performance rule while alphabetizing headings, and Sol requested some extra rate checks. This small diagnostic cannot certify relevance or clinical safety.
+
+### Signed follow-through
+
+When a signed Gemini run includes a plan receipt, the final coverage diagnostic takes required names from the server's resolved plan as well as the client's final list. Omitting the second list at the last step cannot clear a missing-page note. The plan has no byte ranges and conveys no credit by itself. The existing diagnostic stays advisory. This does not establish compliance for a missing receipt or for a client that never asked for the plan.

@@ -722,6 +722,34 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const indexReceipt = getReceipt(index);
     expect(verifyGeminiResult(binding, scope, indexReceipt, Date.now())?.protocol?.ranges).toEqual([]);
 
+    const plan = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "select,@ai,@validation",
+    } });
+    const planReceipt = getReceipt(plan);
+    const requirements = verifyGeminiResult(binding, scope, planReceipt, Date.now())!;
+    expect(requirements.plannedSections).toEqual(["AIPerformanceClaims", "epistemic_phase_router"]);
+    expect(requirements.protocol).toBeUndefined();
+    const oneSide = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "AIPerformanceClaims",
+    } });
+    const partial = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [planReceipt, getReceipt(oneSide)], sections: [], key_sources: [], answer_draft: "A synthetic answer.",
+    } });
+    expect(partial.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
+      { protocol: "hrp", section: "AIPerformanceClaims", status: "served" },
+      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
+    ]) } });
+    const otherSide = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "universal", section: "epistemic_phase_router",
+    } });
+    const complete = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [planReceipt, getReceipt(oneSide), getReceipt(otherSide)], sections: [],
+      key_sources: [], answer_draft: "A synthetic answer.",
+    } });
+    expect(complete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
+      { protocol: "universal", section: "epistemic_phase_router", status: "served" },
+    ]) } });
+
     const names = ["CoreHierarchy", "StressTestExpectations", "Purpose"];
     const snapshot = await loadProtocolSectionSnapshot("hrp");
     const canonical = Buffer.from(snapshot.text, "utf8");

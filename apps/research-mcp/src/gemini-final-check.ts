@@ -137,7 +137,10 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   const research = receipts.filter(({ tool }) => tool !== "load_protocol");
   const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
     ({ protocol, ...await deliverySnapshot(protocol) })));
-  const requestedNames = jointNames(sections.flatMap((entry) => entry.split(",")));
+  // A client repeating just its HRP list during finalization must not erase
+  // a Universal obligation from a plan returned in the same signed run.
+  const planned = receipts.flatMap((item) => item.tool === "load_protocol" ? item.plannedSections ?? [] : []);
+  const requestedNames = jointNames([...sections.flatMap((entry) => entry.split(",")), ...planned]);
   const unknown = new Set(requestedNames);
   const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical, text }) => {
     const needed = new Map<string, { core: boolean; byte_start: number; byte_end_exclusive: number; parent: string }>();
