@@ -119,6 +119,8 @@ export interface SavedFindingsCard {
 export interface FindingsCardPublisher {
   /** Whether a card this account saves is published as soon as it is saved: the account checks alone. */
   accountPublishes(account: FindingsSaveAccount | undefined): boolean;
+  /** A correction can replace older published rows even when its new dossier needs repair. */
+  withdrawReplaced?(cards: number[]): Promise<void>;
   /** After a confirmed save: publishes what is eligible. It may throw; the save has already been answered. */
   afterSave(saved: SavedFindingsCard): Promise<void>;
 }
@@ -455,6 +457,9 @@ export class FindingsSaveService {
         const omitted = input.findings_card.findings.flatMap((_, i) => stored.kept.includes(i) ? [] : [i + 1]);
         try { context.onOmitted?.(publicFindingsCardId(queued.issueNumber), omitted); }
         catch { /* Reporting can never undo a confirmed save. */ }
+      }
+      if (context.deferToDossier && queued.replacedCards.length > 0) {
+        await this.options.publisher?.withdrawReplaced?.(queued.replacedCards);
       }
       if (context.deferToDossier && (queued.kind === "created" || queued.ownExistingCard)) {
         const safety = safetyClaimPlaces === undefined ? undefined

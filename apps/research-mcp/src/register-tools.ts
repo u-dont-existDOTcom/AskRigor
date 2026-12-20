@@ -2630,6 +2630,8 @@ function defineResearchOperations(
       ...(blind || options.researchDossiers === undefined ? {} : { researchDossiers: true }),
       ...(!blind && options.automaticDossiers ? { automaticDossierMode: async (accountKey: string) => {
         const grant = await options.researchDossiers?.publicationConsent?.(accountKey);
+        // switch: developer-findings-review
+        if (grant?.route === "contributor" && isDevAccount(accountKey, devAccountKeysFromEnv())) return undefined;
         return grant?.route === "owner" || grant?.route === "contributor" ? grant.route : undefined;
       } } : {}),
       // AskRigor#477 stage 2: stage 2's declarations in the shape only while public dossiers are on.
@@ -3353,8 +3355,11 @@ function defineResearchOperations(
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
       const eligibleRun = checkedInput !== undefined && !shortLookupDeclared(checkedInput);
-      const permission = await dossierPermission(!blind && options.automaticDossiers ? options.researchDossiers : undefined,
+      const choice = await dossierPermission(!blind && options.automaticDossiers ? options.researchDossiers : undefined,
         researcher, findingsSaveOff(input) || !eligibleRun);
+      // Ordinary developer accounts still need supervisor review. Only an explicit standing designation overrides it.
+      // switch: developer-findings-review
+      const permission = devResearcher && choice.route === "contributor" ? { route: "off" as const } : choice;
       const archive = pairedArchive(permission, input, checkedInput?.findings_card?.public_value?.scope === "personal_only");
       let pairedDigest: string | undefined;
       let pairedSafety: readonly number[] | undefined;
@@ -3638,7 +3643,7 @@ function defineResearchOperations(
       // Atlas news, stage 1 (plan 2026-11-21-atlas-news-stage1.md): the check stages its own news card, for the owner's
       // news run only (a dev account, the call marked findings_save "off", a receipt signing the news claims), bounded
       // like the dossier's save; whatever happens, the check stands, and the result says whether and why.
-      const newsStaging = blind || researchPending ? undefined : await stageNewsCard({
+      const newsStaging = blind || researchPending || (options.automaticDossiers && archive.personal) ? undefined : await stageNewsCard({
         mode: newsMode,
         checked: newsChecked,
         passed: result.status === "ready" || result.status === "ready_with_limits",
@@ -3825,7 +3830,7 @@ function defineResearchOperations(
       // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
       const cardId = savedCardId;
       // Only confirmed new and idempotent saves supply an ID, never a retained draft.
-      const saveGuidance = passing && ownerSave && card.status === "checked" && cardId !== undefined
+      const saveGuidance = passing && ownerSave && !archive.grant && card.status === "checked" && cardId !== undefined
         ? ownerAtlasSaveGuidance(cardId, options.ownerDossiers !== undefined) : undefined;
       const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
       const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"

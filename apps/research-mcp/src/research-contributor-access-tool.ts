@@ -3118,7 +3118,7 @@ async function planResearchAction(
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
   const dossierRequest = researchDossierAllowed(dossiers, account, callSavingOff) && result.next === "go_on" &&
     result.lane !== "light";
-  const mode = dossierRequest && account ? await automaticMode?.(account.accountKey).catch(() => undefined) : undefined;
+  const mode = dossierRequest && account ? await automaticMode?.(accountKey).catch(() => undefined) : undefined;
   const dossierInstruction = mode ? automaticDossierRequest(mode) : RESEARCH_DOSSIER_REQUEST;
   const dossierGuards = mode ? AUTOMATIC_DOSSIER_GUARDS : RESEARCH_DOSSIER_GUARDS;
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
