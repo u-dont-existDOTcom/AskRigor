@@ -1159,8 +1159,8 @@ function beforeReadingException(before: Prerequisite | undefined, framing?: Fram
   const missing = framing?.premise_doubts?.length ? " or a possibly false premise is missing from the claims" : "";
   return "A required permission or clarification takes priority over going on without asking. " + needs +
     " When asking, give the urgent action first if needed, then just the question. " + ASK_HOLDS_RESEARCH +
-    " After that reply, if the question changes" + missing + ", register again without the answered framing. " +
-    "Only when no answer is needed: ";
+    " After that reply, if the question changes" + missing + ", register again without the answered framing." +
+    (framing === undefined ? "" : " Only when no answer is needed: ");
 }
 
 const sourceQuestionLimit = "Leave questions the source can answer until after reading.";
@@ -1195,7 +1195,7 @@ export function framingGuidance(steering: ResearchSteering, framing: Framing | u
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +
       "likely means; premise_doubts, anything in it that looks inverted, unclear or possibly false; and " +
       "redirecting_questions, up to three questions whose answers could change what to research. " + FORM_PEOPLE_USE +
-      " " + (before === undefined ? "" : beforeReadingException(before) + framingBeforeSearch(before, false) + " ") +
+      " " + (before === undefined ? "" : beforeReadingException(before) + " " + framingBeforeSearch(before, false) + " ") +
       screenFirst(accounting, plain, before);
   }
   const doubts = framing.premise_doubts ?? [];

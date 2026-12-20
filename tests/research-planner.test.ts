@@ -3509,6 +3509,7 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
         }
       }
       if (withDoubts) {
+        if (i === 1) expect(view).toContain("Mention the premise doubts in the reply: " + JSON.stringify(doubt));
         expect(view).toContain(doubt);
         expect(view).toContain("quick verdict");
       }
@@ -3574,10 +3575,13 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
     } });
     expect(second.isError, words(second)).not.toBe(true);
     expect(memory.seen).toEqual([]);
-    for (const view of [words(second), String(second.structuredContent?.next_step)]) {
+    // Inspect the first block itself. The last block repeats next_step and can mask a missing instruction.
+    const first = second.content[0]!;
+    for (const view of [first.type === "text" ? first.text : "", String(second.structuredContent?.next_step)]) {
       expect(view).toContain("source_first_receipt");
       expect(view).toContain("which reading you take once it is settled");
       expect(view).toContain("A required permission or clarification takes priority");
+      expect(view).not.toContain("Only when no answer is needed:");
     }
     const receipt = second.structuredContent!.research_receipt as string;
     expect(verifyResearchReceipt(receipt, { secret: SECRET })).toMatchObject({ ok: true, claims: { sf: "supplied" } });

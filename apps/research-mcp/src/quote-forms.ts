@@ -49,4 +49,3 @@ export function casedCaveatText(text: string): string {
     .replace(/\s+/gu, " ")
     .trim();
 }
-
