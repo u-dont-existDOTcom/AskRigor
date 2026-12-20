@@ -202,6 +202,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     }
     const mixed = await plan("@absence,@counts,@counts");
     expect(mixed).toEqual(await plan("@absence,@counts", "universal"));
+    expect(mixed).toEqual(await plan("@safe,@counts", "universal"));
     expect(mixed).toHaveLength(2);
     for (const args of mixed) {
       expect(args.section.split(",")).toEqual(args.protocol === "hrp"

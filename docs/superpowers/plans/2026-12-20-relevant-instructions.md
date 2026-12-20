@@ -33,7 +33,19 @@ The 18 questions are the paired observations. Four answers from one question are
 ## Follow-up on selection and individual rules
 
 - [x] Let a client declare needs once. Resolve both protocols, give exact loads, keep plans separate from proof of delivery and test failures.
-- [ ] Check the previously missed combinations and new questions against actual server replies. Include a client that previously missed a safeguard.
+- [x] Check the previously missed combinations and new questions against actual server replies. Include a client that previously missed a safeguard.
 - [ ] Measure individual rules on fresh open answers with source choice, a fixed-evidence check and blind review. Keep Atlas out.
 
 A missed declaration, an incomplete load and a poor answer are three different failures. Test them separately. Preserve direct named requests and receipt provenance. Compare the same model with and without each rule, and report any disagreement between judges and any loss in answer quality. Keep private test materials out of the public tree.
+
+### What the planner does
+
+On the MCP surface call load_protocol with section "select" for the short guide. Declare needs and exact names once, for example "select,@ai,@validation". Follow each returned load and its pages. Hold the core separately. "select,@none" gives an empty list when nothing further applies. At a signed coverage check, split returned sections on commas and supply individual names. A plan has no XML or signed ranges. The second protocol is never credited on the strength of the first.
+
+Explicitly requesting a rule that exists in both protocols still requires its protocol. Later exact requests and scope changes are supported. A client can skip a step or misunderstand intent. Existing safety sections still include their mandatory subchecks and can be substantial. Narrow requests do not replace these sections where required.
+
+### Selection probes
+
+A model read the short guide and one question at a time, with no tools. The harness executed its declarations through the MCP handler and checked every page and scope hash. A pass required the specified controls and no unwarranted health or safety sections. This threshold allows other superfluous names. It does not prove the model itself called each tool or applied every rule.
+
+The first 16 prompts found a missed injury comparison and confusion between missing records and absent harm. On these 16 the initial guide yielded 15 passes for Sol and 11 for Luna. The revision distinguishes human safety, injury risk, calculations and missing group sizes. It keeps the previous safety declaration as an alias. Replays passed 16 and 15 respectively. On 12 new prompts both passed the stated minimum. Luna still asked for an AI performance rule while alphabetizing headings, and Sol requested some extra rate checks. This small diagnostic cannot certify relevance or clinical safety.

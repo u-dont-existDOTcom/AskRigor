@@ -28,7 +28,11 @@ const DECLARATIONS = {
   "@calculate": { hrp: ["LogicArithmeticAndCitationIntegrity"], universal: [] },
 } as const;
 
+// Keep the old spelling available for already deployed clients.
+const canonicalNeed = (name: string) => name === "@safe" ? "@absence" : name;
+
 function declaration(name: string) {
+  name = canonicalNeed(name);
   return Object.hasOwn(DECLARATIONS, name) ? DECLARATIONS[name as keyof typeof DECLARATIONS] : undefined;
 }
 
@@ -79,16 +83,17 @@ export function selectionRequest(protocol: ProtocolName, request: string): strin
 }
 
 export const TASK_GUIDE = "Choose all needs by meaning for this step, in any language. " +
-  "@health for a health decision or interpretation of a clinical or exposure result (urgent action first). " +
-  "@absence for claims of safety or undetected harm, even after short follow-up. " +
-  "Neither for a nonclinical null, a missing record or a calculation alone. " +
-  "@rates to interpret event counts, rates or group sizes. Use @counts instead if group sizes conflict or are missing. " +
-  "@calculate for a calculation or numerical consistency check. @ai to evaluate AI performance. " +
+  "@health to judge health outcomes, risks of injury or illness, clinical decisions or exposure effects (urgent action first). " +
+  "@safe when judging a claim that something is safe for people or that no harms occurred. This includes @health. " +
+  "Missing records, null results outside health, and math alone trigger neither. " +
+  "@rates for interpreting counts or rates. Use @counts instead for missing or conflicting group sizes. " +
+  "A short follow-up alone does not imply a denominator problem. " +
+  "@calculate for computation, including unit conversion, or a numerical consistency check. @ai to evaluate AI performance. " +
   "@validation for leakage, reuse of test data or independent confirmation. " +
   "Add any relevant exact names from the index or rule directory. Use @none alone only if no needs or names apply.";
 
 export function jointNames(request: string[]) {
-  const names = new Set(request.map((name) => name.trim()));
+  const names = new Set(request.map((name) => canonicalNeed(name.trim())));
   if (names.has("@absence")) names.add("@health");
   return names;
 }

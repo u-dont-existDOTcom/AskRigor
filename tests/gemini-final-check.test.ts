@@ -236,7 +236,7 @@ describe("Gemini's two read-only final checks", () => {
     const receipt = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
       ranges: [[part!.byte_start, part!.byte_end_exclusive]] } }, 10);
     const result = await check(run.token, [run.sign("fetch_pubmed_record", abstract), receipt],
-      { sections: ["Multiplicity,UnknownCheck", part!.section, "@absence", "@counts", "@ai", "@validation"] });
+      { sections: ["Multiplicity,UnknownCheck", part!.section, "@safe", "@counts", "@ai", "@validation"] });
     expect(result.structuredContent).toMatchObject({ notes: { unknown_sections: ["UnknownCheck"], sections: expect.arrayContaining([
       { protocol: "hrp", section: "Multiplicity", status: "served" },
       { protocol: "hrp", section: part!.section, status: "missing" },

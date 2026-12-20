@@ -1484,8 +1484,8 @@ function defineResearchOperations(
           return successfulToolResult(guide + " " + JSON.stringify(result.loads),
             { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
         }
-        const reminder = section?.split(",").some((item) => ["@health", "@absence"].includes(item.trim()))
-          ? 'This page covers one protocol. Use "select,@health" or "select,@absence" to check both protocols.' : undefined;
+        const reminder = section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
+          ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
         if (section !== undefined) section = selectionRequest(protocol, section);
         if (section === "rules" || section?.startsWith("rules,")) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
