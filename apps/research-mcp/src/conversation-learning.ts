@@ -11,8 +11,9 @@ export const LEARNING_GUIDANCE = "Automatic follow-up learning is on. " +
   "evidence available then. Distinguish a real gap from a new request, a personal preference or an unsupported objection. " +
   "In finalize_research send only later_inputs.follow_up = {gap, effect} for the most consequential gap. " +
   "gap: " + Object.keys(FOLLOW_UP_GAPS).join("|") + ". effect: " + Object.keys(FOLLOW_UP_EFFECTS).join("|") + ". " +
-  "Omit when nothing changed. Never send chat text, identifiers, transcripts or private facts. For a person declining this turn send " +
-  "follow_up: 'off'. Account choice: " + LEARNING_SETTINGS + ".";
+  "Omit when nothing changed. Never send chat text, identifiers, transcripts or private facts. If the person declines for this turn, " +
+  "send later_inputs.follow_up = 'off' on every attempt, including retries after invalid input. " +
+  "Use the latest round_token on each retry. Account choice: " + LEARNING_SETTINGS + ".";
 
 export const SUGGESTION_GUIDANCE =
   " If the gap is useful beyond this question, also include candidate inside follow_up, even for a single exception. " +
@@ -63,14 +64,26 @@ export function splitFollowUp<T extends Record<string, unknown>>(raw: T): { ordi
   return { ordinary: (Object.keys(rest).length ? { ...fields, later_inputs: rest } : fields) as T, declaration };
 }
 
-/** Keep even rejected feedback out of both optional history projections. Never alter the dispatched call. */
+function withoutLearningFields(fields: Record<string, unknown>): Record<string, unknown> {
+  if (!Object.hasOwn(fields, "follow_up") && !Object.hasOwn(fields, "learn_from_conversation")) return fields;
+  const { follow_up: _signal, learn_from_conversation: _manual, ...ordinary } = fields;
+  return ordinary;
+}
+
+/** Keep even rejected feedback out of both optional histories, including on a wrong tool.
+ * Only the argument envelope and later_inputs reserve these names. A study's follow_up is its duration. */
 export function withoutFollowUpForLogs(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
-  const { ordinary } = splitFollowUp(value as Record<string, unknown>);
-  if (typeof ordinary.later_inputs !== "string" && !Array.isArray(ordinary.later_inputs)) return ordinary;
-  // Invalid envelopes are not a supported way of sending feedback.
-  const { later_inputs: _malformed, ...rest } = ordinary;
-  return rest;
+  const ordinary = withoutLearningFields(value as Record<string, unknown>);
+  const later = ordinary.later_inputs;
+  if (typeof later !== "string" && (!later || typeof later !== "object")) return ordinary;
+  const { later_inputs: _envelope, ...rest } = ordinary;
+  if (typeof later === "string" || Array.isArray(later)) return rest;
+  // A second envelope is invalid. Drop it whole, without inspecting or copying any of its contents.
+  const clean = withoutLearningFields(later as Record<string, unknown>);
+  if (clean === later && !Object.hasOwn(clean, "later_inputs")) return ordinary;
+  const { later_inputs: _malformed, ...fields } = clean;
+  return Object.keys(fields).length ? { ...rest, later_inputs: fields } : rest;
 }
 
 const PROPOSE = " A single well-founded exception deserves review. If the check could help in another field, " +

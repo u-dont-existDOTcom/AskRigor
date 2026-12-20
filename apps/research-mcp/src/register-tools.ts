@@ -3952,7 +3952,8 @@ function defineResearchOperations(
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov
           // 2026: after a pass that followed a pass in this turn no other call is due, so the token is given only for a
           // call made despite that; it is what tells such a call that the turn had already passed.
-          (result.round_token === undefined || result.round === undefined ? "" :
+          (result.round_token === undefined ? "" : result.round === undefined
+            ? "\nOn a retry this turn, use this round_token to keep follow-up learning off: " + result.round_token :
             `\nThis was round ${result.round.number} of ${result.round.limit} in this turn` +
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +

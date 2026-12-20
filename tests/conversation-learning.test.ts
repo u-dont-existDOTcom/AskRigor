@@ -1,12 +1,15 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, PostgresFollowUpSignalStore,
-  FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS } from "@askrigor/evidence-repository";
+  FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type ResearchFullCallLogEntry, type ResearchRecordEntry } from "@askrigor/evidence-repository";
 import { NOTICE_AGREEMENT } from "../apps/research-mcp/src/account-terms/decision.js";
 import { noteFollowUp, splitFollowUp, withoutFollowUpForLogs } from "../apps/research-mcp/src/conversation-learning.js";
 import { FOLLOW_UP_EXAMPLE } from "../apps/research-mcp/src/lessons/follow-up-screen.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 
 const SIGNAL = { gap: "counterexample", effect: "conclusion" } as const;
 const subject = "auth0|synthetic-learner";
@@ -28,18 +31,20 @@ async function session(surface: "/mcp" | "/mcp/claude" = "/mcp") {
   const lesson = vi.fn(async () => { throw Error("never auto-submit a written lesson"); });
   type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
   const handlers = new Map<string, Handler>();
-  registerTools({
-    registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler),
-  } as unknown as McpServer, {
+  const options = {
     researchContributorAccessService: service, researchAccessRequired: true, findingsLibrary: false, mcpSurface: surface,
     followUpSignals: { record }, lessonSubmission: lesson,
     secondReader: { enabled: false, readAnswer: async () => ({ status: "skipped", reason: "fixture" }) },
     meaningJudge: { enabled: false, judge: async () => { throw Error("no inference"); } },
-  });
-  const call = (name: string, input: unknown) => handlers.get(name)!(input, { authInfo: {
+  } satisfies Parameters<typeof registerTools>[1];
+  registerTools({
+    registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler),
+  } as unknown as McpServer, options);
+  const extra = { authInfo: {
     token: "fixture", clientId: "synthetic-client", scopes: ["research:use"], extra: { subject },
     expiresAt: Math.floor(Date.now() / 1000) + 120,
-  } });
+  } };
+  const call = (name: string, input: unknown) => handlers.get(name)!(input, extra);
   const inspect = (later_inputs = {}) => call("manage_research_access", { action: "inspect", later_inputs });
   const finalize = (signal: unknown, more = {}) => call("finalize_research", {
     answer_draft: "The garden is open on Monday.", research_target: "Opening hours of the garden",
@@ -47,7 +52,7 @@ async function session(surface: "/mcp" | "/mcp/claude" = "/mcp") {
     later_inputs: { asked: ["When is the garden open?", "Was Sunday checked?"], follow_up: signal },
     ...more,
   });
-  return { key, service, record, lesson, inspect, finalize, call };
+  return { key, service, record, lesson, inspect, finalize, call, extra, options };
 }
 
 describe("Learning from follow-ups", () => {
@@ -167,6 +172,46 @@ describe("Learning from follow-ups", () => {
     expect(record).toHaveBeenCalledOnce();
   });
 
+  it("keeps a refusal on an invalid retry without counting it as a round or dropping earlier state", async () => {
+    const { key, service, record, finalize, inspect } = await session();
+    await service.setConversationLearning(key, true);
+    expect((await inspect()).structuredContent?.next_step).toContain("on every attempt");
+    const problem = { key_sources: [{ id: "10.5555/offline",
+      status: "validated", read_depth: "partial_text", answer_marker: "garden" }] };
+    const first = (await finalize(undefined, problem)).structuredContent!;
+    expect(first.round).toMatchObject({ number: 1 });
+    const invalid = await finalize("off", { round_token: first.round_token, answer_draft: null });
+    const retry = invalid.structuredContent!;
+    expect(retry.next_step_kinds).toEqual(["input_invalid"]);
+    expect(retry.round).toBeUndefined();
+    expect(retry.round_token).toEqual(expect.any(String));
+    expect(retry.round_token).not.toEqual(first.round_token);
+    expect(invalid.content[0]).toMatchObject({ text: expect.stringContaining(String(retry.round_token)) });
+    const again = (await finalize(undefined, { round_token: retry.round_token, research_target: null })).structuredContent!;
+    expect(again.round_token).toBe(retry.round_token);
+    const resumed = (await finalize(SIGNAL, { ...problem,
+      round_token: again.round_token, carried_state: first.carry_forward })).structuredContent!;
+    expect(resumed.round).toMatchObject({ number: 2 });
+    expect((await finalize(SIGNAL, { round_token: resumed.round_token, carried_state: resumed.carry_forward }))
+      .structuredContent?.status).toBe("ready_with_limits");
+    expect(record).not.toHaveBeenCalled();
+    await finalize(SIGNAL);
+    expect(record).toHaveBeenCalledOnce();
+  });
+
+  it("carries only the opt-out from a malformed first attempt, even with no usable target", async () => {
+    const { key, service, record, finalize } = await session();
+    await service.setConversationLearning(key, true);
+    expect((await finalize(undefined, { research_target: null })).structuredContent?.round_token).toBeUndefined();
+    const invalid = (await finalize("off", { research_target: null, round_token: "unusable" })).structuredContent!;
+    expect(invalid.round_token).toEqual(expect.any(String));
+    expect(invalid.round).toBeUndefined();
+    const pass = (await finalize(SIGNAL, { round_token: invalid.round_token })).structuredContent!;
+    expect(pass.status).toBe("ready_with_limits");
+    expect(pass.round).toMatchObject({ number: 1 });
+    expect(record).not.toHaveBeenCalled();
+  });
+
   it("never infers a signal or duplicates a report, and bounds waiting for an optional count", async () => {
     const record = vi.fn(async () => true);
     const args = { account: { mode: "FREE_CONTRIBUTOR", accountKey: "synthetic" }, store: { record },
@@ -193,6 +238,48 @@ describe("Learning from follow-ups", () => {
     expect(withoutFollowUpForLogs({ later_inputs: "invalid" })).toEqual({});
     expect(withoutFollowUpForLogs({ receipts: [], later_inputs: [{ follow_up: { candidate: "private" } }] }))
       .toEqual({ receipts: [] });
+  });
+
+  it.each(["/mcp", "/mcp/claude"] as const)("isolates rejected and misplaced learning inputs in both %s histories", async surface => {
+    const { key, service, record, options, extra } = await session(surface);
+    await service.setKeepFullCallLog(key, true);
+    const full: ResearchFullCallLogEntry[] = [];
+    const steps: ResearchRecordEntry[] = [];
+    const history = new ResearchRecordCapture({ preference: async () => true,
+      append: async row => { steps.push(row); return true; }, noteFailure: vi.fn() });
+    const transport = new ResearchErrorLogTransport(undefined, surface, service, undefined,
+      { record: async row => { full.push(row); return true; }, sweep: async () => 0 }, { accountKey: key }, history);
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = new McpServer({ name: "synthetic", version: "1.0.0" });
+    registerTools(server, options);
+    const sentinel = "private synthetic learning text";
+    const trial = { binary_results: [{ follow_up: "12 weeks" }] };
+    const base = { answer_draft: "The garden is open on Monday.", research_target: "Opening hours of the garden",
+      receipts: [], key_sources: [] };
+    try {
+      await server.connect(transport);
+      const send = async (id: number, name: string, args: Record<string, unknown>) => {
+        transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id, params: { name, arguments: args } }, extra);
+        await vi.waitFor(() => {
+          expect(sent).toHaveBeenCalledTimes(id);
+          expect(full).toHaveLength(id);
+          expect(steps).toHaveLength(id);
+        });
+      };
+      await send(1, "manage_research_access", { action: "inspect", later_inputs: { learn_from_conversation: sentinel } });
+      await send(2, "manage_research_access", { action: "inspect", later_inputs: { follow_up: { candidate: sentinel } } });
+      await send(3, "finalize_research", { ...base, ...trial, later_inputs: {
+        asked: "ordinary", later_inputs: { follow_up: { candidate: sentinel } }, research_note: "my note" } });
+      expect(steps.slice(0, 2).map(row => row.outcome)).toEqual(["refused", "refused"]);
+      expect(steps[2]?.arguments).toEqual({ ...base, ...trial, later_inputs: { asked: "ordinary", research_note: "my note" } });
+      expect(JSON.parse(full[2]!.payload).arguments).toEqual({ ...base, ...trial, later_inputs: { asked: "ordinary" } });
+      await service.setConversationLearning(key, true);
+      await send(4, "finalize_research", { ...base, later_inputs: { follow_up: { ...SIGNAL, candidate: sentinel } } });
+      expect(record.mock.calls).toEqual([[key, SIGNAL]]);
+      expect(steps[3]?.arguments).toEqual(base);
+      expect(JSON.parse(full[3]!.payload).arguments).toEqual(base);
+      expect(JSON.stringify([full, steps])).not.toContain(sentinel);
+    } finally { await server.close(); }
   });
 
   it("strips only its own input and prevents arbitrary values reaching SQL", async () => {
