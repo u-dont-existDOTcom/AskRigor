@@ -99,7 +99,8 @@ export function selectionRequest(protocol: ProtocolName, request: string): strin
 }
 
 export const PRACTICAL_INTENT_GUIDANCE = "Identify the primary purpose before choosing sources or modules: explanation/evidence, a choice or action, or both. " +
-  "Do not turn a research-only question into an unsolicited personal action plan. For a choice, identify the goal and realistic options, including waiting or nonaction, their costs, timing and reversibility. " +
+  "Do not turn a research-only question into an unsolicited personal action plan. For a concrete risk question with an implied decision, answer the risk question first and give brief conditional actions where they matter. " +
+  "For a choice, identify the goal and realistic options, including waiting or nonaction, their costs, timing and reversibility. " +
   "Lead with the supported next action or conditional options. Ask only for missing facts that could change the decision; give useful conditional guidance when possible. " +
   "Distinguish emergency, prompt assessment, routine follow-up and monitoring/self-care where supported. Give time-critical action first. " +
   "Neither assume worst-case risk from possibility alone nor dismiss material danger. Do not invent risks, reassurance or decision thresholds. " +
@@ -109,7 +110,8 @@ export const TASK_GUIDE = "Choose all needs by meaning for this step, in any lan
   PRACTICAL_INTENT_GUIDANCE + " " +
   "@decision for a requested or clearly implied choice or practical action, in any domain. " +
   "@clinical for direct diagnosis, workup, treatment, prevention or management; includes @health and @decision. " +
-  "@precaution when materially recommending a precaution such as calling for help, seeking care, testing or stopping an exposure, including as a later drafting step. " +
+  "@precaution when materially recommending a health or injury precaution such as calling for help, seeking care, medical testing or stopping harmful exposure, including as a later drafting step. " +
+  "For ordinary nonhealth choices use @decision, not @precaution just because an action is cautious. " +
   "@health to judge health outcomes, risks of injury or illness, clinical decisions or exposure effects (urgent action first). " +
   "@safe when judging a claim that something is safe for people or that no harms occurred. This includes @health. " +
   "Missing records, null results outside health, and math alone trigger neither. " +
