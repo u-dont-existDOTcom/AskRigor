@@ -1291,7 +1291,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       write(response,200,HTML,rendered.html,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
       return;
     }
-    if(!sameSitePost(request,runtime.settings.publicOrigin)){
+    const checkoutHost=hostOf(runtime.settings.publicOrigin);
+    if(!checkoutHost||request.headers.host?.toLowerCase()!==checkoutHost||!sameSitePost(request,runtime.settings.publicOrigin)){
       message(response,403,"Form refused","Nothing was purchased.",CREDIT_CHECKOUT_PATH,clear);
       return;
     }

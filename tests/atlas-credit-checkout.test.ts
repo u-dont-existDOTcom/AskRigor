@@ -1,5 +1,5 @@
 import { afterEach,describe,expect,it } from "vitest";
-import { fixture,closeAtlasServers,SUBJECT } from "./helpers/atlas-participation-fixture.js";
+import { fixture,closeAtlasServers,SUBJECT,rawRequest,tokenFor } from "./helpers/atlas-participation-fixture.js";
 import { CREDIT_CHECKOUT_PATH } from "../apps/research-mcp/src/atlas/credit-checkout.js";
 afterEach(closeAtlasServers);
 describe("credit checkout route is absent unless explicitly injected as sandbox",()=>{
@@ -9,6 +9,31 @@ describe("credit checkout route is absent unless explicitly injected as sandbox"
     expect((await f.get("/atlas/account",cookie)).body).not.toContain(CREDIT_CHECKOUT_PATH);
     expect((await f.get(CREDIT_CHECKOUT_PATH,cookie)).response.status).toBe(404);
     expect((await f.post(CREDIT_CHECKOUT_PATH,{offer:"fixture_small_v1"},{cookie})).status).toBe(404);
+  });
+  it("requires the configured checkout host and a current session even for an unexpired offer",async()=>{
+    let starts=0;
+    const tick=Date.now();
+    const f=await fixture({now:()=>tick,creditCheckout:{
+      mode:"sandbox",view:async()=>({available:0,offers:[{id:"test_v1",amountMinor:100,currency:"USD",units:40}],orders:[]}),
+      start:async()=>{starts++;return "created";}
+    }});
+    const cookie=await f.signIn(SUBJECT);
+    const page=await f.get(CREDIT_CHECKOUT_PATH,cookie);
+    const fields=Object.fromEntries(["offer","request","expires","price","currency","units","csrf"].map(name=>[
+      name,new RegExp('name="'+name+'" value="([^"]+)"').exec(page.body)![1]!
+    ]));
+    expect(Number(fields.expires)).toBeGreaterThan(tick);
+    const post=await rawRequest(f.base,CREDIT_CHECKOUT_PATH,{
+      method:"POST",headers:{host:"other.example",origin:f.base,cookie,"content-type":"application/x-www-form-urlencoded"},
+      body:new URLSearchParams(fields).toString()
+    });
+    expect(post.status).toBe(403);
+    expect(starts).toBe(0);
+    const account=await f.get("/atlas/account",cookie);
+    const action="/atlas/auth/logout-everywhere";
+    expect((await f.post(action,{csrf:tokenFor(account.body,action),return:"/atlas/account"},{cookie})).status).toBe(303);
+    expect((await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie})).status).toBe(403);
+    expect(starts).toBe(0);
   });
   it("a quote that expires while verifying a request is refused before order creation",async()=>{
     let tick=Date.now(),advance=false,starts=0;
