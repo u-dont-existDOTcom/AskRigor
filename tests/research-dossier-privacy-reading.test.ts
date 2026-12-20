@@ -115,15 +115,15 @@ describe("the save with the privacy reading on", () => {
     expect(read[0]).toEqual(dossierReadingTexts(researchDossierInputSchema.parse(DOSSIER)));
   });
 
-  it("stores nothing after a refusal, final for the research, or when the reading cannot be made", async () => {
+  it("stores nothing after a refusal or when the reading cannot be made", async () => {
     const refused = new InMemoryResearchDossierStore();
     const refusal = await saveResearchDossier(refused, request(async () =>
       ({ status: "refuse", reason: "personal_health_story", path: "findings[0].applies_to" })));
     expect(refusal?.disposition).toEqual({ status: "insufficient", reason: "privacy_reading",
       problems: [{ path: "findings[0].applies_to", rule: "privacy_reading_personal_health_story" }],
       explanations: { privacy_reading_personal_health_story: "AskRigor's privacy reading found personal health story, " +
-        "which refuses the dossier for good in this research" } });
-    expect(refusal?.note).toContain("A privacy refusal is final for this research");
+        "which blocks this submission" } });
+    expect(refusal?.note).toContain("verified false positive");
     expect(refused.snapshot()).toEqual([]);
     for (const [reader, reason] of [
       [async () => ({ status: "unavailable", reason: "timeout" }) as const, "privacy_reading_timeout"],
@@ -321,7 +321,7 @@ describe("finalize_research with the reading on", () => {
     expect(refused.structured.research_dossier).toEqual({ status: "insufficient", reason: "privacy_reading",
       problems: [{ path: "findings[0].claim", rule: "privacy_reading_relative_or_household" }],
       explanations: { privacy_reading_relative_or_household: "AskRigor's privacy reading found relative or household, " +
-        "which refuses the dossier for good in this research" } });
+        "which blocks this submission" } });
     expect(refused.store.snapshot()).toEqual([]);
     const plannerOff = await finalizeWith({ reading: true, planner: plannerWith() });
     expect(plannerOff.structured.research_dossier).toEqual({ status: "unavailable", reason: "privacy_reading_off" });

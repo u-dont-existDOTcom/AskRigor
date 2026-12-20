@@ -442,6 +442,49 @@ describe("relationships in receipt-backed descriptions of research stimuli", () 
   });
 });
 
+describe("rechecking a verified false positive", () => {
+  it("requires a complete new pass on the same research, with no rejected row and no duplicate version", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => { d.studies[0].design = "A vignette shows a father meeting his son."; });
+    const submit = (overrides: Partial<ResearchDossierSaveRequest> = {}) =>
+      saveResearchDossier(store, request(overrides, value));
+    const first = await submit();
+    expect(first?.disposition?.problems).toEqual([{ path: "studies[0].design", rule: "personal_relation" }]);
+    expect(first?.note).toContain("verified false positive");
+    expect(first?.note).not.toContain("his son");
+    let readings = 0;
+    const pass = { privacyReading: async () => { readings++; return { status: "pass" } as const; } };
+    expect((await submit({ ...pass, callSavingOff: true }))?.disposition?.status).toBe("consent_blocked");
+    expect((await submit({ ...pass, finalizationReceipt: "invalid" }))?.disposition?.reason).toBe("final_check_not_passed");
+    expect((await submit({ ...pass, receipts: [] }))?.disposition?.status).toBe("insufficient");
+    expect(readings).toBe(0);
+    const refused = await submit({ privacyReading: async () => {
+      readings++;
+      return { status: "refuse", reason: "relative_or_household", path: "studies[0].design" };
+    } });
+    expect(refused?.disposition?.reason).toBe("privacy_reading");
+    expect(refused?.note).toContain("verified false positive");
+    expect(refused?.note).toContain("fresh final check");
+    expect(readings).toBe(1);
+    expect(store.snapshot()).toEqual([]);
+
+    const saved = await submit(pass);
+    expect(saved?.disposition).toMatchObject({ status: "saved", version: 1, visibility: "private_review" });
+    const version = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((version!.payload as any).studies[0].design).toBe(value.studies[0].design);
+    expect((await submit(pass))?.disposition).toMatchObject({ status: "duplicate", version: 1,
+      digest: saved?.disposition?.digest });
+    expect(readings).toBe(3);
+    expect(store.snapshot()).toHaveLength(1);
+  });
+  it("keeps YouTube exclusions final even alongside a privacy flag", async () => {
+    const value = edited((d) => { d.open_trails = ["My family", "https://youtu.be/abcdefghijk"]; });
+    const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(outcome?.note).toContain("A YouTube refusal is final for this research");
+    expect(outcome?.note).not.toContain("verified false positive");
+  });
+});
+
 describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in their published shapes are no phone numbers", () => {
   it("passes research sentences citing each kind of identifier, every trial registry's included", () => {
     for (const text of [...SOURCE_IDENTIFIER_SENTENCES, ...REGISTRY_NUMBER_SENTENCES]) {
@@ -463,7 +506,7 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     // phone number, so the text is read as before; a sentence writes "PMID 31234567: 12 weeks" (the shape says so).
     expect(dossierPrivacyRule("PMID 31234567 12 weeks of psyllium eased pain.")).toBe("direct_identifier");
   });
-  it("saves the dossier whose open lead cites ACTRN12620000032954, and refuses one with a phone number beside it, for good", async () => {
+  it("saves the dossier whose open lead cites ACTRN12620000032954, and refuses one with a phone number beside it", async () => {
     const lead = "Check whether the registered trial ACTRN12620000032954 has posted results.";
     expect((await problemsOf(edited((value) => { value.open_trails = [lead]; })))?.status).toBe("saved");
     const refused = await saveResearchDossier(new InMemoryResearchDossierStore(),
@@ -471,8 +514,8 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     expect(refused?.disposition).toMatchObject({ status: "insufficient",
       problems: [{ path: "open_trails[1]", rule: "direct_identifier" }],
       explanations: { direct_identifier: "it looks like it holds contact details, an address or a number shaped like a " +
-        "phone number, which refuses the dossier for good in this research" } });
-    expect(refused?.note).toContain("A privacy or YouTube refusal is final for this research");
+        "phone number, which blocks this submission" } });
+    expect(refused?.note).toContain("Never disguise or resubmit personal details");
   });
 });
 
