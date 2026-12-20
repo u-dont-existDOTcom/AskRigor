@@ -737,6 +737,8 @@ export interface GeminiLinks {
 }
 
 export interface ResearchContributorToolOptions {
+  /** The connected surface can actually run the separate Atlas review actions. */
+  atlasReviewAvailable?: boolean;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -908,6 +910,28 @@ const DETAILED_CORRECTION_REPORT_GUIDANCE = "When a recheck confirms an AskRigor
   `show the deidentified report and its details in your reply and ask them directly: "${CORRECTION_REPORT_OFFER}" ` +
   "Wait for their yes to that report before calling submit_lesson_candidate with it. " +
   CORRECTION_REPORT_RECEIPT_GUIDANCE + " " + BUG_REPORT_MECHANISM;
+
+export function findingsReviewAccess(extra: ResearchOperationExtra | undefined,
+  options: Pick<ResearchContributorToolOptions, "allowedReviewerSubjects" | "additionalFindingsReviewerSubjects">) {
+  const primary = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+  const findingsOnly = !primary.subjectAllowed &&
+    ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+  const subjectAllowed = primary.subjectAllowed || findingsOnly;
+  return { hasScope: primary.hasScope, subjectAllowed, authorized: primary.hasScope && subjectAllowed,
+    ...(findingsOnly ? { findingsOnly: true as const } : {}) };
+}
+
+// Only the assistant sees the owner's instruction. The server cannot infer it from identity or a save.
+export function ownerAtlasSaveGuidance(card?: string): string {
+  return "If the owner explicitly asks to save these findings to the Atlas, that request is their review. " +
+    "This includes “save it” in context, even after an automatic save. Do not ask for the same approval again. " +
+    "Without that request, leave the review alone. Use review_research_contribution with inspect_finding for " +
+    `each requested item on ${card ?? "this answer's exact card"}. Match it to what the owner reviewed. ` +
+    "For each matching, undecided item that passed, use accept_finding with its cardSha256 and item number. " +
+    "Keep leads as leads. Stop on changed content, privacy holds or checks needing separate confirmation. " +
+    "Verify the recorded decision and the public page before reporting publication. A queued write is pending. " +
+    "Report the supporting dossier's visibility separately.";
+}
 
 export const FINDINGS_SAVE_ON = "Findings-card saving is on for this dev account.";
 export const FINDINGS_SAVE_OFF = "Findings-card saving is off for this dev account; its final check still checks " +
@@ -1854,18 +1878,19 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
-      const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
-      const findingsOnly = !primaryGates.subjectAllowed &&
-        ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
-      const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || findingsOnly };
+      const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
-        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed,
-          ...(findingsOnly ? { findingsOnly: true as const } : {}) } : undefined;
+        (devAccount || gates.subjectAllowed) ? gates : undefined;
+      // switch: developer-findings-review
+      const saveGuidance = options.atlasReviewAvailable && reviewAccess?.authorized && devAccount &&
+        access.mode === "FREE_CONTRIBUTOR" && settings?.findingsSave && extra?.surface !== "action"
+        ? ownerAtlasSaveGuidance() : undefined;
       const roleMessage = reviewAccess === undefined ? "" :
-        // switch: developer-findings-review
-        (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
-        (reviewAccess.authorized ? findingsOnly
+        (saveGuidance !== undefined ? " Developer account recognized. " :
+          // switch: developer-findings-review
+          devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
+        (reviewAccess.authorized ? reviewAccess.findingsOnly
           ? "Atlas findings-review authorization is ready; other owner-only actions remain unavailable."
           : "Owner-review authorization is ready." :
           "Owner review is unavailable: " +
@@ -1900,7 +1925,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
-            roleMessage +
+            roleMessage + (saveGuidance === undefined ? "" : ` ${saveGuidance}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
@@ -1924,7 +1949,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, referenceGuidance]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),

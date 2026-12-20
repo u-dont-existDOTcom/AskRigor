@@ -984,6 +984,11 @@ describe("finalize_research, save_research_findings and the findings library", (
   });
 
   describe("the owner's explicit Atlas save", () => {
+    const review = vi.fn();
+    const available = {
+      atlasReviewEnabled: true,
+      atlasReview: { run: review } as unknown as NonNullable<RegisterToolsOptions["atlasReview"]>,
+    };
     const scopes = ["research:use", "cases:review"];
     const subject = "auth0|free";
     const reminder = "explicitly asks to save these findings to the Atlas";
@@ -993,7 +998,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
       vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
       const options: RegisterToolsOptions = {
-        researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+        ...available, researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
         ...(role === "primary" ? { allowedReviewerSubjects: new Set([subject]) }
           : { additionalFindingsReviewerSubjects: new Set([subject]) }),
       };
@@ -1011,6 +1016,7 @@ describe("finalize_research, save_research_findings and the findings library", (
         expect(resultText(result)).toContain(guidance);
         // A save has no authority to decide an item. The separate reviewer call must still happen.
         expect(calls).toHaveLength(1);
+        expect(review).not.toHaveBeenCalled();
         expect(calls[0]![1].account?.requiresSupervisorReview).toBe(true);
         expect(result.structuredContent?.saved_line).toContain("visibility not confirmed");
         expect(result.structuredContent?.saved_line).not.toContain("accept_finding");
@@ -1018,7 +1024,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       }
     });
 
-    it.each(["wrong login", "no scope", "not developer", "paid private", "saving off"])(
+    it.each(["wrong login", "no scope", "not developer", "paid private", "saving off", "review closed"])(
       "withholds the review instruction for %s", async (scenario) => {
         const service = await accessService();
         const who = scenario === "paid private" ? "auth0|paid" : subject;
@@ -1026,7 +1032,8 @@ describe("finalize_research, save_research_findings and the findings library", (
         vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", scenario === "not developer" ? "" : service.accountKeyForSubject(who));
         vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
         const options: RegisterToolsOptions = {
-          researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+          ...available, researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+          atlasReviewEnabled: scenario !== "review closed",
           allowedReviewerSubjects: new Set([scenario === "wrong login" ? "auth0|other" : who]),
           findingsSave: recorder().findingsSave,
         };
@@ -1046,7 +1053,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(subject));
       vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
       const finalize = connectorTool("finalize_research", {
-        researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
+        ...available, researchContributorAccessService: service, findingsLibrary: true, mcpSurface: "/mcp",
         allowedReviewerSubjects: new Set([subject]), findingsSaveDeadlineMilliseconds: 15,
         findingsSave: () => new Promise<FindingsSaveResult>(() => undefined),
       });

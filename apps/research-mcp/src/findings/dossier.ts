@@ -1209,13 +1209,15 @@ export function researchOrigin(surface: string | undefined, run: "runner" | unde
  * The line the answer ends with, before the check line: one for every outcome of a dossier that was sent, and for a
  * dossier that was due and not sent (the design's 3.3; Codex's review, finding 10).
  */
-export function researchDossierLine(disposition: ResearchDossierDisposition): string {
+export function researchDossierLine(disposition: ResearchDossierDisposition,
+  audience: "reviewer" | "contributor" = "contributor"): string {
   switch (disposition.status) {
     case "saved":
     case "duplicate": {
       const published = dossierPublicationSentence(disposition.publication);
       const saved = disposition.status === "duplicate" ? "already saved" : "saved";
-      return `Research dossier ${disposition.dossier_id} was ${saved} privately for AskRigor's owner to review ` +
+      const purpose = audience === "reviewer" ? "" : " for AskRigor's owner to review";
+      return `Research dossier ${disposition.dossier_id} was ${saved} privately${purpose} ` +
         `(version ${disposition.version})${published === undefined ? "; it is not public." : `. ${published}`}`;
     }
     case "insufficient":
