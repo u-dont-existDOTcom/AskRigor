@@ -1,3 +1,5 @@
+import { SELECTION_GUIDE } from "./protocol-delivery.js";
+
 /**
  * HRP's core handed over when the plain answer is registered (owner answer 412a, 24 November 2026). An AI can research
  * without ever loading HRP, as one of two baseline chats of 22 November did; the owner chose: "When the AI registers its
@@ -53,7 +55,7 @@ export const hrpCoreEnd = (core: Pick<HrpCore, "text">): string =>
 /** The one load_protocol call for the further sections: a step a result asks for gets made (the review of 24 Nov 2026). */
 const ONE_CALL = "in one load_protocol call (protocol \"hrp\", section the names separated by commas)";
 const READ_AND_FOLLOW = "They are the rules this research and its answer are held to, not background. Read all of them " +
-  "now, before your next call. Their Architecture section says to load every further section the question needs and no " +
+  "now, before your next call. The Architecture rule says to load every further section the question needs and no " +
   `others: choose them for this question from hrp_core.further_sections and load them now ${ONE_CALL}, before your ` +
   "first search. When this result says to ask the person first, ask first, and load them once they have answered. If " +
   "what you see of hrp_core.text doesn't end with hrp_core.ends_with, load the core with load_protocol (protocol " +
@@ -79,7 +81,7 @@ export function hrpCoreStructured(core: HrpCore) {
     further_sections: [...core.furtherSections],
     // The paragraph itself is in the result's text and, shorter, in next_step: here it would only take the room of what
     // AskRigor holds for the question.
-    how_to_use: "HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
+    how_to_use: SELECTION_GUIDE + " HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
       `when to read them and what to load. ${registerAgain(core)}`,
     characters: Array.from(core.text).length,
     ends_with: hrpCoreEnd(core),
@@ -126,7 +128,7 @@ export const HRP_CORE_WITH_PLAN = "HRP's core rules come with plan_research's re
 
 /** In place of the core, when the call says this conversation holds it (later_inputs.hrpCoreHeld), in text and next_step. */
 export const HRP_CORE_ALREADY_HELD = "You already hold HRP's core rules in this conversation, so they are not sent " +
-  "again: follow them, and give finalize_research the research_receipt that came with them too.";
+  "again. Select the additional rules for this question afresh and give finalize_research the research_receipt that came with them too.";
 
 /** Beside the receipt that came with the core (load_protocol's, or plan_research's when it hands the core over). */
 export const HRP_CORE_RECEIPT_USE = "Give finalize_research this research_receipt with the others: it shows that HRP's " +

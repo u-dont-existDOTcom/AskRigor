@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
+import { deliverySnapshot } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
 import { z } from "zod";
@@ -135,7 +135,7 @@ function relevantStep(section: string, receipts: RunReceipt[]): RunReceipt[] | u
 async function protocolNotes(sections: string[], receipts: RunReceipt[], audited: boolean) {
   const research = receipts.filter(({ tool }) => tool !== "load_protocol");
   const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
-    ({ protocol, ...await loadProtocolSectionSnapshot(protocol) })));
+    ({ protocol, ...await deliverySnapshot(protocol) })));
   const unknown = new Set(sections);
   const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical }) => canonical.flatMap((section) => {
     const { name, core, byte_start, byte_end_exclusive } = section;

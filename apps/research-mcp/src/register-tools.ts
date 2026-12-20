@@ -1,3 +1,4 @@
+import { deliverySnapshot, selectionGuide, selectionRequest } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -93,7 +94,6 @@ import {
 import {
   getProtocolManifest,
   loadProtocol,
-  loadProtocolSectionSnapshot,
   protocolNamedElements,
   protocolTextPage,
   verifyProtocolIntegrity,
@@ -595,7 +595,7 @@ function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivere
 }
 
 /** A protocol's core, the bytes load_protocol serves for section "core", with their SHA-256 and the core's section names. */
-function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof loadProtocolSectionSnapshot>>):
+function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof deliverySnapshot>>):
   { bytes: Buffer; sha256: string; names: string[] } | undefined {
   const core = protocolParts(manifest.name, text, sections, PROTOCOL_CORE_SECTION);
   if (core === undefined || !("parts" in core)) return undefined;
@@ -609,7 +609,7 @@ function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof lo
  */
 export async function currentHrpCore(): Promise<HrpCore | undefined> {
   try {
-    const snapshot = await loadProtocolSectionSnapshot("hrp");
+    const snapshot = await deliverySnapshot("hrp");
     const core = protocolCore(snapshot);
     return core === undefined ? undefined : {
       version: snapshot.manifest.version,
@@ -1465,7 +1465,8 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
-        const snapshot = await loadProtocolSectionSnapshot(protocol);
+        const snapshot = await deliverySnapshot(protocol);
+        if (section !== undefined) section = selectionRequest(protocol, section);
         const { manifest, sections } = snapshot;
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
@@ -1486,7 +1487,7 @@ function defineResearchOperations(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material.",
+              "commas load several in one call. Sections marked runtime: false are maintainer material. " + selectionGuide(protocol),
             {
               ok: true,
               protocol,
@@ -2670,7 +2671,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
+            const { acct, target, claims, first, hrp, core, held_hrp, own_plan, own_add } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2680,8 +2681,9 @@ function defineResearchOperations(
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
                 ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
-                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
-                  : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
+                ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const, hrpCoreHash: hrp }
+                  : core === HRP_CORE_HELD_ALREADY ? { hrpCore: core, hrpCoreHash: typeof held_hrp === "string" ? held_hrp : "" }
+                  : core === HRP_CORE_COMES_WITH_PLAN ? { hrpCore: core } : {}) }
               : undefined;
           },
         },
@@ -3277,6 +3279,8 @@ function defineResearchOperations(
           }).previous?.fullResearch !== undefined));
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const checkCurrentCore = coreChecked && await lightLookUp !== true;
+      const expectedCore = checkCurrentCore ? await currentHrpCore() : undefined;
       const finalizeOptions = {
         secret,
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
@@ -3312,8 +3316,9 @@ function defineResearchOperations(
         // switch: health-declaration
         ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
           ? { healthDeclaration: true } : {}),
-        ...(coreChecked && await lightLookUp !== true
-          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey) } }
+        ...(checkCurrentCore
+          ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey),
+            digest: expectedCore === undefined ? "" : hrpCoreDigest(expectedCore) } }
           : {}),
         // Owner answer 143a: this research's map, on the MCP connector. A paid private answer's save offer also asks,
         // in the same sentence, to file it; a free contributor's final check reminds the model to file it.

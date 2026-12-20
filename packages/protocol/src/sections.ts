@@ -26,9 +26,9 @@ const NON_RUNTIME_SECTIONS: Record<ProtocolName, ReadonlySet<string>> = {
 };
 
 /**
- * Sections every research run loads first. The section index maps the
- * remaining modules; HRP's Architecture section says to load and apply only
- * the ones the question needs.
+ * Publication groups used for source history and exact-byte replay.
+ * Runtime delivery uses protocol-delivery.ts to select the initial sections
+ * and the client chooses the remaining rules for the question at hand.
  */
 const CORE_SECTIONS: Record<ProtocolName, readonly string[]> = {
   hrp: [
@@ -198,7 +198,7 @@ export function protocolNamedElements(text: string, name: string): ProtocolEleme
     });
 }
 
-/** Names of the sections every research run loads first. */
+/** Names in the published core group (for source audits). */
 export function coreSectionNames(protocolName: ProtocolName): readonly string[] {
   return CORE_SECTIONS[protocolName];
 }

@@ -11,8 +11,10 @@ import {
   ResearchContributorAccessService,
   researchAccountReference,
 } from "@askrigor/evidence-repository";
+import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SELECTION_GUIDE } from "../apps/research-mcp/src/protocol-delivery.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import {
@@ -208,7 +210,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       }
     }
     expect(hrpCoreText(core, true)).toContain("hrp_core.text in its structured content, not in this text");
-    expect(data(result).hrp_core!.how_to_use).toBe("HRP's core rules, exact canonical text: the rules this research and its answer " +
+    expect(data(result).hrp_core!.how_to_use).toBe(SELECTION_GUIDE + " HRP's core rules, exact canonical text: the rules this research and its answer " +
       "are held to. next_step says when to read them and what to load. If you register the plain answer again in this " +
       `conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     // What the paragraph says of the Architecture section stands there.
@@ -449,8 +451,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
 // The review of 24 November 2026, F4: what AskRigor holds is kept; where that leaves the core no room and AskRigor planned
 // the research, the core comes with the next call's result, plan_research's, on the research's first menu.
 describe("the core with plan_research, when the registration has no room for it", () => {
-  // Long enough to leave the registration of a planned research no room for the core, in either kind of app: its menu, its
-  // summary and its next call each quote the research target.
+  // Exercise delayed delivery under a constrained client window in both kinds of app.
   const LONG = { ...PLAIN, researchTarget: `Whether ${"a walnut-leaf rinse lowers foot sweating in adults and ".repeat(90)}`.slice(0, 4_800).trim() };
   const asked = { asked: "does the rinse work?" };
   type Plan = { hrp_core?: ReturnType<typeof hrpCoreStructured>; hrp_core_status?: string; next_step: string; research_receipt?: string;
@@ -461,7 +462,8 @@ describe("the core with plan_research, when the registration has no room for it"
     const planned = (later: unknown, chatGpt = false) => made.call("manage_research_access", { action: "plan_research",
       later_inputs: later as Record<string, unknown> }, { subject: "auth0|dev", chatGpt });
     const menu = async (chatGpt: boolean, later: Record<string, unknown> = {}, plainAnswer: Record<string, unknown> = LONG) => {
-      const registered = await made.register({ subject: "auth0|dev", chatGpt }, { ...asked, ...later }, plainAnswer);
+      const send = () => made.register({ subject: "auth0|dev", chatGpt }, { ...asked, ...later }, plainAnswer);
+      const registered = await (plainAnswer === LONG ? narrowRegistration(send) : send());
       expect(registered.isError, texts(registered)[0]).not.toBe(true);
       return { registered, later: data(registered).planned_later_inputs! };
     };
@@ -471,7 +473,8 @@ describe("the core with plan_research, when the registration has no room for it"
   it("says so in the registration, whose receipt, menu and mark say it too, and shows all that is held", async () => {
     for (const chatGpt of [true, false]) {
       const { register } = await plannedBy("on", { lane: "research", person_said_go_on: true });
-      const result = await register({ subject: "auth0|dev", chatGpt }, { asked: ["does the rinse work?", "keep going"] }, LONG);
+      const result = await narrowRegistration(() =>
+        register({ subject: "auth0|dev", chatGpt }, { asked: ["does the rinse work?", "keep going"] }, LONG));
       const { research_receipt: receipt, planned_later_inputs, hrp_core, hrp_core_status } = data(result);
       expect([hrp_core, hrp_core_status]).toEqual([undefined, "with_plan_research"]);
       expect(texts(result).filter((text) => text === HRP_CORE_WITH_PLAN)).toHaveLength(1);
@@ -635,7 +638,8 @@ describe("the core with plan_research, when the registration has no room for it"
     const own = await server("on", { researchPlanner: { ...planner({ lane: "research" }), plan: async () => ({ planning: {
       status: "skipped", reason: "timeout" }, cached: false, costUsd: 0, milliseconds: 1 }) } });
     for (const subject of ["auth0|person", "auth0|dev"]) {
-      const registered = await own.register({ subject, chatGpt: true }, asked, { ...LONG, researchTarget: "足".repeat(5_000) });
+      const registered = await narrowRegistration(() =>
+        own.register({ subject, chatGpt: true }, asked, { ...LONG, researchTarget: "足".repeat(5_000) }));
       expect(data(registered).hrp_core_status, subject).toBe("load_it");
       expect(texts(registered)).toContain(HRP_CORE_LOAD_FIRST);
       const result = await own.call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {

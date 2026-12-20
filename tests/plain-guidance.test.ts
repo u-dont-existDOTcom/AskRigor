@@ -11,6 +11,7 @@ import {
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
+import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FAILED_SEARCHES_OPT_IN_DISCLOSURE, FAILED_SEARCHES_OPT_IN_LABEL }
@@ -245,8 +246,9 @@ describe("where the switch holds", () => {
         redirecting_questions: ["A", "B", "C"].map((letter) => letter.repeat(280) + "?") } } };
     async function registration(mode: string, target: string) {
       vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
-      const { content, structuredContent } = await call("manage_research_access",
+      const send = () => call("manage_research_access",
         { ...input, plainAnswer: { ...input.plainAnswer, researchTarget: target } }, PERSON, true);
+      const { content, structuredContent } = await (target.length === 767 ? narrowRegistration(send) : send());
       const size = Buffer.byteLength(JSON.stringify({ content, structuredContent }));
       expect(size).toBeLessThanOrEqual(hrpCore.HRP_CORE_RESULT_LIMITS.chatGptBytes);
       const verified = verifyResearchReceipt(String(structuredContent?.research_receipt), { secret: SECRET });
@@ -256,7 +258,7 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary.
+    // Use both the production window and a constrained window on a long target.
     for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);

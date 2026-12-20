@@ -248,7 +248,7 @@ describe("Gemini's two read-only final checks", () => {
     for (const [tokens, status] of [[[first, old], "missing"], [[first, late], "served_late"], [[first, early], "served"]] as const) {
       expect((await check(run.token, [pubmed, search, ...tokens], options)).structuredContent).toMatchObject({ status: "passed", notes: {
         sections: expect.arrayContaining([{ protocol: "hrp", section: required.name, status },
-          { protocol: "hrp", section: "Purpose", status: "missing" }]),
+          { protocol: "hrp", section: "NotFlatMerge", status: "missing" }]),
         unknown_sections: ["UnknownModule"], module_steps: [{ step: "youtube_community", status: "discovery_only" }],
       } });
     }
