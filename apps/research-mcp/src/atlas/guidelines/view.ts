@@ -21,7 +21,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   position: "had already spoken or written about this in public", other: "other link to the subject" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
-export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.";
+export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It does not establish that a vote took place or how anyone voted.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
@@ -135,6 +135,11 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   if (t.countingNote) lines.push(line("AskRigor's note: " + t.countingNote.text, t.countingNote.refs));
   return lines;
 }
+// This register records the instruction, with no separate attendance or ballot record.
+function withdrawalInstruction(e: GuidelineEntry, p: Member) {
+  return e.slug === "nice-falls-risk-prediction-2025" && p.leftDecision === "yes" && p.refs.includes("withdraw");
+}
+const requiredWithdrawal = "NICE required this member to withdraw from the decision.";
 export function memberView(e: GuidelineEntry, p: Member) {
   const decision = p.decided === "no" || p.leftDecision === "yes" ? "No"
     : p.leftDecision === "unknown" ? words.unknown : words[p.decided];
@@ -149,9 +154,11 @@ export function memberView(e: GuidelineEntry, p: Member) {
     : p.declarationRead === "yes" ? "company payments: none on the form AskRigor read" : "company payments: not fully checked";
   const name = p.name === "F.A. “Eric” Klok" ? "Frederikus A. Klok (listed as F.A. “Eric” Klok)" : p.name;
   const allUnknown = decision === words.unknown && tookPart[p.leftDiscussion] === words.unknown && vote === words.unknown;
-  const participation = allUnknown
+  const participation = withdrawalInstruction(e, p)
+    ? requiredWithdrawal + " The register does not show whether a vote took place."
+    : allUnknown
     ? "The record does not say whether this member joined the discussion or voted."
-    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. Took part in the vote? ${vote}.`;
+    : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}. Counted as voting if a vote took place? ${vote}.`;
   return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...p.ties.flatMap(t => tieLines(e, p, t))] };
@@ -182,15 +189,19 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
       const shown = c.status === "Documented" || (c.status === "Does not apply" && c.reason.trim());
+      const explanation = key === "voting" && e.slug === "nice-falls-risk-prediction-2025"
+        ? "The register required one member to withdraw from the decision. It does not say who else could vote or whether a vote took place."
+        : c.reason;
       return { statement, outcome: shown ? OUTCOME.met : c.status === "Falls short" ? OUTCOME.unmet : OUTCOME.unknown,
-        ...line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + c.reason, c.refs) };
+        ...line((c.status === "Does not apply" ? "The record explains why this does not apply. " : "") + explanation, c.refs) };
     })];
 }
 
 type Witness = Line & { name: string; role: string; action: string };
 const howMany = (n: number, singular: string, plural = singular + "s") => n === 1 ? "One " + singular : n + " " + plural;
-function participation(p: Member) {
-  const decision = p.leftDecision === "yes" ? "The member stepped aside from the decision."
+function participation(e: GuidelineEntry, p: Member) {
+  const decision = withdrawalInstruction(e, p) ? requiredWithdrawal
+    : p.leftDecision === "yes" ? "The member stepped aside from the decision."
     : p.leftDecision === "no" && p.decided === "yes" ? "The member took part in the decision."
     : p.decided === "no" ? "The member did not take part in the decision." : "The record does not say whether the member took part in the final decision.";
   const discussion = { yes: "The member left the discussion.", no: "The member took part in the discussion.",
@@ -228,7 +239,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
       ? "The member declared this link." : "The record does not say whether the member declared this link.");
     witnesses.push({ name: p.name, role: plainRole[p.role] ?? p.role,
       ...line(reading?.link ?? `The record lists a link to ${t.payer}: ${end(t.purpose)}`, [...t.refs, ...p.refs]),
-      action: declaration + " " + participation(p) });
+      action: declaration + " " + participation(e, p) });
   }
   for (const p of payers) witnesses.push({ name: p.name, role: "Guideline funder",
     ...line(`This funder paid for this guideline and ${step === 1 ? "gains directly" : "could benefit indirectly"} if the advice is followed.`, p.refs), action: p.control });
@@ -244,7 +255,10 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     reason = reasons.join(" ");
   } else if (step === 4) reason = howMany(n, "member") + " with a link stepped aside from both the discussion and the decision.";
   else if (step === 2 && n === 1 && counted[0]!.p.leftDecision === "yes") {
-    reason = "One member with a direct link to " + (counted[0]!.ties[0]!.kind === "study" ? "a study" : "a health company") + " stepped aside from the decision. " +
+    const link = counted[0]!.ties[0]!.kind === "study" ? "a study" : "a health company";
+    reason = (withdrawalInstruction(e, counted[0]!.p)
+      ? "NICE required one member with a direct link to " + link + " to withdraw from the decision. "
+      : "One member with a direct link to " + link + " stepped aside from the decision. ") +
       (counted[0]!.p.leftDiscussion === "no" ? "The member took part in the discussion." : "The record does not show whether the member left the discussion.");
   } else if (step === 2 && n && counted.every(m => m.ties.some(t => t.kind === "personal"))) {
     const decided = counted.filter(m => m.p.decided === "yes" && m.p.leftDecision === "no").length;

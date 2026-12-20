@@ -339,7 +339,11 @@ describe("the words and payment lists readers see", () => {
       expect(opening).toContain("people aged 65 or over and those aged 50 to 64 at higher risk of falling");
       expect(opening).toContain("assess individual risk factors");
       expect(page).toContain("One panel member did have a study role.");
-      expect(page).toContain("Took part in the vote? No.");
+      expect(page).toContain("NICE required this member to withdraw from the decision.");
+      expect(page).toContain("The register does not show whether a vote took place.");
+      expect(page).not.toContain("Took part in the vote?");
+      expect(page).not.toContain("The member stepped aside from the decision.");
+      expect(page).toContain("<strong>Can&#39;t tell from what was published</strong> — <em>No panel member");
       expect(page).toContain("inferred from the decision and withdrawal records");
       expect(page).not.toContain("Voted: No");
     }
@@ -356,12 +360,12 @@ describe("the words and payment lists readers see", () => {
         expect(offsets[0]).toBeGreaterThan(-1);
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
         const area = page.slice(offsets[2], offsets[3]);
-        const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> <em>([^<]+)<\/em>\. ([^<]+)/gu)];
+        const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> — <em>([^<]+)<\/em> ([^<]+)/gu)];
         expect(rows).toHaveLength(12);
-        expect(new Set(rows.map(row => row[1])).size).toBe(12);
+        expect(new Set(rows.map(row => row[2])).size).toBe(12);
         const labels = Object.values(OUTCOME).map(escapeHtml);
-        for (const row of rows) expect(labels).toContain(row[2]);
-        const [met, unmet, unknown] = labels.map(label => rows.filter(row => row[2] === label).length);
+        for (const row of rows) expect(labels).toContain(row[1]);
+        const [met, unmet, unknown] = labels.map(label => rows.filter(row => row[1] === label).length);
         // The count is read back from the sentence a reader sees and compared with the labels on the 12 lines.
         const sentence = area.match(/the published record shows that (none|\d+) (?:is|are) true(?: and (\d+) (?:is|are) not true)?\.(?: For (\d+), AskRigor can(?:'|&#39;)t tell from what was published\.)? This count describes how the advice was made\./u);
         expect(sentence, "count sentence").not.toBeNull();
@@ -408,7 +412,9 @@ describe("the words and payment lists readers see", () => {
       const e = entries.find(e => e.slug === slug)!;
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         const headline = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Whose links explain this step?"));
-        expect(headline).toContain("One member with a direct link to a study stepped aside from the decision.");
+        expect(headline).toContain(slug.startsWith("nice-") ?
+          "NICE required one member with a direct link to a study to withdraw from the decision." :
+          "One member with a direct link to a study stepped aside from the decision.");
         expect(headline).toContain("The record does not show whether the member left the discussion.");
         expect(headline).not.toMatch(/helped decide|who voted|member (?:voted|decided)|involved in the decision/u);
         const who = page.slice(page.indexOf("Whose links explain this step?"), page.indexOf("The full record"));

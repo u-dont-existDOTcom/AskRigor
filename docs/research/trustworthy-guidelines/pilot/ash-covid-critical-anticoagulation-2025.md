@@ -18,39 +18,39 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ## 12 checks on how the advice was made
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 8 are true and 2 are not true. For 2, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Not true</em>. At least one member received a personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Not true</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> At least one member received a personal payment in those years from PFIZER INC.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Can&#39;t tell from what was published</em>. The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</em> The recorded role leading the IMPACT trial was grounds for stepping aside. AskRigor did not establish whether the review for recommendation 1a included that trial. It did not match all the investigators of the three trials against the panel list.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li></ul></details></li>
-<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline defines critical illness, says who is excluded and compares two levels of blood thinning.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>It explains how and when the panel looked for studies.</strong> <em>True</em>. The guideline links recommendation 1a to a dated search for comparison studies and to the trials it used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The guideline links recommendation 1a to a dated search for comparison studies and to the trials it used.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-search">PDF p. 5</a></li></ul></details></li>
-<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>True</em>. The estimates for deaths, clots and bleeding are uncertain, both as counts and as relative changes. The estimate was 16 fewer deaths per 1,000, with a range from 85 fewer to 67 more.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> The estimates for deaths, clots and bleeding are uncertain, both as counts and as relative changes. The estimate was 16 fewer deaths per 1,000, with a range from 85 fewer to 67 more.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-outcomes">PDF p. 7</a></li></ul></details></li>
-<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>True</em>. The panel makes a conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel makes a conditional recommendation with very low certainty.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 6</a></li></ul></details></li>
-<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>Can&#39;t tell from what was published</em>. The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It explains how patients’ priorities shaped the advice.</em> The panel lists three patient representatives and says each patient’s circumstances matter. AskRigor could not confirm what research it used about patients’ preferences.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-values">PDF p. 3</a></li>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li></ul></details></li>
-<li><strong>It publishes the money links each panel member reported.</strong> <em>True</em>. The society publishes members’ forms and updates and says how it handled one person stepping aside. This page distinguishes ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It publishes the money links each panel member reported.</em> The society publishes members’ forms and updates and says how it handled one person stepping aside. This page distinguishes ties before and after the April 2021 decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-form-21-82-2">ASH participant declaration, PDF p. 82</a></li></ul></details></li>
-<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>True</em>. The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The April 2021 update lists the panel and records a withdrawal from one decision. Later forms say who took part in recommendation 1a. AskRigor could not find individual votes for everyone on the list.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li></ul></details></li>
-<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Not true</em>. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>True</em>. People with an interest in the advice could comment on the final draft. The guideline says what the panel did with the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> People with an interest in the advice could comment on the final draft. The guideline says what the panel did with the one response.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-public">PDF p. 6</a></li></ul></details></li>
-<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>True</em>. The panel updated its comparison of the studies through June 2023. Its final summary says the ongoing updates have ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The panel updated its comparison of the studies through June 2023. Its final summary says the ongoing updates have ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-currency">PDF p. 2</a></li></ul></details></li></ol>
 
 ## Could money or research links have influenced this advice?
@@ -129,8 +129,8 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Pantep Angchaisuksiri — Guideline panel member · 2 payments listed · 2 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It does not establish that a vote took place or how anyone voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Pantep Angchaisuksiri — Guideline panel member · 2 payments listed · 2 with amount unknown</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
 <li><a href="#src-form-16-19-7">ASH participant declaration, PDF p. 19</a></li>
@@ -172,7 +172,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
 <li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li></ul></details></li></ul></details><details><summary>Adam Cuker — Clinical co-chair at the April 2021 decision · 28 payments listed · USD 40,245.48 (US Dollar) · 7 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
@@ -582,7 +582,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li>
 <li>Paid by a health company: No. About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li></ul></details><details><summary>Kathryn Dane — Guideline panel member · 7 payments listed · USD 200.00 (US Dollar) · 6 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
 <li><a href="#src-form-16-58-7">ASH participant declaration, PDF p. 58</a></li>
@@ -1572,7 +1572,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li></ul></details><details><summary>Maria DeSancho — Guideline panel member · 20 payments listed · USD 41,276.70 (US Dollar) · 3 with amount unknown</summary><ul>
-<li>Took part in deciding: No. Took part in the discussion: No. Took part in the vote? No.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: No. Counted as voting if a vote took place? No.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
@@ -1894,7 +1894,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>David Diuguid — Guideline panel member · 12 payments listed · USD 299.54 (US Dollar) · 1 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
 <li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
@@ -2092,7 +2092,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><details><summary>Daniel Griffin — Guideline panel member · 21 payments listed · USD 41,973.26 (US Dollar)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
 <li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
@@ -2387,7 +2387,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li></ul></details><details><summary>Frederikus A. Klok (listed as F.A. “Eric” Klok) — Guideline panel member · 1 payment listed · 1 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
 <li><a href="#src-form-16-127-7">ASH participant declaration, PDF p. 127</a></li>
@@ -2437,7 +2437,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li></ul></details><details><summary>Alfred Lee — Guideline panel member · 2 payments listed · USD 214.03 (US Dollar)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
 <li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
@@ -2493,7 +2493,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>Reem Mustafa — Methodology co-chair at the April 2021 decision (one of the people who led the work on research methods) · 6 payments listed · USD 1,069.34 (US Dollar)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
 <li><a href="#src-form-16-161-7">ASH participant declaration, PDF p. 161</a></li>
@@ -2569,7 +2569,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Ignacio Neumann — Guideline panel member · company payments: none on the form AskRigor read</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-12">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
 <li><a href="#src-form-16-179-7">ASH participant declaration, PDF p. 179</a></li>
@@ -2579,7 +2579,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
 <li><a href="#src-form-16-179-7">ASH participant declaration, PDF p. 179</a></li>
 <li><a href="#src-may-date-12">Participant form, PDF p. 193</a></li></ul></details></li></ul></details><details><summary>Ashok Pai — Guideline panel member · 4 payments listed · USD 155.44 (US Dollar)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
 <li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
@@ -2642,7 +2642,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Marc Righini — Guideline panel member · 1 payment listed · 1 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
 <li><a href="#src-form-16-213-7">ASH participant declaration, PDF p. 213</a></li>
@@ -2664,7 +2664,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li></ul></details><details><summary>Kristen Sanfilippo — Guideline panel member · 48 payments listed · USD 24,418.14 (US Dollar) · 1 with amount unknown · 6 with currency unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
 <li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
@@ -3387,7 +3387,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>Holger Schünemann — Methodology co-chair at the April 2021 decision (one of the people who led the work on research methods) · company payments: none on the form AskRigor read</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-16">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-16">Participant form, PDF p. 244</a></li>
 <li><a href="#src-form-16-251-7">ASH participant declaration, PDF p. 251</a></li>
@@ -3411,7 +3411,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li></ul></details><details><summary>Deborah Siegal — Panel member at the April 2021 decision; clinical co-chair from March 2022 · 15 payments listed · CAD 7,554.50 (Canadian Dollar) · 9 with amount unknown · 2 with currency unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
 <li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
@@ -3685,7 +3685,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
 <li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li></ul></details></li></ul></details><details><summary>Deirdra Terrell — Ex officio, Guideline Oversight Subcommittee · 2 payments listed · 2 with amount unknown</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-19">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
 <li><a href="#src-form-16-291-8">ASH participant declaration, PDF p. 291</a></li>
@@ -3731,7 +3731,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
 <li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></li></ul></details><details><summary>Eric Tseng — Panel writer · 7 payments listed · CAD 5,450.00 (Canadian Dollar) · USD 4,100.00 (US Dollar)</summary><ul>
-<li>Took part in deciding: Yes. Took part in the discussion: Yes. Took part in the vote? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted as voting if a vote took place? Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>
 <li><a href="#src-form-16-309-7">ASH participant declaration, PDF p. 309</a></li>

@@ -64,7 +64,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
     { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p>` },
     { title: "12 checks on how the advice was made", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
-<li><strong>${c.statement}</strong> <em>${c.outcome}</em>. ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
+<li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
     { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
   ];

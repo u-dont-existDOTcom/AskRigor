@@ -20,7 +20,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 ## 12 checks on how the advice was made
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Can&#39;t tell from what was published</em>. The report names members who received fees, but does not date the fees or give the years members had to report.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> The report names members who received fees, but does not date the fees or give the years members had to report.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
@@ -28,39 +28,39 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li></ul></details></li>
-<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Can&#39;t tell from what was published</em>. The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</em> The screening trial supplied starting rates for the model. Its lead investigator was on the panel. That trial did not test computer assistance. AskRigor could not verify everyone’s role in all the studies used directly.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
-<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-scope">p. 3, Methods, PICO</a></li></ul></details></li>
-<li><strong>It explains how and when the panel looked for studies.</strong> <em>True</em>. The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
-<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>True</em>. Tables 1–3 show estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> Tables 1–3 show estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li></ul></details></li>
-<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>True</em>. The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li>
 <li><a href="#src-evidence">p. 5, Table 3, people needing follow-up post index colonoscopy</a></li></ul></details></li>
-<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>True</em>. ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-values">p. 3, Methods</a></li></ul></details></li>
-<li><strong>It publishes the money links each panel member reported.</strong> <em>Can&#39;t tell from what was published</em>. The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It publishes the money links each panel member reported.</em> The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
-<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Can&#39;t tell from what was published</em>. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-search">p. 3, Methods</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li></ul></details></li>
-<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Can&#39;t tell from what was published</em>. The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> The statement gives reasons from both sides of the vote. It does not say whether outsiders reviewed it or how the panel handled any objections from them.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rec">p. 6, final Recommendation</a></li></ul></details></li>
-<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Can&#39;t tell from what was published</em>. This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It gives a plan for keeping the advice up to date.</em> This statement replaces the 2022 advice. It promises future advice for other uses. It gives neither a date for checking this screening advice again nor a clear reason that would prompt a check.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-currency">p. 6, Discussion, future indications</a></li></ul></details></li></ol>
 
@@ -98,8 +98,8 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-disclosures">p. 7, Conflict of Interest</a></li>
 <li><a href="#src-policy">ESGE Publications Policy, Update 2020, p. 123, working group selection</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Michael Bretthauer — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It does not establish that a vote took place or how anyone voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Michael Bretthauer — ESGE expert panel member · company payments: not fully checked</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -122,7 +122,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
 <li><a href="#src-nordicc-study">PubMed 36214590, trial abstract, Conclusions</a></li></ul></details></li></ul></details><details><summary>Jabed Ahmed — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -130,7 +130,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Giulio Antonelli — ESGE expert panel member · 1 payment listed · 1 with amount unknown</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -155,7 +155,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></details><details><summary>Hanneke Beaumont — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -163,7 +163,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Sabina Beg — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -171,7 +171,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ariel Benson — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -179,7 +179,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Raf Bisschops — ESGE expert panel member · 1 payment listed · 1 with amount unknown</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -204,7 +204,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li></ul></details><details><summary>Elena De Cristofaro — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -212,7 +212,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Eimear Gibbons — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -220,7 +220,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Michael Häfner — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -228,7 +228,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>David Karsenti — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -236,7 +236,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Arthur Laquière — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -244,7 +244,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Jean-Philippe Loly — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -252,7 +252,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Susanne M. O’Reilly — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -260,7 +260,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Maria Pellisé — ESGE expert panel member · 2 payments listed · 2 with amount unknown</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -294,7 +294,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li></ul></details><details><summary>Katja Grubelic Ravic — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -302,7 +302,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Konstantinos Triantafyllou — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -310,7 +310,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Georgios Tziatzios — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -318,7 +318,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Roberto Valente — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -326,7 +326,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Benjamin M. Walter — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -334,7 +334,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Malina Wiesand — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -342,7 +342,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Vicente Lorenzo-Zúñiga — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
@@ -350,7 +350,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li></ul></details><details><summary>Ian Mark Gralnek — ESGE expert panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Took part in the vote? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Took part in deciding: Can&#39;t tell. Took part in the discussion: Yes. Counted as voting if a vote took place? Can&#39;t tell.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>

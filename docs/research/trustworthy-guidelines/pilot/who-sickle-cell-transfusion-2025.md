@@ -18,39 +18,39 @@ The World Health Organization says to consider preventive blood transfusions \[g
 ## 12 checks on how the advice was made
 
 <p>Of the 12 things AskRigor looks for, the published record shows that 7 are true and 2 are not true. For 3, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>No panel member received a personal payment from a health company during the years they had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>No panel member received a personal payment from a health company during the years they had to report.</em> Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
-<li><strong>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</strong> <em>Not true</em>. One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Not true</strong> — <em>Everyone who helped run or fund a study used as direct evidence for this recommendation was outside the panel.</em> One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
 <li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
-<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>True</em>. The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>The guideline says who the advice is for and which choices the panel compared.</em> The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-wording">PDF p. 33</a></li></ul></details></li>
-<li><strong>It explains how and when the panel looked for studies.</strong> <em>True</em>. The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how and when the panel looked for studies.</em> The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-review-search">PDF p. 1</a></li></ul></details></li>
-<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>True</em>. WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It weighs benefits, harms and what the choices demand of patients.</em> WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-benefits">PDF p. 34</a></li></ul></details></li>
-<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>True</em>. The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It says how sure the panel is of the evidence and how strongly it advises.</em> The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-strength">PDF p. 27</a></li></ul></details></li>
-<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>True</em>. WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It explains how patients’ priorities shaped the advice.</em> WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-values">PDF p. 24</a></li></ul></details></li>
-<li><strong>It publishes the money links each panel member reported.</strong> <em>Can&#39;t tell from what was published</em>. One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It publishes the money links each panel member reported.</em> One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
-<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>Can&#39;t tell from what was published</strong> — <em>It says who could vote and who stepped aside from this decision.</em> The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
-<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Not true</em>. WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><strong>Not true</strong> — <em>It names the funder and shows that the funder did not shape the advice.</em> WHO names three funding bodies and states that they did not influence content. The Human Reproduction Programme (HRP), co-sponsored by UNDP, UNFPA, UNICEF, WHO and the World Bank and hosted by WHO, sits in the WHO department that initiated the guideline and managed its development; a member of that department contributed substantially to drafting the final document. The maker-pays-for-its-own-guideline rule therefore applies: this was more than financial or administrative support. It does not show that a funder changed a recommendation.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-payer">PDF p. 7</a></li>
 <li><a href="#src-maker-role">PDF p. 6, acknowledgements</a></li>
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li></ul></details></li>
-<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>True</em>. Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It shows how people outside the panel reviewed the advice and how disagreements were handled.</em> Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-review">PDF p. 28</a></li></ul></details></li>
-<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>True</em>. The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><strong>True</strong> — <em>It gives a plan for keeping the advice up to date.</em> The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-update">PDF p. 58</a></li></ul></details></li></ol>
 
 ## Could money or research links have influenced this advice?
@@ -82,7 +82,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It says nothing about which way a member voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment listed · 1 with amount unknown</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. The answer about voting is inferred from the decision and withdrawal records. It does not establish that a vote took place or how anyone voted.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment listed · 1 with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
@@ -150,7 +150,7 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Eugene Oteng-Ntim — Obstetrics panel member · company payments: not fully checked</summary><ul>
-<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Took part in the vote? No.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Counted as voting if a vote took place? No.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li>WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
