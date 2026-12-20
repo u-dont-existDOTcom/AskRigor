@@ -817,17 +817,19 @@ describe("finalize_research saves the dossier of a free contributor's research",
     }
 
     it.each([
+      { route: "owner", work: "some", safety: false, marks: [] },
       { route: "owner", work: "some", safety: true, marks: [1] },
       { route: "contributor", work: "substantial", safety: false, marks: [] },
-    ] as const)("publishes $work research on the $route route with the exact paired safety positions", async ({
+    ] as const)("checks $work research on the $route route with safety=$safety before display", async ({
       route, work, safety, marks,
     }) => {
       const fixture = await runFixture(route, safety);
       const result = await fixture.run(complete(work));
       expect(result.findings_card.saved).toMatchObject({ status: "saved", card_id: "ARF-0042" });
       expect(result.research_dossier).toMatchObject({ status: "saved", version: 1,
-        publication: { status: "unconfirmed", reason: "awaiting_anonymous_readback" } });
-      expect(JSON.stringify(result.research_dossier)).not.toContain("D-1001");
+        publication: safety ? { status: "held", hold_reasons: ["safety_review_pending"] }
+          : { status: "unconfirmed", reason: "awaiting_anonymous_readback" } });
+      if (!safety) expect(JSON.stringify(result.research_dossier)).not.toContain("D-1001");
       expect(result.saved_line).not.toContain("https://");
       expect(await fixture.positions()).toEqual([]);
       const [version] = fixture.store.snapshot();
@@ -837,7 +839,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
         results: [{ group_sizes: { option: 46, comparator: 48 } }],
         stamp: { publication_epoch: fixture.epoch, research_started_at: new Date(fixture.started).toISOString(),
           card_sha256: findingsCardDigest(card), card_number: 42, card_safety_findings: marks, privacy_reading: "pass" } });
-      expect(fixture.publications.snapshot()).toMatchObject([{ state: "shown", accepted: false, versionNumber: 1 }]);
+      expect(fixture.publications.snapshot()).toMatchObject([{ state: safety ? "held" : "shown", accepted: false, versionNumber: 1 }]);
       const again = await fixture.run(complete(work));
       expect(again.research_dossier).toMatchObject({ status: "duplicate", version: 1 });
       expect(fixture.queue.issues).toHaveLength(1);
@@ -880,6 +882,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
       expect(missing.research_dossier).toMatchObject({ status: "not_sent", reason: "dossier_missing",
         problems: [{ path: "later_inputs.research_dossier", rule: "dossier_missing" }] });
       expect(missing.saved_line).toContain("same target and receipts");
+      expect(missing.saved_line).toContain("Automatic dossier repair requested.");
       expect(missing.saved_line).not.toContain("https://");
       expect(await fixture.positions()).toEqual([]);
       const partial = complete();
@@ -889,6 +892,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
         path: "results[0].group_sizes", rule: "comparison_sizes_missing" });
       fixture.reading.refused = true;
       const refused = await fixture.run(complete());
+      expect(refused.saved_line).not.toContain("Automatic dossier repair requested.");
       expect(refused.research_dossier).toMatchObject({ status: "insufficient", reason: "privacy_reading",
         problems: [{ path: "topic.name", rule: "privacy_reading_names_a_person" }] });
       expect(fixture.store.snapshot()).toEqual([]);

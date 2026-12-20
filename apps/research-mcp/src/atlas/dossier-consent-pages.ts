@@ -30,9 +30,13 @@ function recentStatus(item: OwnDossierStatus): SafeHtml {
 }
 
 // Bind the form to the notice, the action and the exact grant shown. The opaque database epoch never leaves the server.
-function purpose(current: Consent): string {
-  return `dossier-sharing:${DOSSIER_CONSENT_NOTICE}:${current.route}:${current.epoch ?? "initial"}`;
+function purpose(current: Consent, decision: "allow" | "withdraw"): string {
+  return `dossier-sharing:${DOSSIER_CONSENT_NOTICE}:${current.route}:${current.epoch ?? "initial"}:${decision}`;
 }
+
+// Interrupting eligibility rotates the grant to off without withdrawing the earlier public copies.
+// A null epoch means this account has never had a grant record.
+const canWithdraw = (current: Consent) => current.route !== "off" || current.epoch !== null;
 
 export function dossierConsentSection(current: Consent | null | undefined, token: (purpose: string) => string,
   recent?: OwnDossierStatus[] | null): SafeHtml | undefined {
@@ -62,14 +66,20 @@ A copy already accepted by supervisors can remain without a link to you. Finding
 For a correction or deletion request, email <a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the page link.</p>
 </details>
 ${current.route === "owner" ? html`<p>Your standing instruction covers all shareable research on this account.</p>` : ""}
-<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
-${hiddenFields(token(purpose(current)), ACCOUNT_PATH)}
+${!active ? html`<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
+${hiddenFields(token(purpose(current, "allow")), ACCOUNT_PATH)}
 <input type="hidden" name="notice" value="${DOSSIER_CONSENT_NOTICE}">
-${active ? html`<button type="submit" name="decision" value="withdraw">Withdraw permission</button>` : html`
 <label><input type="checkbox" name="agree" value="yes" required> I agree to automatic publication of future eligible
 research under this notice.</label>
-<button type="submit" name="decision" value="allow">Allow automatic publication</button>`}
-</form>
+<button type="submit" name="decision" value="allow">Allow automatic publication</button>
+</form>` : ""}
+${canWithdraw(current) ? html`${active ? "" : html`<p>Turning off findings saving or changing plans can leave earlier
+dossiers public. You can remove unreviewed automatic dossiers while keeping automatic publication off.</p>`}
+<form method="post" action="${DOSSIER_CONSENT_PATH}" autocomplete="off">
+${hiddenFields(token(purpose(current, "withdraw")), ACCOUNT_PATH)}
+<input type="hidden" name="notice" value="${DOSSIER_CONSENT_NOTICE}">
+<button type="submit" name="decision" value="withdraw">${active ? "Withdraw permission" : "Remove unreviewed automatic dossiers"}</button>
+</form>` : ""}
 ${active && recent === null ? html`<p>Publication status is temporarily unavailable. Reload to try again.</p>` :
     active && recent?.length ? html`<h3>Recent publications and checks</h3><ul>${recent.map(recentStatus)}</ul>` : ""}
 </section>`;
@@ -84,8 +94,8 @@ export async function saveDossierConsent(store: DossierConsentStore, key: string
   const enabled = decision === "allow";
   if (enabled ? one("agree") !== "yes" : form.has("agree")) return "invalid";
   const current = await store.publicationConsent(key);
-  if (!current || !validToken(purpose(current), one("csrf"))) return "expired";
-  if (enabled !== (current.route === "off")) return "invalid";
+  if (!current || !validToken(purpose(current, decision), one("csrf"))) return "expired";
+  if (enabled ? current.route !== "off" : !canWithdraw(current)) return "invalid";
   // A withdrawal or a new grant between this read and the write invalidates the old form inside the transaction too.
   const result = await store.setPublicationConsent(key, enabled, DOSSIER_CONSENT_NOTICE, current.epoch);
   return result && enabled === (result.route !== "off") ? "saved" : "changed";

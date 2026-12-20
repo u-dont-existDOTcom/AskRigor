@@ -163,6 +163,7 @@ import {
   healthDeclarationModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
+  dossierPagesEnabledFromEnv,
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
   decisionMapModeFromEnv,
@@ -467,11 +468,13 @@ function tableFactsSwitchOn(): boolean {
 const RESEARCH_FRONTIER_READER = LIVING_EVIDENCE_READER;
 const ATLAS_DOSSIER_SOURCE = blindEvaluationEnabled() ? undefined : configuredAtlasDossierSource();
 const ATLAS_LOOKUP_SOURCE = blindEvaluationEnabled() ? undefined : configuredAtlasLookupSource();
-// The owner, 14 Nov 2026: the Atlas's findings near a registered question (the lookup's own source, read at most once in
-// five minutes) and the owner's pointers.
+// The index ranks candidates for five minutes. With public dossiers, confirm every match against
+// the current reader even on MCP processes that don't serve the Atlas pages themselves.
 const ASKRIGOR_HOLDS: AskRigorHoldsOptions = {
   ...(ATLAS_LOOKUP_SOURCE === undefined ? {}
     : { atlas: atlasNearFinder(ATLAS_LOOKUP_SOURCE, { origin: atlasOrigin(process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN),
+      ...(dossierPagesEnabledFromEnv() ? { confirmMatches: ATLAS_DOSSIER_SOURCE === undefined ? {} :
+        { generation: () => ATLAS_DOSSIER_SOURCE.generation() } } : {}),
       // Atlas Release B (Fable's recheck, change 2): while the mark is on, never from a reading older than its keep time.
       fresh: personMarkSinceFromEnv(process.env, () => undefined) !== undefined }) }),
   pointers: () => OWNER_POINTERS,

@@ -71,7 +71,7 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 1..3 LOOP
+  FOR i IN 1..5 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
     id_key := repeat('c', 63) || i;
     card := 84220 + i;
@@ -96,7 +96,25 @@ BEGIN
       'names_living_people',false,
       'stamp',jsonb_build_object('publication_epoch',consent.epoch,'research_started_at',started,'finalized_at',started,
         'saved_at',started,'privacy_reading','pass','card_number',card,'card_sha256',digest,'receipts_checked',3,
+        'card_safety_findings','[]'::jsonb,
         'checks','["privacy_screen","receipts"]'::jsonb,'not_checked','["value_judgement"]'::jsonb));
+    IF i > 3 THEN
+      -- A safety claim and missing signed safety positions must both fail closed.
+      body := CASE WHEN i=4 THEN jsonb_set(body,'{stamp,card_safety_findings}','[1]'::jsonb)
+        ELSE body #- '{stamp,card_safety_findings}' END;
+      version := gen_random_uuid();
+      SELECT * INTO STRICT result FROM append_research_dossier_version(account,id_key,id_key,
+        repeat('a',63)||i,repeat('b',63)||i,body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
+        card,'[]'::jsonb,NULL,version,clock_timestamp());
+      ASSERT result.outcome='inserted', 'safety fixture append failed';
+      SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
+        research_dossier_public_projection(body),'{}'::text[],'read','{}'::text[],clock_timestamp());
+      ASSERT result.state='held' AND result.hold_reasons @> ARRAY['safety_review_pending']::text[],
+        'a held safety finding leaked via its dossier';
+      ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=result.public_number),
+        'safety dossier visible before review';
+      CONTINUE;
+    END IF;
     PERFORM 1 FROM publish_atlas_findings(card,digest,jsonb_build_array(drafts->2),clock_timestamp(),false);
     version := NULL;
     FOR revision IN 1..2 LOOP

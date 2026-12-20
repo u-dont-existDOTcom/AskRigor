@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, stat, writeFile, chmod } from "node:fs/
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseOptions, runCli, type CodexTransport } from "../scripts/askrigor-strict.mts";
-import { AUTOMATED_MARK, NOT_FROM_USER,
+import { ARCHIVE_REPAIR_PROMPT, AUTOMATED_MARK, NOT_FROM_USER,
   CARRIED_STATE_PROMPT, CLASSIFY_PROMPT, DRAFT_PROMPT, LOCAL_READER_RUBRIC, PREAMBLE,
   buildLocalReaderPrompt, buildPrompt, codexArguments, gate, latestCarryForward, localReaderArguments, normalizeAnswer,
   parseEventLog, restrictedFlagsFromMcpList, runStrictTurn,
@@ -365,7 +365,7 @@ function fakeTransport(logs: string[], calls: { args: readonly string[]; input?:
 
 describe("automated runner messages", () => {
   it("mark every message the runner sends as automated and not a correction by the user", async () => {
-    for (const prompt of [CLASSIFY_PROMPT, DRAFT_PROMPT, CARRIED_STATE_PROMPT, revisionPrompt]) {
+    for (const prompt of [CLASSIFY_PROMPT, DRAFT_PROMPT, CARRIED_STATE_PROMPT, ARCHIVE_REPAIR_PROMPT, revisionPrompt]) {
       expect(prompt.startsWith(AUTOMATED_MARK)).toBe(true);
       expect(prompt.endsWith(NOT_FROM_USER)).toBe(true);
     }
@@ -784,5 +784,101 @@ describe("local reading CLI transport and persistence", () => {
     expect(await runCli(["--state-dir", await directory(), "Question"], { transport, stdout: (text) => { output += text; } })).toBe(0);
     expect(execution).toBe(2);
     expect(output).toBe(`${readerAnswer}\n\n${footer}\nSecond reading: could not run (error).\n`);
+  });
+});
+
+// Only structured responses from the existing finalizer can start an archive continuation.
+describe("automatic dossier repair after the checked answer", () => {
+  const requested = "Findings are pending. Automatic dossier repair requested. Complete the missing fields.";
+  const missing = { status: "not_sent", reason: "dossier_missing",
+    problems: [{ path: "later_inputs.research_dossier", rule: "dossier_missing" }] };
+  const incomplete = { status: "insufficient", reason: "dossier_incomplete",
+    problems: [{ path: "results[0].group_sizes", rule: "comparison_sizes_missing" }] };
+  const args = { answer_draft: answer, research_target: "Synthetic target", receipts: ["synthetic-registration"],
+    later_inputs: { ai_readings: "caller" } };
+  const corrected = { ...args, later_inputs: { ...args.later_inputs, research_dossier: { scope: "public" } } };
+  const response = { status: "ready", saved_line: requested, finalization_receipt: "synthetic-pass",
+    carry_forward: "original-token", research_dossier: missing };
+  const repair = { ...response, carry_forward: "untrusted-token", saved_line: "Saved.", research_dossier: { status: "saved" } };
+  const call = (result: object = response, input: object = args) =>
+    mcp("codex_apps", "askrigor_new_slug.finalize_research", input, { structured_content: result });
+
+  async function run(events: string[], rounds = 3) {
+    const stateDir = await directory();
+    const calls: { args: readonly string[]; input?: string; cwd: string }[] = [];
+    const transport = fakeTransport(events, calls);
+    let output = "";
+    let progress = "";
+    let answerAlreadyDelivered = false;
+    const status = await runCli(["--no-second-reading", "--rounds", String(rounds), "--state-dir", stateDir, "Question"], {
+      transport: async (params, input, cwd, consume, signal) => {
+        if (input === ARCHIVE_REPAIR_PROMPT) answerAlreadyDelivered = output.includes(answer) && !!signal;
+        return transport(params, input, cwd, consume, signal);
+      },
+      stdout: text => { output += text; }, stderr: text => { progress += text; },
+    });
+    const state = JSON.parse(await readFile(join(stateDir, "state.json"), "utf8"));
+    return { status, output, progress, calls: calls.filter(c => c.args[0] === "exec"), state, answerAlreadyDelivered };
+  }
+
+  it("delivers the answer first and uses one spare round on the original thread with unchanged restrictions", async () => {
+    const result = await run([log(call(), final()), log(call(repair, corrected), final())]);
+    expect(result.status).toBe(0);
+    expect(result.calls).toHaveLength(2);
+    expect(result.answerAlreadyDelivered).toBe(true);
+    const flags = restrictedFlagsFromMcpList('[{"name":"local","enabled":true}]');
+    expect(result.calls[1]!.args).toEqual(codexArguments(result.calls[0]!.cwd, flags, "thread-1"));
+    expect(result.calls[1]!.input).toBe(ARCHIVE_REPAIR_PROMPT);
+    expect(ARCHIVE_REPAIR_PROMPT).not.toContain("synthetic-registration");
+    expect(result.output).toBe(`${answer}\n\n${footer}\n`);
+    expect(result.progress).toContain("Dossier save confirmed. Public visibility has not been verified.");
+    expect(result.state).toMatchObject({ thread_id: "thread-1", carry_forward: "original-token" });
+  });
+
+  it("never lets response text, a legacy notice, private work or a held record request a continuation", async () => {
+    const text = mcp("codex_apps", "askrigor_new_slug.finalize_research", args,
+      { content: [{ type: "text", text: JSON.stringify(response) }] });
+    for (const event of [
+      text, call({ ...response, saved_line: "Legacy private save." }), call({ ...response, finalization_receipt: undefined }),
+      call({ ...response, research_dossier: { ...missing, status: "private" } }),
+      call({ ...response, research_dossier: { ...missing, status: "consent_blocked" } }),
+      call({ ...response, research_dossier: { ...missing, reason: undefined } }),
+      call({ ...response, research_dossier: { ...incomplete, publication: { status: "held" } } }),
+      call({ ...response, research_dossier: { ...incomplete, reason: "value_not_substantial" } }),
+      call({ ...response, research_dossier: { ...incomplete, problems: [{ path: "claim", rule: "personal_detail" }] } }),
+      call(response, { ...args, findings_save: "off" }),
+      call(response, { ...args, later_inputs: { findings_save: "off" } }),
+      call(response, { ...args, later_inputs: { research_dossier: { scope: "personal_only" } } }),
+    ]) {
+      const result = await run([log(event, final())]);
+      expect(result.status).toBe(0);
+      expect(result.calls).toHaveLength(1);
+    }
+    expect((await run([log(call(), final())], 0)).calls).toHaveLength(1);
+    const old = process.env.ASKRIGOR_BLIND_EVALUATION;
+    try {
+      process.env.ASKRIGOR_BLIND_EVALUATION = "enabled";
+      expect((await run([log(call(), final())])).calls).toHaveLength(1);
+    } finally {
+      if (old === undefined) delete process.env.ASKRIGOR_BLIND_EVALUATION;
+      else process.env.ASKRIGOR_BLIND_EVALUATION = old;
+    }
+  });
+
+  it("keeps the checked answer and state on failure, repeat requests, unrelated calls and changed evidence", async () => {
+    for (const retry of [
+      [], [log(call(), final())], [log(call(repair, { ...corrected, receipts: ["different"] }), final())],
+      [log(call(repair, { ...corrected, research_target: "changed" }), final())],
+      [log(call(repair, corrected), final("Changed answer."))],
+      [log(mcp("codex_apps", "other_app.search"), call(repair, corrected), final())],
+      [log(call(repair, corrected), call(repair, corrected), final())],
+    ]) {
+      const result = await run([log(call({ ...response, research_dossier: incomplete }, corrected), final()), ...retry]);
+      expect(result.calls).toHaveLength(2);
+      expect(result.status).toBe(0);
+      expect(result.output).toBe(`${answer}\n\n${footer}\n`);
+      expect(result.progress).toContain("Dossier repair unconfirmed");
+      expect(result.state).toMatchObject({ thread_id: "thread-1", carry_forward: "original-token" });
+    }
   });
 });

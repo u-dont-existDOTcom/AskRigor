@@ -597,6 +597,7 @@ export const HOLD_REASON_WORDS: Readonly<Record<string, string>> = {
   living_people_undeclared: "its researching AI did not say whether a claim names a living person",
   important_conflict: conflictReadWords("important", 1, "a shown dossier"),
   conflict_check_pending: "waiting for the conflict check",
+  safety_review_pending: "the paired safety claims need the quick-answer test",
   owner_hold: "held back by the owner's review",
 };
 

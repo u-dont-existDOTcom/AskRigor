@@ -1,5 +1,6 @@
 import type { DossierPublicationConsent, ResearchDossierStore } from "@askrigor/evidence-repository";
 import { researchDossierAllowed, researchDossierFromCall, researchDossierInputSchema, type ResearchDossierAccount } from "./dossier.js";
+import { DOSSIER_PRIVACY_PROBLEMS } from "./dossier-privacy.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 
 type Active = { route: "owner" | "contributor"; epoch: string; since: string };
@@ -40,7 +41,12 @@ export function archiveProgress(d: ResearchDossierDisposition, paired: boolean):
   const where = paired ? " Associated findings wait for a verified public dossier." : "";
   if (d.status === "not_sent" || (d.status === "insufficient" && d.problems?.length && d.reason !== "value_not_substantial")) {
     const fields = d.problems?.slice(0, 6).map(({ path, rule }) => path + " (" + rule + ")").join(", ");
-    return "The answer check stands. The dossier is not published. Resolve " + (fields || "the missing evidence") +
+    const actionable = d.problems?.length && d.problems.length < 50 &&
+      ["dossier_missing", "checks_failed", "dossier_incomplete"].includes(d.reason ?? "") &&
+      d.problems.every(({ path, rule }) => !Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule) &&
+        path !== "scope" && !/privacy|youtube|held_card_finding|personal|consent/iu.test(rule));
+    return (actionable ? "Automatic dossier repair requested. " : "") +
+      "The answer check stands. The dossier is not published. Resolve " + (fields || "the missing evidence") +
       " using this run's verified sources. Keep private content out. Return the corrected dossier with the same target and receipts." + where;
   }
   if (d.publication?.status === "held") return "The dossier is held for review." + where;

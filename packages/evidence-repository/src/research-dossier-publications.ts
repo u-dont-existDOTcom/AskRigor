@@ -25,7 +25,7 @@ export type ResearchDossierPublicState = typeof RESEARCH_DOSSIER_PUBLIC_STATES[n
  */
 export const RESEARCH_DOSSIER_HOLD_REASONS = [
   "not_high_confidence", "names_living_people", "living_people_undeclared", "important_conflict", "owner_hold",
-  "privacy_reading_pending", "conflict_check_pending",
+  "privacy_reading_pending", "conflict_check_pending", "safety_review_pending",
 ] as const;
 export type ResearchDossierHoldReason = typeof RESEARCH_DOSSIER_HOLD_REASONS[number];
 export type ResearchDossierAutoHoldReason = Exclude<ResearchDossierHoldReason, "owner_hold">;
@@ -534,11 +534,16 @@ export function researchDossierAdmission(stored: Record<string, unknown>, projec
   const value = projection.value as { confidence?: unknown } | undefined;
   const privacyRead = checked?.privacy_reading === true;
   const named = stored.names_living_people;
+  const stamp = stored.stamp as Record<string, unknown> | undefined;
+  const safety = stamp?.card_safety_findings;
+  const waitForSafety = stamp?.publication_epoch != null && (stamp.card_pending === true ||
+    (stamp.card_number != null && (!Array.isArray(safety) || safety.length !== 0)));
   const holdReasons: ResearchDossierAutoHoldReason[] = [
     ...(privacyRead ? [] : ["privacy_reading_pending" as const]),
     ...(value?.confidence === "high" ? [] : ["not_high_confidence" as const]),
     ...(named === true ? ["names_living_people" as const] : typeof named === "boolean" ? []
       : ["living_people_undeclared" as const]),
+    ...(waitForSafety ? ["safety_review_pending" as const] : []),
     ...(importantConflict ? ["important_conflict" as const] : []),
     ...(conflictCheckPending ? ["conflict_check_pending" as const] : []),
   ];

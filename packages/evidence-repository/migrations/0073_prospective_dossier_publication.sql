@@ -1,5 +1,14 @@
 SET search_path TO __SCHEMA__, public;
 
+-- Never disclose a safety finding via its dossier while the card waits for the
+-- quick-answer test. Keep the copy in list_dossiers for that same review.
+ALTER TABLE research_dossier_public_versions
+  DROP CONSTRAINT IF EXISTS research_dossier_public_versions_hold_reasons_check;
+ALTER TABLE research_dossier_public_versions
+  ADD CONSTRAINT research_dossier_public_versions_hold_reasons_check CHECK (hold_reasons <@ ARRAY[
+    'not_high_confidence','names_living_people','living_people_undeclared','important_conflict',
+    'owner_hold','privacy_reading_pending','conflict_check_pending','safety_review_pending']::text[]);
+
 -- The original v6 account agreement still authorizes private append (0037) and the
 -- designated owner's exact-version action (0068). A separate affirmative supplement
 -- covers only research begun during this grant. No patch to an earlier notice enrolls
@@ -326,7 +335,7 @@ BEGIN
     END IF;
   END IF;
 
-  SELECT stored.version_id, stored.dossier_number, stored.version_number, stored.erased_at, stored.payload_json,
+  SELECT stored.version_id, stored.dossier_number, stored.version_number, stored.erased_at, stored.card_number, stored.payload_json,
          stored.payload_sha256
     INTO version_row
     FROM research_dossier_versions stored
@@ -433,6 +442,11 @@ BEGIN
       CASE WHEN version_row.payload_json -> 'names_living_people' = 'true'::jsonb THEN 'names_living_people'
         WHEN jsonb_typeof(version_row.payload_json -> 'names_living_people') IS DISTINCT FROM 'boolean'
           THEN 'living_people_undeclared' END,
+      CASE WHEN version_row.payload_json #>> '{stamp,publication_epoch}' IS NOT NULL
+        AND (version_row.payload_json #>> '{stamp,card_pending}' = 'true'
+          OR (version_row.card_number IS NOT NULL AND
+            version_row.payload_json #> '{stamp,card_safety_findings}' IS DISTINCT FROM '[]'::jsonb))
+        THEN 'safety_review_pending' END,
       conflict_hold]) AS reason WHERE reason IS NOT NULL);
   next_state := CASE WHEN cardinality(reasons) = 0 THEN 'shown' ELSE 'held' END;
 

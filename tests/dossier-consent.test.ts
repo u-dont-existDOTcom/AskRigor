@@ -86,7 +86,8 @@ describe("optional prospective dossier publication", () => {
     expect((await f.post(path, allow(csrf), { cookie, origin: "https://other.example" })).status).toBe(403);
     expect((await f.post(path, { ...allow(csrf), notice: RESEARCH_USE_NOTICE_VERSION }, { cookie })).status).toBe(403);
     expect((await f.post(path, { csrf, notice, decision: "allow" }, { cookie })).status).toBe(400);
-    expect((await f.post(path, { csrf, notice, decision: "withdraw" }, { cookie })).status).toBe(400);
+    // The opt-in token cannot authorize a withdrawal, even if the checkbox is removed.
+    expect((await f.post(path, { csrf, notice, decision: "withdraw" }, { cookie })).status).toBe(403);
     for (const [key, value] of Object.entries(allow(csrf))) {
       const fields = new URLSearchParams(allow(csrf));
       fields.append(key, value);
@@ -126,6 +127,50 @@ describe("optional prospective dossier publication", () => {
     expect((await f.post(path, original, { cookie })).status).toBe(403);
     expect((await f.post(path, withdraw, { cookie })).status).toBe(403);
     expect(setPublicationConsent).toHaveBeenCalledTimes(2);
+  });
+
+  it("removes earlier public copies after saving resumes without opting back in", async () => {
+    let current: Permission | undefined = on;
+    const rotated = "9724ea84-4c16-44cf-ba8e-f373d53176f4";
+    const setPublicationConsent = vi.fn(async () => {
+      current = { route: "off", epoch: "b97030c3-cfb2-4f6a-a4ff-65b2baf42144" };
+      return current;
+    });
+    const f = await fixture({ researchDossierConsent: { publicationConsent: async () => current, setPublicationConsent } });
+    const cookie = await f.signIn();
+    const before = tokenFor((await f.get(ACCOUNT_PATH, cookie)).body, path);
+    // The store returns no choice while findings saving is disabled. Restoring eligibility leaves the grant off.
+    current = undefined;
+    expect((await f.get(ACCOUNT_PATH, cookie)).body).not.toContain(path);
+    current = { route: "off", epoch: rotated };
+    const { body } = await f.get(ACCOUNT_PATH, cookie);
+    expect(body).toContain("Automatic publication is <strong>off</strong>");
+    expect(body).toContain("Remove unreviewed automatic dossiers");
+    expect(body).not.toContain(rotated);
+    const forms = body.match(/<form\b[^>]*>[\s\S]*?<\/form>/gu) ?? [];
+    const optIn = forms.find(form => form.includes('name="decision" value="allow"'))!;
+    const removal = forms.find(form => form.includes('name="decision" value="withdraw"'))!;
+    expect(optIn).toContain('name="agree" value="yes" required');
+    expect(removal).not.toContain('name="agree"');
+    const grantToken = tokenFor(optIn, path);
+    const csrf = tokenFor(removal, path);
+    expect(csrf).not.toBe(grantToken);
+    const withdraw = { csrf, notice, decision: "withdraw" };
+    for (const stale of [before, grantToken]) {
+      expect((await f.post(path, { ...withdraw, csrf: stale }, { cookie })).status).toBe(403);
+    }
+    expect((await f.post(path, allow(csrf), { cookie })).status).toBe(403);
+    expect((await f.post(path, { ...withdraw, agree: "yes" }, { cookie })).status).toBe(400);
+    expect(setPublicationConsent).not.toHaveBeenCalled();
+    const invalidate = vi.fn();
+    f.signal.subscribe(invalidate);
+    expect((await f.post(path, withdraw, { cookie })).status).toBe(303);
+    expect(invalidate).toHaveBeenCalled();
+    expect(setPublicationConsent).toHaveBeenCalledExactlyOnceWith(
+      researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT), false, notice, rotated);
+    expect((await f.post(path, withdraw, { cookie })).status).toBe(403);
+    expect((await f.post(path, allow(grantToken), { cookie })).status).toBe(403);
+    expect(setPublicationConsent).toHaveBeenCalledTimes(1);
   });
 
   it("never claims success after a failed read, lost reply or concurrent permission change", async () => {

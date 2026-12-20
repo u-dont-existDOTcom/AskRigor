@@ -443,6 +443,71 @@ function readingOf(receipt: DossierReceipt): DossierReading | undefined {
   }
 }
 
+/**
+ * Repair only a trailing, bare citation in public prose. A search hit, a record without a reading
+ * or another identifier for the same paper is insufficient. Keep every word and the identifier.
+ * This produces a candidate for the full checks and independent reading, never a privacy pass.
+ */
+function correctVerifiedDossierLinks(input: ResearchDossierInput, receipts: readonly DossierReceipt[],
+  problems: readonly DossierProblem[]): ResearchDossierInput | undefined {
+  if (input.scope !== "public" || problems.length === 0 ||
+      problems.some(({ rule }) => rule !== "contact_details" && rule !== "direct_identifier")) return undefined;
+  const named = (value: string) => {
+    if (!/^[\x20-\x7e]+$/u.test(value)) return undefined;
+    const id = identifiersOf(value);
+    return id && identifierKey(id);
+  };
+  const studies = new Set(input.studies.filter(({ decision }) => decision === "used")
+    .flatMap(({ identifiers }) => identifiers.map(named)));
+  const read = new Set<string>();
+  for (const receipt of receipts) {
+    const reading = readingOf(receipt);
+    if (!reading || !BACKING_READINGS.has(reading)) continue;
+    for (const field of ["id", "pmid", "doi"]) {
+      for (const raw of list(receipt.claims[field])) {
+        const key = named(raw);
+        if (key && studies.has(key) && (field === "id" || key.startsWith(field + ":"))) read.add(key);
+      }
+    }
+  }
+  if (!read.size) return undefined;
+
+  // Do not parse as URL. Host aliases, escapes, query strings, trailing punctuation, fragments,
+  // path extensions and Unicode normalization must not turn a different token into a citation.
+  const correct = (text: string | undefined): string | undefined => {
+    if (!text) return undefined;
+    const start = text.lastIndexOf(" ") + 1;
+    const prefix = text.slice(0, start);
+    if (prefix && !/[A-Za-z][.:]? $/u.test(prefix)) return undefined;
+    const token = text.slice(start);
+    const pmid = /^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/([1-9][0-9]{0,8})\/$/u.exec(token)?.[1];
+    const doi = /^https:\/\/doi\.org\/(10\.[0-9]{4,9}\/[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*)$/u.exec(token)?.[1];
+    const citation = pmid && read.has("pmid:" + pmid) ? "PMID:" + pmid
+      : doi && read.has("doi:" + doi.toLowerCase()) ? "DOI:" + doi : undefined;
+    if (!citation || dossierPrivacyRule(prefix + citation) !== undefined) return undefined;
+    return prefix + citation;
+  };
+
+  const candidate = structuredClone(input);
+  for (const { path } of problems) {
+    if (path === "value.reason" || path === "value.quick_answer") {
+      const field = path === "value.reason" ? "reason" : "quick_answer";
+      const fixed = correct(candidate.value[field]);
+      if (!fixed) return undefined;
+      candidate.value[field] = fixed;
+    } else {
+      const match = /^findings\[([0-9]+)\]\.claim$/u.exec(path);
+      const finding = match && candidate.findings[Number(match[1])];
+      if (!finding) return undefined;
+      const fixed = correct(finding.claim);
+      if (!fixed) return undefined;
+      finding.claim = fixed;
+    }
+  }
+  return candidate;
+}
+
+
 function decimalsOf(value: number): number {
   const [, fraction = ""] = String(value).split(".");
   return /e/iu.test(String(value)) ? 6 : fraction.length;
@@ -1243,11 +1308,17 @@ export async function saveResearchDossier(
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
     .map((index) => index + 1));
   const { privacyReading } = request;
-  const { problems, checked, final } = checkResearchDossier(parsed.data, {
+  const check = (data: ResearchDossierInput) => checkResearchDossier(data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
+  let assessment = check(parsed.data);
+  if (automatic && privacyReading && !assessment.checked && !assessment.final) {
+    const corrected = correctVerifiedDossierLinks(parsed.data, receipts, assessment.problems);
+    if (corrected) assessment = check(corrected);
+  }
+  const { problems, checked, final } = assessment;
   if (checked === undefined) return insufficient(problems, "checks_failed", final);
   if (automatic !== undefined) {
     const missing = automaticProblems(checked);
@@ -1273,16 +1344,37 @@ export async function saveResearchDossier(
 
   // A reader's verdict covers exactly this submission. Never persist a failed attempt or reuse
   // an earlier pass on a new one, even when the store might later return a duplicate.
+  // One bounded retry of transient failures, only for prospective submissions. Never retry
+  // refused content or a budget denial. The store also checks the grant under lock on append.
+  const attempt = async <T>(run: () => Promise<T>): Promise<T> => {
+    try { return await run(); } catch (error) {
+      if (!automatic) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      return run();
+    }
+  };
   let privacyPassed = false;
   if (privacyReading !== undefined) {
-    let reading: DossierPrivacyReading;
-    try {
-      reading = await privacyReading(dossierReadingTexts(checked.input));
-      if (reading.status !== "pass" && reading.status !== "refuse" && reading.status !== "unavailable") {
-        reading = { status: "unavailable", reason: "unreadable" };
+    const assess = async (): Promise<DossierPrivacyReading> => {
+      try {
+        const value = await privacyReading(dossierReadingTexts(checked.input));
+        return value.status === "pass" || value.status === "refuse" || value.status === "unavailable"
+          ? value : { status: "unavailable", reason: "unreadable" };
+      } catch {
+        return { status: "unavailable", reason: "error" };
       }
-    } catch {
-      reading = { status: "unavailable", reason: "error" };
+    };
+    let reading = await assess();
+    if (automatic && reading.status === "unavailable" && (reading.reason === "timeout" || reading.reason === "error")) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      if (store.publicationConsent) {
+        const fresh = await attempt(() => store.publicationConsent!(account.accountKey)).catch(() => undefined);
+        if (!fresh || fresh.epoch !== request.publicationEpoch || fresh.route !== automatic) {
+          return { disposition: fresh ? { status: "consent_blocked", reason: "account_not_eligible" }
+            : { status: "unavailable", reason: "store_unavailable" } };
+        }
+      }
+      reading = await assess();
     }
     if (reading.status === "refuse") {
       const refused = [{ path: reading.path ?? "research_dossier", rule: `privacy_reading_${reading.reason}` }];
@@ -1345,10 +1437,10 @@ export async function saveResearchDossier(
   // may come after the write landed, so the save is unconfirmed, never unavailable (Codex's review, finding 10).
   let latest: Awaited<ReturnType<ResearchDossierStore["latestVersion"]>>;
   try {
-    latest = await store.latestVersion(account.accountKey, dossierKey);
+    latest = await attempt(() => store.latestVersion(account.accountKey, dossierKey));
     if (latest && automatic !== undefined) {
       // A slow card or reading for a previous final check cannot overwrite newer research.
-      const current = await store.readVersion(account.accountKey, latest.versionId);
+      const current = await attempt(() => store.readVersion(account.accountKey, latest!.versionId));
       const stamp = current?.payload?.stamp as Record<string, unknown> | undefined;
       if (!current?.payload || (typeof stamp?.finalized_at === "string" && stamp.finalized_at > receipt.issued_at)) {
         return { disposition: { status: "unconfirmed", reason: "version_changed" },
@@ -1368,7 +1460,7 @@ export async function saveResearchDossier(
   });
   let appended: Awaited<ReturnType<ResearchDossierStore["append"]>>;
   try {
-    appended = await store.append({
+    const write: Parameters<ResearchDossierStore["append"]>[0] = {
       accountKey: account.accountKey,
       dossierKey,
       threadKey: findingsThreadKey(request.secret, account.accountKey, target),
@@ -1381,7 +1473,8 @@ export async function saveResearchDossier(
       expectedPreviousVersionId: latest?.versionId ?? null,
       versionId: (request.newVersionId ?? randomUUID)(),
       at: savedAt,
-    });
+    };
+    appended = await attempt(() => store.append(write));
   } catch {
     return unconfirmed("write_not_confirmed");
   }
@@ -1389,7 +1482,7 @@ export async function saveResearchDossier(
   // Exactly the version written (or replayed), read back and digested again.
   let read: Awaited<ReturnType<ResearchDossierStore["readVersion"]>>;
   try {
-    read = await store.readVersion(account.accountKey, appended.versionId);
+    read = await attempt(() => store.readVersion(account.accountKey, appended.versionId));
   } catch {
     return unconfirmed("readback_failed");
   }

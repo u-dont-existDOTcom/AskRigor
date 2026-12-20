@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   codexArguments, emptyTurn, latestCarryForward, localReaderArguments, parseEventLine,
   isAskRigorTool, restrictedFlagsFromMcpList, runStrictTurn,
+  ARCHIVE_REPAIR_PROMPT, archiveSaveConfirmed, requestedArchiveRepair, type FinalizeCall,
 } from "./lib/askrigor-strict.mts";
 
 const USAGE = `Usage: npx tsx scripts/askrigor-strict.mts [options] "question"
@@ -115,12 +116,15 @@ async function saveState(path: string, state: State): Promise<void> {
 
 export type CodexTransport = (
   args: readonly string[], input: string | undefined, cwd: string,
-  consume: (chunk: string) => Promise<void>,
+  consume: (chunk: string) => Promise<void>, signal?: AbortSignal,
 ) => Promise<number>;
 
 /** No stdout/stderr is forwarded: only the gate may expose an answer. */
-const codexTransport: CodexTransport = async (args, input, cwd, consume) => {
-  const child = spawn("codex", [...args], { cwd, shell: false, stdio: ["pipe", "pipe", "ignore"] });
+const codexTransport: CodexTransport = async (args, input, cwd, consume, signal) => {
+  const child = spawn("codex", [...args], {
+    cwd, shell: false, stdio: ["pipe", "pipe", "ignore"],
+    ...(signal ? { signal, killSignal: "SIGKILL" as const } : {}),
+  });
   const closed = new Promise<number>((fulfill, reject) => {
     child.once("error", () => reject(new Error("Codex could not be started")));
     child.once("close", (code) => fulfill(code ?? 1));
@@ -189,16 +193,14 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
       "progress shows below, and the answer comes at the end.\n");
     let started = false;
 
-    const outcome = await runStrictTurn({
-      ownerText: options.ownerText, carriedState: state?.carry_forward,
-      threadId: options.continue ? state?.thread_id : undefined,
-      rounds: options.rounds, showUnchecked: options.showUnchecked, secondReading: options.secondReading,
-    }, async (prompt, threadId, secondReading) => {
+    const execute = async (prompt: string, threadId?: string, secondReading?: boolean,
+      archive?: { original: FinalizeCall; signal: AbortSignal }) => {
       const turn = emptyTurn();
       // resume does not emit thread.started in every CLI version.
       turn.threadId = threadId;
       let pending = "";
-      if (secondReading) progress("Second reading: your Codex is reading the checked answer...");
+      if (archive) progress("Trying one dossier repair from the checked evidence...");
+      else if (secondReading) progress("Second reading: your Codex is reading the checked answer...");
       else if (started) progress("Sending the AI back to finish what the check or the reading asked for...");
       else progress(threadId ? "Continuing the conversation..." : "Started.");
       started = true;
@@ -217,16 +219,17 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
       try {
         const args = secondReading ? localReaderArguments(workDir, flags) : codexArguments(workDir, flags, threadId);
         const code = await transport(args, prompt, workDir, async (chunk) => {
+          if (archive?.signal.aborted) throw new Error("Archive repair expired");
           if (log) await log.writeFile(chunk, "utf8");
           pending += chunk;
           let newline: number;
           while ((newline = pending.indexOf("\n")) >= 0) {
-            parseEventLine(turn, pending.slice(0, newline));
+            parseEventLine(turn, pending.slice(0, newline), archive?.original);
             pending = pending.slice(newline + 1);
-            if (!secondReading) report();
+            if (!secondReading && !archive) report();
           }
-        });
-        if (pending) parseEventLine(turn, pending);
+        }, archive?.signal);
+        if (pending) parseEventLine(turn, pending, archive?.original);
         if (code !== 0) turn.failure = "Codex exited unsuccessfully";
         if (turn.threadId && !/^[A-Za-z0-9_-]+$/.test(turn.threadId)) {
           turn.threadId = undefined;
@@ -236,7 +239,12 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
         turn.failure = "Codex execution failed";
       }
       return turn;
-    });
+    };
+    const outcome = await runStrictTurn({
+      ownerText: options.ownerText, carriedState: state?.carry_forward,
+      threadId: options.continue ? state?.thread_id : undefined,
+      rounds: options.rounds, showUnchecked: options.showUnchecked, secondReading: options.secondReading,
+    }, execute);
     if (outcome.turn.threadId) {
       const token = latestCarryForward(outcome.turn) ?? state?.carry_forward;
       await saveState(statePath, {
@@ -245,6 +253,26 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
       });
     }
     stdout(`${outcome.output}\n`);
+    // The answer and its checked state are already delivered. A repair has no control over either.
+    if (process.env.ASKRIGOR_BLIND_EVALUATION?.trim() !== "enabled") {
+      const original = requestedArchiveRepair(outcome, options.rounds);
+      if (original) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 90_000);
+        let saved = false;
+        try {
+          const expired = new Promise<undefined>(resolve => {
+            controller.signal.addEventListener("abort", () => resolve(undefined), { once: true });
+          });
+          const repair = await Promise.race([expired, execute(ARCHIVE_REPAIR_PROMPT, outcome.turn.threadId,
+            false, { original, signal: controller.signal })]);
+          saved = repair !== undefined && repair.threadId === outcome.turn.threadId && archiveSaveConfirmed(original, repair);
+        } catch { /* A failed archive attempt must not revoke the checked answer. */ }
+        finally { clearTimeout(timer); }
+        progress(saved ? "Dossier save confirmed. Public visibility has not been verified."
+          : "Dossier repair unconfirmed. The checked answer stands.");
+      }
+    }
     return outcome.kind === "failed" ? 1 : 0;
   } catch (error) {
     // Only our allowlisted errors are printable; system/transport errors may contain content.

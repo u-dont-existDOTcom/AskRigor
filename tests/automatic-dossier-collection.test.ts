@@ -187,6 +187,116 @@ describe("prospective research collection before publication", () => {
     }
   });
 
+  it("repairs verified PubMed and DOI links on the server and reads the corrected text before saving", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const input = dossier();
+    const original = input.findings[0]!.claim;
+    const reason = input.value.reason;
+    const doi = "10.1234/breaks.81";
+    input.studies[0]!.identifiers.push(doi);
+    input.findings[0]!.claim += " https://pubmed.ncbi.nlm.nih.gov/11111111/";
+    input.value.reason += " https://doi.org/" + doi;
+    const privacyReading = vi.fn<NonNullable<ResearchDossierSaveRequest["privacyReading"]>>(async () => ({ status: "pass" }));
+    const run = request({ dossier: { given: true, value: input }, privacyReading,
+      receipts: [registration(), ...evidence, sign("pubmed_record", { pmid: "11111111", doi, abs: "1" }, 9)] });
+    expect((await saveResearchDossier(store, run))?.disposition?.status).toBe("saved");
+    expect(privacyReading).toHaveBeenCalledOnce();
+    expect(privacyReading).toHaveBeenCalledWith(expect.arrayContaining([
+      { path: "findings[0].claim", text: original + " PMID:11111111" },
+      { path: "value.reason", text: reason + " DOI:" + doi },
+    ]));
+    expect(store.versionPayload(versionId)).toMatchObject({
+      findings: [{ claim: original + " PMID:11111111", rests_on: ["r1"] }],
+      value: { reason: reason + " DOI:" + doi }, stamp: { privacy_reading: "pass" },
+    });
+    expect(input.findings[0]!.claim).toContain("https://");
+    expect((await saveResearchDossier(store, run))?.disposition?.status).toBe("duplicate");
+  });
+
+  it("does not change the question, unverifiable links, extensions or adjacent personal text", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const pmid = "https://pubmed.ncbi.nlm.nih.gov/11111111/";
+    const doi = "10.1234/breaks.81";
+    const link = "https://doi.org/" + doi;
+    const receipts = [registration(), ...evidence, sign("pubmed_record", { pmid: "11111111", doi, abs: "1" }, 9)];
+    const privacyReading = vi.fn<NonNullable<ResearchDossierSaveRequest["privacyReading"]>>(async () => ({ status: "pass" }));
+    for (const token of [
+      pmid + "?q=example", pmid + "#name", pmid + "contact", pmid + ".", pmid + " 56", pmid + " (789)",
+      pmid + " - 456", "123 " + pmid, pmid.replace("11111111", "011111111"), pmid.replace("pubmed", "pubm\u0435d"),
+      pmid.replace(".gov", ".gov.example"), "prefix" + pmid, pmid.replace("11111111", "22222222"),
+      link + "?tracking=1", link + "#extra", link + "2", link + "/extra", link + "%20", link + "\u200b",
+      link.replace(".org", ".org:443"), link.replace("doi.org", "d\u03bfi.org"), "My diagnosis " + pmid,
+    ]) {
+      const input = dossier();
+      input.studies[0]!.identifiers.push(doi);
+      input.findings[0]!.claim += " " + token;
+      const result = await saveResearchDossier(store, request({ dossier: { given: true, value: input }, receipts, privacyReading }));
+      expect(result?.disposition?.status, token).toBe("insufficient");
+    }
+    const question = dossier();
+    question.question += " " + pmid;
+    const missing = dossier();
+    missing.findings[0]!.claim += " " + link; // The receipt signed this DOI but no study declared it.
+    for (const value of [question, missing]) {
+      const result = await saveResearchDossier(store, request({ dossier: { given: true, value }, receipts, privacyReading }));
+      expect(result?.disposition?.status).toBe("insufficient");
+    }
+    expect(privacyReading).not.toHaveBeenCalled();
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("never overrides an independent privacy refusal on the corrected dossier", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const input = dossier();
+    input.value.quick_answer += " https://pubmed.ncbi.nlm.nih.gov/11111111/";
+    const privacyReading = vi.fn<NonNullable<ResearchDossierSaveRequest["privacyReading"]>>(async () =>
+      ({ status: "refuse", path: "value.quick_answer", reason: "personal_health_story" }));
+    const result = await saveResearchDossier(store, request({ dossier: { given: true, value: input }, privacyReading }));
+    expect(result?.disposition?.reason).toBe("privacy_reading");
+    expect(privacyReading).toHaveBeenCalledOnce();
+    expect(store.snapshot()).toEqual([]);
+  });
+
+
+  it("recovers a transient privacy error and ambiguous write once with the identical checked version", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const append = store.append.bind(store);
+    const writes = vi.spyOn(store, "append").mockImplementationOnce(async (input) => {
+      await append(input);
+      throw new Error("reply lost after commit");
+    });
+    const reading = vi.fn().mockRejectedValueOnce(new Error("unavailable")).mockResolvedValue({ status: "pass" });
+    const result = await saveResearchDossier(store, request({ privacyReading: reading }));
+    expect(reading).toHaveBeenCalledTimes(2);
+    expect(reading.mock.calls[0]).toEqual(reading.mock.calls[1]);
+    expect(writes).toHaveBeenCalledTimes(2);
+    expect(writes.mock.calls[0]).toEqual(writes.mock.calls[1]);
+    expect(store.snapshot()).toHaveLength(1);
+    expect(result?.disposition?.status).toBe("duplicate");
+  });
+
+  it("checks current permission again before repeating a failed reading", async () => {
+    const store = Object.assign(new InMemoryResearchDossierStore(), {
+      publicationConsent: async () => ({ route: "off" as const, epoch: null }),
+    });
+    const reading = vi.fn().mockResolvedValue({ status: "unavailable", reason: "timeout" });
+    expect((await saveResearchDossier(store, request({ privacyReading: reading })))?.disposition?.status)
+      .toBe("consent_blocked");
+    expect(reading).toHaveBeenCalledTimes(1);
+    expect(store.snapshot()).toEqual([]);
+  });
+
+  it("never retries a refusal, a disabled reader or a budget denial", async () => {
+    for (const verdict of [{ status: "refuse", reason: "contact_details" },
+      { status: "unavailable", reason: "daily_budget" }, { status: "unavailable", reason: "off" }]) {
+      const store = new InMemoryResearchDossierStore();
+      const reading = vi.fn().mockResolvedValue(verdict);
+      await saveResearchDossier(store, request({ privacyReading: reading }));
+      expect(reading).toHaveBeenCalledTimes(1);
+      expect(store.snapshot()).toEqual([]);
+    }
+  });
+
   it("keeps a failed privacy reading out of storage, then checks the corrected version on the original receipts", async () => {
     const store = new InMemoryResearchDossierStore();
     const failed = await saveResearchDossier(store, request({ privacyReading: async () =>
