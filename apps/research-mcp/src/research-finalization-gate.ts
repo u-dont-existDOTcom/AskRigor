@@ -3311,6 +3311,11 @@ export function finalizeResearch(
     comparisonQuotes: [] as EvidenceQuote[],
   };
   const threadReadings = new Map<string, AnswerReading>();
+  // Preserve legacy arithmetic and its cautions, without upgrading a reading to a visual audit.
+  const numericOnly = (receipt: VerifiedReceipt) => receipt.kind === "study_audit" &&
+    (receipt.claims.fig !== undefined || receipt.claims.numbers !== undefined || receipt.claims.vis !== undefined) &&
+    visualDepth([receipt]).missing;
+  const historical = new Set(verified.filter(numericOnly));
   for (const receipt of verified) {
     const { kind, claims, issuedAt } = receipt;
     if (PAPER_TIE_KINDS.has(kind)) {
@@ -3333,7 +3338,7 @@ export function finalizeResearch(
         if (typeof value === "string" && value.length > 0) readIds.add(normalizeIdentifier(value));
       }
     }
-    if (kind === "study_audit" || kind === "review_audit") {
+    if ((kind === "study_audit" || kind === "review_audit") && !historical.has(receipt)) {
       if (claims.retrieval_provider === "client_search_index" && typeof claims.host === "string") {
         const study = typeof claims.doi === "string" ? claims.doi : text(claims.id);
         const caveat = rule`The full text of ${study} came from the AI's search-index copy of ${claims.host}; AskRigor did not fetch it.`;
@@ -3372,6 +3377,16 @@ export function finalizeResearch(
   // two audits that have no identifier in common. A page shared by two papers does not link their IDs.
   const auditKey = (id: string) => linkedPapers.identity(id);
   const studyAuditLimits = new AuditLimitsByStudy(auditKey);
+  const attributed = linkedPapers.attributedReceipts(verified);
+  const receiptsFor = (id: string) => attributed.get(auditKey(id)) ?? [];
+  const restrictVisuals = (id: string, marker: string) => {
+    const depth = visualDepth(receiptsFor(id));
+    for (const restriction of depth.restrictions) {
+      const limit = rule`Study ${marker}. ${restriction}`;
+      requireLimit(limit,limit.text);
+    }
+    return depth;
+  };
   for (const receipt of verified) {
     if (receipt.kind !== "study_audit") continue;
     const { claims } = receipt;
@@ -3451,11 +3466,17 @@ export function finalizeResearch(
     linkPages?: ReadonlyMap<string, string> }): VerifiedReceipt[] => {
     const receiptIds = new Set([...linkIds, ...(linkPages?.values() ?? [])].map(normalizeIdentifier));
     const fields = linkPages === undefined ? PAPER_ID_FIELDS : PAPER_LINK_FIELDS;
-    return verified.filter(({ kind, claims }) =>
-      (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
+    // The ordinary provenance lookup accepts landing pages. Credit for an audit
+    // or full reading follows identifiers and uniquely attributed pages only.
+    const exact = new Set(receiptsFor(linkIds[0] ?? ""));
+    return verified.filter((receipt) => {
+      const {kind, claims} = receipt;
+      if (SOURCE_TEXT_KINDS.has(kind) && (!exact.has(receipt) || historical.has(receipt))) return false;
+      return (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
         kind === "full_text_route_failure") &&
       [...fields.map((key) => text(claims[key])), ...list(claims.ids)]
-        .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
+        .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value)));
+    });
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -3484,18 +3505,10 @@ export function finalizeResearch(
     const linked = (link: string): boolean => keyStudyLinked(link, linkIds, linkPages) ||
       (threadRead && comparableUrl(link) === comparableUrl(source.id));
     const sourceReceipts = paperReceipts(keyLinks[index]!);
-    const depth = visualDepth(sourceReceipts);
-    const visualMarker = source.answer_marker ?? source.id;
-    // Before the numbers check, bare method records made no figure assertion.
-    // Leave that historical text evidence intact. Every current issuer signs
-    // numbers (even not_declared), and every legacy fig claim needs a recheck.
-    if (depth.missing && sourceReceipts.some(({kind,claims}) => kind === "study_audit" &&
-        (claims.fig !== undefined || claims.numbers !== undefined || claims.vis !== undefined))) {
-      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt and a lower depth.`);
-    }
-    for (const restriction of depth.restrictions) {
-      const limit = rule`Study ${visualMarker}. ${restriction}`;
-      requireLimit(limit,limit.text);
+    const depth = restrictVisuals(id,source.answer_marker ?? source.id);
+    if (depth.missing && receiptsFor(id).some(r => historical.has(r)) &&
+        (source.status === "validated" || source.read_depth === "full_text_audited")) {
+      addBlockingStep("read_depth", "research", rule`The study audit for ${source.id} covers text and numbers only. Revalidate with later_inputs.visual_audit on the exhausted document, obtaining material panels or recording failed acquisition. Pass its new receipt. For text-only research use the actual reading receipt, lead_only and full_text_read.`);
     }
     if (sourceReceipts.length === 0 && !checkedInAtlas(source.id) && !threadRead) {
       // A source no AskRigor tool can look up would otherwise hold the check until its round limit (case r329, 28 Oct).
@@ -3594,6 +3607,13 @@ export function finalizeResearch(
     }
     // A thread AskRigor's reader read is a community source, cited by its link: no full text, audit or lead applies.
     if (threadRead) continue;
+    if (source.status === "lead_only" && source.read_depth === "full_text_read" && fullReads.length > 0 &&
+        depth.missing && receiptsFor(id).some(r => historical.has(r))) {
+      leadSources.push(source.id);
+      unreadStudies.set(id,FULL_READ_UNAUDITED);
+      requireLimit(rule`Only the full text of ${keySourceName(source)} was read. Its figures have no verified visual evidence.`);
+      continue;
+    }
     const leadSearchReminder = linkIds.some(isDoi) ? LEAD_SEARCH_REMINDER : LEAD_ID_SEARCH_REMINDER;
     if (ids.some((candidate) => leadIds.has(candidate))) {
       if (needsPubmedCopyAttempt(source.id, id, pubmedDoi, leadAttempts)) continue;
@@ -3874,6 +3894,7 @@ export function finalizeResearch(
       if (names.some((name) => listed.has(name))) continue;
       // Greptile's review of 12 Nov 2026: a linked study a lead alone found partly readable is found, not read
       // (linkedReading), where it used to get "abstract only" or "part of the text read".
+      restrictVisuals(paper,paper);
       const shown = receiptReadings(paperReceipts({ linkIds, linkPages }), checkedInAtlas(paper));
       const deepest = deepestShown(shown);
       // A bare doi.org address whose DOI no receipt names may hold the text after it (a table's "|", an italic "_", a

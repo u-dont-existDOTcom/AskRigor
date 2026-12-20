@@ -268,20 +268,41 @@ describe("finalize_research reads each key study's figures check", () => {
   // The answer states the community search its no_real_world_outcome declaration skipped (owner question 125); it
   // is the first caveat.
   const SKIP = communitySkipCaveat("Synthetic fixture isolates structural checks.");
-  const check = (receipts: string[], draft = LINKS) => assertNextStepsContract(finalizeResearch({
+  const check = (receipts: string[], draft = LINKS, readOnly = false) => assertNextStepsContract(finalizeResearch({
     receipts, research_target: "Synthetic reported-figure checks", research_depth: "deep", treatment_choice: "not_compared",
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates structural checks.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates figure checks." },
     key_sources: [
-      { id: A, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2017" },
+      { id: A, status: readOnly ? "lead_only" : "validated", read_depth: readOnly ? "full_text_read" : "full_text_audited", answer_marker: "Paper 2017" },
       { id: B, status: "validated", read_depth: "full_text_audited", answer_marker: "Paper 2018" }
     ],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [], answer_draft: `${draft}\n\n${SKIP}`
   } satisfies FinalizeResearchInput, { secret: SECRET }));
   const IDENTICAL = "Two studies that report identical results: Paper 2017; Paper 2018. They are counted once, not as " +
     "independent replication.";
+
+  it("cannot borrow a visual audit or a conflict through a shared page", () => {
+    const url = "https://journal.example/issue";
+    const old = issueResearchReceipt("study_audit",{id:A,url,fig:"consistent"},{secret:SECRET});
+    const b = sign({id:B,url,vis:"discrepant",vlim:"5/A discrepant"});
+    const shared = check([old,b]);
+    expect(shared.next_steps.join(" ")).toContain("visual_audit");
+    expect(shared.limits.filter(s=>s.includes("5/A discrepant"))).toHaveLength(1);
+    expect(shared.limits.join(" ")).toContain("Paper 2018");
+    const read = issueResearchReceipt("full_text_read",{id:A,doi:A,url},{secret:SECRET});
+    const lower = check([old,read,b],LINKS,true);
+    expect(lower.status).toBe("ready_with_limits");
+    expect(lower.limits.join(" ")).toContain("no verified visual evidence");
+    expect(check([old,b],LINKS,true).status).not.toBe("ready_with_limits");
+  });
+  it("keeps restrictions on a linked non-key paper",()=>{
+    const extra = "10.1000/extra";
+    const other = sign({id:extra,vis:"discrepant",vlim:"6/B discrepant"});
+    const r = check([sign({id:A}),sign({id:B}),other],LINKS+" See [another study](https://doi.org/"+extra+").");
+    expect(r.limits.join(" ")).toContain("6/B discrepant");
+  });
 
   it("separates historic arithmetic, failed visual routes and discrepancies at finalization", () => {
     const legacy = issueResearchReceipt("study_audit",{id:A,fig:"consistent"},{secret:SECRET});
