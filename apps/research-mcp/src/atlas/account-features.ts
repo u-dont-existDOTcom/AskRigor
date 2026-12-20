@@ -439,6 +439,7 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     },
     {
       id: "meaning-judge",
+      // switch: own-ai-planner
       name: server.callerOwnedAi && account.devAccount ? "Caller-owned final AI readings" : "The meaning judge",
       // switch: meaning-judge, own-ai-planner
       on: account.devAccount && usable && (server.callerOwnedAi || server.meaningJudge.on),
@@ -456,17 +457,20 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
                 "reads the answer and its findings card for what exact checks can't judge, such as whether each limit " +
                 "applies to the answer.",
       whoPays: server.callerOwnedAi
+        // switch: own-ai-planner
         ? !account.devAccount ? "Unavailable for this account."
           : "Your authenticated local CLI or app uses your subscription for caller readings. " +
             "For Gemini's usual final readings and any enabled dossier checks, AskRigor's owner pays the API costs."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: server.callerOwnedAi
+        // switch: own-ai-planner
         ? !account.devAccount ? "Unavailable for this account."
           : "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply."
         : server.meaningJudge.on && cap !== null ? `At most ${dollars(cap)} a day.` : "Nothing is spent while it is off.",
     },
     {
       id: "research-planner",
+      // switch: own-ai-planner
       name: server.callerOwnedAi && account.devAccount ? "Caller-owned research plan" : "AskRigor's own research plan",
       // switch: research-planner, own-ai-planner, planner-pause
       on: account.devAccount && usable && (server.callerOwnedAi ||
@@ -493,11 +497,13 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
                 "you wrote it, your AI's quick answer and the search words go to Anthropic for this; AskRigor keeps " +
                 "none of them.",
       whoPays: server.callerOwnedAi
+        // switch: own-ai-planner
         ? !account.devAccount ? "Unavailable for this account."
           : "Your authenticated local CLI or app uses your subscription for caller readings. " +
             "For Gemini's usual final readings and any enabled dossier checks, AskRigor's owner pays the API costs."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: server.callerOwnedAi
+        // switch: own-ai-planner
         ? !account.devAccount ? "Unavailable for this account."
           : "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply."
         : server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
