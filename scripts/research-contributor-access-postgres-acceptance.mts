@@ -5528,6 +5528,7 @@ export async function verifyAtlasParticipation(context: {
         "expire_research_full_call_log", "valid_research_sign_in_facts",
         "append_research_record", "set_research_record_preference", "note_research_record_failure", "list_research_record",
         "read_research_record_steps", "delete_research_record",
+        "forget_atlas_participant_with_bug_votes", // Migration 0071 grants this exact erasure function.
         ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,
     );

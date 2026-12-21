@@ -681,6 +681,48 @@
       ]
     },
     {
+      "id": "bug-index-preview",
+      "setting": "ASKRIGOR_BUG_INDEX_PREVIEW",
+      "modes": [
+        "enabled"
+      ],
+      "who": "dev",
+      "gates": "With public access off, only signed-in accounts listed in the configured development keys can reach the preview; the review page also requires the owner.",
+      "owner_answer": "Owner request, 30 Nov 2026 (docs/design-decisions/site.md#bug-index-preview)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Review the backlog's checked public titles and proposed fixes, then use the separate public rollout setting after review.",
+      "next_step_due": null,
+      "note": "Unset or any value other than enabled turns off the development preview independently of the public setting. No release record on main names this switch.",
+      "code": [
+        "apps/research-mcp/src/bug-index/http.ts#bugIndexFromEnv",
+        "apps/research-mcp/src/bug-index/http.ts#bugIndexPreviewAllowed"
+      ]
+    },
+    {
+      "id": "bug-index-public",
+      "setting": "ASKRIGOR_BUG_INDEX_PUBLIC",
+      "modes": [
+        "read-only",
+        "enabled"
+      ],
+      "who": "everyone_by_setting",
+      "gates": "Read-only mode permits signed-out access to reviewed public reports and prevents new votes; enabled permits signed-in voting. The owner alone may review the index.",
+      "owner_answer": "Decided 30 Nov and confirmed 1 Dec 2026; owner reaffirmed the public rollout when ready on 21 Dec 2026 (docs/design-decisions/site.md#bug-index-rollout)",
+      "since": null,
+      "finished": "untested",
+      "paid": "no",
+      "next_step": "Complete backlog review, open public read-only access, verify signed-out browsing and publish the Support link in that release. Publish the privacy notice before enabling public votes.",
+      "next_step_due": null,
+      "note": "Any unrecognised or unset value closes public access without changing the separate development preview. Vote removal and account erasure remain available as documented. No release record on main names this switch.",
+      "code": [
+        "apps/research-mcp/src/bug-index/http.ts#bugIndexFromEnv",
+        "apps/research-mcp/src/bug-index/http.ts#bugIndexResponse",
+        "apps/research-mcp/src/atlas/pages-http.ts#bugIndexPreviewAllowed"
+      ]
+    },
+    {
       "id": "atlas-news",
       "setting": "ASKRIGOR_ATLAS_NEWS",
       "modes": [

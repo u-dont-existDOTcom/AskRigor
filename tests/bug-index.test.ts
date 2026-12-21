@@ -8,7 +8,7 @@ import { createAtlasPagesHandler, type AtlasParticipationRuntime } from "../apps
 import { ATLAS_SESSION_COOKIE, csrfToken, newSession, participantKeyForAccount, sealSession }
   from "../apps/research-mcp/src/atlas/participation.js";
 import { githubIssueLink, readPublicBugFixes, readPublicBugIndexSource, wordingDigest } from "../apps/research-mcp/src/bug-index/github.js";
-import { bugIndexFromEnv, type BugIndexRuntime } from "../apps/research-mcp/src/bug-index/http.js";
+import { bugIndexFromEnv, bugIndexPreviewAllowed, type BugIndexRuntime } from "../apps/research-mcp/src/bug-index/http.js";
 import { BUG_INDEX_PATH, BUG_INDEX_REVIEW_PATH, BugIndexService, bugComparison, bugIndexOrders, bugVoterKey, matchingBugs }
   from "../apps/research-mcp/src/bug-index/service.js";
 
@@ -295,6 +295,57 @@ describe("bug index preview and reminder", () => {
       .toEqual({ voting: false });
     expect(bugIndexFromEnv({ ...env, ASKRIGOR_BUG_INDEX_PUBLIC: "enabled" }, settings)?.publicAccess)
       .toEqual({ voting: true });
+  });
+
+  it("does not let process dev keys open a disabled preview, even when public access is unavailable", () => {
+    const p = preview();
+    const { settings } = p.participation;
+    const env = { ASKRIGOR_RESEARCH_ACCESS_ENABLED: "true",
+      ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://fixture@127.0.0.1/fixture",
+      ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: Buffer.from(secret).toString("base64url"),
+      ASKRIGOR_DEV_ACCOUNT_KEYS: p.owner.accountKey! };
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", p.voter.accountKey!);
+    try {
+      for (const stage of [undefined, "disabled", "public"]) {
+        const off = { ...env, ASKRIGOR_BUG_INDEX_PREVIEW: stage };
+        expect(bugIndexFromEnv(off, settings)).toBeUndefined();
+        for (const mode of ["read-only", "enabled"]) {
+          const publicRuntime = bugIndexFromEnv({ ...off, ASKRIGOR_BUG_INDEX_PUBLIC: mode }, settings)!;
+          expect(publicRuntime.publicAccess).toEqual({ voting: mode === "enabled" });
+          expect(publicRuntime.devAccountKeys.size).toBe(0);
+          expect(bugIndexPreviewAllowed(publicRuntime, p.owner)).toBe(false);
+          expect(bugIndexPreviewAllowed(publicRuntime, p.voter)).toBe(false);
+        }
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("uses only keys in the injected environment when the preview is explicitly enabled", () => {
+    const p = preview();
+    const { settings } = p.participation;
+    const env = { ASKRIGOR_RESEARCH_ACCESS_ENABLED: "true",
+      ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgresql://fixture@127.0.0.1/fixture",
+      ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: Buffer.from(secret).toString("base64url"),
+      ASKRIGOR_BUG_INDEX_PREVIEW: "enabled" };
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", p.voter.accountKey!);
+    try {
+      expect(bugIndexFromEnv(env, settings)).toBeUndefined();
+      expect(bugIndexFromEnv({ ...env, ASKRIGOR_DEV_ACCOUNT_KEYS: "" }, settings)).toBeUndefined();
+      const runtime = bugIndexFromEnv({ ...env, ASKRIGOR_DEV_ACCOUNT_KEYS: p.owner.accountKey! }, settings)!;
+      expect(runtime.publicAccess).toBeUndefined();
+      expect(runtime.devAccountKeys).toEqual(new Set([p.owner.accountKey!.slice(0, 12)]));
+      expect(bugIndexPreviewAllowed(runtime, p.owner)).toBe(true);
+      expect(bugIndexPreviewAllowed(runtime, p.voter)).toBe(false);
+      expect(bugIndexPreviewAllowed(runtime, p.regular)).toBe(false);
+      expect(bugIndexPreviewAllowed(runtime, undefined)).toBe(false);
+      const publicRuntime = bugIndexFromEnv({ ...env, ASKRIGOR_BUG_INDEX_PUBLIC: "read-only" }, settings)!;
+      expect(publicRuntime.publicAccess).toEqual({ voting: false });
+      expect(bugIndexPreviewAllowed(publicRuntime, p.voter)).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("opens public reading first and lets only signed-in accounts vote when voting opens", async () => {

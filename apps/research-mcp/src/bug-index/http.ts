@@ -23,8 +23,9 @@ export interface BugIndexRuntime {
 export function bugIndexFromEnv(env: NodeJS.ProcessEnv, settings: AtlasParticipationSettings): BugIndexRuntime | undefined {
   const mode = env.ASKRIGOR_BUG_INDEX_PUBLIC;
   const publicAccess = mode === "read-only" || mode === "enabled" ? { voting: mode === "enabled" } : undefined;
+  // Pass an explicit string: undefined would fall back to the process environment.
   const devAccountKeys = devAccountKeysFromEnv(env.ASKRIGOR_BUG_INDEX_PREVIEW === "enabled"
-    ? env.ASKRIGOR_DEV_ACCOUNT_KEYS : undefined);
+    ? env.ASKRIGOR_DEV_ACCOUNT_KEYS ?? "" : "");
   if (publicAccess === undefined && devAccountKeys.size === 0) return undefined;
   const access = researchContributorAccessConfigFromEnv(env);
   if (access === undefined) return undefined;
@@ -35,6 +36,7 @@ export function bugIndexFromEnv(env: NodeJS.ProcessEnv, settings: AtlasParticipa
 }
 
 export function bugIndexPreviewAllowed(runtime: BugIndexRuntime, session: AtlasSession | undefined): session is AtlasSession {
+  // switch: bug-index-preview
   return session !== undefined && session.accountKey !== null && isDevAccount(session.accountKey, runtime.devAccountKeys);
 }
 

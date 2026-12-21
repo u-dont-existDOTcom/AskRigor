@@ -9,7 +9,7 @@ The owner requested it on 30 Nov 2026. GitHub supplies the open reports. AskRigo
 
 **Open the searchable bug index after the owner's backlog review. Publish the privacy notice before accepting public votes.**
 
-The public page shows checked wording, GitHub links, vote totals and both the voted and pinned orders. Readers can browse signed out and sign in to vote. Both views use the same store. The triage comparison uses a packet of checked report titles and aggregate votes on the existing subscription. Only wording the owner approves against the current comparison may appear. · Decided: 30 Nov 2026. [Rollout and review](../superpowers/plans/2026-11-30-public-bug-index.md)
+The public page shows checked wording, GitHub links, vote totals and both the voted and pinned orders. Readers can browse signed out and sign in to vote. Both views use the same store. The triage comparison uses a packet of checked report titles and aggregate votes on the existing subscription. Only wording the owner approves against the current comparison may appear. · Decided: 30 Nov 2026. On 21 Dec 2026 the owner asked to fix what needed fixing and make it public as soon as ready; the reviewed backlog and read-only-first rollout still apply, and public voting still waits on publication of the privacy notice. [Rollout and review](../superpowers/plans/2026-11-30-public-bug-index.md)
 
 <a id="who-to-trust"></a>
 
