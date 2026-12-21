@@ -1097,10 +1097,22 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
       for (const [source, target, task] of sources) {
         const outputs = [];
         for (const flag of [false, true]) {
-          const value = await manage({ action: "plan_research", later_inputs: { commercial_benchmark: flag,
+          let value = await manage({ action: "plan_research", later_inputs: { commercial_benchmark: flag,
             researchMenu: menu({ research_target: target, tasks: [{ task, kind: "full_text", could_change: "conclusion" }],
               steering_could_help: false }),
           } });
+          if ((value.structuredContent?.researchMenu as { next?: string } | undefined)?.next === "ask") {
+            const text = value.content[0]!.text;
+            const next = String(value.structuredContent?.next_step);
+            expect(text).not.toContain("later_inputs.benchmark_comparison");
+            expect(next).not.toContain("later_inputs.benchmark_comparison");
+            if (process.env.ASKRIGOR_PRINT_BENCHMARK_GUIDANCE === "1") console.log("BENCHMARK_PRINT " + JSON.stringify({ plain, style, source, flag, stage: "ask", text, next }));
+            const copy = youDecideLaterInputsSchema.parse(value.structuredContent?.you_decide_later_inputs);
+            expect(copy.commercial_benchmark === true).toBe(flag);
+            value = await manage({ action: "plan_research", later_inputs: {
+              ...copy, researchMenu: { ...copy.researchMenu, person_answered: true },
+            } });
+          }
           expect(value.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
           const text = value.content[0]!.text;
           const next = String(value.structuredContent?.next_step);
@@ -1111,7 +1123,7 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
             expect(next).toContain("maximum possible disagreements");
           }
           outputs.push({ text, next });
-          if (process.env.ASKRIGOR_PRINT_BENCHMARK_GUIDANCE === "1") console.log("BENCHMARK_PRINT " + JSON.stringify({ plain, style, source, flag, text, next }));
+          if (process.env.ASKRIGOR_PRINT_BENCHMARK_GUIDANCE === "1") console.log("BENCHMARK_PRINT " + JSON.stringify({ plain, style, source, flag, stage: "go_on", text, next }));
         }
         // Only the appended comparison advice changes: the non-benchmark plan and its next step must be retained.
         expect(outputs[1]!.text.startsWith(outputs[0]!.text + " ")).toBe(true);

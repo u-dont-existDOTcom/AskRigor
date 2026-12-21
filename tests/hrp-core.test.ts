@@ -273,11 +273,11 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
 });
 
 describe("the registration that hands it over (owner answer 412a)", () => {
-  it("keeps the trial rule intact beside the real core in both client formats, and only on development accounts", async () => {
+  it.each([false, true])("keeps the trial rule intact beside the real core in both client formats, and only on development accounts (relevant instructions %s)", async (relevantInstructions) => {
     const instruction = "With finalize_research, declare later_inputs.balance.";
     const researchPlanner = planner({ lane: "research" });
     const plan = vi.spyOn(researchPlanner, "plan");
-    const { register } = await server("on", { researchPlanner });
+    const { register } = await server("on", { researchPlanner, relevantInstructions });
     for (const chatGpt of [true, false]) {
       const dev = { subject: "auth0|dev", chatGpt };
       vi.stubEnv("ASKRIGOR_SAME_DEPTH", "off");
@@ -292,7 +292,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       expect(data(result).hrp_core_status).toBe("here");
       expect(data(result).hrp_core).toBeDefined();
       const bytes = Buffer.byteLength(JSON.stringify({ content: result.content, structuredContent: result.structuredContent }));
-      console.log("registration with same-depth", { chatGpt, bytes, structured: JSON.stringify(result.structuredContent).length });
+      console.log("registration with same-depth", { relevantInstructions, chatGpt, bytes, structured: JSON.stringify(result.structuredContent).length });
       expect(bytes).toBeLessThanOrEqual(chatGpt ? HRP_CORE_RESULT_LIMITS.chatGptBytes : HRP_CORE_RESULT_LIMITS.wholeBytes);
       if (!chatGpt) expect(sizeOf(result, false)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
     }
