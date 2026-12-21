@@ -79,4 +79,3 @@ no raw writer turns, question details or private identities enter this repo.
    rollback baseline. Keep any uncertain mechanism experiment separate. No
    merge, deployment, release or widening today. Preserve exact current
    checkpoint and next action for the regular release.
-
