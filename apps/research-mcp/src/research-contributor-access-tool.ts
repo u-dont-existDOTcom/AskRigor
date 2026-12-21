@@ -83,8 +83,7 @@ import {
 import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLAIMS_PLANNED, CLAIMS_PLANNED_AT_INSPECT,
   CLAIMS_PLANNED_LIGHT, PREMISE_CLAIMS_COUNT, accountForClaims, claimNumbers, claimsWanted, declaresNoClaim }
   from "./claim-accounting.js";
-import { HRP_CORE_ALREADY_HELD, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, HRP_CORE_LOAD_FIRST,
-  HRP_CORE_LOAD_FIRST_PLAIN, HRP_CORE_NEXT_STEP, HRP_CORE_NEXT_STEP_PLAIN,
+import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
@@ -822,6 +821,7 @@ export interface ResearchContributorToolOptions {
    * registering the plain answer hands it over on this account. Either undefined or false: a registration is as before.
    */
   hrpCore?: () => Promise<HrpCore | undefined>;
+  relevantInstructions?: boolean;
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Whether an active account's inspect result carries the full-protocol line. */
   fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
@@ -891,6 +891,7 @@ export interface PlainAnswerOptions {
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     ownAiDigest?: string; ownAiAdditions?: string;
+    hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -1675,6 +1676,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core, what the call says of holding it, and the result with a notice it may get.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), held: parsed.hrpCoreHeld,
+            relevantInstructions: options.relevantInstructions,
           },
           // Owner answer 416a: the closing comparison's later form, said before the research on an account that has it.
           options.closingComparison?.(accountKey, devAccount) === true,
@@ -1727,6 +1729,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
+            relevantInstructions: options.relevantInstructions,
             shown: (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
@@ -2184,7 +2187,7 @@ async function registerPlainAnswer(
   accounting = false,
   // Owner answer 412a, on an account that has it: HRP's core, what the call said of holding it, and the result as the app
   // gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
-  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown },
+  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown; relevantInstructions?: boolean },
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
   trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean;
@@ -2249,7 +2252,7 @@ async function registerPlainAnswer(
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
-    ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
+    ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
@@ -2384,8 +2387,8 @@ async function registerPlainAnswer(
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
-    : coreElsewhereSaid(status, plain);
-  const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
+    : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
+  const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
     : framingGuidance(account.steering, framing, accounting, plain);
@@ -2595,13 +2598,6 @@ function ownAiRepair(problems: string[], review?: PlanAdditionsCall): CallToolRe
       }) },
     }),
   };
-}
-
-/** What a result that does not carry HRP's core says of it, in its text and next_step; nothing for a plain look-up. */
-function coreElsewhereSaid(status: HrpCoreStatus | undefined, plain = false): string | undefined {
-  return status === "with_plan_research" ? HRP_CORE_WITH_PLAN
-    : status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST
-    : status === "already_held" ? HRP_CORE_ALREADY_HELD : undefined;
 }
 
 /** The original wording sets the delivery boundary in both modes. Shorter copy cannot add a signed core claim. */
@@ -3002,7 +2998,7 @@ async function planResearchAction(
   accounting = false,
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
-  hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
+  hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined; relevantInstructions?: boolean;
     shown: (result: CallToolResult, plain?: boolean) => CallToolResult },
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
@@ -3126,9 +3122,8 @@ async function planResearchAction(
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain);
-    const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
-    const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
-    const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
+    const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
+    const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
@@ -3168,10 +3163,12 @@ async function planResearchAction(
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
-  if (read.hrpCore === "handed" || read.hrpCore === HRP_CORE_HELD_ALREADY) return resultWith("already_held");
-  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN) return resultWith();
+  if (read.hrpCore === undefined) return resultWith();
   const core = await Promise.resolve().then(hrp.read).catch(() => undefined);
   if (core === undefined) return resultWith("load_it");
+  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN && read.hrpCoreHash === hrpCoreDigest(core)) {
+    return resultWith("already_held");
+  }
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);
