@@ -1,5 +1,25 @@
 ## The Atlas and cards
 
+<a id="dossier-privacy-recheck"></a>
+
+**20 December 2026 · A verified false privacy alarm can be checked again.**
+
+The owner requested a fresh save after two public study details were flagged.
+This replaces the instruction to abandon the dossier for the whole research
+run after any privacy refusal. Compare the field with its public source. If
+the public description or the screen has been corrected, a new final check
+may be made for that purpose. No automatic resubmission, privacy override,
+or retention of refused content is allowed. A successful retry goes through
+the same consent, evidence, privacy, duplicate and readback checks. YouTube
+exclusions and any later decision about a public copy remain in force.
+
+A signed Europe PMC query can contain a numeric EXT_ID that a separate paper
+read or a search result confirms as a PMID. Only the privacy screen sees it
+in PMID form. In a read human study, a relationship between characters may
+describe what participants saw. The existing privacy reader must resolve that
+ambiguity in the original study description before storage. Without a reader
+the local screen still refuses it. No word such as “film” grants an exemption.
+
 <a id="preserve-in-depth-research"></a>
 
 **16 Nov 2026 owner update: preserve unusually time-saving, connected, well-sourced in-depth research, even when some individual findings are mainstream. This supersedes the novelty-only Atlas publication test for qualifying research dossiers.**

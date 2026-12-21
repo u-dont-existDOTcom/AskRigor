@@ -4829,8 +4829,14 @@ export function finalizeResearch(
     // P1): a forum-only answer was never asked, so AskRigor#475's reminder never
     // ran for it; owner answer 354b, after Codex's recheck: it is asked only when
     // it can hold such a finding, not for every verified read.
+    // A search that returned zero records is also evidence in its own right. Do not suppress the card request merely
+    // because no paper was returned. Preserve the usual declaration that the finding is a bounded search absence.
+    const completeZeroSearch = ({ kind, claims }: VerifiedReceipt): boolean => kind === "literature_search" &&
+      ["pubmed", "europepmc", "ctgov"].includes(text(claims.src)) && text(claims.n) === "0" &&
+      text(claims.ret) === "0" && text(claims.x) === "1" && text(claims.pa) === "";
     const citable = validatedIds.size > 0 || leadSources.length > 0 || auditedAtAll.size > 0 ||
-      materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0);
+      materialVideos.length > 0 || (communityThreads.size > 0 && literatureQueries.size > 0) ||
+      (notLocated && verified.some(completeZeroSearch));
     if (!fullResearchPending && findingsOpen(options) && input.findings_card === undefined && !parsed.droppedFindingsCard && citable) {
       cardRequested = true;
       requireDeclaration(
@@ -4881,7 +4887,13 @@ export function finalizeResearch(
           comparableThread: (url) => readThreadOf(url) ?? comparableUrl(url),
           threadCapacity: (url) => threadCapacity(readsOf(url)),
           literatureSearched: (query) => verified.some(({ kind, claims }) => kind === "literature_search" &&
-            text(claims.q) === discoveryQueryDigest([query]))
+            text(claims.q) === discoveryQueryDigest([query])),
+          zeroResultSearch: ({ database, query, date_range: range }) => verified.some((receipt) => {
+            const { claims } = receipt;
+            return completeZeroSearch(receipt) && text(claims.src) === database &&
+              text(claims.q) === discoveryQueryDigest([query]) &&
+              text(claims.dr) === (range === undefined ? "" : `${range.start}/${range.end}`);
+          })
         }
       });
       if (findingsCard.status === "checked") {
