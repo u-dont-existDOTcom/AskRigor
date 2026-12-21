@@ -1116,7 +1116,7 @@ describe("production living-evidence deployment", () => {
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
     // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055),
     // two exact-version owner actions, two consent, three job and one account status function.
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(44);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(45);
     expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(41);
     expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
