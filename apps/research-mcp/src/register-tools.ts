@@ -3862,8 +3862,17 @@ function defineResearchOperations(
         result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
+      // H7 native relevant-instructions trial: three calls repeated a passing check for optional notes. Put the
+      // existing stop-on-pass guidance immediately after the status, before the long diagnostics. The decision
+      // to finish research, the rules about material draft changes, and legacy wording are unchanged.
+      const earlyPassGuidance = options.relevantInstructions === true && passing && !researchPending &&
+        result.full_research_next === undefined && result.check_line !== undefined;
+      const passGuidance = result.turn_already_passed === true ? REPEAT_PASS_GUIDANCE : FIRST_PASS_GUIDANCE;
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          (earlyPassGuidance ? "\nBoth ready and ready_with_limits are passes with their stated scope and limits; " +
+            "do not check again just for an unchanged draft, optional later inputs, or the result's own end lines. " +
+            passGuidance : "") +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           senseText +
@@ -3947,7 +3956,7 @@ function defineResearchOperations(
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
             // draft itself changes, and then once more; a pass after a pass in the same turn says it is the last.
-            `\n${result.turn_already_passed === true ? REPEAT_PASS_GUIDANCE : FIRST_PASS_GUIDANCE}`) +
+            (earlyPassGuidance ? "" : `\n${passGuidance}`)) +
           // AskRigor#354: the server never sees which answer the user gets, so an answer given before a pass says so.
           // AskRigor#359: one such answer opened with a confident verdict, so it also says at its start that it is
           // partial, and gives no ranking or verdict that a step still open could change.
