@@ -8,4 +8,3 @@ Follow-on discovery after the frozen atomic range candidate. Native signed Sol o
 - [x] Remove contradictory parent-load guidance in the pilot index and inspect; provide startup advice in pilot manifest responses without catalog drift. Named final-self-check leaves are individually discoverable in the qualified directory.
 - [ ] Check exact local candidate, legacy and signed receipt regression tests and independent review. Native fresh staging acceptance is separate from the previous frozen cohort.
 - [ ] No release, remote mutation or activation without the current release decision and complete applicable gates.
-
