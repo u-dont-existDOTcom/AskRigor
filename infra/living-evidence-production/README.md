@@ -1866,7 +1866,7 @@ points. Leave saved research intact. Remove a designation if consent ends.
 ## Prospective automatic publication (#477)
 
 Follow [the release and rollback checklist](../../docs/automatic-dossier-acceptance.md).
-Migrate through 0076 first and provision both roles. The optional supplement applies to new work
+Migrate through 0077 first and provision both roles. The optional supplement applies to new work
 within the current authorization interval. The existing owner designation and the new permission
 table must agree. Keep the explicit, exact-version route available. The setting
 `ASKRIGOR_PUBLIC_DOSSIERS=automatic` enables the forms and the HTTP service worker. Reverting to

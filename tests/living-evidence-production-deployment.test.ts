@@ -983,7 +983,8 @@ describe("production living-evidence deployment", () => {
     expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid)");
     expect(granted(access)).toEqual(expect.arrayContaining(["research_dossier_publication_consent", "set_research_dossier_publication_consent", "claim_dossier_publication_job", "finish_dossier_publication_job", "dossier_publication_job_status"]));
     expect(granted(access)).toContain("own_dossier_publication_status");
-    expect(granted(access)).toHaveLength(40);
+    expect(granted(access)).toContain("bind_pending_dossier_card");
+    expect(granted(access)).toHaveLength(41);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
@@ -1116,7 +1117,7 @@ describe("production living-evidence deployment", () => {
     // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055),
     // two exact-version owner actions, two consent, three job and one account status function.
     expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(44);
-    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(40);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(41);
     expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
