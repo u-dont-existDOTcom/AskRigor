@@ -103,6 +103,7 @@ import {
 } from "@askrigor/protocol";
 import {
   acquireOpenFullText,
+  STUDY_CHECK_GUIDANCE,
   type AcquireOpenFullTextRuntime,
   hasFailedFullTextAcquisition,
   canSignFullTextLead,
@@ -356,6 +357,7 @@ import {
   continueOpenFullTextActionInputSchema,
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
+  StudyCheckSizeError,
   openFullTextMcpOutputSchema,
   openFullTextActionErrorSchema,
   reviewMethodAuditPublishedActionInputSchema,
@@ -3558,10 +3560,15 @@ function defineResearchOperations(
         }).catch(() => undefined), options.findingsSaveDeadlineMilliseconds ?? FINDINGS_SAVE_DEADLINE_MILLISECONDS, undefined);
         if (kept?.status === "kept") {
           keptCardId = kept.card_id;
-          result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW };
+          result.findings_card.saved = { status: "not_saved", reason: KEPT_FOR_REVIEW, card_id: kept.card_id };
           addLateNote(unsavedCardNote(kept.card_id), { checker: "call", call: true });
         }
       }
+      // A private review copy has an ID too, but is not a saved card and must never be linked to a dossier or
+      // reported as a publication. Only an actual save (including an idempotent save) supplies that ID.
+      const savedCard = result.findings_card.saved;
+      const savedCardId = savedCard?.status === "saved" || savedCard?.status === "already_saved"
+        ? savedCard.card_id : undefined;
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
       const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
@@ -3635,7 +3642,7 @@ function defineResearchOperations(
           validatedSources: result.sources.validated.length,
           receipts: checkedInput.receipts,
           atlasReuse: checkedInput.atlas_reuse ?? [],
-          cardId: result.findings_card.saved?.card_id,
+          cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
           commentsRead,
@@ -3765,7 +3772,7 @@ function defineResearchOperations(
       ) : undefined;
       // Snapshot publication as late as possible. A map may be filed without a card (143a). A kept copy or
       // a dossier already has its own line and never supplies a finding's visibility or review state (139c).
-      const cardId = card.saved?.card_id;
+      const cardId = savedCardId;
       const statuses = publication.finish(cardId, checkedInput?.findings_card?.findings.length ?? 1);
       const savedLine = researcher?.mode === "FREE_CONTRIBUTOR" && result.research_map?.status === "filed"
         ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);
@@ -3845,7 +3852,7 @@ function defineResearchOperations(
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
           (provenance === undefined || result.plain_answer_note === undefined
             ? "" : " Keep these details with the saved comparison too.") +
-          (result.findings_card.saved?.card_id === undefined ? "" :
+          (savedCardId === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
             "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
@@ -5357,8 +5364,16 @@ function registerOpenFullTextMcpTools(
       outputSchema: availableOpenFullTextActionOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (input) => invokeOpenFullTextMcp("continue_open_full_text", input, undefined,
-      options.mcpSurface === "/mcp/gemini")
+    async (input, extra) => {
+      const requested = Object.hasOwn(input, "study_checks");
+      const enabled = requested && tableFactsModeFromEnv() === "dev" &&
+        tableFactsFor(options, extra as ResearchOperationExtra | undefined);
+      if (requested && !enabled) return { isError: true, content: [
+        { type: "text" as const, text: "Study checks are unavailable for this account. Continue reading without study_checks." }
+      ] };
+      return invokeOpenFullTextMcp("continue_open_full_text", input, enabled ? { tableFacts: true } : undefined,
+        options.mcpSurface === "/mcp/gemini");
+    }
   );
   registrar.registerTool(
     "validate_study_method_audit",
@@ -5489,7 +5504,9 @@ async function invokeOpenFullTextMcp(
   gemini = false,
   decisionMap = false
 ): Promise<CallToolResult> {
+  const studyChecksEnabled = runtime?.tableFacts === true && tableFactsModeFromEnv() === "dev";
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
+    studyChecksEnabled,
     ...configuredOpenFullTextOptions(LIVING_EVIDENCE_READER),
     acquire: (input, config) => acquireOpenFullText(input, config, runtime)
   });
@@ -5505,6 +5522,9 @@ async function invokeOpenFullTextMcp(
       body
     });
   } catch (error) {
+    if (error instanceof StudyCheckSizeError) {
+      return { content: [{ type: "text", text: error.message }], isError: true };
+    }
     const documentHandle = (body as { document_handle?: unknown } | null | undefined)?.document_handle;
     const notValidated = `${operationId.replaceAll("_", " ")} did not validate the audit.`;
     // AskRigor#431: an audit whose source doesn't match the acquired document says which check failed and the values
@@ -5549,6 +5569,11 @@ async function invokeOpenFullTextMcp(
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
     const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
+    if (operationId === "continue_open_full_text" && code === "open_full_text_not_fully_read") {
+      return { isError: true, content: [{ type: "text",
+        text: "Finish the remaining text pages without study_checks, then use the same handle to request the comparison." }],
+        _meta: { "askrigor/errorCode": code } };
+    }
     return {
       content: [{
         type: "text",
@@ -5609,7 +5634,9 @@ async function invokeOpenFullTextMcp(
   // Some clients hand their model only structuredContent. Render the same next step and reading note once here,
   // preserving the existing conditions (including the free-route-first rule) and the text's ordering.
   const fullTextGuidance = (failedLead ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") +
-    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape;
+    openFullTextReadingNote(receipt, !gemini) + partialReadingNote(operationId, result.body, !gemini) + studyMapShape +
+    (studyChecksEnabled && operationId === "acquire_open_full_text" && auditOutput.status === "full_text_available"
+      ? " " + STUDY_CHECK_GUIDANCE : "");
   return withResearchReceipt({
     content: [{
       type: "text",
