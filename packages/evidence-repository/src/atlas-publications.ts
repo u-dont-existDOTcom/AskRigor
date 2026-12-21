@@ -13,6 +13,7 @@ import {
   ATLAS_SUBJECT_TYPES,
   ATLAS_VERIFIED_BASES,
   assertSafeAtlasSchema,
+  hasAtlasSearchOnlyBasis,
   atlasPool,
   type AtlasReviewStore,
   type PostgresAtlasStoreOptions,
@@ -188,7 +189,7 @@ export const atlasPublishedFindingSchema = z.object({
       end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u),
     }).strict().optional(),
   }).strict()).max(ATLAS_SEARCHES_PER_FINDING).nullable(),
-  // At least one, except a version 3 finding resting on its forum signal alone (checked below).
+  // At least one, except a verified search-only finding or a version 3 finding resting on its forum signal alone.
   sources: z.array(publishedText(300)).max(10),
   why_not_usual: publishedText(300),
   what_would_change_it: publishedText(300),
@@ -231,8 +232,11 @@ export const atlasPublishedFindingSchema = z.object({
   if (!v3 && versionThree.length > 0) {
     for (const key of versionThree) context.addIssue({ code: "custom", path: [key], message: "only version 3 has it" });
   }
-  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined)) {
-    context.addIssue({ code: "custom", path: ["sources"], message: "a source, unless it rests on its forum signal alone" });
+  const searchOnly = hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
+    searches: published.searches, verifiedBases: published.verified_bases });
+  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly) {
+    context.addIssue({ code: "custom", path: ["sources"],
+      message: "a source, unless it rests on its forum signal alone or a verified bounded search absence" });
   }
   const named = (published.source_details ?? []).map(({ source }) => source);
   if (named.some((source) => !published.sources.includes(source)) || new Set(named).size !== named.length) {

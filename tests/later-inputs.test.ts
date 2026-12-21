@@ -280,7 +280,7 @@ describe("later_inputs (owner answer 189a)", () => {
         : operation.name === "search_pubmed" || operation.name === "search_clinical_trials" ? ["discovery", "sort"]
         // The owner regressions on #412's build: doi's newer form, with the "<" and ">" of older SICI-form DOIs.
         : operation.name === "acquire_open_full_text" ? ["doi", "table_figures"]
-        : operation.name === "continue_open_full_text" ? ["table_figures"]
+        : operation.name === "continue_open_full_text" ? ["table_figures", "study_checks"]
         // Owner answer 219b: the findings card's newer form, with each finding's YouTube-comments declaration.
         // Owner answer 237a: the source lines. Owner answer 249a: the study map. 5 Nov 2026: user_observations' newer form,
         // the leads people's reports raised, with the study search that followed each, and how each key source was read;

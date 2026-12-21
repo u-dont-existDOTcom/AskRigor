@@ -27,6 +27,7 @@ export const openFullTextHandleStateSchema = z.object({
   cursor: openFullTextCursorSchema,
   repository_analysis_version_id: z.uuid().optional(),
   // W48: the admitted cell index and its delivery cursor expire with the handle.
+  study_checks_enabled: z.literal(true).optional(),
   table_facts: tableFactsHandleStateSchema.optional()
 }).strict();
 
@@ -44,7 +45,8 @@ export interface OpenFullTextHandleStore {
     index: AuditableDocumentIndex,
     cursor: OpenFullTextHandleState["cursor"],
     repositoryAnalysisVersionId?: string,
-    tableFacts?: TableFactsHandleState
+    tableFacts?: TableFactsHandleState,
+    studyChecksEnabled?: boolean
   ): string;
   read(handle: string): OpenFullTextHandleState;
   claim(handle: string): OpenFullTextHandleState;
@@ -87,7 +89,8 @@ export function createOpenFullTextHandleStore(
       rawIndex: AuditableDocumentIndex,
       rawCursor: OpenFullTextHandleState["cursor"],
       repositoryAnalysisVersionId?: string,
-      tableFacts?: TableFactsHandleState
+      tableFacts?: TableFactsHandleState,
+      studyChecksEnabled?: boolean
     ) {
       const state = openFullTextHandleStateSchema.parse({
         index: rawIndex,
@@ -95,6 +98,7 @@ export function createOpenFullTextHandleStore(
         ...(repositoryAnalysisVersionId === undefined
           ? {}
           : { repository_analysis_version_id: repositoryAnalysisVersionId }),
+        ...(studyChecksEnabled ? { study_checks_enabled: true } : {}),
         ...(tableFacts === undefined ? {} : { table_facts: tableFacts })
       });
       const current = validNow(now);

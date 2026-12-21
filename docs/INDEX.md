@@ -57,6 +57,7 @@ The coordinator must create that label in the repository before it can be used.
   193a, 195a and 217b, advisory notes, material limits and the folded passing-answer panel
 - [Changes waiting for the next tool-list change](tool-list-changes-waiting.md): fixes that need the fixed tool list
   itself (owner answer 189a), with what holds meanwhile
+- [Study checks across passages and tables](reviewed-study-checks.md) covers reviewer-selected operands, exact locations, missing responses, rounding and the development-only setting.
 - [Table figures from named cells](table-facts.md) covers the development switch, percentage warnings, cell references, requested figures and limits. [Build plan](superpowers/plans/2026-12-10-table-facts-build-1.md).
 
 - `forum-outlier-and-reddit-retrieval-playbook.md`: source-checked operational reference for strict outcome/dose/duration admission of forum cases and portable ChatGPT-native-web / connected-scraper Reddit retrieval fallbacks. It is not a deployed protocol or a substitute for the canonical `FORUM_SIGNAL_MODULE.md`.

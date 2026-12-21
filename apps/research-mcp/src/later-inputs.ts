@@ -1,4 +1,4 @@
-import { tableFigureRequestsSchema } from "@askrigor/sources";
+import { studyCheckInput, tableFigureRequestsSchema } from "@askrigor/sources";
 import { withoutResearchRecordInputs } from "./research-record-note.js";
 import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -193,7 +193,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "For the Atlas's research behind each finding (owner answer 252a), each finding may also give backing (the " +
         "paper's sentence and conclusion, copied exactly, and the strongest thing against it), each figure's source, " +
         "and forum_signal (what people report in the forum threads read here); one resting on its forum_signal alone " +
-        "may have no sources. A finding about a YouTube video that the person named themselves may give its link in " +
+        "may have no sources, as may a descriptive nothing_found finding with a verified complete zero-record receipt " +
+        "for every declared search. A finding about a YouTube video that the person named themselves may give its link in " +
         "named_videos, as they gave it (owner answer 307b); AskRigor links no video found through its own tools."),
     // Owner answer 237a: the one optional field the source line adds.
     source_lines: z.array(sourceLineSchema).min(1).max(SOURCE_LINE_LIMITS.lines).optional()
@@ -327,7 +328,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
     table_figures: tableFigureRequestsSchema
   },
   // W48 (owner answer 516a): a later page of the same paper takes the same request.
-  continue_open_full_text: { table_figures: tableFigureRequestsSchema },
+  continue_open_full_text: { table_figures: tableFigureRequestsSchema, study_checks: studyCheckInput.optional() },
   // Owner answer 283a (9 Nov 2026): the same search over OpenAlex, a free index of nearly all journals, for papers in
   // journals PubMed and Europe PMC don't index (the 1999 Syrian rue oil paper was in one).
   search_europe_pmc: {
@@ -783,6 +784,9 @@ export function withLaterInputs(
     execute: async (supplied, extra) => {
       const raw = withoutResearchRecordInputs(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
+      if (tool === "continue_open_full_text" && Object.hasOwn(raw, "study_checks")) {
+        return inputError(["Give study_checks only in later_inputs."]);
+      }
       if ((tool === "acquire_open_full_text" || tool === "continue_open_full_text") && Object.hasOwn(raw, "table_figures")) {
         return inputError(["Give table_figures only in later_inputs."]);
       }
