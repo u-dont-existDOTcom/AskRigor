@@ -366,7 +366,7 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
     for (const { pages } of core(now)) expect(pages).toBe(1);
   });
 
-  it.each(["hrp", "universal"] as const)("load_protocol serves each changed %s rule, case and section as exact canonical bytes, and the core as one page", async (protocol) => {
+  it.each(["hrp", "universal"] as const)("load_protocol serves each changed %s rule, case and section as exact canonical bytes, and the historical core by name as one page", async (protocol) => {
     // The server serves the current file.
     const bytes = await readFile(new URL(`protocols/${protocol === "hrp" ? "HRP_Full.xml" : "Universal_Instructions.xml"}`, ROOT));
     const { sections, text } = await loadProtocolSectionSnapshot(protocol);
@@ -391,7 +391,9 @@ describe('owner-approved questions 152 and 153: "152a" and "153a,b,c" (2026-10-2
       }
       const core = sections.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n");
-      const response = await client.callTool({ name: "load_protocol", arguments: { protocol, section: "core" } });
+      // Replay the historical publication group explicitly. Startup now sends the routing rules alone.
+      const replay = sections.filter((section) => section.core).map(({ name }) => name).join(",");
+      const response = await client.callTool({ name: "load_protocol", arguments: { protocol, section: replay } });
       expect(response.isError).not.toBe(true);
       expect(response.structuredContent).toMatchObject({ ok: true, complete: true, page_count: 1, text: core });
       if (protocol === "hrp") {
