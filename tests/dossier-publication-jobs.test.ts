@@ -87,6 +87,67 @@ describe("server publication after the research client disconnects", () => {
     expect(deps.publish).toHaveBeenCalledTimes(2);
   });
 
+  it("reconciles a late committed exact card without publishing the pending version", async () => {
+    const { deps, job, version } = scenario();
+    const binding = {cardSha256: "a".repeat(64), recordSha256: "d".repeat(64), receiptSha256: "e".repeat(64), thread: "f".repeat(64)};
+    const stamp = { publication_epoch: job.publicationEpoch, card_pending: true, pending_card: binding, card_safety_findings: [1] };
+    const payload = { ...version.payload, stamp };
+    const digest = researchDossierDigest(payload);
+    Object.assign(job, {cardNumber: null, cardSha256: null, payloadSha256: digest, publicState: "held", holdReasons: ["safety_review_pending"]});
+    const findPendingCard = vi.fn<NonNullable<DossierPublicationWorker["findPendingCard"]>>(async () => 83001);
+    const bindPendingCard = vi.fn<NonNullable<DossierPublicationWorker["jobs"]["bindPendingCard"]>>(async () => true);
+    const worker: DossierPublicationWorker = {
+      ...deps, findPendingCard, jobs: { ...deps.jobs, bindPendingCard },
+      store: { ...deps.store, readVersion: async () => ({ ...version, payload, payloadSha256: digest }) },
+    };
+    findPendingCard.mockRejectedValueOnce(new Error("unavailable")).mockResolvedValueOnce(undefined);
+    expect(await runDossierPublicationJob(worker)).toBe("retry");
+    expect(await runDossierPublicationJob(worker)).toBe("retry");
+    expect(bindPendingCard).not.toHaveBeenCalled();
+    deps.jobs.confirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(worker)).toBe("retry");
+    expect(bindPendingCard).not.toHaveBeenCalled();
+    job.accepted = true;
+    expect(await runDossierPublicationJob(worker)).toBe("held");
+    job.accepted = false;
+    job.holdReasons = ["owner_hold", "safety_review_pending"];
+    expect(await runDossierPublicationJob(worker)).toBe("held");
+    job.holdReasons = ["safety_review_pending"];
+    const next = { ...payload, stamp: { publication_epoch: job.publicationEpoch, card_safety_findings: [1],
+      card_number: 83001, card_sha256: binding.cardSha256, card_record_sha256: binding.recordSha256 } };
+    deps.jobs.finish.mockResolvedValueOnce(false);
+    expect(await runDossierPublicationJob(worker)).toBe("changed");
+    expect(bindPendingCard).toHaveBeenCalledExactlyOnceWith(job, binding.thread, 83001, next, researchDossierDigest(next));
+    expect(findPendingCard).toHaveBeenLastCalledWith(binding);
+    expect(deps.publish).not.toHaveBeenCalled();
+    expect(deps.releaseCard).not.toHaveBeenCalled();
+  });
+
+  it("does not bind a legacy pending version or perform a late write after disabled recovery", async () => {
+    const { deps, job, version } = scenario();
+    const stamp = { publication_epoch: job.publicationEpoch, card_pending: true };
+    const payload = {...version.payload, stamp};
+    const findPendingCard = vi.fn<NonNullable<DossierPublicationWorker["findPendingCard"]>>(async () => {
+      deps.enabled.mockReturnValue(false);
+      return 83001;
+    });
+    const bindPendingCard = vi.fn<NonNullable<DossierPublicationWorker["jobs"]["bindPendingCard"]>>(async () => true);
+    Object.assign(job, {cardNumber: null, cardSha256: null, publicState: "held", holdReasons: ["safety_review_pending"]});
+    const worker: DossierPublicationWorker = {
+      ...deps, findPendingCard, jobs: { ...deps.jobs, bindPendingCard },
+      store: { ...deps.store, readVersion: async () => ({ ...version, payload, payloadSha256: job.payloadSha256 }) },
+    };
+    job.payloadSha256 = researchDossierDigest(payload);
+    expect(await runDossierPublicationJob(worker)).toBe("repair");
+    expect(findPendingCard).not.toHaveBeenCalled();
+    Object.assign(stamp, { pending_card: {cardSha256: "a".repeat(64), recordSha256: "d".repeat(64),
+      receiptSha256: "e".repeat(64), thread: "f".repeat(64)} });
+    job.payloadSha256 = researchDossierDigest(payload);
+    expect(await runDossierPublicationJob(worker)).toBe("changed");
+    expect(bindPendingCard).not.toHaveBeenCalled();
+    expect(deps.publish).not.toHaveBeenCalled();
+  });
+
   it("keeps privacy and conflict checks queued without retrying a supervisor hold or a living-person claim", async () => {
     const { deps, job } = scenario();
     job.publicState = "held";

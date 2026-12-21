@@ -60,7 +60,7 @@ import {
   type UnsavedCardMetadata,
 } from "./github-findings.js";
 import { STORED_WITHOUT } from "./contracts.js";
-import type { FindingsRecord } from "./service.js";
+import type { FindingsRecord, PendingPairedCard } from "./service.js";
 
 /**
  * The owner's review of findings cards in the private GitHub inbox (Atlas phase 2 design, sections 1 and 3; owner
@@ -430,6 +430,7 @@ export function isSetAside(labels: readonly string[]): boolean {
 export interface FindingsCardRead {
   number: number;
   state: "open" | "closed";
+  locked?: true;
   labels: string[];
   /** What the card's marker says of its save. */
   marks: CardMarks;
@@ -464,6 +465,7 @@ export type FindingsCardComments =
 /** The GitHub inbox the owner's findings actions read and write. */
 export interface FindingsCardInbox {
   readCard(cardNumber: number): Promise<FindingsCardLookup>;
+  findPendingPairedCard?(binding: Omit<PendingPairedCard, "safety">): Promise<number | undefined>;
   openCards(): Promise<OpenFindingsCard[]>;
   readComments(cardNumber: number): Promise<FindingsCardComments>;
   postDecision(cardNumber: number, decision: FindingsDecisionMarker): Promise<void>;
@@ -516,6 +518,43 @@ export class GitHubFindingsReview implements FindingsCardInbox {
     this.queue = new GitHubFindingsQueue(options);
   }
 
+  async findPendingPairedCard(binding: Omit<PendingPairedCard, "safety">): Promise<number | undefined> {
+    // The existing restricted findings inbox; the exact current receipt distinguishes a late commit from old dedupe.
+    const matches: number[] = [];
+    // Scan only the card markers, not unrelated historical record bodies. A bounded scan that
+    // cannot establish uniqueness is a retry, not evidence for a match.
+    for (let page = 1; ; page += 1) {
+      const response = await this.request(`${this.issuesPath}?state=all&labels=${FINDINGS_CARD_LABEL}&per_page=100&page=${page}`, { method: "GET" });
+      if (!Array.isArray(response)) throw new GitHubApiError("github_service_unavailable", true);
+      for (const item of response) {
+        if (!isRecord(item) || "pull_request" in item || !isPositiveInteger(item.number) || typeof item.body !== "string") continue;
+        const card = parseMarker(item.body.replace(/\r\n/gu, "\n"), CARD_MARKER, parseCardMetadata);
+        if (card?.thread === binding.thread && card.paired_card_sha256 === binding.cardSha256 &&
+          card.receipt_sha256 === binding.receiptSha256) matches.push(item.number);
+        if (matches.length > 1) return undefined;
+      }
+      if (response.length < 100) break;
+      if (page >= 100) return undefined;
+    }
+    if (matches.length !== 1) return undefined;
+    const candidate = { number: matches[0]! };
+    const issue = await this.request(`${this.issuesPath}/${candidate.number}`, { method: "GET" }, { missing: true });
+    if (issue instanceof MissingIssue || !isRecord(issue) || issue.number !== candidate.number ||
+      "pull_request" in issue || issue.state !== "open" || issue.locked === true || typeof issue.body !== "string") return undefined;
+    const labels = labelNames(issue.labels);
+    if (!labels.includes(FINDINGS_CARD_LABEL) || !labels.includes(PENDING_REVIEW_LABEL) ||
+        isSetAside(labels) || labels.includes(REVIEWED_LABEL)) return undefined;
+    const parsed = parseFindingsRecordBody(issue.body, "card");
+    if (!parsed || parsed === "tampered" || parsed.metadata.thread !== binding.thread ||
+      parsed.metadata.paired_card_sha256 !== binding.cardSha256 || parsed.metadata.receipt_sha256 !== binding.receiptSha256 ||
+      parsed.metadata.refiled_from !== undefined || parsed.metadata.paid_private ||
+      !parsed.metadata.supervisor_review_required || parsed.record.card_sha256 !== binding.cardSha256 ||
+      createHash("sha256").update(canonicalJson(parsed.record)).digest("hex") !== binding.recordSha256) return undefined;
+    // Any comment (even one not recognized as a decision) makes this late automatic recovery ambiguous.
+    if (issue.comments !== 0 || (await this.commentEntries(candidate.number)).length !== 0) return undefined;
+    return candidate.number;
+  }
+
   async readCard(cardNumber: number): Promise<FindingsCardLookup> {
     if (!Number.isSafeInteger(cardNumber) || cardNumber < 1) return { status: "not_found" };
     const issue = await this.request(`${this.issuesPath}/${cardNumber}`, { method: "GET" }, { missing: true });
@@ -534,6 +573,7 @@ export class GitHubFindingsReview implements FindingsCardInbox {
       card: {
         number: cardNumber,
         state: issue.state === "closed" ? "closed" : "open",
+        ...(issue.locked === true ? { locked: true as const } : {}),
         labels,
         marks: cardMarksOf(card.metadata),
         record: card.record,

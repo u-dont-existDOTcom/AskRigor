@@ -19,7 +19,7 @@ import { DOSSIER_PRIVACY_PROBLEMS, dossierPrivacyRule, type DossierPrivacyRule }
 import {
   DOSSIER_PRIVACY_REFUSALS, type DossierPrivacyReader, type DossierPrivacyReading, type DossierText,
 } from "./dossier-privacy-reading.js";
-import { findingsQuestionKey, findingsThreadKey } from "./service.js";
+import { findingsQuestionKey, findingsThreadKey, type PendingPairedCard } from "./service.js";
 import {
   dossierPublicationNote, dossierPublicationSentence, publicDossierOf, publicSizeProblems, publishResearchDossier,
   resultSizes, type DossierPublication,
@@ -957,6 +957,8 @@ export interface ResearchDossierSaveRequest {
   cardSha256?: string;
   /** Only a pending paired save. An omitted card and a failed write are different outcomes. */
   resolveCard?: () => Promise<{ cardId: string; cardSha256: string; cardSafetyFindings?: readonly number[] } | undefined>;
+  /** Server-produced prepared-card metadata, never caller input. */
+  pendingCardBinding?: () => PendingPairedCard | undefined;
   /** Positions in the saved card, after held material is removed. Missing and checked-empty are different. */
   cardSafetyFindings?: readonly number[];
   /** Keep the public declarations for a later explicit decision. This alone cannot publish. */
@@ -1399,6 +1401,14 @@ export async function saveResearchDossier(
 
   const cardNumber = request.cardId === undefined ? null : Number(/^ARF-0*([1-9][0-9]*)$/u.exec(request.cardId)?.[1]);
   const savedAt = now();
+  // Bind the exact prepared (possibly redacted) card to the signed final check, not just to a self-reported hash.
+  const prepared = automatic && cardNumber === null && request.resolveCard ? request.pendingCardBinding?.() : undefined;
+  const pending = prepared && prepared.cardSha256 === receipt.claims.findings && SHA256.test(prepared.cardSha256) &&
+    SHA256.test(prepared.recordSha256) && prepared.receiptSha256 === createHash("sha256").update(request.finalizationReceipt!).digest("hex") &&
+    prepared.thread === findingsThreadKey(request.secret, account.accountKey, target) &&
+    (prepared.safety === undefined || (new Set(prepared.safety).size === prepared.safety.length &&
+      prepared.safety.every((place) => Number.isInteger(place) && place > 0 && place <= (request.cardFindings ?? 5))))
+      ? prepared : undefined;
   const payload = storedResearchDossier(checked, {
     saved_at: savedAt.toISOString(),
     askrigor_version: request.versions.askrigor,
@@ -1407,7 +1417,13 @@ export async function saveResearchDossier(
     ...(request.versions.universal === undefined ? {} : { universal: request.versions.universal }),
     finalized_at: receipt.issued_at,
     ...(automatic === undefined ? {} : { publication_epoch: request.publicationEpoch, research_started_at: registered,
-      ...(cardNumber === null && request.resolveCard ? { card_pending: true } : {}),
+      ...(cardNumber === null && request.resolveCard ? {
+        card_pending: true, ...(pending ? {
+          pending_card: { cardSha256: pending.cardSha256, recordSha256: pending.recordSha256,
+            receiptSha256: pending.receiptSha256, thread: pending.thread },
+          ...(pending.safety === undefined ? {} : { card_safety_findings: [...pending.safety] }),
+        } : {}),
+      } : {}),
       ...(cardNumber === null ? {} : { card_sha256: request.cardSha256,
         ...(request.cardSafetyFindings === undefined ? {} : { card_safety_findings: [...request.cardSafetyFindings] }) }) }),
     receipts_checked: receipts.length,
@@ -1429,7 +1445,7 @@ export async function saveResearchDossier(
   const inputSha256 = researchDossierDigest(automatic === undefined ? checked.input :
     { dossier: checked.input, epoch: request.publicationEpoch, card: cardNumber, digest: request.cardSha256 ?? null,
       safety: request.cardSafetyFindings ?? null,
-      ...(cardNumber === null && request.resolveCard ? { card_pending: true } : {}) });
+      ...(cardNumber === null && request.resolveCard ? { card_pending: true, pending_digest: receipt.claims.findings ?? null } : {}) });
   const dossierKey = researchDossierKey(request.secret, account.accountKey, target, checked.input.question);
   const identifiers = [...new Map([...checked.studies.values()].flatMap(({ identifiers: own }) => own)
     .map((identifier) => [identifierKey(identifier), identifier])).values()];
@@ -1517,7 +1533,8 @@ export async function saveResearchDossier(
       ...(publication === undefined ? {} : { publication }),
     },
     ...(automatic && request.resolveCard && cardNumber === null ?
-      { note: "The dossier was saved. Its findings card could not be confirmed. Retry the same evidence and card with the original receipts to restore the link." }
+      { note: pending ? "The dossier was saved. Its findings card could not be confirmed. AskRigor will retry locating the exact checked card; publication remains held meanwhile."
+        : "The dossier was saved. Its findings card could not be confirmed. Retry the same evidence and card with the original receipts to restore the link." }
       : publicationNote === undefined ? {} : { note: publicationNote }),
   };
 }

@@ -17,6 +17,7 @@ import {
   type StoredBacking,
 } from "./research-behind.js";
 import {
+  canonicalJson,
   findingBasesFromReceipt,
   findingsCardDigest,
   findingsCardFingerprint,
@@ -54,6 +55,15 @@ import {
   type UnsavedCardWhy,
 } from "./unsaved-card.js";
 
+/** Immutable metadata for reconciling a checked card whose queue acknowledgement is lost. */
+export interface PendingPairedCard {
+  cardSha256: string;
+  recordSha256: string;
+  receiptSha256: string;
+  thread: string;
+  safety?: readonly number[];
+}
+
 /** Where and with what the save was made, known to the server at registration. */
 export interface FindingsSaveContext {
   /** The MCP endpoint finalize_research was called on (/mcp or /mcp/claude), or "unknown". */
@@ -68,6 +78,7 @@ export interface FindingsSaveContext {
   /** The publication worker will read this card only after verifying the exact dossier. */
   deferToDossier?: boolean;
   onPairedCard?: (digest: string, safety: readonly number[] | undefined, replaced: readonly number[]) => void;
+  onPairedCardPrepared?: (binding: PendingPairedCard) => void;
   /** Only for this final check. Never serialized with a card or its receipt. */
   onOmitted?: (cardId: string, positions: readonly number[]) => void;
   onPublication?: (cardId: string, findings: readonly SavedPublication[]) => void;
@@ -441,6 +452,16 @@ export class FindingsSaveService {
         },
       };
       const publisher = context.deferToDossier ? undefined : this.options.publisher;
+      if (context.deferToDossier) {
+        const safety = safetyClaimPlaces === undefined ? undefined
+          : stored.kept.flatMap((original, index) => safetyClaimPlaces.has(original) ? [index + 1] : []);
+        context.onPairedCardPrepared?.({
+          cardSha256, recordSha256: createHash("sha256").update(canonicalJson(record)).digest("hex"),
+          receiptSha256: createHash("sha256").update(input.finalization_receipt, "utf8").digest("hex"),
+          thread: findingsThreadKey(secret, input.contributor, target),
+          ...(safety === undefined ? {} : { safety }),
+        });
+      }
       const queued = await this.options.queue.submit({
         record,
         fingerprint: findingsCardFingerprint(input.findings_card),

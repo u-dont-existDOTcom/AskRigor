@@ -1090,6 +1090,7 @@ export function createAskRigorHttpServer(
         store, publisher, accountKey: job.accountKey, noticeVersion: job.noticeVersion, versionId: job.versionId,
         publicationEpoch: job.publicationEpoch, payloadSha256: job.payloadSha256, conflictReader: dossierConflictReaderOf(),
       }),
+      findPendingCard: async (binding) => atlasReview?.findPendingPairedCard(binding),
       releaseCard: async (job, version) => {
         // switch: developer-findings-review
         if (job.route !== "owner" && isDevAccount(job.accountKey, devAccountKeysFromEnv())) return { status: "held" };

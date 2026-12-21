@@ -178,6 +178,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       "withdraw_paired_dossier_findings()": "none",
       "claim_dossier_publication_job(uuid)": "askrigor_research_access",
       "finish_dossier_publication_job(uuid, uuid, text)": "askrigor_research_access",
+      "bind_pending_dossier_card(uuid, uuid, text, integer, jsonb, text)": "askrigor_research_access",
       "dossier_publication_job_status()": "askrigor_research_access",
       "own_dossier_publication_status(text)": "askrigor_research_access",
       "reset_dossier_withdrawal_marker()": "none",

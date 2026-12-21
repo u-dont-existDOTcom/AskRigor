@@ -273,6 +273,7 @@ export class PostgresEvidenceRepository {
       "0074_dossier_publication_jobs",
       "0075_verified_dossier_cards",
       "0076_dossier_account_status",
+      "0077_recover_pending_dossier_card",
     ].map(async (migrationId) => ({
       migrationId,
       sql: await readFile(new URL(`../migrations/${migrationId}.sql`, import.meta.url), "utf8"),

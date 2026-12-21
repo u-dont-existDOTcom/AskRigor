@@ -3136,3 +3136,7 @@ tool signed in with the person's subscription and no API key. It asks the AI to 
 command-line tool only where the person has authorized that provider to see these words. That transfer happens
 between the person's AI and the other company: AskRigor neither sees nor controls it, and that company's own terms
 apply to it. The second reader is not given the first reader's diagnosis or proposed fix.
+
+### Automatic dossier pending-card recovery (#477)
+
+A consented prospective dossier whose checked findings card has not acknowledged its save may retain in its private stamp the signed card digest, the digest of the exact server-prepared (possibly redacted) card record, the finalization-receipt hash, its already stored keyed research-thread digest, and the signed safety positions mapped to that record. The worker uses the existing restricted findings inbox, not provider calls or a new raw-content store, to match a late durable card. A recovery creates an immutable successor changing only the card-binding stamp. These hashes and thread keys never enter the public projection, anonymous page, status or alert. The exact confirmed stored-record digest stays private on the successor for the later finding-release check. No older or unconsented version is backfilled; withdrawal and review holds remain authoritative.

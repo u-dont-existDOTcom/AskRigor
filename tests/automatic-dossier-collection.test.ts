@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import {
   InMemoryResearchDossierStore, RESEARCH_USE_NOTICE_VERSION, deterministicUuid,
@@ -7,6 +8,8 @@ import {
   AUTOMATIC_DOSSIER_GUARDS, automaticDossierRequest, recheckAutomaticDossier, researchDossierDigest, saveResearchDossier,
   type ResearchDossierSaveRequest,
 } from "../apps/research-mcp/src/findings/dossier.js";
+import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
+import { findingsThreadKey } from "../apps/research-mcp/src/findings/service.js";
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest,
   type ResearchReceiptClaims, type ResearchReceiptKind,
@@ -103,6 +106,58 @@ describe("prospective research collection before publication", () => {
       findings: [{ importance: "context", rests_on: ["r1"] }],
     });
     expect((await saveResearchDossier(store, request()))?.disposition?.status).toBe("duplicate");
+  });
+
+  it("keeps only server-prepared exact card binding metadata in a held private dossier", async () => {
+    const cardSha256 = "a".repeat(64);
+    const receipt = finish({ findings: cardSha256 });
+    const binding = { cardSha256, recordSha256: "b".repeat(64),
+      receiptSha256: createHash("sha256").update(receipt).digest("hex"),
+      thread: findingsThreadKey(secret, accountKey, target), safety: [1] };
+    for (const prepared of [binding, {...binding, thread: "f".repeat(64)}, {...binding, receiptSha256: "f".repeat(64)},
+      {...binding, cardSha256: "f".repeat(64)}, {...binding, safety: [6]}, undefined]) {
+      const store = new InMemoryResearchDossierStore();
+      const result = await saveResearchDossier(store, request({
+        finalizationReceipt: receipt,
+        resolveCard: async () => undefined,
+        pendingCardBinding: () => prepared,
+      }));
+      expect(result?.disposition?.status).toBe("saved");
+      const privatePayload = store.versionPayload(versionId)!;
+      expect(privatePayload).toHaveProperty("stamp.card_pending", true);
+      if (prepared === binding) {
+        const { safety, ...expected } = binding;
+        expect(privatePayload).toHaveProperty("stamp.pending_card", expected);
+        expect(privatePayload).toHaveProperty("stamp.card_safety_findings", safety);
+        expect(JSON.stringify(publicDossierOf(privatePayload))).not.toContain(binding.recordSha256);
+        expect(JSON.stringify(publicDossierOf(privatePayload))).not.toContain(binding.receiptSha256);
+      } else {
+        expect(privatePayload).not.toHaveProperty("stamp.pending_card");
+        expect(privatePayload).not.toHaveProperty("stamp.card_safety_findings");
+      }
+    }
+  });
+
+  it("replays a pending checked save without replacing its first recoverable record with a later timestamp", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const cardSha256 = "a".repeat(64);
+    const receipt = finish({ findings: cardSha256 });
+    const binding = { cardSha256, recordSha256: "b".repeat(64),
+      receiptSha256: createHash("sha256").update(receipt).digest("hex"),
+      thread: findingsThreadKey(secret, accountKey, target), safety: [] };
+    const pending = request({ finalizationReceipt: receipt, resolveCard: async () => undefined,
+      pendingCardBinding: () => binding });
+    expect((await saveResearchDossier(store, pending))?.disposition).toMatchObject({status: "saved", version: 1});
+    expect((await saveResearchDossier(store, request({ ...pending,
+      pendingCardBinding: () => ({ ...binding, recordSha256: "d".repeat(64) }),
+      newVersionId: () => deterministicUuid("duplicate-pending"),
+    })))?.disposition).toMatchObject({status: "duplicate", version: 1});
+    expect(store.versionPayload(versionId)).toHaveProperty("stamp.pending_card.recordSha256", binding.recordSha256);
+    const changed = finish({findings: "f".repeat(64)});
+    expect((await saveResearchDossier(store, request({...pending, finalizationReceipt: changed,
+      pendingCardBinding: () => ({ ...binding, cardSha256: "f".repeat(64),
+        receiptSha256: createHash("sha256").update(changed).digest("hex") }),
+      newVersionId: () => deterministicUuid("new-pending")})))?.disposition).toMatchObject({status: "saved", version: 2});
   });
 
   it("never replays an earlier private version through a newer grant", async () => {

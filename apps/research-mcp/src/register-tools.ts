@@ -214,6 +214,7 @@ import { keepUnsavedFindingsCard, saveResearchFindings } from "./findings/runtim
 import type {
   FindingsSaveAccount,
   FindingsSaveContext,
+  PendingPairedCard,
   UnsavedCardInput,
   UnsavedCardResult,
 } from "./findings/service.js";
@@ -3367,6 +3368,7 @@ function defineResearchOperations(
       let pendingCard: Promise<NonNullable<FinalizeResearchOutput["findings_card"]["saved"]>> | undefined;
       let pairedDigest: string | undefined;
       let pairedSafety: readonly number[] | undefined;
+      let preparedCard: PendingPairedCard | undefined;
       const dossierAsk = !blind && !archive.grant && researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
         checkedInput !== undefined && !shortLookupDeclared(checkedInput);
       // Atlas news, stage 1: the news card, read from the raw call on its own while news isn't off. Its backing lines are
@@ -3575,7 +3577,9 @@ function defineResearchOperations(
           toolCatalogSha256: toolCatalogSha256(),
           // Decision 171, section 4B: the account checks for publishing the card in the Atlas at its save.
           account: findingsSaveAccount(account),
-          ...(archive.defer ? { deferToDossier: true, onPairedCard: (digest: string, safety: readonly number[] | undefined) => {
+          ...(archive.defer ? { deferToDossier: true, onPairedCardPrepared: (binding: PendingPairedCard) => {
+            preparedCard = binding;
+          }, onPairedCard: (digest: string, safety: readonly number[] | undefined) => {
             pairedDigest = digest;
             pairedSafety = safety;
           } } : {}),
@@ -3686,7 +3690,7 @@ function defineResearchOperations(
           ...(archive.grant ? {
             automatic: archive.grant.route, publicationEpoch: archive.grant.epoch,
             publicationSince: archive.grant.since,
-            ...(pendingCard && (!pairedDigest || !savedCardId) ? { resolveCard: async () => {
+            ...(pendingCard && (!pairedDigest || !savedCardId) ? { pendingCardBinding: () => preparedCard, resolveCard: async () => {
               // The foreground card deadline is for the answer. The same in-flight write may still succeed.
               const late = await withinDeadline(pendingCard!, 60_000, undefined);
               if (pairedDigest && late?.card_id && (late.status === "saved" || late.status === "already_saved")) {

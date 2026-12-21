@@ -3108,6 +3108,7 @@ const DOSSIER_PUBLICATION_ACCESS_FUNCTIONS = [
   "set_research_dossier_publication_consent",
   "claim_dossier_publication_job",
   "finish_dossier_publication_job",
+  "bind_pending_dossier_card",
   "dossier_publication_job_status", "own_dossier_publication_status",
   "inspect_own_research_dossier", "publish_own_research_dossier",
   "publish_research_dossier_version", "research_dossier_conflict_candidates",

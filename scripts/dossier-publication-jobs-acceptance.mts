@@ -61,6 +61,8 @@ DECLARE
   ticket uuid;
   started text;
   body jsonb;
+  next_body jsonb;
+  next_digest text;
   version uuid;
   prior uuid;
   page text;
@@ -71,7 +73,7 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 1..5 LOOP
+  FOR i IN 1..9 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
     id_key := repeat('c', 63) || i;
     card := 84220 + i;
@@ -98,6 +100,73 @@ BEGIN
         'saved_at',started,'privacy_reading','pass','card_number',card,'card_sha256',digest,'receipts_checked',3,
         'card_safety_findings','[]'::jsonb,
         'checks','["privacy_screen","receipts"]'::jsonb,'not_checked','["value_judgement"]'::jsonb));
+    IF i > 5 THEN
+      IF i=8 THEN body := jsonb_set(body, '{stamp,card_safety_findings}', '[1]'::jsonb); END IF;
+      IF i=9 THEN body := body #- '{stamp,card_safety_findings}'; END IF;
+      body := jsonb_set(body, '{stamp}', ((body->'stamp') - 'card_number' - 'card_sha256') ||
+        jsonb_build_object('card_pending',true,'pending_card',jsonb_build_object(
+          'cardSha256',digest,'recordSha256',repeat('e',64),'receiptSha256',repeat('f',64),'thread',id_key)));
+      version := gen_random_uuid();
+      SELECT * INTO STRICT result FROM append_research_dossier_version(account,id_key,id_key,
+        repeat('a',63)||i,repeat('b',63)||i,body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
+        NULL,'[]'::jsonb,NULL,version,clock_timestamp());
+      ASSERT result.outcome='inserted', 'pending fixture append failed';
+      SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
+        research_dossier_public_projection(body),'{}'::text[],'read','{}'::text[],clock_timestamp());
+      ASSERT result.state='held' AND result.hold_reasons=ARRAY['safety_review_pending']::text[], 'pending card unheld';
+      ASSERT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version AND due_at IS NOT NULL),
+        'exact pending card not scheduled';
+      UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
+      ticket := gen_random_uuid();
+      SELECT * INTO STRICT job FROM claim_dossier_publication_job(ticket);
+      ASSERT job.version_id=version, 'wrong pending job';
+      next_body := jsonb_set(body, '{stamp}', ((body->'stamp') - 'card_pending' - 'pending_card') ||
+        jsonb_build_object('card_number',card,'card_sha256',digest,'card_record_sha256',repeat('e',64)));
+      next_digest := encode(sha256(convert_to(next_body::text,'UTF8')),'hex');
+      ASSERT NOT bind_pending_dossier_card(version,ticket,repeat('f',64),card,next_body,next_digest),
+        'wrong thread admitted';
+      ASSERT NOT bind_pending_dossier_card(version,gen_random_uuid(),id_key,card,next_body,next_digest),
+        'wrong lease admitted';
+      ASSERT NOT bind_pending_dossier_card(version,ticket,id_key,card,next_body || '{"question":"changed"}'::jsonb,next_digest),
+        'altered payload admitted';
+      IF i=7 THEN
+        PERFORM 1 FROM set_research_dossier_publication_consent(account,false,'free-contributor-v7-2026-12-20',consent.epoch);
+        ASSERT NOT bind_pending_dossier_card(version,ticket,id_key,card,next_body,next_digest), 'withdrawn grant admitted';
+      ELSE
+        ASSERT bind_pending_dossier_card(version,ticket,id_key,card,next_body,next_digest), 'exact pending card not bound';
+        ASSERT NOT bind_pending_dossier_card(version,ticket,id_key,card,next_body,next_digest), 'stale pending lease admitted';
+        ASSERT EXISTS (SELECT 1 FROM research_dossier_versions v JOIN dossier_publication_jobs j USING(version_id)
+          WHERE v.previous_version_id=version AND v.card_number=card AND v.payload_json=next_body AND j.stage='queued'),
+          'immutable successor was not queued';
+        ASSERT EXISTS (SELECT 1 FROM research_dossier_versions v WHERE v.version_id=version AND v.payload_json=body),
+          'prior pending version was changed';
+        ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=result.public_number),
+          'binding alone showed pending copy';
+        prior := version;
+        SELECT v.version_id INTO STRICT version FROM research_dossier_versions v WHERE v.previous_version_id=prior;
+        SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
+          research_dossier_public_projection(next_body),'{}'::text[],'read','{}'::text[],clock_timestamp());
+        IF i=6 THEN
+          ASSERT result.state='shown' AND result.outcome='published', 'ordinary checks did not show recovered safe dossier';
+          UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
+          ticket := gen_random_uuid();
+          SELECT * INTO STRICT job FROM claim_dossier_publication_job(ticket);
+          ASSERT job.version_id=version AND job.card_number=card AND job.card_sha256=digest, 'successor lost its pair';
+          PERFORM 1 FROM publish_verified_dossier_findings(version,ticket,job.public_version,card,digest,drafts,clock_timestamp());
+          ASSERT EXISTS (SELECT 1 FROM atlas_publications WHERE card_number=card AND state='unreviewed'),
+            'recovered paired findings not released after page verification';
+          ASSERT finish_dossier_publication_job(version,ticket,'verified'), 'recovered pair not verified';
+        ELSE
+          ASSERT result.state='held' AND result.hold_reasons=ARRAY['safety_review_pending']::text[],
+            'recovery cleared unchecked safety findings';
+          ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=result.public_number),
+            'unsafe recovered dossier was shown';
+          ASSERT NOT EXISTS (SELECT 1 FROM atlas_publications WHERE card_number=card),
+            'unsafe recovered card was shown';
+        END IF;
+      END IF;
+      CONTINUE;
+    END IF;
     IF i > 3 THEN
       -- A safety claim and missing signed safety positions must both fail closed.
       body := CASE WHEN i=4 THEN jsonb_set(body,'{stamp,card_safety_findings}','[1]'::jsonb)

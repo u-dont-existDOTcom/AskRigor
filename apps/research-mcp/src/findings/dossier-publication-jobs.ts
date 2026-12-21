@@ -10,6 +10,8 @@ import type {
 import { verifyPublicDossier, verifyPublicFinding } from "../atlas/dossier-discovery.js";
 import { researchDossierDigest } from "./dossier.js";
 import type { DossierPublication } from "./dossier-publication.js";
+import type { PendingPairedCard } from "./service.js";
+import { z } from "zod";
 
 export type PairedCardRelease =
   | { status: "pending" | "held" }
@@ -32,6 +34,8 @@ export interface DossierPublicationWorker {
   origin?: string;
   verify?: typeof verifyPublicDossier;
   verifyFinding?: typeof verifyPublicFinding;
+  /** Locate the exact already-committed checked card, never create a replacement from unverified contents. */
+  findPendingCard?(binding: Omit<PendingPairedCard, "safety">): Promise<number | undefined>;
   /** The card writer also rechecks the account, current version and paired card digest in its write transaction. */
   releaseCard?(job: DossierPublicationJob, version: Version): Promise<PairedCardRelease | false>;
   onAlert?(summary: DossierPublicationAlert): void;
@@ -106,6 +110,25 @@ async function attempt(options: DossierPublicationWorker, job: DossierPublicatio
       stamp?.publication_epoch !== job.publicationEpoch ||
       (stamp?.card_number ?? null) !== job.cardNumber || (stamp?.card_sha256 ?? null) !== job.cardSha256) return "repair";
   const checked = { ...version, payload };
+  if (stamp.card_pending === true && job.cardNumber === null) {
+    // Pending is a hold on *both* paths. Even if a foreground write produced a held copy, only recovery
+    // of its exact card may clear the pending flag; safety/other review requirements remain unchanged.
+    const hex = z.string().regex(/^[a-f0-9]{64}$/u);
+    const parsed = z.object({ cardSha256: hex, recordSha256: hex, receiptSha256: hex, thread: hex }).strict()
+      .safeParse(stamp.pending_card);
+    if (!parsed.success || !options.findPendingCard || !jobs.bindPendingCard) return "repair";
+    if (job.accepted || (job.publicState !== undefined && (job.publicState !== "held" ||
+      job.holdReasons.some((reason) => reason !== "safety_review_pending")))) return "held";
+    if (!await jobs.confirm(job) || !eligible(options)) return "retry";
+    const card = await options.findPendingCard(parsed.data);
+    if (!Number.isSafeInteger(card) || card! <= 0 || !await jobs.confirm(job) || !eligible(options)) return "retry";
+    const { card_pending: _pending, pending_card: _binding, ...nextStamp } = stamp;
+    const nextPayload = { ...payload, stamp: { ...nextStamp, card_number: card, card_sha256: parsed.data.cardSha256,
+      card_record_sha256: parsed.data.recordSha256 } };
+    // Atomic successor creation invalidates this lease. The new job repeats all ordinary admission checks.
+    await jobs.bindPendingCard(job, parsed.data.thread, card!, nextPayload, researchDossierDigest(nextPayload));
+    return "retry";
+  }
   if (job.publicState !== "shown") {
     if (job.publicState !== undefined &&
         (job.publicState !== "held" || !retryable(job.holdReasons))) return "held";
@@ -125,8 +148,6 @@ async function attempt(options: DossierPublicationWorker, job: DossierPublicatio
     topicKey: job.topicKey, accepted: job.accepted,
   });
   if (visible.status !== "verified") return "page_missing";
-  // A failed queue write must not become a verified, intentionally cardless investigation.
-  if (stamp.card_pending === true && job.cardNumber === null) return "repair";
   return checkCard(options, job, checked);
 }
 

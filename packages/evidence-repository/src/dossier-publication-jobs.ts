@@ -36,6 +36,8 @@ export interface DossierPublicationJobs {
   confirm(job: DossierPublicationJob): Promise<boolean>;
   finish(job: DossierPublicationJob, result: DossierPublicationJobResult): Promise<boolean>;
   summary(): Promise<DossierPublicationJobSummary[]>;
+  bindPendingCard?(job: DossierPublicationJob, thread: string, card: number,
+    payload: Record<string, unknown>, sha256: string): Promise<boolean>;
 }
 
 export class PostgresDossierPublicationJobs implements DossierPublicationJobs {
@@ -79,6 +81,14 @@ export class PostgresDossierPublicationJobs implements DossierPublicationJobs {
 
   finish(job: DossierPublicationJob, result: DossierPublicationJobResult): Promise<boolean> {
     return this.update(job, result);
+  }
+
+  async bindPendingCard(job: DossierPublicationJob, thread: string, card: number,
+    payload: Record<string, unknown>, sha256: string): Promise<boolean> {
+    const result = await this.pool.query<{ bound: boolean }>(
+      `SELECT ${this.schema}.bind_pending_dossier_card($1::uuid, $2::uuid, $3, $4, $5::jsonb, $6) AS bound`,
+      [job.versionId, job.lease, thread, card, JSON.stringify(payload), sha256]);
+    return result.rows[0]?.bound === true;
   }
 
   async summary(): Promise<DossierPublicationJobSummary[]> {

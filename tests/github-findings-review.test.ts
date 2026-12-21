@@ -15,7 +15,7 @@ import {
 } from "../apps/research-mcp/src/findings/github-findings-review.js";
 import { cardIssueBody, GitHubFindingsQueue } from "../apps/research-mcp/src/findings/github-findings.js";
 import { DEFAULT_FINDINGS_REPOSITORY } from "../apps/research-mcp/src/findings/runtime.js";
-import { FindingsSaveService } from "../apps/research-mcp/src/findings/service.js";
+import { FindingsSaveService, type PendingPairedCard } from "../apps/research-mcp/src/findings/service.js";
 import { GitHubApiError } from "../apps/research-mcp/src/lessons/github-app.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
@@ -70,7 +70,7 @@ describe("a findings card bound to a research dossier", () => {
   const changed = { ...LOW_DOSE_CARD, findings: [{ ...LOW_DOSE_CARD.findings[0]!, certainty: "moderate" }] };
 
   function submit(github: FakeGitHub, contributor: string, options: {
-    paired?: boolean; standalone?: boolean; receipts?: number; card?: object; onPairedCard?: (sha: string) => void;
+    paired?: boolean; standalone?: boolean; receipts?: number; card?: object; onPairedCard?: (sha: string) => void; onPairedCardPrepared?: (binding: PendingPairedCard) => void;
   } = {}) {
     const card = options.card ?? LOW_DOSE_CARD;
     const paired = options.paired !== false;
@@ -85,6 +85,7 @@ describe("a findings card bound to a research dossier", () => {
       // Both lanes require supervisor review. That bit alone cannot keep them apart.
       account: { mode: "FREE_CONTRIBUTOR", noticeVersion: null, requiresSupervisorReview: true },
       ...(options.onPairedCard ? { onPairedCard: options.onPairedCard } : {}),
+      ...(options.onPairedCardPrepared ? { onPairedCardPrepared: options.onPairedCardPrepared } : {}),
     });
   }
 
@@ -114,6 +115,39 @@ describe("a findings card bound to a research dossier", () => {
       const changedBody = cardIssueBody(parsed.record, { ...parsed.metadata, ...edit } as typeof parsed.metadata);
       expect(parseFindingsRecordBody(changedBody, "card")).toBe("tampered");
     }
+  });
+
+  it("locates only the unique checked, unchanged and unmoderated commit for this receipt", async () => {
+    const github = new FakeGitHub();
+    let binding!: PendingPairedCard;
+    await submit(github, first, { onPairedCardPrepared: (prepared) => { binding = prepared; } });
+    const inbox = review(github);
+    expect(binding.cardSha256).toBe(digest);
+    expect(await inbox.findPendingPairedCard(binding)).toBe(42);
+    for (const wrong of [{ thread: "a".repeat(64) }, { receiptSha256: "a".repeat(64) },
+      { cardSha256: "a".repeat(64) }, { recordSha256: "a".repeat(64) }]) {
+      expect(await inbox.findPendingPairedCard({ ...binding, ...wrong })).toBeUndefined();
+    }
+    const issue = github.issue(42);
+    const original = issue.body;
+    const parsed = parseFindingsRecordBody(original, "card");
+    if (!parsed || parsed === "tampered") throw new Error("fixture missing");
+    issue.body = cardIssueBody({ ...parsed.record, stamp: { ...parsed.record.stamp, askrigor_build: "changed" } }, parsed.metadata);
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    issue.body = original;
+    github.issues.push({ ...issue, number: 43 });
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    github.issues.pop();
+    issue.state = "closed";
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    issue.state = "open";
+    issue.labels.push({name: "set-aside"});
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
+    issue.labels.pop();
+    // Even an unrecognized comment is ambiguous; don't infer absence of a moderator decision.
+    const comments = github.comments.get(42) ?? [];
+    github.comments.set(42, [...comments, { id: 999, body: "Synthetic comment" }]);
+    expect(await inbox.findPendingPairedCard(binding)).toBeUndefined();
   });
 
   it("deduplicates a retry across queue instances by exact thread and digest, keeping later saves separate", async () => {

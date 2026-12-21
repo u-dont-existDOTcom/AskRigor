@@ -1,5 +1,5 @@
 import { atlasBasisSchema } from "../atlas/reuse.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import {
   ATLAS_CARD_DECISIONS,
@@ -171,8 +171,9 @@ import {
   type AtlasLinkState,
 } from "./acceptance-checks.js";
 import { forgetCard, type CardForgetReport } from "./atlas-forget.js";
-import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, topicKeyText, type StoredFinding } from "./card.js";
+import { FINDING_CERTAINTIES, PUBLIC_VALUE_SCOPES, canonicalJson, topicKeyText, type StoredFinding } from "./card.js";
 import {
+  REVIEWED_LABEL,
   decisionDate,
   findingsCardNumber,
   findingsCardSha256,
@@ -184,9 +185,9 @@ import {
   type FindingsDecisionMarker,
 } from "./github-findings-review.js";
 import { storedClaimStrength } from "../atlas/strength.js";
-import { publicFindingsCardId } from "./github-findings.js";
+import { PENDING_REVIEW_LABEL, publicFindingsCardId } from "./github-findings.js";
 import { moveYouTubeFindings, type YouTubeFindingsMoveReport } from "./held-youtube-move.js";
-import type { FindingsRecord, FindingsStamp, ProtocolIdentity } from "./service.js";
+import type { FindingsRecord, FindingsStamp, PendingPairedCard, ProtocolIdentity } from "./service.js";
 import {
   ATLAS_RETRACTION_SEVERITY,
   checkAtlasSources,
@@ -1266,6 +1267,10 @@ export class AtlasReview {
     this.newIntentId = deps.newIntentId ?? (() => randomUUID());
   }
 
+  findPendingPairedCard(binding: Omit<PendingPairedCard, "safety">): Promise<number | undefined> {
+    return this.deps.inbox.findPendingPairedCard?.(binding) ?? Promise.resolve(undefined);
+  }
+
   /** A server job releases only the exact stored card after anonymous verification, without a review decision. */
   async releasePairedCard(job: import("@askrigor/evidence-repository").DossierPublicationJob,
     payload: Record<string, unknown>, showOnPages: boolean): Promise<import("./dossier-publication-jobs.js").PairedCardRelease | false> {
@@ -1277,9 +1282,13 @@ export class AtlasReview {
         stamp.publication_epoch !== job.publicationEpoch) return false;
     const read = await this.deps.inbox.readCard(job.cardNumber);
     if (read.status !== "found" || read.card.number !== job.cardNumber ||
-        read.card.record.card_sha256 !== job.cardSha256 || read.card.marks.paidPrivate) return false;
+        read.card.record.card_sha256 !== job.cardSha256 || read.card.marks.paidPrivate ||
+        (stamp.card_record_sha256 !== undefined &&
+          createHash("sha256").update(canonicalJson(read.card.record)).digest("hex") !== stamp.card_record_sha256)) return false;
     const card = read.card;
-    if (card.state !== "open" || isSetAside(card.labels) || card.decisions.length > 0) return { status: "held" };
+    if (card.state !== "open" || isSetAside(card.labels) || card.decisions.length > 0 ||
+        (stamp.card_record_sha256 !== undefined && (card.locked || !card.labels.includes(PENDING_REVIEW_LABEL) ||
+          card.labels.includes(REVIEWED_LABEL) || !card.marks.supervisorReviewRequired || card.occurrences.length > 0))) return { status: "held" };
     // Missing signed safety positions means every item waits for the existing quick-answer check.
     const safety = stamp.card_safety_findings;
     if (safety !== undefined && (!Array.isArray(safety) || !safety.every((n) =>
