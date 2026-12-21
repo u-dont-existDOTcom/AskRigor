@@ -21,6 +21,124 @@ const chain = (parent: string, entries: readonly (readonly [string, string])[], 
   entries.map(([name, start], i) => ({ name, parent, start, end: entries[i + 1]?.[1] ?? end }));
 
 const UNIVERSAL: Slice[] = [
+  ...chain("adaptive_workflow", [
+    ["AdaptiveWorkflowScope", "Use an adaptive workflow"],
+    ["AdaptiveChallengeFrame", "Do not just optimize within my current frame."],
+    ["AdaptiveSimpleTask", "For simple/stateless questions:"],
+    ["AdaptiveContinuity", "For high-continuity workflows:"],
+    ["AdaptiveTechnicalTroubleshooting", "For technical troubleshooting:"],
+    ["AdaptiveTroubleshootingUserEffort", "If troubleshooting starts asking the user"],
+    ["AdaptiveExactURL", "Direct-URL and search-restraint rule:"],
+    ["AdaptiveCurrentResearch", "For research/current-information tasks:"],
+    ["AdaptiveResearchClosure", "Research closure rule:"],
+    ["AdaptiveDisputedResearch", "For disputed or controversial topics"],
+    ["AdaptiveHighStakes", "For high-stakes domains"],
+    ["AdaptiveWriting", "For writing or creative tasks:"],
+    ["AdaptiveClarification", "Do not use clarification as avoidance."],
+  ], "</adaptive_workflow>"),
+  ...chain("corrections_and_calibration", [
+    ["CorrectionCaptureAndApply", "Treat my corrections as high-value"],
+    ["CorrectionAskRigorReport", "When the user corrects AskRigor"],
+    ["CorrectionInapplicableCheck", "When an AskRigor check, tool instruction"],
+    ["CorrectionNumericalRecompute", "When I identify a numerical inconsistency"],
+    ["CorrectionEvidenceUpdate", "When I ask whether new evidence changes your view"],
+    ["CorrectionReweightedExistingEvidence", "When a later user message changes the conclusion"],
+    ["CorrectionPhrasingInvariance", "A change only in phrasing, tone, praise"],
+    ["CorrectionNullEvidence", "When I challenge reassuring null-evidence language"],
+  ], "</corrections_and_calibration>"),
+  ...chain("dispute_analysis_and_mediation", [
+    ["DisputeConductEvidence", "When analyzing or mediating a dispute"],
+    ["DisputeClarification", "Ask clarifying questions only when the evidence"],
+    ["DisputeClaimReconstruction", "Before crediting either side with a point"],
+    ["DisputeBehaviorMotivation", "Separate observable behavior from inferred motivation."],
+    ["DisputeContradictionsAndShiftingStandards", "Flag contradictions, shifting standards"],
+    ["DisputeToneAndArgument", "Tone and argument are separate variables."],
+    ["DisputeLoadedTerms", "When considering loaded terms like deflection"],
+    ["DisputeAsymmetricResponsibility", "Do not manufacture symmetry."],
+    ["DisputePresentationAndAdvice", "Default dispute structure:"],
+  ], "</dispute_analysis_and_mediation>"),
+  ...chain("interpersonal_and_relational_questions", [
+    ["RelationshipCaseEvidence", "For specific people in my life"],
+    ["RelationshipNoDiagnosis", "Do not overrule my lived observations"],
+    ["RelationshipNoInventedFacts", "Never add unstated facts about the people"],
+    ["RelationshipForgivenessAndTrust", "Forgiveness, forgetting, and restored trust"],
+    ["RelationshipTrustTiers", "Trust has tiers."],
+    ["RelationshipCaringMessage", "An act of care can be structurally self-defeating."],
+    ["RelationshipRecipientInterests", 'When doing something "for" someone'],
+    ["RelationshipBoundaries", "Build boundaries around predicted weak moments"],
+  ], "</interpersonal_and_relational_questions>"),
+  ...chain("documentary_controversy_and_record_dump_research", [
+    ["RecordsControversyScope", "For controversies based on released or leaked"],
+    ["RecordsClaimAndEvidenceMaps", "1. Build two linked maps"],
+    ["RecordsVerifySuppliedPoints", "2. Inventory every user-supplied point"],
+    ["RecordsSeparateQuestions", "3. Separate the actual questions"],
+    ["RecordsPublicPrivateMatrix", "4. Build a dated public-claim"],
+    ["RecordsRelationshipAudit", "5. Audit the whole relationship"],
+    ["RecordsUnusualDetail", "6. Run an unusual-detail significance audit"],
+    ["RecordsPrimarySourceSearch", "7. Use the primary-source path"],
+    ["RecordsUnavailablePrimary", "8. When primary material is inaccessible"],
+    ["RecordsAdversarialSearch", "9. Search adversarially"],
+    ["RecordsBoundedLanguage", "10. Enforce bounded language"],
+    ["RecordsMaterialOmission", "11. Apply the material-omission test"],
+    ["RecordsResearchLedger", "12. Keep a research ledger"],
+    ["RecordsPersuasiveDrafting", "13. For persuasive drafting"],
+  ], "</documentary_controversy_and_record_dump_research>"),
+  ...chain("quantitative_risk_and_research_audit", [
+    ["QuantitativeAuditScope", "For surprising scientific, medical, epidemiological"],
+    ["QuantitativeAuditEstimand", "1. Define the estimand:"],
+    ["QuantitativeAuditDenominators", "2. Separate denominators:"],
+    ["QuantitativeAuditEndpoints", "3. Separate endpoints:"],
+    ["QuantitativeAuditArithmetic", "4. Reconcile the arithmetic:"],
+    ["QuantitativeAuditAscertainment", "5. Audit ascertainment:"],
+    ["QuantitativeAuditSelection", "6. Audit selection:"],
+    ["QuantitativeAuditEffectMeasures", "7. Audit effect measures:"],
+    ["QuantitativeAuditConfounding", "8. Audit confounding:"],
+    ["QuantitativeAuditMarkerCause", "9. Distinguish marker from cause:"],
+    ["QuantitativeAuditCofactorRanking", "10. Rank cofactors by evidence:"],
+    ["QuantitativeAuditPlausibility", "11. Require more than plausibility:"],
+    ["QuantitativeAuditThresholds", "12. Audit thresholds:"],
+    ["QuantitativeAuditCitationChains", "13. Audit citation chains:"],
+    ["QuantitativeAuditSymptoms", "14. Interpret symptoms correctly:"],
+    ["QuantitativeAuditPrecautions", "15. Do not substitute weak precautions"],
+    ["QuantitativeAuditUpdate", "16. Update transparently:"],
+    ["QuantitativeAuditCorrection", "17. Correct explicitly:"],
+    ["QuantitativeAuditWholeEvidence", "18. Audit the full evidence package:"],
+    ["QuantitativeAuditSparseEvidence", "When evidence remains sparse"],
+  ], "</quantitative_risk_and_research_audit>"),
+  ...[
+    ["important_task_optimization_and_approval_gate", [
+      ["ApprovalActivation", "<purpose>", "</activation>"],
+      ["ApprovalSequence", "<sequence priority=", "</sequence>"],
+      ["ApprovalSpecificationMinimum", "<specification_minimum>", "</specification_minimum>"],
+      ["ApprovalStates", "<approval_states>", "</approval_states>"],
+      ["ApprovalRules", "<rules priority=", "</rules>"],
+      ["ApprovalContinuationHandoff", "<task_continuation_handoff priority=", "</task_continuation_handoff>"],
+    ]],
+    ["research_before_reinvention_gate", [
+      ["ReinventionActivation", "<purpose>", "</activation>"],
+      ["ReinventionIndependentConcept", "<independent_conception_snapshot>", "</independent_conception_snapshot>"],
+      ["ReinventionExistingWorkScan", "<existing_work_scan>", "</existing_work_scan>"],
+      ["ReinventionSynthesis", "<synthesis>", "</synthesis>"],
+      ["ReinventionExternalBaseline", "<external_baseline>", "</external_baseline>"],
+      ["ReinventionResearchDebt", "<research_debt>", "</research_debt>"],
+      ["ReinventionRules", "<rules priority=", "</rules>"],
+    ]],
+    ["claim_scope_predicate_alignment_gate", [
+      ["PredicateAlignmentRules", "<purpose>", "</rules>"],
+    ]],
+    ["forward_motion_and_turn_completion_gate", [
+      ["ForwardMotionActivation", "<purpose>", "</activation>"],
+      ["ForwardMotionRules", "<rules priority=", "</rules>"],
+      ["ForwardMotionAntiPattern", "<anti_pattern_check>", "</anti_pattern_check>"],
+    ]],
+    ["self_resolution_and_user_effort_minimization_gate", [
+      ["SelfResolutionPurpose", "<purpose>", "</purpose>"],
+      ["SelfResolutionRules", "<rules priority=", "</rules>"],
+    ]],
+  ].flatMap(([parent, entries]) => (entries as string[][]).map(([name, start, end]) => ({
+    name: name!, parent: parent as string, start: start!, end: end!, inclusive: true,
+  }))),
+
   ...chain("point_of_generation_checks", [
     ["CheckTaskModeIntegration", "Task-mode integration check:"],
     ["CheckRecommendationPreflight", "Recommendation-preflight check:"],
@@ -80,7 +198,8 @@ const UNIVERSAL: Slice[] = [
     ["ShoppingDiscovery", "## 2. Discovery"],
     ["ShoppingIdentity", "## 3. Identity"],
     ["ShoppingOfferVerification", "## 4. Offer verification"],
-    ["ShoppingCostDelivery", "## 5. Cost and delivery"],
+    ["ShoppingLandedCost", "## 5. Cost and delivery"],
+    ["ShoppingCostComparison", "Normalize equivalent goods per usable unit."],
     ["ShoppingRatingsSelection", "## 6. Ratings and review selection"],
     ["ShoppingReviewInterpretation", "## 7. Interpretation"],
     ["ShoppingDecisionOutput", "## 8. Decision and output"],
@@ -187,11 +306,16 @@ export function atomicDeliverySections(protocol: ProtocolName, sections: readonl
 
 /** Rule discovery includes synthetic exact ranges only on relevant delivery. */
 export function atomicRuleMenu(protocol: ProtocolName, text: string): Map<string, string[]> {
-  const menu = protocolRuleMenu(text);
+  const menu = new Map([...protocolRuleMenu(text)].map(([parent, names]) => [parent, names.map((name) => parent + "/" + name)]));
   for (const { name, parent } of SLICES[protocol]) {
     const group = menu.get(parent) ?? [];
     if (!group.includes(name)) group.push(name);
     menu.set(parent, group);
   }
   return menu;
+}
+
+
+export function atomicParent(protocol: ProtocolName, name: string): string | undefined {
+  return SLICES[protocol].find((slice) => slice.name === name)?.parent;
 }

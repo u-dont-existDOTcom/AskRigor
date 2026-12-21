@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   InMemoryResearchContributorAccessStore,
@@ -208,8 +209,8 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const args of mixed) {
       expect(args.section.split(",")).toEqual(args.protocol === "hrp"
         ? ["NullEvidenceClassification", "NoWeaselSafetySubstitution", "SafetyClaimScope", "UnknownIsNotZero", "HazardExposureRiskSeparation",
-          "CountsNeedTheirGroupSizes", "RawCountsAndDenominators"]
-        : ["SafetyEvidenceClassification", "SafetyExposureDefinition", "SafetyHazardSeparation", "SafetyPrimaryEvidence"]);
+          "CountsNeedTheirGroupSizes", "RawCountsAndDenominators", "CoreAcuteSafety", "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"]
+        : ["SafetyEvidenceClassification", "SafetyExposureDefinition", "SafetyHazardSeparation", "SafetyPrimaryEvidence", "HealthScope", "HealthRiskEstimand"]);
       const loaded = (await call("load_protocol", args)).structuredContent!;
       expect(loaded.scope_sha256).toBe(sha256(String(loaded.text)));
       expect(loaded.text).not.toContain("AIPerformanceClaims");
@@ -231,12 +232,25 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const name of ["InternalClinicalActionMap", "TriageAcuteEmergency", "CoreNoBypassCare",
       "ResearchNotPrescription", "PrimaryTaskFirst", "ModuleBudget", "PrecautionaryAdviceTradeoff",
       "HealthClinicalTriage", "HealthScope", "SafetyReversiblePrecaution"]) expect(names).toContain(name);
-    expect(names).not.toContain("CandidateByPatientCrossCheck");
+    expect(names).toContain("CandidateByPatientCrossCheck"); // Cached clients used @clinical for all management, including treatment.
     const intervention = await plan("@intervention");
+    expect(intervention).toEqual(await plan("@clinical"));
+    const workup = (await plan("@clinical-workup")).flatMap(({ section }) => section.split(","));
+    expect(workup).toEqual(expect.arrayContaining(["InternalClinicalActionMap", "TriageAcuteEmergency", "HealthClinicalTriage", "CoreNoBypassCare"]));
+    expect(workup).not.toContain("CandidateByPatientCrossCheck");
     expect(intervention.flatMap(({ section }) => section.split(","))).toEqual(expect.arrayContaining([
       "CandidateByPatientCrossCheck", "CorePatientSafety", "DurationMatchedBenefitAndHarm", "InternalClinicalActionMap", "TriageAcuteEmergency"
     ]));
     expect(names).not.toContain("ClinicalManagementPreservationGate");
+    const physical = (await plan("@physical-risk")).flatMap(({ section }) => section.split(","));
+    expect(physical).toEqual(["RiskContextualization", "CheckRiskContext"]);
+    expect(physical).not.toContain("TriageEnvironmentalEmergency");
+    for (const title of ["QualitySignals", "RedFlags", "SnippetAndPartialAccessTier"]) {
+      expect((await call("load_protocol", { protocol: "hrp", section: "select," + title })).isError).toBe(true);
+    }
+    expect(await plan("PractitionerQualityAudit/QualitySignals")).toEqual([{ protocol: "hrp", section: "PractitionerQualityAudit/QualitySignals" }]);
+    expect((await call("load_protocol", { protocol: "hrp", section: "select,CrowdSourcedAndClinicalSignalAudit/QualitySignals" })).isError).toBe(true);
+    expect(await plan("whole,StudyMethodReliabilityGate")).toEqual([{ protocol: "hrp", section: "StudyMethodReliabilityGate" }]);
     for (const args of clinical) {
       const loaded = (await call("load_protocol", args)).structuredContent!;
       expect(loaded.ok).toBe(true);
@@ -247,6 +261,13 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
       const direct = await call("load_protocol", { protocol: args.protocol, section: "@clinical" });
       const planned = await call("load_protocol", args);
       expect(direct.structuredContent!.scope_sha256).toBe(planned.structuredContent!.scope_sha256);
+      const aliased = await call("load_protocol", { protocol: args.protocol, section: "@intervention" });
+      expect(aliased.structuredContent!.scope_sha256).toBe(planned.structuredContent!.scope_sha256);
+    }
+    for (const args of await plan("@safe")) {
+      const actual = await call("load_protocol", { protocol: args.protocol, section: "@safe" });
+      const expected = await call("load_protocol", args);
+      expect(actual.structuredContent!.scope_sha256).toBe(expected.structuredContent!.scope_sha256);
     }
     expect((await call("load_protocol", { protocol: "hrp", section: "select" })).structuredContent!.selection_guide)
       .toContain("Identify the primary purpose: evidence, a choice or action, or both.");
@@ -272,16 +293,17 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     };
     const menu = await read("universal", "rules,shopping_research,point_of_generation_checks,sources");
     expect(menu.index).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: "shopping_research", summary: expect.stringContaining("ShoppingCostDelivery") }),
+      expect.objectContaining({ name: "shopping_research", summary: expect.stringContaining("ShoppingLandedCost, ShoppingCostComparison") }),
       expect.objectContaining({ name: "point_of_generation_checks", summary: expect.stringContaining("CheckPremiseIntegrity") }),
       expect.objectContaining({ name: "sources", summary: expect.stringContaining("SourceSuppliedMaterial") }),
     ]));
-    const plan = await read("universal", "select,CheckPremiseIntegrity,ShoppingCostDelivery,SourceEvidenceHierarchy");
-    expect(plan.loads).toEqual([{ protocol: "universal", section: "CheckPremiseIntegrity,ShoppingCostDelivery,SourceEvidenceHierarchy" }]);
-    const loaded = await read("universal", "CheckPremiseIntegrity,ShoppingCostDelivery,SourceEvidenceHierarchy");
+    const plan = await read("universal", "select,CheckPremiseIntegrity,ShoppingCostComparison,SourceEvidenceHierarchy");
+    expect(plan.loads).toEqual([{ protocol: "universal", section: "CheckPremiseIntegrity,ShoppingCostComparison,SourceEvidenceHierarchy" }]);
+    const loaded = await read("universal", "CheckPremiseIntegrity,ShoppingCostComparison,SourceEvidenceHierarchy");
     expect(loaded.scope_sha256).toBe(sha256(String(loaded.text)));
     expect(loaded.text).toContain("Premise-integrity check:");
-    expect(loaded.text).toContain("## 5. Cost and delivery");
+    expect(loaded.text).toContain("Normalize equivalent goods per usable unit.");
+    expect(loaded.text).not.toContain("## 5. Cost and delivery");
     expect(loaded.text).toContain("Use this hierarchy:");
     expect(loaded.text).not.toMatch(/Interview-evidence check:|## 6. Ratings|CollectionStrategyAfterGaugingVolume/u);
     for (const protocol of ["hrp", "universal"]) {
@@ -294,8 +316,23 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect((await read("universal", "@absence")).text).not.toContain("For claims that blocking sweating");
     expect((await read("universal", "SafetyExcretionMassBalance")).text).toContain("For claims that blocking sweating");
     expect((await read("universal", "point_of_generation_checks")).text).toContain("Interview-evidence check:");
+    const source = await loadProtocolSectionSnapshot("hrp");
+    const range = protocolNamedElements(source.text, "QualitySignals").find(({ section }) => section === "PractitionerQualityAudit")!;
+    const qualified = await read("hrp", "PractitionerQualityAudit/QualitySignals");
+    const exactText = Buffer.from(source.text).subarray(range.byte_start, range.byte_end_exclusive).toString();
+    expect(qualified.text).toBe(exactText);
+    expect(qualified.text).toBe((await read("hrp", "QualitySignals")).text);
+    const scoped = await read("universal", "RelationshipNoInventedFacts");
+    const universal = await loadProtocolSectionSnapshot("universal");
+    const parent = universal.sections.find(({ name }) => name === "interpersonal_and_relational_questions")!;
+    const bytes = Buffer.from(universal.text).subarray(parent.byte_start, parent.byte_end_exclusive);
+    const start = bytes.indexOf("Never add unstated facts about the people");
+    const stop = bytes.indexOf("Forgiveness, forgetting, and restored trust", start);
+    expect(scoped.text).toBe(bytes.subarray(start, stop).toString());
     const legacy = await server("off", { relevantInstructions: false });
-    expect((await legacy.call("load_protocol", { protocol: "universal", section: "ShoppingCostDelivery" })).isError).toBe(true);
+    expect((await legacy.call("load_protocol", { protocol: "universal", section: "ShoppingCostComparison" })).isError).toBe(true);
+    expect((await legacy.call("load_protocol", { protocol: "hrp", section: "PractitionerQualityAudit/QualitySignals" })).isError).toBe(true);
+    expect((await legacy.call("load_protocol", { protocol: "hrp", section: "QualitySignals" })).structuredContent?.text).toBe(exactText);
   });
 
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {

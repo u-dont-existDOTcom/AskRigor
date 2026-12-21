@@ -20,14 +20,14 @@ export const DECLARATIONS = {
   },
   "@decision": { hrp: ["PrimaryTaskFirst", "ModuleBudget"], universal: [] },
   "@precaution": { hrp: ["PrecautionaryAdviceTradeoff"], universal: ["SafetyReversiblePrecaution"] },
-  "@clinical": {
+  "@clinical-workup": {
     hrp: ["CoreNoPrescription", "CoreNoBypassCare", "CoreClinicalActionMap", "TriageAcuteEmergency",
       "ResearchNotPrescription", "DirectClinicalManagementTrigger", "InternalClinicalActionMap",
       "SingleBestControlsPresentationOnly", "NoFalseClinicalDependency", "RealDependenciesRemainContingent",
       "EvidenceSupportedManagementDeparture", "DecisiveRecommendationAfterReconciliation"],
     universal: ["HealthClinicalTriage", "HealthHypothesisRanking", "HealthClinicalNextSteps"],
   },
-  "@intervention": {
+  "@clinical": {
     hrp: ["CorePatientSafety", "EveryCandidateInterventionIsCovered", "CandidateByPatientCrossCheck",
       "MaterialMissingSafetyInputRemainsUnresolved", "ResolveConflictsBeforeRecommendationOrRanking",
       "PreserveContraindicationEvidenceGrade", "CaseSpecificConflictIsNotUniversalBan",
@@ -35,10 +35,11 @@ export const DECLARATIONS = {
     universal: [],
   },
   "@environment": {
-    hrp: ["CoreAcuteSafety", "TriageEnvironmentalEmergency", "HazardIsNotRisk", "RelevanceBeforeWarning",
+    hrp: ["CoreAcuteSafety", "TriageEnvironmentalEmergency", "HazardIsNotRisk",
       "ExposureSpecificity", "SourceControlFirst"],
     universal: ["SafetyExposureDefinition", "SafetyHazardSeparation"],
   },
+  "@physical-risk": { hrp: ["RiskContextualization"], universal: ["CheckRiskContext"] },
   "@absence": {
     universal: ["SafetyEvidenceClassification", "SafetyExposureDefinition", "SafetyHazardSeparation", "SafetyPrimaryEvidence"],
     hrp: ["NullEvidenceClassification", "NoWeaselSafetySubstitution", "SafetyClaimScope", "UnknownIsNotZero", "HazardExposureRiskSeparation"],
@@ -52,7 +53,7 @@ export const DECLARATIONS = {
 } as const;
 
 // Keep the old spelling available for already deployed clients.
-const canonicalNeed = (name: string) => name === "@safe" ? "@absence" : name;
+const canonicalNeed = (name: string) => name === "@safe" ? "@absence" : name === "@intervention" ? "@clinical" : name;
 
 function declaration(name: string) {
   name = canonicalNeed(name);
@@ -64,6 +65,20 @@ export function chooseElement(named: ProtocolElement[]): ProtocolElement | undef
   const rules = named.filter(({ tag }) => tag === "Rule" || tag === "rule");
   return named.length === 1 ? named[0] : rules.length === 1 ? rules[0] : undefined;
 }
+
+/** Resolve Parent/Rule against exact XML holders. Bare legacy names remain valid
+ * for existing direct loads. The qualifier is source context, not extra bytes. */
+export function resolveNamedElements(text: string, name: string): ProtocolElement[] {
+  const sep = name.indexOf("/");
+  if (sep < 0) return protocolNamedElements(text, name);
+  if (sep === 0 || sep === name.length - 1 || name.indexOf("/", sep + 1) >= 0) return [];
+  const parent = name.slice(0, sep), leaf = name.slice(sep + 1);
+  return protocolNamedElements(text, leaf).filter((element) => element.section === parent &&
+    ["Rule", "rule", "Step", "step"].includes(element.tag));
+}
+
+const CONTEXTUAL_NAMES = new Set(["QualitySignals", "RedFlags", "SnippetAndPartialAccessTier"]);
+
 
 export function deliverySections(protocol: ProtocolName, sections: readonly ProtocolSection[], text: string): ProtocolSection[] {
   const required = new Set(INITIAL[protocol]);
@@ -106,7 +121,7 @@ function selectedElements(protocol: ProtocolName, text: string, name: string): P
   const entry = projected.get(protocol);
   const cached = entry?.text === text ? entry.names.get(name) : undefined;
   if (cached) return cached;
-  const found = protocolNamedElements(text, name);
+  const found = resolveNamedElements(text, name);
   if (found.length && entry?.text === text && entry.names.size < 2000) entry.names.set(name, found);
   return found;
 }
@@ -139,26 +154,26 @@ export const TASK_GUIDE = "Choose all needs by meaning for this step, in any lan
   // The longer decision-map wording remains a separate research experiment.
   "Identify the primary purpose: evidence, a choice or action, or both. Give urgent action first; apply every mandatory module its trigger requires. " +
   "@decision for a requested or clearly implied choice or practical action, in any domain. " +
-  "@clinical for direct diagnosis, workup, treatment, prevention or management; includes @health and @decision. Add @intervention for patient-specific intervention recommendations/rankings. Include applicable Triage... rules for vulnerable people, acute reactions, care barriers and other safety triggers. " +
+  "@clinical (@intervention) for patient-specific treatment or intervention choice, prevention or management; includes safety reconciliation, clinical action map, @health and @decision. Use @clinical-workup for diagnosis/workup only, where no treatment/intervention is being recommended. Add applicable Triage... rules for vulnerabilities, acute reactions, care barriers and other clinical safety triggers. If a person is fit and the question concerns general circumstances, child/elder status alone is not a clinical trigger. " +
   "@precaution only when materially recommending seeking care, medical testing, calling for help or stopping harmful exposure; not ordinary caution. " +
-  "@health for health outcome/risk; @environment instead for environmental exposure/source control without a clinical problem. " +
-  "@absence (@safe) only for judging human safety from null or missing harm evidence; @serious-harms when evaluating exposure safety, comparing safety or endorsing long-term medicine. Add SafetyExcretionMassBalance only for claims about blocked excretion. " +
+  "@health for illness/injury outcomes or clinical risk, not just interpersonal distress or a child being involved. @environment is for contaminant/toxicant exposure or environmental source control (including polluted air), not lightning, ordinary weather, travel, building hazards or general physical safety; the latter can use @physical-risk where genuine context-specific risk evidence is material. " +
+  "@absence (@safe) only when judging human exposure/intervention safety from null or missing harm evidence; includes @health. @serious-harms for biomedical safety, dose/route exposure safety or long-term medicine only where labels, pharmacology, serious-event evidence are applicable. For general hazards use exact relevant risk and action rules instead. Add SafetyExcretionMassBalance only for claims about blocked excretion. " +
   "Missing records, nonhealth null results, or routine calculations trigger none of these. " +
   "@rates for interpreting counts or rates. Use @counts instead for missing or conflicting group sizes. " +
   "A short follow-up alone does not imply a denominator problem. " +
   "@calculate for computation, including unit conversion, or a numerical consistency check. @ai to evaluate AI performance. " +
   "@validation only when data test generalization, freezing, leakage or reuse of development/confirmation data matters, never routine repeat measurements or compliance tests. " +
-  "Select individual names whose instruction changes this step. For supplied quotes/options select only the relevant cost, fit, feasibility or comparison rules; no shopping discovery, seller, review or orderability checks unless those facts could change the requested purchase. For source verification select the exact source rule: do not add the entire source audit. " +
-  "Add applicable safety, clinical or source rules by their exact names. Use @none alone only if no needs or names apply.";
+  "Select individual names whose instruction changes this step. Qualified names are Parent/Rule: the parent is its scope, not an extra rule to load. PractitionerQualityAudit concerns healthcare providers, not contractors; CrowdSourcedAndClinicalSignalAudit concerns firsthand clinical/community outcomes, not general search snippets. Never pick a leaf from its generic title alone. For supplied quotes/options select only relevant comparison, fit, feasibility or ShoppingCostComparison (ownership/unit cost); no shipping, seller, review or orderability checks unless those facts could change the requested purchase. For source verification select the exact source rule: do not add the entire source audit. " +
+  "Use whole,SectionName only for a fully triggered mandatory workflow that genuinely requires every rule, not as a relevance shortcut. Add applicable safety, clinical or source rules by their exact names. Use @none alone only if no needs or names apply.";
 
 export function jointNames(request: string[]) {
   const names = new Set(request.map((name) => canonicalNeed(name.trim())));
-  if (names.has("@intervention")) names.add("@clinical");
-  if (names.has("@clinical")) {
+  if (names.has("@clinical")) names.add("@clinical-workup");
+  if (names.has("@clinical-workup")) {
     names.add("@health");
     names.add("@decision");
   }
-  if (names.has("@serious-harms")) names.add("@health");
+  if (names.has("@serious-harms") || names.has("@absence")) names.add("@health");
   return names;
 }
 
@@ -167,7 +182,18 @@ type Snapshot = Awaited<ReturnType<typeof deliverySnapshot>>;
 // A plan contains only arguments for ordinary loads, never canonical text.
 // Keep source identity intact. A receipt for one manifest cannot cover another.
 export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request: string) {
-  const names = [...jointNames(request.split(","))];
+  const fields = request.split(",").map((name) => name.trim());
+  // Explicit full-workflow escape keeps accidental parent selections out of the
+  // normal plan; exact full/section loads stay available to all legacy clients.
+  if (fields[0] === "whole") {
+    if (fields.length !== 2) return { error: "Use whole,SectionName for one complete triggered workflow." };
+    const section = fields[1]!;
+    const owner = (["hrp", "universal"] as const).filter((protocol) =>
+      snapshots[protocol].sections.some((s) => s.name === section && s.runtime && !s.core));
+    if (owner.length !== 1) return { error: "Choose one unique runtime workflow section from the index." };
+    return { loads: [{ protocol: owner[0]!, section }] };
+  }
+  const names = [...jointNames(fields)];
   const selected = { hrp: new Set<string>(), universal: new Set<string>() };
   const protocols = ["hrp", "universal"] as const;
   if (names.length === 1 && names[0] === "@none") return { loads: [] };
@@ -180,6 +206,9 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
       continue;
     }
     if (!name || name.startsWith("@")) return { error: "Use known needs, or @none alone. " + TASK_GUIDE };
+    if (CONTEXTUAL_NAMES.has(name)) {
+      return { error: "Choose the qualified Parent/Rule from the directory for this context-dependent title: " + name };
+    }
     // Prefer an exact section over a tag elsewhere, as the signed check does.
     const owners = protocols.filter((protocol) => snapshots[protocol].sections.some((s) => s.name === name));
     const matches = owners.length ? owners : protocols.filter((protocol) =>
@@ -191,6 +220,14 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
     if (children?.length) {
       return { error: "Select applicable individual rules from " + name +
         ": " + children.join(", ") + ". Use rules," + name + " for the directory." };
+    }
+    if (!owners.length && !name.includes("/")) {
+      const element = chooseElement(selectedElements(protocol, snapshots[protocol].text, name));
+      if (element && element.tag !== "Rule" && element.tag !== "rule" && element.tag !== "Step" && element.tag !== "step") {
+        const contained = snapshots[protocol].sections.filter((scope) => scope.name !== element.section &&
+          scope.byte_start >= element.byte_start && scope.byte_end_exclusive <= element.byte_end_exclusive);
+        if (contained.length) return { error: "Select relevant individual clauses within " + name + ": " + contained.map(({ name }) => name).join(", ") };
+      }
     }
     selected[protocol].add(name);
   }
@@ -213,7 +250,7 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
 export const SELECTION_GUIDE = 'Use load_protocol with either protocol and section "select,@need,..." once for both. ' +
   'For example, "select,@health,@counts". Follow every returned load, including later pages, before the relevant step. ' +
   "A plan supplies no rules. " + TASK_GUIDE + " Recheck on a change of question or scope. A held core covers only initial rules. " +
-  'Section "rules" or "rules,SectionName" lists individual names. Select individual names instead of parent sections; only request a complete section directly when its whole workflow is required.';
+  'Section "rules" or "rules,SectionName" lists individual names. Select individual Parent/Rule names instead of parent sections. A full workflow has an explicit whole request, never implicit by a generic title.';
 
 export function selectionGuide(protocol: ProtocolName): string {
   return SELECTION_GUIDE + (protocol === "hrp"
