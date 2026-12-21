@@ -924,8 +924,12 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       retrieved_at: "2026-11-26T00:00:00.000Z", source_identity: { canonical_url: url }, access_status: "complete",
       pagination: { returned: 1, exhausted: true }, limitations: [], data: { pmid, abstract: "Synthetic test abstract." },
     });
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
     const paper = await gemini.callTool({ name: "fetch_pubmed_record", arguments: { pmid, run } });
     expect(paper.isError, text(paper)).not.toBe(true);
+    expect(text(paper)).toContain("select,@need,...");
+    expect(text(paper)).not.toContain("Load each further section");
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "off");
     const paperReceipt = getReceipt(paper);
     expect(paperReceipt).toMatch(/^ar-ge1\./u);
     expect(verifyGeminiResult(binding, scope, paperReceipt, Date.now())?.sources).toEqual([

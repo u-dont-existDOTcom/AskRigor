@@ -355,7 +355,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
   }, 30000);
 
   it("enforces individual selection on direct development loads without changing legacy viewing", async () => {
-    const { call } = await server("on", { fullProtocolFor: () => true });
+    const { call } = await server("on");
     const omit = await call("load_protocol", { protocol: "hrp" });
     expect(omit.isError).toBe(true);
     expect(omit.structuredContent).not.toHaveProperty("text");
@@ -367,6 +367,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
       ["universal", "point_of_generation_checks"],
       ["universal", "shopping_module"],
       ["hrp", "StressTestExpectations"],
+      ["hrp", "VersionDiscipline/NoChangeForChangeSake"],
       ["hrp", "  Architecture  "],
       ["hrp", "Architecture,core,NotFlatMerge"],
       ["hrp", "whole,Architecture,CoreHierarchy"],
@@ -379,6 +380,11 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
         expect(texts(refused).join(" ")).toContain("This request was not loaded");
       }
     }
+    for (const section of ["ARCHITECTURE", "Whole,Architecture", "view,Full", "  "]) {
+      const refused = await call("load_protocol", { protocol: "hrp", section });
+      expect(refused.isError).toBe(true);
+      expect(refused.structuredContent).not.toHaveProperty("text");
+    }
     const checks = await call("load_protocol", { protocol: "hrp", section: "rules,FinalSelfCheck" });
     expect(checks.structuredContent?.index).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: "FinalSelfCheck", summary: expect.stringContaining("FinalSelfCheck/FS190") }),
@@ -390,8 +396,13 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(texts(index).join(" ")).toContain("Then select applicable individual rules");
     expect(texts(index).join(" ")).not.toContain("Then load each runtime section");
     const inspect = await call("manage_research_access", { action: "inspect" });
-    expect(inspect.structuredContent!.next_step).toContain('section "select"');
-    expect(inspect.structuredContent!.next_step).not.toContain("then each further section");
+    expect(inspect.structuredContent!.next_step).toContain('"select"');
+    expect(texts(inspect).join(" ")).toContain('"select"');
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
+    const fullInspect = await call("manage_research_access", { action: "inspect" });
+    expect(fullInspect.structuredContent!.next_step).toContain('section "select"');
+    expect(texts(fullInspect).join(" ")).toContain('section "select"');
+    expect(fullInspect.structuredContent!.next_step).not.toContain("then each further section");
     const exact = await call("load_protocol", { protocol: "hrp", section: "whole,StudyMethodReliabilityGate" });
     const legacy = await server("off", { relevantInstructions: false });
     const old = await legacy.call("load_protocol", { protocol: "hrp", section: "StudyMethodReliabilityGate" });
@@ -404,6 +415,12 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(view.structuredContent!.scope_sha256).toBe(oldFull.structuredContent!.scope_sha256);
     expect(view.structuredContent!.section).toBe("view,full");
     expect(oldFull.structuredContent!.scope).toBe("full");
+    const manifest = await call("get_protocol_manifest", { protocol: "hrp" });
+    expect(texts(manifest).join(" ")).toContain('section "select"');
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "dev");
+    const viewPlain = await call("load_protocol", { protocol: "universal", section: "view,full", page: 1 }, { subject: "auth0|dev" });
+    expect(viewPlain.structuredContent!.section).toBe("view,full");
+    expect(texts(viewPlain).join(" ")).toContain("same section");
   }, 30000);
 
   it("indexes and loads exact atomic clauses without their unrelated siblings; whole legacy loads stay available", async () => {

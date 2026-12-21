@@ -35,7 +35,7 @@ import {
 import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./meaning-judge.js";
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
-import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
+import { FULL_PROTOCOL_GEMINI, RELEVANT_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
   from "./plain-guidance.js";
 import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
@@ -1513,7 +1513,7 @@ function defineResearchOperations(
           (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
             protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
           });
-          return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
+          return successfulToolResult("Rule directory only. Each index summary lists individual rule, step or check names. " +
             "Request applicable names separated by commas. An empty list means use the section itself if needed. " +
             'Use "whole,SectionName" only for a fully triggered mandatory workflow.',
             { ok: true, protocol, manifest, index });
@@ -6007,7 +6007,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
         const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
         if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
         const reminderBytes = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
-          ? Buffer.byteLength(FULL_PROTOCOL_GEMINI, "utf8") : 0;
+          ? Buffer.byteLength(options.relevantInstructions === true ? RELEVANT_PROTOCOL_GEMINI : FULL_PROTOCOL_GEMINI, "utf8") : 0;
         return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
       } });
     const body = result.structuredContent;
@@ -6051,7 +6051,7 @@ function withGeminiFullProtocol(execute: ResearchOperationHandler, options: Regi
   return async (input, extra) => {
     const result = await execute(input, extra);
     if (result.isError === true || !geminiFullProtocolApplies(extra, options)) return result;
-    return { ...result, content: [...result.content, { type: "text", text: FULL_PROTOCOL_GEMINI }] };
+    return { ...result, content: [...result.content, { type: "text", text: options.relevantInstructions === true ? RELEVANT_PROTOCOL_GEMINI : FULL_PROTOCOL_GEMINI }]  };
   };
 }
 

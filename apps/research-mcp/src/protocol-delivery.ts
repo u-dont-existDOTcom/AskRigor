@@ -218,14 +218,14 @@ function individualLoadIssue(protocol: ProtocolName, snapshot: Snapshot, name: s
     const children = owner.core ? undefined : menu().get(name);
     if (children?.length) {
       return "Select applicable individual rules from " + name +
-        ". Use rules," + name + " for the directory.";
+        ". Call load_protocol with section \"rules," + name + "\" for the directory.";
     }
-  } else if (!name.includes("/")) {
+  } else {
     const element = chooseElement(selectedElements(protocol, snapshot.text, name));
     if (element && !snapshot.sections.some((s) => s.runtime && s.name === element.section)) {
       return element.section + " is maintainer material, not a runtime instruction; use explicit protocol viewing for an audit.";
     }
-    if (element && !["Rule", "rule", "Step", "step", "Check", "check"].includes(element.tag)) {
+    if (!name.includes("/") && element && !["Rule", "rule", "Step", "step", "Check", "check"].includes(element.tag)) {
       const contained = snapshot.sections.filter((scope) => scope.name !== element.section &&
         scope.byte_start >= element.byte_start && scope.byte_end_exclusive <= element.byte_end_exclusive);
       if (contained.length) return "Select relevant individual clauses within " + name + ": " +
@@ -235,7 +235,7 @@ function individualLoadIssue(protocol: ProtocolName, snapshot: Snapshot, name: s
       const fragment = Buffer.from(snapshot.text).subarray(element.byte_start, element.byte_end_exclusive).toString();
       const nested = protocolRuleMenu("<protocol>" + fragment + "</protocol>", true);
       if ([...nested.values()].some((names) => names.length > 0)) {
-        return "Select applicable individual rules inside " + name + ". Use rules," + element.section + " for the directory.";
+        return "Select applicable individual rules inside " + name + ". Call load_protocol with section \"rules," + element.section + "\" for the directory.";
       }
     }
   }

@@ -132,7 +132,8 @@ export function protocolNamedElements(text: string, name: string): ProtocolEleme
 
 /** Names that can be requested individually, including nested steps. No rule text.
  * The legacy bare-name menu excludes names duplicated across sections. For a
- * qualified menu, uniqueness is scoped to the parent section instead. */
+ * qualified menu, uniqueness is scoped to the parent section and named checks
+ * are discoverable as leaves. */
 export function protocolRuleMenu(text: string, qualified = false): Map<string, string[]> {
   const candidates = new Map<string, string[]>();
   const counts = new Map<string, number>();
