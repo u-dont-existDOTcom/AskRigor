@@ -356,6 +356,149 @@ describe("P0 2: the dossier's privacy screen refuses the person's details and pa
   });
 });
 
+describe("numeric Europe PMC search operands", () => {
+  const queries = [
+    '(RESULTS:"recovery" OR DISCUSS:"recovery") AND (EXT_ID:12121212 OR EXT_ID:34343434)',
+    '(RESULTS:"rumination" OR DISCUSS:"rumination" OR RESULTS:"regulation") AND (EXT_ID:56565656 OR EXT_ID:12121212)',
+  ];
+  const searchReceipt = (query: string, src = "europepmc") =>
+    receipt("literature_search", { src, q: discoveryQueryDigest([query]), ret: 0 });
+  it("saves the exact signed operands backed by paper reads or search results, even on a zero-hit search", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => queries.forEach((query, index) =>
+      d.searches.push({ id: `ext${index}`, database: "europepmc", query })));
+    const saved = await saveResearchDossier(store, request({
+      receipts: [...BASE_RECEIPTS, ...queries.map((query) => searchReceipt(query))],
+    }, value));
+    expect(saved?.disposition).toMatchObject({ status: "saved" });
+    const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((stored!.payload as any).searches.map(({ query }: { query: string }) => query))
+      .toEqual(value.searches.map(({ query }: { query: string }) => query));
+  });
+  it("keeps screening an unconfirmed number, a continuation, other text, other databases and altered searches", async () => {
+    for (const [query, database, signed] of [
+      ["EXT_ID:89898989", "europepmc", true],
+      ["EXT_ID:12121212 42", "europepmc", true],
+      ["EXT_ID:12121212-42", "europepmc", true],
+      ["call EXT_ID:12121212", "europepmc", true],
+      ["EXT_ID:12121212 AND 89898989", "europepmc", true],
+      ["EXT_ID:12121212 AND my husband", "europepmc", true],
+      ["EXT_ID:12121212", "pubmed", true],
+      ["EXT_ID:12121212", "europepmc", false],
+    ] as const) {
+      const value = edited((d) => d.searches.push({ id: "ext", database, query }));
+      const refused = await problemsOf(value, { receipts: [...BASE_RECEIPTS, searchReceipt(signed ? query : "other", database)] });
+      expect(refused?.problems, query).toContainEqual({ path: "searches[1].query",
+        rule: query.includes("husband") ? "first_person" : "direct_identifier" });
+      if (!signed) expect(refused?.problems).toContainEqual({ path: "searches[1]", rule: "search_not_in_receipts" });
+    }
+    expect(dossierPrivacyRule(queries[0]!)).toBe("direct_identifier");
+  });
+});
+
+describe("relationships in receipt-backed descriptions of research stimuli", () => {
+  const scene = "The difference was unexpected. The film focused on a mother grieving her daughter, " +
+    "and the study tested spontaneous recovery after this particular scene.";
+  const study = (reason: string) => edited((d) => { d.studies[0].decision_reason = reason; });
+  it("needs an affirmative reading of the intact scene, with no keyword exemption or caller override", async () => {
+    expect(dossierPrivacyRule(scene)).toBe("personal_relation");
+    const value = study(scene);
+    expect((await problemsOf(value))?.problems).toEqual([{ path: "studies[0].decision_reason", rule: "personal_relation" }]);
+    const store = new InMemoryResearchDossierStore();
+    const reviewed: string[] = [];
+    const saved = await saveResearchDossier(store, request({ privacyReading: async (texts) => {
+      reviewed.push(texts.find(({ path }) => path === "studies[0].decision_reason")!.text);
+      return { status: "pass" };
+    } }, value));
+    expect(reviewed).toEqual([scene]);
+    expect(saved?.disposition?.status).toBe("saved");
+    const stored = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((stored!.payload as any).studies[0].decision_reason).toBe(scene);
+    expect((await problemsOf(value, { privacyReading: async () => ({ status: "unavailable", reason: "timeout" }) })))
+      .toEqual({ status: "unavailable", reason: "privacy_reading_timeout" });
+    expect(await problemsOf(value, { privacyReading: async () => ({ status: "unexpected" } as never) }))
+      .toEqual({ status: "unavailable", reason: "privacy_reading_unreadable" });
+    const family = study("The film reminded a viewer of how her daughter became ill.");
+    expect(await problemsOf(family, { privacyReading: async () => ({ status: "refuse", reason: "relative_or_household" }) }))
+      .toMatchObject({ status: "insufficient", reason: "privacy_reading" });
+    expect((await problemsOf({ ...value, privacy_reading: "pass" }))?.status).toBe("insufficient");
+  });
+  it.each([
+    ["Le film montre une mère et sa fille.", "ma fille"],
+    ["La película muestra a un padre con su hijo.", "mi hijo"],
+    ["Der Film zeigt eine Mutter und ihre Tochter.", "meine Tochter"],
+    ["O filme mostra um pai com seu filho.", "meu filho"],
+    ["Il film mostra una madre con sua figlia.", "mia figlia"],
+  ])("defers the third-person relationship in %s while still blocking the first person", async (description, own) => {
+    let calls = 0;
+    const reader = { privacyReading: async () => { calls++; return { status: "pass" } as const; } };
+    expect(dossierPrivacyRule(description)).toBe("personal_relation");
+    expect((await problemsOf(study(description), reader))?.status).toBe("saved");
+    expect((await problemsOf(study(`${description} ${own}`), reader))?.status).toBe("insufficient");
+    expect(calls).toBe(1);
+  });
+  it("stops private details and unrelated or unverified fields before the reader", async () => {
+    let calls = 0;
+    for (const value of [
+      study("A film shows her daughter. My daughter became ill."),
+      study("The film shows her daughter. I saw this yesterday."),
+      study("A film shows her daughter near her home."),
+      study("A film about his son. Call 0412 345 678."),
+      edited((d) => { d.question = scene; }),
+      edited((d) => { d.studies[0].kind = "case_report"; d.studies[0].decision_reason = scene; }),
+      edited((d) => { d.studies.push({ id: "s3", identifiers: ["PMID 56565656"], kind: "human_trial",
+        decision: "used", design: scene }); }),
+    ]) {
+      const result = await problemsOf(value, { privacyReading: async () => { calls++; return { status: "pass" }; } });
+      expect(result?.status).toBe("insufficient");
+    }
+    expect(calls).toBe(0);
+  });
+});
+
+describe("rechecking a verified false positive", () => {
+  it("requires a complete new pass on the same research, with no rejected row and no duplicate version", async () => {
+    const store = new InMemoryResearchDossierStore();
+    const value = edited((d) => { d.studies[0].design = "A vignette shows a father meeting his son."; });
+    const submit = (overrides: Partial<ResearchDossierSaveRequest> = {}) =>
+      saveResearchDossier(store, request(overrides, value));
+    const first = await submit();
+    expect(first?.disposition?.problems).toEqual([{ path: "studies[0].design", rule: "personal_relation" }]);
+    expect(first?.note).toContain("verified false positive");
+    expect(first?.note).not.toContain("his son");
+    let readings = 0;
+    const pass = { privacyReading: async () => { readings++; return { status: "pass" } as const; } };
+    expect((await submit({ ...pass, callSavingOff: true }))?.disposition?.status).toBe("consent_blocked");
+    expect((await submit({ ...pass, finalizationReceipt: "invalid" }))?.disposition?.reason).toBe("final_check_not_passed");
+    expect((await submit({ ...pass, receipts: [] }))?.disposition?.status).toBe("insufficient");
+    expect(readings).toBe(0);
+    const refused = await submit({ privacyReading: async () => {
+      readings++;
+      return { status: "refuse", reason: "relative_or_household", path: "studies[0].design" };
+    } });
+    expect(refused?.disposition?.reason).toBe("privacy_reading");
+    expect(refused?.note).toContain("verified false positive");
+    expect(refused?.note).toContain("fresh final check");
+    expect(readings).toBe(1);
+    expect(store.snapshot()).toEqual([]);
+
+    const saved = await submit(pass);
+    expect(saved?.disposition).toMatchObject({ status: "saved", version: 1, visibility: "private_review" });
+    const version = await store.readVersion(ACCOUNT, store.snapshot()[0]!.versionId);
+    expect((version!.payload as any).studies[0].design).toBe(value.studies[0].design);
+    expect((await submit(pass))?.disposition).toMatchObject({ status: "duplicate", version: 1,
+      digest: saved?.disposition?.digest });
+    expect(readings).toBe(3);
+    expect(store.snapshot()).toHaveLength(1);
+  });
+  it("keeps YouTube exclusions final even alongside a privacy flag", async () => {
+    const value = edited((d) => { d.open_trails = ["My family", "https://youtu.be/abcdefghijk"]; });
+    const outcome = await saveResearchDossier(new InMemoryResearchDossierStore(), request({}, value));
+    expect(outcome?.note).toContain("A YouTube refusal is final for this research");
+    expect(outcome?.note).not.toContain("verified false positive");
+  });
+});
+
 describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in their published shapes are no phone numbers", () => {
   it("passes research sentences citing each kind of identifier, every trial registry's included", () => {
     for (const text of [...SOURCE_IDENTIFIER_SENTENCES, ...REGISTRY_NUMBER_SENTENCES]) {
@@ -377,7 +520,7 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     // phone number, so the text is read as before; a sentence writes "PMID 31234567: 12 weeks" (the shape says so).
     expect(dossierPrivacyRule("PMID 31234567 12 weeks of psyllium eased pain.")).toBe("direct_identifier");
   });
-  it("saves the dossier whose open lead cites ACTRN12620000032954, and refuses one with a phone number beside it, for good", async () => {
+  it("saves the dossier whose open lead cites ACTRN12620000032954, and refuses one with a phone number beside it", async () => {
     const lead = "Check whether the registered trial ACTRN12620000032954 has posted results.";
     expect((await problemsOf(edited((value) => { value.open_trails = [lead]; })))?.status).toBe("saved");
     const refused = await saveResearchDossier(new InMemoryResearchDossierStore(),
@@ -385,8 +528,8 @@ describe("P0 2, the first real dossier (16 Nov 2026): research identifiers in th
     expect(refused?.disposition).toMatchObject({ status: "insufficient",
       problems: [{ path: "open_trails[1]", rule: "direct_identifier" }],
       explanations: { direct_identifier: "it looks like it holds contact details, an address or a number shaped like a " +
-        "phone number, which refuses the dossier for good in this research" } });
-    expect(refused?.note).toContain("A privacy or YouTube refusal is final for this research");
+        "phone number, which blocks this submission" } });
+    expect(refused?.note).toContain("Never disguise or resubmit personal details");
   });
 });
 

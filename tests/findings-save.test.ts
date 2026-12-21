@@ -1849,7 +1849,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       findings_card: {
         status: "rejected",
         problems: [expect.stringMatching(/^findings_card\.public_value is missing: /u)],
-        saved: { status: "not_saved", reason: "kept_for_review" },
+        saved: { status: "not_saved", reason: "kept_for_review", card_id: "ARF-0077" },
       },
       saved_line: "A private copy of this research's findings card was kept for review as ARF-0077.",
     });
@@ -1857,6 +1857,10 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(text).toContain("\nFindings card: rejected; not saved, and a private copy is kept for review: " +
       "findings_card.public_value is missing: ");
     expect(text).toContain(unsavedCardNote("ARF-0077"));
+    expect(text).toContain("The Atlas inspect_finding action cannot open it.");
+    expect(text).toContain("run finalize_research again");
+    expect(text).not.toContain("The findings-card receipt confirms the save.");
+    expect(text).not.toContain("Saved to AskRigor's findings library as ARF-0077");
     expect(calls).toEqual([]);
     expect(kept).toEqual([{
       card: findingsCardSchema.omit({ public_value: true }).parse(undeclared),
@@ -1879,7 +1883,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const { findings_card: _card, ...withoutCard } = request();
     const result = await finalize({ ...withoutCard, later_inputs: { findings_card: tooLong } }, "auth0|free");
     expect(result.structuredContent).toMatchObject({
-      findings_card: { status: "rejected", saved: { status: "not_saved", reason: "kept_for_review" } },
+      findings_card: { status: "rejected", saved: { status: "not_saved", reason: "kept_for_review", card_id: "ARF-0077" } },
     });
     expect(kept).toHaveLength(1);
     expect(kept[0]).toMatchObject({ why: "malformed", card: tooLong });
@@ -1899,7 +1903,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       backing: [{ source: "PMC10518852", sentence: "x".repeat(400), against: "Too long a sentence for the later shape." }] }] };
     const result = await finalize({ ...request(), later_inputs: { findings_card: corrected } }, "auth0|free");
     expect(result.structuredContent).toMatchObject({
-      findings_card: { status: "rejected", saved: { status: "not_saved", reason: "kept_for_review" } },
+      findings_card: { status: "rejected", saved: { status: "not_saved", reason: "kept_for_review", card_id: "ARF-0077" } },
     });
     expect(calls).toEqual([]);
     expect(kept).toHaveLength(1);
@@ -1920,6 +1924,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     expect(output.status).toBe("not_ready");
     expect(calls).toEqual([]);
     expect(output.findings_card.status).toBe("checked");
+    expect(output.findings_card).toMatchObject({ saved: { status: "not_saved", reason: "kept_for_review", card_id: "ARF-0077" } });
     // The answer is never stored, and a step can quote it, so only the steps' kinds go with the copy.
     expect(kept[0]).toMatchObject({ why: "answer_not_ready", problems: [...new Set(output.next_step_kinds)] });
     expect(result.structuredContent).not.toHaveProperty("saved_line");
@@ -1934,7 +1939,12 @@ describe("finalize_research, save_research_findings and the findings library", (
       researchContributorAccessService: access, findingsLibrary: true, findingsKeep: failed.findingsKeep,
       findingsSave: recorder({ status: "queue_unavailable", retryable: true, reason_code: "github_service_unavailable" }).findingsSave,
     });
-    await failing(request(), "auth0|free");
+    const failedResult = await failing(request(), "auth0|free");
+    expect(failedResult.structuredContent).toMatchObject({
+      findings_card: { saved: { status: "not_saved", reason: "kept_for_review", card_id: "ARF-0077" } },
+      saved_line: "A private copy of this research's findings card was kept for review as ARF-0077.",
+    });
+    expect(resultText(failedResult)).not.toContain("The findings-card receipt confirms the save.");
     expect(failed.kept).toEqual([expect.objectContaining({ why: "save_failed", problems: ["github_service_unavailable"] })]);
 
     const worked = keeper();

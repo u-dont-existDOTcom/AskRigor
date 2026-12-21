@@ -1,5 +1,6 @@
 import {
   ATLAS_FORUM_SIGNAL_STUDIES,
+  ATLAS_SEARCH_KIND,
   ATLAS_OTHER_WEBSITE,
   ATLAS_QUOTE_TEXTS,
   ATLAS_SOURCE_FIGURES,
@@ -12,6 +13,7 @@ import {
   type AtlasSourceFigures,
   type AtlasSourceReading,
 } from "@askrigor/evidence-repository";
+import type { FindingSearch } from "./card.js";
 import { doiFromInput } from "@askrigor/sources";
 import { z } from "zod";
 
@@ -453,6 +455,8 @@ export interface ResearchBehindContext {
   threadCapacity(url: string): number | undefined;
   /** Whether a verified literature_search receipt of this call signs this query, compared by its digest. */
   literatureSearched(query: string): boolean;
+  /** Exact query, database and range bound to a complete zero-record search receipt. */
+  zeroResultSearch(search: FindingSearch): boolean;
 }
 
 /** Each problem with the card's backing lines, figure sources and forum signals, naming the field and what to change. */
@@ -460,6 +464,9 @@ export function researchBehindProblems(
   card: {
     findings: ReadonlyArray<{
       sources: readonly string[];
+      kind?: string | undefined;
+      direction?: string | undefined;
+      searches?: readonly FindingSearch[] | undefined;
       backing?: readonly FindingBacking[] | undefined;
       numbers?: ReadonlyArray<{ source?: string | undefined }> | undefined;
       forum_signal?: ForumSignal | undefined;
@@ -491,9 +498,20 @@ export function researchBehindProblems(
     });
     const signal = finding.forum_signal;
     if (signal === undefined) {
-      if (finding.sources.length === 0 && finding.record_citations === undefined) {
-        problems.push(`${at}.sources is empty: cite a key source, or, for a finding that rests on what people ` +
-          "report, give its forum_signal. For a report, book or archival record, supply record_citations instead.");
+      // A documented search may itself be the evidence. Unlike a study of a null outcome, a query returning
+      // zero records has no paper to cite. Bind every declared query to a complete, zero-record receipt; the
+      // card-fields check independently requires its support_not_located declaration and descriptive direction.
+      if (finding.sources.length === 0) {
+        if (finding.kind === ATLAS_SEARCH_KIND && finding.direction === "descriptive") {
+          if ((finding.searches ?? []).length === 0 || !finding.searches!.every(context.zeroResultSearch)) {
+            problems.push(`${at}.sources is empty: for a search-only finding, every declared search must have a ` +
+              "verified complete zero-record literature_search receipt for its exact database, query and date range. " +
+              "Repeat those searches if necessary; do not cite an unrelated paper.");
+          }
+        } else if (finding.record_citations === undefined) {
+          problems.push(`${at}.sources is empty: cite a key source, or, for a finding that rests on what people ` +
+            "report, give its forum_signal. For a report, book or archival record, supply record_citations instead.");
+        }
       }
       return;
     }

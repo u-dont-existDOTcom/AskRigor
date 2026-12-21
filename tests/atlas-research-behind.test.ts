@@ -235,6 +235,7 @@ describe("the exact checks (owner answer 252a)", () => {
     comparableThread: (url) => url.replace(/[?#].*$/u, ""),
     threadCapacity: (url) => url.startsWith("https://www.reddit.com/") ? 41 : undefined,
     literatureSearched: (query) => query === SEARCH,
+    zeroResultSearch: () => false,
   };
   const problems = (given: ReturnType<typeof card>, overrides: Partial<ResearchBehindContext> = {}) =>
     researchBehindProblems(laterFindingsCardSchema.parse(given), { ...context, ...overrides });
@@ -322,6 +323,27 @@ describe("the exact checks (owner answer 252a)", () => {
     expect(problems(card({ forum: { forum_signal: crowd } }), { threadCapacity: (url) => url === THREAD ? 4 : undefined }))
       .toEqual([]);
   });
+
+  it("does not let a record citation replace the exact zero-result receipts of a declared search absence", () => {
+    const first = { database: "pubmed" as const, query: "invented absence test" };
+    const second = { database: "europepmc" as const, query: "invented absence test" };
+    // This is the research-behind gate; the independent record-citation admission tests
+    // separately exercise the exact authenticated record and its checked version.
+    const base = { sources: [], kind: "nothing_found", direction: "descriptive",
+      record_citations: [{ fixture: "historical record" }] };
+    const check = (searches: Array<typeof first | typeof second>,
+      zeroResultSearch: ResearchBehindContext["zeroResultSearch"]) =>
+      researchBehindProblems({ findings: [{ ...base, searches }] }, { ...context, zeroResultSearch });
+    const rejected = [expect.stringMatching(/verified complete zero-record literature_search receipt/u)];
+    expect(check([], () => true)).toEqual(rejected);
+    expect(check([first], () => false)).toEqual(rejected);
+    expect(check([first, second], (search) => search.database === first.database)).toEqual(rejected);
+    expect(check([first, second], (search) => (search.database === first.database || search.database === second.database)
+      && search.query === first.query)).toEqual([]);
+    // A read historical record can support a different, non-absence finding.
+    expect(researchBehindProblems({ findings: [{ ...base, kind: "correction" }] }, context)).toEqual([]);
+  });
+
 
   it("lets a finding rest on its forum signal alone, but not on nothing", () => {
     expect(problems(card())).toEqual([]);
