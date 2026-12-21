@@ -1210,9 +1210,11 @@ export const FINALIZE_RESEARCH_SHAPES_DESCRIPTION = "Nested inputs, as JSON: " +
 // All rows from these fields reach the existing key_sources / source_reading gate.
 const splitFinalizerSourceShape = {
   receipt_backed_sources: finalizeResearchInputSchema.shape.key_sources.describe(
-    "Only key studies or native-read threads with matching AskRigor source records. A plain-answer registration " +
-    "receipt does not qualify any external source. Ordinary web sources are listed in outside_source_readings, " +
-    "never here. Required study acquisition or audit remains required. [] when no key-study declarations apply. " +
+    "Decision-critical studies that require acquisition/audit and native-read threads with matching AskRigor " +
+    "source records. A plain-answer registration receipt does not qualify any external source. Ordinary web " +
+    "sources are listed in outside_source_readings, never here. If a required study record is missing, acquire it " +
+    "or report the actual unresolved lead in this lane; never relocate the study to avoid acquisition or audit " +
+    "and never claim validation without it. [] when no key-study declarations apply. " +
     finalizeResearchInputSchema.shape.key_sources.description),
   receipt_source_readings: receiptSourceReadingInputSchema.describe("A reading declaration for every cited " +
     "receipt_backed_sources item. [] when none applies."),

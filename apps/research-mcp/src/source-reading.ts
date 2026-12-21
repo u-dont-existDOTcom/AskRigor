@@ -542,9 +542,11 @@ export const SPLIT_SOURCE_LANES_EXAMPLE = JSON.stringify({
     quote: "part read, not audited, unseen by AskRigor" }],
   plain_answer_comparison: [{ claim: "A claim copied exactly from registration", outcome: "not_checked" }]
 });
-export const SPLIT_SOURCE_LANES_DESCRIPTION = "Two different source lanes. receipt_backed_sources contains only " +
-  "studies or native-read threads with matching AskRigor source records (including required acquisition, audit " +
-  "or lead receipts); receipt_source_readings describes how those cited sources were read. Ordinary external web " +
+export const SPLIT_SOURCE_LANES_DESCRIPTION = "Two different source lanes. receipt_backed_sources contains " +
+  "decision-critical studies that require acquisition/audit and native-read threads with matching AskRigor " +
+  "source records; receipt_source_readings describes how those cited sources were read. If a required study " +
+  "record is missing, acquire it or report the actual unresolved lead in this lane, not as a validated study. " +
+  "Ordinary external web " +
   "sources without a matching source record go ONLY in outside_source_readings, which uses own_* reading values. " +
   "A registration receipt is not a source receipt. For web-only practical guidance with only that receipt and no " +
   "required study acquisition, the correct receipt_backed_sources and receipt_source_readings are both []. " +
