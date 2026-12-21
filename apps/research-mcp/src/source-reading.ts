@@ -570,7 +570,9 @@ export const RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK = SPLIT_SOURCE_LANES_DESCRI
   OWN_READING_LIST + ", and the reading-description words copied verbatim from the draft beside that source " +
   "(or beside a group of links actually read the same way), " +
   "marked unseen by AskRigor, in the answer's language. A search result is not a part read. The quote is how you " +
-  "read the source, not what the source says. " + BRACKET_FORM + " Use one form of the source fields (new " +
+  "read the source, not what the source says. " + BRACKET_FORM +
+  " Placement is writing guidance. The final check verifies that the quoted words appear in the answer. " +
+  "Use one form of the source fields (new " +
   "catalog or cached legacy), not both. A ready or ready_with_limits check passes for the checked draft, not a " +
   "rewrite: preserve its source-reading disclosures verbatim and add only the server-required end lines. If the " +
   "answer itself needs correction, follow the applicable recheck guidance rather than claiming a changed draft passed.";

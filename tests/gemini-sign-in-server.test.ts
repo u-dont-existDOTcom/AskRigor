@@ -23,6 +23,7 @@ import { FULL_PROTOCOL_GEMINI } from "../apps/research-mcp/src/full-protocol.js"
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { GeminiSignIn } from "../apps/research-mcp/src/gemini-sign-in/index.js";
 import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-contracts.js";
+import { toolListVersionDescription } from "../apps/research-mcp/src/tool-list-currency.js";
 import * as lessonRuntime from "../apps/research-mcp/src/lessons/runtime.js";
 import {
   countGeminiLinks,
@@ -733,7 +734,45 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(selected.structuredContent?.manifest).toEqual(before.structuredContent?.manifest);
     expect(selected.structuredContent?.scope_sha256).not.toBe(before.structuredContent?.scope_sha256);
     expect(selected.structuredContent?.scope_bytes).toBeLessThan(before.structuredContent?.scope_bytes as number);
-    expect(await dev.listTools()).toEqual(catalog);
+    // H9: the verified standard /mcp developer gets only the separate-source finalizer and its own catalog version.
+    // Everything else, including every non-finalizer field after normalizing version descriptions, is unchanged.
+    const normalizedCatalog = (listed: typeof catalog) => {
+      const copy = structuredClone(listed);
+      const fields = copy.tools.flatMap((tool) => {
+        const field = tool.inputSchema.properties?.tool_list_version;
+        return field === undefined ? [] : [field as { description: string }];
+      });
+      expect(fields.length).toBeGreaterThan(0);
+      const descriptions = fields.map(field => field.description);
+      for (const field of fields) field.description = toolListVersionDescription(undefined);
+      const version = digestCanonicalJson(copy.tools).slice(0, 16);
+      for (const description of descriptions) expect(description).toBe(toolListVersionDescription(version));
+      return { copy, version };
+    };
+    const oldCatalog = normalizedCatalog(catalog), pilotCatalog = normalizedCatalog(await dev.listTools());
+    expect(pilotCatalog.version).not.toBe(oldCatalog.version);
+    const normalizeFinalizer = (listed: typeof catalog) => ({
+      ...listed, tools: listed.tools.filter(tool => tool.name !== "finalize_research")
+    });
+    expect(normalizeFinalizer(pilotCatalog.copy)).toStrictEqual(normalizeFinalizer(oldCatalog.copy));
+    const oldFinal = oldCatalog.copy.tools.find(tool => tool.name === "finalize_research")!;
+    const newFinal = pilotCatalog.copy.tools.find(tool => tool.name === "finalize_research")!;
+    expect(oldFinal).toBeDefined();
+    expect(newFinal).toBeDefined();
+    const oldProps = oldFinal.inputSchema.properties!;
+    const { receipt_backed_sources, receipt_source_readings, outside_source_readings, ...remaining } = newFinal.inputSchema.properties!;
+    expect(receipt_backed_sources).toBeDefined();
+    expect(receipt_source_readings).toBeDefined();
+    expect(outside_source_readings).toBeDefined();
+    expect(remaining.key_sources).toBeUndefined();
+    expect(new Set(newFinal.inputSchema.required)).toEqual(new Set(
+      [...(oldFinal.inputSchema.required ?? []).filter(name => name !== "key_sources"),
+        "receipt_backed_sources", "receipt_source_readings", "outside_source_readings"]));
+    expect({ ...newFinal, description: oldFinal.description, inputSchema: {
+      ...newFinal.inputSchema, properties: { ...remaining, key_sources: oldProps.key_sources }, required: oldFinal.inputSchema.required
+    } }).toStrictEqual(oldFinal);
+    expect(await ordinary.listTools()).toStrictEqual(catalog);
+    expect(await anonymous.listTools()).toStrictEqual(catalog);
     for (const client of [ordinary]) {
       expect((await index(client)).structuredContent).toEqual(baseline.structuredContent);
       expect((await load(client, "core")).structuredContent?.scope_sha256).toBe(before.structuredContent?.scope_sha256);
@@ -748,6 +787,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     ]));
     expect(plan.structuredContent?.text).toBeUndefined();
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
+    expect(await dev.listTools()).toStrictEqual(catalog);
     expect((await index(dev)).structuredContent).toEqual(baseline.structuredContent);
     expect((await load(dev, "core")).structuredContent?.scope_sha256).toBe(before.structuredContent?.scope_sha256);
   }, 30000);
