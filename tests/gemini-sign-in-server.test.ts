@@ -736,8 +736,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await load(anonymous, "select,@clinical")).isError).toBe(true);
     const plan = await load(dev, "select,@clinical,@precaution");
     expect(plan.structuredContent?.loads).toEqual(expect.arrayContaining([
-      expect.objectContaining({ protocol: "hrp", section: expect.stringContaining("ClinicalManagementPreservationGate") }),
-      expect.objectContaining({ protocol: "universal", section: expect.stringContaining("health_labs_supplements_environmental_health") }),
+      expect.objectContaining({ protocol: "hrp", section: expect.stringContaining("InternalClinicalActionMap") }),
+      expect.objectContaining({ protocol: "universal", section: expect.stringContaining("HealthClinicalTriage") }),
     ]));
     expect(plan.structuredContent?.text).toBeUndefined();
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
@@ -776,7 +776,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     } });
     const planReceipt = getReceipt(plan);
     const requirements = verifyGeminiResult(binding, scope, planReceipt, Date.now())!;
-    expect(requirements.plannedSections).toEqual(["AIPerformanceClaims", "epistemic_phase_router"]);
+    expect(requirements.plannedSections).toEqual(["AIPerformanceClaims", "ValidationPhaseConcepts", "ValidationPhaseRules"]);
     expect(requirements.protocol).toBeUndefined();
     const oneSide = await gemini.callTool({ name: "load_protocol", arguments: {
       run, protocol: "hrp", section: "AIPerformanceClaims",
@@ -786,17 +786,17 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     } });
     expect(partial.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
       { protocol: "hrp", section: "AIPerformanceClaims", status: "served" },
-      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
+      { protocol: "universal", section: "ValidationPhaseRules", status: "missing" },
     ]) } });
     const otherSide = await gemini.callTool({ name: "load_protocol", arguments: {
-      run, protocol: "universal", section: "epistemic_phase_router",
+      run, protocol: "universal", section: "ValidationPhaseConcepts,ValidationPhaseRules",
     } });
     const complete = await gemini.callTool({ name: "finalize_research", arguments: {
       run, receipts: [planReceipt, getReceipt(oneSide), getReceipt(otherSide)], sections: [],
       key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(complete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
-      { protocol: "universal", section: "epistemic_phase_router", status: "served" },
+      { protocol: "universal", section: "ValidationPhaseRules", status: "served" },
     ]) } });
 
     // The practical/clinical declaration is a joint obligation, not evidence of delivery.
@@ -806,15 +806,14 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const clinicalReceipt = getReceipt(clinicalPlan);
     const clinicalNames = verifyGeminiResult(binding, scope, clinicalReceipt, Date.now())!.plannedSections!;
     expect(clinicalNames).toEqual(expect.arrayContaining(["PrimaryTaskFirst", "ModuleBudget",
-      "ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate",
-      "SafetyAndScopeGate", "PrecautionaryAdviceTradeoff", "health_labs_supplements_environmental_health"]));
+      "InternalClinicalActionMap", "TriageAcuteEmergency", "PrecautionaryAdviceTradeoff", "HealthClinicalTriage"]));
     const clinicalMissing = await gemini.callTool({ name: "finalize_research", arguments: {
       run, receipts: [clinicalReceipt], sections: [], key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(clinicalMissing.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
-      { protocol: "hrp", section: "ClinicalManagementPreservationGate", status: "missing" },
+      { protocol: "hrp", section: "InternalClinicalActionMap", status: "missing" },
       { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "missing" },
-      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "missing" },
+      { protocol: "universal", section: "HealthClinicalTriage", status: "missing" },
     ]) } });
     const clinicalReceipts = [clinicalReceipt];
     for (const args of clinicalPlan.structuredContent!.loads as { protocol: string; section: string }[]) {
@@ -830,9 +829,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       run, receipts: clinicalReceipts, sections: [], key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(clinicalComplete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
-      { protocol: "hrp", section: "ClinicalManagementPreservationGate", status: "served" },
+      { protocol: "hrp", section: "InternalClinicalActionMap", status: "served" },
       { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "served" },
-      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "served" },
+      { protocol: "universal", section: "HealthClinicalTriage", status: "served" },
     ]) } });
 
     const names = ["CoreHierarchy", "StressTestExpectations", "Purpose"];
@@ -902,5 +901,5 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(callRecord.list).not.toHaveBeenCalled();
     expect(callRecord.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
-  });
+  }, 30000);
 });

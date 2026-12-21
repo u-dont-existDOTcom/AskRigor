@@ -1,4 +1,5 @@
 import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
+import { atomicRuleMenu } from "./protocol-atomic-ranges.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -95,7 +96,6 @@ import {
   getProtocolManifest,
   loadProtocol,
   protocolNamedElements,
-  protocolRuleMenu,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -1499,7 +1499,7 @@ function defineResearchOperations(
           if (selected.size && selected.size !== groups.length) {
             return protocolRequestError(protocol, "protocol_section_not_found", "Use runtime section names from the index.");
           }
-          const menu = protocolRuleMenu(snapshot.text);
+          const menu = atomicRuleMenu(protocol, snapshot.text);
           const index = groups.map(({ name, bytes, pages, core, runtime, sha256 }) => ({
             name, bytes, pages, core, runtime, sha256, summary: menu.get(name)?.join(", ") || "",
           })).filter(({ summary }) => summary.length || selected.size);

@@ -240,14 +240,12 @@ describe("Gemini's two read-only final checks", () => {
     expect(result.structuredContent).toMatchObject({ notes: { unknown_sections: ["UnknownCheck"], sections: expect.arrayContaining([
       { protocol: "hrp", section: "Multiplicity", status: "served" },
       { protocol: "hrp", section: part!.section, status: "missing" },
-      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
-      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "missing" },
       { protocol: "hrp", section: "CountsNeedTheirGroupSizes", status: "missing" },
       { protocol: "hrp", section: "RawCountsAndDenominators", status: "missing" },
       { protocol: "hrp", section: "AIPerformanceClaims", status: "missing" },
-      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
-      { protocol: "hrp", section: "NullEvidenceAndSafetyLanguage", status: "missing" },
-      { protocol: "universal", section: "null_evidence_and_safety_language", status: "missing" },
+      { protocol: "universal", section: "ValidationPhaseRules", status: "missing" },
+      { protocol: "hrp", section: "NullEvidenceClassification", status: "missing" },
+      { protocol: "universal", section: "SafetyEvidenceClassification", status: "missing" },
     ]) } });
   });
 

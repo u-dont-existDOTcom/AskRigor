@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { loadProtocolSectionSnapshot, protocolNamedElements, protocolTextPage, type ProtocolElement, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
+import { atomicDeliverySections, atomicRuleMenu } from "./protocol-atomic-ranges.js";
+import { loadProtocolSectionSnapshot, loadProtocolSnapshot, protocolSections, protocolNamedElements, protocolTextPage, type ProtocolElement, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
 
 // The historical publication groups in the protocol package remain useful to
 // audit earlier releases. Only this projection decides which bytes the client
@@ -12,31 +13,41 @@ const INITIAL: Record<ProtocolName, readonly string[]> = {
 
 // These are exact declarations by the client that understood the question.
 // No matching on free text, language, disease names, or names of sources.
-const DECLARATIONS = {
+export const DECLARATIONS = {
   "@health": {
-    universal: ["health_labs_supplements_environmental_health"],
-    hrp: ["CoreHierarchy", "SafetyAndScopeGate", "EpistemicSafetyRules"],
+    universal: ["HealthScope", "HealthRiskEstimand"],
+    hrp: ["CoreAcuteSafety", "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"],
   },
-  "@decision": {
-    hrp: ["PrimaryTaskFirst", "ModuleBudget"],
-    universal: [],
-  },
-  "@precaution": {
-    hrp: ["PrecautionaryAdviceTradeoff"],
-    universal: [],
-  },
+  "@decision": { hrp: ["PrimaryTaskFirst", "ModuleBudget"], universal: [] },
+  "@precaution": { hrp: ["PrecautionaryAdviceTradeoff"], universal: ["SafetyReversiblePrecaution"] },
   "@clinical": {
-    hrp: ["ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate"],
+    hrp: ["CoreNoPrescription", "CoreNoBypassCare", "CoreClinicalActionMap", "TriageAcuteEmergency",
+      "ResearchNotPrescription", "DirectClinicalManagementTrigger", "InternalClinicalActionMap",
+      "SingleBestControlsPresentationOnly", "NoFalseClinicalDependency", "RealDependenciesRemainContingent",
+      "EvidenceSupportedManagementDeparture", "DecisiveRecommendationAfterReconciliation"],
+    universal: ["HealthClinicalTriage", "HealthHypothesisRanking", "HealthClinicalNextSteps"],
+  },
+  "@intervention": {
+    hrp: ["CorePatientSafety", "EveryCandidateInterventionIsCovered", "CandidateByPatientCrossCheck",
+      "MaterialMissingSafetyInputRemainsUnresolved", "ResolveConflictsBeforeRecommendationOrRanking",
+      "PreserveContraindicationEvidenceGrade", "CaseSpecificConflictIsNotUniversalBan",
+      "AlternativesRemainVisible", "DurationMatchedBenefitAndHarm", "DoseRouteFormContextComparator"],
     universal: [],
+  },
+  "@environment": {
+    hrp: ["CoreAcuteSafety", "TriageEnvironmentalEmergency", "HazardIsNotRisk", "RelevanceBeforeWarning",
+      "ExposureSpecificity", "SourceControlFirst"],
+    universal: ["SafetyExposureDefinition", "SafetyHazardSeparation"],
   },
   "@absence": {
-    universal: ["null_evidence_and_safety_language"],
-    hrp: ["NullEvidenceAndSafetyLanguage"],
+    universal: ["SafetyEvidenceClassification", "SafetyExposureDefinition", "SafetyHazardSeparation", "SafetyPrimaryEvidence"],
+    hrp: ["NullEvidenceClassification", "NoWeaselSafetySubstitution", "SafetyClaimScope", "UnknownIsNotZero", "HazardExposureRiskSeparation"],
   },
+  "@serious-harms": { hrp: ["HarmWarningCalibration"], universal: ["HealthNamedSeriousHarms"] },
   "@rates": { hrp: ["RawCountsAndDenominators"], universal: [] },
   "@counts": { hrp: ["CountsNeedTheirGroupSizes", "RawCountsAndDenominators"], universal: [] },
   "@ai": { hrp: ["AIPerformanceClaims"], universal: [] },
-  "@validation": { hrp: [], universal: ["epistemic_phase_router"] },
+  "@validation": { hrp: [], universal: ["ValidationPhaseConcepts", "ValidationPhaseRules"] },
   "@calculate": { hrp: ["LogicArithmeticAndCitationIntegrity"], universal: [] },
 } as const;
 
@@ -72,12 +83,32 @@ export function deliverySections(protocol: ProtocolName, sections: readonly Prot
   }
   const result = entries.map((section) => ({ ...section, core: section.runtime && required.delete(section.name) }));
   if (required.size) throw new Error("The protocol routing sections are incomplete.");
-  return result;
+  return atomicDeliverySections(protocol, result, text);
 }
 
+// Cache the projection, not the canonical file or its manifest. Every call
+// reads and validates the current canonical bytes; a changed source invalidates
+// all its ranges and name lookups. Limit state to the two running manifests.
+const projected = new Map<ProtocolName, { text: string; sections: ProtocolSection[]; names: Map<string, ProtocolElement[]> }>();
+
 export async function deliverySnapshot(protocol: ProtocolName, relevant = true) {
-  const snapshot = await loadProtocolSectionSnapshot(protocol);
-  return relevant ? { ...snapshot, sections: deliverySections(protocol, snapshot.sections, snapshot.text) } : snapshot;
+  if (!relevant) return loadProtocolSectionSnapshot(protocol);
+  const snapshot = await loadProtocolSnapshot(protocol);
+  let entry = projected.get(protocol);
+  if (entry?.text !== snapshot.text) {
+    entry = { text: snapshot.text, sections: deliverySections(protocol, protocolSections(protocol, snapshot.text), snapshot.text), names: new Map() };
+    projected.set(protocol, entry);
+  }
+  return { ...snapshot, sections: entry.sections };
+}
+
+function selectedElements(protocol: ProtocolName, text: string, name: string): ProtocolElement[] {
+  const entry = projected.get(protocol);
+  const cached = entry?.text === text ? entry.names.get(name) : undefined;
+  if (cached) return cached;
+  const found = protocolNamedElements(text, name);
+  if (found.length && entry?.text === text && entry.names.size < 2000) entry.names.set(name, found);
+  return found;
 }
 
 // Expand explicit declarations before the ordinary exact-name resolver. It
@@ -91,9 +122,7 @@ export function selectionRequest(protocol: ProtocolName, request: string): strin
     // declaration, especially if there is another valid name in the list.
     // A direct clinical declaration must carry its local safety dependencies too.
     // It still needs the other protocol's load; joint planning is preferred.
-    const local = name === "@clinical"
-      ? [...jointNames([name])].flatMap((need) => [...(declaration(need)?.[protocol] ?? [])])
-      : declaration(name)?.[protocol];
+    const local = [...jointNames([name])].flatMap((need) => [...(declaration(need)?.[protocol] ?? [])]);
     return local?.length ? [...local] : [part];
   }).join(",");
 }
@@ -110,25 +139,26 @@ export const TASK_GUIDE = "Choose all needs by meaning for this step, in any lan
   // The longer decision-map wording remains a separate research experiment.
   "Identify the primary purpose: evidence, a choice or action, or both. Give urgent action first; apply every mandatory module its trigger requires. " +
   "@decision for a requested or clearly implied choice or practical action, in any domain. " +
-  "@clinical for direct diagnosis, workup, treatment, prevention or management; includes @health and @decision. " +
-  "@precaution when materially recommending a health or injury precaution such as calling for help, seeking care, medical testing or stopping harmful exposure, including as a later drafting step. " +
-  "For ordinary nonhealth choices use @decision, not @precaution just because an action is cautious. " +
-  "@health to judge health outcomes, risks of injury or illness, clinical decisions or exposure effects (urgent action first). " +
-  "@safe when judging a claim that something is safe for people or that no harms occurred. This includes @health. " +
-  "Missing records, null results outside health, and math alone trigger neither. " +
+  "@clinical for direct diagnosis, workup, treatment, prevention or management; includes @health and @decision. Add @intervention for patient-specific intervention recommendations/rankings. Include applicable Triage... rules for vulnerable people, acute reactions, care barriers and other safety triggers. " +
+  "@precaution only when materially recommending seeking care, medical testing, calling for help or stopping harmful exposure; not ordinary caution. " +
+  "@health for health outcome/risk; @environment instead for environmental exposure/source control without a clinical problem. " +
+  "@absence (@safe) only for judging human safety from null or missing harm evidence; @serious-harms when evaluating exposure safety, comparing safety or endorsing long-term medicine. Add SafetyExcretionMassBalance only for claims about blocked excretion. " +
+  "Missing records, nonhealth null results, or routine calculations trigger none of these. " +
   "@rates for interpreting counts or rates. Use @counts instead for missing or conflicting group sizes. " +
   "A short follow-up alone does not imply a denominator problem. " +
   "@calculate for computation, including unit conversion, or a numerical consistency check. @ai to evaluate AI performance. " +
-  "@validation for leakage, reuse of test data or independent confirmation. " +
-  "Add any relevant exact names from the index or rule directory. Use @none alone only if no needs or names apply.";
+  "@validation only when data test generalization, freezing, leakage or reuse of development/confirmation data matters, never routine repeat measurements or compliance tests. " +
+  "Select individual names whose instruction changes this step. For supplied quotes/options select only the relevant cost, fit, feasibility or comparison rules; no shopping discovery, seller, review or orderability checks unless those facts could change the requested purchase. For source verification select the exact source rule: do not add the entire source audit. " +
+  "Add applicable safety, clinical or source rules by their exact names. Use @none alone only if no needs or names apply.";
 
 export function jointNames(request: string[]) {
   const names = new Set(request.map((name) => canonicalNeed(name.trim())));
+  if (names.has("@intervention")) names.add("@clinical");
   if (names.has("@clinical")) {
     names.add("@health");
     names.add("@decision");
   }
-  if (names.has("@absence")) names.add("@health");
+  if (names.has("@serious-harms")) names.add("@health");
   return names;
 }
 
@@ -153,10 +183,16 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
     // Prefer an exact section over a tag elsewhere, as the signed check does.
     const owners = protocols.filter((protocol) => snapshots[protocol].sections.some((s) => s.name === name));
     const matches = owners.length ? owners : protocols.filter((protocol) =>
-      protocolNamedElements(snapshots[protocol].text, name).length > 0);
+      selectedElements(protocol, snapshots[protocol].text, name).length > 0);
     if (matches.length > 1) return { error: "This name occurs in both protocols. Request it directly with its protocol: " + name };
     if (matches.length !== 1) return { error: "Use a unique runtime section, rule or step from the directory: " + name };
-    selected[matches[0]!].add(name);
+    const protocol = matches[0]!;
+    const children = owners.length ? atomicRuleMenu(protocol, snapshots[protocol].text).get(name) : undefined;
+    if (children?.length) {
+      return { error: "Select applicable individual rules from " + name +
+        ": " + children.join(", ") + ". Use rules," + name + " for the directory." };
+    }
+    selected[protocol].add(name);
   }
   const loads = [];
   for (const protocol of protocols) {
@@ -164,7 +200,7 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
     // Check declared names against the running release too. Never give a
     // partial plan after a rename, or route a reader to maintenance material.
     for (const name of selected[protocol]) {
-      const owner = sections.find((s) => s.name === name)?.name ?? chooseElement(protocolNamedElements(text, name))?.section;
+      const owner = sections.find((s) => s.name === name)?.name ?? chooseElement(selectedElements(protocol, text, name))?.section;
       if (!sections.some((s) => s.runtime && s.name === owner)) {
         return { error: "Cannot resolve a unique runtime entry for " + name + ". Check the index." };
       }
@@ -177,7 +213,7 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
 export const SELECTION_GUIDE = 'Use load_protocol with either protocol and section "select,@need,..." once for both. ' +
   'For example, "select,@health,@counts". Follow every returned load, including later pages, before the relevant step. ' +
   "A plan supplies no rules. " + TASK_GUIDE + " Recheck on a change of question or scope. A held core covers only initial rules. " +
-  'Section "rules" or "rules,SectionName" lists individual names. Choose a whole section only for its full workflow.';
+  'Section "rules" or "rules,SectionName" lists individual names. Select individual names instead of parent sections; only request a complete section directly when its whole workflow is required.';
 
 export function selectionGuide(protocol: ProtocolName): string {
   return SELECTION_GUIDE + (protocol === "hrp"
@@ -193,5 +229,5 @@ export function selectionStartupGuide(): string {
     'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
     'Read all returned loads and pages before the relevant step; reassess on scope changes. ' +
     '@health, @clinical, @decision, @precaution and @counts (CountsNeedTheirGroupSizes) are scoped needs; ' +
-    'add exact names from the index where applicable. Plans alone confer no rule coverage.';
+    'choose individual rules from the directory, not parent sections. Plans alone confer no rule coverage.';
 }
