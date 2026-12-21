@@ -328,7 +328,7 @@ export function selectionGuide(protocol: ProtocolName): string {
 // Keep the full task guide at the index/selector, not copied into each handoff.
 export function selectionStartupGuide(): string {
   return 'Identify the primary task: evidence, practical decision, or both. Give urgent action first. ' +
-    'Load HRP index and Universal core if not held. The index gives the selector guide; "select" alone is for a missing guide. ' +
+    'Load HRP index and Universal core if not held. The index gives the selector guide; section "select" alone is for a missing guide. ' +
     'Use "select,@need,..." once for both protocols. Use the manifests returned with loads rather than redundant version/hash calls. ' +
     'Read every returned load/page before its step; reassess on scope changes. ' +
     '@health, @clinical, @decision, @precaution and @counts (CountsNeedTheirGroupSizes) are scoped needs; ' +
