@@ -4,6 +4,7 @@ import {
   ATLAS_DISAGREEMENTS,
   ATLAS_VERIFIED_BASES,
   hasReadAtlasRecord,
+  hasAtlasSearchOnlyBasis,
   type AtlasLinkRelation,
 } from "@askrigor/evidence-repository";
 
@@ -116,12 +117,17 @@ export interface AtlasCommunityCheck {
  * answers 252a and 254a). Pass the sources the accept would keep when the owner keeps fewer than the finding's own.
  */
 export function communityState(
-  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" | "record_citations">
+  finding: Pick<StoredFinding, "sources" | "tags" | "verified_bases" | "youtube_videos" | "forum_signal" |
+    "record_citations" | "kind" | "direction" | "searches">
 ): AtlasCommunityCheck {
   if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined) && !finding.record_citations?.length) {
-    const forumOnly = finding.forum_signal !== undefined && (finding.verified_bases ?? []).includes("forum_read") &&
-      (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
+    const noComments = (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
       !(finding.verified_bases ?? []).includes("comment_audit");
+    if (noComments && hasAtlasSearchOnlyBasis({ kind: finding.kind, direction: finding.direction,
+      searches: finding.searches, verifiedBases: finding.verified_bases })) {
+      return { state: "none", refused: false, needsConfirmation: false };
+    }
+    const forumOnly = finding.forum_signal !== undefined && (finding.verified_bases ?? []).includes("forum_read") && noComments;
     return forumOnly ? { state: "forum_only", refused: false, needsConfirmation: false }
       : { state: "community_only", refused: true, needsConfirmation: false };
   }
