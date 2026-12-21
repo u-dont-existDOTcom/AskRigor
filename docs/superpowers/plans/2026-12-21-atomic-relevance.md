@@ -19,3 +19,7 @@ Node 24.24.0 local, typecheck passed. `npm run test:run -- tests/hrp-core.test.t
 ## Subsequent scope-only guide clarification (separate candidate)
 
 The prospective relevance audit found repeated medical-suspected-condition precaution rules selected for ordinary help with scams, weather and safeguarding. The previous guide said “calling for help”; the rule expects a comparison of healthcare/exposure precaution versus waiting or usual care. Clarify that trigger, redirect ordinary precautions to the exact reversible-precaution and risk/action rules, preserve urgent action first and the previous `@precaution` expansion for cached clients. This is a guide correction, not evidence of improved answers.
+
+## Separate decision-rule dependency experiment
+
+The subsequent blinded singleton screen favored the unchanged canonical `DecisionAndDeliverable` rule on practical preference but did not establish rubric superiority. The prospective v2 routing check did not select it on any of the fourteen case routes. For a confirmatory experiment only, add this one canonical step to the `@decision` tag, including when clinical work implies that tag. The existing absence/evidence-only and no-needs routes must not acquire it. Do not rewrite the rule or infer that it improves answers from successful deterministic delivery. Preserve the v2 commit and packet unchanged. The guide-only precaution clarification is the preceding separate change, so a comparison isolating the decision rule can use that predecessor.

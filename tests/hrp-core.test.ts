@@ -224,13 +224,20 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     }
     expect(await plan("@none")).toEqual([]);
     expect(await plan("@rates")).toEqual([{ protocol: "hrp", section: "RawCountsAndDenominators" }]);
-    expect(await plan("@decision")).toEqual([{ protocol: "hrp", section: "PrimaryTaskFirst,ModuleBudget" }]);
+    const decision = await plan("@decision");
+    expect(decision).toEqual([{ protocol: "hrp", section: "PrimaryTaskFirst,ModuleBudget,DecisionAndDeliverable" }]);
+    const decisionText = String((await call("load_protocol", decision[0]!)).structuredContent!.text);
+    const canonical = await loadProtocolSectionSnapshot("hrp");
+    const range = protocolNamedElements(canonical.text, "DecisionAndDeliverable")[0]!;
+    const exactDecision = Buffer.from(canonical.text).subarray(range.byte_start, range.byte_end_exclusive).toString();
+    expect(decisionText).toContain(exactDecision);
+    expect((await plan("@absence")).flatMap(({ section }) => section.split(","))).not.toContain("DecisionAndDeliverable");
     expect(await plan("@precaution")).toEqual([{ protocol: "hrp", section: "PrecautionaryAdviceTradeoff" },
       { protocol: "universal", section: "SafetyReversiblePrecaution" }]);
     const clinical = await plan("@clinical,@precaution,@health");
     const names = clinical.flatMap(({ section }) => section.split(","));
     for (const name of ["InternalClinicalActionMap", "TriageAcuteEmergency", "CoreNoBypassCare",
-      "ResearchNotPrescription", "PrimaryTaskFirst", "ModuleBudget", "PrecautionaryAdviceTradeoff",
+      "ResearchNotPrescription", "PrimaryTaskFirst", "ModuleBudget", "DecisionAndDeliverable", "PrecautionaryAdviceTradeoff",
       "HealthClinicalTriage", "HealthScope", "SafetyReversiblePrecaution"]) expect(names).toContain(name);
     expect(names).toContain("CandidateByPatientCrossCheck"); // Cached clients used @clinical for all management, including treatment.
     const intervention = await plan("@intervention");

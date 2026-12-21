@@ -18,7 +18,7 @@ export const DECLARATIONS = {
     universal: ["HealthScope", "HealthRiskEstimand"],
     hrp: ["CoreAcuteSafety", "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"],
   },
-  "@decision": { hrp: ["PrimaryTaskFirst", "ModuleBudget"], universal: [] },
+  "@decision": { hrp: ["PrimaryTaskFirst", "ModuleBudget", "DecisionAndDeliverable"], universal: [] },
   "@precaution": { hrp: ["PrecautionaryAdviceTradeoff"], universal: ["SafetyReversiblePrecaution"] },
   "@clinical-workup": {
     hrp: ["CoreNoPrescription", "CoreNoBypassCare", "CoreClinicalActionMap", "TriageAcuteEmergency",
