@@ -19,11 +19,9 @@ import { selectionGuide, selectionStartupGuide } from "../apps/research-mcp/src/
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import {
-  HRP_CORE_ALREADY_HELD,
   HRP_CORE_DIGEST_CHARACTERS,
   HRP_CORE_END_CHARACTERS,
-  HRP_CORE_LOAD_FIRST,
-  hrpCoreStep,
+  hrpCoreStep, hrpCoreElsewhere,
   HRP_CORE_RECEIPT_NEXT_STEP,
   HRP_CORE_RECEIPT_USE,
   HRP_CORE_RESULT_LIMITS,
@@ -67,6 +65,8 @@ const AGREEMENT = {
 };
 type Result = CallToolResult & { structuredContent?: Record<string, unknown> };
 const texts = (result: Result): string[] => result.content.flatMap((block) => block.type === "text" ? [block.text] : []);
+const HRP_CORE_ALREADY_HELD = hrpCoreElsewhere("already_held", false, true)!;
+const HRP_CORE_LOAD_FIRST = hrpCoreElsewhere("load_it", false, true)!;
 const service = async () => {
   const made = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
     identitySecret: new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes") });
@@ -151,7 +151,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(start.sections).toEqual(["NotFlatMerge"]);
     expect(start.how_to_use).toContain("CountsNeedTheirGroupSizes");
     expect(start.how_to_use).toContain("@health");
-    for (const reminder of [HRP_CORE_ALREADY_HELD, HRP_CORE_LOAD_FIRST]) expect(reminder).toContain("HRP index");
+    for (const status of ["already_held", "load_it"] as const) expect(hrpCoreElsewhere(status, false, true)).toContain("HRP index");
     const info = await call("load_protocol", { protocol: "hrp", section: "rules,QuantitativeRiskAndResearchAudit" });
     expect(info.structuredContent).toMatchObject({ index: [{ name: "QuantitativeRiskAndResearchAudit",
       summary: expect.stringContaining("ArithmeticCoherence") }] });
@@ -464,7 +464,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
     const execute = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, createManageResearchAccessHandler({
       service: access, plainAnswer: { sign: (claims) => issueResearchReceipt("plain_answer", claims, { secret: SECRET }) },
       devAccountKeys: () => new Set([researchAccountReference(access.accountKeyForSubject("auth0|dev"))]),
-      hrpCore: async () => CORE, hrpCoreFor: () => true, ...options })).execute;
+      hrpCore: async () => CORE, hrpCoreFor: () => true, relevantInstructions: true, ...options })).execute;
     return async (chatGpt: boolean, plainAnswer: Record<string, unknown> = PLAIN) => await execute(
       { action: "register_plain_answer", plainAnswer }, extraOf("auth0|person", chatGpt) as never) as Result;
   }
@@ -533,7 +533,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
       expect(result.structuredContent).toMatchObject({ ok: true, research_receipt: expect.any(String) });
       expect(data(result)).not.toHaveProperty("hrp_core");
       expect(data(result).hrp_core_status).toBe("load_it");
-      expect(texts(result)).toContain(HRP_CORE_LOAD_FIRST);
+      expect(texts(result)).toContain(hrpCoreElsewhere("load_it", false, true));
     }
   });
 
@@ -589,7 +589,7 @@ describe("the core with plan_research, when the registration has no room for it"
       expect([hrp_core, hrp_core_status]).toEqual([undefined, "with_plan_research"]);
       expect(texts(result).filter((text) => text === HRP_CORE_WITH_PLAN)).toHaveLength(1);
       expect(data(result).next_step.endsWith(` ${HRP_CORE_WITH_PLAN}`)).toBe(true);
-      expect(texts(result).join("\n")).not.toContain(HRP_CORE_LOAD_FIRST);
+      expect(texts(result).join("\n")).not.toContain(hrpCoreElsewhere("load_it", false, true));
       const signed = claimsOf(receipt)!;
       expect(signed).toMatchObject({ kind: "plain_answer", core: "plan" });
       expect(signed).not.toHaveProperty("hrp");
@@ -698,7 +698,7 @@ describe("the core with plan_research, when the registration has no room for it"
         const execute = withLaterInputs("manage_research_access", manageResearchAccessInputSchema, createManageResearchAccessHandler({
           service: access, plainAnswer: receipts, menuDigestSecret: () => SECRET,
           devAccountKeys: () => new Set([researchAccountReference(access.accountKeyForSubject("auth0|dev"))]),
-          researchPlanner: () => planner({ lane: "research" }), hrpCore: async () => await core(), hrpCoreFor: () => true,
+          researchPlanner: () => planner({ lane: "research" }), hrpCore: async () => await core(), hrpCoreFor: () => true, relevantInstructions: true,
           hrpCoreReceipt: () => "rr1~never" })).execute;
         const call = async (input: Record<string, unknown>) => await execute(input, extraOf("auth0|dev", chatGpt) as never) as Result;
         const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN, later_inputs: asked });
@@ -751,7 +751,7 @@ describe("the core with plan_research, when the registration has no room for it"
       const registered = await narrowRegistration(() =>
         own.register({ subject, chatGpt: true }, asked, { ...LONG, researchTarget: "足".repeat(5_000) }));
       expect(data(registered).hrp_core_status, subject).toBe("load_it");
-      expect(texts(registered)).toContain(HRP_CORE_LOAD_FIRST);
+      expect(texts(registered)).toContain(hrpCoreElsewhere("load_it", false, true));
       const result = await own.call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {
         research_target: "足".repeat(5_000), plain_answer_receipt: data(registered).research_receipt, steering_choice: "none",
         tasks: [{ task: "Find trials of the rinse", kind: "study_search", could_change: "conclusion" }] } } }, { subject, chatGpt: true });

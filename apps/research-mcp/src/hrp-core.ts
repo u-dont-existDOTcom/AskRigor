@@ -176,3 +176,18 @@ export const HRP_CORE_LOAD_FIRST = "Before the first search, call load_protocol 
 export const HRP_CORE_LOAD_FIRST_PLAIN = 'Before the first search, load_protocol (protocol "hrp", section "core") ' +
   "supplies HRP's core for reading in full. After any required clarification, only the further sections this " +
   "question needs are loaded before that search, in one call with their comma-separated names.";
+
+/** For a narrow core, a new scope needs a new selection even if this conversation held the initial bytes. */
+export function hrpCoreElsewhere(status: HrpCoreStatus | undefined, plain: boolean, relevant = false): string | undefined {
+  if (status === "with_plan_research") return HRP_CORE_WITH_PLAN;
+  if (status === "already_held") return relevant
+    ? "You already hold HRP's core rules in this conversation, so they are not sent again. " +
+      "Check the HRP index for this question, loading it if missing; use select to plan all relevant modules. " +
+      "Give finalize_research the research_receipt that came with the core too."
+    : HRP_CORE_ALREADY_HELD;
+  if (status === "load_it") {
+    const original = plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST;
+    return relevant ? original + " Check the HRP index for this question, loading it if missing. Section select plans both protocols." : original;
+  }
+  return undefined;
+}

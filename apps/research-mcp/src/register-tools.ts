@@ -1,4 +1,4 @@
-import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest } from "./protocol-delivery.js";
+import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
@@ -1488,7 +1488,8 @@ function defineResearchOperations(
           return successfulToolResult(guide + " " + JSON.stringify(result.loads),
             { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
         }
-        const reminder = relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
+        const reminder = relevantInstructions && section === "core" ? selectionStartupGuide()
+          : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
           ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
         if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
         if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
@@ -2666,6 +2667,7 @@ function defineResearchOperations(
       claimAccounting: (accountKey, devAccount) => switchHoldsFor(options, "claimAccounting", accountKey, devAccount),
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
       hrpCore: () => currentHrpCore(options.relevantInstructions === true),
+      relevantInstructions: options.relevantInstructions,
       // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol

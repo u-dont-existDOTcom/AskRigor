@@ -15,7 +15,7 @@ import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
-import { HRP_CORE_ALREADY_HELD, HRP_CORE_LOAD_FIRST, HRP_CORE_NOT_SHOWN, hrpCoreDigest, hrpCoreReceiptUse }
+import { hrpCoreElsewhere, HRP_CORE_NOT_SHOWN, hrpCoreDigest, hrpCoreReceiptUse }
   from "../apps/research-mcp/src/hrp-core.js";
 import { currentHrpCore, registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { finalizeResearch, plainAnswerClaimDigest, repeatedNotesLine, type FinalizeResearchInput, type FinalizeResearchOptions }
@@ -267,7 +267,7 @@ describe("the plain answer's receipt signs HRP's core when its registration hand
     const loaded = await narrowRegistration(() => call("manage_research_access", { action: "register_plain_answer",
       plainAnswer: { researchTarget: "足".repeat(5_000), text: CLAIMS[0], claims: CLAIMS } }, "auth0|person", true));
     expect(loaded.structuredContent).toMatchObject({ ok: true });
-    expect(texts(loaded)).toContain(HRP_CORE_LOAD_FIRST);
+    expect(texts(loaded)).toContain(hrpCoreElsewhere("load_it", false, true));
     expect(claimsOf(registered(loaded).research_receipt)).not.toHaveProperty("hrp");
     expect(claimsOf(registered(await (await server("off")).register()).research_receipt)).not.toHaveProperty("hrp");
   });
@@ -317,7 +317,7 @@ describe("load_protocol's receipt for HRP's core", () => {
       `later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     const after = await call("manage_research_access", { action: "register_plain_answer", plainAnswer: { researchTarget: TARGET,
       text: CLAIMS[0], claims: CLAIMS }, later_inputs: { hrpCoreHeld: hrpCoreDigest(core) } });
-    expect(texts(after)).toContain(HRP_CORE_ALREADY_HELD);
+    expect(texts(after)).toContain(hrpCoreElsewhere("already_held", false, true));
     expect(result.structuredContent).toEqual(plainResult.structuredContent);
     // The exact bytes are the last text, as before, and everything else is as it was.
     expect(texts(result).at(-1)).toBe(core.text);

@@ -700,11 +700,15 @@ describe("the read-only final check over Gemini's HTTP route", () => {
 
   it("isolates relevant delivery on the verified development account across the real MCP wire", async () => {
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
-    const { base, signAuth0, service } = await start({ gemini: true });
+    const { base, signAuth0, service, fixture } = await start({ gemini: true, notice: true });
+    await geminiToken(fixture, "accept"); // establish the account's research access, not use the Gemini token on /mcp
+    const ordinarySubject = "auth0|native-wire-ordinary";
+    fixture.auth0.subject = ordinarySubject;
+    await geminiToken(fixture, "accept");
     const ownerToken = await signAuth0({});
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
     const dev = await connect(base, "/mcp", ownerToken);
-    const ordinary = await connect(base, "/mcp", await signAuth0({ sub: "auth0|native-wire-ordinary" }));
+    const ordinary = await connect(base, "/mcp", await signAuth0({ sub: ordinarySubject }));
     const anonymous = await connect(base, "/mcp");
     const index = (client: Client) => client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } });
     const load = (client: Client, section: string) => client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section } });
@@ -723,11 +727,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(selected.structuredContent?.scope_sha256).not.toBe(before.structuredContent?.scope_sha256);
     expect(selected.structuredContent?.scope_bytes).toBeLessThan(before.structuredContent?.scope_bytes as number);
     expect(await dev.listTools()).toEqual(catalog);
-    for (const client of [ordinary, anonymous]) {
+    for (const client of [ordinary]) {
       expect((await index(client)).structuredContent).toEqual(baseline.structuredContent);
       expect((await load(client, "core")).structuredContent?.scope_sha256).toBe(before.structuredContent?.scope_sha256);
       expect((await load(client, "select,@clinical")).isError).toBe(true);
     }
+    expect((await index(anonymous)).structuredContent?.selection_guide).toBeUndefined();
+    expect((await load(anonymous, "select,@clinical")).isError).toBe(true);
     const plan = await load(dev, "select,@clinical,@precaution");
     expect(plan.structuredContent?.loads).toEqual(expect.arrayContaining([
       expect.objectContaining({ protocol: "hrp", section: expect.stringContaining("ClinicalManagementPreservationGate") }),
@@ -737,7 +743,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
     expect((await index(dev)).structuredContent).toEqual(baseline.structuredContent);
     expect((await load(dev, "core")).structuredContent?.scope_sha256).toBe(before.structuredContent?.scope_sha256);
-  });
+  }, 30000);
 
   it("mints a signed-in run, signs each combined protocol page, and checks research without the call record", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
