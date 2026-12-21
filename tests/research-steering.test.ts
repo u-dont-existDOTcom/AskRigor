@@ -1082,6 +1082,43 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     }
   });
 
+  it.each(["off", "on"] as const)("preserves full benchmark-plan wording in every research style with plain guidance %s", async (plain) => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", plain);
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|person", agreement);
+    const manage = await connect("/mcp", "auth0|person");
+    const sources = [
+      ["none", "How reliable are two commercial spam filters?", "Compare the two published test results"],
+      ["supplied", "How reliable are two spam filters in https://example.com/report?", "Read the supplied report and compare both filters"],
+      ["ambiguous-term", "Which spam filter catches 'soft flags' under the test?", "Read the reported definitions of soft flags, then compare both filters"],
+    ] as const;
+    for (const style of ["guided", "balanced", "autonomous"] as const) {
+      await service.setResearchSteering("auth0|person", { style });
+      for (const [source, target, task] of sources) {
+        const outputs = [];
+        for (const flag of [false, true]) {
+          const value = await manage({ action: "plan_research", later_inputs: { commercial_benchmark: flag,
+            researchMenu: menu({ research_target: target, tasks: [{ task, kind: "full_text", could_change: "conclusion" }],
+              steering_could_help: false }),
+          } });
+          expect(value.structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+          const text = value.content[0]!.text;
+          const next = String(value.structuredContent?.next_step);
+          expect(text.includes("later_inputs.benchmark_comparison")).toBe(flag);
+          expect(next.includes("later_inputs.benchmark_comparison")).toBe(flag);
+          if (flag) {
+            expect(text).toContain("maximum possible disagreements");
+            expect(next).toContain("maximum possible disagreements");
+          }
+          outputs.push({ text, next });
+          if (process.env.ASKRIGOR_PRINT_BENCHMARK_GUIDANCE === "1") console.log("BENCHMARK_PRINT " + JSON.stringify({ plain, style, source, flag, text, next }));
+        }
+        // Only the appended comparison advice changes: the non-benchmark plan and its next step must be retained.
+        expect(outputs[1]!.text.startsWith(outputs[0]!.text + " ")).toBe(true);
+        expect(outputs[1]!.next.startsWith(outputs[0]!.next + " ")).toBe(true);
+      }
+    }
+  });
   it.each(["/mcp", "/mcp/claude"] as const)("teaches the outside-health video input before the first planned reading on %s", async (surface) => {
     const { service, connect } = await start();
     await service.acceptFreeContributor("auth0|person", agreement);
