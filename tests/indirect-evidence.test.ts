@@ -164,12 +164,12 @@ describe("AskRigor's own planning call with it", () => {
       let lane = "research";
       const { planner } = apiPlanner({ reply: () => ({ ...REPLY, lane, tasks: [{ ...REPLY.tasks[0]!, kind: "full_text" }] }) });
       for (const rules of COMBINATIONS.filter((rules) => rules !== newest)) await planner.plan({ ...SOURCE, ...rules }, "account-a");
-      expect(await planner.lane(SOURCE.asked, "account-a")).toBe("research");
+      expect(await planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("research");
       lane = "light";
       await planner.plan({ ...SOURCE, ...newest }, "account-a");
-      expect(await planner.lane(SOURCE.asked, "account-a")).toBe("light");
       expect(await planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("light");
-      expect(await planner.lane(SOURCE.asked, "account-b")).toBeUndefined();
+      expect(await planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("light");
+      expect(await planner.lane(SOURCE.asked, "account-b", SOURCE.researchTarget)).toBeUndefined();
     }
   });
 });

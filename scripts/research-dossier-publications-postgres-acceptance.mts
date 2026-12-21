@@ -156,7 +156,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     checks.push("migration_0040_applied_and_safe_to_run_again");
 
     // No role reads or writes a table; the reader reads only the two views; each function goes to exactly one role.
-    for (const table of ["research_dossier_public_notices", "research_dossier_publications",
+    for (const table of ["research_dossier_owner_accounts", "research_dossier_public_notices", "research_dossier_publications",
       "research_dossier_public_versions", "research_dossier_public_events", "research_dossier_public_generation"]) {
       for (const [pool, role] of [[access, "ACCESS"], [reviewPool, "REVIEW"], [readerPool, "READER"]] as const) {
         await expectDenied(() => pool.query(`SELECT * FROM ${SCHEMA}.${table}`), `${role}_READS_${table.toUpperCase()}`);
@@ -171,6 +171,9 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const executes = async (role: string, signature: string) => (await admin.query<{ allowed: boolean }>(
       "SELECT has_function_privilege($1, $2, 'EXECUTE') AS allowed", [role, `${SCHEMA}.${signature}`])).rows[0]!.allowed;
     const grants: Record<string, string> = {
+      "inspect_own_research_dossier(text, text, integer)": "askrigor_research_access",
+      "publish_own_research_dossier(text, uuid, jsonb, text[], text, text[], timestamptz, text)": "askrigor_research_access",
+      "submit_research_dossier_publication(text, uuid, jsonb, text[], text, text[], timestamptz, text)": "none",
       "publish_research_dossier_version(text, uuid, jsonb, text[], text, text[], timestamptz)":
         "askrigor_research_access",
       "research_dossier_conflict_candidates(text, uuid, text, integer, integer)": "askrigor_research_access",
@@ -321,6 +324,57 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       "PUBLISHED_WITHOUT_A_COVERING_NOTICE");
     assert((await pages.listShown({ limit: 10 })).length === 0, "PAGE_SHOWS_WITHOUT_A_COVERING_NOTICE");
     checks.push("nothing_published_while_no_notice_covers_public_dossiers");
+
+    // The independent owner path cannot reclassify v6, publish an ordinary or unrelated
+    // account's work, approve changed content, or skip public safety checks.
+    const owner = await account("explicit-owner");
+    const ownKey = owner.accountKey;
+    const ownVersion = await save(ownKey, "explicit", "explicit-v1", null, (p) => {
+      p.topic.key = "explicit-only";
+      p.topic.name = "Explicit owner fixture";
+      p.value.confidence = "moderate";
+    });
+    const ownRead = (await dossiers.readVersion(ownKey, ownVersion))!;
+    const ownInput = await copy(ownKey, ownVersion);
+    const ownSha = ownRead.payloadSha256!;
+    const readOwn = (key: string) => publisher.inspectOwn(key, ownRead.dossierNumber, 1);
+    assert(await readOwn(ownKey) === null && (await publisher.publishOwn(ownInput, ownSha)).outcome === "account_refused",
+      "OWNER_NOT_ALLOWLISTED");
+    await expectDenied(() => access.query(`INSERT INTO ${SCHEMA}.research_dossier_owner_accounts VALUES ($1)`, [ownKey]),
+      "ACCESS_CAN_ENROL_OWNER");
+    await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_owner_accounts VALUES ($1)`, [ownKey]);
+    assert((await readOwn(ownKey))?.digest === ownSha && await readOwn(first.accountKey) === null, "OWNER_INSPECTION");
+    assert((await publisher.publish(ownInput)).outcome === "account_refused", "AUTOMATIC_OWNER_PUBLICATION");
+    assert((await publisher.publishOwn(ownInput, hex("changed"))).outcome === "version_refused", "OWNER_SHA");
+    assert((await publisher.publishOwn({ ...ownInput, versionId: v1 }, ownSha)).outcome === "version_refused", "OWNER_SCOPE");
+    assert((await publisher.publishOwn({ ...ownInput, payload: {} }, ownSha)).outcome === "payload_refused", "OWNER_CONTENT");
+    for (const field of ["privacy", "living", "undeclared", "sizes"]) {
+      const target = await save(ownKey, field, "owner-" + field, null, (p) => {
+        if (field === "privacy") delete p.stamp.privacy_reading;
+        if (field === "living") p.names_living_people = true;
+        if (field === "undeclared") delete p.names_living_people;
+        if (field === "sizes") {
+          p.results[0].comparator = "placebo";
+          p.results[0].figure = { kind: "value", value: 1, unit: "days" };
+          delete p.results[0].group_sizes;
+        }
+      });
+      const attempt = await publisher.publishOwn(await copy(ownKey, target), digest(savedPayloads.get(target)));
+      assert(attempt.outcome === (field === "sizes" ? "payload_refused" : "version_refused"), "OWNER_" + field);
+    }
+    const owned = await publisher.publishOwn(ownInput, ownSha);
+    assert(owned.outcome === "published" && owned.state === "shown", "OWNER_PUBLISH");
+    assert((await publisher.publishOwn(ownInput, ownSha)).outcome === "replayed", "OWNER_REPLAY");
+    const ownerPage = await pages.listShown({ topicKeys: ["explicit-only"], limit: 5 });
+    assert(ownerPage.length === 1 && ownerPage[0]!.accepted && !JSON.stringify(ownerPage).includes(ownRead.dossierNumber),
+      "OWNER_PUBLIC_PAGE");
+    await save(ownKey, "explicit", "explicit-v2", ownVersion);
+    assert(await readOwn(ownKey) === null && (await publisher.publishOwn(ownInput, ownSha)).outcome === "version_refused",
+      "OWNER_STALE_REPLAY");
+    assert((await publisher.publish(await copy(first.accountKey, v1))).outcome === "account_refused", "V6_STILL_PRIVATE");
+    await review.decide({ publicNumber: owned.publicNumber, versionNumber: 1, decision: "take_down",
+      reason: "End of fixture", at: AT });
+    checks.push("only_the_designated_owners_exact_current_dossier_publishes_under_explicit_review");
 
     // Here only, v6 stands in for the notice v7 that the release would add.
     await admin.query(`INSERT INTO ${SCHEMA}.research_dossier_public_notices (notice_version, added_at) VALUES ($1, $2)`,

@@ -1,3 +1,5 @@
+import { ownerDossierAction } from "./findings/dossier-publication.js";
+import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -28,6 +30,7 @@ import {
   researchFrontierContributionSchema,
   topicLinkContributionSchema,
   researchSteeringSchema,
+  type OwnerDossierPublisher,
   type CanonicalIdentityReader,
   type ResearchAccessView,
   type ResearchMenuChoice,
@@ -92,6 +95,7 @@ import {
   ANSWER_REVIEW_ASKED,
   ASKED_LIMIT,
   ASKED_REQUEST,
+  ATLAS_SAVE_ROUTE_REQUEST,
   COULD_CHANGE,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
@@ -164,7 +168,7 @@ import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLA
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { openWorkFor, planWork } from "./open-work.js";
-import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
+import { FULL_RESEARCH_PENDING_REQUEST, evidenceSaveRequested, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlanAdditionsTrial, ownAiPlannerTrial, researchTrialState,
   researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
@@ -242,6 +246,8 @@ export const manageResearchAccessInputSchema = z.object({
     // Owner answers 413a and 412a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
     // test window for the research switches.
     "set_research_trial",
+    "inspect_own_dossier",
+    "publish_own_dossier",
   ]),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
   plainAnswer: plainAnswerInputSchema.optional()
@@ -337,6 +343,7 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  owner_dossier: z.record(z.string(), z.unknown()).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -736,6 +743,10 @@ export interface GeminiLinks {
 }
 
 export interface ResearchContributorToolOptions {
+  /** The connected surface can actually run the separate Atlas review actions. */
+  atlasReviewAvailable?: boolean;
+  ownerDossiers?: OwnerDossierPublisher;
+  ownerConflictReader?: () => DossierConflictReader;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -877,6 +888,7 @@ export interface PlainAnswerOptions {
    * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
+    requiresResearch?: boolean;
     ownAiDigest?: string; ownAiAdditions?: string;
     hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
@@ -909,6 +921,34 @@ const DETAILED_CORRECTION_REPORT_GUIDANCE = "When a recheck confirms an AskRigor
   `show the deidentified report and its details in your reply and ask them directly: "${CORRECTION_REPORT_OFFER}" ` +
   "Wait for their yes to that report before calling submit_lesson_candidate with it. " +
   CORRECTION_REPORT_RECEIPT_GUIDANCE + " " + BUG_REPORT_MECHANISM;
+
+export function findingsReviewAccess(extra: ResearchOperationExtra | undefined,
+  options: Pick<ResearchContributorToolOptions, "allowedReviewerSubjects" | "additionalFindingsReviewerSubjects">) {
+  const primary = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+  const findingsOnly = !primary.subjectAllowed &&
+    ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+  const subjectAllowed = primary.subjectAllowed || findingsOnly;
+  return { hasScope: primary.hasScope, subjectAllowed, authorized: primary.hasScope && subjectAllowed,
+    ...(findingsOnly ? { findingsOnly: true as const } : {}) };
+}
+
+// Only the assistant sees the owner's instruction. The server cannot infer it from identity or a save.
+export function ownerAtlasSaveGuidance(card?: string, dossiers = false): string {
+  return "If the owner explicitly asks to save these findings to the Atlas, that request is their review. " +
+    "This includes “save it” in context, even after an automatic save. Do not ask for the same approval again. " +
+    "Without that request, leave the review alone. Use review_research_contribution with inspect_finding for " +
+    `each requested item on ${card ?? "this answer's exact card"}. Match it to what the owner reviewed. ` +
+    "For each matching, undecided item that passed, use accept_finding with its cardSha256 and item number. " +
+    "Keep leads as leads. Stop on changed content, privacy holds or checks needing separate confirmation. " +
+    "Verify the recorded decision and the public page before reporting publication. A queued write is pending. " +
+    "Report the supporting dossier's visibility separately. " +
+    (dossiers ? "The same explicit Atlas save includes the full deidentified dossier. Keep the publication fields " +
+      "when saving it. Use manage_research_access action inspect_own_dossier with later_inputs.ownerDossier " +
+      "{number: the exact ARD number, version: the saved version}. Check the preview against this research. Only " +
+      "on that explicit instruction and an exact match, use publish_own_dossier with the same object plus sha256 " +
+      "from inspection and decision: publish_reviewed. Verify the public page. A missing or held dossier is not " +
+      "published. Never publish a background save on its own." : "");
+}
 
 export const FINDINGS_SAVE_ON = "Findings-card saving is on for this dev account.";
 export const FINDINGS_SAVE_OFF = "Findings-card saving is off for this dev account; its final check still checks " +
@@ -1379,6 +1419,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return accessError("invalid_request",
         "later_inputs.pauseMinutes goes only with action pause_research_planner, which needs it.");
     }
+    if ((input.action === "inspect_own_dossier" || input.action === "publish_own_dossier") !==
+      (input.ownerDossier !== undefined)) {
+      return accessError("invalid_request", "Use later_inputs.ownerDossier only with its own inspection or publication action.");
+    }
     if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
       return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
     }
@@ -1440,6 +1484,27 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     }
     try {
       const parsed = manageResearchAccessRuntimeInputSchema.parse(input);
+      if (parsed.action === "inspect_own_dossier" || parsed.action === "publish_own_dossier") {
+        const unavailable = () => accessError("invalid_request",
+          "This account cannot use that dossier version or decision. Check the saved version and inspect it before publishing.");
+        // switch: developer-findings-review, public-dossiers
+        if (!options.ownerDossiers || !options.atlasReviewAvailable || extra?.surface === "action" ||
+          !findingsReviewAccess(extra, options).authorized || !parsed.ownerDossier ||
+          Object.keys(parsed).some((k) => !["action", "ownerDossier", "tool_list_version"].includes(k))) return unavailable();
+        const active = await researchUseAccount(extra, options.service);
+        if (!active || active.mode !== "FREE_CONTRIBUTOR" || !active.findingsSave ||
+          // switch: developer-findings-review, findings-save-off
+          !isDevAccount(active.accountKey, options.devAccountKeys?.() ?? new Set())) return unavailable();
+        try {
+          const result = await ownerDossierAction(options.ownerDossiers, active.accountKey, parsed.action,
+            parsed.ownerDossier, options.ownerConflictReader?.());
+          if (!result) return unavailable();
+          return { content: [{ type: "text", text: JSON.stringify(result) }],
+            structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: true, owner_dossier: result }) };
+        } catch {
+          return accessError("invalid_request", "Dossier status unconfirmed. Inspect this exact version before retrying.");
+        }
+      }
       if ((parsed.action === "share_answer") !== (parsed.sharedAnswer !== undefined)) {
         return accessError(
           "invalid_request",
@@ -1624,7 +1689,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health);
+          health, evidenceSaveRequested(parsed.asked, parsed.atlas_save_request));
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1655,7 +1720,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         return await planResearchAction(options.service, auth.subject,
           paused ? withoutLane(parsed.researchMenu!) : parsed.researchMenu!, options.plainAnswer,
           options.menuDigestSecret?.(), devAccount, learning, options.researchDossiers === true, findingsSaveOff(parsed),
-          options.publicDossiers === true,
+          // switch: public-dossiers, developer-findings-review
+          options.publicDossiers === true || (options.ownerDossiers !== undefined && devAccount &&
+            extra?.surface !== "action" && findingsReviewAccess(extra, options).authorized),
           options.findingsLedger?.(devAccount) === true, isChatGptCall(extra),
           options.claimAccounting?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
@@ -1807,7 +1874,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // inspect is as with the call off, and says nothing of the pause, so the person's AI is not told of a test.
       const ownAi = plain !== undefined && plannerTrialArm(options, accountKey, devAccount) === "own_ai";
       const planned = plain !== undefined && !ownAi && activePlanner(options, accountKey, devAccount) !== undefined;
-      const askedRequest = ownAi && additionsWindowOpen(options, accountKey, devAccount)
+      const askedForPlan = ownAi && additionsWindowOpen(options, accountKey, devAccount)
         ? "Tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
           "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
           "give later_inputs.asked with only their messages about this question from this conversation, word for " +
@@ -1815,6 +1882,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : planned ? ASKED_REQUEST : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
         : undefined;
+      const askedRequest = askedForPlan === undefined ? undefined : ownAi
+        ? `${askedForPlan} ${ATLAS_SAVE_ROUTE_REQUEST}` : askedForPlan;
       // Owner answer 482c: whether the research target touches health or safety, asked with the plain answer.
       const healthRequest = plain !== undefined && options.healthDeclaration?.(accountKey, devAccount) === true
         ? HEALTH_QUESTION_REQUEST : undefined;
@@ -1857,18 +1926,19 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
-      const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
-      const findingsOnly = !primaryGates.subjectAllowed &&
-        ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
-      const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || findingsOnly };
+      const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
-        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed,
-          ...(findingsOnly ? { findingsOnly: true as const } : {}) } : undefined;
+        (devAccount || gates.subjectAllowed) ? gates : undefined;
+      // switch: developer-findings-review
+      const saveGuidance = options.atlasReviewAvailable && reviewAccess?.authorized && devAccount &&
+        access.mode === "FREE_CONTRIBUTOR" && settings?.findingsSave && extra?.surface !== "action"
+        ? ownerAtlasSaveGuidance(undefined, options.ownerDossiers !== undefined) : undefined;
       const roleMessage = reviewAccess === undefined ? "" :
-        // switch: developer-findings-review
-        (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
-        (reviewAccess.authorized ? findingsOnly
+        (saveGuidance !== undefined ? " Developer account recognized. " :
+          // switch: developer-findings-review
+          devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
+        (reviewAccess.authorized ? reviewAccess.findingsOnly
           ? "Atlas findings-review authorization is ready; other owner-only actions remain unavailable."
           : "Owner-review authorization is ready." :
           "Owner review is unavailable: " +
@@ -1903,7 +1973,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
-            roleMessage +
+            roleMessage + (saveGuidance === undefined ? "" : ` ${saveGuidance}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
@@ -1927,7 +1997,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, referenceGuidance]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
@@ -2132,6 +2202,7 @@ async function registerPlainAnswer(
   // Owner answer 482c, on an account that has it: whether the research target touches health or safety, as the AI
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
+  atlasSaveRequested = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2147,10 +2218,11 @@ async function registerPlainAnswer(
     if (earlier >= 0) problems.push(`plainAnswer.claims[${index}] repeats plainAnswer.claims[${earlier}]: give each claim once.`);
   });
   if (problems.length > 0) return rejectedPlainAnswer(problems);
+  const requiresResearch = fullResearch || atlasSaveRequested;
   const ownAi = trial?.arm === "own_ai";
   const plannerRules = { accounting, indirect: trial?.indirect === true, sameDepth };
   // The submission repeats the inputs registered before the AI screened. No plan or input text is stored here.
-  const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules, [plainAnswer, personWords, trial.latest, framing]) : undefined;
+  const ownAiDigest = ownAi ? ownAiPlanningDigest(plannerRules, [plainAnswer, personWords, trial.latest, framing, requiresResearch]) : undefined;
   let callerPlan: ResearchPlan | undefined;
   let callerFallback = false;
   if (ownAi && trial.submission !== undefined) {
@@ -2166,7 +2238,7 @@ async function registerPlainAnswer(
     } else {
       const checked = checkedOwnAiPlan(submitted.data, personWords !== undefined, accounting ? plainAnswer.claims : undefined);
       if ("problems" in checked) return ownAiRepair(checked.problems);
-      callerPlan = checked.plan;
+      callerPlan = requiresResearch && checked.plan.lane === "light" ? { ...checked.plan, lane: "research" } : checked.plan;
     }
   }
   const namedVideos = personWords === undefined ? [] : namedVideoIdsIn(personWords).slice(0, NAMED_VIDEOS_SIGNED);
@@ -2179,6 +2251,7 @@ async function registerPlainAnswer(
     target: researchTargetDigest(plainAnswer.researchTarget),
     ...(personWords === undefined ? {} : { asked: "1" }),
     ...(fullResearch ? { fr: "1" } : {}),
+    ...(atlasSaveRequested ? { rr: "1" } : {}),
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
@@ -2255,7 +2328,7 @@ async function registerPlainAnswer(
   }
   const planned = callerMenu ?? (planning === undefined ? undefined
     : await plannedResearch(planning, plainAnswer, framing, receipt, account.accountKey, menuHistory, accounting,
-      trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined));
+      trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined, requiresResearch));
   const plannerTrial = !ownAi ? controlMeasurement === undefined ? undefined : {
     source: "askrigor_planning_call" as const,
     status: controlMeasurement.planning.status === "planned" ? "accepted" as const : "skipped" as const,
@@ -2659,6 +2732,7 @@ async function plannedResearch(
   menuHistory: readonly MenuHistoryEntry[] = [],
   accounting = false,
   observe?: (call: ResearchPlannerCall) => void,
+  requiresResearch = false,
 ): Promise<PlannedMenu | PlannedAside | PlannedFirstLook | { reason: PlannerNotUsedReason } | undefined> {
   // Whatever the planner does (a throw before its promise, a rejection, a promise that never settles), the
   // registration goes on: the planner's own timeout is at most 120 seconds, and this wait ends a little after it.
@@ -2666,6 +2740,7 @@ async function plannedResearch(
   const call = await Promise.race([
     Promise.resolve().then(() => planning.planner.plan({ asked: planning.asked,
       researchTarget: plainAnswer.researchTarget, quickAnswer: plainAnswer.text, claims: plainAnswer.claims, framing,
+      ...(requiresResearch ? { requiresResearch: true } : {}),
       ...(menuHistory.length === 0 ? {} : { menuHistory }),
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),
       ...(accounting ? { accounting: true } : {}),
@@ -2681,7 +2756,12 @@ async function plannedResearch(
   if (call.planning.status === "skipped") {
     return call.planning.reason === "off" ? undefined : { reason: call.planning.reason };
   }
-  return plannedMenu(call.planning.plan, plainAnswer, receipt, accounting, planning.asked !== undefined,
+  const plan = call.planning.plan;
+  if (requiresResearch && (plan.lane === "aside" || (plan.lane === "first_look" && !plan.firstLook?.urgentNow))) {
+    return { reason: "unreadable" };
+  }
+  return plannedMenu(requiresResearch && plan.lane === "light" ? { ...plan, lane: "research" } : plan,
+    plainAnswer, receipt, accounting, planning.asked !== undefined,
     planning.latest === undefined ? undefined : planning.markSecret, planning.firstLook === true);
 }
 
@@ -2943,6 +3023,8 @@ async function planResearchAction(
   if (learning !== undefined && learningNow === undefined) plan = withoutLane(plan);
   const accountKey = service.accountKeyForSubject(subject);
   const read = plan.plain_answer_receipt === undefined ? undefined : plain?.read?.(plan.plain_answer_receipt, accountKey);
+  // Even a fallback/caller-supplied menu cannot turn an explicitly requested checked save into a lookup.
+  if (read?.requiresResearch === true && read.target === researchTargetDigest(plan.research_target)) plan = withoutLane(plan);
   const problems: string[] = [];
   if (plan.plain_answer_receipt !== undefined && read === undefined) {
     problems.push("later_inputs.researchMenu.plain_answer_receipt is not a current plain-answer receipt of this " +

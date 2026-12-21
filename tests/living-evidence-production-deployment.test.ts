@@ -978,7 +978,7 @@ describe("production living-evidence deployment", () => {
       "list_research_record", "read_research_record_steps", "delete_research_record",
     ]);
     expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid)");
-    expect(granted(access)).toHaveLength(32);
+    expect(granted(access)).toHaveLength(34);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
@@ -1109,8 +1109,8 @@ describe("production living-evidence deployment", () => {
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
     // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(36);
-    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(32);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(38);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(34);
     expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
@@ -1324,6 +1324,7 @@ describe("production living-evidence deployment", () => {
       "append_research_dossier_version(text, text, text, text, text, jsonb, text, integer, jsonb, uuid, uuid, timestamptz)",
       "latest_research_dossier_version(text, text)",
       "read_research_dossier_version(text, uuid)",
+      "inspect_own_research_dossier(text, text, integer)",
     ]);
     // Erasure by the forgotten research thread's key alone, never by a card number (Codex's review, 1).
     expect(signatures(review)).toEqual(["erase_research_dossiers(text, timestamptz)"]);

@@ -263,6 +263,10 @@ describe("a research dossier's record and its checks", () => {
     const replay = (await saveResearchDossier(store, request()))!.disposition;
     expect(replay.status).toBe("duplicate");
     expect(researchDossierLine(replay)).toContain("it is not public.");
+    const reviewerLine = researchDossierLine(replay, "reviewer");
+    expect(reviewerLine).toContain("privately");
+    expect(reviewerLine).toContain("it is not public.");
+    expect(reviewerLine).not.toContain("owner to review");
     expect(researchDossierLine({
       ...replay, publication: { status: "not_published", reason: "not_publishable" },
     })).toContain("it is not public.");
