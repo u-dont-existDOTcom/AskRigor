@@ -1626,6 +1626,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
+          // switch: relevant-instructions
           health, devAccount && options.relevantInstructions === true);
       }
       if (parsed.action === "set_research_steering") {
