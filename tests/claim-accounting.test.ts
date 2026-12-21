@@ -590,15 +590,15 @@ describe("AskRigor's own planning call with the claims' rule (owner answer 413a)
     const made = apiPlanner({ now: () => at, reply: () => ({ ...REPLY, lane,
       tasks: lane === "light" ? [{ ...REPLY.tasks[0]!, kind: "full_text" }] : REPLY.tasks }) });
     await made.planner.plan({ ...SOURCE, accounting: true }, "account-a");
-    expect(await made.planner.lane(SOURCE.asked, "account-a")).toBe("light");
+    expect(await made.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("light");
     // The same words planned under the other rubric, in the same millisecond: the newer registration's lane.
     lane = "research";
     await made.planner.plan(SOURCE, "account-a");
-    expect(await made.planner.lane(SOURCE.asked, "account-a")).toBe("research");
+    expect(await made.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("research");
     expect(await made.planner.lane(SOURCE.asked, "account-a", TARGET)).toBe("research");
     // When the newer plan's hour is over and the older one's too, no lane.
     at += 61 * 60 * 1_000;
-    expect(await made.planner.lane(SOURCE.asked, "account-a")).toBeUndefined();
+    expect(await made.planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBeUndefined();
     expect(made.bodies).toHaveLength(2);
   });
 });

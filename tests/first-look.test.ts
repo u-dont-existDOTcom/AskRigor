@@ -230,6 +230,14 @@ describe("the reply read as a first look only under its guard (owner answer 457)
     }
   });
 
+  it("keeps an urgent first look even for explicitly required research, but does not substitute a nonurgent first look", () => {
+    expect(researchPlanOf(look({ ...DRAFT, urgent_now: true }), 1, KEY, false, true, undefined, SEARCHED, true))
+      .toMatchObject({ lane: "first_look", firstLook: { urgentNow: true, questions: [] } });
+    expect(researchPlanOf(FIRST_LOOK_REPLY, 1, KEY, false, true, undefined, SEARCHED, true)).toBeUndefined();
+    expect(researchPlanOf(look(DRAFT, { tasks: [TASK] }), 1, KEY, false, true, undefined, SEARCHED, true))
+      .toMatchObject({ lane: "research" });
+  });
+
   it("reads any other first_look reply as research, which a reply with no task is not", () => {
     const tooMany = Array.from({ length: FIRST_LOOK_LIMITS.dangerSigns + 1 }, (_, index) =>
       ({ sign: `Sign ${index + 1}`, how_soon: "today", where: "their doctor" }));
@@ -364,8 +372,8 @@ describe("AskRigor's own planning call with the first-look rule", () => {
     expect(await planner.plan(answered, "account-a")).toMatchObject({ cached: false,
       planning: { plan: { lane: "research" } } });
     expect(bodies).toHaveLength(2);
-    // The final check finds the lane of each plan: the first look's words, and the newest plan for the research target.
-    expect(await planner.lane(SOURCE.asked, "account-a")).toBe("first_look");
+    // The final check always finds the newest plan for the exact research target.
+    expect(await planner.lane(SOURCE.asked, "account-a", SOURCE.researchTarget)).toBe("research");
     expect(await planner.lane(undefined, "account-a", SOURCE.researchTarget)).toBe("research");
     // A plan made without the rule is another plan: the cache never serves one for the other.
     expect((await planner.plan(SOURCE, "account-a")).cached).toBe(false);
