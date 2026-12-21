@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import type { ResearchPrivacy } from "@askrigor/evidence-repository";
 
 import { atlasRouteOf } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/pages.js";
@@ -332,4 +333,117 @@ it("sets the failed-search switch for the signed-in research account with its ow
   expect(saved.headers.get("location")).toBe("/atlas/account?done=failed-searches-saved#keep-failed-searches");
   expect((await f.get("/atlas/account", cookie)).body).toContain('<option value="on" selected>On</option>');
   expect((await f.get("/atlas/account", other)).body).toContain('<option value="off" selected>Off</option>');
+});
+
+it("ties one privacy slider to the signed-in account and keeps the learning opt-out independent", async () => {
+  const levels = new Map<string, ResearchPrivacy>();
+  const f = await fixture({
+    researchPrivacy: {
+      async read(key) { return levels.get(key) ?? "balanced"; },
+      async write(key, level) { levels.set(key, level); return true; },
+    },
+    conversationLearning: {
+      async read() { return false; },
+      async write() { throw new Error("privacy change cannot enable learning"); },
+    },
+  });
+  const path = "/atlas/account/research-privacy";
+  expect((await f.get("/atlas/account")).body).not.toContain(path);
+  const cookie = await f.signIn();
+  const other = await f.signIn(OTHER_SUBJECT);
+  const account = (await f.get("/atlas/account", cookie)).body;
+  expect(account.match(/type="range"/gu)).toHaveLength(1);
+  expect(account).toContain('<label for="privacy-level">Privacy level</label>');
+  expect(account).toContain('id="privacy-level" name="level" min="1" max="3" step="1" value="2"');
+  expect(account).toContain('aria-describedby="privacy-labels privacy-learning"');
+  expect(account).toContain('id="privacy-labels"><span>1 Minimal</span><span>2 Balanced</span><span>3 Personalized</span>');
+  expect(account).toContain("Turning conversation learning off stops both at every level.");
+  const csrf = tokenFor(account, path);
+  const unrelated = tokenFor(account, "/atlas/account/conversation-learning");
+  expect((await f.post(path, { csrf, level: "3" }, { cookie: other })).status).toBe(403);
+  expect((await f.post(path, { csrf: unrelated, level: "3" }, { cookie })).status).toBe(403);
+  expect((await f.post(path, { csrf, level: "3" }, { cookie, origin: "https://other.example" })).status).toBe(403);
+  for (const level of ["", "0", "4", "2.0", "minimal"]) {
+    expect((await f.post(path, { csrf, level }, { cookie })).status).toBe(400);
+  }
+  for (const [name, status] of [["level", 400], ["csrf", 403]] as const) {
+    const body = new URLSearchParams({ csrf, level: "2" });
+    body.append(name, name === "level" ? "1" : csrf);
+    expect((await fetch(f.base + path, {
+      method: "POST", headers: { origin: f.base, cookie }, body, redirect: "manual",
+    })).status).toBe(status);
+  }
+  expect(levels.size).toBe(0);
+  for (const [level, name] of [["1", "Minimal"], ["3", "Personalized"], ["2", "Balanced"]] as const) {
+    const saved = await f.post(path, { csrf, level }, { cookie });
+    expect(saved.status).toBe(303);
+    expect(saved.headers.get("location")).toBe("/atlas/account?done=research-privacy-saved#research-privacy");
+    const after = (await f.get("/atlas/account", cookie)).body;
+    expect(after).toContain(`Saved level: <strong>${name}</strong>`);
+    expect(after).toContain(`step="1" value="${level}"`);
+    expect(after).toContain("Turn on conversation learning");
+    expect((await f.get("/atlas/account", other)).body).toContain("Saved level: <strong>Balanced</strong>");
+  }
+});
+
+it("offers no slider for missing or unreadable research privacy settings", async () => {
+  const f = await fixture({ researchPrivacy: {
+    async read() { return undefined; }, async write() { return false; },
+  } });
+  expect((await f.get("/atlas/account", await f.signIn())).body).not.toContain('id="privacy-level"');
+  const unavailable = await fixture({ researchPrivacy: {
+    async read() { throw new Error("unavailable"); }, async write() { return false; },
+  } });
+  const account = await unavailable.get("/atlas/account", await unavailable.signIn());
+  expect(account.body).toContain("read your privacy level. Reload this page to try again.");
+  expect(account.body).not.toContain('action="/atlas/account/research-privacy"');
+});
+
+it("lets a signed-in reader stop and resume conversation learning separately from logging", async () => {
+  const preferences = new Map<string, boolean>();
+  const f = await fixture({
+    conversationLearning: {
+      async read(key) { return preferences.get(key) ?? true; },
+      async write(key, enabled) { preferences.set(key, enabled); return true; },
+    },
+    failedSearches: {
+      async read() { return false; },
+      async write() { throw new Error("unexpected failed-search change"); },
+    },
+  });
+  const path = "/atlas/account/conversation-learning";
+  expect((await f.get("/atlas/account")).body).not.toContain(path);
+  const cookie = await f.signIn();
+  const other = await f.signIn(OTHER_SUBJECT);
+  const account = (await f.get("/atlas/account", cookie)).body;
+  const csrf = tokenFor(account, path);
+  expect(account).toContain("These counts contain no chat text or account ID.");
+  expect(account).toContain("Minimal keeps counts only.");
+  expect(account).toContain('name="keep" value="off">Turn off conversation learning</button>');
+  expect((await f.post(path, { csrf, keep: "off" }, { cookie: other })).status).toBe(403);
+  expect((await f.post(path, { csrf: tokenFor(account, "/atlas/account/keep-failed-searches"), keep: "off" }, { cookie })).status).toBe(403);
+  expect((await f.post(path, { csrf, keep: "yes" }, { cookie })).status).toBe(400);
+  expect((await f.post(path, { csrf, keep: "off" }, { cookie, origin: "https://other.example" })).status).toBe(403);
+  expect(preferences.size).toBe(0);
+  const saved = await f.post(path, { csrf, keep: "off" }, { cookie });
+  expect(saved.status).toBe(303);
+  expect(saved.headers.get("location")).toBe("/atlas/account?done=conversation-learning-saved#conversation-learning");
+  const off = (await f.get("/atlas/account", cookie)).body;
+  expect(off).toContain('name="keep" value="on">Turn on conversation learning</button>');
+  expect((await f.get("/atlas/account", other)).body).toContain("Turn off conversation learning");
+  expect((await f.post(path, { csrf: tokenFor(off, path), keep: "on" }, { cookie })).status).toBe(303);
+  expect((await f.get("/atlas/account", cookie)).body).toContain("Turn off conversation learning");
+});
+
+it("hides the control for an ineligible account and distinguishes a read failure from Off", async () => {
+  const f = await fixture({
+    conversationLearning: { async read() { return undefined; }, async write() { return false; } },
+  });
+  expect((await f.get("/atlas/account", await f.signIn())).body).not.toContain("conversation-learning");
+  const unavailable = await fixture({
+    conversationLearning: { async read() { throw new Error("unavailable"); }, async write() { return false; } },
+  });
+  const account = await unavailable.get("/atlas/account", await unavailable.signIn());
+  expect(account.body).toContain("read this setting. Reload this page to try again.");
+  expect(account.body).not.toContain('action="/atlas/account/conversation-learning"');
 });

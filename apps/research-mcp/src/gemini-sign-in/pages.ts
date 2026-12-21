@@ -1,4 +1,4 @@
-import { FAILED_SEARCHES_CHOICE_NOT_SAVED } from "../account-terms/decision.js";
+import { NOTICE_PREFERENCES_NOT_SAVED } from "../account-terms/decision.js";
 import { NOTHING_RECORDED, freeUseNoticePage } from "../account-terms/pages.js";
 import { escapeHtml } from "../atlas/page-guard.js";
 
@@ -45,10 +45,11 @@ export const NOTICE_STEP_AFTER = "Either answer goes on to that choice. If you d
  * this interaction's notice form token and the version shown to the notice step. changed: shown again because the
  * notice changed while the page was open.
  */
-export function noticeStepPage(input: { uid: string; formToken: string; noticeVersion: string; changed?: boolean }): string {
+export function noticeStepPage(input: { uid: string; formToken: string; noticeVersion: string; changed?: boolean; learningOff?: boolean }): string {
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   return freeUseNoticePage({
     action: noticeStepPath(input.uid),
+    learningOff: input.learningOff,
     fields: [["form_token", input.formToken]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
@@ -85,7 +86,7 @@ export function consentPage(input: { uid: string; formToken: string; notice?: Co
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   const action = `/oauth/gemini/interaction/${input.uid}`;
   const note = input.notice === undefined ? "" : `<p class="note">${escapeHtml(CONSENT_NOTICE_NOTES[input.notice])}</p>\n`;
-  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p class="note">${escapeHtml(FAILED_SEARCHES_CHOICE_NOT_SAVED)}</p>\n` : "";
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p class="note">${escapeHtml(NOTICE_PREFERENCES_NOT_SAVED)}</p>\n` : "";
   return page("Connect Google Gemini to AskRigor", `<h1>Connect Google Gemini to AskRigor?</h1>
 ${note}${checkboxWarning}<p>Google Gemini is asking to run AskRigor research as you, with the AskRigor account you just signed in to.</p>
 <ul>

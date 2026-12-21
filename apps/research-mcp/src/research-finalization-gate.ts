@@ -85,6 +85,7 @@ import {
   ROUND_TOKEN_MAX_CHARACTERS,
   readCheckRound,
   roundBinding,
+  skipFollowUpOnRetry,
   stoppedCheckBugReport,
   turnPassedBefore,
   type CheckStep
@@ -1390,13 +1391,21 @@ function stoppedReport(outcome: Extract<ReturnType<typeof advanceCheckRound>, { 
     ...(bug_report === undefined ? {} : { bug_report }) };
 }
 
-function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[]): FinalizeResearchOutput {
+function invalidFinalizeResearchInput(error: z.ZodError, options: FinalizeResearchOptions, notes: string[],
+  raw: unknown): FinalizeResearchOutput {
   const fields = [...new Set(error.issues.map(({ path }) => path[0]).filter((field) => typeof field === "string"))];
   const message = fields.length === 0
     ? "The final check needs a call object with answer_draft and research_target."
     : `The final check needs usable ${fields.join(" and ")}: answer_draft is the answer to check; research_target is the question the research answered.`;
+  const prior = raw !== null && typeof raw === "object" && "round_token" in raw ? raw.round_token : undefined;
+  const retry = options.secret === undefined ? undefined : skipFollowUpOnRetry(prior, {
+    secret: options.secret, now: options.now?.() ?? new Date(), skipFollowUp: options.skipFollowUp,
+  });
+  if (retry) notes = [...notes, "Follow-up learning is off for this turn. Use this result's round_token and " +
+    "send later_inputs.follow_up = 'off' on every retry."];
   return {
     contract: FINALIZE_RESEARCH_CONTRACT, status: "not_ready", next_steps: [message],
+    ...(retry === undefined ? {} : { round_token: retry }),
     next_step_kinds: ["input_invalid"], unchecked_line: uncheckedLine(["input_invalid"]),
     ...(notes.length === 0 ? {} : { notes }),
     limits: [], caveats: [], must_report: [], receipts_verified: 0, receipts_rejected: [], answer_checked: false,
@@ -1981,6 +1990,7 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  skipFollowUp?: boolean;
   secret: string | undefined;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -2077,7 +2087,7 @@ export interface FinalizeResearchOptions {
    * HRP's core was given in this research (hrpCoreShown). `account` is the binding its plain-answer receipts sign. It
    * changes nothing else the check finds, stops or holds.
    */
-  hrpCore?: { account: string };
+  hrpCore?: { account: string; digest?: string };
   // This research's map on the connector (owner answer 143a, 2026-10-21). "offer": a paid private account, whose save
   // offer also asks, in the same sentence, to file the map, so one yes saves the card and files it; the finalization
   // receipt then signs the offer and this account. "remind": a free contributor account, whose map is filed without
@@ -2148,7 +2158,7 @@ export function finalizeResearch(
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
     { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
-  if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
+  if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes, rawInput);
   const input = parsed.data;
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
@@ -5313,6 +5323,7 @@ export function finalizeResearch(
     checkSteps,
     {
       ...roundOptions,
+      skipFollowUp: options.skipFollowUp,
       call: callRound,
       countRound: checkSteps.length > 0,
       comparison: comparison.comparison,
@@ -5561,7 +5572,7 @@ export function finalizeResearch(
   }
   // Owner answer 412a, option c: research with no receipt of HRP's core. A note about the call, never a step or a limit.
   if (options.hrpCore !== undefined && verified.some(({ kind }) => !NOT_RESEARCH_KINDS.has(kind)) &&
-      !hrpCoreShown(verified, options.hrpCore.account)) {
+      !hrpCoreShown(verified, options.hrpCore.account, options.hrpCore.digest)) {
     notes.push(checkedBy("call", HRP_CORE_NOT_SHOWN));
   }
   // Stage 1 of enforcing HRP (design-v2 of 17 Nov 2026): every problem found, admitted as a step or given as a note,
@@ -7245,8 +7256,9 @@ const NOT_RESEARCH_KINDS: ReadonlySet<ResearchReceiptKind> = new Set(["plain_ans
  * Whether a receipt passed here shows that HRP's core was given in this research (owner answer 412a, option c): this
  * account's plain answer, whose registration handed it over, or load_protocol's own receipt for it.
  */
-function hrpCoreShown(verified: readonly VerifiedReceipt[], account: string): boolean {
+function hrpCoreShown(verified: readonly VerifiedReceipt[], account: string, digest?: string): boolean {
   return verified.some(({ kind, claims }) => HRP_CORE_CLAIM.test(text(claims.hrp)) &&
+    (digest === undefined || text(claims.hrp) === digest) &&
     (kind === "protocol_core" || (kind === "plain_answer" && text(claims.acct) === account)));
 }
 

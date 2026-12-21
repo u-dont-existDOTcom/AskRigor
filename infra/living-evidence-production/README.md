@@ -1522,6 +1522,16 @@ Undo no migration: 0022 stays, with its rows; the earlier image's grant scripts
 leave the twelve grants in place, harmlessly. Nothing in a rollback deletes a
 vote or a comment.
 
+In the follow-up learning draft, either Atlas rollback also pauses automatic
+counts and suggestions on ChatGPT and Claude. The server only enables those
+writes when the Atlas pages, reader, sign-in, learning switch and privacy
+slider are configured. This startup check cannot detect a later proxy or
+sign-in outage. Account choices remain in place, including any choice saved
+at signup during the pause. When restoring Atlas, verify the signed-in
+account page and both controls through the public proxy. Automatic collection
+resumes for eligible accounts with learning on when the server restarts with
+the controls configured.
+
 When OAuth research access is active, the server omits legacy research Action
 routes so they cannot bypass the mode choice. The separately governed lesson
 Action is unaffected. Verify all 27 MCP operations: the mode, proposal, and

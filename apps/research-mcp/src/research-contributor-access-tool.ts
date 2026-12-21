@@ -1,3 +1,5 @@
+import { withinDeadline } from "./deadline.js";
+import { COUNTS_GUIDANCE, SUGGESTION_GUIDANCE, LEARNING_GUIDANCE, LEARNING_SETTINGS, MANUAL_LESSON_GUIDE } from "./conversation-learning.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -78,8 +80,7 @@ import {
 import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLAIMS_PLANNED, CLAIMS_PLANNED_AT_INSPECT,
   CLAIMS_PLANNED_LIGHT, PREMISE_CLAIMS_COUNT, accountForClaims, claimNumbers, claimsWanted, declaresNoClaim }
   from "./claim-accounting.js";
-import { HRP_CORE_ALREADY_HELD, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, HRP_CORE_LOAD_FIRST,
-  HRP_CORE_LOAD_FIRST_PLAIN, HRP_CORE_NEXT_STEP, HRP_CORE_NEXT_STEP_PLAIN,
+import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
@@ -338,6 +339,8 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  conversation_learning: z.boolean().optional(),
+  follow_up_sharing: z.enum(["off", "counts", "suggestions"]).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -737,6 +740,7 @@ export interface GeminiLinks {
 }
 
 export interface ResearchContributorToolOptions {
+  followUpSignals?: boolean;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -809,6 +813,7 @@ export interface ResearchContributorToolOptions {
    * registering the plain answer hands it over on this account. Either undefined or false: a registration is as before.
    */
   hrpCore?: () => Promise<HrpCore | undefined>;
+  relevantInstructions?: boolean;
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Whether an active account's inspect result carries the full-protocol line. */
   fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
@@ -878,6 +883,7 @@ export interface PlainAnswerOptions {
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     ownAiDigest?: string; ownAiAdditions?: string;
+    hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -1381,6 +1387,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
       return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
     }
+    if (input.action !== "inspect" && input.learn_from_conversation !== undefined) {
+      return accessError("invalid_request", "later_inputs.learn_from_conversation goes only with action inspect.");
+    }
     if (input.action !== "accept_free_contributor" && input.keepFailedSearches !== undefined) {
       return accessError("invalid_request", "later_inputs.keepFailedSearches goes only with action accept_free_contributor.");
     }
@@ -1609,6 +1618,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core, what the call says of holding it, and the result with a notice it may get.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), held: parsed.hrpCoreHeld,
+            relevantInstructions: options.relevantInstructions,
           },
           // Owner answer 416a: the closing comparison's later form, said before the research on an account that has it.
           options.closingComparison?.(accountKey, devAccount) === true,
@@ -1659,6 +1669,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
+            relevantInstructions: options.relevantInstructions,
             shown: (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
@@ -1782,6 +1793,14 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const settings = access.status === "ACTIVE" && access.mode !== null
         ? await options.service.activeAccount(auth.subject).catch(() => undefined)
         : undefined;
+      if (parsed.action === "inspect" && parsed.learn_from_conversation && settings !== undefined) {
+        return {
+          content: [{ type: "text", text: MANUAL_LESSON_GUIDE }],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+            ok: true, access, next_step: MANUAL_LESSON_GUIDE, detailedLessonReports: settings.detailedLessonReports,
+          }),
+        };
+      }
       const plain = settings !== undefined && options.plainAnswer !== undefined &&
           plainAnswerRequested(settings.mode)
         ? { note: settings.plainAnswerNote }
@@ -1789,7 +1808,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) : undefined;
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) + (options.followUpSignals
+          ? " Tell the person that automatic follow-up learning stays off when joining in chat. " +
+            "They can opt in at " + LEARNING_SETTINGS + "." : "") : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       // switch: learn-mode
@@ -1839,6 +1860,19 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? "For a regression run, set_findings_save can turn findings-card saving off before the run and back on " +
           "after it. The final check, its caveats and the answer stay the same."
         : undefined;
+      // A chat acceptance alone never enrolls the account in learning. The web control is independent.
+      const learning = options.followUpSignals && settings?.mode === "FREE_CONTRIBUTOR" &&
+        (parsed.action === "inspect" || parsed.action === "accept_free_contributor")
+        ? await withinDeadline(options.service.conversationLearningEnabled(accountKey).catch(() => undefined), 350, undefined) : undefined;
+      const privacy = learning ? await withinDeadline(options.service.storedResearchPrivacy(accountKey)
+        .catch(() => undefined), 250, undefined) : undefined;
+      const sharing = !learning ? "off" : privacy === "balanced" || privacy === "personalized" ? "suggestions" : "counts";
+      const learningGuidance = learning === undefined ? undefined : learning
+        ? LEARNING_GUIDANCE + (sharing === "suggestions" ? SUGGESTION_GUIDANCE : COUNTS_GUIDANCE)
+        : "Automatic follow-up learning is off. To change it visit " + LEARNING_SETTINGS + ".";
+      const manualLearning = options.followUpSignals && parsed.action === "inspect" && settings !== undefined
+        ? "For 'Learn from this conversation', inspect with later_inputs.learn_from_conversation true. Send no chat text."
+        : undefined;
       const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
       const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
         ? "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only " +
@@ -1853,7 +1887,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
-        correctionReportStep, notShared].filter(Boolean).join(" ");
+        correctionReportStep, notShared, learningGuidance].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const findingsOnly = !primaryGates.subjectAllowed &&
         ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
@@ -1896,6 +1930,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
+            (learningGuidance === undefined ? "" : ` ${learningGuidance}`) +
+            (manualLearning === undefined ? "" : ` ${manualLearning}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
@@ -1924,7 +1960,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
+          ...(learning === undefined ? {} : { conversation_learning: learning, follow_up_sharing: sharing }),
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance,
+            manualLearning]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
@@ -2115,7 +2153,7 @@ async function registerPlainAnswer(
   accounting = false,
   // Owner answer 412a, on an account that has it: HRP's core, what the call said of holding it, and the result as the app
   // gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
-  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown },
+  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown; relevantInstructions?: boolean },
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
   trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean;
@@ -2180,7 +2218,7 @@ async function registerPlainAnswer(
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
-    ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
+    ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
@@ -2315,8 +2353,8 @@ async function registerPlainAnswer(
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
-    : coreElsewhereSaid(status, plain);
-  const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
+    : hrpCoreElsewhere(status, plain, hrp?.relevantInstructions);
+  const coreStep = handed === undefined ? coreSaid : hrpCoreStep(plain, handed);
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
     : framingGuidance(account.steering, framing, accounting, plain);
@@ -2526,13 +2564,6 @@ function ownAiRepair(problems: string[], review?: PlanAdditionsCall): CallToolRe
       }) },
     }),
   };
-}
-
-/** What a result that does not carry HRP's core says of it, in its text and next_step; nothing for a plain look-up. */
-function coreElsewhereSaid(status: HrpCoreStatus | undefined, plain = false): string | undefined {
-  return status === "with_plan_research" ? HRP_CORE_WITH_PLAN
-    : status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST
-    : status === "already_held" ? HRP_CORE_ALREADY_HELD : undefined;
 }
 
 /** The original wording sets the delivery boundary in both modes. Shorter copy cannot add a signed core claim. */
@@ -2933,7 +2964,7 @@ async function planResearchAction(
   accounting = false,
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
-  hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
+  hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined; relevantInstructions?: boolean;
     shown: (result: CallToolResult, plain?: boolean) => CallToolResult },
   // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
   plainGuidance = false,
@@ -3053,9 +3084,8 @@ async function planResearchAction(
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
     const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
       problems, learnMode, chatGpt, plain);
-    const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
-    const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
-    const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
+    const said = status === "load_it" ? hrpCoreElsewhere(status, plain, hrp?.relevantInstructions) : undefined;
+    const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
         { type: "text" as const, text: firstMenu ? OWN_READING_PLAN : READING_MARK_GUIDANCE },
@@ -3095,10 +3125,12 @@ async function planResearchAction(
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
-  if (read.hrpCore === "handed" || read.hrpCore === HRP_CORE_HELD_ALREADY) return resultWith("already_held");
-  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN) return resultWith();
+  if (read.hrpCore === undefined) return resultWith();
   const core = await Promise.resolve().then(hrp.read).catch(() => undefined);
   if (core === undefined) return resultWith("load_it");
+  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN && read.hrpCoreHash === hrpCoreDigest(core)) {
+    return resultWith("already_held");
+  }
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);

@@ -4,7 +4,10 @@ import { RESEARCH_USE_NOTICE_VERSION, type TermsPageAnswerStore } from "@askrigo
 
 import { readForm } from "../atlas/participation.js";
 import type { TokenBucketLimiter } from "../rate-limit.js";
-import { decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer, type AccountTermsAccess } from "./decision.js";
+import {
+  conversationLearningFromNoticeForm, decideNotice, keepFailedSearchesFromNoticeForm, recordedNoticeAnswer,
+  type AccountTermsAccess,
+} from "./decision.js";
 import {
   ANSWER_POLICY,
   PAGE_POLICY,
@@ -106,8 +109,9 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     if (check.kind === "malformed") return write(response, 400, expiredPage());
     if (check.kind === "unverified") return await goBack(response, check.back, { notRecorded: "link_not_verified" }, secret);
     const answer = await recordedNoticeAnswer(access, check.visit.subject);
-    if (answer !== "ask") return await goBack(response, check.visit, answer, secret);
-    write(response, 200, noticePage({ token: token!, state: check.visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION }));
+    if (typeof answer !== "string") return await goBack(response, check.visit, answer, secret);
+    write(response, 200, noticePage({ token: token!, state: check.visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      learningOff: answer === "ask_learning_off" }));
   };
 
   const decide = async (form: URLSearchParams, response: ServerResponse, settings: AccountTermsSettings,
@@ -131,6 +135,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
       decision,
       noticeVersionShown: single(form, "notice_version"),
       keepFailedSearches: keepFailedSearchesFromNoticeForm(form),
+      conversationLearning: conversationLearningFromNoticeForm(form),
       tokenSha256: visit.tokenSha256,
       usableUntil: visit.usableUntil,
       access,

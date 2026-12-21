@@ -76,3 +76,7 @@ Not done: tests on Gemini's free tier. · Decided: 27 Sep 2026 (names in scout s
 **Sign-up never reveals whether an email already has an account; the message points to "Log in" instead.**\
 Why: for a health research tool, having an account says something about a person.\
 Not done: turning off Auth0's generic sign-up message. · Decided: 27 to 28 Sep 2026 (the owner set it up).
+
+<a id="follow-up-learning"></a>
+
+**Make follow-up learning optional at signup and let the privacy slider limit what is kept.** The owner asked on 20 December 2026 for a visible, initially checked choice on new free-use signup forms. With that choice on, Balanced and Personalized allow screened general lessons with made-up examples. Minimal allows category counts alone. Off wins at every level. Treat this as a new purpose for a separate choice. Existing acceptance does not imply permission. Manual lessons and sharing a question and answer keep their own permission requirements. Every automatic suggestion waits for private review, including rare ones. This is a draft decision pending integration and release review.
