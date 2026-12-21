@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
 import { atomicParent } from "./protocol-atomic-ranges.js";
-import { chooseElement, deliverySnapshot, jointNames, resolveNamedElements, selectionRequest } from "./protocol-delivery.js";
+import { chooseElement, deliverySnapshot, jointNames, protocolCoverageNames, resolveNamedElements, selectionRequest } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
 import { z } from "zod";
@@ -151,7 +151,7 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   // A client repeating just its HRP list during finalization must not erase
   // a Universal obligation from a plan returned in the same signed run.
   const planned = receipts.flatMap((item) => item.tool === "load_protocol" ? item.plannedSections ?? [] : []);
-  const requestedNames = jointNames([...sections.flatMap((entry) => entry.split(",")), ...planned]);
+  const requestedNames = jointNames([...sections.flatMap(protocolCoverageNames), ...planned]);
   const unknown = new Set(requestedNames);
   const stepRequirements = { community: false, fullText: false, method: false };
   const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical, text }) => {

@@ -177,15 +177,15 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(counts).toContain("CountsNeedTheirGroupSizes");
     expect(counts).not.toMatch(/HistoricalDoseAndRecipeTranslation|SafetyAndScopeGate|HarmWarningCalibration/u);
     // The same session now asks whether an unstudied exposure is safe. Both controls apply.
-    const mixed = await load("hrp", "core, @health, @absence, SafetyAndScopeGate, @health");
-    expect(mixed).toBe(await load("hrp", "core,@health,@absence,SafetyAndScopeGate"));
+    const mixed = await load("hrp", "core, @health, @absence, ParallelEmergencyAndAdjunctQuestions, @health");
+    expect(mixed).toBe(await load("hrp", "core,@health,@absence,ParallelEmergencyAndAdjunctQuestions"));
     expect(mixed).toContain("ParallelEmergencyAndAdjunctQuestions");
     expect(mixed).not.toContain('name="Multiplicity"');
     const safety = await load("universal", "core, @health, @absence");
     expect(safety).toEqual(await load("universal", "core,HealthScope,HealthRiskEstimand,SafetyEvidenceClassification,SafetyExposureDefinition,SafetyHazardSeparation,SafetyPrimaryEvidence"));
     expect(safety).not.toMatch(/Nutrient Prioritization Pyramid|blocking sweating|clinician-review next steps/u);
     expect(await load("universal", "core")).not.toMatch(/<health_labs|<null_evidence|<sources>/u);
-    expect(await load("hrp", "core, Architecture")).toBe(await load("hrp", "Architecture"));
+    expect(await load("hrp", "core, NotFlatMerge")).toBe(start.text);
     expect(await load("hrp", "core")).toBe(start.text);
     expect((await call("load_protocol", { protocol: "hrp", section: "core, @unlisted" })).isError).toBe(true);
   });
@@ -257,7 +257,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     }
     expect(await plan("PractitionerQualityAudit/QualitySignals")).toEqual([{ protocol: "hrp", section: "PractitionerQualityAudit/QualitySignals" }]);
     expect((await call("load_protocol", { protocol: "hrp", section: "select,CrowdSourcedAndClinicalSignalAudit/QualitySignals" })).isError).toBe(true);
-    expect(await plan("whole,StudyMethodReliabilityGate")).toEqual([{ protocol: "hrp", section: "StudyMethodReliabilityGate" }]);
+    expect(await plan("whole,StudyMethodReliabilityGate")).toEqual([{ protocol: "hrp", section: "whole,StudyMethodReliabilityGate" }]);
     for (const args of clinical) {
       const loaded = (await call("load_protocol", args)).structuredContent!;
       expect(loaded.ok).toBe(true);
@@ -354,6 +354,58 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     }
   }, 30000);
 
+  it("enforces individual selection on direct development loads without changing legacy viewing", async () => {
+    const { call } = await server("on", { fullProtocolFor: () => true });
+    const omit = await call("load_protocol", { protocol: "hrp" });
+    expect(omit.isError).toBe(true);
+    expect(omit.structuredContent).not.toHaveProperty("text");
+    expect(texts(omit).join(" ")).toContain('specify section "index"');
+    for (const [protocol, section] of [
+      ["hrp", "Architecture,CoreHierarchy,ProtocolExecutionAndComplianceGate"],
+      ["hrp", "core,@decision,SourceVerificationAndCitationAudit"],
+      ["universal", "interpersonal_and_relational_questions"],
+      ["universal", "point_of_generation_checks"],
+      ["universal", "shopping_module"],
+      ["hrp", "StressTestExpectations"],
+      ["hrp", "  Architecture  "],
+      ["hrp", "Architecture,core,NotFlatMerge"],
+      ["hrp", "whole,Architecture,CoreHierarchy"],
+      ["hrp", "view,full,CoreHierarchy"],
+    ]) {
+      const refused = await call("load_protocol", { protocol, section });
+      expect(refused.isError).toBe(true);
+      expect(refused.structuredContent).not.toHaveProperty("text");
+      if (!section.startsWith("whole,") && !section.startsWith("view,")) {
+        expect(texts(refused).join(" ")).toContain("This request was not loaded");
+      }
+    }
+    const checks = await call("load_protocol", { protocol: "hrp", section: "rules,FinalSelfCheck" });
+    expect(checks.structuredContent?.index).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "FinalSelfCheck", summary: expect.stringContaining("FinalSelfCheck/FS190") }),
+    ]));
+    const checkLeaf = await call("load_protocol", { protocol: "hrp", section: "FinalSelfCheck/FS190" });
+    expect(checkLeaf.isError).not.toBe(true);
+    expect(checkLeaf.structuredContent?.text).toContain('id="FS190"');
+    const index = await call("load_protocol", { protocol: "hrp", section: "index" });
+    expect(texts(index).join(" ")).toContain("Then select applicable individual rules");
+    expect(texts(index).join(" ")).not.toContain("Then load each runtime section");
+    const inspect = await call("manage_research_access", { action: "inspect" });
+    expect(inspect.structuredContent!.next_step).toContain('section "select"');
+    expect(inspect.structuredContent!.next_step).not.toContain("then each further section");
+    const exact = await call("load_protocol", { protocol: "hrp", section: "whole,StudyMethodReliabilityGate" });
+    const legacy = await server("off", { relevantInstructions: false });
+    const old = await legacy.call("load_protocol", { protocol: "hrp", section: "StudyMethodReliabilityGate" });
+    expect(exact.structuredContent!.text).toBe(old.structuredContent!.text);
+    expect(exact.structuredContent!.scope_sha256).toBe(old.structuredContent!.scope_sha256);
+    expect(exact.structuredContent!.section).toBe("whole,StudyMethodReliabilityGate");
+    const oldFull = await legacy.call("load_protocol", { protocol: "universal", page: 2 });
+    const view = await call("load_protocol", { protocol: "universal", section: "view,full", page: 2 });
+    expect(view.structuredContent!.text).toBe(oldFull.structuredContent!.text);
+    expect(view.structuredContent!.scope_sha256).toBe(oldFull.structuredContent!.scope_sha256);
+    expect(view.structuredContent!.section).toBe("view,full");
+    expect(oldFull.structuredContent!.scope).toBe("full");
+  }, 30000);
+
   it("indexes and loads exact atomic clauses without their unrelated siblings; whole legacy loads stay available", async () => {
     const { call } = await server("on");
     const read = async (protocol: string, section: string) => {
@@ -385,7 +437,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(env.text).not.toMatch(/PatientSpecificInterventionSafetyReconciliationGate|ImmunosuppressedFever|OncologyRedFlag/u);
     expect((await read("universal", "@absence")).text).not.toContain("For claims that blocking sweating");
     expect((await read("universal", "SafetyExcretionMassBalance")).text).toContain("For claims that blocking sweating");
-    expect((await read("universal", "point_of_generation_checks")).text).toContain("Interview-evidence check:");
+    expect((await read("universal", "whole,point_of_generation_checks")).text).toContain("Interview-evidence check:");
     const source = await loadProtocolSectionSnapshot("hrp");
     const range = protocolNamedElements(source.text, "QualitySignals").find(({ section }) => section === "PractitionerQualityAudit")!;
     const qualified = await read("hrp", "PractitionerQualityAudit/QualitySignals");

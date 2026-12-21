@@ -1,4 +1,4 @@
-import { chooseElement, crossProtocolSelectionReminder, deliverySnapshot, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
+import { chooseElement, crossProtocolSelectionReminder, deliverySnapshot, directIndividualLoadIssue, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide, wholeWorkflowName } from "./protocol-delivery.js";
 import { atomicRuleMenu } from "./protocol-atomic-ranges.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -1418,7 +1418,8 @@ function defineResearchOperations(
         return successfulToolResult(
           `Running versions: HRP ${running_versions.hrp}, Universal ${running_versions.universal}, build ${running_versions.build}. Protocol manifest: ${manifest.name} ${manifest.version} (${manifest.revisionDate}); SHA-256 ${manifest.sha256}.` +
             (connection === undefined ? "" : ` ${researchConnectionSummary(connection)}`) +
-            (notice === undefined ? "" : ` ${notice}`),
+            (notice === undefined ? "" : ` ${notice}`) +
+            (options.relevantInstructions === true ? " " + selectionStartupGuide() : ""),
           { contract: FINALIZE_RESEARCH_CONTRACT, running_versions, ok: true, protocol, manifest, ...(connection === undefined ? {} : { connection }) }
         );
       } catch (error) {
@@ -1473,6 +1474,11 @@ function defineResearchOperations(
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
         }
+        if (relevantInstructions && section === undefined) {
+          return protocolRequestError(protocol, "protocol_request_invalid",
+            'No instructions were loaded: specify section "index", then "core" if not held, and select the applicable individual rules. ' +
+            selectionStartupGuide());
+        }
         if (relevantInstructions && (section === "select" || section?.startsWith("select,"))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
           if (section === "select") return successfulToolResult(selectionGuide(protocol),
@@ -1483,7 +1489,7 @@ function defineResearchOperations(
           }, section.slice("select,".length));
           if (result.error !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", result.error);
           const guide = "Plan only. Keep the core. Call load_protocol for every entry and page. " +
-            "For coverage checks split each comma-separated list into individual names.";
+            "For coverage checks split each comma-separated list into individual names; for whole,SectionName use the section name.";
           return successfulToolResult(guide + " " + JSON.stringify(result.loads),
             { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
         }
@@ -1508,7 +1514,8 @@ function defineResearchOperations(
             protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
           });
           return successfulToolResult("Rule directory only. Each index summary lists individual rule or step names. " +
-            "Request applicable names separated by commas. An empty list means use the section itself if needed.",
+            "Request applicable names separated by commas. An empty list means use the section itself if needed. " +
+            'Use "whole,SectionName" only for a fully triggered mandatory workflow.',
             { ok: true, protocol, manifest, index });
         }
         if (section === PROTOCOL_INDEX_SECTION) {
@@ -1526,9 +1533,11 @@ function defineResearchOperations(
           return successfulToolResult(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
-              "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material." +
-              (relevantInstructions ? " " + selectionGuide(protocol) : ""),
+              (relevantInstructions ? "Then select applicable individual rules before the step that uses them. " +
+                "Parent section names identify scope, not a request to load all their rules. Sections marked runtime: false are maintainer material. " +
+                selectionGuide(protocol)
+                : "Then load each runtime section your question needs before the step that uses it; names separated by " +
+                "commas load several in one call. Sections marked runtime: false are maintainer material."),
             {
               ok: true,
               protocol,
@@ -1546,6 +1555,25 @@ function defineResearchOperations(
               core_sections: core
             }
           );
+        }
+        // Enforce narrow delivery at the actual dev request, not only at
+        // optional plan creation. Ordinary/anonymous legacy requests are unchanged.
+        const explicitWhole = relevantInstructions && section !== undefined ? wholeWorkflowName(section) : undefined;
+        const explicitView = relevantInstructions && section === "view,full";
+        const continuationSection = explicitWhole !== undefined ? "whole," + explicitWhole
+          : explicitView ? "view,full" : undefined;
+        if (explicitWhole !== undefined) {
+          if (!sections.some((s) => s.name === explicitWhole && s.runtime && !s.core)) {
+            return protocolRequestError(protocol, "protocol_section_not_found", "Choose one runtime workflow section of this protocol.");
+          }
+          section = explicitWhole;
+        } else if (explicitView) {
+          // Complete canonical viewing remains possible only when explicitly
+          // requested, not as a default research instruction load.
+          section = undefined;
+        } else if (relevantInstructions && section !== undefined && section !== "core") {
+          const issue = directIndividualLoadIssue(protocol, snapshot, section);
+          if (issue !== undefined) return protocolRequestError(protocol, "protocol_request_invalid", issue);
         }
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
@@ -1655,9 +1683,9 @@ function defineResearchOperations(
           (plainGuidanceForCall(options, extra)
             ? protocolPageSentence(manifest.name, manifest.version, plainLabel, textPage.page, textPage.page_count,
               false) + (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
-              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
+              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined || continuationSection !== undefined)}`)
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
-              (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
+              (textPage.complete ? "" : ` Call load_protocol again with ${continuationSection === undefined ? "" : 'section "' + continuationSection + '" and '}page ${textPage.page + 1} to continue.`)) +
             (reminder ? " " + reminder : "") +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
@@ -1666,7 +1694,8 @@ function defineResearchOperations(
             manifest,
             ...(reminder ? { selection_guide: reminder } : {}),
             scope: span === undefined ? "full" : "section",
-            ...(span === undefined ? {} : { section: target?.name ?? section }),
+            ...(continuationSection !== undefined ? { section: continuationSection }
+              : span === undefined ? {} : { section: target?.name ?? section }),
             page: textPage.page,
             page_count: textPage.page_count,
             ...(textPage.complete ? {} : { next_page: textPage.page + 1 }),

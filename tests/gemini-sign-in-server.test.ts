@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { okEnvelope } from "@askrigor/contracts";
-import { loadProtocolSectionSnapshot, protocolTextPage } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements, protocolTextPage } from "@askrigor/protocol";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -720,6 +720,13 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await index(dev)).structuredContent).toEqual(baseline.structuredContent);
     vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", "dev");
     const pilot = await index(dev);
+    const bare = await dev.callTool({ name: "load_protocol", arguments: { protocol: "universal" } });
+    expect(bare.isError).toBe(true);
+    expect(bare.structuredContent).not.toHaveProperty("text");
+    expect((await load(dev, "Architecture,CoreHierarchy")).isError).toBe(true);
+    const ordinaryFull = await ordinary.callTool({ name: "load_protocol", arguments: { protocol: "universal" } });
+    expect(ordinaryFull.structuredContent?.scope).toBe("full");
+    expect((await load(ordinary, "CoreHierarchy")).isError).not.toBe(true);
     expect(pilot.structuredContent?.selection_guide).toContain("select,@need");
     expect(pilot.structuredContent?.selection_guide).not.toContain("Do not turn a research-only question");
     const selected = await load(dev, "core");
@@ -836,10 +843,54 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       { protocol: "universal", section: "HealthClinicalTriage", status: "served" },
     ]) } });
 
-    const names = ["CoreHierarchy", "StressTestExpectations", "Purpose"];
+    // A plan for a fully triggered workflow keeps the explicit load verb
+    // while the signed obligation names only the canonical section.
+    const wholePlan = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "select,whole,StudyMethodReliabilityGate",
+    } });
+    expect(wholePlan.structuredContent?.loads).toEqual([{ protocol: "hrp", section: "whole,StudyMethodReliabilityGate" }]);
+    const wholeReceipt = getReceipt(wholePlan);
+    expect(verifyGeminiResult(binding, scope, wholeReceipt, Date.now())!.plannedSections).toEqual(["StudyMethodReliabilityGate"]);
+    const blocked = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "StudyMethodReliabilityGate",
+    } });
+    expect(blocked.isError).toBe(true);
+    expect(verifyGeminiResult(binding, scope, getReceipt(blocked), Date.now())?.protocol).toBeUndefined();
+    const wholePage = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "whole,StudyMethodReliabilityGate",
+    } });
+    const wholeCheck = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [wholeReceipt, getReceipt(wholePage)], sections: ["whole,StudyMethodReliabilityGate"],
+      key_sources: [], answer_draft: "Fixture.",
+    } });
+    expect(wholeCheck.structuredContent?.notes).toMatchObject({ unknown_sections: [],
+      sections: expect.arrayContaining([{ protocol: "hrp", section: "StudyMethodReliabilityGate", status: "served" }]) });
+
+    // Exercise multipage joined exact spans without reintroducing broad
+    // parents. These are synthetic transport fixtures, not a research plan.
+    const names = [
+      "TreatmentLandscapeAndVideoSelectionGate/AggregateLandscapeSynthesisLock",
+      "ResearchOrchestrationAndModeSelectionGate/ModeSelection",
+      "TreatmentLandscapeAndVideoSelectionGate/SpecificImplementationDiscoveryAndProvisionalScouts",
+      "CrowdSourcedAndClinicalSignalAudit/DeepForumAuditActivationPrompt",
+      "OutputFormatting/LimitsNote",
+      "ProtocolExecutionAndComplianceGate/IncompleteModuleContinuationHandoff",
+      "ResearchOrchestrationAndModeSelectionGate/ModeSpecificPromptAndHandoff",
+      "UniversalFullTextAcquisitionProtocol/MandatoryProviderNeutralFullTextEscalation",
+      "ResearchOrchestrationAndModeSelectionGate/OptimizedResearchSpecification",
+      "CrowdSourcedAndClinicalSignalAudit/ScopeAxesBeforeSampling",
+      "ResearchOrchestrationAndModeSelectionGate/CollectionStrategyAfterGaugingVolume",
+      "EvidenceQualityBiasAndCOI/RetractionAndAuthorDisputeAudit",
+      "OutputFormatting/DeepResearchTimeSavingAtlasPreservation",
+      "UniversalFullTextAcquisitionProtocol/StudyReadDepthDisclosure",
+      "EvidenceUpdateAndCorrectionProtocol/NameExactFailure",
+    ];
     const snapshot = await loadProtocolSectionSnapshot("hrp");
     const canonical = Buffer.from(snapshot.text, "utf8");
-    const selected = names.map((name) => snapshot.sections.find((section) => section.name === name)!);
+    const selected = names.map((name) => {
+      const [parent, leaf] = name.split("/");
+      return protocolNamedElements(snapshot.text, leaf!).find((part) => part.section === parent)!;
+    });
     const joined = Buffer.from(selected.map(({ byte_start, byte_end_exclusive }) =>
       canonical.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n"), "utf8");
     const numPages = protocolTextPage(joined, 1).page_count;

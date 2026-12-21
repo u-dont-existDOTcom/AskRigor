@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { atomicDeliverySections, atomicRuleMenu } from "./protocol-atomic-ranges.js";
-import { loadProtocolSectionSnapshot, loadProtocolSnapshot, protocolSections, protocolNamedElements, protocolTextPage, type ProtocolElement, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, loadProtocolSnapshot, protocolSections, protocolNamedElements, protocolRuleMenu, protocolTextPage, type ProtocolElement, type ProtocolName, type ProtocolSection } from "@askrigor/protocol";
 
 // The historical publication groups in the protocol package remain useful to
 // audit earlier releases. Only this projection decides which bytes the client
@@ -74,7 +74,7 @@ export function resolveNamedElements(text: string, name: string): ProtocolElemen
   if (sep === 0 || sep === name.length - 1 || name.indexOf("/", sep + 1) >= 0) return [];
   const parent = name.slice(0, sep), leaf = name.slice(sep + 1);
   return protocolNamedElements(text, leaf).filter((element) => element.section === parent &&
-    ["Rule", "rule", "Step", "step"].includes(element.tag));
+    ["Rule", "rule", "Step", "step", "Check", "check"].includes(element.tag));
 }
 
 const CONTEXTUAL_NAMES = new Set(["QualitySignals", "RedFlags", "SnippetAndPartialAccessTier"]);
@@ -195,6 +195,64 @@ export function crossProtocolSelectionReminder(protocol: ProtocolName, request: 
 
 type Snapshot = Awaited<ReturnType<typeof deliverySnapshot>>;
 
+// A whole workflow is an explicit one-section exception, not an implicit
+// broad load. Keep its selector in the returned arguments so direct delivery
+// cannot mistake a planned whole workflow for an accidental parent request.
+export function wholeWorkflowName(request: string): string | undefined {
+  const fields = request.split(",").map((name) => name.trim());
+  return fields.length === 2 && fields[0] === "whole" && fields[1] ? fields[1] : undefined;
+}
+
+// Plans and final-check obligations name canonical sections, never the
+// whole-workflow delivery verb.
+export function protocolCoverageNames(request: string): string[] {
+  const whole = wholeWorkflowName(request);
+  return whole === undefined ? request.split(",") : [whole];
+}
+
+function individualLoadIssue(protocol: ProtocolName, snapshot: Snapshot, name: string,
+  menu: () => Map<string, string[]>): string | undefined {
+  const owner = snapshot.sections.find((section) => section.name === name);
+  if (owner) {
+    if (!owner.runtime) return name + " is maintainer material, not a runtime instruction; use explicit protocol viewing for an audit.";
+    const children = owner.core ? undefined : menu().get(name);
+    if (children?.length) {
+      return "Select applicable individual rules from " + name +
+        ". Use rules," + name + " for the directory.";
+    }
+  } else if (!name.includes("/")) {
+    const element = chooseElement(selectedElements(protocol, snapshot.text, name));
+    if (element && !snapshot.sections.some((s) => s.runtime && s.name === element.section)) {
+      return element.section + " is maintainer material, not a runtime instruction; use explicit protocol viewing for an audit.";
+    }
+    if (element && !["Rule", "rule", "Step", "step", "Check", "check"].includes(element.tag)) {
+      const contained = snapshot.sections.filter((scope) => scope.name !== element.section &&
+        scope.byte_start >= element.byte_start && scope.byte_end_exclusive <= element.byte_end_exclusive);
+      if (contained.length) return "Select relevant individual clauses within " + name + ": " +
+        contained.map(({ name }) => name).join(", ");
+      // A named nested container can hold named rules even if no synthetic
+      // clauses were needed for its parent. Inspect its own exact XML shape.
+      const fragment = Buffer.from(snapshot.text).subarray(element.byte_start, element.byte_end_exclusive).toString();
+      const nested = protocolRuleMenu("<protocol>" + fragment + "</protocol>", true);
+      if ([...nested.values()].some((names) => names.length > 0)) {
+        return "Select applicable individual rules inside " + name + ". Use rules," + element.section + " for the directory.";
+      }
+    }
+  }
+  return undefined;
+}
+
+export function directIndividualLoadIssue(protocol: ProtocolName, snapshot: Snapshot, request: string): string | undefined {
+  let directory: Map<string, string[]> | undefined;
+  const issues = [...new Set(request.split(",").map((name) => name.trim()))].flatMap((name) => {
+    const issue = individualLoadIssue(protocol, snapshot, name,
+      () => directory ??= atomicRuleMenu(protocol, snapshot.text));
+    return issue === undefined ? [] : [issue];
+  });
+  return issues.length ? "This request was not loaded. " + issues.join(" ") +
+    ' Keep any already chosen individual names. Use "select,@need,..." for a joint plan, or "whole,SectionName" only for a fully triggered mandatory workflow.' : undefined;
+}
+
 // A plan contains only arguments for ordinary loads, never canonical text.
 // Keep source identity intact. A receipt for one manifest cannot cover another.
 export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request: string) {
@@ -207,7 +265,7 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
     const owner = (["hrp", "universal"] as const).filter((protocol) =>
       snapshots[protocol].sections.some((s) => s.name === section && s.runtime && !s.core));
     if (owner.length !== 1) return { error: "Choose one unique runtime workflow section from the index." };
-    return { loads: [{ protocol: owner[0]!, section }] };
+    return { loads: [{ protocol: owner[0]!, section: "whole," + section }] };
   }
   const names = [...jointNames(fields)];
   const selected = { hrp: new Set<string>(), universal: new Set<string>() };
@@ -232,19 +290,9 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
     if (matches.length > 1) return { error: "This name occurs in both protocols. Request it directly with its protocol: " + name };
     if (matches.length !== 1) return { error: "Use a unique runtime section, rule or step from the directory: " + name };
     const protocol = matches[0]!;
-    const children = owners.length ? atomicRuleMenu(protocol, snapshots[protocol].text).get(name) : undefined;
-    if (children?.length) {
-      return { error: "Select applicable individual rules from " + name +
-        ": " + children.join(", ") + ". Use rules," + name + " for the directory." };
-    }
-    if (!owners.length && !name.includes("/")) {
-      const element = chooseElement(selectedElements(protocol, snapshots[protocol].text, name));
-      if (element && element.tag !== "Rule" && element.tag !== "rule" && element.tag !== "Step" && element.tag !== "step") {
-        const contained = snapshots[protocol].sections.filter((scope) => scope.name !== element.section &&
-          scope.byte_start >= element.byte_start && scope.byte_end_exclusive <= element.byte_end_exclusive);
-        if (contained.length) return { error: "Select relevant individual clauses within " + name + ": " + contained.map(({ name }) => name).join(", ") };
-      }
-    }
+    const issue = individualLoadIssue(protocol, snapshots[protocol], name,
+      () => atomicRuleMenu(protocol, snapshots[protocol].text));
+    if (issue !== undefined) return { error: issue };
     selected[protocol].add(name);
   }
   const loads = [];
@@ -266,7 +314,7 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
 export const SELECTION_GUIDE = 'Use load_protocol with either protocol and section "select,@need,..." once for both. ' +
   'For example, "select,@health,@counts". Follow every returned load, including later pages, before the relevant step. ' +
   "A plan supplies no rules. " + TASK_GUIDE + " Recheck on a change of question or scope. A held core covers only initial rules. " +
-  'Section "rules" or "rules,SectionName" lists individual names. Select individual Parent/Rule names instead of parent sections. A full workflow has an explicit whole request, never implicit by a generic title.';
+  'Section "rules" or "rules,SectionName" lists individual names. Direct broad parent requests are refused: choose individual Parent/Rule names. Use "whole,SectionName" only for a fully triggered mandatory workflow. Omitted section does not load instructions. Use "view,full" only for explicit complete-protocol inspection, not routine research.';
 
 export function selectionGuide(protocol: ProtocolName): string {
   return SELECTION_GUIDE + (protocol === "hrp"
@@ -282,5 +330,5 @@ export function selectionStartupGuide(): string {
     'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
     'Read all returned loads and pages before the relevant step; reassess on scope changes. ' +
     '@health, @clinical, @decision, @precaution and @counts (CountsNeedTheirGroupSizes) are scoped needs; ' +
-    'choose individual rules from the directory, not parent sections. Plans alone confer no rule coverage.';
+    'choose individual rules from the directory, not parent sections. Always name the section; never omit it. Plans alone confer no rule coverage.';
 }

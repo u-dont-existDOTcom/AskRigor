@@ -1,3 +1,19 @@
+/** Request-local relevant-delivery pilot. Do not contradict the selector
+ * with the legacy instruction to load further parent sections. */
+export function relevantFullProtocolInspect(withCore: boolean, plain: boolean): string {
+  const startup = withCore
+    ? 'read HRP’s core as register_plain_answer directs, and load HRP’s index (section "index") if not held. '
+    : 'load HRP’s index and core (section "index", then "core") if not held. ';
+  const selection = 'Load Universal core if not held. Use load_protocol section "select" for the guide, then "select,@need,..." for both protocols. ' +
+    'Load every planned entry and page before the relevant step. Select individual rules, not parent sections; use "whole,SectionName" only when a mandatory workflow requires every rule. ' +
+    'Never omit section; parent names identify scope, not a direction to load a whole module. ';
+  const execution = "Do every applicable step AskRigor's results name, in order, skipping or shortening none. ";
+  return plain
+    ? PLAIN_OPENING + "the following scoped protocol delivery after registering the plain answer and before the first search: " +
+      startup + selection + execution + PLAIN_RESEARCH_DEPTH
+    : INSPECT_OPENING + startup + selection + execution + RESEARCH_DEPTH_GUIDANCE;
+}
+
 /**
  * W55 point 4 (owner answer 493): the bracket's form, said by every text that asks for a source's reading: one short
  * bracket right after the source's name, where the answer first uses it as evidence, with one invented example; a

@@ -137,7 +137,8 @@ export function protocolRuleMenu(text: string, qualified = false): Map<string, s
   const candidates = new Map<string, string[]>();
   const counts = new Map<string, number>();
   scanElements(text, (tag, names, depth, section) => {
-    if (depth >= 2 && ["Rule", "rule", "Step", "step"].includes(tag) && names.length) {
+    if (depth >= 2 && (["Rule", "rule", "Step", "step"].includes(tag) ||
+        qualified && ["Check", "check"].includes(tag)) && names.length) {
       const leaf = names.at(-1)!;
       const name = qualified ? section + "/" + leaf : leaf;
       counts.set(name, (counts.get(name) ?? 0) + 1);

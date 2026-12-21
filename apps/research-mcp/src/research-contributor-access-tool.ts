@@ -159,7 +159,7 @@ import {
 import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
-import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, relevantFullProtocolInspect, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
   FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN, READING_MARK_GUIDANCE } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
@@ -1823,9 +1823,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? planBuildingLine(planned) : undefined;
       const fullProtocolLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
           options.fullProtocolFor?.(accountKey, devAccount) === true
-        ? (options.hrpCoreFor?.(accountKey, devAccount) === true
-          ? plainGuidance ? FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN : FULL_PROTOCOL_INSPECT_WITH_CORE
-          : plainGuidance ? FULL_PROTOCOL_INSPECT_PLAIN : FULL_PROTOCOL_INSPECT)
+        ? (options.relevantInstructions === true
+          ? relevantFullProtocolInspect(options.hrpCoreFor?.(accountKey, devAccount) === true, plainGuidance)
+          : options.hrpCoreFor?.(accountKey, devAccount) === true
+            ? plainGuidance ? FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN : FULL_PROTOCOL_INSPECT_WITH_CORE
+            : plainGuidance ? FULL_PROTOCOL_INSPECT_PLAIN : FULL_PROTOCOL_INSPECT)
         : undefined;
       const senseGuidance = parsed.action === "inspect" && access.status === "ACTIVE" &&
         options.senseCheckFor?.(accountKey, devAccount) === true ? senseCheckGuidance() : undefined;
