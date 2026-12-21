@@ -33,7 +33,8 @@ import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
   judgeSourceReading,
   LINKED_READINGS_SHOWN, linkedReading, linkedReadingCheckSchema, readingShown, receiptReadings, sourceReadingCheckSchema,
-  verifiedAnswerReading, type AnswerReading, type LinkedReadingCheck, type ShownReading, type SourceReadingCheck,
+  verifiedAnswerReading, outsideSourceReadingInputSchema, receiptSourceReadingInputSchema, sourceReadingInputSchema,
+  type AnswerReading, type LinkedReadingCheck, type ShownReading, type SourceReadingCheck,
   type SourceReadingQuote
 } from "./source-reading.js";
 import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
@@ -1205,9 +1206,61 @@ export const FINALIZE_RESEARCH_SHAPES_DESCRIPTION = "Nested inputs, as JSON: " +
       (note === undefined ? "" : ` (${note})`)).join("; ") +
   `. ${FINALIZE_RESEARCH_HIDDEN_LIMITS}`;
 
+// The split source lanes are a development catalog vocabulary, not a new standard for validating evidence.
+// All rows from these fields reach the existing key_sources / source_reading gate.
+const splitFinalizerSourceShape = {
+  receipt_backed_sources: finalizeResearchInputSchema.shape.key_sources.describe(
+    "Decision-critical studies that require acquisition/audit and native-read threads with matching AskRigor " +
+    "source records. A plain-answer registration receipt does not qualify any external source. Ordinary web " +
+    "sources are listed in outside_source_readings, never here. If a required study record is missing, acquire it " +
+    "or report the actual unresolved lead in this lane; never relocate the study to avoid acquisition or audit " +
+    "and never claim validation without it. [] when no key-study declarations apply. " +
+    finalizeResearchInputSchema.shape.key_sources.description),
+  receipt_source_readings: receiptSourceReadingInputSchema.describe("A reading declaration for every cited " +
+    "receipt_backed_sources item. [] when none applies."),
+  outside_source_readings: outsideSourceReadingInputSchema.describe("The AI's own reading of every link or source " +
+    "marker with no matching AskRigor record. Use the exact source, one of the own_* values, and the reading-description " +
+    "words from the answer beside that source (marked unseen by AskRigor), not the page's substantive claims. " +
+    "These entries do not assert independent source validation. [] when none applies.")
+};
+
+const splitFinalizerSourceSchema = z.object(splitFinalizerSourceShape).strict();
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/**
+ * Translate vocabulary only on the signed development catalog. Cached legacy inputs are unchanged. Never infer
+ * the lane from receipt count, a URL, or the model's claims: a misclassified study must still reach (and fail) the
+ * original provenance check. Explicit new-form malformed/mixed declarations are not salvageable via a dropped row.
+ */
+export function canonicalFinalizerSourceLanes(raw: Record<string, unknown>):
+  { input: Record<string, unknown>; split: boolean } | { problem: string } {
+  const names = Object.keys(splitFinalizerSourceShape);
+  const later = isObject(raw.later_inputs) ? raw.later_inputs : undefined;
+  if (later !== undefined && names.some((name) => Object.hasOwn(later, name))) return {
+    problem: "Give receipt_backed_sources, receipt_source_readings and outside_source_readings at the top level."
+  };
+  if (!names.some((name) => Object.hasOwn(raw, name))) return { input: raw, split: false };
+  if (["key_sources", "source_reading"].some((name) => Object.hasOwn(raw, name) ||
+    (later !== undefined && Object.hasOwn(later, name)))) return {
+    problem: "Use either the split source fields or the cached legacy key_sources/source_reading fields, not both."
+  };
+  const parsed = splitFinalizerSourceSchema.safeParse(Object.fromEntries(names.map((name) => [name, raw[name]])));
+  if (!parsed.success) return { problem: "Invalid split source fields: " + parsed.error.issues.map((issue) =>
+    issue.path.join(".") + ": " + issue.message).join("; ") + ". Give all three arrays, [] when none applies." };
+  const { receipt_backed_sources, receipt_source_readings, outside_source_readings } = parsed.data;
+  const readings = sourceReadingInputSchema.safeParse([...receipt_source_readings, ...outside_source_readings]);
+  if (!readings.success) return { problem: "Combined source readings exceed the existing source_reading limit." };
+  return { input: { ...Object.fromEntries(Object.entries(raw).filter(([name]) => !names.includes(name))),
+    key_sources: receipt_backed_sources, source_reading: readings.data }, split: true };
+}
+
 /** The SDK uses draft-7 and input mode for tools/list (zod-json-schema-compat). */
-export function finalizeResearchPublishedInputSchema({ relaxed }: { relaxed: boolean }): ConnectorJsonSchema {
-  const strict = strictConnectorInputSchema(finalizeResearchInputSchema);
+export function finalizeResearchPublishedInputSchema({ relaxed, splitSources = false }:
+  { relaxed: boolean; splitSources?: boolean }): ConnectorJsonSchema {
+  const publication = splitSources ? z.object({ ...splitFinalizerSourceShape,
+    ...finalizeResearchInputSchema.omit({ key_sources: true }).shape }).strict() : finalizeResearchInputSchema;
+  const strict = strictConnectorInputSchema(publication);
   return relaxed ? relaxedConnectorInputSchema(strict) : strict;
 }
 
@@ -1215,8 +1268,8 @@ export function finalizeResearchPublishedInputSchema({ relaxed }: { relaxed: boo
  * Runtime acceptance is permissive on both surfaces; only the published schema differs. Its tool_list_version
  * carries the surface's version, which the model sends back.
  */
-export function finalizeResearchConnectorInputSchema(relaxed: boolean, toolListVersion?: string) {
-  const published = finalizeResearchPublishedInputSchema({ relaxed });
+export function finalizeResearchConnectorInputSchema(relaxed: boolean, toolListVersion?: string, splitSources = false) {
+  const published = finalizeResearchPublishedInputSchema({ relaxed, splitSources });
   const field = published.properties?.tool_list_version;
   return permissiveConnectorInputSchema(field === undefined ? published : {
     ...published,

@@ -831,22 +831,36 @@ describe("the core with plan_research, when the registration has no room for it"
     }
   });
 
-  it("names the entry and all own readings on the first plan only", async () => {
-    const { menu, planned } = await plannedBy("off");
+  const readingCatalogs = [
+    { name: "legacy", options: { relevantInstructions: false }, split: false },
+    { name: "relevant legacy", options: { mcpSurface: "/mcp/claude" }, split: false },
+    { name: "relevant split", options: { mcpSurface: "/mcp" }, split: true },
+  ] as const;
+
+  it.each(readingCatalogs)("names the entry and all own readings on the first plan only ($name)", async ({ options, split }) => {
+    const { menu, planned } = await plannedBy("off", { lane: "research" }, options);
     const { later } = await menu(false);
     const first = texts(await planned(later));
-    const guidance = first.filter((text) => text.includes("later_inputs.source_reading"));
+    const guidance = first.filter((text) => text.includes(split ? "outside_source_readings" : "later_inputs.source_reading"));
     expect(guidance).toHaveLength(1);
-    for (const name of ["own_not_opened", "own_search_result", "own_read_in_part", "own_read_to_end",
+    for (const name of ["own_not_opened", "own_search_result", "own_summary", "own_read_in_part", "own_read_to_end",
       "own_read_in_part_examined", "own_read_to_end_examined"]) expect(guidance[0]).toContain(name);
-    expect(guidance[0]).toContain("{source, reading, quote}");
+    if (split) {
+      expect(guidance[0]).toContain('"receipt_backed_sources":[],"receipt_source_readings":[]');
+      expect(guidance[0]).toContain('"outside_source_readings":[{"source":"https://example.org/rule","reading":"own_read_in_part","quote":"');
+      expect(guidance[0]).toContain("catalog or cached legacy), not both");
+    } else {
+      expect(guidance[0]).toContain("{source, reading, quote}");
+      expect(guidance[0]).not.toContain("outside_source_readings");
+    }
     const next = await planned({ ...later, researchMenu: { ...later.researchMenu, done: [1] } });
     expect(next.isError).not.toBe(true);
     expect(texts(next).join(" ")).not.toContain("own_not_opened");
+    expect(texts(next).join(" ")).not.toContain(split ? "outside_source_readings" : "later_inputs.source_reading");
   });
 
-  it("distinguishes bracket placement guidance from what the final check verifies", async () => {
-    const { menu, planned } = await plannedBy("off");
+  it.each(readingCatalogs)("distinguishes bracket placement guidance from what the final check verifies ($name)", async ({ options }) => {
+    const { menu, planned } = await plannedBy("off", { lane: "research" }, options);
     const { later } = await menu(false);
     expect(texts(await planned(later)).join(" ")).toContain("Placement is writing guidance. The final check verifies that the quoted words appear in the answer.");
   });

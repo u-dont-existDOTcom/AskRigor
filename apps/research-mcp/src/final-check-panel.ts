@@ -55,8 +55,10 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 // "i got this massive askrigor check panel").
 // Owner answer 217b (2 Nov: "keep it folded, people can unfold if they want to see how the answer is different (and it
 // should briefly explain why it's different), along with limits of checking"): under a passing check the panel no
-// longer repeats the checked answer. One closed line opens the note comparing the answer with the quick answer the AI
+// longer repeats the checked answer by default. One closed line opens the note comparing the answer with the quick answer the AI
 // wrote down before the research, and another what the check covers and the answer's limits.
+// The owner, 21 Dec 2026, approved an optional closed view of the exact checked draft from this result,
+// separate from the answer the AI writes in chat after the check. Keep the draft as selectable plain text.
 // Owner answer 220a (2 Nov): AskRigor never sees the answer the AI writes after the check, so what was checked also
 // lists the figures of the checked answer, and a figure in the answer that isn't on that list was written after the
 // check. A figure is a number in digits of any script, as written, with its decimal or group separators, a fraction's
@@ -361,6 +363,11 @@ function renderFinalCheck(doc, structuredContent) {
       appendText("p", "Checks that did not run: " + (notRun.length === 1 ? notRun[0]
         : notRun.slice(0, -1).join(", ") + " and " + notRun[notRun.length - 1]) + ".");
     }
+    if (typeof result.checked_answer === "string" && result.checked_answer.trim() !== "") {
+      const draft = fold("View exact checked draft");
+      appendText("p", "This is the exact draft AskRigor checked. The answer in the chat may differ.", draft);
+      appendText("pre", result.checked_answer, draft);
+    }
   }
   if (result.status === "stopped") {
     const appendSteps = (heading, steps) => {
@@ -419,6 +426,7 @@ main { max-width: 72ch; margin: auto; overflow-wrap: anywhere; }
 p { margin: 0; white-space: pre-wrap; }
 h2 { font-size: 1em; margin: 12px 0 4px; }
 summary { margin: 12px 0 4px; cursor: pointer; }
+details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; }
 ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }
 .evidence-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
