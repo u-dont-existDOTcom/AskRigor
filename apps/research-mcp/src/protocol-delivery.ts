@@ -131,7 +131,7 @@ export function jointNames(request: string[]) {
   return names;
 }
 
-type Snapshot = Awaited<ReturnType<typeof deliverySnapshot>>;
+type Snapshot = Pick<Awaited<ReturnType<typeof deliverySnapshot>>, "sections" | "text">;
 
 // A plan contains only arguments for ordinary loads, never canonical text.
 // Keep source identity intact. A receipt for one manifest cannot cover another.

@@ -9,6 +9,7 @@ const image = "sha256:" + "a".repeat(64);
 
 import example from "../evaluation/conversation-learning/fictional.json" with { type: "json" };
 import { run } from "../scripts/conversation-learning.mts";
+import { trialProtocols } from "../scripts/conversation-learning-isolation.mts";
 
 let root: string;
 let dir: string;
@@ -34,14 +35,14 @@ function submit(action: string, value: unknown) {
   run(action, dir, file);
 }
 
-function prepare(design = example) {
+function prepare(design: unknown = example) {
   submit("prepare", design);
   run("isolate", dir, image);
   return read("isolated-answers.json");
 }
 
 const checks = { errors: 0, omissions: 0, harm: false, unnecessary_work: false };
-function blind(design = example) {
+function blind(design: unknown = example) {
   submit("blind", prepare(design));
   return packets("pairs").map(({ id, A, B }) => ({
     id, reason: "Fictional evidence check.",
@@ -272,4 +273,90 @@ test.each(["private-answers.json", "isolated-answers.json"])("rechecks answer bi
   writeFileSync(join(dir, file), JSON.stringify(answers));
   expect(() => submit("score", grades)).toThrow(/Changed/);
   expect(() => read("report.json")).toThrow();
+});
+
+const scoped = {
+  ...example,
+  conditions: { ...example.conditions, protocol_delivery: "task-scoped" },
+  cases: example.cases.map((c, i) => ({ ...c, scope_needs: [["@counts"], ["@rates"], ["@calculate"]][i] })),
+};
+
+test("scoped replay uses joint selection and the same canonical rule bytes for every arm, not broad clinical core", () => {
+  const grades = blind(scoped);
+  const receipt = read("isolation.json");
+  expect(receipt.policy).toBe("task-scoped-offline-v2");
+  expect(receipt.sources_sha256).toMatch(/^[a-f0-9]{64}$/);
+  expect(receipt.packet_protocols).toHaveLength(14);
+  const prompts = packets("prompts");
+  const calls = launch.mock.calls.slice(1).map(([, args, opts]) => {
+    expect(args).toEqual(expect.arrayContaining(["--network=none", "--read-only", "--pull=never"]));
+    const payload = JSON.parse(opts.input);
+    expect(Object.keys(payload).sort()).toEqual(["instruction", "max_words", "opening", "protocol"]);
+    expect(payload.protocol).toContain("NotFlatMerge");
+    expect(payload.protocol).not.toContain("CoreHierarchy");
+    expect(payload.protocol).not.toContain("PrecautionaryAdviceTradeoff");
+    expect(payload.protocol).not.toContain("earliest_clue");
+    return payload;
+  });
+  const groups = scoped.cases.map(c => calls.filter(call => call.opening === c.opening));
+  const shared = groups.map(group => new Set(group.map(call => call.protocol)));
+  expect(shared.every(set => set.size === 1)).toBe(true);
+  expect(new Set(shared.map(set => [...set][0])).size).toBe(3);
+  expect(groups[0][0].protocol).toContain("CountsNeedTheirGroupSizes");
+  expect(groups[0][0].protocol).toContain("RawCountsAndDenominators");
+  expect(groups[1][0].protocol).toContain("RawCountsAndDenominators");
+  expect(groups[1][0].protocol).not.toContain("CountsNeedTheirGroupSizes");
+  expect(groups[2][0].protocol).toContain("LogicArithmeticAndCitationIntegrity");
+  expect(groups[2][0].protocol).not.toContain("RawCountsAndDenominators");
+  for (const { opening } of scoped.cases) {
+    const ids = prompts.filter(prompt => prompt.opening === opening).map(prompt => prompt.id);
+    expect(new Set(receipt.packet_protocols.filter((row: { id: string }) => ids.includes(row.id))
+      .map((row: { sha256: string }) => row.sha256)).size).toBe(1);
+  }
+  expect(packets("pairs").every(p => Object.keys(p).sort().join(",") === "A,B,id,opening,rubric")).toBe(true);
+  submit("score", grades);
+  expect(read("report.json").disposition).toBe("review_only");
+});
+
+test.each([["@none", "@calculate"], ["@unknown"], [], ["@rates,@calculate"], ["missing_rule"]].map(scope => ({ scope })))(
+  "invalid or mixed scope fails before preparing a worker: $scope", ({ scope }) => {
+    const design = { ...scoped, cases: scoped.cases.map((c, i) => i ? c : { ...c, scope_needs: scope }) };
+    expect(() => submit("prepare", design)).toThrow();
+    expect(launch).not.toHaveBeenCalled();
+    expect(existsSync(dir)).toBe(false);
+  });
+test("scope cannot silently change a frozen-core trial or be absent from a scoped trial", () => {
+  expect(() => submit("prepare", { ...scoped, conditions: example.conditions })).toThrow(/scope/);
+  expect(() => submit("prepare", { ...example, conditions: scoped.conditions })).toThrow(/scope/);
+  expect(launch).not.toHaveBeenCalled();
+});
+test("changed scope or a substituted selected-protocol digest invalidates the trial", () => {
+  const answers = prepare(scoped);
+  const files = readdirSync(join(dir, "prompts"));
+  const path = join(dir, "prompts", files[0]);
+  const original = read(join("prompts", files[0]));
+  writeFileSync(path, JSON.stringify({ ...original, scope_needs: ["@none"] }));
+  expect(() => submit("blind", answers)).toThrow(/Changed/);
+  writeFileSync(path, JSON.stringify(original));
+  const receipt = read("isolation.json");
+  receipt.packet_protocols[0].sha256 = "a".repeat(64);
+  writeFileSync(join(dir, "isolation.json"), JSON.stringify(receipt));
+  expect(() => submit("blind", answers)).toThrow(/Changed/);
+});
+
+test("clinical selection carries clinical, health, decision and requested precaution dependencies in offline control", () => {
+  const condition = { ...example.conditions, protocol_delivery: "task-scoped" as const };
+  const trial = trialProtocols([{ id: "synthetic", opening: "A fictional clinical decision", instruction: "",
+    conditions: condition, scope_needs: ["@clinical", "@precaution"] }]);
+  const protocol = trial.protocols[0];
+  for (const name of ["CoreHierarchy", "PrimaryTaskFirst", "ModuleBudget", "ClinicalManagementPreservationGate",
+    "PatientSpecificInterventionSafetyReconciliationGate", "PrecautionaryAdviceTradeoff", "health_labs_supplements_environmental_health"]) {
+    expect(protocol).toContain(name);
+  }
+  expect(protocol).not.toContain("AIPerformanceClaims");
+});
+test("direct replay dispatch cannot give competing arms different scopes", () => {
+  const packet = { id: "synthetic", opening: "Same question", instruction: "",
+    conditions: { ...example.conditions, protocol_delivery: "task-scoped" as const }, scope_needs: ["@rates"] };
+  expect(() => trialProtocols([packet, { ...packet, id: "different", scope_needs: ["@none"] }])).toThrow(/same scope/);
 });

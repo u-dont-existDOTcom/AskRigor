@@ -65,6 +65,7 @@ describe("Learning from follow-ups", () => {
     const enabled = await inspect();
     expect(enabled.structuredContent).toMatchObject({ conversation_learning: true });
     expect(enabled.structuredContent?.next_step).toContain("later_inputs.follow_up");
+    expect(enabled.structuredContent?.next_step).toContain("not selected, was not delivered, or was not applied");
     const first = await finalize(SIGNAL);
     expect(first.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [] });
     expect(first.structuredContent?.notes).toContainEqual(expect.stringContaining("single well-founded exception"));
@@ -121,6 +122,7 @@ describe("Learning from follow-ups", () => {
     expect(available.content).toContainEqual(expect.objectContaining({ text: expect.stringContaining("learn_from_conversation") }));
     expect(available.structuredContent?.settings_guidance).toContain("learn_from_conversation");
     const guide = await inspect({ learn_from_conversation: true });
+    expect(JSON.stringify(guide)).toContain("not selected, was not delivered, or was not applied");
     expect(guide.structuredContent?.next_step).toContain("earliest clue");
     expect(guide.structuredContent?.next_step).toContain("Only after explicit approval");
     expect(guide.structuredContent).not.toHaveProperty("plain_answer_request");

@@ -9,6 +9,7 @@ export const LEARNING_SETTINGS = "https://askrigor.com/atlas/account#conversatio
 export const LEARNING_GUIDANCE = "Automatic follow-up learning is on. " +
   "If a follow-up exposed a gap in this research, recheck it. Ask what was knowable from the opening question or " +
   "evidence available then. Distinguish a real gap from a new request, a personal preference or an unsupported objection. " +
+  "First distinguish a missing rule from an existing rule that was not selected, was not delivered, or was not applied. " +
   "In finalize_research send only later_inputs.follow_up = {gap, effect} for the most consequential gap. " +
   "gap: " + Object.keys(FOLLOW_UP_GAPS).join("|") + ". effect: " + Object.keys(FOLLOW_UP_EFFECTS).join("|") + ". " +
   "Omit when nothing changed. Never send chat text, identifiers, transcripts or private facts. If the person declines for this turn, " +
@@ -17,6 +18,7 @@ export const LEARNING_GUIDANCE = "Automatic follow-up learning is on. " +
 
 export const SUGGESTION_GUIDANCE =
   " If the gap is useful beyond this question, also include candidate inside follow_up, even for a single exception. " +
+  "If an existing rule already covers the gap, prefer fixing its selection or application over adding another rule. " +
   "Write a general check that the opening question could have triggered, a wholly invented example in a different " +
   "field, and a case to skip. Only common English method words, no names, numbers, quotes or specifics. " +
   "One short sentence per field, up to 180 characters. Start with Check, Compare or Verify and Skip when. " +
@@ -34,6 +36,7 @@ export const MANUAL_LESSON_GUIDE =
   "If the person was mistaken, check whether the explanation could still have prevented confusion. " +
   "Do not invent a lesson. A single verified exception can be valuable. Find the earliest clue, " +
   "the check it suggests and a case where using that check would hurt. Consult the current protocols. " +
+  "Distinguish a missing rule from one that was not selected, was not delivered, or was not applied. Prefer fixing selection or application if the rule already exists. " +
   "For a chat without AskRigor, describe what happened as an external observation, never an AskRigor failure. " +
   "Distinguish an untested suggestion from a reproduced failure. Show one general lesson and an invented " +
   "cross-domain example with its negative control, including all fields to be sent. Exclude chat text, quotes, " +

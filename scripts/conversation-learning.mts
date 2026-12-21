@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
-import { binding, isolatedAnswers, rejectRetrieval, RetrievalReferenceError } from "./conversation-learning-isolation.mts";
+import { binding, isolatedAnswers, rejectRetrieval, RetrievalReferenceError, trialProtocols } from "./conversation-learning-isolation.mts";
 // The existing blinded judge exports these two pure helpers separately from its live CLI.
 // @ts-expect-error The existing JavaScript judge has no type declarations.
 import { redactArmIdentity, swapOrder } from "../evaluation/instruction-optimization/judge/judge-claude.mjs";
@@ -18,10 +18,12 @@ const designSchema = z.strictObject({
   split: z.enum(["DEVELOPMENT", "HELD_OUT"]),
   conditions: z.strictObject({
     model: text, access: z.literal("provided evidence only"), seconds: z.int().positive().max(3600), max_words: z.int().positive(),
+    protocol_delivery: z.literal("task-scoped").optional(),
   }),
   methods: z.array(z.strictObject({ id: label, general_lesson: text.max(600) })).min(1).max(8),
   cases: z.array(z.strictObject({
     id: label, kind, opening: text, pivotal_question: text.optional(),
+    scope_needs: z.array(text.max(120)).min(1).max(20).optional(),
   })).min(1).max(100),
 });
 const manifestSchema = z.strictObject({ seed: id, design: designSchema });
@@ -90,7 +92,8 @@ function runs({ seed, design }: Manifest) {
     ];
     return arms.map(({ arm, instruction }) => ({
       arm, caseId: c.id, kind: c.kind,
-      packet: { id: digest(key, c.id, arm), conditions, opening: c.opening, instruction },
+      packet: { id: digest(key, c.id, arm), conditions, opening: c.opening, instruction,
+        ...(c.scope_needs === undefined ? {} : { scope_needs: c.scope_needs }) },
     }));
   });
 }
@@ -191,6 +194,7 @@ export function run(action: string, dir: string, file: string) {
   if (action === "prepare") {
     const manifest = { seed: randomBytes(32).toString("hex"), design: designSchema.parse(load(file)) };
     const list = runs(manifest).map(job => job.packet);
+    trialProtocols(list);
     mkdirSync(dir, { mode: 0o700 });
     write(dir, "private.json", manifest);
     packets(join(dir, "prompts"), list);
