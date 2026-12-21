@@ -306,7 +306,7 @@ export function atomicDeliverySections(protocol: ProtocolName, sections: readonl
 
 /** Rule discovery includes synthetic exact ranges only on relevant delivery. */
 export function atomicRuleMenu(protocol: ProtocolName, text: string): Map<string, string[]> {
-  const menu = new Map([...protocolRuleMenu(text)].map(([parent, names]) => [parent, names.map((name) => parent + "/" + name)]));
+  const menu = protocolRuleMenu(text, true);
   for (const { name, parent } of SLICES[protocol]) {
     const group = menu.get(parent) ?? [];
     if (!group.includes(name)) group.push(name);

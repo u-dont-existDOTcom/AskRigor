@@ -1,4 +1,4 @@
-import { chooseElement, deliverySnapshot, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
+import { chooseElement, crossProtocolSelectionReminder, deliverySnapshot, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { atomicRuleMenu } from "./protocol-atomic-ranges.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -1488,8 +1488,7 @@ function defineResearchOperations(
             { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
         }
         const reminder = relevantInstructions && section === "core" ? selectionStartupGuide()
-          : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
-          ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
+          : relevantInstructions && section !== undefined ? crossProtocolSelectionReminder(protocol, section) : undefined;
         if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
         if (!relevantInstructions && section?.includes("/")) {
           return protocolRequestError(protocol, "protocol_section_not_found", "Use legacy exact section or rule names from the index.");

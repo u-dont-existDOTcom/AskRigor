@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements, protocolRuleMenu } from "@askrigor/protocol";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   InMemoryResearchContributorAccessStore,
@@ -291,6 +291,67 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
       expect((await call("load_protocol", { protocol: "hrp", section })).isError, section).toBe(true);
     }
     expect((await call("load_protocol", { protocol: "hrp", section: "select,@ai", page: 2 })).isError).toBe(true);
+  }, 30000);
+
+  it("lists separately addressable rules with the same name in different parents, preserving bare-name ambiguity", async () => {
+    const { call } = await server("on");
+    const leaf = "FoundationBeforeOptimization";
+    const parents = ["FunctionalMedicineHypothesisRanking", "FunctionalHealthCoachingLayer"];
+    const source = await loadProtocolSectionSnapshot("hrp");
+    const { text } = source;
+    const bareMenu = protocolRuleMenu(text);
+    const menu = (await call("load_protocol", { protocol: "hrp", section: "rules," + parents.join(",") })).structuredContent!;
+    for (const parent of parents) {
+      const qualified = parent + "/" + leaf;
+      expect(bareMenu.get(parent)).not.toContain(leaf);
+      expect(menu.index).toEqual(expect.arrayContaining([
+        expect.objectContaining({ name: parent, summary: expect.stringContaining(qualified) }),
+      ]));
+      const plan = await call("load_protocol", { protocol: "hrp", section: "select," + qualified });
+      expect(plan.structuredContent!.loads).toEqual([{ protocol: "hrp", section: qualified }]);
+      const range = protocolNamedElements(text, leaf).find(({ section }) => section === parent)!;
+      const exact = Buffer.from(text).subarray(range.byte_start, range.byte_end_exclusive).toString();
+      const result = await call("load_protocol", { protocol: "hrp", section: qualified });
+      expect(result.structuredContent!.text).toBe(exact);
+      expect(result.structuredContent!.scope_sha256).toBe(sha256(exact));
+    }
+    for (const section of [leaf, "select," + leaf]) {
+      expect((await call("load_protocol", { protocol: "hrp", section })).isError).toBe(true);
+    }
+    const legacy = await server("off", { relevantInstructions: false });
+    expect((await legacy.call("load_protocol", { protocol: "hrp", section: leaf })).isError).toBe(true);
+    // Duplicates within one parent remain ambiguous even with a qualifier.
+    const fixture = '<protocol><Parent><Rule name="Repeated"/><Rule name="Repeated"/><Step name="Unique"/></Parent></protocol>';
+    expect(protocolRuleMenu(fixture, true).get("Parent")).toEqual(["Parent/Unique"]);
+  });
+
+  it("reminds direct callers to obtain other-protocol dependencies for every joint declaration", async () => {
+    const { call } = await server("on");
+    const plan = async (section: string) =>
+      (await call("load_protocol", { protocol: "hrp", section: "select," + section })).structuredContent!.loads as
+        { protocol: string; section: string }[];
+    // Clinical includes the implied decision/health dependencies even when its
+    // directly declared intervention rules are all local to HRP.
+    for (const tag of ["@clinical", "@clinical-workup", "@intervention", "@physical-risk", "@safe", "@precaution"]) {
+      const loads = await plan(tag);
+      expect(loads).toHaveLength(2);
+      for (const args of loads) {
+        const direct = await call("load_protocol", { protocol: args.protocol, section: tag });
+        const planned = await call("load_protocol", args);
+        expect(direct.isError).not.toBe(true);
+        expect(direct.structuredContent!.scope_sha256).toBe(planned.structuredContent!.scope_sha256);
+        expect(direct.structuredContent!.selection_guide).toContain('Use "select,' + tag + '"');
+        expect(texts(direct).join(" ")).toContain("check both protocols");
+        expect(planned.structuredContent!.selection_guide).toBeUndefined();
+      }
+    }
+    const combined = await call("load_protocol", { protocol: "hrp", section: "@decision,@physical-risk,@safe,@physical-risk" });
+    expect(combined.structuredContent!.selection_guide).toContain('Use "select,@physical-risk,@safe"');
+    for (const args of [{ protocol: "hrp", section: "@decision" }, { protocol: "universal", section: "@validation" }]) {
+      const direct = await call("load_protocol", args);
+      expect(direct.isError).not.toBe(true);
+      expect(direct.structuredContent!.selection_guide).toBeUndefined();
+    }
   }, 30000);
 
   it("indexes and loads exact atomic clauses without their unrelated siblings; whole legacy loads stay available", async () => {

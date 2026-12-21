@@ -122,10 +122,9 @@ const COMMUNITY_MODULES = new Set([
   "CommunityEvidenceIndependenceAndActionabilityGate", "CrowdSourcedAndClinicalSignalAudit",
 ]);
 
-// A selected leaf has its parent's timing context, but selecting a single
-// conditional/interpretive rule is not a declaration that every workflow
-// step in its parent is required. Retain the step notes for whole workflows
-// and the exact leaves that call for the particular operation.
+// Operational leaves share their workflow's timing context. A selected
+// conditional/interpretive leaf alone does not require all steps in its parent
+// and need not precede an unrelated operation already performed.
 const COMMUNITY_AUDIT_LEAVES = new Set([
   "QueryBoundedYouTubeSearchIsDiscoveryOnly", "YouTubeCreatorCommentCorpusHandling",
   "SelectedVideoTreatmentRecord", "AggregateLandscapeSynthesisLock", "VideoCommentMap",
@@ -186,15 +185,18 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
     }
     return [...needed].map(([name, { core, byte_start, byte_end_exclusive, parent }]) => {
       const leaf = name.includes("/") ? name.slice(name.indexOf("/") + 1) : name;
-      stepRequirements.community ||= COMMUNITY_MODULES.has(name) ||
+      const community = COMMUNITY_MODULES.has(name) ||
         COMMUNITY_MODULES.has(parent) && COMMUNITY_AUDIT_LEAVES.has(leaf);
-      stepRequirements.fullText ||= name === "UniversalFullTextAcquisitionProtocol" ||
+      const fullText = name === "UniversalFullTextAcquisitionProtocol" ||
         (parent === "UniversalFullTextAcquisitionProtocol" || parent === "StudyMethodReliabilityGate") && ACQUISITION_LEAVES.has(leaf);
-      stepRequirements.method ||= name === "StudyMethodReliabilityGate" ||
+      const method = name === "StudyMethodReliabilityGate" ||
         parent === "StudyMethodReliabilityGate" && METHOD_AUDIT_LEAVES.has(leaf);
-      const stepParent = parent === "StudyMethodReliabilityGate" && ACQUISITION_LEAVES.has(leaf)
-        ? "UniversalFullTextAcquisitionProtocol" : parent;
-      const steps = core ? research : relevantStep(stepParent, research);
+      stepRequirements.community ||= community;
+      stepRequirements.fullText ||= fullText;
+      stepRequirements.method ||= method;
+      const stepParent = community ? parent : fullText ? "UniversalFullTextAcquisitionProtocol"
+        : method ? "StudyMethodReliabilityGate" : undefined;
+      const steps = core ? research : stepParent !== undefined ? relevantStep(stepParent, research) : undefined;
       const before = Math.min(...(steps ?? []).map(({ started }) => started));
       const matching = receipts.filter((receipt) => receipt.protocol?.protocol === protocol &&
         receipt.protocol.version === manifest.version && receipt.protocol.sha256 === manifest.sha256);

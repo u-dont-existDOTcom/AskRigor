@@ -177,6 +177,22 @@ export function jointNames(request: string[]) {
   return names;
 }
 
+// Direct alias loads return exact ranges for one protocol, never the other.
+// Use the same declaration/dependency expansion as the joint planner so new
+// joint aliases cannot lose this reminder.
+export function crossProtocolSelectionReminder(protocol: ProtocolName, request: string): string | undefined {
+  const other = protocol === "hrp" ? "universal" : "hrp";
+  const fields = [...new Set(request.split(",").map((name) => name.trim()))];
+  const joint = fields.filter((name) => {
+    if (!declaration(name)) return false;
+    const needs = [...jointNames([name])].map(declaration);
+    return needs.some((need) => need?.[protocol].length) && needs.some((need) => need?.[other].length);
+  });
+  return joint.length
+    ? `This page covers one protocol. Use "select,${joint.join(",")}" to check both protocols.`
+    : undefined;
+}
+
 type Snapshot = Awaited<ReturnType<typeof deliverySnapshot>>;
 
 // A plan contains only arguments for ordinary loads, never canonical text.

@@ -273,6 +273,20 @@ describe("Gemini's two read-only final checks", () => {
     // A scoped read-depth disclosure is applicable to non-full-text sources too.
     const disclosure = await check(run.token, [], { key_sources: [], sections: [`${parent}/StudyReadDepthDisclosure`] });
     expect(disclosure.structuredContent?.notes).toMatchObject({ unknown_sections: [], module_steps: [] });
+    // Wording/disclosure guidance is still useful after acquisition. A signed
+    // disclosure page before the final answer is served, not served late, even
+    // if a prior signed acquisition was already seen.
+    const disclosureName = `${parent}/StudyReadDepthDisclosure`;
+    const disclosureRange = protocolNamedElements(text, "StudyReadDepthDisclosure").find((part) => part.section === parent)!;
+    const lateDisclosure = run.sign("load_protocol", { protocol: { protocol: "hrp", version: manifest.version, sha256: manifest.sha256,
+      ranges: [[disclosureRange.byte_start, disclosureRange.byte_end_exclusive]] } }, 150);
+    const disclosureAfterAcquisition = await check(run.token, [acquisition, lateDisclosure], {
+      key_sources: [], sections: [disclosureName],
+    });
+    expect(disclosureAfterAcquisition.structuredContent?.notes).toMatchObject({ unknown_sections: [],
+      sections: expect.arrayContaining([{ protocol: "hrp", section: disclosureName, status: "served" }]),
+      module_steps: [],
+    });
     const method = await check(run.token, [], { key_sources: [], sections: ["StudyMethodReliabilityGate/DecisionImportantStudyAudit"] });
     expect(method.structuredContent?.notes).toMatchObject({ unknown_sections: [], module_steps: [{ step: "method_audit", status: "missing" }] });
     const community = await check(run.token, [], { key_sources: [], sections: ["CommunityCorpusCompletionGate/QueryBoundedYouTubeSearchIsDiscoveryOnly"] });
