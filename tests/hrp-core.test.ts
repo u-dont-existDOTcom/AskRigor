@@ -269,8 +269,10 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
       const expected = await call("load_protocol", args);
       expect(actual.structuredContent!.scope_sha256).toBe(expected.structuredContent!.scope_sha256);
     }
-    expect((await call("load_protocol", { protocol: "hrp", section: "select" })).structuredContent!.selection_guide)
-      .toContain("Identify the primary purpose: evidence, a choice or action, or both.");
+    const taskGuide = (await call("load_protocol", { protocol: "hrp", section: "select" })).structuredContent!.selection_guide;
+    expect(taskGuide).toContain("Identify the primary purpose: evidence, a choice or action, or both.");
+    expect(taskGuide).toContain("Not ordinary calls for help during scams, weather, safeguarding or other nonclinical precautions");
+    expect(taskGuide).toContain("select SafetyReversiblePrecaution and applicable risk/action rules instead. Give urgent action first.");
 
     expect(await plan("@ai,@validation")).toEqual([{ protocol: "hrp", section: "AIPerformanceClaims" },
       { protocol: "universal", section: "ValidationPhaseConcepts,ValidationPhaseRules" }]);

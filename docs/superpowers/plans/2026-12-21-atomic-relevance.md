@@ -15,3 +15,7 @@ Owner outcome: select only the applicable individual rules; evaluate their pract
 ## Deterministic candidate evidence
 
 Node 24.24.0 local, typecheck passed. `npm run test:run -- tests/hrp-core.test.ts tests/gemini-sign-in-server.test.ts tests/gemini-final-check.test.ts tests/finalize-hrp-core.test.ts tests/health-declaration-registration.test.ts`: 93/93, five files, 64.58s. First frozen candidate had 92/92; it remains distinct. These tests do not establish model semantic relevance, safety of generated answers, full CI, or deployed behavior. Lesson-queue status on this executor was unavailable (`auth_unavailable`); no counts inferred.
+
+## Subsequent scope-only guide clarification (separate candidate)
+
+The prospective relevance audit found repeated medical-suspected-condition precaution rules selected for ordinary help with scams, weather and safeguarding. The previous guide said “calling for help”; the rule expects a comparison of healthcare/exposure precaution versus waiting or usual care. Clarify that trigger, redirect ordinary precautions to the exact reversible-precaution and risk/action rules, preserve urgent action first and the previous `@precaution` expansion for cached clients. This is a guide correction, not evidence of improved answers.
