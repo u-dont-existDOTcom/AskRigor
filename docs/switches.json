@@ -19,10 +19,10 @@
       "who": "dev",
       "gates": "Only verified development accounts receive task-specific rule selection and a narrow core, with canonical rule bytes and the existing final checks.",
       "owner_answer": "Owner approved a staged rollout on 21 Dec 2026; no general release of experimental practical guidance.",
-      "since": null,
-      "finished": "untested",
+      "since": "docs/audits/2026-12-21-relevant-instructions-production-release.md#deployed-settings",
+      "finished": "no",
       "paid": "no",
-      "next_step": "Run the paired native-client acceptance and then assess the pilot before considering wider adoption.",
+      "next_step": "Signed development-account load-only smoke and synthetic ordinary wire acceptance passed. Obtain live ordinary-account acceptance and measure practical answer quality before considering wider adoption.",
       "next_step_due": null,
       "note": "Unset or any value other than dev preserves legacy protocol delivery. This is not the lean connector switch, an Atlas access change, or the practical wording experiment.",
       "code": [
