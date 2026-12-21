@@ -498,8 +498,15 @@ it adds no storage of steering messages.
 
 A registration without an AskRigor plan gives `menu_outline`: the corrected-menu example, its signed receipt, one
 task with placeholders. Ordinary accounts keep their existing steering field and wording; dev outlines omit
-`steering_choice`, so no account is asked for it before its first menu. A dev account without an AskRigor plan
-can still have that first menu call returned for its steering judgment when the waiting decision needs it.
+`steering_choice` by default. A dev account without an AskRigor plan can still have that first menu call returned
+for its steering judgment when the waiting decision needs it. The signed-development relevant-instructions pilot
+tries a neutral caller-menu declaration in the first outline and its guidance: exactly `none` if no unresolved choice
+requiring the person's input could materially redirect the research; otherwise one such question. It neither defaults
+the answer nor asks the model to find a question first (owner answer 298b withdrew that prompt after a precise
+look-up asked unnecessarily). The plan checker, question-validation and account steering semantics are unchanged.
+Ordinary accounts, other dev flows and plans actually made by AskRigor are unchanged. For the pilot, the HRP index
+and applicable cores remain required; use the guide already returned with the index, one joint relevant-rule
+selection plan when needs are known, and the manifests returned with loads instead of redundant discovery calls.
 The target is copied only through
 300 characters; longer targets use the existing placeholder. `heldVariants` still selects a result within the
 client byte limit. A handed-over research or light plan, or an aside, gets no outline.
