@@ -1,3 +1,5 @@
+import { ownerDossierAction } from "./findings/dossier-publication.js";
+import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -28,6 +30,7 @@ import {
   researchFrontierContributionSchema,
   topicLinkContributionSchema,
   researchSteeringSchema,
+  type OwnerDossierPublisher,
   type CanonicalIdentityReader,
   type ResearchAccessView,
   type ResearchMenuChoice,
@@ -242,6 +245,8 @@ export const manageResearchAccessInputSchema = z.object({
     // Owner answers 413a and 412a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
     // test window for the research switches.
     "set_research_trial",
+    "inspect_own_dossier",
+    "publish_own_dossier",
   ]),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
   plainAnswer: plainAnswerInputSchema.optional()
@@ -337,6 +342,7 @@ const noticeAcceptanceSchema = z.object({
 
 /** Its results as the server checks them: the published fields and the shared answer's (owner answer 200a). */
 export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutputSchema.extend({
+  owner_dossier: z.record(z.string(), z.unknown()).optional(),
   developerAccount: z.literal(true).optional(),
   ownerReview: z.object({ hasScope: z.boolean(), subjectAllowed: z.boolean(),
     authorized: z.boolean(), findingsOnly: z.literal(true).optional() }).strict().optional(),
@@ -736,6 +742,10 @@ export interface GeminiLinks {
 }
 
 export interface ResearchContributorToolOptions {
+  /** The connected surface can actually run the separate Atlas review actions. */
+  atlasReviewAvailable?: boolean;
+  ownerDossiers?: OwnerDossierPublisher;
+  ownerConflictReader?: () => DossierConflictReader;
   service?: ResearchContributorAccessService;
   callRecord?: ResearchCallRecordStore;
   resourceMetadataUrl?: URL;
@@ -909,6 +919,34 @@ const DETAILED_CORRECTION_REPORT_GUIDANCE = "When a recheck confirms an AskRigor
   `show the deidentified report and its details in your reply and ask them directly: "${CORRECTION_REPORT_OFFER}" ` +
   "Wait for their yes to that report before calling submit_lesson_candidate with it. " +
   CORRECTION_REPORT_RECEIPT_GUIDANCE + " " + BUG_REPORT_MECHANISM;
+
+export function findingsReviewAccess(extra: ResearchOperationExtra | undefined,
+  options: Pick<ResearchContributorToolOptions, "allowedReviewerSubjects" | "additionalFindingsReviewerSubjects">) {
+  const primary = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
+  const findingsOnly = !primary.subjectAllowed &&
+    ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
+  const subjectAllowed = primary.subjectAllowed || findingsOnly;
+  return { hasScope: primary.hasScope, subjectAllowed, authorized: primary.hasScope && subjectAllowed,
+    ...(findingsOnly ? { findingsOnly: true as const } : {}) };
+}
+
+// Only the assistant sees the owner's instruction. The server cannot infer it from identity or a save.
+export function ownerAtlasSaveGuidance(card?: string, dossiers = false): string {
+  return "If the owner explicitly asks to save these findings to the Atlas, that request is their review. " +
+    "This includes “save it” in context, even after an automatic save. Do not ask for the same approval again. " +
+    "Without that request, leave the review alone. Use review_research_contribution with inspect_finding for " +
+    `each requested item on ${card ?? "this answer's exact card"}. Match it to what the owner reviewed. ` +
+    "For each matching, undecided item that passed, use accept_finding with its cardSha256 and item number. " +
+    "Keep leads as leads. Stop on changed content, privacy holds or checks needing separate confirmation. " +
+    "Verify the recorded decision and the public page before reporting publication. A queued write is pending. " +
+    "Report the supporting dossier's visibility separately. " +
+    (dossiers ? "The same explicit Atlas save includes the full deidentified dossier. Keep the publication fields " +
+      "when saving it. Use manage_research_access action inspect_own_dossier with later_inputs.ownerDossier " +
+      "{number: the exact ARD number, version: the saved version}. Check the preview against this research. Only " +
+      "on that explicit instruction and an exact match, use publish_own_dossier with the same object plus sha256 " +
+      "from inspection and decision: publish_reviewed. Verify the public page. A missing or held dossier is not " +
+      "published. Never publish a background save on its own." : "");
+}
 
 export const FINDINGS_SAVE_ON = "Findings-card saving is on for this dev account.";
 export const FINDINGS_SAVE_OFF = "Findings-card saving is off for this dev account; its final check still checks " +
@@ -1379,6 +1417,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return accessError("invalid_request",
         "later_inputs.pauseMinutes goes only with action pause_research_planner, which needs it.");
     }
+    if ((input.action === "inspect_own_dossier" || input.action === "publish_own_dossier") !==
+      (input.ownerDossier !== undefined)) {
+      return accessError("invalid_request", "Use later_inputs.ownerDossier only with its own inspection or publication action.");
+    }
     if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
       return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
     }
@@ -1440,6 +1482,27 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     }
     try {
       const parsed = manageResearchAccessRuntimeInputSchema.parse(input);
+      if (parsed.action === "inspect_own_dossier" || parsed.action === "publish_own_dossier") {
+        const unavailable = () => accessError("invalid_request",
+          "This account cannot use that dossier version or decision. Check the saved version and inspect it before publishing.");
+        // switch: developer-findings-review, public-dossiers
+        if (!options.ownerDossiers || !options.atlasReviewAvailable || extra?.surface === "action" ||
+          !findingsReviewAccess(extra, options).authorized || !parsed.ownerDossier ||
+          Object.keys(parsed).some((k) => !["action", "ownerDossier", "tool_list_version"].includes(k))) return unavailable();
+        const active = await researchUseAccount(extra, options.service);
+        if (!active || active.mode !== "FREE_CONTRIBUTOR" || !active.findingsSave ||
+          // switch: developer-findings-review, findings-save-off
+          !isDevAccount(active.accountKey, options.devAccountKeys?.() ?? new Set())) return unavailable();
+        try {
+          const result = await ownerDossierAction(options.ownerDossiers, active.accountKey, parsed.action,
+            parsed.ownerDossier, options.ownerConflictReader?.());
+          if (!result) return unavailable();
+          return { content: [{ type: "text", text: JSON.stringify(result) }],
+            structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ ok: true, owner_dossier: result }) };
+        } catch {
+          return accessError("invalid_request", "Dossier status unconfirmed. Inspect this exact version before retrying.");
+        }
+      }
       if ((parsed.action === "share_answer") !== (parsed.sharedAnswer !== undefined)) {
         return accessError(
           "invalid_request",
@@ -1655,7 +1718,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         return await planResearchAction(options.service, auth.subject,
           paused ? withoutLane(parsed.researchMenu!) : parsed.researchMenu!, options.plainAnswer,
           options.menuDigestSecret?.(), devAccount, learning, options.researchDossiers === true, findingsSaveOff(parsed),
-          options.publicDossiers === true,
+          // switch: public-dossiers, developer-findings-review
+          options.publicDossiers === true || (options.ownerDossiers !== undefined && devAccount &&
+            extra?.surface !== "action" && findingsReviewAccess(extra, options).authorized),
           options.findingsLedger?.(devAccount) === true, isChatGptCall(extra),
           options.claimAccounting?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
@@ -1857,18 +1922,19 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
-      const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
-      const findingsOnly = !primaryGates.subjectAllowed &&
-        ownerReviewGates(extra?.authInfo, options.additionalFindingsReviewerSubjects).subjectAllowed;
-      const gates = { ...primaryGates, subjectAllowed: primaryGates.subjectAllowed || findingsOnly };
+      const gates = findingsReviewAccess(extra, options);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
         // switch: developer-findings-review
-        (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed,
-          ...(findingsOnly ? { findingsOnly: true as const } : {}) } : undefined;
+        (devAccount || gates.subjectAllowed) ? gates : undefined;
+      // switch: developer-findings-review
+      const saveGuidance = options.atlasReviewAvailable && reviewAccess?.authorized && devAccount &&
+        access.mode === "FREE_CONTRIBUTOR" && settings?.findingsSave && extra?.surface !== "action"
+        ? ownerAtlasSaveGuidance(undefined, options.ownerDossiers !== undefined) : undefined;
       const roleMessage = reviewAccess === undefined ? "" :
-        // switch: developer-findings-review
-        (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
-        (reviewAccess.authorized ? findingsOnly
+        (saveGuidance !== undefined ? " Developer account recognized. " :
+          // switch: developer-findings-review
+          devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
+        (reviewAccess.authorized ? reviewAccess.findingsOnly
           ? "Atlas findings-review authorization is ready; other owner-only actions remain unavailable."
           : "Owner-review authorization is ready." :
           "Owner review is unavailable: " +
@@ -1903,7 +1969,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             // switch: findings-save-off
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
-            roleMessage +
+            roleMessage + (saveGuidance === undefined ? "" : ` ${saveGuidance}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
@@ -1927,7 +1993,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
-          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, saveGuidance, paidPrivateGuidance, referenceGuidance]
             .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
