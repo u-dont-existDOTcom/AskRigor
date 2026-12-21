@@ -1,4 +1,4 @@
-import { chooseElement, deliverySnapshot, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
+import { chooseElement, deliverySnapshot, resolveNamedElements, selectionGuide, selectionPlan, selectionRequest, selectionStartupGuide } from "./protocol-delivery.js";
 import { atomicRuleMenu } from "./protocol-atomic-ranges.js";
 import { leanPublication } from "./lean-tool-catalog.js";
 import { registerForumTools } from "./forum-tools.js";
@@ -95,7 +95,6 @@ import {
 import {
   getProtocolManifest,
   loadProtocol,
-  protocolNamedElements,
   protocolTextPage,
   verifyProtocolIntegrity,
   type ProtocolElement,
@@ -514,7 +513,7 @@ function protocolParts(
   request: string
 ): undefined | { parts: ProtocolPart[] } | { code: string; message: string } {
   if (request !== PROTOCOL_CORE_SECTION && (!request.includes(",") || sections.some(({ name }) => name === request) ||
-      protocolNamedElements(text, request).length > 0)) return undefined;
+      resolveNamedElements(text, request).length > 0)) return undefined;
   const names = new Set(request.split(",").map((entry) => entry.trim()).filter((entry) => entry !== ""));
   if (names.size === 0) return { code: "protocol_request_invalid", message: "Give one or more section names." };
   const parts: ProtocolPart[] = [];
@@ -535,7 +534,7 @@ function protocolParts(
       parts.push({ label: name, byte_start: target.byte_start, byte_end_exclusive: target.byte_end_exclusive });
       continue;
     }
-    const named = protocolNamedElements(text, name);
+    const named = resolveNamedElements(text, name);
     const element = chooseElement(named);
     if (element !== undefined) {
       parts.push({ label: `${element.tag} ${name}`, byte_start: element.byte_start, byte_end_exclusive: element.byte_end_exclusive });
@@ -1492,6 +1491,9 @@ function defineResearchOperations(
           : relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
           ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
         if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
+        if (!relevantInstructions && section?.includes("/")) {
+          return protocolRequestError(protocol, "protocol_section_not_found", "Use legacy exact section or rule names from the index.");
+        }
         if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
           const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
@@ -1603,7 +1605,7 @@ function defineResearchOperations(
         let element: ProtocolElement | undefined;
         let alsoNamed: ProtocolElement[] = [];
         if (section !== undefined && target === undefined) {
-          const named = protocolNamedElements(snapshot.text, section);
+          const named = resolveNamedElements(snapshot.text, section);
           element = chooseElement(named);
           if (element === undefined) {
             return named.length === 0
