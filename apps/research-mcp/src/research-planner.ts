@@ -197,7 +197,7 @@ import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_A
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-18.2";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-21.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -337,11 +337,15 @@ product and version on the main buyer sites in the person's market and language 
 software review sites or retailer listings). Check dates. Company ratings concern service. Reviews show
 experiences, never their frequency or accuracy. Keep them separate from evidence for and against performance.
 For surprising shifts or conflicting rankings, check versions, dates, input mix, settings and raw counts.
-Compare every rule tried, with shared inputs rescored where possible. Justify the alternative regardless
-of who benefits. Equal cutoffs can differ in calibration. Check paired uncertainty for each difference,
-false positives under each rule and the cost of errors. A catch rate alone cannot establish accuracy.
-Leave the order unresolved if uncertainty covers a tie or is unknown. Combine related work within the
-task limit. Respect restricted sources, narrow calculations and urgent priorities.
+Plan checks of every rule tried and why the alternative is defensible regardless of who benefits.
+Plan to obtain uncertainty for each difference and, if missing, assess whether a plausible error could close
+the gap. Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead. The plan checks
+whether uncertainty spans a tie or, when missing, a plausible error could close the gap; it does not decide
+the order. For classifier or detection rates, plan paired uncertainty with shared inputs rescored where possible.
+Without item-level results, plan to bound paired sampling uncertainty by the maximum possible disagreements the
+counts allow; shared-source dependence may widen it. Plan false positives under each rule and the cost of errors. Equal cutoffs can differ in calibration; catch rate alone
+cannot establish accuracy. Combine related work within the task limit. Respect restricted sources, narrow
+calculations and urgent priorities.
 When the question is about something people take or do, such as a remedy, a food or a practice, put a task near the
 top for what people who used it report.
 When the question is about a traditional, regional or folk medical system's concepts or claims, or about a

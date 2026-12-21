@@ -445,6 +445,10 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
         expect(data(result).hrp_core).toBeDefined();
         expect(data(result).hrp_core_status).toBe("here");
         expect((result.structuredContent as { askrigor_holds?: unknown }).askrigor_holds).toBeDefined();
+        const registrationChars = JSON.stringify(result.structuredContent).length;
+        console.log("planned registration budget", { planned: researchPlanner !== undefined, chatGpt, registrationChars,
+          remaining: HRP_CORE_RESULT_LIMITS.structuredCharacters - registrationChars });
+        if (!chatGpt) expect(registrationChars).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
       }
     }
   });
@@ -546,11 +550,17 @@ describe("the core with plan_research, when the registration has no room for it"
       expect(planData(result).researchMenu.next).toBe("go_on");
       for (const message of [texts(result)[0]!, next_step]) {
         expect(message.includes("later_inputs.benchmark_comparison")).toBe(benchmark);
-      if (benchmark) {
-        expect(message).toContain("paired uncertainty");
-        expect(message).toContain(plain ? "The comparison covers every rule tried" : "Report every rule tried");
-        if (plain) expect(message).not.toContain("Give each difference");
-      }
+        if (benchmark) {
+          expect(message).toContain("paired uncertainty");
+          expect(message).toContain("not by itself a reason to withhold a lead");
+          expect(message).toContain("Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
+          expect(message).not.toContain("missing uncertainty");
+          expect(message).toContain("if uncertainty spans a tie, or, when missing, a plausible error could close the gap");
+          expect(message).not.toContain("or is unknown");
+          expect(message).toContain("one period and common denominator per set when ranking products");
+          expect(message).toContain(plain ? "The comparison covers every rule tried" : "Report every rule tried");
+          if (plain) expect(message).not.toContain("Give each difference");
+        }
       }
       expect(hrp_core_status).toBe("here");
       expect(hrp_core).toEqual(hrpCoreStructured(core));
@@ -563,6 +573,7 @@ describe("the core with plan_research, when the registration has no room for it"
       // ChatGPT reads it in the structured content; every other app's text ends with its exact bytes.
       expect(texts(result).at(-1) === core.text).toBe(!chatGpt);
       expect(JSON.stringify(result.structuredContent).split(JSON.stringify(core.text).slice(1, 300))).toHaveLength(2);
+      console.log("flagged menu budget", { plain, benchmark, chatGpt, bytes: sizeOf(result, true), chars: sizeOf(result, false) });
       expect(sizeOf(result, chatGpt)).toBeLessThanOrEqual(chatGpt ? HRP_CORE_RESULT_LIMITS.chatGptBytes
         : HRP_CORE_RESULT_LIMITS.structuredCharacters);
       if (!chatGpt) expect(sizeOf(result, true)).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);

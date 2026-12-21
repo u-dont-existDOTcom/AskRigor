@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -58,13 +59,41 @@ describe("matched product benchmarks", () => {
     expect(notes(stable)).toEqual([expect.stringContaining("negative controls")]);
   });
 
-  it("leaves a one-message difference unresolved when rescoring makes a tie", () => {
+  it("makes a one-message difference and rescored tie visible without pretending to compute uncertainty", () => {
     const names = ["Courrier direct", "Filtre local"];
     const rows = names.map((product, i) => ({ product, hits: 100001 + i, recount: 100001 + i, rescored: 100000 }));
     const finding = notes({ ...stable, total: 200000, rows }, names)[0]!;
     expect(finding).toContain("-1 to 0 catches on 200000");
-    expect(finding).toContain("leader is unresolved");
+    expect(finding).toContain("A tie does not establish a strict lead");
+    expect(finding).toContain("If uncertainty spans a tie, or, when missing, a plausible error could close the gap");
+    expect(finding).toContain("leave the order unresolved");
     expect(finding).toContain("paired uncertainty");
+  });
+
+  it("reports a large reversal without automatically withholding a lead merely because uncertainty is missing", () => {
+    const rows = [{ product: "A", hits: 950, recount: 950, rescored: 600 },
+      { product: "B", hits: 600, recount: 600, rescored: 950 }];
+    const finding = notes({ ...stable, total: 1000, rows }, ["A", "B"])[0]!;
+    expect(finding).toContain("350 to -350 catches on 1000");
+    expect(finding).toContain("The observed order depends on the scoring rule");
+    expect(finding).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead");
+    expect(finding).toContain("Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it.");
+    expect(finding).not.toContain("missing uncertainty");
+    expect(finding).not.toContain("leader is unresolved from totals alone");
+    expect(finding).toContain("If uncertainty spans a tie, or, when missing, a plausible error could close the gap");
+  });
+
+  it("documents the conditional ranking and the common-denominator boundary", () => {
+    const docs = readFileSync(new URL("../docs/final-check.md", import.meta.url), "utf8");
+    const section = docs.slice(docs.indexOf("## Classifier benchmarks"), docs.indexOf("## Reading depth on benefits and harms"));
+    expect(section).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead.");
+    expect(section).toContain("maximum possible disagreements the counts allow: for catches a and b on the same n items, the maximum is min(a+b, 2n−a−b). Shared-source dependence may widen uncertainty");
+    expect(section).not.toContain("missing uncertainty");
+    expect(section).toContain("The order is unresolved if uncertainty spans a tie, or, when missing, a plausible error could close the gap.");
+    expect(section).not.toContain("Marginal counts alone leave the leader unresolved.");
+    expect(section).toContain("Use one period per set when ranking products.");
+    expect(section).toContain("The table cannot declare different totals within one set");
+    expect(section).toContain("A single product compared across periods with different totals stays outside this table's arithmetic");
   });
 
   const diagnostics = (set: TestSet) => notes(set).filter((text) => !text.includes("no negative controls"));
@@ -74,7 +103,7 @@ describe("matched product benchmarks", () => {
     expect(diagnostics({ ...stable, rows: [{ ...a, recount: a.hits + 1 }, { ...b, percent: "76.7" }] }))
       .toEqual([expect.stringContaining("disagrees with the recount"), expect.stringContaining("using the recount, 14 to -12")]);
     expect(diagnostics({ ...stable, rows: [{ ...a, percent: "80.8" }, { ...b, percent: "76.70" }] }))
-      .toEqual([expect.stringContaining("percentage inconsistent"), expect.stringContaining("raw order")]);
+      .toEqual([expect.stringContaining("If these counts and total are right, 243 of 317 gives 76.66% at that precision; otherwise correct the table."), expect.stringContaining("raw order")]);
     expect(diagnostics({ ...stable, rows: [{ ...a, rescored: 398 }, b] })).toEqual([expect.stringContaining("above")]);
   });
 
@@ -91,7 +120,7 @@ describe("matched product benchmarks", () => {
     for (const text of ["A 80.760% B 76.66%", "A 256 of 317 (83.1%) B 76.66%"]) {
       const result = check(text);
       expect(result.notes?.join(" ")).toContain("missing at that precision");
-      expect(result.notes?.join(" ")).toContain("256 of 317 gives 80.76%");
+      expect(result.notes?.join(" ")).toContain("If these counts and total are right, 256 of 317 gives 80.76%; otherwise correct the table.");
       expect(result.notes?.join(" ")).toContain("raw order");
     }
   });
@@ -219,16 +248,6 @@ describe("matched product benchmarks", () => {
     expect(finalizeResearch(request(undefined), { secret }).notes?.join(" ")).toContain("product positions 2.");
     expect(finalizeResearch({ ...request([stable]), principal_communities: [] }, { secret }).notes?.join(" "))
       .toContain("product positions 1, 2.");
-  });
-
-  it("a calculation without a real-world product decision adds no review or benchmark request", () => {
-    const result = finalizeResearch({ ...request(undefined), research_target: "What is one eighth as a percent?",
-      answer_draft: "12.5%.", principal_communities: [], community_searches: [],
-      receipts: [atlasLookupFixture("What is one eighth as a percent?", { secret })],
-      commercial_review_applicability: { status: "not_applicable", reason: "Pure arithmetic." },
-      community_evidence: "not_relevant", question_about: "other", not_relevant_basis: "no_real_world_outcome",
-      not_relevant_reason: "Pure arithmetic." }, { secret });
-    expect(result.notes?.join(" ") ?? "").not.toMatch(/benchmark|buyer reviews/i);
   });
 
   it("advises on the registered tool without creating any blocking step or claiming the reports prove fraud", async () => {

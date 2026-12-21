@@ -90,16 +90,16 @@ function rowNotes(set: Comparison, index: number, printed: ReadonlySet<string> |
     if (percent === undefined || hits > total) continue;
     if (!rateMatches(hits, total, percent)) {
       const corrected = rateText(hits, total, percent.split(".")[1]?.length ?? 0);
-      notes.push(rule`${where} has a percentage inconsistent with its counts. ${hits} of ${total} gives ${corrected}% at that precision. Check the draft and source.`);
+      notes.push(rule`${where} has a percentage inconsistent with its counts. If these counts and total are right, ${hits} of ${total} gives ${corrected}% at that precision; otherwise correct the table. Check the draft and source.`);
     } else if (printed && !printed.has(percent)) {
-      notes.push(rule`${where} has a percentage missing at that precision. ${hits} of ${total} gives ${percent}%. The draft shows no ${percent} at that precision. Correct any wrong rate. Omit percent only if the draft gives no rate for this product.`);
+      notes.push(rule`${where} has a percentage missing at that precision. If these counts and total are right, ${hits} of ${total} gives ${percent}%; otherwise correct the table. The draft shows no ${percent} at that precision. Correct any wrong rate. Omit percent only if the draft gives no rate for this product.`);
     }
   }
   return notes;
 }
 
 // Differences are first row minus second. Recount discrepancies affect only the
-// disputed rows. Marginal counts cannot supply paired uncertainty or establish a leader.
+// disputed rows. Marginal counts cannot supply exact paired uncertainty.
 function orderNotes(set: Comparison, index: number): CheckRule[] {
   const changes: string[] = [];
   const { rows, total } = set;
@@ -119,7 +119,7 @@ function orderNotes(set: Comparison, index: number): CheckRule[] {
     }
   }
   if (!changes.length) return [];
-  return [rule`Benchmark ${index} raw order or tie changes under rescoring (${changes.join("; ")} catches on ${total} items). The leader is unresolved from totals alone. Give paired uncertainty for each difference using item disagreements when available. If uncertainty covers a tie, leave the order unresolved. Report all rules tried and justify the alternative regardless of who benefits. Equal cutoffs can differ in calibration. Give false positives under each rule if tested. Catch rate alone cannot establish accuracy.`];
+  return [rule`Benchmark ${index} raw order or tie changes under rescoring (${changes.join("; ")} catches on ${total} items). The observed order depends on the scoring rule. A tie does not establish a strict lead. Give paired uncertainty for each difference using item disagreements when available. Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it. Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead. If uncertainty spans a tie, or, when missing, a plausible error could close the gap, leave the order unresolved. Report all rules tried and justify the alternative regardless of who benefits. Equal cutoffs can differ in calibration. Give false positives under each rule if tested. Catch rate alone cannot establish accuracy.`];
 }
 
 function controlNotes(set: Comparison, index: number): CheckRule[] {
