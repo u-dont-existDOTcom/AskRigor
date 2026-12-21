@@ -87,6 +87,19 @@ export type AtlasSearchDatabase = typeof ATLAS_SEARCH_DATABASES[number];
 export const ATLAS_KINDS_WITH_NUMBERS: readonly AtlasFindingKind[] = ["effect", "harm", "overlooked_option"];
 /** The one kind that carries the searches that found nothing, and states no direction. */
 export const ATLAS_SEARCH_KIND: AtlasFindingKind = "nothing_found";
+
+/** A search-only finding has a verified bounded absence, not a paper or an effect. The final check signs
+ * the basis after matching the declared searches to complete zero-record receipts; storage preserves that basis. */
+export function hasAtlasSearchOnlyBasis(value: {
+  kind?: string | null | undefined;
+  direction?: string | null | undefined;
+  searches?: readonly unknown[] | null | undefined;
+  verifiedBases?: readonly string[] | undefined;
+}): boolean {
+  return value.kind === ATLAS_SEARCH_KIND && value.direction === "descriptive" &&
+    (value.searches?.length ?? 0) > 0 && (value.verifiedBases ?? []).includes("bounded_absence");
+}
+
 /**
  * claims.claim_type (migration 0001's values) for each kind, fixed when the finding is accepted: an overlooked option
  * is an effect claim, what was tested against what is sold is one of applicability, and a correction or a search that
@@ -440,9 +453,11 @@ export const atlasAcceptIntentSchema = z.object({
     // Owner answers 252a and 254a: a finding may rest on its forum signal alone, the threads AskRigor's reader read.
     const forumOnly = intent.content.research?.forum_signal !== undefined &&
       intent.content.verifiedBases.includes("forum_read");
-    if (intent.sources.length === 0 && !forumOnly) {
-      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, or on its forum signal (community_only " +
-        "is refused)");
+    const searchOnly = hasAtlasSearchOnlyBasis({ kind: intent.content.kind, direction: intent.content.direction,
+      searches: intent.content.searchScope, verifiedBases: intent.content.verifiedBases });
+    if (intent.sources.length === 0 && !forumOnly && !searchOnly) {
+      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, its verified forum signal, " +
+        "or a verified bounded search absence (community_only is refused)");
     }
     if (intent.content.appliesTo === null || intent.content.certainty === null ||
       intent.content.whyNotUsual === null || intent.content.whatWouldChangeIt === null) {

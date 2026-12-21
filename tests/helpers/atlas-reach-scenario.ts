@@ -122,7 +122,8 @@ export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
   }
 
   const source = new InMemoryAtlasPageSource({ publications });
-  // Keep the map's 30-day recency calculation on the same clock as publishing, review and lookup.
+  // The map awards a point for publication in the previous 30 days. Use the scenario's clock for
+  // rendering as well as publication so the frozen November comparison cannot age out.
   const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), now: () => clock });
   const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
