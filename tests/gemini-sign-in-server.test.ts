@@ -698,13 +698,56 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(proof.sources?.map(({ ids }) => ids[0])).toEqual(returned.map(({ doi }) => `doi:${doi}`));
   });
 
+  it("isolates relevant delivery on the verified development account across the real MCP wire", async () => {
+    vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
+    const { base, signAuth0, service } = await start({ gemini: true });
+    const ownerToken = await signAuth0({});
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
+    const dev = await connect(base, "/mcp", ownerToken);
+    const ordinary = await connect(base, "/mcp", await signAuth0({ sub: "auth0|native-wire-ordinary" }));
+    const anonymous = await connect(base, "/mcp");
+    const index = (client: Client) => client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } });
+    const load = (client: Client, section: string) => client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section } });
+    const baseline = await index(dev), before = await load(dev, "core");
+    const catalog = await dev.listTools();
+    expect(baseline.structuredContent?.selection_guide).toBeUndefined();
+    expect((await load(dev, "select,@clinical")).isError).toBe(true);
+    vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", "on");
+    expect((await index(dev)).structuredContent).toEqual(baseline.structuredContent);
+    vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", "dev");
+    const pilot = await index(dev);
+    expect(pilot.structuredContent?.selection_guide).toContain("select,@need");
+    expect(pilot.structuredContent?.selection_guide).not.toContain("Do not turn a research-only question");
+    const selected = await load(dev, "core");
+    expect(selected.structuredContent?.manifest).toEqual(before.structuredContent?.manifest);
+    expect(selected.structuredContent?.scope_sha256).not.toBe(before.structuredContent?.scope_sha256);
+    expect(selected.structuredContent?.scope_bytes).toBeLessThan(before.structuredContent?.scope_bytes as number);
+    expect(await dev.listTools()).toEqual(catalog);
+    for (const client of [ordinary, anonymous]) {
+      expect((await index(client)).structuredContent).toEqual(baseline.structuredContent);
+      expect((await load(client, "core")).structuredContent?.scope_sha256).toBe(before.structuredContent?.scope_sha256);
+      expect((await load(client, "select,@clinical")).isError).toBe(true);
+    }
+    const plan = await load(dev, "select,@clinical,@precaution");
+    expect(plan.structuredContent?.loads).toEqual(expect.arrayContaining([
+      expect.objectContaining({ protocol: "hrp", section: expect.stringContaining("ClinicalManagementPreservationGate") }),
+      expect.objectContaining({ protocol: "universal", section: expect.stringContaining("health_labs_supplements_environmental_health") }),
+    ]));
+    expect(plan.structuredContent?.text).toBeUndefined();
+    vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", undefined);
+    expect((await index(dev)).structuredContent).toEqual(baseline.structuredContent);
+    expect((await load(dev, "core")).structuredContent?.scope_sha256).toBe(before.structuredContent?.scope_sha256);
+  });
+
   it("mints a signed-in run, signs each combined protocol page, and checks research without the call record", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const callRecord = { record: vi.fn<ResearchCallRecordStore["record"]>(async () => {}),
       list: vi.fn(async () => []), sweep: vi.fn(async () => 0) };
     const errorLog = { record: vi.fn<ResearchErrorLogStore["record"]>(async () => {}), sweep: vi.fn(async () => 0) };
-    const { base, fixture, signAuth0 } = await start({ gemini: true, notice: true, callRecord, errorLog });
+    const { base, fixture, signAuth0, service } = await start({ gemini: true, notice: true, callRecord, errorLog });
+    vi.stubEnv("ASKRIGOR_RELEVANT_INSTRUCTIONS", "dev");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
     const anonymous = await connect(base, "/mcp/gemini");
     const indexArgs = { protocol: "hrp", section: "index" };
     const anon = await anonymous.callTool({ name: "load_protocol", arguments: indexArgs });

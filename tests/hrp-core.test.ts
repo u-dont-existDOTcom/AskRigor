@@ -23,7 +23,7 @@ import {
   HRP_CORE_DIGEST_CHARACTERS,
   HRP_CORE_END_CHARACTERS,
   HRP_CORE_LOAD_FIRST,
-  HRP_CORE_NEXT_STEP, HRP_CORE_NEXT_STEP_PLAIN,
+  hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP,
   HRP_CORE_RECEIPT_USE,
   HRP_CORE_RESULT_LIMITS,
@@ -92,7 +92,7 @@ async function server(mode: string, options: Partial<RegisterToolsOptions> = {})
   const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
   registerTools({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
     handlers.set(name, execute);
-  } } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
+  } } as unknown as McpServer, { relevantInstructions: true, researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: access,
     ...options });
   const call = async (tool: string, input: Record<string, unknown>, who: { subject?: string; chatGpt?: boolean } = {}): Promise<Result> =>
     await handlers.get(tool)!(input, extraOf(who.subject ?? "auth0|person", who.chatGpt === true)) as Result;
@@ -125,7 +125,7 @@ const timeless = (result: Result) => JSON.stringify(result).replaceAll(data(resu
 describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
   it("is the same bytes, SHA-256 and version, with the core's sections and every other section for research by name", async () => {
     const { call } = await server("off");
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const index = (await call("load_protocol", { protocol: "hrp", section: "index" })).structuredContent as unknown as {
       manifest: { version: string }; index: Array<{ name: string; core: boolean; runtime: boolean }>; core_sections: string[] };
     const pages: string[] = [];
@@ -241,7 +241,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
       expect(direct.structuredContent!.scope_sha256).toBe(planned.structuredContent!.scope_sha256);
     }
     expect((await call("load_protocol", { protocol: "hrp", section: "select" })).structuredContent!.selection_guide)
-      .toContain("Do not turn a research-only question into an unsolicited personal action plan");
+      .toContain("Identify the primary purpose: evidence, a choice or action, or both.");
 
     expect(await plan("@ai,@validation")).toEqual([{ protocol: "hrp", section: "AIPerformanceClaims" },
       { protocol: "universal", section: "epistemic_phase_router" }]);
@@ -255,7 +255,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
   });
 
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     expect(hrpCoreDigest(core)).toBe(core.sha256.slice(0, 16));
     expect(HRP_CORE_DIGEST_CHARACTERS).toBe(16);
     for (const held of [hrpCoreDigest(core), core.sha256, ` ${hrpCoreDigest(core).toUpperCase()} `, core.sha256.slice(0, 20)]) {
@@ -295,7 +295,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
   });
 
   it("carries it once, in the structured content, for ChatGPT, whose text says where it is", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const { register } = await server("on");
     const result = await register({ chatGpt: true });
     expect(result.isError, texts(result)[0]).not.toBe(true);
@@ -327,9 +327,9 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     expect(core.text).toContain("Load and apply the smallest set of modules the actual question needs");
     for (const part of ["Before your next call, read all of HRP's core rules", "one load_protocol call per protocol plus continuations",
       "unless hrp_core.text doesn't end with hrp_core.ends_with"]) {
-      expect(HRP_CORE_NEXT_STEP).toContain(part);
+      expect(hrpCoreStep(false, core)).toContain(part);
     }
-    expect(data(result).next_step.endsWith(` ${HRP_CORE_NEXT_STEP}`)).toBe(true);
+    expect(data(result).next_step.endsWith(` ${hrpCoreStep(false, core)}`)).toBe(true);
     expect(Buffer.byteLength(JSON.stringify({ content: result.content, structuredContent: result.structuredContent }), "utf8"))
       .toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.chatGptBytes);
     // The registration itself is as without it: the same texts, and the same fields.
@@ -337,12 +337,12 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     expect(texts(result).filter((text) => text !== hrpCoreText(core, true)).join("\n").replaceAll(data(result).research_receipt, "R"))
       .toBe(texts(off).join("\n").replaceAll(data(off).research_receipt, "R"));
     const { hrp_core: _core, hrp_core_status: _status, ...rest } = data(result);
-    expect(JSON.stringify({ ...rest, next_step: rest.next_step.slice(0, -HRP_CORE_NEXT_STEP.length - 1) })
+    expect(JSON.stringify({ ...rest, next_step: rest.next_step.slice(0, -hrpCoreStep(false, core).length - 1) })
       .replaceAll(rest.research_receipt, "R")).toBe(JSON.stringify(data(off)).replaceAll(data(off).research_receipt, "R"));
   });
 
   it("gives the text's length and its last characters, whole ones, so a text cut short can be seen to be", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const { characters, ends_with, text } = hrpCoreStructured(core);
     expect(HRP_CORE_END_CHARACTERS).toBe(60);
     expect(Array.from(ends_with)).toHaveLength(60);
@@ -360,7 +360,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
   });
 
   it("gives every other app the same structured content, and the core's exact bytes as the last text, raw", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const { register } = await server("on");
     const result = await register();
     const blocks = texts(result);
@@ -371,7 +371,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     expect(blocks.filter((text) => text === hrpCoreText(core, false))).toHaveLength(1);
     expect(hrpCoreText(core, false)).toContain("hrp_core.text in its structured content, and the last text block of this result");
     expect(data(result).hrp_core!.text).toBe(core.text);
-    expect(data(result).next_step.endsWith(` ${HRP_CORE_NEXT_STEP}`)).toBe(true);
+    expect(data(result).next_step.endsWith(` ${hrpCoreStep(false, core)}`)).toBe(true);
     expect(JSON.stringify(result.structuredContent).length).toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.structuredCharacters);
     expect(Buffer.byteLength(JSON.stringify({ content: result.content, structuredContent: result.structuredContent }), "utf8"))
       .toBeLessThanOrEqual(HRP_CORE_RESULT_LIMITS.wholeBytes);
@@ -391,7 +391,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
   });
 
   it("leaves it out when the call says this conversation holds it, with one line, and sends it for any other value", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const { register } = await server("on");
     for (const chatGpt of [true, false]) {
       const held = await register({ chatGpt }, { hrpCoreHeld: hrpCoreDigest(core) });
@@ -412,7 +412,7 @@ describe("the registration that hands it over (owner answer 412a)", () => {
   });
 
   it("hands it over with AskRigor's own plan, and not for a plain look-up, light or aside", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     const planned = await server("on", { researchPlanner: planner({ lane: "research" }) });
     const result = await planned.register({ subject: "auth0|dev" }, { asked: "does the rinse work?" });
     expect(result.structuredContent).toMatchObject({ research_plan: { lane: "research" }, planned_later_inputs: expect.anything() });
@@ -629,8 +629,8 @@ describe("the core with plan_research, when the registration has no room for it"
   it.each(["off", "on"])("hands the first menu the exact core and its receipt with plain guidance %s", async (mode) => {
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
     const plain = mode === "on";
-    const guidance = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
+    const guidance = hrpCoreStep(plain, core);
     for (const chatGpt of [true, false]) {
       const { menu, planned } = await plannedBy("on");
       const { later } = await menu(chatGpt);
@@ -716,7 +716,7 @@ describe("the core with plan_research, when the registration has no room for it"
   });
 
   it("gives a light menu none, and one whose registration handed it over, or whose AI holds it, none again", async () => {
-    const core = (await currentHrpCore())!;
+    const core = (await currentHrpCore(true))!;
     for (const chatGpt of [true, false]) {
       const light = await plannedBy("on", { lane: "light" });
       const look = await light.menu(chatGpt, {}, PLAIN);

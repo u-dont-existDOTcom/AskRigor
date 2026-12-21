@@ -1,4 +1,3 @@
-import { deliverySections } from "../apps/research-mcp/src/protocol-delivery.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
@@ -92,8 +91,7 @@ describe("a client that reads only content text (lesson #59)", () => {
     expect(pages.length).toBeGreaterThanOrEqual(1);
     expect(sha256(pages.join(""))).toBe(expected);
     const canonical = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
-    const core = deliverySections("hrp", protocolSections("hrp", canonical.toString("utf8")), canonical.toString("utf8"))
-      .filter(({ core: isCore }) => isCore);
+    const core = protocolSections("hrp", canonical.toString("utf8")).filter(({ core: isCore }) => isCore);
     expect(pages.join("")).toBe(core.map(({ byte_start, byte_end_exclusive }) =>
       canonical.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n"));
   });

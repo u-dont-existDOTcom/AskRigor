@@ -32,7 +32,7 @@ function session(identity = binding, at = now) {
 function check(run: string, receipts: string[], input: Partial<Parameters<typeof finalizeGeminiResearch>[0]> = {}, at = now + 1_000) {
   return finalizeGeminiResearch({
     answer_draft: draft, run, receipts, key_sources: [{ id: `PMID:${pmid}`, url, depth: "abstract", quote }], sections: [], ...input,
-  }, binding, at);
+  }, binding, at, true);
 }
 
 describe("Gemini's two read-only final checks", () => {

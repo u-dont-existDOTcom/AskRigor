@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { protocolNamedElements } from "@askrigor/protocol";
+import { loadProtocolSectionSnapshot, protocolNamedElements } from "@askrigor/protocol";
 import { chooseElement, deliverySnapshot, jointNames, selectionRequest } from "./protocol-delivery.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import MarkdownIt from "markdown-it";
@@ -202,11 +202,49 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
     moduleSteps.some(({ status }) => status !== "completed_comment_audit" && status !== "completed" && status !== "attempt_seen") };
 }
 
+async function legacyProtocolNotes(sections: string[], receipts: RunReceipt[], audited: boolean) {
+  const research = receipts.filter(({ tool }) => tool !== "load_protocol");
+  const snapshots = await Promise.all((["hrp", "universal"] as const).map(async (protocol) =>
+    ({ protocol, ...await loadProtocolSectionSnapshot(protocol) })));
+  const unknown = new Set(sections);
+  const coverage = snapshots.flatMap(({ protocol, manifest, sections: canonical }) => canonical.flatMap((section) => {
+    const { name, core, byte_start, byte_end_exclusive } = section;
+    const required = unknown.delete(name) || (protocol === "hrp" && core);
+    if (!required) return [];
+    const steps = core ? research : relevantStep(name, research);
+    const before = Math.min(...(steps ?? []).map(({ started }) => started));
+    const matching = receipts.filter((receipt) => receipt.protocol?.protocol === protocol &&
+      receipt.protocol.version === manifest.version && receipt.protocol.sha256 === manifest.sha256);
+    const range: ByteRange = [byte_start, byte_end_exclusive];
+    const beforeStep = covers(range, matching.filter(({ issued }) => issued < before).flatMap(({ protocol }) => protocol!.ranges));
+    const anyTime = beforeStep || covers(range, matching.flatMap(({ protocol }) => protocol!.ranges));
+    const status = beforeStep ? "served" : anyTime ? "served_late" : "missing";
+    return [{ protocol, section: name, status }];
+  }));
+  const community = sections.some((section) => COMMUNITY_MODULES.has(section));
+  const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
+    // A caller's checked list counts only when it found a video: its searches were never AskRigor's.
+    research.some(({ tool, failed, callerList, sources }) => (tool === "search_youtube" || tool === "survey_youtube_community") &&
+      failed !== true && (callerList !== true || (sources?.length ?? 0) > 0))
+      ? "discovery_only" : "no_completed_comment_audit";
+  const auditStates = [...new Set(research.flatMap(({ commentAudit }) => commentAudit?.state === undefined ? [] : [commentAudit.state]))];
+  const moduleSteps = [
+    ...(communityStep === undefined ? [] : [{ step: "youtube_community", status: communityStep,
+      ...(auditStates.length === 0 ? {} : { audit_states: auditStates }) }]),
+    ...(sections.includes("UniversalFullTextAcquisitionProtocol") ? [{ step: "full_text_acquisition",
+      status: research.some(({ tool }) => tool === "acquire_open_full_text") ? "attempt_seen" : "missing" }] : []),
+    ...(sections.includes("StudyMethodReliabilityGate") ? [{ step: "method_audit",
+      status: audited ? "completed" : "missing" }] : []),
+  ];
+  return { coverage, unknown: [...unknown], moduleSteps, communityStep, gap: unknown.size > 0 || coverage.some(({ status }) => status !== "served") ||
+    moduleSteps.some(({ status }) => status !== "completed_comment_audit" && status !== "completed" && status !== "attempt_seen") };
+}
+
 export function geminiCheckUnavailable(code: string, line: string): CallToolResult {
   return { ...successfulToolResult(line, { status: "unavailable", code, relay: line }), isError: true };
 }
 
-export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now()): Promise<CallToolResult> {
+export async function finalizeGeminiResearch(input: FinalCheckInput, binding: RunBinding, now = Date.now(), relevantInstructions = false): Promise<CallToolResult> {
   const run = openGeminiRun(binding, input.run, now);
   if (run === undefined) return geminiCheckUnavailable("invalid_run", "AskRigor could not check this answer. Start a new run with the signed-in HRP index.");
   const receipts: RunReceipt[] = [];
@@ -253,7 +291,7 @@ export async function finalizeGeminiResearch(input: FinalCheckInput, binding: Ru
   }
   if (refused.length > 0) problems.push({ check: 1, code: "receipts_refused" });
   const unmatched = draft.links.filter((url) => !byIdentity.has(linkKey(url))).map(({ href }) => href);
-  const sections = await protocolNotes(input.sections, receipts, fullText.some(({ depth }) => depth === "audited"))
+  const sections = await (relevantInstructions ? protocolNotes : legacyProtocolNotes)(input.sections, receipts, fullText.some(({ depth }) => depth === "audited"))
     .catch(() => undefined);
   if (sections === undefined) return geminiCheckUnavailable("protocol_unavailable", "AskRigor could not check this draft because the canonical protocol was unavailable.");
   const passed = problems.length === 0;

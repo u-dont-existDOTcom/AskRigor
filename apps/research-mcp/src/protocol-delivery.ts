@@ -75,9 +75,9 @@ export function deliverySections(protocol: ProtocolName, sections: readonly Prot
   return result;
 }
 
-export async function deliverySnapshot(protocol: ProtocolName) {
+export async function deliverySnapshot(protocol: ProtocolName, relevant = true) {
   const snapshot = await loadProtocolSectionSnapshot(protocol);
-  return { ...snapshot, sections: deliverySections(protocol, snapshot.sections, snapshot.text) };
+  return relevant ? { ...snapshot, sections: deliverySections(protocol, snapshot.sections, snapshot.text) } : snapshot;
 }
 
 // Expand explicit declarations before the ordinary exact-name resolver. It
@@ -107,7 +107,8 @@ export const PRACTICAL_INTENT_GUIDANCE = "Identify the primary purpose before ch
   "For mixed questions give the requested practical and evidence components. Search for unresolved facts that materially change the conclusion; apply every mandatory module its trigger requires.";
 
 export const TASK_GUIDE = "Choose all needs by meaning for this step, in any language. " +
-  PRACTICAL_INTENT_GUIDANCE + " " +
+  // The longer decision-map wording remains a separate research experiment.
+  "Identify the primary purpose: evidence, a choice or action, or both. Give urgent action first; apply every mandatory module its trigger requires. " +
   "@decision for a requested or clearly implied choice or practical action, in any domain. " +
   "@clinical for direct diagnosis, workup, treatment, prevention or management; includes @health and @decision. " +
   "@precaution when materially recommending a health or injury precaution such as calling for help, seeking care, medical testing or stopping harmful exposure, including as a later drafting step. " +

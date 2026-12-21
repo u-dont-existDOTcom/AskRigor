@@ -607,9 +607,9 @@ function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof de
  * HRP's core for the registration of the plain answer (owner answer 412a, hrp-core.ts). Undefined when the protocol cannot
  * be read, which load_protocol then says.
  */
-export async function currentHrpCore(): Promise<HrpCore | undefined> {
+export async function currentHrpCore(relevantInstructions = false): Promise<HrpCore | undefined> {
   try {
-    const snapshot = await deliverySnapshot("hrp");
+    const snapshot = await deliverySnapshot("hrp", relevantInstructions);
     const core = protocolCore(snapshot);
     return core === undefined ? undefined : {
       version: snapshot.manifest.version,
@@ -617,6 +617,7 @@ export async function currentHrpCore(): Promise<HrpCore | undefined> {
       sections: core.names,
       furtherSections: snapshot.sections.filter((section) => section.runtime && !section.core).map(({ name }) => name),
       text: core.bytes.toString("utf8"),
+      ...(relevantInstructions ? { relevantInstructions } : {}),
     };
   } catch {
     return undefined;
@@ -1148,6 +1149,8 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
+  relevantInstructions?: boolean;
   leanCatalog?: boolean;
   geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
@@ -1465,12 +1468,13 @@ function defineResearchOperations(
     },
     async ({ protocol, section, page }, extra) => {
       try {
-        const snapshot = await deliverySnapshot(protocol);
+        const relevantInstructions = options.relevantInstructions === true;
+        const snapshot = await deliverySnapshot(protocol, relevantInstructions);
         const { manifest, sections } = snapshot;
         if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
           return protocolRequestError(protocol, "protocol_page_out_of_range", "Pages are whole numbers from 1.");
         }
-        if (section === "select" || section?.startsWith("select,")) {
+        if (relevantInstructions && (section === "select" || section?.startsWith("select,"))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One plan page.");
           if (section === "select") return successfulToolResult(selectionGuide(protocol),
             { ok: true, protocol, manifest, selection_guide: selectionGuide(protocol) });
@@ -1484,10 +1488,10 @@ function defineResearchOperations(
           return successfulToolResult(guide + " " + JSON.stringify(result.loads),
             { ok: true, protocol, manifest, loads: result.loads, selection_guide: guide });
         }
-        const reminder = section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
+        const reminder = relevantInstructions && section?.split(",").some((item) => ["@health", "@safe", "@absence"].includes(item.trim()))
           ? 'This page covers one protocol. Use "select,@health" or "select,@safe" to check both protocols.' : undefined;
-        if (section !== undefined) section = selectionRequest(protocol, section);
-        if (section === "rules" || section?.startsWith("rules,")) {
+        if (relevantInstructions && section !== undefined) section = selectionRequest(protocol, section);
+        if (relevantInstructions && (section === "rules" || section?.startsWith("rules,"))) {
           if (page !== undefined && page !== 1) return protocolRequestError(protocol, "protocol_request_invalid", "One rules page.");
           const selected = new Set(section.split(",").slice(1).map((name) => name.trim()));
           const groups = sections.filter(({ name, runtime }) => runtime && (!selected.size || selected.has(name)));
@@ -1521,7 +1525,8 @@ function defineResearchOperations(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
-              "commas load several in one call. Sections marked runtime: false are maintainer material. " + selectionGuide(protocol),
+              "commas load several in one call. Sections marked runtime: false are maintainer material." +
+              (relevantInstructions ? " " + selectionGuide(protocol) : ""),
             {
               ok: true,
               protocol,
@@ -1535,7 +1540,7 @@ function defineResearchOperations(
                 sha256,
                 summary
               })),
-              selection_guide: selectionGuide(protocol),
+              ...(relevantInstructions ? { selection_guide: selectionGuide(protocol) } : {}),
               core_sections: core
             }
           );
@@ -1544,7 +1549,7 @@ function defineResearchOperations(
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
         if (several !== undefined) {
           if (!("parts" in several)) return protocolRequestError(protocol, several.code, several.message +
-            ' For names across protocols, prefix the list with "select,".');
+            (relevantInstructions ? ' For names across protocols, prefix the list with "select,".' : ""));
           const joined = joinedProtocolParts(snapshot.text, several.parts);
           const pageCount = protocolTextPage(joined, 1).page_count;
           if ((page ?? 1) > pageCount) {
@@ -1605,7 +1610,8 @@ function defineResearchOperations(
                 protocol,
                 "protocol_section_not_found",
                 `${manifest.name} has no section, and no rule, case or other element, named ${section}. ` +
-                  'Use "select," before the name to locate its protocol, or "index" for section names.'
+                  (relevantInstructions ? 'Use "select," before the name to locate its protocol, or "index" for section names.'
+                    : 'Call load_protocol with section "index" for section names.')
               )
               : protocolRequestError(
                 protocol,
@@ -2659,7 +2665,7 @@ function defineResearchOperations(
       // switch: claim-accounting
       claimAccounting: (accountKey, devAccount) => switchHoldsFor(options, "claimAccounting", accountKey, devAccount),
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
-      hrpCore: currentHrpCore,
+      hrpCore: () => currentHrpCore(options.relevantInstructions === true),
       // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol
@@ -3319,7 +3325,7 @@ function defineResearchOperations(
       const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = (coreChecked || balanceChecked) && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const checkCurrentCore = coreChecked && await lightLookUp !== true;
-      const expectedCore = checkCurrentCore ? await currentHrpCore() : undefined;
+      const expectedCore = checkCurrentCore ? await currentHrpCore(options.relevantInstructions === true) : undefined;
       const finalizeOptions = {
         secret,
         ...(openWorkFor(devResearcher) ? { openWork: true } : {}),
@@ -5909,7 +5915,7 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding);
+        return finalizeGeminiResearch(input, binding, Date.now(), options.relevantInstructions === true);
       })));
       continue;
     }
