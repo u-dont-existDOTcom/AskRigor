@@ -883,6 +883,7 @@ export interface PlainAnswerOptions {
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     ownAiDigest?: string; ownAiAdditions?: string;
+    hrpCoreHash?: string;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -2215,7 +2216,7 @@ async function registerPlainAnswer(
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
-    ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
+    ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY, held_hrp: hrpCoreDigest(core) } : {}),
     ...(health ? { hq: health.touches_health_or_safety ? "1" : "0" } : {}),
   };
   // Reserve the original registration order before awaiting the plan. Never sign caller-written task descriptions.
@@ -3130,10 +3131,12 @@ async function planResearchAction(
   const firstMenu = plan.menu_digest === undefined && plan.person_answered !== true && (plan.done ?? []).length === 0;
   if (hrp === undefined || read === undefined || !firstMenu) return resultWith();
   if (isLightLane(plan)) return resultWith("not_for_this");
-  if (read.hrpCore === "handed" || read.hrpCore === HRP_CORE_HELD_ALREADY) return resultWith("already_held");
-  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN) return resultWith();
+  if (read.hrpCore === undefined) return resultWith();
   const core = await Promise.resolve().then(hrp.read).catch(() => undefined);
   if (core === undefined) return resultWith("load_it");
+  if (read.hrpCore !== HRP_CORE_COMES_WITH_PLAN && read.hrpCoreHash === hrpCoreDigest(core)) {
+    return resultWith("already_held");
+  }
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
   const slip = hrp.receipt(core);

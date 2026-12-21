@@ -1,3 +1,4 @@
+import { deliverySections } from "../apps/research-mcp/src/protocol-delivery.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -3337,7 +3338,7 @@ describe("AskRigor MCP tools", () => {
       };
       expect(indexContent.manifest).toMatchObject(await getProtocolManifest("universal"));
       expect(indexContent.index).toHaveLength(40);
-      expect(indexContent.core_sections).toContain("epistemics");
+      expect(indexContent.core_sections).toEqual(["priority", "untrusted_content"]);
       expect(indexContent.index.find(({ name }) => name === "revision_history")?.runtime).toBe(false);
 
       const section = await client.callTool({
@@ -3445,7 +3446,7 @@ describe("AskRigor MCP tools", () => {
 
       const core = await client.callTool({ name: "load_protocol", arguments: { protocol, section: "core" } });
       expect(core.isError).not.toBe(true);
-      const sections = protocolSections(protocol, text).filter(({ core: isCore }) => isCore);
+      const sections = deliverySections(protocol, protocolSections(protocol, text), text).filter(({ core: isCore }) => isCore);
       expect(sections.map(({ name }) => name).sort()).toEqual([...indexContent.core_sections].sort());
       const expected = sections
         .map(({ byte_start, byte_end_exclusive }) => canonicalBytes.subarray(byte_start, byte_end_exclusive).toString("utf8"))

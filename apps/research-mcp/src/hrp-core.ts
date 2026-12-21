@@ -1,3 +1,5 @@
+import { selectionStartupGuide } from "./protocol-delivery.js";
+
 /**
  * HRP's core handed over when the plain answer is registered (owner answer 412a, 24 November 2026). An AI can research
  * without ever loading HRP, as one of two baseline chats of 22 November did; the owner chose: "When the AI registers its
@@ -50,12 +52,10 @@ export const HRP_CORE_END_CHARACTERS = 60;
 export const hrpCoreEnd = (core: Pick<HrpCore, "text">): string =>
   Array.from(core.text).slice(-HRP_CORE_END_CHARACTERS).join("");
 
-/** The one load_protocol call for the further sections: a step a result asks for gets made (the review of 24 Nov 2026). */
-const ONE_CALL = "in one load_protocol call (protocol \"hrp\", section the names separated by commas)";
+const PLAN = 'Use load_protocol section "select" to plan applicable rules from hrp_core.further_sections and Universal. ' +
+  "Load every entry before your first search, one load_protocol call per protocol plus continuations.";
 const READ_AND_FOLLOW = "They are the rules this research and its answer are held to, not background. Read all of them " +
-  "now, before your next call. Their Architecture section says to load every further section the question needs and no " +
-  `others: choose them for this question from hrp_core.further_sections and load them now ${ONE_CALL}, before your ` +
-  "first search. When this result says to ask the person first, ask first, and load them once they have answered. If " +
+  "now, before your next call. " + PLAN + " When this result says to ask the person first, ask first, and load them once they have answered. If " +
   "what you see of hrp_core.text doesn't end with hrp_core.ends_with, load the core with load_protocol (protocol " +
   "\"hrp\", section \"core\"); otherwise do not load the core again in this conversation.";
 /**
@@ -64,8 +64,8 @@ const READ_AND_FOLLOW = "They are the rules this research and its answer are hel
  */
 export const HRP_CORE_NEXT_STEP_PLAIN = "HRP governs this research and answer. All hrp_core.text is read before the next call. " +
   'Only a copy not ending with hrp_core.ends_with needs load_protocol (hrp, section "core"). Under Architecture, ' +
-  "only the sections this question needs from hrp_core.further_sections are loaded before the first search, " +
-  "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
+  'load_protocol section "select" plans rules from hrp_core.further_sections and Universal. Only the needed rules are ' +
+  "loaded after any required clarification and before the first search, one load_protocol call per protocol plus continuations.";
 const registerAgain = (core: Pick<HrpCore, "sha256">, again = " again"): string => "If you register the plain answer" +
   `${again} in this conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`;
 
@@ -79,7 +79,7 @@ export function hrpCoreStructured(core: HrpCore) {
     further_sections: [...core.furtherSections],
     // The paragraph itself is in the result's text and, shorter, in next_step: here it would only take the room of what
     // AskRigor holds for the question.
-    how_to_use: "HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
+    how_to_use: selectionStartupGuide() + " HRP's core rules, exact canonical text: the rules this research and its answer are held to. next_step says " +
       `when to read them and what to load. ${registerAgain(core)}`,
     characters: Array.from(core.text).length,
     ends_with: hrpCoreEnd(core),
@@ -95,8 +95,7 @@ export function hrpCoreText(core: HrpCore, chatGpt: boolean, plain = false): str
 }
 /** The same in next_step, for an app that hands its model only the structured content. */
 export const HRP_CORE_NEXT_STEP = "Before your next call, read all of HRP's core rules in hrp_core.text of this result " +
-  "and follow them; then, before your first search, load the further sections this question needs, chosen from " +
-  `hrp_core.further_sections, ${ONE_CALL}. When this result says to ask the person first, ask first, and load them once ` +
+  "and follow them. " + PLAN + " When this result says to ask the person first, ask first, and load them once " +
   "they have answered. Do not load the core again in this conversation, unless hrp_core.text doesn't end with " +
   "hrp_core.ends_with.";
 /**
@@ -126,7 +125,7 @@ export const HRP_CORE_WITH_PLAN = "HRP's core rules come with plan_research's re
 
 /** In place of the core, when the call says this conversation holds it (later_inputs.hrpCoreHeld), in text and next_step. */
 export const HRP_CORE_ALREADY_HELD = "You already hold HRP's core rules in this conversation, so they are not sent " +
-  "again: follow them, and give finalize_research the research_receipt that came with them too.";
+  'again. Check the HRP index for this question, loading it if missing. Give finalize_research the research_receipt that came with the core too.';
 
 /** Beside the receipt that came with the core (load_protocol's, or plan_research's when it hands the core over). */
 export const HRP_CORE_RECEIPT_USE = "Give finalize_research this research_receipt with the others: it shows that HRP's " +
@@ -152,8 +151,8 @@ export const HRP_CORE_CLAIM = /^[0-9a-f]{16}$/u;
 
 /** In place of the core, when the result has no room for it or the server could not read it, in text and next_step. */
 export const HRP_CORE_LOAD_FIRST = "Before the first search, call load_protocol with protocol \"hrp\" and section " +
-  "\"core\", and follow what it gives.";
+  "\"core\", and follow what it gives. Check the HRP index for this question, loading it if missing.";
 /** W45: the same in short, where ASKRIGOR_PLAIN_GUIDANCE holds: where the core is, and the reading order. */
 export const HRP_CORE_LOAD_FIRST_PLAIN = 'Before the first search, load_protocol (protocol "hrp", section "core") ' +
   "supplies HRP's core for reading in full. After any required clarification, only the further sections this " +
-  "question needs are loaded before that search, in one call with their comma-separated names.";
+  "question needs are loaded before that search. Section \"select\" plans both protocols. Use the HRP index, loading it if missing.";

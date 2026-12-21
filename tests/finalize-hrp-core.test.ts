@@ -11,6 +11,7 @@ import {
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
+import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FINAL_CHECK_PANEL_RENDER_SOURCE } from "../apps/research-mcp/src/final-check-panel.js";
@@ -87,6 +88,12 @@ function panelLines(result: unknown): string[] {
 }
 
 describe("the final check's note on HRP's core (owner answer 412a, option c)", () => {
+  it("distinguishes a valid old handoff from one matching the current routing rule", () => {
+    const receipts = [plain({ hrp: DIGEST }), audit()];
+    expect(noted(run(receipts, true, { hrpCore: { account: ACCOUNT, digest: DIGEST } }))).toBe(0);
+    expect(noted(run(receipts, true, { hrpCore: { account: ACCOUNT, digest: "e".repeat(16) } }))).toBe(1);
+  });
+
   it("is given once for research with no receipt of it, and only while the switch holds for the account", () => {
     const result = run([plain(), audit()]);
     expect(noted(result)).toBe(1);
@@ -257,8 +264,8 @@ describe("the plain answer's receipt signs HRP's core when its registration hand
     // Held already, too long to carry it, or off: the receipt says nothing of it.
     expect(claimsOf(registered(await register({ hrpCoreHeld: hrpCoreDigest(core) })).research_receipt)).not.toHaveProperty("hrp");
     // A research target of 5,000 characters of three bytes each, in ChatGPT's result.
-    const loaded = await call("manage_research_access", { action: "register_plain_answer",
-      plainAnswer: { researchTarget: "足".repeat(5_000), text: CLAIMS[0], claims: CLAIMS } }, "auth0|person", true);
+    const loaded = await narrowRegistration(() => call("manage_research_access", { action: "register_plain_answer",
+      plainAnswer: { researchTarget: "足".repeat(5_000), text: CLAIMS[0], claims: CLAIMS } }, "auth0|person", true));
     expect(loaded.structuredContent).toMatchObject({ ok: true });
     expect(texts(loaded)).toContain(HRP_CORE_LOAD_FIRST);
     expect(claimsOf(registered(loaded).research_receipt)).not.toHaveProperty("hrp");
@@ -332,9 +339,9 @@ describe("load_protocol's receipt for HRP's core", () => {
     }
   });
 
-  it("does not sign the later page of core plus InstructionObligationLifecycle", async () => {
+  it("does not sign the later page of core plus two large sections", async () => {
     const { call } = await server("on");
-    const section = "core, InstructionObligationLifecycle";
+    const section = "core, OutputFormatting, ResearchOrchestrationAndModeSelectionGate";
     const core = (await currentHrpCore())!;
     const first = await call("load_protocol", { protocol: "hrp", section, page: 1 });
     expect(first.structuredContent).toMatchObject({ next_page: 2, text: expect.stringContaining(core.text) });
@@ -482,8 +489,8 @@ describe("finalize_research with HRP's core handed over", () => {
       { secret: SECRET });
     const { call, register } = await server("on", { researchPlanner: planner("research") });
     const target = `Whether ${"a walnut-leaf rinse lowers foot sweating in adults and ".repeat(90)}`.slice(0, 4_800).trim();
-    const made = registered(await register({ asked: "does the rinse work?" }, "auth0|dev",
-      { researchTarget: target, text: `${CLAIMS[0]} Cotton socks help.`, claims: CLAIMS }));
+    const made = registered(await narrowRegistration(() => register({ asked: "does the rinse work?" }, "auth0|dev",
+      { researchTarget: target, text: `${CLAIMS[0]} Cotton socks help.`, claims: CLAIMS })));
     expect(claimsOf(made.research_receipt)).toMatchObject({ core: "plan" });
     const planned = await call("manage_research_access", { action: "plan_research", later_inputs: made.planned_later_inputs! }, "auth0|dev");
     const given = (planned.structuredContent as { research_receipt?: string; hrp_core_status?: string });

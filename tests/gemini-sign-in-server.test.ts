@@ -722,6 +722,70 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const indexReceipt = getReceipt(index);
     expect(verifyGeminiResult(binding, scope, indexReceipt, Date.now())?.protocol?.ranges).toEqual([]);
 
+    const plan = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "select,@ai,@validation",
+    } });
+    const planReceipt = getReceipt(plan);
+    const requirements = verifyGeminiResult(binding, scope, planReceipt, Date.now())!;
+    expect(requirements.plannedSections).toEqual(["AIPerformanceClaims", "epistemic_phase_router"]);
+    expect(requirements.protocol).toBeUndefined();
+    const oneSide = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "AIPerformanceClaims",
+    } });
+    const partial = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [planReceipt, getReceipt(oneSide)], sections: [], key_sources: [], answer_draft: "A synthetic answer.",
+    } });
+    expect(partial.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
+      { protocol: "hrp", section: "AIPerformanceClaims", status: "served" },
+      { protocol: "universal", section: "epistemic_phase_router", status: "missing" },
+    ]) } });
+    const otherSide = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "universal", section: "epistemic_phase_router",
+    } });
+    const complete = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [planReceipt, getReceipt(oneSide), getReceipt(otherSide)], sections: [],
+      key_sources: [], answer_draft: "A synthetic answer.",
+    } });
+    expect(complete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
+      { protocol: "universal", section: "epistemic_phase_router", status: "served" },
+    ]) } });
+
+    // The practical/clinical declaration is a joint obligation, not evidence of delivery.
+    const clinicalPlan = await gemini.callTool({ name: "load_protocol", arguments: {
+      run, protocol: "hrp", section: "select,@clinical,@precaution",
+    } });
+    const clinicalReceipt = getReceipt(clinicalPlan);
+    const clinicalNames = verifyGeminiResult(binding, scope, clinicalReceipt, Date.now())!.plannedSections!;
+    expect(clinicalNames).toEqual(expect.arrayContaining(["PrimaryTaskFirst", "ModuleBudget",
+      "ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate",
+      "SafetyAndScopeGate", "PrecautionaryAdviceTradeoff", "health_labs_supplements_environmental_health"]));
+    const clinicalMissing = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [clinicalReceipt], sections: [], key_sources: [], answer_draft: "A synthetic answer.",
+    } });
+    expect(clinicalMissing.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
+      { protocol: "hrp", section: "ClinicalManagementPreservationGate", status: "missing" },
+      { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "missing" },
+      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "missing" },
+    ]) } });
+    const clinicalReceipts = [clinicalReceipt];
+    for (const args of clinicalPlan.structuredContent!.loads as { protocol: string; section: string }[]) {
+      for (let page = 1; ; page++) {
+        const result = await gemini.callTool({ name: "load_protocol", arguments: { ...args, page, run } });
+        expect(result.isError).not.toBe(true);
+        clinicalReceipts.push(getReceipt(result));
+        if (result.structuredContent!.complete) break;
+        expect(page).toBeLessThan(20);
+      }
+    }
+    const clinicalComplete = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: clinicalReceipts, sections: [], key_sources: [], answer_draft: "A synthetic answer.",
+    } });
+    expect(clinicalComplete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
+      { protocol: "hrp", section: "ClinicalManagementPreservationGate", status: "served" },
+      { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "served" },
+      { protocol: "universal", section: "health_labs_supplements_environmental_health", status: "served" },
+    ]) } });
+
     const names = ["CoreHierarchy", "StressTestExpectations", "Purpose"];
     const snapshot = await loadProtocolSectionSnapshot("hrp");
     const canonical = Buffer.from(snapshot.text, "utf8");

@@ -11,8 +11,11 @@ import {
   ResearchContributorAccessService,
   researchAccountReference,
 } from "@askrigor/evidence-repository";
+import { narrowRegistration } from "./helpers/narrow-core-result.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GEMINI_FINAL_CHECK_INPUT } from "../apps/research-mcp/src/gemini-final-check.js";
+import { selectionGuide, selectionStartupGuide } from "../apps/research-mcp/src/protocol-delivery.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import {
@@ -142,6 +145,115 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const section of index.index.filter(({ runtime }) => !runtime)) expect(core.furtherSections).not.toContain(section.name);
   });
 
+  it("keeps reader, health and statistical rules out of startup and selects them independently", async () => {
+    const { call, register } = await server("on");
+    const start = data(await register()).hrp_core!;
+    expect(start.sections).toEqual(["NotFlatMerge"]);
+    expect(start.how_to_use).toContain("CountsNeedTheirGroupSizes");
+    expect(start.how_to_use).toContain("@health");
+    for (const reminder of [HRP_CORE_ALREADY_HELD, HRP_CORE_LOAD_FIRST]) expect(reminder).toContain("HRP index");
+    const info = await call("load_protocol", { protocol: "hrp", section: "rules,QuantitativeRiskAndResearchAudit" });
+    expect(info.structuredContent).toMatchObject({ index: [{ name: "QuantitativeRiskAndResearchAudit",
+      summary: expect.stringContaining("ArithmeticCoherence") }] });
+    expect(info.structuredContent).not.toHaveProperty("text");
+    expect((await call("load_protocol", { protocol: "hrp", section: "rules,RevisionHistory" })).isError).toBe(true);
+    expect(start.further_sections).toContain("Architecture");
+    expect(start.text).not.toMatch(/ReaderFacingAnswer|SafetyAndScopeGate|Multiplicity/u);
+    expect(start.text).toEqual((await call("load_protocol", { protocol: "hrp", section: "NotFlatMerge" })).structuredContent!.text);
+    const load = async (protocol: string, section: string) => {
+      const result = await call("load_protocol", { protocol, section });
+      expect(result.isError, texts(result)[0]).not.toBe(true);
+      const record = result.structuredContent!;
+      const text = String(record.text);
+      expect(record.scope_sha256).toEqual(sha256(text));
+      return text;
+    };
+    // A family of tests. Neither its containing module nor clinical advice is needed.
+    const narrow = await load("hrp", "core, Multiplicity");
+    expect(narrow).toBe(start.text + "\n\n" + await load("hrp", "Multiplicity"));
+    expect(narrow).not.toMatch(/SafetyAndScopeGate|ReaderFacingAnswer|AIPerformanceClaims/u);
+    const counts = await load("hrp", "core,CountsNeedTheirGroupSizes,ArithmeticCoherence");
+    expect(counts).toContain("CountsNeedTheirGroupSizes");
+    expect(counts).not.toMatch(/HistoricalDoseAndRecipeTranslation|SafetyAndScopeGate|HarmWarningCalibration/u);
+    // The same session now asks whether an unstudied exposure is safe. Both controls apply.
+    const mixed = await load("hrp", "core, @health, @absence, SafetyAndScopeGate, @health");
+    expect(mixed).toBe(await load("hrp", "core, CoreHierarchy, SafetyAndScopeGate, EpistemicSafetyRules, NullEvidenceAndSafetyLanguage"));
+    expect(mixed).toContain("ParallelEmergencyAndAdjunctQuestions");
+    expect(mixed).not.toContain('name="Multiplicity"');
+    expect(await load("universal", "core, @health, @absence")).toEqual(
+      await load("universal", "core, health_labs_supplements_environmental_health, null_evidence_and_safety_language"));
+    expect(await load("universal", "core")).not.toMatch(/<health_labs|<null_evidence|<sources>/u);
+    expect(await load("hrp", "core, Architecture")).toBe(await load("hrp", "Architecture"));
+    expect(await load("hrp", "core")).toBe(start.text);
+    expect((await call("load_protocol", { protocol: "hrp", section: "core, @unlisted" })).isError).toBe(true);
+  });
+
+  it("plans both manifests once and serves XML only on actual loads", async () => {
+    const { call } = await server("on");
+    const plan = async (section: string, protocol = "hrp") => {
+      const result = await call("load_protocol", { protocol, section: "select," + section });
+      expect(result.isError, texts(result)[0]).not.toBe(true);
+      for (const field of ["text", "scope", "scope_sha256", "complete"]) expect(result.structuredContent).not.toHaveProperty(field);
+      return result.structuredContent!.loads as { protocol: string; section: string }[];
+    };
+    for (const section of ["index", "select"]) {
+      const guide = await call("load_protocol", { protocol: "hrp", section });
+      expect(guide.structuredContent!.selection_guide).toBe(selectionGuide("hrp"));
+    }
+    const mixed = await plan("@absence,@counts,@counts");
+    expect(mixed).toEqual(await plan("@absence,@counts", "universal"));
+    expect(mixed).toEqual(await plan("@safe,@counts", "universal"));
+    expect(mixed).toHaveLength(2);
+    for (const args of mixed) {
+      expect(args.section.split(",")).toEqual(args.protocol === "hrp"
+        ? ["NullEvidenceAndSafetyLanguage", "CountsNeedTheirGroupSizes", "RawCountsAndDenominators",
+          "CoreHierarchy", "SafetyAndScopeGate", "EpistemicSafetyRules"]
+        : ["null_evidence_and_safety_language", "health_labs_supplements_environmental_health"]);
+      const loaded = (await call("load_protocol", args)).structuredContent!;
+      expect(loaded.scope_sha256).toBe(sha256(String(loaded.text)));
+      expect(loaded.text).not.toContain("AIPerformanceClaims");
+    }
+    const wide = await plan("@absence,@counts,@calculate");
+    expect(GEMINI_FINAL_CHECK_INPUT.shape.sections.safeParse(wide.flatMap(({ section }) => section.split(","))).success).toBe(true);
+    const sharedName = "CollectionStrategyAfterGaugingVolume";
+    expect((await call("load_protocol", { protocol: "hrp", section: "select," + sharedName })).isError).toBe(true);
+    for (const protocol of ["hrp", "universal"]) {
+      expect((await call("load_protocol", { protocol, section: sharedName })).structuredContent!.ok).toBe(true);
+    }
+    expect(await plan("@none")).toEqual([]);
+    expect(await plan("@rates")).toEqual([{ protocol: "hrp", section: "RawCountsAndDenominators" }]);
+    expect(await plan("@decision")).toEqual([{ protocol: "hrp", section: "PrimaryTaskFirst,ModuleBudget" }]);
+    expect(await plan("@precaution")).toEqual([{ protocol: "hrp", section: "PrecautionaryAdviceTradeoff" }]);
+    const clinical = await plan("@clinical,@precaution,@health");
+    const names = clinical.flatMap(({ section }) => section.split(","));
+    for (const name of ["ClinicalManagementPreservationGate", "PatientSpecificInterventionSafetyReconciliationGate",
+      "CoreHierarchy", "SafetyAndScopeGate", "EpistemicSafetyRules", "PrimaryTaskFirst", "ModuleBudget",
+      "PrecautionaryAdviceTradeoff", "health_labs_supplements_environmental_health"]) expect(names).toContain(name);
+    for (const args of clinical) {
+      const loaded = (await call("load_protocol", args)).structuredContent!;
+      expect(loaded.ok).toBe(true);
+      expect(loaded.text).not.toContain("AIPerformanceClaims");
+    }
+    expect(await plan("@clinical", "universal")).toEqual(await plan("@clinical"));
+    for (const args of await plan("@clinical")) {
+      const direct = await call("load_protocol", { protocol: args.protocol, section: "@clinical" });
+      const planned = await call("load_protocol", args);
+      expect(direct.structuredContent!.scope_sha256).toBe(planned.structuredContent!.scope_sha256);
+    }
+    expect((await call("load_protocol", { protocol: "hrp", section: "select" })).structuredContent!.selection_guide)
+      .toContain("Do not turn a research-only question into an unsolicited personal action plan");
+
+    expect(await plan("@ai,@validation")).toEqual([{ protocol: "hrp", section: "AIPerformanceClaims" },
+      { protocol: "universal", section: "epistemic_phase_router" }]);
+    expect(await plan("LogicArithmeticAndCitationIntegrity,@calculate", "universal"))
+      .toEqual([{ protocol: "hrp", section: "LogicArithmeticAndCitationIntegrity" }]);
+    for (const section of ["select,", "select,@ai,@none", "select,@health,UnknownName", "select,@constructor",
+      "select,RevisionHistory", "select,core", "select,@health,,@counts", "@health,@validation"]) {
+      expect((await call("load_protocol", { protocol: "hrp", section })).isError, section).toBe(true);
+    }
+    expect((await call("load_protocol", { protocol: "hrp", section: "select,@ai", page: 2 })).isError).toBe(true);
+  });
+
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {
     const core = (await currentHrpCore())!;
     expect(hrpCoreDigest(core)).toBe(core.sha256.slice(0, 16));
@@ -198,8 +310,8 @@ describe("the registration that hands it over (owner answer 412a)", () => {
     // one call, not again unless the text was cut short, and the digest.
     for (const said of [hrpCoreText(core, true), hrpCoreText(core, false)]) {
       for (const part of ["They are the rules this research and its answer are held to, not background. Read all of them now, " +
-        "before your next call.", "choose them for this question from hrp_core.further_sections and load them now in one " +
-        "load_protocol call (protocol \"hrp\", section the names separated by commas), before your first search.",
+        "before your next call.", "Use load_protocol section \"select\" to plan applicable rules from hrp_core.further_sections and Universal.",
+        "Load every entry before your first search, one load_protocol call per protocol plus continuations.",
         "When this result says to ask the person first, ask first, and load them once they have answered.",
         "If what you see of hrp_core.text doesn't end with hrp_core.ends_with, load the core with load_protocol (protocol " +
         "\"hrp\", section \"core\"); otherwise do not load the core again in this conversation.",
@@ -208,13 +320,13 @@ describe("the registration that hands it over (owner answer 412a)", () => {
       }
     }
     expect(hrpCoreText(core, true)).toContain("hrp_core.text in its structured content, not in this text");
-    expect(data(result).hrp_core!.how_to_use).toBe("HRP's core rules, exact canonical text: the rules this research and its answer " +
+    expect(data(result).hrp_core!.how_to_use).toBe(selectionStartupGuide() + " HRP's core rules, exact canonical text: the rules this research and its answer " +
       "are held to. next_step says when to read them and what to load. If you register the plain answer again in this " +
       `conversation, give later_inputs.hrpCoreHeld "${hrpCoreDigest(core)}", so it is not sent again.`);
     // What the paragraph says of the Architecture section stands there.
     expect(core.text).toContain("Load and apply the smallest set of modules the actual question needs");
-    for (const part of ["Before your next call, read all of HRP's core rules", "in one load_protocol call (protocol \"hrp\", section " +
-      "the names separated by commas)", "unless hrp_core.text doesn't end with hrp_core.ends_with"]) {
+    for (const part of ["Before your next call, read all of HRP's core rules", "one load_protocol call per protocol plus continuations",
+      "unless hrp_core.text doesn't end with hrp_core.ends_with"]) {
       expect(HRP_CORE_NEXT_STEP).toContain(part);
     }
     expect(data(result).next_step.endsWith(` ${HRP_CORE_NEXT_STEP}`)).toBe(true);
@@ -449,8 +561,7 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
 // The review of 24 November 2026, F4: what AskRigor holds is kept; where that leaves the core no room and AskRigor planned
 // the research, the core comes with the next call's result, plan_research's, on the research's first menu.
 describe("the core with plan_research, when the registration has no room for it", () => {
-  // Long enough to leave the registration of a planned research no room for the core, in either kind of app: its menu, its
-  // summary and its next call each quote the research target.
+  // Exercise delayed delivery under a constrained client window in both kinds of app.
   const LONG = { ...PLAIN, researchTarget: `Whether ${"a walnut-leaf rinse lowers foot sweating in adults and ".repeat(90)}`.slice(0, 4_800).trim() };
   const asked = { asked: "does the rinse work?" };
   type Plan = { hrp_core?: ReturnType<typeof hrpCoreStructured>; hrp_core_status?: string; next_step: string; research_receipt?: string;
@@ -461,7 +572,8 @@ describe("the core with plan_research, when the registration has no room for it"
     const planned = (later: unknown, chatGpt = false) => made.call("manage_research_access", { action: "plan_research",
       later_inputs: later as Record<string, unknown> }, { subject: "auth0|dev", chatGpt });
     const menu = async (chatGpt: boolean, later: Record<string, unknown> = {}, plainAnswer: Record<string, unknown> = LONG) => {
-      const registered = await made.register({ subject: "auth0|dev", chatGpt }, { ...asked, ...later }, plainAnswer);
+      const send = () => made.register({ subject: "auth0|dev", chatGpt }, { ...asked, ...later }, plainAnswer);
+      const registered = await (plainAnswer === LONG ? narrowRegistration(send) : send());
       expect(registered.isError, texts(registered)[0]).not.toBe(true);
       return { registered, later: data(registered).planned_later_inputs! };
     };
@@ -471,7 +583,8 @@ describe("the core with plan_research, when the registration has no room for it"
   it("says so in the registration, whose receipt, menu and mark say it too, and shows all that is held", async () => {
     for (const chatGpt of [true, false]) {
       const { register } = await plannedBy("on", { lane: "research", person_said_go_on: true });
-      const result = await register({ subject: "auth0|dev", chatGpt }, { asked: ["does the rinse work?", "keep going"] }, LONG);
+      const result = await narrowRegistration(() =>
+        register({ subject: "auth0|dev", chatGpt }, { asked: ["does the rinse work?", "keep going"] }, LONG));
       const { research_receipt: receipt, planned_later_inputs, hrp_core, hrp_core_status } = data(result);
       expect([hrp_core, hrp_core_status]).toEqual([undefined, "with_plan_research"]);
       expect(texts(result).filter((text) => text === HRP_CORE_WITH_PLAN)).toHaveLength(1);
@@ -635,7 +748,8 @@ describe("the core with plan_research, when the registration has no room for it"
     const own = await server("on", { researchPlanner: { ...planner({ lane: "research" }), plan: async () => ({ planning: {
       status: "skipped", reason: "timeout" }, cached: false, costUsd: 0, milliseconds: 1 }) } });
     for (const subject of ["auth0|person", "auth0|dev"]) {
-      const registered = await own.register({ subject, chatGpt: true }, asked, { ...LONG, researchTarget: "足".repeat(5_000) });
+      const registered = await narrowRegistration(() =>
+        own.register({ subject, chatGpt: true }, asked, { ...LONG, researchTarget: "足".repeat(5_000) }));
       expect(data(registered).hrp_core_status, subject).toBe("load_it");
       expect(texts(registered)).toContain(HRP_CORE_LOAD_FIRST);
       const result = await own.call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {
