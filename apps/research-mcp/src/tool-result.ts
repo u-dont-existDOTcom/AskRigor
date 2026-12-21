@@ -145,13 +145,43 @@ export function isChatGptCall(extra: unknown): boolean {
   return typeof value === "string" && value.startsWith(CHATGPT_USER_AGENT_PREFIX);
 }
 
+// H8-F: Sol rewrote all four terminal checked drafts (and removed every exact source-reading declaration) even
+// though checked_answer and the existing word-for-word guidance were already in the result. Make the exact body
+// a directly copyable raw text block before the long diagnostic summary, rather than relying on a JSON field or
+// another admonition at the end. This is the answer *submitted* for checking, not an observation of what the
+// caller subsequently displays.
+export const CHECKED_BODY_FOR_DELIVERY = "Checked body for delivery:";
+
+export function checkedDraftToolResult(
+  summary: string, structuredContent: Record<string, unknown>, body: string, repeatPass: boolean
+): CallToolResult {
+  const instruction = CHECKED_BODY_FOR_DELIVERY + " use the next text block directly as the answer, " +
+    "word for word, keeping its source-reading disclosures. Append only the prescribed result-provided lines. " +
+    "Read the remaining result for any material correction. " +
+    (repeatPass
+      ? "If the existing last-check guidance calls for a correction without another check, identify it as made after the checked draft. "
+      : "If a material correction changes the body, follow the existing once-more check guidance. ") +
+    "AskRigor checked the submitted body; it cannot see the subsequently delivered text. " +
+    "For text-only clients, the trailing result JSON leaves out checked_answer because the next block gives it raw.";
+  const firstLineEnd = summary.indexOf("\n");
+  return {
+    content: [
+      { type: "text", text: (firstLineEnd < 0 ? summary : summary.slice(0, firstLineEnd)) + "\n" + instruction },
+      { type: "text", text: body },
+      ...(firstLineEnd < 0 ? [] : [{ type: "text" as const, text: summary.slice(firstLineEnd + 1) }]),
+    ],
+    structuredContent,
+  };
+}
+
 /**
  * The result as this client receives it. For ChatGPT, the result as the tool built it, with one sentence added to a
  * protocol page's summary saying the bytes are in structuredContent. For every other client, the same content blocks
  * first, then the payload as text: for a protocol page, the result's other fields as JSON and then the page's exact
  * canonical bytes, raw, so a client that reads only text can hash them against scope_sha256; for a registration that
  * hands over HRP's core (owner answer 412a), the same with the core's bytes; for every other result with structured
- * content, error results included, its JSON. structuredContent itself is never changed.
+ * content, error results included, its JSON (except the dev checked body already delivered raw).
+ * structuredContent itself is never changed.
  */
 export function resultForClient(tool: string, result: CallToolResult, chatGpt: boolean): CallToolResult {
   const structured = result.structuredContent;
@@ -168,6 +198,15 @@ export function resultForClient(tool: string, result: CallToolResult, chatGpt: b
     const { text, ...fields } = core as { text: string } & Record<string, unknown>;
     return { ...result, content: [...result.content, { type: "text", text: JSON.stringify({ ...structured, hrp_core: fields }) },
       { type: "text", text }] };
+  }
+  // The signed-dev terminal-pass result already gives checked_answer in a raw, exact text block. Avoid making
+  // its text-only client read a second, escaped copy. As with protocol pages, structuredContent stays unchanged.
+  const [header, checkedBody] = result.content;
+  if (tool === "finalize_research" && result.isError !== true && typeof structured.checked_answer === "string" &&
+      header?.type === "text" && header.text.includes(CHECKED_BODY_FOR_DELIVERY) &&
+      checkedBody?.type === "text" && checkedBody.text === structured.checked_answer) {
+    const { checked_answer: _body, ...fields } = structured;
+    return { ...result, content: [...result.content, { type: "text", text: JSON.stringify(fields) }] };
   }
   if (!protocolPage) {
     return { ...result, content: [...result.content, { type: "text", text: JSON.stringify(structured) }] };

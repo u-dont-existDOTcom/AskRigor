@@ -217,6 +217,7 @@ import { AuditSourceMismatchError } from "./actions/audit-source.js";
 import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
   INSPECT_REMINDER_WAIT_MS,
+  checkedDraftToolResult,
   clientResultBytes,
   forTextClients,
   protocolErrorResult,
@@ -4038,6 +4039,15 @@ function defineResearchOperations(
       // W45: the same rule in the structured content, for an app that hands its model only that.
       const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
         : result as unknown as Record<string, unknown>;
+      // H8-F: prefer an actual copyable body over a repeated instruction to reconstruct the checked draft.
+      // Only the signed-dev relevant-instructions standard connector gets the new text layout. No new check,
+      // no storage and no claim that the answer chosen by the caller is what this server read.
+      const delivery = earlyPassGuidance && options.mcpSurface === "/mcp" && options.leanCatalog !== true &&
+        // switch: relevant-instructions
+        devResearcher && (extra as ResearchOperationExtra | undefined)?.surface !== "action";
+      const respond = (fields: Record<string, unknown>) => delivery && typeof result.checked_answer === "string"
+        ? checkedDraftToolResult(summary, fields, result.checked_answer, result.turn_already_passed === true)
+        : successfulToolResult(summary, fields);
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -4045,11 +4055,11 @@ function defineResearchOperations(
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
               summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return successfulToolResult(summary, withPanel);
+            return respond(withPanel);
           }
         }
       }
-      return successfulToolResult(summary, structured);
+      return respond(structured);
     }
   );
 
