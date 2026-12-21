@@ -59,7 +59,7 @@ import {
 } from "./source-lines.js";
 import {
   bracketWords, commentsReading, linkedReadingGuidance, onceBracketForm, READING_RESULT_WHEN, readingResultNote,
-  receiptReadingNote,
+  receiptReadingNote, SPLIT_SOURCE_LANES_DESCRIPTION,
   SOURCE_RESULT_WHEN, sourceReadingGuidance, sourceResultNote, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE,
   type VideoReading
 } from "./source-reading.js";
@@ -386,7 +386,7 @@ import {
   finalizeResearchConnectorInputSchema,
   finalizeResearchInputSchema,
   finalizeResearchRuntimeInputSchema,
-  normalizeFinalizeResearchInput,
+  normalizeFinalizeResearchInput, canonicalFinalizerSourceLanes,
   parseFinalizeResearchInput,
   finalizeResearchOutputSchema,
   finalizeResearchPublishedOutputSchema,
@@ -1147,6 +1147,12 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 
 /** The MCP endpoint a server is created for, recorded on saved findings cards. */
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
+
+/** The same request-local, verified development pilot in registration and tool-list versioning. */
+export function splitFinalizerSourceCatalog(options: Pick<RegisterToolsOptions,
+  "relevantInstructions" | "mcpSurface" | "leanCatalog">): boolean {
+  return options.relevantInstructions === true && options.mcpSurface === "/mcp" && options.leanCatalog !== true;
+}
 
 export interface RegisterToolsOptions {
   /** Relevant rule delivery for this request only, set by the authenticated HTTP server. */
@@ -2699,6 +2705,7 @@ function defineResearchOperations(
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
       hrpCore: () => currentHrpCore(options.relevantInstructions === true),
       relevantInstructions: options.relevantInstructions,
+      splitFinalizerSources: splitFinalizerSourceCatalog(options),
       // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       // switch: full-protocol
@@ -3251,7 +3258,8 @@ function defineResearchOperations(
         "are left, with what AskRigor could not do, what the next turn can do and a bug report; previous_check when the conversation's previous check did not pass; ready_with_limits with limits in limits, stated in the answer's own words where they change what the person should believe or do; caveats holds any sentence shown as written, in the answer's language; and must_report, what the answer reports from each lane researched; " +
         "when ready, check_line, the line the answer ends with; or " +
         "receipts_unavailable when this server cannot verify receipts. " + FINALIZE_RESEARCH_SHARED_GUIDANCE,
-      inputSchema: finalizeResearchConnectorInputSchema(options.mcpSurface !== "/mcp/claude", options.toolListVersion),
+      inputSchema: finalizeResearchConnectorInputSchema(options.mcpSurface !== "/mcp/claude", options.toolListVersion,
+        splitFinalizerSourceCatalog(options)),
       outputSchema: finalizeResearchPublishedOutputSchema,
       ...(options.mcpSurface === "/mcp/gemini" ? {} : {
         _meta: {
@@ -3265,6 +3273,12 @@ function defineResearchOperations(
     },
     async (rawInput, extra) => {
       const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      const sourceLanes = splitFinalizerSourceCatalog(options) ? canonicalFinalizerSourceLanes(rawInput)
+        : { input: rawInput, split: false as const };
+      if ("problem" in sourceLanes) return {
+        isError: true, _meta: { "askrigor/errorCode": "invalid_input" },
+        content: [{ type: "text", text: sourceLanes.problem }]
+      };
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
       // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
@@ -3272,8 +3286,8 @@ function defineResearchOperations(
       const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
         // switch: sense-check
         senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
-      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
-        : { ordinary: rawInput, envelope: undefined };
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(sourceLanes.input)
+        : { ordinary: sourceLanes.input, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3871,6 +3885,10 @@ function defineResearchOperations(
       const passGuidance = result.turn_already_passed === true ? REPEAT_PASS_GUIDANCE : FIRST_PASS_GUIDANCE;
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          (sourceLanes.split && !passing ? "\nIn the split source catalog, any diagnostic naming key_sources refers to " +
+            "receipt_backed_sources. A diagnostic naming source_reading refers to outside_source_readings for own_* " +
+            "entries and receipt_source_readings for key-study entries. A plain registration receipt is not a source " +
+            "receipt; keep actual outside links and reading labels, not fabricated validated entries." : "") +
           (earlyPassGuidance ? "\nBoth ready and ready_with_limits are passes with their stated scope and limits; " +
             "do not check again just for an unchanged draft, optional later inputs, or the result's own end lines. " +
             passGuidance : "") +
@@ -6216,6 +6234,9 @@ function collectResearchOperations(
         };
       const mcpConfig = Object.freeze({
         ...config,
+        ...(name === "finalize_research" && splitFinalizerSourceCatalog(options) ? {
+          description: SPLIT_SOURCE_LANES_DESCRIPTION + " " + config.description.replaceAll("key_sources", "receipt_backed_sources")
+        } : {}),
         inputSchema: evolving.inputSchema,
         outputSchema,
         annotations,

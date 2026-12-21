@@ -10,7 +10,7 @@ import {
 } from "../apps/research-mcp/src/final-check-messages.js";
 import { communitySkipCaveat, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
-import { OWN_READINGS, OWN_READING_PLAN, RELEVANT_FIRST_FINAL_CHECK } from "../apps/research-mcp/src/source-reading.js";
+import { OWN_READINGS, OWN_READING_PLAN, RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK } from "../apps/research-mcp/src/source-reading.js";
 
 // H7's redundant calls: external web links went into key_sources as validated; then key-source reading names were
 // used for external links. Neither grants source validation. This fictional example exercises the same runtime route.
@@ -76,17 +76,19 @@ describe("first final-check guidance in relevant-instructions only", () => {
       tasks: [{ task: "Read the fictional rules", kind: "full_text", could_change: "conclusion" }] };
     const first = await call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: menu } });
     const firstText = texts(first);
-    expect(firstText).toContain(relevant ? RELEVANT_FIRST_FINAL_CHECK : OWN_READING_PLAN);
-    expect(firstText).not.toContain(relevant ? OWN_READING_PLAN : RELEVANT_FIRST_FINAL_CHECK);
+    expect(firstText).toContain(relevant ? RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK : OWN_READING_PLAN);
+    expect(firstText).not.toContain(relevant ? OWN_READING_PLAN : RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK);
     if (relevant) {
-      expect(firstText).toContain("key_sources: []");
+      expect(firstText).toContain('"receipt_backed_sources":[]');
+      expect(firstText).toContain('"receipt_source_readings":[]');
+      expect(firstText).toContain('"outcome":"not_checked"');
       expect(firstText).toContain(JSON.stringify(reading));
       expect(firstText).toContain("Do not remove supporting evidence");
       for (const value of OWN_READINGS) expect(firstText).toContain(value);
     }
     const later = await call("manage_research_access", { action: "plan_research",
       later_inputs: { researchMenu: { ...menu, done: [1] } } });
-    expect(texts(later)).not.toContain(RELEVANT_FIRST_FINAL_CHECK);
+    expect(texts(later)).not.toContain(RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK);
   });
 
   it.each([true, false])("passes truthful receipt-free external reading and never promotes it to validation (relevant=%s)", async (relevant) => {

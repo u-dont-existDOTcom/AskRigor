@@ -94,7 +94,7 @@ import {
   type TokenBucketLimiter,
   type TrustedClientIpHeader
 } from "./rate-limit.js";
-import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools } from "./register-tools.js";
+import { dossierConflictReaderOf, dossierPrivacyReaderOf, registerTools, splitFinalizerSourceCatalog } from "./register-tools.js";
 import {
   type RunningVersions,
   VERSION_PATH,
@@ -684,9 +684,11 @@ export function createAskRigorHttpServer(
   });
   // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
   // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
-  const toolListVersions = new Map<McpSurface | "lean" | "gemini-final-check" | undefined, Promise<string | undefined>>();
+  const toolListVersions = new Map<McpSurface | "lean" | "gemini-final-check" | "mcp-dev-source-lanes" |
+    undefined, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
-    const catalog = serverOptions.leanCatalog ? "lean" : profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
+    const catalog = splitFinalizerSourceCatalog(serverOptions) ? "mcp-dev-source-lanes"
+      : serverOptions.leanCatalog ? "lean" : profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
       ? "gemini-final-check" : serverOptions.mcpSurface;
     let version = toolListVersions.get(catalog);
     if (version === undefined) {

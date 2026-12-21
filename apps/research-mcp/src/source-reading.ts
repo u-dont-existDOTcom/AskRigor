@@ -88,6 +88,19 @@ export const sourceReadingQuoteSchema = z.object({
 export type SourceReadingQuote = z.output<typeof sourceReadingQuoteSchema>;
 export const sourceReadingInputSchema = z.array(sourceReadingQuoteSchema).max(SOURCE_READING_LIMITS.entries);
 
+// H9 native pilot: disjoint caller and native study reading declarations. The published names direct the model to
+// the correct lane. After canonical translation, the existing receipt and read-depth gate still checks every entry.
+export const outsideSourceReadingInputSchema = z.array(sourceReadingQuoteSchema.extend({
+  source: sourceReadingQuoteSchema.shape.source.describe("Exact outside link or marker in answer_draft, not a native study identifier."),
+  reading: z.enum(OWN_READING_NAMES).describe("Actual caller reading: no AskRigor verification is claimed."),
+  quote: sourceReadingQuoteSchema.shape.quote.describe("Exact words describing this source's reading, beside the source in answer_draft and marked unseen by AskRigor; not a substantive claim from the page.")
+})).max(SOURCE_READING_LIMITS.entries);
+export const receiptSourceReadingInputSchema = z.array(sourceReadingQuoteSchema.extend({
+  source: sourceReadingQuoteSchema.shape.source.describe("The study or native-thread identifier in receipt_backed_sources."),
+  reading: z.enum(ANSWER_READINGS).describe("The reading supported by this source's records and its declared depth."),
+  quote: sourceReadingQuoteSchema.shape.quote.describe("Exact words describing this source's reading, beside it in answer_draft.")
+})).max(SOURCE_READING_LIMITS.entries);
+
 /**
  * Each key source's reading in the result, as the panel lists it: its id, how a limit names it, how it was read, and
  * whether AskRigor's receipts show that reading. A reading they don't show is the AI's own account (part of the text, a
@@ -519,6 +532,46 @@ export const RELEVANT_FIRST_FINAL_CHECK = "Prepare the complete first finalize_r
   BRACKET_FORM + " Placement is writing guidance. The final check verifies that the quoted words appear in the answer. " +
   "A ready_with_limits result passes with limits; do not repeat the call for optional later-answer declarations " +
   "or merely to append the result's own end lines.";
+
+// H8-F's successful second call retained all source links and the plain registration receipt, but removed the
+// external URLs from the native study list, reported own readings and corrected unsupported comparison outcomes.
+// Show that combination before drafting, not only in a rejected result. Use only with the split dev catalog.
+export const SPLIT_SOURCE_LANES_EXAMPLE = JSON.stringify({
+  receipt_backed_sources: [], receipt_source_readings: [],
+  outside_source_readings: [{ source: "https://example.org/rule", reading: "own_read_in_part",
+    quote: "part read, not audited, unseen by AskRigor" }],
+  plain_answer_comparison: [{ claim: "A claim copied exactly from registration", outcome: "not_checked" }]
+});
+export const SPLIT_SOURCE_LANES_DESCRIPTION = "Two different source lanes. receipt_backed_sources contains only " +
+  "studies or native-read threads with matching AskRigor source records (including required acquisition, audit " +
+  "or lead receipts); receipt_source_readings describes how those cited sources were read. Ordinary external web " +
+  "sources without a matching source record go ONLY in outside_source_readings, which uses own_* reading values. " +
+  "A registration receipt is not a source receipt. For web-only practical guidance with only that receipt and no " +
+  "required study acquisition, the correct receipt_backed_sources and receipt_source_readings are both []. " +
+  "Outside links remain in the draft; copying an outside link into the study list falsely asks the gate for a " +
+  "source receipt you do not have. Required study records and audits still apply. Example of the source and " +
+  "comparison fields for an external-web answer: " + SPLIT_SOURCE_LANES_EXAMPLE + ". The example claim is " +
+  "a placeholder, not a claim to add. not_checked means the registered claim was not tested on a basis this check " +
+  "can accept; confirmed/corrected/qualified need the actual quoted finding and its supported backing. " +
+  "Keep the results of your outside research and their actual reading notes in the answer even where this check " +
+  "cannot certify the comparison.";
+
+export const RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK = SPLIT_SOURCE_LANES_DESCRIPTION + " " +
+  "Before the first final check, finish the answer you intend to deliver, include any material evidence limits and " +
+  "applicable closing questions, and do the necessary supplementary research if an important qualification remains " +
+  "unresolved. Keep research_target as registered, all AskRigor receipts, and an honest plain_answer_comparison " +
+  "entry for every registered claim when the plain receipt is passed. Apply the prescribed safety question, harm " +
+  "screen and study audit requirements. Do not mark a claim confirmed solely because you read an external website " +
+  "if the comparison lacks the backing that its schema calls for. Do not remove supporting evidence to make the " +
+  "check pass. If no key studies were audited, say no study's methods were checked in full text. Each outside link " +
+  "or source marker has an exact outside_source_readings entry: the link or marker, actual reading from " +
+  OWN_READING_LIST + ", and the reading-description words copied verbatim from the draft beside that source " +
+  "(or beside a group of links actually read the same way), " +
+  "marked unseen by AskRigor, in the answer's language. A search result is not a part read. The quote is how you " +
+  "read the source, not what the source says. " + BRACKET_FORM + " Use one form of the source fields (new " +
+  "catalog or cached legacy), not both. A ready or ready_with_limits check passes for the checked draft, not a " +
+  "rewrite: preserve its source-reading disclosures verbatim and add only the server-required end lines. If the " +
+  "answer itself needs correction, follow the applicable recheck guidance rather than claiming a changed draft passed.";
 
 export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
 

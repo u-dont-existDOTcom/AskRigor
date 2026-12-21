@@ -149,7 +149,7 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
-import { OWN_READING_PLAN, RELEVANT_FIRST_FINAL_CHECK } from "./source-reading.js";
+import { OWN_READING_PLAN, RELEVANT_FIRST_FINAL_CHECK, RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK } from "./source-reading.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
@@ -810,6 +810,8 @@ export interface ResearchContributorToolOptions {
    */
   hrpCore?: () => Promise<HrpCore | undefined>;
   relevantInstructions?: boolean;
+  /** The request-local signed-development finalizer catalog has separate receipt-backed and caller-reading lanes. */
+  splitFinalizerSources?: boolean;
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Whether an active account's inspect result carries the full-protocol line. */
   fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
@@ -1669,7 +1671,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           },
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
-          () => additionsWindowOpen(options, accountKey, devAccount), options.relevantInstructions === true);
+          () => additionsWindowOpen(options, accountKey, devAccount), options.relevantInstructions === true,
+          options.splitFinalizerSources === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -2951,6 +2954,7 @@ async function planResearchAction(
   plainGuidance = false,
   additionsActive?: () => boolean,
   relevantInstructions = false,
+  splitFinalizerSources = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -3070,7 +3074,8 @@ async function planResearchAction(
     const step = core !== undefined ? `${hrpCoreStep(plain, core)}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
-        { type: "text" as const, text: firstMenu ? (relevantInstructions ? RELEVANT_FIRST_FINAL_CHECK : OWN_READING_PLAN) : READING_MARK_GUIDANCE },
+        { type: "text" as const, text: firstMenu ? (splitFinalizerSources ? RELEVANT_SPLIT_SOURCE_FIRST_FINAL_CHECK
+          : relevantInstructions ? RELEVANT_FIRST_FINAL_CHECK : OWN_READING_PLAN) : READING_MARK_GUIDANCE },
         // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
         // recognised, so the run's record shows that this menu planned them as ordinary tasks.
         ...(recognised === undefined || recognised.status === "recognised" ? []
