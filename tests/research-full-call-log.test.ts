@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import type { Pool } from "pg";
 import {
-  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore,
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore, InMemoryResearchCallRecordStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
@@ -45,11 +45,12 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     paidPrivateAlternativeAcknowledged: true,
   });
   const key = service.accountKeyForSubject(subject);
+  const calls = new InMemoryResearchCallRecordStore();
   const errorRows: ResearchErrorLogEntry[] = [];
   const fullRows: ResearchFullCallLogEntry[] = [];
   const fullWrites = vi.fn(async (entry: ResearchFullCallLogEntry) => { fullRows.push(structuredClone(entry)); return true; });
   const http = createAskRigorHttpServer({
-    publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
+    publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn, researchCallRecord: calls,
     claudeOAuthResourceServer: signedIn,
     ...(toolChallenge && !serverCreated ? {} : { createMcpServer: (_profile, signIn) => {
       afterVerification?.();
@@ -79,8 +80,8 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     }).setProtectedHeader({ alg: "RS256", kid: reason === "unverifiable" ? "unreachable" : "log-fixture" });
     return token.sign(reason === "bad_signature" ? other.privateKey : signing.privateKey);
   };
-  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }, signal?: AbortSignal) => {
-    const response = await fetch(endpoint, {
+  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }, signal?: AbortSignal, route = "/mcp") => {
+    const response = await fetch(new URL(route, endpoint), {
       method: "POST", signal,
       headers: {
         "content-type": "application/json", accept: "application/json, text/event-stream",
@@ -91,7 +92,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     });
     return await response.text();
   };
-  return { http, service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
+  return { http, service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites, calls };
 }
 
 function privateRecordFixture(enabled = true) {
@@ -119,6 +120,63 @@ it("captures a finished signed-in call when only the private research record is 
   });
 });
 
+it("keeps rich funding declarations only in the separately enabled private stores", async () => {
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-funding-log-receipt-secret-32-bytes");
+  const record = privateRecordFixture(false);
+  const { call, fullRows, fullWrites, key, service, tokenFor } = await setup(true, undefined, record.store, undefined, true);
+  expect(await fullCallLogPreference(service, key)).toBe(false);
+  const bearer = await tokenFor();
+  const study = "10.1000/synthetic-private-funding";
+  const quote = "A synthetic funder paid for this fictional paper.";
+  const registryCount = { registry: "ctgov", search_query: "synthetic private funder registry query",
+    party: "Synthetic Funding Party", found: 83, with_results: 31, ended_without_results: 11, set_aside: 41 };
+  const keySources = [{ id: study, status: "validated", read_depth: "full_text_audited",
+    funding: "interested_party", funding_quote: quote + " " + subject }];
+  const recommendations = [{ recommendation: "the synthetic option", sources: [study],
+    against_interest: [], independent_search: "none_found", registry_count: registryCount }];
+  const argumentsFor = (target: string) => ({
+    research_target: target, answer_draft: "An invented answer.", receipts: [],
+    community_evidence: "researched", treatment_choice: "not_compared",
+    key_sources: keySources.map(({ funding: _funding, funding_quote: _quote, ...source }) => source),
+    later_inputs: { key_sources: keySources, funding_recommendations: recommendations,
+      ai_readings: "caller", findings_save: "off" },
+  });
+  const recordTargets: string[] = [], logTargets: string[] = [];
+  for (const [recordOn, logOn, target] of [
+    [false, false, "Both private stores off"],
+    [true, false, "Private research record only"],
+    [false, true, "Private diagnostic log only"],
+    [true, true, "Both private stores on"],
+    [false, false, "Explicitly turned both stores off"],
+  ] as const) {
+    record.preference.mockResolvedValue(recordOn);
+    expect(await service.setKeepFullCallLog(key, logOn)).toBe(true);
+    const body = await call(bearer, "finalize_research", argumentsFor(target));
+    expect(body).toContain('"status":"not_ready"');
+    // Require an actual receipt decision about this declared study, not an input-schema refusal.
+    expect(body).toContain("Key source " + study + " has no receipt");
+    if (recordOn) recordTargets.push(target);
+    if (logOn) logTargets.push(target);
+    await vi.waitFor(() => {
+      expect(record.rows.map(row => (row.arguments as ReturnType<typeof argumentsFor>).research_target)).toEqual(recordTargets);
+      expect(fullRows.map(row => JSON.parse(row.payload).arguments.research_target)).toEqual(logTargets);
+    });
+  }
+  expect(record.append).toHaveBeenCalledTimes(2);
+  expect(fullWrites).toHaveBeenCalledTimes(2);
+  for (const { arguments: args, result } of [
+    ...record.rows, ...fullRows.map(row => JSON.parse(row.payload)),
+  ]) {
+    expect(args).toMatchObject({ later_inputs: {
+      key_sources: [{ ...keySources[0], funding_quote: quote + " [auth omitted]" }],
+      funding_recommendations: recommendations,
+    } });
+    expect(result).toMatchObject({ structuredContent: { status: "not_ready" } });
+    for (const secret of [subject, bearer, clientId]) expect(JSON.stringify({ args, result })).not.toContain(secret);
+  }
+});
+
 it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
   const { rows, store } = privateRecordFixture();
   const { call, fullRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);
@@ -135,6 +193,29 @@ it("assigns each concurrent call one private ID shared by its research step and 
     expect(step).toMatchObject({ accountKey: row.account_key, arguments: JSON.parse(row.payload).arguments });
     for (const response of responses) expect(response).not.toContain(row.call_id!);
   }
+});
+
+it("distinguishes lean from standard calls in every stored route and in list_calls", async () => {
+  const { rows, store } = privateRecordFixture();
+  const { call, calls, fullRows, errorRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);
+  await service.setKeepFullCallLog(key, true);
+  vi.stubEnv("ASKRIGOR_LEAN_CHATGPT", "dev");
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", key);
+  const bearer = await tokenFor();
+  for (const route of ["/mcp", "/mcp/lean"]) {
+    const result = await call(bearer, "get_protocol_manifest", { protocol: "invalid" }, undefined, route);
+    expect(result).toContain('"isError":true');
+  }
+  await vi.waitFor(async () => {
+    const routes = ["/mcp", "/mcp/lean"];
+    expect(errorRows.map(row => row.route)).toEqual(routes);
+    expect(fullRows.map(row => row.route)).toEqual(routes);
+    expect(rows.map(row => row.route)).toEqual(routes);
+    expect((await calls.list(key, new Date())).map(row => row.route).sort()).toEqual(routes);
+  });
+  const listed = await call(bearer, "manage_research_access", { action: "list_calls" });
+  expect(listed).toContain('"/mcp/lean"');
+  expect(listed).toContain('"/mcp"');
 });
 
 it("passes the event UUID to the linked full-log append and preserves the earlier 12-argument call", async () => {

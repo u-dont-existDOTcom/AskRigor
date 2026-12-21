@@ -1,0 +1,2 @@
+Defaults!/opt/askrigor/living-evidence/read-research-error-log.sh env_reset
+%askrigor-error-log-coordinator ALL=(root) NOPASSWD: NOSETENV: NOLOG_INPUT: NOLOG_OUTPUT: /opt/askrigor/living-evidence/read-research-error-log.sh

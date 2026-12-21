@@ -1,4 +1,4 @@
-import { getProtocolManifest, loadProtocol } from "@askrigor/protocol";
+import { loadProtocol } from "@askrigor/protocol";
 import {
   InMemoryResearchContributorAccessStore,
   InMemoryResearchDossierStore,
@@ -29,6 +29,7 @@ import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts
 import { PLAN_LIMITS } from "../apps/research-mcp/src/research-steering.js";
 import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { withSourceReading } from "./helpers/source-reading.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
 
 // AskRigor#477 stage 1, Codex's finding 9 and its red team of the instruction proposal (16 Nov 2026): the dossier is
 // asked for before the first final check, with one rule for every ask, and HRP says so in the wording Codex corrected.
@@ -80,7 +81,7 @@ describe("HRP 20.6.43: the private research dossier in DeepResearchTimeSavingAtl
     expect(flat).toContain("preserve eligible work during this turn through a source-verified findings_card plus, " +
       "when supported, the structured research map.");
     expect(hrp).toContain('<Revision version="20.6.43" priority="Critical">');
-    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ version: "20.6.55", revisionDate: "2026-12-05" });
+    await expectCurrentProtocol("hrp", hrp);
   });
 
   it("leaves the server instructions within their cap, unchanged", () => {
@@ -125,7 +126,8 @@ describe("plan_research asks for the dossier before the first final check (Codex
     expect(RESEARCH_DOSSIER_REQUEST).toContain("before the first final check");
     expect(RESEARCH_DOSSIER_REQUEST).toContain("Do not ask the person for permission to save it.");
     expect(RESEARCH_DOSSIER_REQUEST).toContain("If this research is personal to the conversation, send no dossier.");
-    expect(RESEARCH_DOSSIER_GUARDS).toContain("After a privacy or YouTube refusal, leave the dossier unsaved");
+    expect(RESEARCH_DOSSIER_GUARDS).toContain("A YouTube refusal is final for this research");
+    expect(RESEARCH_DOSSIER_GUARDS).toContain("verified false positive");
   });
 
   it("asks nothing without the store, for a paid or saving-off account, before the person answers, or for a light look-up", async () => {
@@ -239,7 +241,8 @@ describe("finalize_research's dossier asks (Codex's red team, items 2 and 3)", (
     expect(notReady.structured.status).toBe("not_ready");
     expect(notReady.notes).toContain(`Research dossier: ${RESEARCH_DOSSIER_REMINDER}`);
     expect(notReady.structured.research_dossier).toBeUndefined();
-    expect(RESEARCH_DOSSIER_REMINDER).toContain("Do not make another check solely to add or repair it.");
+    expect(RESEARCH_DOSSIER_REMINDER).toContain("Except for a verified false positive");
+    expect(RESEARCH_DOSSIER_REMINDER).toContain("do not make another check solely to add or repair it.");
   });
 
   it("asks nothing without the store, for a paid or saving-off account, or in a call marked findings_save off", async () => {
@@ -275,7 +278,7 @@ describe("the save's own notes (Codex's red team, item 2)", () => {
       `establish whether the research would save a later reader substantial work. ${RESEARCH_DOSSIER_REMINDER}`);
   });
 
-  it("makes a privacy or YouTube refusal final, and asks for any other correction only at a check already needed", async () => {
+  it("allows a verified false alarm to be rechecked and keeps ordinary corrections for an already needed check", async () => {
     const personal = await saveResearchDossier(new InMemoryResearchDossierStore(), { ...request,
       finalizationReceipt: passed(), dossier: { given: true, value: {
         scope: "public", value: { saves_work: "substantial" }, question: "Is it safe for me to take magnesium?",
@@ -286,8 +289,9 @@ describe("the save's own notes (Codex's red team, item 2)", () => {
         coverage: Object.fromEntries(["benefits", "harms", "null_results", "conflicts", "mainstream_options",
           "people_reports"].map((area) => [area, { status: "not_researched", reason: "Not asked." }])),
       } } });
-    expect(personal?.note).toContain("A privacy or YouTube refusal is final for this research: leave the dossier " +
-      "unsaved, and do not rewrite it to get past the screen.");
+    expect(personal?.note).toContain("verified false positive");
+    expect(personal?.note).toContain("Never disguise or resubmit personal details");
+    expect(personal?.note).not.toContain("final for this research");
     const shapeOnly = await saveResearchDossier(new InMemoryResearchDossierStore(), { ...request,
       finalizationReceipt: passed(), dossier: { given: true, value: { scope: "public", value: { saves_work: "substantial" } } } });
     expect(shapeOnly?.note).toContain("Correct them and send it again only with a final check already needed for this " +

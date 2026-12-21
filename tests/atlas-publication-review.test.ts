@@ -96,13 +96,15 @@ interface Reply {
 function harness(options: {
   enabled?: boolean;
   publications?: boolean;
+  showOnPages?: boolean;
   sourceTitles?: (providers: typeof PROVIDERS) => AtlasSourceTitleLookup;
 } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
   const tokenProvider = { getToken: async () => "synthetic-findings-token" };
-  const publications = new InMemoryAtlasPublicationStore();
+  const review = new InMemoryAtlasReviewStore();
+  const publications = new InMemoryAtlasPublicationStore(review);
   const library = new FindingsSaveService({
     receiptSecret: () => SECRET,
     limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
@@ -111,9 +113,8 @@ function harness(options: {
     version: "0.1.0",
     build: "0123abc",
     now: clock,
-    publisher: new AtlasCardPublisher({ store: publications, now: clock }),
+    publisher: new AtlasCardPublisher({ store: publications, now: clock, showOnPages: options.showOnPages }),
   });
-  const review = new InMemoryAtlasReviewStore();
   const canonical = new InMemoryAtlasCanonicalStore({ now: () => clock().toISOString() });
   const runner = new AtlasFindingPromotionRunner(new InMemoryAtlasPromotionStore(review, canonical),
     { now: () => clock().toISOString() });
@@ -207,7 +208,7 @@ describe("the publication actions' access and input", () => {
     ]) {
       expect((await h.call(input, {})).structured.error.code, input.action).toBe("authorization_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error.code).toBe("insufficient_scope");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error.code).toBe("owner_reviewer_required");
       expect((await harness({ enabled: false }).call(input)).structured.error.code).toBe("atlas_review_closed");
       expect((await harness({ publications: false }).call(input)).structured.error.code).toBe("review_service_unavailable");
     }
@@ -371,6 +372,114 @@ describe("the publications through the owner's review", () => {
     h.publications.decide = decide;
     await h.call({ action: "inspect_finding", card: "ARF-0042" });
     expect(await states(h)).toEqual([["P-1001", 42, 1, "accepted", "F-1001"]]);
+  });
+
+  it("holds developer cards for a real decision even when automatic showing is on, isolating ordinary duplicates", async () => {
+    await stubProviders();
+    for (const developerFirst of [true, false]) {
+      const h = harness({ showOnPages: true });
+      const dev: FindingsSaveAccount = { ...FREE, requiresSupervisorReview: true };
+      const first = await h.save(DOI_CARD, developerFirst ? dev : FREE, { sfy: [] });
+      const second = await h.save(DOI_CARD, developerFirst ? FREE : dev, { sfy: [] });
+      const devId = (developerFirst ? first : second).card_id!;
+      const otherId = (developerFirst ? second : first).card_id!;
+      expect(devId).not.toBe(otherId);
+      const devNumber = Number(devId.slice(4));
+      const otherNumber = Number(otherId.slice(4));
+      expect((await h.publications.inspect({ cardNumbers: [devNumber] }))).toEqual([]);
+      expect((await h.publications.inspect({ cardNumbers: [otherNumber] }))).toMatchObject([{ state: "unreviewed" }]);
+      const listed = await h.call({ action: "list_publications" });
+      expect(listed.structured.publications.waitingToPublish ?? []).not.toContain(devId);
+      const direct = await h.call({ action: "publish_cards", shown_by: "owner", cards: [devId] });
+      expect(direct.structured.publications.cards[0]).toMatchObject({
+        outcome: "not_published", problems: ["supervisor_review_required"],
+      });
+      expect(await h.publications.inspect({ cardNumbers: [devNumber] })).toEqual([]);
+      const accepted = await h.call({ action: "accept_finding", card: devId, finding: 1,
+        cardSha256: await cardSha256Of(h, devId, 1) });
+      expect(accepted.structured.outcome, accepted.text).toBe("finding_queued");
+      expect((await h.promote()).result.status).toBe("promoted");
+      const [checked] = await h.publications.inspect({ cardNumbers: [devNumber] });
+      expect(checked).toMatchObject({ state: "accepted", atlasNumber: "F-1001" });
+      expect(await h.publications.inspect({ cardNumbers: [otherNumber] })).toEqual([]);
+      const afterAdoption = await h.call({ action: "list_publications" });
+      expect(afterAdoption.structured.publications.waitingToPublish).toEqual([]);
+      expect(afterAdoption.text).not.toContain("publishing did not complete");
+      const duplicateRejected = await h.call({ action: "reject_finding", card: otherId, finding: 1,
+        reason: "The ordinary contribution was not the reviewed card." });
+      expect(duplicateRejected.structured.outcome).toBe("finding_rejected");
+      expect(await h.publications.inspect({ cardNumbers: [devNumber] })).toMatchObject([
+        { state: "accepted", atlasNumber: "F-1001" },
+      ]);
+      const page = renderAtlasFinding((await loadAtlasFinding(new InMemoryAtlasPageSource({
+        publications: h.publications, canonical: h.canonical,
+      }), checked!.publicationNumber))!);
+      expect(page).toContain("Checked by supervisors");
+      expect(page).not.toContain("AskRigor’s owner has not reviewed it yet.");
+    }
+  });
+
+  it("refuses to revive and adopt together and enforces the 100-digest lookup limit", async () => {
+    const h = harness({ showOnPages: true });
+    await h.save(DOI_CARD, FREE, { sfy: [] });
+    const [row] = await h.publications.inspect({});
+    await expect(h.publications.publish({ cardNumber: 43, cardSha256: row!.cardSha256!,
+      publishedAt: row!.publishedAt, revive: true, findings: [{ findingNumber: 1, state: "accepted",
+        atlasNumber: "F-1001", heldBecause: null, shownBy: "owner_action", published: row!.published!,
+        reviewedDuplicate: true }] })).rejects.toMatchObject({ code: "INPUT_INVALID" });
+    await expect(h.publications.publishedPositions(Array(100).fill(row!.cardSha256))).resolves.toHaveLength(1);
+    await expect(h.publications.publishedPositions(Array(101).fill(row!.cardSha256)))
+      .rejects.toMatchObject({ code: "INPUT_INVALID" });
+  });
+
+  it("requires the matching inspection for a pre-0060 decision without a signed digest", async () => {
+    await stubProviders();
+    const h = harness({ showOnPages: true });
+    const ordinary = await h.save(DOI_CARD, FREE, { sfy: [] });
+    const dev = await h.save(DOI_CARD, { ...FREE, requiresSupervisorReview: true }, { sfy: [] });
+    const hash = await cardSha256Of(h, dev.card_id!, 1);
+    const decide = h.review.decide.bind(h.review);
+    h.review.decide = ({ publicationSha256: _legacy, ...input }) => decide(input);
+    const publish = h.publications.publish.bind(h.publications);
+    h.publications.publish = (input) => publish({ ...input, inspectedCardSha256: "0".repeat(64) });
+    const result = await h.call({ action: "accept_finding", card: dev.card_id, finding: 1, cardSha256: hash });
+    expect(result.structured.outcome).toBe("finding_queued");
+    expect(await states(h)).toEqual([["P-1001", Number(ordinary.card_id!.slice(4)), 1, "unreviewed", null]]);
+    h.publications.publish = publish;
+    await h.call({ action: "inspect_finding", card: dev.card_id });
+    expect(await states(h)).toEqual([["P-1001", Number(dev.card_id!.slice(4)), 1, "accepted", "F-1001"]]);
+  });
+
+  it("adopts by signed content after a failed sync and a later occurrence on the open card", async () => {
+    await stubProviders();
+    const h = harness({ showOnPages: true });
+    const ordinary = await h.save(DOI_CARD, FREE, { sfy: [] });
+    const account = { ...FREE, requiresSupervisorReview: true };
+    const dev = await h.save(DOI_CARD, account, { sfy: [] });
+    const hash = await cardSha256Of(h, dev.card_id!, 1);
+    const publish = h.publications.publish.bind(h.publications);
+    h.publications.publish = async () => { throw new Error("synthetic temporary outage"); };
+    h.github.failWhen = ({ method }) => method === "PATCH" ? 503 : undefined;
+    const result = await h.call({ action: "accept_finding", card: dev.card_id, finding: 1, cardSha256: hash });
+    expect(result.structured.outcome).toBe("finding_queued");
+    delete h.github.failWhen;
+    h.later(1);
+    const later = await h.save(DOI_CARD, account, { sfy: [] });
+    expect(later.card_id).toBe(dev.card_id);
+    expect(h.github.comments.get(Number(dev.card_id!.slice(4)))?.some(({ body }) => body.includes("askrigor-findings-occurrence"))).toBe(true);
+    expect(await states(h)).toEqual([["P-1001", Number(ordinary.card_id!.slice(4)), 1, "unreviewed", null]]);
+    h.publications.publish = publish;
+    expect(await cardSha256Of(h, dev.card_id!, 1)).not.toBe(hash);
+    expect(await states(h)).toEqual([["P-1001", Number(dev.card_id!.slice(4)), 1, "accepted", "F-1001"]]);
+  });
+
+  it("publishes no developer finding when the reviewer rejects it", async () => {
+    const h = harness({ showOnPages: true });
+    const saved = await h.save(DOI_CARD, { ...FREE, requiresSupervisorReview: true });
+    expect(saved.status).toBe("saved");
+    const rejected = await h.call({ action: "reject_finding", card: saved.card_id, finding: 1, reason: "Unsupported claim." });
+    expect(rejected.structured.outcome).toBe("finding_rejected");
+    expect(await states(h)).toEqual([]);
   });
 
   it("publishes a paid private card's finding, or an older card's, when it is accepted or edited, and nothing for a rejection", async () => {
@@ -810,6 +919,20 @@ describe("the publications through the owner's review", () => {
       .map(({ card }: { card: string }) => card)).toEqual(["ARF-0350", "ARF-0351"]);
   });
 
+  it("requires each publishable position for the same digest, even across card numbers", async () => {
+    const h = harness();
+    await h.save(VELMOR_CARD);
+    const [first, second] = await h.publications.inspect({ cardNumbers: [42] });
+    const positions = h.publications.publishedPositions.bind(h.publications);
+    h.publications.publishedPositions = async () => [
+      { cardSha256: first!.cardSha256!, findingNumber: first!.findingNumber },
+      { cardSha256: "e".repeat(64), findingNumber: second!.findingNumber },
+    ];
+    expect((await h.call({ action: "list_publications" })).structured.publications.waitingToPublish).toEqual(["ARF-0042"]);
+    h.publications.publishedPositions = positions;
+    expect((await h.call({ action: "list_publications" })).structured.publications.waitingToPublish).toEqual([]);
+  });
+
   it("lists a card whose publishing at its save failed, and publish_cards publishes it", async () => {
     const h = harness();
     const publish = h.publications.publish.bind(h.publications);
@@ -843,6 +966,34 @@ describe("the publications through the owner's review", () => {
 });
 
 describe("forgetting a card", () => {
+  it.each([
+    { original: PAID, later: FREE, source: "original paid-private card with an unmarked later save" },
+    { original: FREE, later: PAID, source: "paid-private later save on an ordinary card" },
+    { original: PAID, later: PAID, source: "two paid-private saves" },
+  ])("keeps the paid-private restriction after refiling a $source", async ({ original, later }) => {
+    const h = harness();
+    await h.save(DOI_CARD, original);
+    h.later(1);
+    expect(await h.save(DOI_CARD, later)).toMatchObject({ status: "existing_card", card_id: "ARF-0042" });
+    const forgotten = await h.call({ action: "forget_card", card: "ARF-0042", confirm: true });
+    expect(forgotten.structured.forget.refiled).toEqual([{ from: "ARF-0042", card: "ARF-0043" }]);
+    const published = await h.call({ action: "publish_cards", shown_by: "owner", cards: ["ARF-0043"] });
+    expect(published.structured.publications.cards).toMatchObject([
+      { card: "ARF-0043", outcome: "not_published", problems: ["not_free_contributor"], publications: [] },
+    ]);
+    expect(await h.publications.inspect({ cardNumbers: [43] })).toEqual([]);
+  });
+
+  it("does not add a paid-private restriction when both saves were ordinary", async () => {
+    const h = harness();
+    await h.save(DOI_CARD);
+    h.later(1);
+    await h.save(DOI_CARD);
+    await h.call({ action: "forget_card", card: "ARF-0042", confirm: true });
+    const published = await h.call({ action: "publish_cards", shown_by: "owner", cards: ["ARF-0043"] });
+    expect(published.structured.publications.cards).toMatchObject([{ card: "ARF-0043", outcome: "published" }]);
+  });
+
   it("withdraws its publications that are not accepted, erasing them, and keeps the accepted one", async () => {
     await stubProviders();
     const h = harness();

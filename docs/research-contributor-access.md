@@ -680,15 +680,32 @@ do; and `finalize_research` says every round, in its text and in `other_provider
 tool list and every structured field but `other_providers` are the same either way; with the switch off every text is as
 before (`tests/plain-guidance.test.ts` compares each with main's).
 
+### The health-and-safety declaration (owner answer 482c, 9 December 2026; released 17 December 2026 at `trial`, owner answer 532 2a)
+
+Where `ASKRIGOR_HEALTH_DECLARATION` holds for the account, `inspect` asks for `later_inputs.health_question` with
+`register_plain_answer`, and again with `finalize_research` (`HEALTH_QUESTION_REQUEST` in
+`apps/research-mcp/src/health-declaration.ts`): `touches_health_or_safety`, true or false for this research target, and
+`reason`, one line in the AI's own words and the person's language, of at most 300 characters, saying why (needed with
+false). The registration's receipt signs `hq`, 1 or 0, never the reason. Declared false, the registration's result adds
+one paragraph that repeats the reason, says that the final check goes only by the declaration given with it, and says
+what that check will and will not ask; declared true, the result is as before. A declaration that can't be used is not
+signed, the result says so, and the registration goes ahead. The input goes only with `register_plain_answer`: with any
+other action it is refused, whatever the switch says. AskRigor's own planning call (dev accounts) opens its rubric with
+"You plan research for AskRigor, a research service for questions in any field." in place of "a health and science
+research service" (version suffix `+any_field.1`); the own-AI planner's trial is unchanged. The final check's side is in
+`docs/final-check.md`. Off, every text, rubric and result is as before, and a `health_question` given with
+`register_plain_answer` is ignored.
+
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
-`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
-any other value), trial, dev or on
-(`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL`, `ASKRIGOR_GEMINI_FINAL_CHECK` and `ASKRIGOR_HEALTH_DECLARATION`
+are each off (the default, and any other value), trial, dev or on (`apps/research-mcp/src/research-trial.ts`). dev holds
+for every dev account, on for every account. In mode trial a switch
 holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
 list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
-closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+closingComparison, fullProtocol, geminiFinalCheck and healthDeclaration, off when left out} opens one for 1 to 120 whole
+minutes from now, never more than 120 minutes after it began
 however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
 (`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
 what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it
@@ -1233,6 +1250,17 @@ but skips the card save and reports "not saved: this dev account's card saving i
 turns the setting off before a run and on after it, and the release record shows both. The setting does not change
 paid-private saves or research-map and source-analysis contributions. This adds no connector tool; the catalog
 stays at 33.
+
+Developer enrollment is separate from the research-sharing mode and from owner-review authorization. At save, the
+server derives `requiresSupervisorReview` from `ASKRIGOR_DEV_ACCOUNT_KEYS` and writes the private
+`supervisor_review_required` marker on the card and its occurrences. Such a card is not automatically published, and
+`publish_cards` refuses it even when automatic showing is enabled. Only a hash-bound `accept_finding` or `edit_finding`
+decision publishes the corresponding finding with its reviewed status; `reject_finding` publishes nothing. The marker
+is not itself a review decision. When identical content already has an unchecked publication, migration `0049` permits
+adopting its existing P number only when the database also finds the actual acceptance/edit decision for the card being
+reviewed; withdrawn, rejected, forgotten, erased and previously reviewed publications are not adopted. Ordinary
+free-contributor publication remains unchanged. Owner review separately requires both the exact configured Auth0
+subject and the `cases:review` token scope.
 
 ## Private research dossiers (AskRigor#477 stage 1; owner answer 329a, 16 November 2026; built, not yet released)
 

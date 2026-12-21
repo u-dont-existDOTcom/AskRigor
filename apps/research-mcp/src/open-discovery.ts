@@ -214,6 +214,12 @@ export interface OpenDiscoveryReview {
 }
 
 const text = (value: string | string[] | undefined): string | undefined => typeof value === "string" ? value : undefined;
+/** The same signed discovery criteria in the gate and the optional open-work list. */
+export function isCommunityDiscoveryReceipt({ kind, claims }: Receipt): boolean {
+  return COMMUNITY_DISCOVERY_RECEIPT_KINDS.has(kind) &&
+    (text(claims.dv) === "1" || (kind === "youtube_scout" && text(claims.q) !== undefined && text(claims.q) === text(claims.target)));
+}
+
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -237,8 +243,7 @@ export function reviewOpenDiscovery(raw: unknown, context: OpenDiscoveryContext)
   // A search of people's reports marked as the discovery search; and the YouTube scout's first round, which searches by
   // the population target alone (its query digest is the target's, with no rediscovery leads), as its own description
   // asks: a group of people, their condition and their goal, not a list of treatments.
-  const community = context.receipts.filter(({ kind, claims }) => COMMUNITY_DISCOVERY_RECEIPT_KINDS.has(kind) &&
-    (text(claims.dv) === "1" || (kind === "youtube_scout" && text(claims.q) !== undefined && text(claims.q) === text(claims.target))));
+  const community = context.receipts.filter(isCommunityDiscoveryReceipt);
   const marked = discovery.length + community.length;
   const review = (): OpenDiscoveryReview => ({ notes, limits, quotes, discoverySearches: discovery.length,
     communityDiscoverySearches: community.length });

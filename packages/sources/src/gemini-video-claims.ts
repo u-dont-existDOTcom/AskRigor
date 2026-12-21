@@ -11,7 +11,7 @@ import { fetchJson, fetchText, UpstreamHttpError } from "./http.js";
 import { youtubeVideoIdSchema } from "./youtube.js";
 
 /**
- * Gemini reads one public YouTube video and reports the health claims it
+ * Gemini reads one public YouTube video and reports claims (health by default) it
  * makes, for "check this video" (AskRigor#248, owner decision 2026-09-27).
  *
  * A request carries only the video's public watch URL, rebuilt here from its
@@ -46,7 +46,9 @@ const interactionIdSchema = z.string().regex(/^[A-Za-z0-9._-]{1,500}$/u);
 export const geminiVideoRequestSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("claims"),
-    video_id: youtubeVideoIdSchema
+    video_id: youtubeVideoIdSchema,
+    // Only the opt-in needs to travel in the signed continuation. Older tokens keep the original prompt.
+    claim_domain: z.literal("other").optional()
   }).strict(),
   z.object({
     mode: z.literal("moment"),
@@ -232,7 +234,7 @@ export function buildGeminiVideoRequest(
     model: setting.model ?? GEMINI_VIDEO_MODEL,
     input: [
       { type: "video", uri: geminiVideoWatchUrl(parsed.video_id), processing: "agentic" },
-      { type: "text", text: parsed.mode === "claims" ? CLAIMS_PROMPT : momentPrompt(parsed.at_seconds) }
+      { type: "text", text: parsed.mode === "claims" ? claimsPrompt(parsed.claim_domain) : momentPrompt(parsed.at_seconds) }
     ],
     generation_config: {
       max_output_tokens: GEMINI_VIDEO_MAX_OUTPUT_TOKENS,
@@ -248,46 +250,56 @@ export function buildGeminiVideoRequest(
   };
 }
 
-const CLAIMS_PROMPT = [
-  "You are reading one public YouTube video for AskRigor, a service that checks health claims against research " +
-    "evidence. Report what the video says and shows. Do not judge whether any of it is true.",
-  "",
-  "List every health claim the video makes: any statement that a food, supplement, drug, procedure, exercise, " +
-    "practice or product affects health, a disease, a symptom or the body, including claims about safety, dose, " +
-    "causes and how something works. Include claims made by guests, in on-screen text and in sponsor segments. " +
-    "Leave out greetings, requests to subscribe and anything unrelated to health.",
-  "",
-  "For each claim, in the order the claims occur:",
-  "- start: when it begins, as MM:SS (H:MM:SS from one hour on);",
-  "- speaker: creator, guest, other (a narrator, a clip or a caller) or unclear;",
-  "- quote: the speaker's exact words, in the language spoken, at most 40 words; never paraphrase inside a quote;",
-  "- claim: the claim in one plain English sentence;",
-  "- evidence: what the video offers for it: named_study (a study, trial, paper, author or institution named or " +
-    "shown), personal_experience, expert_opinion (an appeal to credentials or expertise) or none;",
-  "- evidence_detail: that study, source or experience as the video names or shows it, or an empty string;",
-  "- specifics: each dose, duration, frequency, product, brand or price mentioned with the claim.",
-  "",
-  `List at most ${GEMINI_VIDEO_MAX_CLAIMS} claims. If the video makes more, list the ${GEMINI_VIDEO_MAX_CLAIMS} ` +
-    "that matter most for health and set more_claims_not_listed to true; otherwise set it to false.",
-  "",
-  "sponsorships: inventory commercial relationships as said or shown, each with start, what, actor, counterparty, " +
-    "relationship_type and content_access. relationship_type is outside_paid_placement, affiliate_commission, gift, " +
-    "own_offering (the creator's product, course or membership), declined_sponsorship_offer, research_funding, or " +
-    "unknown. Keep these types apart. A creator's own membership is not an outside sponsorship. " +
-    "A declined offer does not show anyone was paid. Record who is involved and the counterparty's stated name, " +
-    "or an empty string if unknown; never infer payment. Keep research funding scoped to the study, separately " +
-    "from any sponsorship of the video or article. content_access is model_report_unverified: this is only your " +
-    "report of the video. Give its start time (an empty string only when it has none, such as a standing banner).",
-  "caveats: independently inventory the speaker's qualifications throughout the entire video, including late caveats " +
-    "after the health claims. Each has start, speaker, kind (funding, methods, correction, uncertainty or " +
-    "claim_criticized), quote (exact words in the language spoken, at most 40 words) and caveat (a plain summary). " +
-    "Keep claims quoted for criticism apart from claims the speaker endorses; do not add caveats as health claim rows. " +
-    "Return an empty list only when none are given.",
-  "on_screen_citations: each study, paper, website or other source shown on screen, as written, with its start " +
-    "time.",
-  "spoken_language: the main spoken language as a BCP 47 tag, for example en, fr or pt-BR, or zxx when nobody " +
-    "speaks in the video."
-].join("\n");
+function claimsPrompt(domain?: "other"): string {
+  const broad = domain === "other";
+  return [
+    broad ? "You are reading one public YouTube video for AskRigor. Report what the video says and shows. " +
+      "Do not judge whether any of it is true." :
+    "You are reading one public YouTube video for AskRigor, a service that checks health claims against research " +
+      "evidence. Report what the video says and shows. Do not judge whether any of it is true.",
+    "",
+    broad ? "List each factual or evaluative claim the speaker makes, with its time. Include guests, on-screen text " +
+      "and sponsor segments. Leave out greetings and requests to subscribe." :
+    "List every health claim the video makes: any statement that a food, supplement, drug, procedure, exercise, " +
+      "practice or product affects health, a disease, a symptom or the body, including claims about safety, dose, " +
+      "causes and how something works. Include claims made by guests, in on-screen text and in sponsor segments. " +
+      "Leave out greetings, requests to subscribe and anything unrelated to health.",
+    "",
+    "For each claim, in the order the claims occur:",
+    "- start: when it begins, as MM:SS (H:MM:SS from one hour on);",
+    "- speaker: creator, guest, other (a narrator, a clip or a caller) or unclear;",
+    "- quote: the speaker's exact words, in the language spoken, at most 40 words; never paraphrase inside a quote;",
+    "- claim: the claim in one plain English sentence;",
+    "- evidence: what the video offers for it: named_study (a study, trial, paper, author or institution named or " +
+      "shown), personal_experience, expert_opinion (an appeal to credentials or expertise) or none;",
+    "- evidence_detail: that study, source or experience as the video names or shows it, or an empty string;",
+    broad ? "- specifics: names, places, dates, quantities and other details given with the claim." :
+    "- specifics: each dose, duration, frequency, product, brand or price mentioned with the claim.",
+    "",
+    `List at most ${GEMINI_VIDEO_MAX_CLAIMS} claims. If the video makes more, list the ${GEMINI_VIDEO_MAX_CLAIMS} ` +
+      (broad ? "most relevant to the video's main arguments" : "that matter most for health") +
+      " and set more_claims_not_listed to true; otherwise set it to false.",
+    "",
+    "sponsorships: inventory commercial relationships as said or shown, each with start, what, actor, counterparty, " +
+      "relationship_type and content_access. relationship_type is outside_paid_placement, affiliate_commission, gift, " +
+      "own_offering (the creator's product, course or membership), declined_sponsorship_offer, research_funding, or " +
+      "unknown. Keep these types apart. A creator's own membership is not an outside sponsorship. " +
+      "A declined offer does not show anyone was paid. Record who is involved and the counterparty's stated name, " +
+      "or an empty string if unknown; never infer payment. Keep research funding scoped to the study, separately " +
+      "from any sponsorship of the video or article. content_access is model_report_unverified: this is only your " +
+      "report of the video. Give its start time (an empty string only when it has none, such as a standing banner).",
+    "caveats: independently inventory the speaker's qualifications throughout the entire video, including late caveats " +
+      (broad ? "after the claims. " : "after the health claims. ") + "Each has start, speaker, kind (funding, methods, correction, uncertainty or " +
+      "claim_criticized), quote (exact words in the language spoken, at most 40 words) and caveat (a plain summary). " +
+      "Keep claims quoted for criticism apart from claims the speaker endorses; do not add caveats as " +
+      (broad ? "claim rows. " : "health claim rows. ") +
+      "Return an empty list only when none are given.",
+    "on_screen_citations: each study, paper, website or other source shown on screen, as written, with its start " +
+      "time.",
+    "spoken_language: the main spoken language as a BCP 47 tag, for example en, fr or pt-BR, or zxx when nobody " +
+      "speaks in the video."
+  ].join("\n");
+}
 
 function momentPrompt(atSeconds: number): string {
   const at = formatVideoTime(atSeconds);

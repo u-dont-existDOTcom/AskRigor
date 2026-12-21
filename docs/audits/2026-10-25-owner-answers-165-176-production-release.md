@@ -61,12 +61,12 @@
     `/atlas` 404 while off;
   - the container: user `node`, read-only root, all capabilities dropped, `no-new-privileges`, 1 GiB, 256 pids, one
     log line and no credential marker;
-  - the in-image probes: 33 tools, both manifests, the final check's panel and inputs, notice v4, the 14 new review
+  - <a id="in-image-probes"></a>the in-image probes: 33 tools, both manifests, the final check's panel and inputs, notice v4, the 14 new review
     actions, `set_findings_save`, the round limit 10, the Atlas review open, pages and votes off, PubMed, Reddit and
     the full-text routes;
   - the promotion service ran once by hand (both queues `no_pending_promotion`) and the timer was re-enabled (next
     17:40:03).
-- **Stage D (17:37:38 UTC):** `ASKRIGOR_ATLAS_PAGES=enabled` (71 names; rollback copy `runtime.env.before-pages`),
+- <a id="atlas-pages"></a>**Stage D (17:37:38 UTC):** `ASKRIGOR_ATLAS_PAGES=enabled` (71 names; rollback copy `runtime.env.before-pages`),
   `research-mcp` recreated, healthy. Directly on `mcp.askrigor.com`: `/atlas`, the stylesheet and `/atlas/changes`
   200; an unknown finding, an unknown path and the sign-in route 404; the pages' policy
   (`default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none';

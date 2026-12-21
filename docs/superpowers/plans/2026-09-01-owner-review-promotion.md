@@ -1,5 +1,7 @@
 # Owner review and exact promotion bridge
 
+> The [archived state](../../archive/README.md) cited here is historical. Leave it unchanged when following this plan.
+
 - Date: 2026-09-01
 - Task: `askrigor-owner-review-promotion-v1`
 - Branch: `task/owner-review-promotion-20260901`
@@ -63,7 +65,7 @@ The Extra High directive and correction identities are recorded in
 | Task-time lesson activation | This is a consequential auth/data slice | Apply this contract before mutation and again before delivery | A listed rule has no exact evidence | mechanical/semantic |
 | Development assurance lanes | The directive is local iteration, not release | Focused tests plus hard gates; no merge/deploy claim | Release ceremony or production mutation in this slice | task receipt |
 | Codex/GitHub operating system | Multi-file migration/service work | Isolated branch, coherent commits, exact tests, recovery state | Direct main edit, lost unrelated work, or unreviewed diff | Git/test |
-| Context-compaction resilience | Long-running autonomous implementation | Keep `tasks/ACTIVE-TASK.json`, this plan, and receipts current | Fresh worker cannot resume from Git | file validation |
+| Context-compaction resilience | Long-running autonomous implementation | Keep `docs/archive/ACTIVE-TASK.json`, this plan, and receipts current | Fresh worker cannot resume from Git | file validation |
 | Durable chat learning | New findings require disposition | Run lesson closeout/status and record new lesson or no-new-lesson | Unreviewed substantive finding at completion | repository gate |
 | Shared supervision bootstrap | Extra High owns architecture; Codex executes | Follow v1.0.1 correction; report execution evidence and route stop boundary | Codex silently changes topology, adequacy, or completion semantics | directive/receipt |
 

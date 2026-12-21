@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { untraceableCitationMarkers, untraceableCitationNote } from "../apps/research-mcp/src/citation-markers.js";
@@ -75,8 +76,8 @@ describe("the app's own citation markers", () => {
       expect(untraceableCitationMarkers(text)).toEqual([]);
     }
     expect(ruleText(untraceableCitationNote("A claim turn1search0.")!)).toBe("The draft holds the app's own citation " +
-      "markers (turn1search0), which no reader can open: replace each with the link of the source it stands for, or " +
-      "remove it, before the answer is given.");
+      "markers (turn1search0), which no reader can open: replace each with its source's link before the answer is given. " +
+      "Give the source_reading entry for that link when the final check asks for it.");
     expect(untraceableCitationNote("A claim [Study](https://doi.org/10.5555/x).")).toBeUndefined();
   });
 });
@@ -108,6 +109,29 @@ function fixture(overrides: Partial<FinalizeResearchInput> & { later_inputs?: Re
 }
 
 describe("finalize_research (AskRigor#431)", () => {
+  it("keeps the newest list in each domain and requires distinct statuses even for the same video", () => {
+    const original = fixture();
+    const receipts = [...original.receipts, issueResearchReceipt("youtube_video_claims",
+      { video: VIDEO, mode: "claims", claim_domain: "other", n: 2 }, { secret: SECRET })];
+    const check = (ids: string[]) => finalizeResearch({ ...original, receipts, later_inputs: {
+      claim_coverage: ids.map((claim_id) => ({ claim_id, status: "assessed" })),
+    } } as never, { secret: SECRET, findings: "closed" });
+    const health = [1, 2, 3].map((i) => `${VIDEO}#${i}`);
+    const broader = [1, 2].map((i) => `${VIDEO}:other#${i}`);
+    const missingHealth = check(broader);
+    expect(missingHealth.notes?.join("\n")).toContain(`3 have no status in later_inputs.claim_coverage (${health.join(", ")})`);
+    expect(check(health).notes?.join("\n")).toContain(`2 have no status in later_inputs.claim_coverage (${broader.join(", ")})`);
+    const all = check([...health, ...broader]);
+    expect(all.notes?.join("\n")).not.toContain("claim_coverage");
+    expect(all.status).toBe(missingHealth.status);
+    expect(missingHealth.next_steps.join("\n")).not.toContain("claim_coverage");
+    expect(extractedClaimIds([
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", n: "3", t: "1" } },
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", claim_domain: "other", n: "2", t: "2" } },
+      { kind: "youtube_video_claims", claims: { video: VIDEO, mode: "claims", claim_domain: "other", n: "0", t: "3" } },
+    ])).toEqual(health);
+  });
+
   it("notes the claims with no status, and holds nothing back for them", () => {
     const result = finalizeResearch({ ...fixture(), later_inputs: {
       claim_coverage: [{ claim_id: `${VIDEO}#1`, status: "assessed" }, { claim_id: `${VIDEO}#3`, status: "not_addressed" }],
@@ -134,4 +158,24 @@ describe("finalize_research (AskRigor#431)", () => {
     expect(marked.next_steps.join("\n")).not.toContain("citation markers");
     expect(marked.status).toBe(clean.status);
   });
+});
+
+it("uses the two approved link-parser additions at their exact versions, with local footnote types", () => {
+  const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const pkg = read("../apps/research-mcp/package.json");
+  const lock = read("../package-lock.json").packages;
+  const approved = { "markdown-it-footnote": "4.0.0", parse5: "8.0.1" };
+  expect(pkg.dependencies).toEqual({
+    "@askrigor/contracts": "0.1.0", "@askrigor/evidence-repository": "0.1.0",
+    "@askrigor/protocol": "0.1.0", "@askrigor/sources": "0.1.0", "markdown-it": "15.0.3", ...approved
+  });
+  expect(pkg.devDependencies).toEqual({ "@types/markdown-it": "14.2.0" });
+  for (const [name, version] of Object.entries(approved)) {
+    expect(pkg.dependencies[name]).toBe(version);
+    expect(lock[`node_modules/${name}`].version).toBe(version);
+  }
+  expect(lock["apps/research-mcp"].dependencies).toEqual(pkg.dependencies);
+  expect(lock["apps/research-mcp"].devDependencies).toEqual(pkg.devDependencies);
+  expect(pkg.devDependencies).not.toHaveProperty("@types/markdown-it-footnote");
+  expect(lock).not.toHaveProperty("node_modules/@types/markdown-it-footnote");
 });

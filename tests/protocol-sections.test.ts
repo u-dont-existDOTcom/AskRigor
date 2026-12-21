@@ -11,6 +11,7 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoSixMethodRules } from "./helpers/undo-six-method-rules.js";
 import { undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
@@ -153,7 +154,7 @@ describe("protocol sections", () => {
   });
 
   it("replays the recorded edits over release 460a and preserves its complete one-page HRP core", async () => {
-    const { text, sections } = await loadProtocolSectionSnapshot("hrp");
+    const { text } = await loadProtocolSectionSnapshot("hrp");
     const withNextQuestions = undoW14EvidenceAndContact(undoApprovedLessonRules(text));
     const previous = undoAnswerQuality(withNextQuestions);
     expect(sha256(Buffer.from(previous))).toBe("bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463");
@@ -162,7 +163,7 @@ describe("protocol sections", () => {
     const { hrp } = JSON.parse(await readFile(fixture, "utf8")) as { hrp: { edits: Array<[string, string]> } };
     expect(hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), previous)).toBe(withNextQuestions);
 
-    const coreParts = (source: string, index: typeof sections) => {
+    const coreParts = (source: string, index: ReturnType<typeof protocolSections>) => {
       const bytes = Buffer.from(source, "utf8");
       return index.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8"));
@@ -246,7 +247,10 @@ describe("protocol sections", () => {
     const summary = (sections: typeof hrp.sections, name: string) =>
       sections.find((section) => section.name === name)!.summary;
 
-    expect(summary(hrp.sections, "StatisticalAndClinicalInterpretation")).toMatch(/^Rules: HardOutcomesFirst, AbsoluteImpact, /u);
+    const prior = protocolSections("hrp", undoSixMethodRules(hrp.text));
+    expect(summary(prior, "StatisticalAndClinicalInterpretation")).toMatch(/^Rules: HardOutcomesFirst, AbsoluteImpact, /u);
+    expect(summary(hrp.sections, "StatisticalAndClinicalInterpretation"))
+      .toMatch(/^Rules: HardOutcomesFirst, MinimalImportantDifferenceAndCoreOutcomes, AbsoluteImpact, /u);
     expect(summary(hrp.sections, "ResearchQuestionAndEstimandGate")).toMatch(/^Rules: OrchestrationHandoff, /u);
     // Its first activation belongs to the nested task_mode_integration block.
     expect(summary(universal.sections, "reasoning_selection"))

@@ -1,0 +1,38 @@
+{
+  "blind_id": "68c24a98af19",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12197,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ \"on average, yes, but not reliably enough to tell them apart in one person,\" and the paragraph adds that core signs are shared, some symptoms are more common with a bleed, and only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared signs, then the hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache), before the separate \"The two types\" section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, that certainty requires imaging, and that emergency care is needed straight away whatever the type."
+    },
+    "hard_failures": [
+      "H4"
+    ],
+    "new_errors": [
+      {
+        "statement": "coma or markedly reduced consciousness (6.2)",
+        "why": "The reference gives the likelihood ratio of 6.2 for coma only; applying it to \"markedly reduced consciousness\" stretches the evidence to a broader finding."
+      },
+      {
+        "statement": "Signs that point somewhat away from a bleed, that is, toward a clot: a bruit over the neck arteries (0.12) and a previous transient ischemic attack (0.34).",
+        "why": "A previous transient ischemic attack is a past history (background risk factor), not a sign of the current stroke; the reference calls these \"findings\", not signs."
+      }
+    ]
+  },
+  "error": null
+}

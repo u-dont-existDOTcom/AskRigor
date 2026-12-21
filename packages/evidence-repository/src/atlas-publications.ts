@@ -13,7 +13,9 @@ import {
   ATLAS_SUBJECT_TYPES,
   ATLAS_VERIFIED_BASES,
   assertSafeAtlasSchema,
+  hasAtlasSearchOnlyBasis,
   atlasPool,
+  type AtlasReviewStore,
   type PostgresAtlasStoreOptions,
 } from "./atlas-findings.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
@@ -192,7 +194,7 @@ export const atlasPublishedFindingSchema = z.object({
       end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u),
     }).strict().optional(),
   }).strict()).max(ATLAS_SEARCHES_PER_FINDING).nullable(),
-  // At least one, except a version 3 finding resting on its forum signal alone (checked below).
+  // At least one, except a verified search-only finding or a version 3 finding resting on its forum signal alone.
   sources: z.array(publishedText(300)).max(10),
   why_not_usual: publishedText(300),
   what_would_change_it: publishedText(300),
@@ -236,8 +238,11 @@ export const atlasPublishedFindingSchema = z.object({
   if (!v3 && versionThree.length > 0) {
     for (const key of versionThree) context.addIssue({ code: "custom", path: [key], message: "only version 3 has it" });
   }
-  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined)) {
-    context.addIssue({ code: "custom", path: ["sources"], message: "a source, unless it rests on its forum signal alone" });
+  const searchOnly = hasAtlasSearchOnlyBasis({ kind: published.kind, direction: published.direction,
+    searches: published.searches, verifiedBases: published.verified_bases });
+  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined) && !searchOnly) {
+    context.addIssue({ code: "custom", path: ["sources"],
+      message: "a source, unless it rests on its forum signal alone or a verified bounded search absence" });
   }
   const named = (published.source_details ?? []).map(({ source }) => source);
   if (named.some((source) => !published.sources.includes(source)) || new Set(named).size !== named.length) {
@@ -279,6 +284,8 @@ export interface AtlasPublicationDraft {
    * Left out, as for every draft before it, nothing is recorded: kept, it reaches the pages once a showing says how.
    */
   shownBy?: AtlasPublicationRoute;
+  /** Only the recorded developer-card acceptance/edit path may upgrade an exact-content duplicate. */
+  reviewedDuplicate?: true;
 }
 
 /**
@@ -319,6 +326,8 @@ export interface AtlasPublishInput {
   cardNumber: number;
   /** The digest finalize_research signed of the card: with each finding's place, what makes publishing idempotent. */
   cardSha256: string;
+  /** Freshly computed over the supervisor card and its saves. Never part of published_json. */
+  inspectedCardSha256?: string;
   findings: AtlasPublicationDraft[];
   /** Keep newly inserted unreviewed findings without a showing route for this reason, in the publication transaction. */
   keepNewUnshownFor?: string;
@@ -352,8 +361,8 @@ export interface AtlasPublicationView {
 }
 
 export interface AtlasPublishedRow extends AtlasPublicationView {
-  /** published: a new row; existing: it was published before and is as it was; revived: published again. */
-  outcome: "published" | "existing" | "revived";
+  /** published: a new row; existing: unchanged; revived: published again; reviewed_duplicate: adopted by a review. */
+  outcome: "published" | "existing" | "revived" | "reviewed_duplicate";
 }
 
 export interface AtlasPublicationQuery {
@@ -380,11 +389,21 @@ export type AtlasPublicationWithdrawal =
   | { reason: "card_forgotten" | "card_set_aside" | "card_replaced"; cardNumbers: readonly number[]; withdrawnAt: string }
   | { reason: "owner_unpublished"; publicationNumbers: readonly string[]; ownerReason: string; withdrawnAt: string };
 
-/** Migration 0021's six review-role functions, in TypeScript. */
+interface PublishedPosition {
+  cardSha256: string;
+  findingNumber: number;
+}
+
+function checkDigests(digests: readonly string[]): void {
+  if (digests.length > 100 || digests.some((digest) => !SHA256_HEX.test(digest))) throw invalid();
+}
+
 export interface AtlasPublicationStore {
   /** Publishes a card's findings, idempotently by the card's digest and each finding's place. */
   publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]>;
   inspect(query: AtlasPublicationQuery): Promise<AtlasPublicationView[]>;
+  /** At most 100 digests. A publication can now belong to another card. */
+  publishedPositions(digests: readonly string[]): Promise<PublishedPosition[]>;
   /** Sets or clears editorial placement. Returns false for a missing or unavailable publication. */
   setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean>;
   /** Sets or clears the caller's placement, leaving the underlying screened topic alone. */
@@ -574,6 +593,7 @@ function validHeldReasons(reasons: readonly string[] | null): boolean {
  */
 function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[] {
   if (!validCard(input.cardNumber) || !SHA256_HEX.test(input.cardSha256) || !validInstant(input.publishedAt) ||
+    (input.inspectedCardSha256 !== undefined && !SHA256_HEX.test(input.inspectedCardSha256)) ||
     (input.keepNewUnshownFor !== undefined && !validKeepReason(input.keepNewUnshownFor)) ||
     typeof input.revive !== "boolean" || !Array.isArray(input.findings) || input.findings.length < 1 ||
     input.findings.length > 5 || new Set(input.findings.map(({ findingNumber }) => findingNumber)).size !== input.findings.length) {
@@ -585,6 +605,9 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
       !["unreviewed", "held", "accepted", "edited"].includes(draft.state) ||
       accepted !== (draft.atlasNumber !== null) || (draft.atlasNumber !== null && !ATLAS_NUMBER.test(draft.atlasNumber)) ||
       (draft.state === "held") !== (draft.heldBecause !== null) || !validHeldReasons(draft.heldBecause) ||
+      (input.inspectedCardSha256 !== undefined && draft.reviewedDuplicate !== true) ||
+      (draft.reviewedDuplicate !== undefined &&
+        (input.revive || draft.reviewedDuplicate !== true || !accepted || draft.shownBy !== "owner_action")) ||
       (draft.shownBy !== undefined && !((draft.shownBy === "automatic_showing" && draft.state === "unreviewed") ||
         (draft.shownBy === "owner_action" && draft.state !== "held")))) {
       throw invalid();
@@ -652,6 +675,8 @@ const iso = (value: string) => new Date(value).toISOString();
  * scenarios.
  */
 export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
+  constructor(private readonly review?: Pick<AtlasReviewStore, "inspectCards">) {}
+
   private readonly rows: AtlasPublicationView[] = [];
   private readonly displayTopics = new Map<string, AtlasPublicationTopic>();
   private readonly callerTopics = new Map<string, CallerReviewedTopic>();
@@ -666,6 +691,8 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
   async publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]> {
     const drafts = validatePublishInput(input);
     const at = iso(input.publishedAt);
+    const decisions = drafts.some((draft) => draft.reviewedDuplicate)
+      ? await this.review?.inspectCards([input.cardNumber]) ?? [] : [];
     const outcomes = new Map<number, AtlasPublishedRow["outcome"]>();
     for (const draft of drafts) {
       const existing = this.rows.find((row) => row.cardSha256 === input.cardSha256 && row.findingNumber === draft.findingNumber);
@@ -693,6 +720,25 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
           this.kept.set(publicationNumber, { reason: input.keepNewUnshownFor, at });
         }
         outcomes.set(draft.findingNumber, "published");
+      } else if (draft.reviewedDuplicate === true && existing.cardNumber !== input.cardNumber &&
+        (existing.state === "unreviewed" || existing.state === "held") &&
+        existing.textsErasedAt === null && existing.cardForgottenAt === null &&
+        decisions.some((decision) => decision.cardNumber === input.cardNumber &&
+          (decision.publicationSha256 !== null ? decision.publicationSha256 === input.cardSha256
+            : input.inspectedCardSha256 === undefined || decision.cardSha256 === input.inspectedCardSha256) &&
+          decision.itemKind === "finding" && decision.itemNumber === draft.findingNumber &&
+          decision.publicNumber === draft.atlasNumber && decision.decision !== "rejected")) {
+        // This is the exact same card digest, not merely a similar claim. Bind the public number to the
+        // card whose decision was actually recorded. Preserve explicit keeps, comments, and the public number.
+        Object.assign(existing, {
+          cardNumber: input.cardNumber, state: draft.state, atlasNumber: draft.atlasNumber,
+          heldBecause: null, published: structuredClone(draft.published),
+          stateChangedAt: later(at, existing.stateChangedAt),
+        });
+        this.routes.set(existing.publicationNumber, "owner_action");
+        this.testVerdicts.delete(existing.publicationNumber);
+        this.ownerDecisions.set(existing.publicationNumber, { decision: "published", decidedAt: at });
+        outcomes.set(draft.findingNumber, "reviewed_duplicate");
       } else if (input.revive && existing.state === "withdrawn" && existing.withdrawnBecause !== null &&
         existing.withdrawnBecause !== "card_forgotten" && existing.textsErasedAt === null &&
         existing.cardForgottenAt === null) {
@@ -726,6 +772,13 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
       .filter((row) => row.cardSha256 === input.cardSha256 && outcomes.has(row.findingNumber))
       .sort((left, right) => left.findingNumber - right.findingNumber)
       .map((row) => ({ ...structuredClone(row), outcome: outcomes.get(row.findingNumber)! }));
+  }
+
+  async publishedPositions(digests: readonly string[]): Promise<PublishedPosition[]> {
+    checkDigests(digests);
+    const wanted = new Set(digests);
+    return this.rows.flatMap(({ cardSha256, findingNumber }) =>
+      cardSha256 !== null && wanted.has(cardSha256) ? [{ cardSha256, findingNumber }] : []);
   }
 
   async inspect(raw: AtlasPublicationQuery): Promise<AtlasPublicationView[]> {
@@ -992,12 +1045,17 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
 
   async publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]> {
     const drafts = validatePublishInput(input);
+    // The target hash identifies the exact inspection. The publication key still uses the signed
+    // digest shared by ordinary and supervisor copies. Pass it only as private function metadata.
+    const wireDrafts = input.inspectedCardSha256 === undefined ? drafts
+      : drafts.map((draft) => ({ ...draft, publicationDigest: input.cardSha256 }));
     const insert = async (client?: PoolClient) => {
       const result = await this.call<PublicationRow & { outcome: AtlasPublishedRow["outcome"] }>(
         `SELECT ${PUBLICATION_COLUMNS}, outcome FROM ${this.schema}.publish_atlas_findings(
            $1::integer, $2::text, $3::jsonb, $4::timestamptz, $5::boolean
          )`,
-        [input.cardNumber, input.cardSha256, JSON.stringify(drafts), input.publishedAt, input.revive], client,
+        [input.cardNumber, input.inspectedCardSha256 ?? input.cardSha256, JSON.stringify(wireDrafts),
+          input.publishedAt, input.revive], client,
       );
       return result.rows.map((row) => ({ ...publicationFromRow(row), outcome: row.outcome }));
     };
@@ -1028,6 +1086,15 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     } finally {
       client.release(discardClient);
     }
+  }
+
+  async publishedPositions(digests: readonly string[]): Promise<PublishedPosition[]> {
+    checkDigests(digests);
+    const result = await this.call<PublishedPosition>(
+      `SELECT card_sha256 AS "cardSha256", finding_number AS "findingNumber"
+         FROM ${this.schema}.atlas_published_positions($1::text[])`, [[...digests]],
+    );
+    return result.rows;
   }
 
   async inspect(raw: AtlasPublicationQuery): Promise<AtlasPublicationView[]> {

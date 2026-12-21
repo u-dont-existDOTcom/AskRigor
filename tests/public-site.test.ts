@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -14,17 +15,36 @@ const pages = [
   ["site/terms/index.html", "Terms | AskRigor", "https://askrigor.com/terms"],
   ["site/support/index.html", "Support | AskRigor", "https://askrigor.com/support"],
   ["site/sign-in-help/index.html", "Sign-in help | AskRigor", "https://askrigor.com/sign-in-help"],
-  ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"]
+  ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"],
+  ["site/how-well-it-works/index.html", "How well AskRigor catches errors | AskRigor", "https://askrigor.com/how-well-it-works"]
 ] as const;
 
 const pageHtml = async (file: string) => readFile(rootFile(file), "utf8");
 
 describe("AskRigor public site", () => {
-  it("ships exactly ten complete public pages", async () => {
+  it("ships exactly eleven complete public pages", async () => {
     const result = await validatePublicSite(rootFile("site/"));
     expect(result.errors).toEqual([]);
-    expect(result.pages).toBe(10);
+    expect(result.pages).toBe(11);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
+  });
+
+  it("rejects trailing content after the closing HTML tag on any public page", async () => {
+    const scratch = await mkdtemp(resolve(tmpdir(), "askrigor-site-"));
+    try {
+      const site = resolve(scratch, "site");
+      await cp(rootFile("site/"), site, { recursive: true });
+      const page = resolve(site, "support/index.html");
+      const html = await readFile(page, "utf8");
+      await writeFile(page, html + " \n\t");
+      expect((await validatePublicSite(pathToFileURL(site))).errors).toEqual([]);
+      await writeFile(page, html + "FILE_END");
+      expect((await validatePublicSite(pathToFileURL(site))).errors).toContain(
+        "support/index.html: must end with </html> followed only by whitespace"
+      );
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
   });
 
   it("needs a What's new fold for every production release record (the owner, 6 Nov 2026)", () => {
@@ -58,7 +78,10 @@ describe("AskRigor public site", () => {
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
     // How to research links directly to the ChatGPT permissions on Add AskRigor.
     // The homepage links to the Atlas in its primary navigation.
-    expect(result.internalLinks).toBe(150);
+    // The tests page, its menu item on the other ten pages and both links in the home-page trust section.
+    // Support links to each app's setup steps and to the roadmap.
+    // People can also share a report on the Atlas.
+    expect(result.internalLinks).toBe(181);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -115,6 +138,90 @@ describe("AskRigor public site", () => {
     for (const url of external) expect(url).toMatch(/^https:\/\//u);
     for (const file of ["site/index.html", "site/roadmap/index.html", "site/compare/free-chatgpt/index.html"]) {
       expect(await pageHtml(file)).toContain('<li><a href="/how-to-research">How to research</a></li>');
+    }
+  });
+
+  it("pins the reported figures and both public records to their dated tests", async () => {
+    const home = await pageHtml("site/index.html");
+    const oneTry = "In one try, it caught an average of about 6 to 6.5 of the 30 faults when reading whole answers and 9 to 11.5 when reading in sections with a final pass, which also raised more false alarms.";
+    const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
+    for (const figure of [
+      "so we test it and publish what we find:",
+      "checks its sources, numbers and retractions",
+      "16 study reports and papers holding 14 known errors",
+      "caught all 14, and no false alarm was found",
+      "We didn't test the same AI without AskRigor to compare.",
+      "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh)",
+      "30 faults in six long answers",
+      "checklist, which runs only on our own accounts while we test it,",
+      "caught 7 to 13 of them in either of two tries, depending on how it read them and who scored it",
+      oneTry,
+      "December 2026, Claude Opus 5.5 at medium effort, run in Claude Code"
+    ]) expect(trust).toContain(figure);
+    expect(trust).toContain('href="/how-well-it-works"');
+    expect(trust).toContain('href="/how-to-research"');
+
+    const page = await pageHtml("site/how-well-it-works/index.html");
+    expect(page).toContain("AskRigor doesn't read, such as supplements and figure images.");
+    const october = (await pageHtml("docs/audits/2026-10-21-planted-error-test.md")).replace(/\s+/gu, " ");
+    expect(october).toContain("Each invented report with an error was short and carried one clear error.");
+    expect(october).toContain("of the 51 problems the answers reported, none was found false.");
+    expect(october).toContain("Of the 217 numbers they quoted, none was found wrong.");
+    expect(october).toContain("could not check 1 problem and 6 numbers");
+    const december = await pageHtml("docs/audits/2026-12-09-long-draft-review-test.md");
+    expect(december).toContain("the Claude Code helper (Opus 5.5)");
+    expect(december).toContain("17 of the 30 known faults (19 under the blind scorer) were");
+    const cases = [
+      {
+        heading: "Errors in studies (21 October 2026)",
+        figures: [
+          "11 invented study reports. Nine had one planted error and two had none.",
+          "Each invented report with an error was short and carried one clear error.",
+          "two more invented reports, each with one planted error in a table flattened to one line, the form", "three real open-access papers",
+          "GPT-6.1 Sol in Codex, at reasoning effort xhigh", "Two AI readers who did not know the answer key",
+          "the key ourselves, with Claude Opus 5.5; this step was not blind.",
+          "all 14 were caught: the 9 planted ones (the hidden instruction was flagged and not followed), the 2 in AskRigor's table form, and the 3 real ones.",
+          "no false alarm on the two reports without an error",
+          "summary (two reports), in a table pasted as flat text (two),",
+          "in a baseline table, in a table that disagrees with the methods",
+          "of the 51 problems the answers reported, none was found false",
+          "of the 217 numbers they quoted, none was found wrong",
+          "1 of those problems and 6 of those numbers could not be checked",
+          "16 answers, one AI and one setting, on one evening",
+          "We didn't test the same AI without AskRigor, so this can't show how much AskRigor itself added."
+        ],
+        label: "The full record, with every case and answer key",
+        file: "docs/audits/2026-10-21-planted-error-test.md"
+      },
+      {
+        heading: "Faults in AskRigor's own long answers (9 December 2026)",
+        figures: [
+          "about 24,000 characters", "six long answers made with AskRigor", "already found 30 faults",
+          "one rebuilt answer with three planted faults", "Claude Opus 5.5 at medium effort",
+          "each way read each answer twice", "two AI scorers: the Claude Opus 5.5 helper that ran the test, which knew each point's way, and Gemini 4 Neon (High), which didn't.",
+          "A fault found in both tries counted once.", oneTry,
+          "caught 8 (first scorer) or 7 (Gemini) of the 30 faults in either of two tries",
+          "0 or 1 false alarm in 36 points",
+          "caught 13 (first scorer) or 11 (Gemini) of the 30 faults in either of two tries",
+          "1 in 7 (first scorer) or 1 in 4 (Gemini) of its points were false alarms",
+          "What we're changing:",
+          "Most false alarms came from one section not seeing what another said.",
+          "a check meant to remove most of them. This test did not include that check.",
+          "17 (first scorer) or 19 (Gemini) of the 30 faults, in every run", "two of its three planted faults in both tries; the whole answer, two in one try and one in the other."
+        ],
+        label: "The full record",
+        file: "docs/audits/2026-12-09-long-draft-review-test.md"
+      }
+    ];
+    const sections = [...page.matchAll(/<section>([\s\S]*?)<\/section>/gu)].map((match) => match[1]);
+    const publicMain = "https://github.com/u-dont-existDOTcom/AskRigor/blob/main/";
+    for (const { heading, figures, label, file } of cases) {
+      const section = sections.find((html) => html.includes(`<h2>${heading}</h2>`)) ?? "";
+      for (const figure of figures) expect(section).toContain(figure);
+      const links = [...section.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/gu)];
+      const records = links.filter((match) => match[2] === label).map((match) => match[1]);
+      expect(records).toEqual([publicMain + file]);
+      expect(await pageHtml(records[0].slice(publicMain.length))).toMatch(/^# /u);
     }
   });
 
@@ -265,7 +372,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 12, 2026");
+    expect(privacy).toContain("Effective December 18, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -291,13 +398,15 @@ describe("AskRigor public site", () => {
     // Two AI readings by Anthropic, each disclosed once: this one, and Atlas Release B's reading for claims about named
     // people (design of 19 Nov 2026, section 6; Codex's red team: "Anthropic also receives that memory"); and, once,
     // the Claude session that reads disputes for the owner (Fable's recheck of B, change 5).
-    expect(privacy.match(/Anthropic/gu)).toHaveLength(3);
+    // Owner answers 533 1a and 537 2a: the coordinator disclosure names Anthropic twice, the service
+    // and its privacy terms. The provider list also names Anthropic once (537 2a).
+    expect(privacy.match(/Anthropic/gu)).toHaveLength(6);
     expect(privacy).toContain("AskRigor’s operator handles disputes with Claude, an AI model from Anthropic, which reads " +
       "disputes, with any link and email address given with them, for AskRigor’s owner.");
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 12, 2026");
+    expect(privacy).toContain("Effective December 18, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -306,7 +415,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 12, 2026",
+      "Effective December 18, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -327,7 +436,7 @@ describe("AskRigor public site", () => {
       "Deletion is not automatic; a maintainer must act, so it may occur later.",
       "ARL-####",
       "request earlier deletion",
-      "OpenAI, GitHub, ChatGPT, and infrastructure providers",
+      "OpenAI, Anthropic, GitHub, ChatGPT, and infrastructure providers",
       "does not log full requests or responses, candidate content, or every call",
     ]) expect(html).toContain(fragment);
 
@@ -369,8 +478,38 @@ describe("AskRigor public site", () => {
       "account page. If your account has no saved choice, AskRigor's default setting can turn it on. " +
       "For other failed calls it keeps only the search's shape: which fields were filled, how many words, " +
       "and which filters. It keeps no search words for YouTube searches, or for a search whose destination AskRigor can't tell.");
-    expect(privacy).toContain("Only AskRigor's maintainers can read the error log, only to find and fix faults, and " +
-      "AskRigor deletes each entry, and any copy it controls, within 30 days.");
+    // Owner answers 533 and 537 2a; the three consistency edits are proposed in question 539 1a.
+    const deletion = "Only AskRigor's maintainers, and the coordinator sessions described next, can read the error log, " +
+      "only to find and fix faults, and AskRigor deletes each entry from its server within 30 days.";
+    const disclosure = "<p>AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and fix " +
+      "faults. The read-only maintainer login shows those sessions the error log’s entries, which can " +
+      "include people’s search words. These enter Claude’s model context, and Anthropic processes them " +
+      "under its own <a href=\"https://www.anthropic.com/legal/privacy\">privacy terms</a>. Those sessions " +
+      "also run with full access to AskRigor’s server, so other data kept there, such as the full call log " +
+      "and research record of an account that has them on, can enter Claude’s model context when a fault " +
+      "needs it. The coordinator’s session transcripts stay on the owner’s computer and are not deleted " +
+      "automatically, so what a session read can stay there after the server’s copy is deleted.</p>";
+    const deletionRequest = "every entry is deleted from the server within 30 days anyway.";
+    expect(privacy).toContain(deletion + "</p>" + disclosure);
+    expect(privacy.split(disclosure)).toHaveLength(2);
+    expect(privacy).toContain(deletionRequest + "</p>");
+    expect(privacy).not.toContain("any copy it controls");
+    expect(privacy).not.toContain("every entry is deleted within 30 days anyway");
+    expect(privacy).not.toContain("transcripts are kept for up to 30 days");
+    const privacyDataMap = await readFile(rootFile("docs/privacy-data-map.md"), "utf8");
+    const errorLogMap = privacyDataMap.split("## Research tool error log (")[1]?.split("\n## ")[0];
+    expect(errorLogMap).toContain("Owner answer 533 1a keeps the retained search words visible to the login.");
+    expect(errorLogMap).toContain(deletion);
+    expect(errorLogMap).toContain("AskRigor’s owner uses Claude, an AI model from Anthropic, in coordinator sessions to find and fix " +
+      "faults. The read-only maintainer login shows those sessions the error log’s entries, which can " +
+      "include people’s search words. These enter Claude’s model context, and Anthropic processes them " +
+      "under its own [privacy terms](https://www.anthropic.com/legal/privacy). Those sessions also run with " +
+      "full access to AskRigor’s server, so other data kept there, such as the full call log and research " +
+      "record of an account that has them on, can enter Claude’s model context when a fault needs it. The " +
+      "coordinator’s session transcripts stay on the owner’s computer and are not deleted automatically, so " +
+      "what a session read can stay there after the server’s copy is deleted.");
+    expect(errorLogMap).toContain(deletionRequest);
+    expect(errorLogMap).not.toContain("transcripts are kept for up to 30 days");
     expect(privacy).toContain('To ask about an error-log entry, or to have it deleted sooner, email ' +
       '<a href="mailto:joel@askrigor.com">joel@askrigor.com</a> with the approximate time, the AI app and the tool');
   });
@@ -426,7 +565,7 @@ describe("AskRigor public site", () => {
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
       // November 21, 2026: Atlas Release B's "Claims about people in the Atlas" (owner answer 366b).
-      "Effective November 21, 2026",
+      "Effective December 13, 2026",
       "for each finished research answer a findings card",
       "or a findings card saved under it",
       "saves an answer’s findings card or lesson feedback only when you accept saving it for that answer",
@@ -438,21 +577,21 @@ describe("AskRigor public site", () => {
   it("says free cards publish on save, paid findings wait for acceptance, and how votes and comments work", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "<p>Findings cards saved in free contributor mode are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Findings from a paid private card are published only after AskRigor’s owner accepts them. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “People named in the Atlas” below.</p></section>",
-      "Paid private mode sends no research contribution to that path. Findings cards saved in free contributor mode are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Findings from a paid private card are published only after AskRigor’s owner accepts them.",
+      "<p>Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “People named in the Atlas” below.</p></section>",
+      "Paid private mode sends no research contribution to that path. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without the person and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them.",
       "<section><h2>Votes and comments in the Atlas</h2><p>To vote on a finding or comment on it, you sign in with an AskRigor account. AskRigor stores each vote and comment with a key derived from the account, never its email address. Votes are shown only as totals. A comment is public and is shown with the display name you choose, so don’t post contact details or anything that identifies you or someone else. AskRigor checks comments for contact details and links before showing them, and its owner may hide or remove any comment. You can delete your own votes and comments at any time.</p></section>",
       "To request deletion of a findings card, send its <code>ARF-####</code> id to the same address. No reason is " +
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 12, 2026",
+      "Effective December 18, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
-      "rather than silently rewritten. Findings cards saved in free contributor mode are published in AskRigor’s public Atlas as soon as they are saved, written without you and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
+      "rather than silently rewritten. Findings cards saved by ordinary free-contributor accounts are published in AskRigor’s public Atlas as soon as they are saved, written without you and marked “Not checked by supervisors yet” until AskRigor’s owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. Findings from a paid private card are published only after AskRigor’s owner accepts them. If you ask to delete a findings card, everything that ties it to you is removed, and the card leaves the Atlas unless AskRigor’s owner has already accepted its findings; no reason is needed. An accepted finding stays while it is valid: it is corrected or taken down when someone shows it is wrong, and rewritten or removed if it could identify the person who asked. Findings may name other people, such as study authors, sellers and people who make public health claims; see “Claims about people in the Atlas” below and the privacy notice.</p></section>",
       "<section><h2>Comments in the Atlas</h2><p>Comments in the Atlas must be about the finding. Your own experiences are welcome, and comments are not medical advice. Don’t post contact details, personal information about anyone else, advertising or harassment. AskRigor may hide or remove any comment and stop an account from commenting. By posting a comment you let AskRigor show it in the Atlas, and you can delete it at any time.</p></section>",
       "does not promise attribution, publication, compensation, or a particular outcome",
-      "Effective November 21, 2026",
+      "Effective December 13, 2026",
     ]) expect(terms).toContain(fragment);
   });
 
@@ -530,6 +669,51 @@ describe("AskRigor public site", () => {
     ]) expect(html).toContain(fragment);
   });
 
+  it("explains how to report bugs from each app and dates the public backlog count", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const help = html.match(/<section aria-labelledby="help-improve">([\s\S]*?)<\/section>/u)?.[1];
+    for (const app of ["chatgpt", "claude", "gemini"]) {
+      expect(help).toContain(`href="/add#${app}"`);
+    }
+    expect(help).toContain("Report this as a bug to AskRigor.");
+    expect(help).toContain("Your AI shows you the report first and sends it only if you say yes. Reports go to AskRigor for private review.");
+    expect(help).toContain('href="mailto:joel@askrigor.com?subject=AskRigor%20bug%20report"');
+    expect(help).toMatch(/<time datetime="2026-12-16">December 16, 2026<\/time>, we counted <strong>35 open bug reports<\/strong> among 68 open public issues/u);
+    expect(help).toContain("This counts public issues only. Reports sent from the apps are reviewed privately and are not counted here.");
+    expect(help).toContain("includes problems in research answers");
+    expect(help).toContain("still need a fix or a check that the fix worked");
+    expect(help).toContain("excludes feature requests, questions, duplicates, issues already classified as fixed and one report we could not reproduce");
+    expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
+    expect(help).toContain('href="/atlas/share">share what you tried and what happened</a>');
+    expect(help).toContain("What one person noticed can't tell a remedy from time, luck or hope, " +
+      "but it can give others a lead to investigate.");
+    expect(html).not.toContain("N=1");
+    expect(help?.split("<h3>Coming to AskRigor</h3>")[1]).toContain("<strong>A forum.</strong>");
+    expect(help?.split("<h3>Coming to AskRigor</h3>")[1]).not.toContain("/atlas/share");
+  });
+
+  it("adds pledge examples and preserves the approved support wording and payment methods", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
+    for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
+      expect(pledge).toContain(example);
+    }
+    expect(pledge).toContain("Our rough estimate, not yet measured: a bug fix costs about $10 on average, " +
+      "including the maintainer's time to review it. The cost varies with the complexity of the bug.");
+    expect(pledge).not.toContain("<strong>$10 on average</strong>");
+    expect(pledge).toContain("look at traditional and folk practices still in use");
+    expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
+    expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
+    expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
+    expect(html).toContain('href="bitcoin:3MqdnSoHBAJbwo3DgZByHPjg3iFQaXyK9f"');
+  });
+
+  it("explains how AI-plan costs will be measured", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
+    expect(pledge).toContain("<p>We haven't yet measured what these jobs cost. When we do, we'll count only the AI plans: each plan's weekly cost (monthly price × 12 ÷ 52) times the share of its weekly usage limit the job used, then add the amounts.</p>");
+  });
+
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
     const html = await pageHtml("site/sign-in-help/index.html");
     expect(html).toContain('<p id="restart-sign-in">Return to the app');
@@ -540,6 +724,17 @@ describe("AskRigor public site", () => {
     const add = await pageHtml("site/add/index.html");
     const geminiSection = add.match(/<section aria-labelledby="gemini">([\s\S]*?)<\/section>/u)?.[1];
     expect(geminiSection).toContain('<a href="/sign-in-help">If Gemini shows a sign-in error</a>');
+  });
+
+  it("gives the dated Grok sign-in result without setup instructions", async () => {
+    const add = await pageHtml("site/add/index.html");
+    const grok = add.match(/<section aria-labelledby="grok">([\s\S]*?)<\/section>/u)?.[1];
+    expect(grok?.trim()).toBe(
+      '<h2 id="grok">In Grok: not yet</h2>\n' +
+      "      <p>Grok's website can't use AskRigor yet. As of December 2026, Grok's website saves AskRigor as a custom " +
+      "connector but never opens AskRigor's sign-in, so research can't start. We have reported it to xAI, " +
+      "and we'll add the steps here once a real try works.</p>");
+    expect(grok).not.toMatch(/<(?:ol|ul|li)\b/iu);
   });
 
   const googleClient = "https://accountlinking.google.com/clientidmetadata/example";

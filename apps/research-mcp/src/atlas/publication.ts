@@ -27,7 +27,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { containsCardReference } from "../findings/acceptance-checks.js";
-import { isYouTubeVideoId, topicKeyText, type StoredFinding } from "../findings/card.js";
+import { isYouTubeVideoId, topicKeyText, type StoredFinding, type SavedNonpublicationReason } from "../findings/card.js";
 import { sourceIdKey } from "../findings/research-behind.js";
 import type {
   FindingsCardPublisher,
@@ -52,6 +52,8 @@ export const CARD_PUBLICATION_PROBLEMS = [
   "not_free_contributor",
   /** The saving account had not accepted the current free contributor notice. */
   "notice_not_current",
+  /** The developer's card waits for a recorded acceptance or edit, not merely a passed final check. */
+  "supervisor_review_required",
   /** The card carries the set-aside label. */
   "set_aside",
   /** The card does not declare its findings public (owner answer 156a). */
@@ -78,7 +80,7 @@ export type FindingLeftOutReason = typeof FINDING_LEFT_OUT_REASONS[number];
  */
 export type CardPublicationRoute =
   | { route: "save"; account: FindingsSaveAccount | undefined }
-  | { route: "owner"; paidPrivate: boolean };
+  | { route: "owner"; paidPrivate: boolean; supervisorReviewRequired?: boolean };
 
 /** The card-level checks: an empty list when the card's eligible findings are published. */
 export function cardPublicationProblems(
@@ -88,7 +90,10 @@ export function cardPublicationProblems(
 ): CardPublicationProblem[] {
   const problems: CardPublicationProblem[] = [];
   if (route.route === "save") problems.push(...accountPublicationProblems(route.account));
-  if (route.route === "owner" && route.paidPrivate) problems.push("not_free_contributor");
+  if (route.route === "owner") {
+    if (route.paidPrivate) problems.push("not_free_contributor");
+    if (route.supervisorReviewRequired) problems.push("supervisor_review_required");
+  }
   if (setAside) problems.push("set_aside");
   // A card saved before cards declared whether their findings help anyone else has no declaration: the owner naming
   // it is that choice (owner answer 182a, the owner's earlier cards). A card declared personal only never publishes.
@@ -98,13 +103,15 @@ export function cardPublicationProblems(
 }
 
 /**
- * The saving account's checks: free contributor mode and a yes that covers the current notice (the notice that says
- * cards are published as soon as they are saved): RESEARCH_USE_NOTICE_VERSION itself, never a literal, or an earlier
- * version no version since changed materially (researchUseNoticeCovered; the owner, 6 Nov 2026). A dev account's cards
- * publish like everyone's (owner answer 196a, 29 Oct 2026): a regression run switches its card saving off instead.
+ * The saving account's checks: free contributor mode and a yes that covers the current notice (ordinary free-contributor
+ * cards publish at save): RESEARCH_USE_NOTICE_VERSION itself, never a literal, or an earlier
+ * version no version since changed materially (researchUseNoticeCovered; the owner, 6 Nov 2026).
+ * Developer findings wait for the existing supervisor decision path (owner correction, 12 Dec 2026, superseding
+ * 196a for this publication policy). Developer enrollment never establishes a review.
  */
 export function accountPublicationProblems(account: FindingsSaveAccount | undefined): CardPublicationProblem[] {
   if (account === undefined || account.mode !== "FREE_CONTRIBUTOR") return ["not_free_contributor"];
+  if (account.requiresSupervisorReview === true) return ["supervisor_review_required"];
   return researchUseNoticeCovered(account.noticeVersion) ? [] : ["notice_not_current"];
 }
 
@@ -620,6 +627,29 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
   }
 
   async afterSave(saved: SavedFindingsCard): Promise<void> {
+    const problems = cardPublicationProblems(saved.record, saved.setAside, { route: "save", account: saved.account });
+    const reason = saved.kind === "existing" ? "joined_existing" : problems[0];
+    const reportNotPublished = (rows: readonly { findingNumber: number; reason: SavedNonpublicationReason }[]) => {
+      try { saved.onNotPublished?.(rows); }
+      catch { /* Reporting can never undo a confirmed save or prevent publication. */ }
+    };
+    const reportPublished = (rows: readonly AtlasPublicationView[]) => {
+      try { saved.onPublished?.(rows); }
+      catch { /* Reporting can never undo a confirmed save. */ }
+    };
+    if (saved.kind === "existing" && saved.ownExistingCard === true) {
+      // Only read the original thread’s exact stored rows; never publish again, or disclose
+      // another contributor’s rows (including repeat occurrences on their card).
+      if (saved.onPublished !== undefined) {
+        try {
+          const rows = await this.options.store.inspect({ cardNumbers: [saved.issueNumber], limit: 100 });
+          reportPublished(rows.filter((row) => row.cardNumber === saved.issueNumber &&
+            row.cardSha256 === saved.record.card_sha256));
+        } catch { /* Missing or unavailable rows leave visibility unconfirmed. */ }
+      }
+    } else if (reason !== undefined && saved.onNotPublished !== undefined) {
+      reportNotPublished(saved.record.card.findings.map((_, index) => ({ findingNumber: index + 1, reason })));
+    }
     let failure: unknown;
     if (saved.replacedCards.length > 0) {
       try {
@@ -632,14 +662,14 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         failure = error;
       }
     }
-    if (saved.kind === "created" && cardPublicationProblems(saved.record, saved.setAside,
-      { route: "save", account: saved.account }).length === 0) {
+    if (reason === undefined) {
       const plan = planCardPublication({
         record: saved.record,
         setAside: saved.setAside,
         route: { route: "save", account: saved.account },
         sourceTitles: await cardSourceTitles(saved.record, this.options.sourceTitles),
       });
+      if (plan.leftOut.length > 0) reportNotPublished(plan.leftOut);
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.
@@ -670,6 +700,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
               reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
           }
         }
+        reportPublished(rows);
       }
     }
     if (failure !== undefined) throw failure;
@@ -728,7 +759,7 @@ export async function reconcileCardPublications(input: {
   intentsOf: (publicNumbers: readonly string[]) => Promise<readonly AtlasIntentView[]>;
   at: string;
   /** The stored card, when the caller read it, so a decided finding without a publication gets one. */
-  card?: { record: FindingsRecord; setAside: boolean };
+  card?: { record: FindingsRecord; setAside: boolean; inspectedCardSha256?: string };
 }): Promise<AtlasPublicationView[]> {
   const rows = await input.store.inspect({ cardNumbers: [input.cardNumber], limit: 100 });
   const live = rows.filter((row) => row.state !== "withdrawn" && row.cardForgottenAt === null);
@@ -746,16 +777,18 @@ export async function reconcileCardPublications(input: {
       const draft = target === undefined ? undefined
         : decidedPublicationDraft(input.card!.record, decision.itemNumber, target);
       // The owner's decision publishes it: the owner's action (Codex's re-review of 17 Nov 2026, finding 4).
-      return draft === undefined ? [] : [{ ...draft, shownBy: "owner_action" as const }];
+      return draft === undefined ? [] : [{ ...draft, shownBy: "owner_action" as const,
+        ...(input.card!.inspectedCardSha256 !== undefined ? { reviewedDuplicate: true as const } : {}) }];
     });
     if (drafts.length > 0) {
       changed.push(...(await input.store.publish({
         cardNumber: input.cardNumber,
         cardSha256: input.card!.record.card_sha256,
+        ...(input.card!.inspectedCardSha256 === undefined ? {} : { inspectedCardSha256: input.card!.inspectedCardSha256 }),
         findings: drafts,
         publishedAt: input.at,
         revive: false,
-      })).filter(({ outcome }) => outcome === "published"));
+      })).filter(({ outcome }) => outcome === "published" || outcome === "reviewed_duplicate"));
     }
   }
   for (const decision of findingDecisions) {

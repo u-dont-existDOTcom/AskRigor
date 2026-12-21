@@ -295,8 +295,8 @@ describe("production living-evidence deployment", () => {
     // 0022's five moderation functions (decision 171), and since then 0024's, 0025's, 0026's, 0027's and 0030's,
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
-    // (Atlas news, stage 1).
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(70);
+    // (Atlas news, stage 1), plus 0060’s lookup by digest and position.
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(71);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -653,7 +653,7 @@ describe("production living-evidence deployment", () => {
     expect(files).toEqual(migrateList);
   });
 
-  it("grants the review role exactly migration 0017's five SECURITY DEFINER functions, revoked from PUBLIC", async () => {
+  it("grants only the current five Atlas review functions, revoked from PUBLIC", async () => {
     const migration = await read("packages/evidence-repository/migrations/0017_atlas_findings.sql");
     const provision = await read("infra/living-evidence-production/provision-research-review-role.sh");
 
@@ -668,24 +668,37 @@ describe("production living-evidence deployment", () => {
       if (name === "reject_living_evidence_mutation") continue;
       expect(migration).toMatch(new RegExp(`REVOKE ALL ON FUNCTION ${name}\\([^;]*\\) FROM PUBLIC;`, "u"));
     }
+    const roles = await read("packages/evidence-repository/migrations/0060_atlas_reviewed_duplicate_hash.sql");
+    for (const name of ["inspect_atlas_cards_with_role", "decide_atlas_card_item_with_role", "atlas_published_positions"]) {
+      const definition = roles.split(`CREATE OR REPLACE FUNCTION ${name}(`)[1]?.split("AS $function$")[0];
+      expect(definition).toContain("SECURITY DEFINER\nSET search_path = __SCHEMA__, pg_catalog, pg_temp");
+    }
+    const current = ATLAS_REVIEW_FUNCTIONS.map((name) =>
+      name === "inspect_atlas_cards" || name === "decide_atlas_card_item" ? name + "_with_role" : name);
     const granted = [...provision.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\(/gu)].map(([, name]) => name);
     expect(granted.filter((name) => name!.includes("atlas")))
-      .toEqual([...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic",
-        ...ATLAS_MODERATION_FUNCTIONS,
+      .toEqual([...current, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic",
+        "atlas_published_positions", ...ATLAS_MODERATION_FUNCTIONS,
         ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
         ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS]);
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B) and 0043's three news functions.
-    expect(granted).toHaveLength(70);
+    expect(granted).toHaveLength(71);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;
       return text.slice(start, text.indexOf(")", start)).replace(/\s+/gu, " ").trim();
     };
-    for (const name of ATLAS_REVIEW_FUNCTIONS) {
+    expect(roles).toContain("REVOKE ALL ON FUNCTION atlas_published_positions(text[]) FROM PUBLIC;");
+    expect(provision).toContain("GRANT EXECUTE ON FUNCTION living_evidence.atlas_published_positions(text[])");
+    for (const name of current) {
+      if (name.endsWith("_with_role")) {
+        expect(roles).toContain(`REVOKE ALL ON FUNCTION ${name}(`);
+        expect(provision).toContain(`REVOKE EXECUTE ON FUNCTION living_evidence.${name.slice(0, -10)}(`);
+      }
       expect(signature(provision, `GRANT EXECUTE ON FUNCTION living_evidence.${name}(`))
-        .toBe(signature(migration, `REVOKE ALL ON FUNCTION ${name}(`));
+        .toBe(signature(name.endsWith("_with_role") ? roles : migration, `REVOKE ALL ON FUNCTION ${name}(`));
     }
     for (const writerOnly of ["erase_atlas_wording", "atlas_redaction_permits", "atlas_question_erasable",
       "atlas_numbers_without_labels", "validate_atlas_finding_version", "atlas_public_number_seq"]) {
@@ -936,7 +949,7 @@ describe("production living-evidence deployment", () => {
     // a card's or a save's, and deletes them all. Neither gets the table, and each grant names the function's exact
     // signature.
     const granted = (script: string) =>
-      [...script.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\(/gu)].map(([, name]) => name!);
+      [...script.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\([^;]*?\)\s+TO askrigor_research_(?:access|review);/gu)].map(([, name]) => name!);
     expect(granted(access).filter((name) => name.includes("youtube"))).toEqual(["hold_youtube_findings"]);
     expect(granted(review).filter((name) => name.includes("youtube"))).toEqual([
       "hold_youtube_findings", "inspect_held_youtube_findings", "inspect_cardless_held_youtube_findings",
@@ -1096,7 +1109,9 @@ describe("production living-evidence deployment", () => {
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
     // (Atlas news, stage 1), plus the four diagnostic log grants and six private research record functions (0053–0055).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(32);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(36);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_research_access;/gu)).toHaveLength(32);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION[^;]+TO askrigor_error_log_reader;/gu)).toHaveLength(4);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
     const outsideFunctions = migration.replace(/AS \$function\$[\s\S]*?\$function\$;/gu, "");
@@ -1118,6 +1133,9 @@ describe("production living-evidence deployment", () => {
     expect(runbook).toContain("expect `no_pending_promotion` for both queues");
     expect(runbook).toContain("an earlier image never selects an Atlas intent");
     expect(runbook).toContain("Re-run `/usr/local/bin/provision-research-review-role`");
+    expect(runbook).toContain("To roll back to a build before migration 0060, run the previous build's " +
+      "`provision-research-review-role.sh` to restore EXECUTE for `askrigor_research_review` on " +
+      "`inspect_atlas_cards(integer[])` and the 11-argument `decide_atlas_card_item` before starting the old service.");
     // Atlas phase 3: 0018's release and a rollback that drains the Atlas queue and keeps the owner's actions closed.
     expect(runbook).toContain("Migration `0018_atlas_card_fields` adds three nullable columns");
     expect(runbook).toContain("expect `no_pending_promotion` for the Atlas queue");
@@ -1559,10 +1577,12 @@ describe("migration 0041", () => {
     expect(columns).not.toContain("owner_decision");
   });
 
-  it("says the setting stays off, who must say who acts at release, and how a rollback stays safe", async () => {
+  it("says when the setting went on, who must say who acts at release, and how a rollback stays safe", async () => {
     const readme = await read("infra/living-evidence-production/README.md");
-    expect(readme).toContain("Leave it unset, which is off, for now: it goes on only once the later release\n" +
-      "that marks an unconfirmed claim about a named person \"Unverifiable\"");
+    // Owner answer 525.1a (15 Dec 2026) switched it on, after the release that marks an unconfirmed claim had shipped.
+    expect(readme).toContain("It was to go on only once the later release that marks an unconfirmed claim\n" +
+      "about a named person \"Unverifiable\"");
+    expect(readme).toContain("the setting went on in production on 15 Dec 2026 (owner answer 525.1a");
     expect(readme).not.toContain("The recommended value is `enabled`");
     expect(readme).toContain("whatever calls `show_on_pages` or `publish_cards` says who acts in\n`later_inputs.shown_by`");
     expect(readme).toContain("To roll back to the image before this release, leave the setting off.");

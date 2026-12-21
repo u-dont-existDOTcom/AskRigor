@@ -1,0 +1,27 @@
+{
+  "blind_id": "c7724a8a5d03",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10014,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ on average ('on average, yes') but not enough to identify the type in a particular person, and the next sentences add that some symptoms are more common with a bleed while the types overlap so much that only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the signs both types share and then the hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) before the background section that describes each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI brain scan can tell the types apart, calls for immediate emergency care whatever the type, and says each sign only shifts the odds."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

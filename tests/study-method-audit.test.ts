@@ -1,11 +1,18 @@
+import { analysisDecisionMap, mapAtByteLimit } from "./helpers/audit-limits-fixtures.js";
+import { createHash as mapHash } from "node:crypto";
+import { clientResultBytes, resultForClient } from "../apps/research-mcp/src/tool-result.js";
 import { publicationIntegrityDisposition } from "../apps/research-mcp/src/actions/research-formal-evidence.js";
 import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
+import { compactDecisionMapResult, decisionMapResultNote } from "../apps/research-mcp/src/decision-map-note.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
+import { studyMethodAuditPublishedActionInputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 
 import {
+  analysisDecisionMapSchema,
   externalStudyRelationshipSchema,
   okEnvelope,
 } from "@askrigor/contracts";
@@ -129,6 +136,8 @@ async function submission(): Promise<StudyMethodAuditSubmission> {
     ]
   };
 }
+
+
 
 async function externalAudit(flagged = false): Promise<StudyExternalEvidenceAuditOutput> {
   const doi = "10.1234/recorded.example";
@@ -516,4 +525,320 @@ describe("partial outcome integrity disposition (ARL-0107)", () => {
     audit.claim_capabilities[0]!.capability = "cannot_support";
     expect(publicationIntegrityDisposition(audit)).toEqual({ allUnusable: true, boundedIntegrity: true });
   });
+});
+
+
+describe("optional analysis decision map", () => {
+  it("returns the validated study map hash and counts without echoing a map at the size limits", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const map = mapAtByteLimit(analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id));
+    audit.analysis_decision_map = map;
+    const receipt = validateStudyMethodAudit(index, audit);
+    const result = { content: [{ type: "text" as const, text: "validated" }],
+      structuredContent: { status: "source_linked_study_audit_validated", audit_receipt: receipt } };
+    expect(Buffer.byteLength(JSON.stringify(map), "utf8")).toBe(9_500);
+    const compact = compactDecisionMapResult(result);
+    expect(compact.structuredContent?.decision_map_summary).toMatchObject({
+      scope: "individual_study", sha256: mapHash("sha256").update(JSON.stringify(receipt.analysis_decision_map)).digest("hex"),
+      targets: map.targets.length, decision_nodes: map.decision_nodes.length, constraints: map.constraints.length,
+      pipelines: map.pipelines.length, results_matrix: map.results_matrix.length,
+    });
+    expect(compact.structuredContent?.audit_receipt).not.toHaveProperty("analysis_decision_map");
+    expect(receipt.analysis_decision_map).toBeDefined();
+    expect(clientResultBytes(resultForClient("validate_study_method_audit", compact, false))).toBeLessThan(40_000);
+  });
+
+  it("accepts a complete study audit and map through the later input", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const map = analysisDecisionMap(index.blocks[0]!.block_id, index.blocks[1]!.block_id);
+    audit.analysis_decision_map = map;
+    let received: unknown;
+    const operation = withLaterInputs("validate_study_method_audit", studyMethodAuditPublishedActionInputSchema,
+      async (input) => {
+        received = input.audit;
+        return { content: [] };
+      });
+    const result = await operation.execute({
+      document_handle: "aft1_" + "a".repeat(32),
+      later_inputs: { audit, findings_save: "off" },
+    });
+    expect(result.isError).not.toBe(true);
+    expect(received).toMatchObject({ analysis_decision_map: map });
+  });
+
+  it("compares a reported estimate with a reconstructed estimate only within the same outcome and measure", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    expect(decisionMapResultNote(validateStudyMethodAudit(index, audit))).toBe("");
+    const block = index.blocks[0]!.block_id;
+    const map = analysisDecisionMap(block, index.blocks[1]!.block_id);
+    audit.analysis_decision_map = map;
+    expect(decisionMapResultNote(validateStudyMethodAudit(index, audit))).toBe("");
+    const primary = map.pipelines[0]!;
+    const sensitivity = map.pipelines[1]!;
+    primary.pipeline_kind = "reported";
+    primary.analyst_provenance = "study_authors";
+    primary.coverage_state = "reported_only";
+    primary.equivalence_status = "equivalent";
+    primary.defensibility = "contested_defensible";
+    primary.option_ids = ["analysis-not-described", "minimal-adjustment"];
+    map.decision_nodes[0]!.options[0]!.defensibility = "contested_defensible";
+    sensitivity.pipeline_kind = "reconstructed";
+    sensitivity.coverage_state = "reconstructed_from_report";
+    sensitivity.analyst_provenance = "auditor_reconstruction";
+    sensitivity.equivalence_status = "equivalent";
+    map.results_matrix.forEach((row, i) => {
+      row.status = i === 0 ? "reported" : "reconstructed";
+      row.outcome = "Fonction à douze semaines";
+      row.estimate_value = i === 0 ? 0.18 : -0.05;
+      row.evidence_block_ids = [block];
+      delete row.failure_reason;
+    });
+    const note = () => decisionMapResultNote(validateStudyMethodAudit(index, audit));
+    expect(note()).toContain("0.18 (row 1)");
+    expect(note()).toContain("-0.05 (reconstructed, row 2)");
+    expect(note()).toContain("Contested analysis in row 1");
+    expect(note()).toContain("answer’s language");
+    expect(note()).not.toContain("Fonction");
+    const alternative = map.results_matrix[1]!;
+    alternative.outcome = "Fonction à vingt semaines";
+    expect(note()).toBe("");
+    alternative.outcome = map.results_matrix[0]!.outcome;
+    alternative.effect_measure = "standardized difference";
+    expect(note()).toBe("");
+    alternative.effect_measure = map.results_matrix[0]!.effect_measure;
+    sensitivity.equivalence_status = "uncertain";
+    expect(note()).toBe("");
+    sensitivity.equivalence_status = "equivalent";
+    sensitivity.defensibility = "unknown";
+    expect(note()).toBe("");
+    sensitivity.defensibility = "core_defensible";
+    alternative.estimate_value = 0.18;
+    expect(note()).toBe("");
+  });
+
+  it("validates, source-binds and hashes an explicit per-estimand decision map", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+    const baseline = validateStudyMethodAudit(index, audit);
+    const extra = index.blocks.find(({ block_id }) => block_id !== methodsBlock && block_id !== resultsBlock)!;
+    map.targets[0]!.evidence_block_ids = [extra.block_id];
+    audit.analysis_decision_map = map;
+
+    const receipt = validateStudyMethodAudit(index, audit);
+
+    expect(receipt.analysis_decision_map).toEqual(map);
+    expect(receipt.source_block_count).toBe(baseline.source_block_count);
+    expect(receipt.cited_source_block_count).toBe(baseline.cited_source_block_count);
+    expect(receipt.audit_status).toBe(baseline.audit_status);
+    expect(receipt.cited_source_block_count).toBe(2);
+    const changed = {
+      ...audit,
+      analysis_decision_map: {
+        ...map,
+        universe_coverage: {
+          ...map.universe_coverage,
+          rationale: "A materially different coverage declaration.",
+        },
+      },
+    };
+    expect(validateStudyMethodAudit(index, changed).audit_sha256).not.toBe(receipt.audit_sha256);
+  });
+
+  it("rejects decision-map evidence blocks that are not in the acquired source", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.targets[0]!.evidence_block_ids = ["jats_999999_aaaaaaaaaaaa"];
+    audit.analysis_decision_map = map;
+
+    expect(() => validateStudyMethodAudit(index, audit)).toThrow("unknown source block");
+  });
+
+  it("rejects individually available options whose combination violates declared dependencies", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.pipelines[1]!.option_ids = ["multiple-imputation", "minimal-adjustment"];
+    map.pipelines[1]!.defensibility = "contested_defensible";
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+
+  it("requires explicit provenance and all decisions for a core-defensible pipeline", () => {
+    const map = analysisDecisionMap("jats_000001_aaaaaaaaaaaa", "jats_000002_bbbbbbbbbbbb");
+    const pipeline = map.pipelines[1]!;
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+    expect(analysisDecisionMapSchema.safeParse({
+      ...map, pipelines: [map.pipelines[0], { ...pipeline, analyst_provenance: undefined }],
+    }).success).toBe(false);
+    expect(analysisDecisionMapSchema.safeParse({
+      ...map, pipelines: [{ ...map.pipelines[0], analyst_provenance: undefined }, pipeline],
+    }).success).toBe(false);
+    pipeline.option_ids = ["baseline-covariates"];
+    pipeline.unresolved_decision_ids = ["missing-data"];
+    expect(analysisDecisionMapSchema.safeParse(map).error?.issues.map(({ message }) => message))
+      .toContain("A core-defensible pipeline must resolve all decisions for its target.");
+    pipeline.defensibility = "unknown";
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+  });
+
+  it("does not classify a pipeline as core-defensible when a selected option is contested", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.decision_nodes[1]!.options[1]!.defensibility = "contested_defensible";
+    map.pipelines[1]!.defensibility = "core_defensible";
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+  it("requires execution provenance before a pipeline can be classified as rerun", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    const pipeline = map.pipelines[1]!;
+    pipeline.pipeline_kind = "rerun";
+    pipeline.coverage_state = "rerunnable_from_data_code";
+    pipeline.analyst_provenance = "independent_analyst";
+    pipeline.analyst_group_id = "rerun-team";
+    map.results_matrix[1]!.status = "computed";
+    map.results_matrix[1]!.estimate_value = 0.25;
+    delete map.results_matrix[1]!.failure_reason;
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+
+    pipeline.run_manifest = {
+      data_version: "data-sha256:example",
+      code_version: "commit:example",
+      software_environment: "R 4.x with declared packages",
+      executed_at: "2026-12-07T20:00:00.000Z",
+      output_locator: "test-output/result.json",
+    };
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+  });
+
+
+  it("requires interval type so within-pipeline uncertainty is not mislabeled", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    const raw = structuredClone(map) as unknown as {
+      pipelines: Array<Record<string, unknown>>;
+      results_matrix: Array<Record<string, unknown>>;
+    };
+    raw.pipelines[1]!.pipeline_kind = "reported";
+    raw.pipelines[1]!.coverage_state = "reported_only";
+    raw.pipelines[1]!.analyst_provenance = "unknown";
+    raw.results_matrix[1]!.status = "reported";
+    raw.results_matrix[1]!.estimate_value = 0.5;
+    raw.results_matrix[1]!.evidence_block_ids = [resultsBlock];
+    delete raw.results_matrix[1]!.failure_reason;
+    raw.results_matrix[1]!.interval = {
+      lower: 0.1,
+      upper: 0.9,
+      level_percent: 95,
+    };
+
+    expect(analysisDecisionMapSchema.safeParse(raw).success).toBe(false);
+    (raw.results_matrix[1]!.interval as Record<string, unknown>).interval_type = "confidence";
+    expect(analysisDecisionMapSchema.safeParse(raw).success).toBe(true);
+  });
+
+  it("rejects validation claims when the validation data were used for retuning", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.validation_manifest = {
+      ...map.validation_manifest,
+      epistemic_phase: "VALIDATION",
+      analysis_plan_status: "frozen_before_validation",
+      validation_data_independence: "independent",
+      validation_used_for_retuning: "yes",
+    };
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+
+  it("distinguishes independent analyst teams from similar pipelines on the same dataset", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    const relationship = map.dependence_assessment.pipeline_relationships[0]!;
+    relationship.analyst_relationship = "independent_analysts";
+    relationship.analyst_relationship_basis = "The two named pipelines are claimed to come from separate analyst teams.";
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+
+    map.pipelines[0]!.pipeline_kind = "reported";
+    map.pipelines[0]!.coverage_state = "reported_only";
+    map.pipelines[0]!.analyst_provenance = "independent_analyst";
+    map.pipelines[0]!.analyst_group_id = "team-a";
+    map.pipelines[1]!.pipeline_kind = "reported";
+    map.pipelines[1]!.coverage_state = "reported_only";
+    map.pipelines[1]!.analyst_provenance = "independent_analyst";
+    map.pipelines[1]!.analyst_group_id = "team-b";
+    map.results_matrix[0]!.status = "reported";
+    map.results_matrix[0]!.estimate_text = "reported estimate A";
+    map.results_matrix[0]!.evidence_block_ids = [resultsBlock];
+    delete map.results_matrix[0]!.failure_reason;
+    map.results_matrix[1]!.status = "reported";
+    map.results_matrix[1]!.estimate_text = "reported estimate B";
+    map.results_matrix[1]!.evidence_block_ids = [resultsBlock];
+    delete map.results_matrix[1]!.failure_reason;
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+  });
+
+  it("requires pairwise dependence references to name real pipelines", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.dependence_assessment.pipeline_relationships[0]!.pipeline_ids = [
+      "reported-analysis-unavailable",
+      "missing-pipeline",
+    ];
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+  it("source-binds the decision map in external-evidence study audit receipts too", async () => {
+    const index = await sourceIndex();
+    const output = await externalAudit(false);
+    const audit = await externalSubmission(output);
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    audit.analysis_decision_map = map;
+
+    const validate = () => validateStudyMethodAuditWithExternalEvidence(
+      index,
+      audit,
+      output,
+      { sessionId: EXTERNAL_SESSION_ID, protocolIdentities: output.receipt.protocol_identities },
+      EXTERNAL_SECRET,
+    );
+    expect(validate().analysis_decision_map).toEqual(map);
+
+    audit.analysis_decision_map.targets[0]!.evidence_block_ids = ["jats_999999_aaaaaaaaaaaa"];
+    expect(validate).toThrow("unknown source block");
+  });
+
 });

@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { comparable, OFF_CASES, OPTIONS } from "./helpers/closing-comparison-cases.js";
+import { comparable, expectedLeadSearchWording, OFF_CASES, OPTIONS } from "./helpers/closing-comparison-cases.js";
 
 const FIXTURE = new URL("./fixtures/closing-comparison-off.json", import.meta.url);
 
@@ -17,6 +17,8 @@ describe("owner answer 416a's switch, off", () => {
       [name, comparable(finalizeResearch(call, OPTIONS) as unknown as Record<string, unknown>)]));
     const written = `${JSON.stringify(results, null, 2)}\n`;
     if (process.env.ASKRIGOR_WRITE_CLOSING_COMPARISON_OFF === "1") writeFileSync(FIXTURE, written);
-    expect(written).toBe(readFileSync(FIXTURE, "utf8"));
+    const saved = JSON.parse(readFileSync(FIXTURE, "utf8")) as Record<string, Record<string, unknown>>;
+    const expected = Object.fromEntries(Object.entries(saved).map(([name, result]) => [name, expectedLeadSearchWording(result)]));
+    expect(written).toBe(`${JSON.stringify(expected, null, 2)}\n`);
   });
 });

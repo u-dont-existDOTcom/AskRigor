@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "@askrigor/protocol";
+import { getProtocolManifest, loadProtocol, PROTOCOL_PAGE_MAX_BYTES, protocolNamedElements, protocolSections, protocolTextPage } from "@askrigor/protocol";
 
 import { fundingRule471Edits, undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
 
@@ -84,6 +84,33 @@ describe("the funding rule after owner answer 471", () => {
     }
     expect(replay).toBe(draft);
     expect(element(draft, "FinalizeResearch")).toBe(element(base, "FinalizeResearch"));
+    expect(from).toEqual({ version: "20.6.57", revisionDate: "2026-12-17",
+      sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46" });
+    expect(edits).toHaveLength(16);
+    const history = (text: string) => text.match(/<RevisionHistory>([\s\S]*?)<\/RevisionHistory>/u)![1]!;
+    const newEntry = history(draft).match(/  <Revision version="20\.6\.58"[^>]*>[\s\S]*?<\/Revision>\n/u)![0]!;
+    expect(history(draft).replace(newEntry, "")).toBe(history(base));
+  });
+
+  it("leaves the new source-reading disclosure intact and serves the complete funded core in one page", async () => {
+    const draft = await loadProtocol("hrp");
+    const base = undoFundingRule471(draft);
+    const marker = "Say who paid for each key study,";
+    const prior = element(base, "StudyReadDepthDisclosure");
+    const current = element(draft, "StudyReadDepthDisclosure");
+    expect(current.split(marker)[0]).toBe(prior.split(marker)[0]);
+    expect(current).toContain("in a few words in parentheses right after the source's name or citation, at its first use as evidence");
+    const core = (text: string) => {
+      const bytes = Buffer.from(text);
+      return protocolSections("hrp", text).filter(({ core }) => core)
+        .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8"))
+        .join("\n\n");
+    };
+    expect(Buffer.byteLength(core(base))).toBe(39_995);
+    const served = core(draft);
+    expect(Buffer.byteLength(served)).toBe(38_965);
+    expect(Buffer.byteLength(served)).toBeLessThanOrEqual(PROTOCOL_PAGE_MAX_BYTES);
+    expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served, scope_sha256: sha256(served) });
   });
 
   it("carries the unchanged plan and every word of the four rules with the later approved sentences, with resolvable references", async () => {
@@ -126,7 +153,7 @@ describe("the funding rule after owner answer 471", () => {
   it("uses the reviewed clause on different standards in the rule and revision entry", async () => {
     const draft = await loadProtocol("hrp");
     expect(element(draft, CLAUSE_476C.rule)).toContain(CLAUSE_476C.after);
-    expect(draft.match(/<Revision version="20\.6\.55"[^>]*>([\s\S]*?)<\/Revision>/u)?.[1])
+    expect(draft.match(/<Revision version="20\.6\.58"[^>]*>([\s\S]*?)<\/Revision>/u)?.[1])
       .toContain("where it gave no reason or its stated reasoning does not account for the difference, as you judge it, saying how sure you are");
   });
 

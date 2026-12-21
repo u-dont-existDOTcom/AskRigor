@@ -13,8 +13,7 @@ For repository maintenance and internal supervision, first follow `project/DEVEL
 5. `project/FORUM_SIGNAL_MODULE.md` when that module is required
 6. Current source-access contracts, adapters, public MCP behavior, and tests
 7. `docs/INDEX.md` for validation, privacy, public-review, and release evidence
-8. `project/CODEX-CURRENT-STATE.md` for recovery only
-9. Relevant current patterns from `u-dont-existDOTcom/universal-dev-architecture`
+8. Relevant current patterns from `u-dont-existDOTcom/universal-dev-architecture`
 
 Never reconstruct a missing current protocol from chat memory. A manifest, hash,
 router, module, status file, release record, generated excerpt, or lesson summary
@@ -58,6 +57,8 @@ authority from selecting a reasoning method.
 
 ## Chat-to-Work authority gate
 
+GPT workers (Codex, ChatGPT Work) read `project/GPT_WORKER_RULES.md` before any work. Claude sessions skip it.
+
 This gate governs OpenAI surfaces, where ChatGPT reasons and Codex/Work
 executes. A Claude session (Claude Code, the Claude app or claude.ai) both
 reasons and executes (owner, 2026-10-01; UDA
@@ -76,11 +77,7 @@ Apply the shared Chat/Work actor, provenance, and pre-action rules through
 npx tsx scripts/validate-chat-work-authority-policy.mts
 ```
 
-Pass a new action's machine-readable request with `--request`. Exact source
-message identity and body SHA-256 are required for reasoning-reserved actions.
-Worker summaries or asserted Chat origin are not receipts. This local validator
-cannot substitute for an authenticated Mission Control runtime admission when
-the active workflow requires it.
+Pass a new action's machine-readable request with `--request`.
 
 The active AskRigor policy is `governance/chat-work-authority-policy.json`.
 Its zero-spend owner decision stays current on every path that a newer
@@ -108,18 +105,10 @@ path is a gate failure.
 
 ## Internal supervisor routing
 
-This routing is for GPT workers supervised through Mission Control. A Claude
-session reports to the owner directly, in its replies and on the owner
-questions page, and queues nothing for a ChatGPT supervisor.
+GPT workers (Codex, ChatGPT Work) read `project/GPT_WORKER_RULES.md` before any work. Claude sessions skip it.
 
-Apply the shared internal-routing and delivery-truth rule activated by
-`project/DEVELOPMENT_INHERITANCE.md`. Bind the exact packet/digest, configured
-AskRigor Project Manager or specialist destination, and provider receipt. A
-queued packet is not delivery; delivery is not acceptance of its conclusions.
-The standing internal-route permission does not cover third parties, external
-publication, purchases, or account changes. Attempt an authorized configured
-route before recording a precise transport blocker; continue independent safe
-work without converting the owner into a courier.
+A Claude session reports to the owner directly, in its replies and on the
+owner questions page, and queues nothing for a ChatGPT supervisor.
 
 ## Completion and continuation
 

@@ -338,7 +338,8 @@ export type LaterFindingNumberEntry = z.output<typeof laterFindingNumberEntrySch
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
-      "here, or the ID of a video audited here; empty only for a finding that rests on its forum_signal alone."),
+      "here, or the ID of a video audited here; empty for a finding that rests on its forum_signal alone or a " +
+      "descriptive nothing_found finding with complete zero-record receipts for every declared search."),
   numbers: z.array(laterFindingNumberEntrySchema).max(20).optional()
     .describe("For an effect, harm or overlooked_option, required: each two-group yes-or-no figure the claim gives, " +
       "an empty list if none, each with the source it comes from."),
@@ -500,20 +501,54 @@ export function findingsAndMapSaveOffer(work: VerifiedWork): string {
     `${FINDINGS_AND_MAP_SAVE_OFFER} ${FINDINGS_ATLAS_SENTENCE}`;
 }
 
-/** The line a free answer ends with, just before the check line, once the server's save of its card confirms (139c). */
-export function findingsSavedLine(cardId: string): string {
-  return `Saved to AskRigor's findings library for review as ${cardId}.`;
+const NONPUBLICATION_WORDS = {
+  joined_existing: "this save joined an existing card; no new publication; visibility not confirmed",
+  supervisor_review_required: "not published at this save (awaiting supervisor review)",
+  notice_not_current: "not published at this save (publication notice not covered)",
+  not_free_contributor: "not published at this save (not in free contributor mode)",
+  set_aside: "not published at this save (card set aside)",
+  not_public: "not published at this save (card not declared public)",
+  youtube_comments: "left out of publication (drawn from YouTube comments)",
+  rejected: "left out of publication (rejected)",
+  not_publishable: "left out of publication (stored finding not publishable)",
+} as const;
+export type SavedNonpublicationReason = keyof typeof NONPUBLICATION_WORDS;
+export type SavedFindingStatus = "omitted" | {
+  review: "unknown" | "unchecked" | "checked" | "rejected";
+} & ({ visibility: "unknown" | "hidden" | "waiting_for_reading" } | { visibility: "public"; url: string; kept: boolean }
+  | { visibility: "not_published"; reason: SavedNonpublicationReason });
+
+/** The card id confirms a save. Only a public page read confirms a link, independently of review. */
+export function findingsSavedLine(cardId: string, statuses: readonly (SavedFindingStatus | undefined)[] = [undefined]): string {
+  const details = statuses.map((item) => {
+    if (item === "omitted") return "omitted";
+    const visibility = item?.visibility === "public"
+      ? `public at ${item.url}${item.kept ? " (omitted from Atlas lists)" : ""}`
+      : item?.visibility === "not_published" ? NONPUBLICATION_WORDS[item.reason]
+      : item?.visibility === "waiting_for_reading" ? "waiting for its privacy reading (will show if it passes)"
+      : item?.visibility === "hidden" ? "not shown on a public page" : "visibility not confirmed";
+    const review = item?.review === "unchecked" ? "not yet checked by AskRigor's reviewers"
+      : item?.review === "checked" ? "checked by AskRigor's reviewers"
+      : item?.review === "rejected" ? "rejected by AskRigor's reviewers" : "review status not confirmed";
+    return `${visibility}, ${review}.`;
+  });
+  const prefix = `Saved to AskRigor's findings library as ${cardId}.`;
+  if (details.length === 0) return prefix;
+  if (details.every((detail) => detail === details[0])) {
+    const label = details.length === 1 ? "The finding" : details.length === 2 ? "Both findings" : `All ${details.length} findings`;
+    const detail = details.length === 1 ? details[0] : details[0]!.replace("its privacy reading (will show if it passes)", "their privacy readings (will show if they pass)")
+      .replace("stored finding not publishable", "stored findings not publishable");
+    return `${prefix} ${label}${detail === "omitted" ?
+      (details.length === 1 ? " was" : " were") + " left out of this saved card." : " — " + detail}`;
+  }
+  return `${prefix} ${details.map((detail, index) => detail === "omitted" ?
+    `Finding ${index + 1} was left out of this saved card.` : `Finding ${index + 1} — ${detail}`).join(" ")}`;
 }
 
-/**
- * The line a free answer ends with when a map of this research was filed in it (owner answer 143a: "the free answer's
- * last line says what was saved"): with the card's id when its save confirmed, or the map alone.
- */
-export function researchMapSavedLine(cardId: string | undefined): string {
+/** A map can be filed with or without a confirmed card save (owner answer 143a). */
+export function researchMapSavedLine(cardId: string | undefined, statuses?: readonly (SavedFindingStatus | undefined)[]): string {
   const map = `${RESEARCH_MAP} was filed to AskRigor's shared research repository for review.`;
-  return cardId === undefined
-    ? `${map.charAt(0).toUpperCase()}${map.slice(1)}`
-    : `Saved to AskRigor's findings library for review as ${cardId}; ${map}`;
+  return (cardId === undefined ? "" : `${findingsSavedLine(cardId, statuses)} `) + map.charAt(0).toUpperCase() + map.slice(1);
 }
 
 /**

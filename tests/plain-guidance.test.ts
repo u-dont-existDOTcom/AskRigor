@@ -1,6 +1,5 @@
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
-// word (main-texts.json holds them, computed on main 578cc6fd by tests/fixtures/plain-guidance/cases.ts; its two HRP
-// page counts follow HRP 20.6.55, which has 19 pages where 20.6.54 had 18); where it holds,
+// word (main-texts.json holds them, from main 578cc6fd plus W55's three source-reading additions and the two HRP 20.6.58 page-count changes); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
 // of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
@@ -257,8 +256,7 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Three valid questions, with targets just inside and just outside the original delivery boundary. The lengths
-    // follow the size of HRP's core: 725 and 767 with HRP 20.6.54, 1754 and 1796 with 20.6.55 (the funding rule).
+    // Targets just inside and just outside the delivery boundary for the 38,965-byte funding core.
     for (const [targetLength, status] of [[1754, "here"], [1796, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
@@ -414,6 +412,8 @@ describe("where the switch holds", () => {
   it("(e) first inspect describes the active full protocol and the scope of the final check", async () => {
     for (const text of [fullProtocol.FULL_PROTOCOL_INSPECT_PLAIN, fullProtocol.FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN]) {
       expect(text).toContain("Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action first");
+      expect(text).toContain("in parentheses right after its name or citation, at its first use as evidence");
+      expect(text).toContain('add "unseen by AskRigor" to the note');
       for (const order of ORDERS) expect(text, order).not.toContain(order);
     }
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
@@ -460,6 +460,37 @@ describe("where the switch holds", () => {
       const result = await call("manage_research_access", { action: "inspect", tool_list_version: STALE }, null);
       expect(result.isError).toBe(true);
       expect(texts(result)[0]).toContain(toolListCurrency.toolListNotice(STALE, CURRENT, mode === "on"));
+    }
+  });
+
+  it("delivers sense-check guidance once in either client view without obscuring paid-private consent", async () => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    const { call } = await server();
+    const start = "The sense check uses readers you run.";
+    const request = { action: "inspect", tool_list_version: CURRENT };
+    for (const subject of [PERSON, PAID]) {
+      for (const chatGpt of [false, true]) {
+        const result = await call("manage_research_access", request, subject, chatGpt);
+        const text = texts(result).join("\n");
+        const structured = JSON.stringify(result.structuredContent);
+        expect(texts(result)[0]).not.toContain(start);
+        expect(result.structuredContent?.next_step ?? "").not.toContain(start);
+        expect(result.structuredContent?.sense_check).toMatchObject({
+          instruction: expect.stringContaining(start), first_reader: expect.any(String),
+          second_reader: expect.any(String), repair_reader: expect.any(String),
+        });
+        expect((chatGpt ? structured : text).split(start)).toHaveLength(2);
+        expect(texts(result)[0]).toContain("Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.");
+        expect(Buffer.byteLength(text, "utf8")).toBeLessThan(40_000);
+        if (subject === PAID) {
+          expect(texts(result)[0]).toContain(PAID_PRIVATE_W45);
+          expect(result.structuredContent?.next_step).toContain(PAID_PRIVATE_W45);
+          expect(structured).toContain("only if the person has authorized that provider");
+        } else {
+          expect(text).not.toContain(PAID_PRIVATE_W45);
+        }
+      }
     }
   });
 

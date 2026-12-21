@@ -4,12 +4,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { coreSectionNames, getProtocolManifest, loadProtocolSectionSnapshot, protocolNamedElements, protocolSections } from "@askrigor/protocol";
+import { coreSectionNames, loadProtocolSectionSnapshot, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
   undoBookReviewsUniversal, undoOwnerQuestion109Hrp, undoOwnerQuestion109Universal, undoOwnerQuestion125Hrp,
   undoOwnerQuestions103And104Hrp, undoMobileNoticeUniversal, undoReadDepth,
 } from "./helpers/undo-read-depth.js";
+import { expectCurrentProtocol } from "./helpers/current-protocol.js";
+
 import { withoutIndentation } from "./helpers/core-layout.js";
 
 // Independent of the recorded edit fixtures: owner question 109's approved wording, word for word.
@@ -179,10 +181,6 @@ const load = async (protocol: "hrp" | "universal") =>
 // The state before this layer, from the current files.
 const undo109 = async (protocol: "hrp" | "universal") =>
   (protocol === "hrp" ? undoOwnerQuestion109Hrp : undoOwnerQuestion109Universal)(await loadCurrent(protocol));
-const CURRENT = {
-  hrp: { version: "20.6.55", revisionDate: "2026-12-05", sha256: "5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5" },
-  universal: { version: "20.5.48", revisionDate: "2026-12-02", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" },
-} as const;
 interface Edits {
   from: { version: string; sha256: string }; to: { version: string; sha256: string };
   edits: Array<[string, string]>;
@@ -314,11 +312,7 @@ describe('owner-approved question 109: "109a 110a 111a" (2026-10-17), with 113, 
     await expect((protocol === "hrp" ? undoOwnerQuestions103And104Hrp : undoMobileNoticeUniversal)(await loadCurrent(protocol))).resolves.toBe(beforePrevious);
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8"))[protocol] as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(protocol), protocol))).toBe(readDepth.from.sha256);
-    await expect(getProtocolManifest(protocol)).resolves.toEqual({
-      name: protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions",
-      version: CURRENT[protocol].version, revisionDate: CURRENT[protocol].revisionDate, sha256: CURRENT[protocol].sha256,
-    });
-    expect(hash(await loadCurrent(protocol))).toBe(CURRENT[protocol].sha256);
+    await expectCurrentProtocol(protocol, await loadCurrent(protocol));
   });
 
   it("keeps question 113's approved acquisition and outage texts word for word in place", async () => {

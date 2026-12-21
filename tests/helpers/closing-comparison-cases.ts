@@ -152,3 +152,25 @@ export function comparable(result: Record<string, unknown>): Record<string, unkn
   return carried !== null && typeof carried === "object" && "turn" in carried
     ? { ...rest, carried: { ...carried, turn: "(the turn's random id)" } } : rest;
 }
+
+
+// 16 Dec (P281 result-guidance fix): the historical switch-off fixture stays untouched. Expect only the explicitly
+// approved lead-search sentence change and the corresponding digest of each changed note; compare every other field.
+const OLD_LEAD_SEARCH_END = "then pass those searches as public_copy_search and any public copy found as candidate_urls.";
+const NEW_LEAD_SEARCH_END = "then pass the searches you actually ran as public_copy_search and any public copy found as candidate_urls.";
+export function leadSearchWordingChanges(notes: readonly string[]) {
+  return notes.filter((note) => note.includes("A lead receipt needs the public-copy search recorded:") &&
+    note.endsWith(OLD_LEAD_SEARCH_END)).map((before) => {
+    const after = before.replace(OLD_LEAD_SEARCH_END, NEW_LEAD_SEARCH_END);
+    return { before, after, beforeDigest: sha256(before).slice(0, 12), afterDigest: sha256(after).slice(0, 12) };
+  });
+}
+export function expectedLeadSearchWording(result: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(result.notes)) return result;
+  const changes = leadSearchWordingChanges(result.notes as string[]);
+  if (changes.length === 0) return result;
+  const notes = result.notes.map((note) => changes.find(({ before }) => note === before)?.after ?? note);
+  const carried = result.carried as { turn_notes?: string[] } | undefined;
+  return { ...result, notes, ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
+    turn_notes: carried.turn_notes.map((digest) => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
+}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
-import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
+import { laterInputNames, mergeLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 
 // A SICI-form DOI, raw and escaped: the published pattern takes only the escaped form, a later shape both (the owner
@@ -79,6 +79,19 @@ function inspectZod(input: unknown, tool: string): Map<string, z.ZodType<string>
 }
 
 describe("published MCP input patterns", () => {
+  it("keeps the complete study and review audits available through later_inputs for older MCP/Claude tool lists", () => {
+    expect(laterInputNames("validate_study_method_audit")).toContain("audit");
+    expect(laterInputNames("validate_review_method_audit")).toContain("audit");
+    const audit = { review_decision_map: { map_version: "1.0", scope: "review_synthesis" } };
+    const merged = mergeLaterInputs(
+      "validate_review_method_audit",
+      { document_handle: "doc_handle", later_inputs: { audit } },
+      new Set(["document_handle", "audit"]),
+    );
+    expect(merged.problems).toEqual([]);
+    expect(merged.input).toEqual({ document_handle: "doc_handle", audit });
+  });
+
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] as const)(
     "preserves registered Zod matching on %s without unpublishable flags",
     async (surface) => {

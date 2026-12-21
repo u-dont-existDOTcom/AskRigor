@@ -52,13 +52,12 @@ AskRigor uses this order when sources disagree:
 5. source-access contracts and adapters in `packages/contracts/` and
    `packages/sources/`, then the public MCP implementation in
    `apps/research-mcp/`;
-6. current release/reviewer evidence indexed by `docs/INDEX.md`; and
-7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
+6. current release/reviewer evidence indexed by `docs/INDEX.md`.
 
-The current canonical files identify HRP `20.6.55` (2026-12-05), SHA-256
-`5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5`,
-and Universal Instructions `20.5.48` (2026-12-02), SHA-256
-`0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654`.
+The current canonical files identify HRP `20.6.58` (2026-12-21), SHA-256
+`3f62e73d69ac74e7b29c2b91430f4e3c90b55d4fafcb172b1b6f7fc0c541b611`,
+and Universal Instructions `20.5.50` (2026-12-17), SHA-256
+`c73727b6fc842f82638a6aa034e440f3ceceecc24f7375d4f55f36712981cfa5`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently

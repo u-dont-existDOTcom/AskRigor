@@ -7,7 +7,7 @@ import { NEXT_STEP_KINDS, type NextStepKind } from "./next-step-kinds.js";
 
 /**
  * The findings ledger, stage 1 of enforcing HRP (design-v2 of 17 Nov 2026, after Codex's red team; owner answers 338a and
- * 339a). Every problem the final check reports, one of the six stops or a note, becomes a record with an id, carried
+ * 339a). Every problem the final check reports, one of the seven stops or a note, becomes a record with an id, carried
  * through the draft's edits, and a disposition: open, unresolved, fixed, withdrawn, disputed or not rechecked. "The
  * writer replied" is not "the problem was fixed": a fix or a withdrawal counts only when the next check no longer finds
  * it, and a dispute is shown to the reader with the writer's reason.
@@ -37,8 +37,8 @@ import { NEXT_STEP_KINDS, type NextStepKind } from "./next-step-kinds.js";
  *
  * Off unless ASKRIGOR_FINDINGS_LEDGER is "on", and then only for the owner's development accounts unless
  * ASKRIGOR_FINDINGS_LEDGER_ACCOUNTS is "all" (Fable's check of 17 Nov 2026). It adds a record of what the check found and never changes what the check
- * finds or stops: the six stops stay six. Holding a claim (owner answer 338a) waits for the owner's answer on how it fits
- * with the six stops, and is not built here.
+ * finds or stops: the seven stops stay seven. Holding a claim (owner answer 338a) waits for the owner's answer on how it fits
+ * with the whole-answer stops, and is not built here.
  */
 
 export const FINDINGS_LEDGER_RULES_VERSION = "2026-11-17.2";
@@ -119,7 +119,7 @@ const CHECKER_NAMES: Record<FindingChecker, string> = {
 /** What a check found, as its single admission point and its notes give it. */
 export interface ObservedFinding {
   kind?: NextStepKind;
-  /** The blocking rule, for one of the six stops; absent for a note. */
+  /** The blocking rule, for one of the seven stops; absent for a note. */
   stop?: string;
   text: string;
   rule?: CheckRule;
@@ -213,7 +213,7 @@ export type FindingsLedgerPayload = z.output<typeof payloadSchema>;
 export const checkFindingSchema = z.object({
   id: z.string(),
   kind: z.enum(NEXT_STEP_KINDS).optional(),
-  stop: z.string().optional().describe("The blocking check, for one of the six stops; absent for a note."),
+  stop: z.string().optional().describe("The blocking check, for one of the seven stops; absent for a note."),
   text: z.string().optional().describe("The check's own words, absent for a finding no longer found."),
   disposition: z.enum(FINDING_DISPOSITIONS),
   reason: z.string().optional().describe("For a disputed finding: the writer's reason, which the reader sees."),
@@ -1065,10 +1065,12 @@ export const WHAT_STOPS = Object.freeze([
   // Codex's sixth review of 17 Nov 2026, finding 2: as research-finalization-gate.ts holds it. A lower reading needs no
   // receipt (DECLARABLE_WITHOUT_RECEIPT), and the panel lists it apart, as one AskRigor's receipts don't show; a cited
   // key source needs its source_reading entry, whatever words the draft already has.
+  // Owner answer 493 1c (W55 point 5): a link no receipt ties to a source, or a ChatGPT source marker, needs its entry
+  // too (unrecorded: AskRigor has no record of it), in words short enough to keep this text under 1,600 characters.
   { rule: "read_depth", scope: "a reading in read_depth or source_reading beyond what the receipts show (partial_text " +
-    "or less needs no receipt, and the reader is told the receipts don't show it), or a cited key source without a " +
-    "later_inputs.source_reading entry giving its reading and quoting, from answer_draft, the words beside it saying so " +
-    "(the words alone don't count)" },
+    "or less needs no receipt; mark unrecorded readings 'unseen by AskRigor'), or a cited key source, unrecorded " +
+    "link or source marker without a later_inputs.source_reading entry giving its reading and quoting the draft's " +
+    "words beside it saying so (the words alone don't count)" },
   { rule: "numbers", scope: "a binary_results entry whose counts or number needed to treat or harm are wrong, or whose " +
     "quote lacks either group's figure, that number or its follow-up" },
   { rule: "harm_screen", scope: "safety_claims with no harm searched in harm_screen" },

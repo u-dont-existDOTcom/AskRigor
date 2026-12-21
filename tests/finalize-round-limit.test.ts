@@ -124,6 +124,7 @@ describe("approved full research after a limited passing check", () => {
     expect(first.status).toBe("ready_with_limits");
     expect(first.next_steps).toEqual([]);
     expect(first.full_research_next?.work).toEqual(work);
+    expect(first.full_research_next?.next_step).toContain("seven rules");
     expect(first.full_research_next?.next_step).toContain("without another check");
     expect(first.finalization_receipt).toBeUndefined();
 

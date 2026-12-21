@@ -11,10 +11,11 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const registry = JSON.parse(readFileSync(new URL("../docs/switches.json", import.meta.url), "utf8")) as {
-  switches: { id: string; who: string; setting: string | null; modes: string[] | null; next_step_due: string | null }[];
+  switches: { id: string; who: string; setting: string | null; since: string | null; modes: string[] | null;
+    next_step_due: string | null }[];
 };
 const report = (...args: string[]) => execFileSync(process.execPath, ["--import", "tsx", "scripts/switches-report.mts",
-  ...args], { cwd: ROOT, encoding: "utf8" });
+  ...args], { cwd: ROOT, encoding: "utf8", stdio: "pipe" });
 
 function withRecord(contents: string, check: (path: string) => void) {
   const dir = mkdtempSync(join(tmpdir(), "switches-report-"));
@@ -35,8 +36,17 @@ describe("the switches report", () => {
       "- **safety-limits** (`ASKRIGOR_SAFETY_LIMITS`, line 8)",
     ].join("\n"), (path) => {
       const off = report(relative(ROOT, path)).split("## Off for everyone")[1];
+      expect(off).toContain(`${relative(ROOT, path)}#deployed-settings`);
       expect(off).not.toContain("**safety-limits**");
-      expect(off).toContain("**public-dossiers** (`ASKRIGOR_PUBLIC_DOSSIERS`, line 3)");
+      expect(off).toContain("**public-dossiers** (`ASKRIGOR_PUBLIC_DOSSIERS`)");
+    });
+  });
+
+  it("does not cite an ambiguous deployed settings section", () => {
+    withRecord([
+      '<a id="deployed-settings"></a>', "", "## Deployed settings", "- `ASKRIGOR_PUBLIC_DOSSIERS=off`",
+    ].join("\n"), (path) => {
+      expect(() => report(path)).toThrow(/Ambiguous #deployed-settings/u);
     });
   });
 
@@ -65,7 +75,7 @@ describe("the switches report", () => {
       "- `ASKRIGOR_PUBLIC_DOSSIERS=off`",
     ].join("\n"), (path) => {
       const off = report(relative(ROOT, path)).split("## Off for everyone")[1]!;
-      expect(off).toContain("**public-dossiers** (`ASKRIGOR_PUBLIC_DOSSIERS`, line 3)");
+      expect(off).toContain("**public-dossiers** (`ASKRIGOR_PUBLIC_DOSSIERS`)");
       expect(off).not.toContain("No setting is verified off.");
       expect(off).not.toContain("**atlas-person-mark**");
       expect(off).toContain(`unknown for ${everyone - 2} of ${everyone} settings`);
@@ -79,9 +89,9 @@ describe("the switches report", () => {
       "- `ASKRIGOR_ATLAS_PERSON_MARK=2026-11-21T09:30:00Z`", "- `ASKRIGOR_SAFETY_LIMITS=on`",
     ].join("\n"), (path) => {
       const off = report(relative(ROOT, path)).split("## Off for everyone")[1]!;
-      expect(off).toContain("**oauth-sign-in** (`ASKRIGOR_OAUTH_ENABLED=false`, line 2)");
-      expect(off).toContain("**second-reader** (`ASKRIGOR_SECOND_READER=disabled`, line 3)");
-      expect(off).toContain("**public-user-counts** (`ASKRIGOR_PUBLIC_USER_COUNTS`, line 5)");
+      expect(off).toContain("**oauth-sign-in** (`ASKRIGOR_OAUTH_ENABLED=false`)");
+      expect(off).toContain("**second-reader** (`ASKRIGOR_SECOND_READER=disabled`)");
+      expect(off).toContain("**public-user-counts** (`ASKRIGOR_PUBLIC_USER_COUNTS`)");
       for (const id of ["gemini-final-check", "atlas-person-mark", "safety-limits"]) expect(off).not.toContain(`**${id}**`);
     });
   });
@@ -106,8 +116,9 @@ describe("the switches report", () => {
     expect([...text.matchAll(/^- \*\*([a-z0-9-]+)\*\*/gmu)].map(([, id]) => id)
       .slice(0, devOnly.length)).toEqual(devOnly.map(({ id }) => id));
     expect(text).toContain("- **research-planner** (`ASKRIGOR_RESEARCH_PLANNER`): Right after the quick answer");
-    for (const { id, next_step_due: due } of devOnly) {
+    for (const { id, since, next_step_due: due } of devOnly) {
       const section = text.split(`- **${id}**`)[1]!.split("\n- **")[0]!;
+      if (since) expect(section).toContain(`Since: ${since}.`);
       if (due === "awaiting owner date") expect(section).toContain("Next step, awaiting owner date:");
       else if (due !== null) {
         const date = new Date(`${due}T00:00:00Z`).toLocaleDateString("en-GB", {
@@ -124,7 +135,8 @@ describe("the switches report", () => {
     const old = report("docs/audits/2026-11-21-release-b-atlas-person-mark-production-release.md");
     const off = old.split("## Off for everyone")[1]!;
     expect(off).toContain("Deployment state is unknown");
+    expect(off).not.toContain("#deployed-settings");
     expect(off).not.toContain("**public-dossiers**");
-    expect(report()).toMatch(/^The newest release record: docs\/audits\/\d{4}-\d{2}-\d{2}-.+-production-release\.md\.$/mu);
+    expect(report()).toMatch(/^The newest release record: docs\/audits\/\d{4}-\d{2}-\d{2}-.+-production-release\.md(?:#deployed-settings)?\.$/mu);
   });
 });

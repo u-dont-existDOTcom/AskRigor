@@ -141,6 +141,7 @@ async function main(): Promise<void> {
     requiredEnv("ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL"),
     requiredEnv("ASKRIGOR_RESEARCH_REVIEW_DATABASE_URL"),
     requiredEnv("ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL"),
+    requiredEnv("ASKRIGOR_ERROR_LOG_MAINTAINER_DATABASE_URL"),
   );
 }
 
@@ -149,7 +150,9 @@ async function verify(
   accessUrl: string,
   reviewUrl: string,
   readerUrl: string,
+  maintainerUrl: string,
 ): Promise<void> {
+  const maintainer = new Pool({ connectionString: maintainerUrl });
   const admin = new Pool({ connectionString: adminUrl });
   const restricted = new Pool({ connectionString: accessUrl });
   const reviewRestricted = new Pool({ connectionString: reviewUrl });
@@ -507,7 +510,7 @@ async function verify(
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
     await verifyCallRecord({ admin, restricted, checks });
     await verifyResearchErrorLog({ admin, restricted, checks });
-    await verifyFullCallLogs({ admin, restricted, checks, accessUrl });
+    await verifyFullCallLogs({ admin, restricted, maintainer, checks, accessUrl });
     // The public user count (the owner's request of 20 Nov 2026): two aggregates, on the access role.
     await verifyUserCounts({ admin, restricted, checks });
     // Owner answer 303a: learn mode, a dev account's own menu choices, and the plan's lane in the call record (0035).
@@ -787,6 +790,7 @@ async function verify(
       writer.close(),
       reviewStore.close(),
       store.close(),
+      maintainer.end(),
       reviewRestricted.end(),
       restricted.end(),
       admin.end(),
@@ -875,7 +879,7 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   const optedOut = key("opted-out");
   const absent = key("absent");
   const entry = { received_at: fresh, duration_ms: 20, tool: "search_pubmed",
-    outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
+    outcome: "error", app: "unknown", route: "/mcp/lean", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
     shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" },
   } satisfies ResearchErrorLogEntry;
   const preferenceCases = [
@@ -893,6 +897,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
     await expectPermissionDenied(() => restricted.query(`SELECT search_words FROM ${table}`));
     const current = await wordsAt(fresh);
     assert(current.rows.length === 1 && current.rows[0]?.search_words === null, "ERROR_LOG_INSERT_WRONG");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE received_at = $1`, [fresh])).rows[0]?.route === "/mcp/lean",
+      "ERROR_LOG_LEAN_ROUTE_WRONG");
 
     await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
       (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at, keep_failed_searches)
@@ -924,8 +930,8 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   }
 }
 
-async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; checks: string[]; accessUrl: string }): Promise<void> {
-  const { admin, restricted, checks, accessUrl } = context;
+async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; maintainer: Pool; checks: string[]; accessUrl: string }): Promise<void> {
+  const { admin, restricted, maintainer, checks, accessUrl } = context;
   const table = SCHEMA + ".research_full_call_log";
   const store = new PostgresResearchFullCallLogStore(restricted, SCHEMA);
   const accountStore = new PostgresResearchContributorAccessStore({ connectionString: accessUrl, schema: SCHEMA });
@@ -950,7 +956,9 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
       "(account_key,status,mode,activated_at,created_at,updated_at) " +
       "VALUES ($1,'ACTIVE','PAID_PRIVATE',$3,$3,$3),($2,'ACTIVE','PAID_PRIVATE',$3,$3,$3)", [key, dev, earlier]);
     assert(!await store.record(entry(key, earlier), false), "FULL_LOG_DEFAULT_OFF");
-    assert(await store.record(entry(dev, earlier), true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert(await store.record({ ...entry(dev, earlier), route: "/mcp/lean" }, true), "FULL_LOG_DEV_DEFAULT_ON");
+    assert((await admin.query(`SELECT route FROM ${table} WHERE account_key = $1`, [dev])).rows[0]?.route === "/mcp/lean",
+      "FULL_LOG_LEAN_ROUTE_WRONG");
     assert(await service.setKeepFullCallLog(dev, false) && await count(dev) === 0, "FULL_LOG_OFF_DELETES");
     assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_EXPLICIT_OFF_OVERRIDES_DEV");
 
@@ -1004,14 +1012,23 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
     const storedText = JSON.stringify(stored);
     assert(!/synthetic-log-db-fixture|account_key|client_id|authorization|access_token/.test(storedText), "SIGN_IN_LOG_PRIVATE_FIELDS");
 
-    await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_reader')" +
-      " THEN CREATE ROLE askrigor_error_log_reader NOLOGIN; END IF; END $$");
-    await admin.query("GRANT USAGE ON SCHEMA " + SCHEMA + " TO askrigor_error_log_reader");
-    await admin.query("GRANT SELECT ON " + table + ", " + errorTable + " TO askrigor_error_log_reader");
-    const reader = await admin.connect();
+    const reader = await maintainer.connect();
     try {
+      assert((await reader.query("SELECT current_user AS name")).rows[0]?.name === "askrigor_error_log_maintainer",
+        "ACTUAL_MAINTAINER_LOGIN");
+      assert((await reader.query("SHOW default_transaction_read_only")).rows[0]?.default_transaction_read_only === "on",
+        "MAINTAINER_READ_ONLY_DEFAULT");
       await reader.query("BEGIN READ ONLY");
-      await reader.query("SET LOCAL ROLE askrigor_error_log_reader");
+      // Exercise all four inherited migration-0055 functions on the same login. The existing
+      // test data below exercises the error and full-call readers through their real CLI formatter.
+      const reference = key.slice(0, 12);
+      await reader.query(`SELECT * FROM ${SCHEMA}.resolve_research_record_account($1)`, [reference]);
+      const record = await reader.query(`SELECT ${SCHEMA}.list_research_record($1) AS record`, [key]);
+      assert(Array.isArray(record.rows[0]?.record.groups), "MAINTAINER_RECORD_LIST");
+      await reader.query(`SELECT * FROM ${SCHEMA}.read_research_record_steps($1,'all',NULL,NULL,NULL,NULL,10,0,NULL,false)`, [key]);
+      const hints = await reader.query(`SELECT * FROM ${SCHEMA}.research_record_hint_counts($1,$2,$3)`,
+        [key, earlier, new Date(Date.parse(devRow.received_at) + 1_000)]);
+      assert(hints.rowCount === 5, "MAINTAINER_RECORD_HINTS");
       const printed: string[] = [];
       const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
       await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
@@ -1034,6 +1051,21 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
         (line) => printed.push(line));
       assert(isDeepStrictEqual(printed, [capMessage]), "FULL_LOG_READER_CAP_NOTICE_WITHOUT_DISPLAYED_ROWS");
       await reader.query("COMMIT");
+      // Default read-only alone is insufficient: ask for a read-write transaction and prove
+      // the login lacks table writes, raw record access, record erasure and SET ROLE.
+      for (const sql of [
+        `UPDATE ${errorTable} SET duration_ms = 1 WHERE false`,
+        `DELETE FROM ${table} WHERE false`,
+        `SELECT * FROM ${SCHEMA}.research_record_steps LIMIT 0`,
+        `SELECT * FROM ${SCHEMA}.research_use_accounts LIMIT 0`,
+        `SELECT ${SCHEMA}.delete_research_record('invalid','all',NULL)`,
+        "SET ROLE askrigor_error_log_reader",
+      ]) {
+        await reader.query("BEGIN READ WRITE");
+        try { await expectPermissionDenied(() => reader.query(sql)); }
+        finally { await reader.query("ROLLBACK"); }
+      }
+      checks.push("maintainer_real_login_reconciles_error_full_call_and_four_record_reads_without_writes");
     } finally { reader.release(); }
 
     await service.revoke(subject);
@@ -1076,7 +1108,8 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const entry = { accountKey, receivedAt: at, tool: "manage_research_access", action: "inspect",
     route: "/mcp" as const, chatgpt: true, outcome: "answered" as const, code: null, durationMs: 400 };
   await record.record(entry);
-  await record.record({ ...entry, accountKey: otherKey });
+  await record.record({ ...entry, accountKey: otherKey, route: "/mcp/lean" });
+  assert((await record.list(otherKey, at))[0]?.route === "/mcp/lean", "CALL_RECORD_LEAN_ROUTE_WRONG");
   const snapshot = async () => JSON.stringify({
     rows: (await admin.query(`SELECT * FROM ${SCHEMA}.research_call_record ORDER BY account_key, received_at`)).rows,
     table: (await admin.query(`SELECT c.oid, c.relfilenode, c.relacl, a.attname, a.atttypid, a.attnotnull
@@ -3008,12 +3041,12 @@ const ATLAS_CANONICAL_TABLES = [
   "atlas_finding_link_withdrawals", "atlas_finding_changes", "atlas_source_checks", "atlas_redactions",
 ] as const;
 const ATLAS_REVIEW_FUNCTIONS = [
-  "decide_atlas_card_item", "forget_atlas_cards", "inspect_atlas_cards", "inspect_atlas_finding_intents",
+  "decide_atlas_card_item_with_role", "forget_atlas_cards", "inspect_atlas_cards_with_role", "inspect_atlas_finding_intents",
   "record_atlas_finding_intent",
 ] as const;
 // Decision 171, section 4B: migration 0021's six functions for the Atlas publications.
 const ATLAS_PUBLICATION_FUNCTIONS = [
-  "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
+  "atlas_published_positions", "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
   "publish_atlas_findings", "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic", "withdraw_atlas_publications",
 ] as const;
 // Decision 171, section 4E: migration 0022's tables, and the functions each role is granted.
@@ -3301,11 +3334,14 @@ export async function verifyAtlasMigrations(context: { adminUrl: string; schema:
         sources: [atlasSource("10.0000/synthetic-velmor-upgrade", "2026-10-22T10:00:00.000Z")],
       }));
       const decided = await upgradeReview.decide({
+        reviewerRole: "primary",
         cardNumber: 8001, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: atlasCardSha256(8001),
         ownerReason: null, decidedAt: "2026-10-22T10:30:00.000Z",
         intent: { intentId: deterministicUuid(`atlas-upgrade-intent:${upgrade}`), ...prepared },
         recheckedPublicNumber: null,
       });
+      assert(decided.reviewerRole === "primary" &&
+        (await upgradeReview.inspectCards([8001]))[0]?.reviewerRole === "primary", "ATLAS_REVIEWER_NOT_STORED");
       const promoted = await upgradeRunner.promoteAccepted();
       assert(
         decided.publicNumber === "F-1001" && promoted.failed.length === 0 && promoted.result.status === "promoted" &&
@@ -3395,6 +3431,11 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
            '[]'::jsonb, '["full_text_audit"]'::jsonb, '[]'::jsonb, '2026-10-22', $3::jsonb, NULL, NULL, false)`,
         [versionId, findingId, JSON.stringify(ATLAS_MADE_WITH)],
       );
+      // A decision predating reviewer attribution must remain unattributed, including on replay.
+      await client.query(
+        `SELECT * FROM ${schema}.decide_atlas_card_item(8999, 'finding', 1, 'rejected', $1, 'Legacy decision.',
+           $2::timestamptz, NULL, NULL, NULL, NULL)`, [atlasCardSha256(8999), tick()],
+      );
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");
@@ -3421,6 +3462,13 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         const state = await reader.readAtlasState({ publicNumbers: [publicNumber] });
         return state.findings.find((finding) => finding.publicNumber === publicNumber)!.versions.map(({ content }) => content);
       };
+      const [legacy] = await review.inspectCards([8999]);
+      const replay = await review.decide({
+        reviewerRole: "primary", cardNumber: 8999, itemKind: "finding", itemNumber: 1, decision: "rejected",
+        cardSha256: atlasCardSha256(8999), ownerReason: "Legacy decision.", decidedAt: tick(),
+        intent: null, recheckedPublicNumber: null,
+      });
+      assert(legacy?.reviewerRole === null && replay.reviewerRole === null, "ATLAS_LEGACY_REVIEWER_INVENTED");
       const [phase2] = await contentOf("F-1001");
       assert(
         migrations === (await migrationsInForce()).length && phase2 !== undefined &&
@@ -3433,6 +3481,7 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
       const decide = async (cardNumber: number, payload: unknown) => {
         const prepared = prepareAtlasFindingIntent(payload);
         const decided = await review.decide({
+          reviewerRole: "primary",
           cardNumber, itemKind: "finding", itemNumber: 1, decision: "accepted", cardSha256: atlasCardSha256(cardNumber),
           ownerReason: null, decidedAt: tick(),
           intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:${cardNumber}`), ...prepared },
@@ -3779,6 +3828,7 @@ export async function verifyAtlasCardFields(context: { adminUrl: string; schema:
         researchCheckedOn: "2026-11-05", madeWith: ATLAS_MADE_WITH,
       });
       await review.decide({
+        reviewerRole: "primary",
         cardNumber: 9005, itemKind: "finding", itemNumber: 1, decision: "rechecked", cardSha256: atlasCardSha256(9005),
         ownerReason: null, decidedAt: tick(),
         intent: { intentId: deterministicUuid(`card-fields-intent:${schema}:9005`), ...recheck },
@@ -4517,6 +4567,119 @@ export async function verifyAtlasPublications(context: {
       "UPDATE atlas_publications SET state = 'unreviewed'",
     )));
     checks.push("atlas_publications_reach_the_review_role_only_through_its_functions_and_the_reader_reads_them");
+
+    const legacy = (await admin.query<{ public_number: string }>(
+      `SELECT public_number FROM ${schema}.atlas_card_decisions
+       WHERE card_number = 9006 AND item_kind = 'finding' AND item_number = 1
+         AND decision = 'accepted' AND publication_sha256 IS NULL`,
+    )).rows[0];
+    assert(legacy !== undefined, "ATLAS_LEGACY_DECISION_MISSING");
+    const legacyDigest = atlasHex("synthetic-publication-content:9006");
+    const [prior] = await store.publish({ cardNumber: 79506, cardSha256: legacyDigest,
+      findings: [draft(1)], publishedAt: tick(), revive: false });
+    const legacyInput = { cardNumber: 9006, cardSha256: legacyDigest, revive: false, publishedAt: tick(),
+      findings: [draft(1, { state: "accepted", atlasNumber: legacy.public_number,
+        shownBy: "owner_action", reviewedDuplicate: true })] };
+    const [stale] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasHex("wrong inspection") });
+    assert(stale?.outcome === "existing" && stale.state === "unreviewed", "ATLAS_LEGACY_STALE_ADOPTION");
+    const [matched] = await store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006) });
+    assert(matched?.outcome === "reviewed_duplicate" && matched.publicationNumber === prior?.publicationNumber &&
+      matched.cardNumber === 9006, "ATLAS_LEGACY_ADOPTION_FAILED");
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
+    checks.push("atlas_legacy_decision_requires_matching_inspection_without_a_publication_digest");
+
+    // Keep the ordinary insert invisible until the review connection waits on its unique key.
+    const winner = await admin.connect();
+    let committed = false;
+    try {
+      await winner.query("BEGIN");
+      const inserted = await winner.query<{ publication_number: string }>(
+        `SELECT publication_number FROM ${schema}.publish_atlas_findings(79506, $1, $2::jsonb, $3, false)`,
+        [legacyDigest, JSON.stringify([draft(1)]), tick()]);
+      const pending = store.publish({ ...legacyInput, inspectedCardSha256: atlasCardSha256(9006), publishedAt: tick() });
+      // Attach the rejection handler before polling, including if the second connection fails early.
+      const result = Promise.allSettled([pending]);
+      let blocked = false;
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const waiting = await winner.query(
+          "SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))");
+        if (waiting.rowCount) { blocked = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      await winner.query("COMMIT");
+      committed = true;
+      const [settled] = await result;
+      if (settled.status === "rejected") throw settled.reason;
+      const [raced] = settled.value;
+      assert(blocked && raced?.outcome === "reviewed_duplicate" && raced.cardNumber === 9006 &&
+        raced.publicationNumber === inserted.rows[0]?.publication_number, "ATLAS_CONCURRENT_ADOPTION_FAILED");
+      checks.push("atlas_concurrent_insert_preserves_the_winning_number_and_applies_review");
+    } finally {
+      if (!committed) await winner.query("ROLLBACK").catch(() => undefined);
+      winner.release();
+    }
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 = $1`, [legacyDigest]);
+
+    // Use an actual accepted synthetic decision from verifyAtlasStorage, not a fabricated checked label.
+    const reviewed = (await admin.query<{ card_number: number; item_number: number; public_number: string }>(
+      `SELECT decision.card_number, decision.item_number, decision.public_number
+       FROM ${schema}.atlas_card_decisions decision
+       WHERE decision.item_kind = 'finding' AND decision.decision = 'accepted'
+         AND decision.public_number IS NOT NULL AND decision.publication_sha256 IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM ${schema}.atlas_publications publication
+           WHERE publication.card_number = decision.card_number AND publication.finding_number = decision.item_number)
+       ORDER BY decision.card_number, decision.item_number LIMIT 1`,
+    )).rows[0];
+    assert(reviewed !== undefined, "ATLAS_DEVELOPER_REVIEW_FIXTURE_MISSING");
+    const ordinaryCard = 79501;
+    const duplicateDigest = atlasHex(`synthetic-publication-content:${reviewed.card_number}`);
+    const position = reviewed.item_number;
+    const [ordinary] = await store.publish({ cardNumber: ordinaryCard, cardSha256: duplicateDigest,
+      findings: [draft(position, { shownBy: "automatic_showing" })], publishedAt: tick(), revive: false });
+    const reviewedInput = {
+      cardNumber: reviewed.card_number, cardSha256: duplicateDigest, revive: false,
+      inspectedCardSha256: atlasCardSha256(reviewed.card_number),
+      findings: [draft(position, { state: "accepted", atlasNumber: reviewed.public_number,
+        shownBy: "owner_action", reviewedDuplicate: true })], publishedAt: tick(),
+    };
+    await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
+      "SELECT * FROM publish_atlas_findings($1, $2, $3::jsonb, $4, true)",
+      [reviewed.card_number, duplicateDigest, JSON.stringify(reviewedInput.findings), tick()],
+    )), "ATLAS_PUBLICATION_INPUT_INVALID");
+    await expectMessage(() => asRole("askrigor_research_review", (client) => client.query(
+      "SELECT * FROM atlas_published_positions(array_fill($1::text, ARRAY[101]))", [duplicateDigest],
+    )), "ATLAS_PUBLICATION_INPUT_INVALID");
+    assert((await store.publishedPositions(Array(100).fill(duplicateDigest))).length === 1,
+      "ATLAS_PUBLICATION_POSITIONS_LIMIT_REJECTED");
+    checks.push("atlas_rejects_review_with_revival_and_more_than_100_digests");
+    const [unrecorded] = await store.publish({ ...reviewedInput, cardNumber: 79502 });
+    assert(unrecorded?.outcome === "existing" && unrecorded.state === "unreviewed" &&
+      unrecorded.cardNumber === ordinaryCard, "ATLAS_UNRECORDED_REVIEW_CHANGED_DUPLICATE");
+    const unrelatedDigest = atlasHex("content from another card");
+    await store.publish({ cardNumber: 79503, cardSha256: unrelatedDigest, findings: [draft(position)],
+      publishedAt: tick(), revive: false });
+    const [otherContent] = await store.publish({ ...reviewedInput, cardSha256: unrelatedDigest });
+    assert(otherContent?.outcome === "existing" && otherContent.cardNumber === 79503 &&
+      otherContent.state === "unreviewed", "ATLAS_MISMATCHED_CONTENT_ADOPTED_DUPLICATE");
+    checks.push("atlas_a_valid_inspection_cannot_adopt_different_content");
+    const [adopted] = await store.publish({ ...reviewedInput, inspectedCardSha256: atlasHex("later occurrence") });
+    checks.push("atlas_signed_digest_survives_a_changed_inspection");
+    assert(adopted?.outcome === "reviewed_duplicate" && adopted.state === "accepted" &&
+      adopted.publicationNumber === ordinary?.publicationNumber && adopted.cardNumber === reviewed.card_number &&
+      adopted.atlasNumber === reviewed.public_number && adopted.publishedAt === ordinary.publishedAt,
+    "ATLAS_REVIEWED_DUPLICATE_DID_NOT_PRESERVE_PUBLICATION");
+    const positions = await store.publishedPositions([duplicateDigest, atlasHex("unpublished-duplicate")]);
+    assert(positions.length === 1 && positions[0]?.cardSha256 === duplicateDigest &&
+      positions[0].findingNumber === position, "ATLAS_ADOPTED_POSITION_MISSING");
+    const [adoptedReplay] = await store.publish(reviewedInput);
+    assert(adoptedReplay?.outcome === "existing" && adoptedReplay.cardNumber === reviewed.card_number,
+      "ATLAS_REVIEWED_DUPLICATE_NOT_IDEMPOTENT");
+    assert((await store.decide({ cardNumber: ordinaryCard, findingNumber: position, state: "rejected",
+      atlasNumber: null, decidedAt: tick() })).length === 0, "ATLAS_ORDINARY_CARD_CHANGED_REVIEWED_DUPLICATE");
+    // Remove only this isolated acceptance fixture before the existing page/participation checks.
+    await admin.query(`DELETE FROM ${schema}.atlas_publications WHERE card_sha256 IN ($1, $2)`,
+      [duplicateDigest, unrelatedDigest]);
+    checks.push("atlas_identical_publication_is_adopted_only_by_a_recorded_supervisor_decision");
   } finally {
     await Promise.allSettled([store.close(), admin.end()]);
   }
@@ -5507,11 +5670,14 @@ export async function verifyAtlasStorage(context: {
   ) => {
     const prepared = payload === null ? null : prepareAtlasFindingIntent(payload);
     return review.decide({
+      reviewerRole: "primary",
       cardNumber: card,
       itemKind,
       itemNumber,
       decision,
       cardSha256: atlasCardSha256(card),
+      // Card 9006 models a decision stored before 0060 added the nullable digest.
+      ...(decision === "accepted" && card !== 9006 ? { publicationSha256: atlasHex(`synthetic-publication-content:${card}`) } : {}),
       ownerReason: options.reason ?? null,
       decidedAt: tick(),
       intent: prepared === null ? null : { intentId: nextIntentId(), ...prepared },
@@ -6123,13 +6289,18 @@ export async function verifyAtlasStorage(context: {
     );
     const now = tick();
     await asRole("askrigor_research_review", async (client) => {
-      await client.query("SELECT * FROM inspect_atlas_cards(ARRAY[9002])");
+      await client.query("SELECT * FROM inspect_atlas_cards_with_role(ARRAY[9002])");
       await client.query("SELECT * FROM inspect_atlas_finding_intents(NULL)");
       await client.query(
-        `SELECT * FROM decide_atlas_card_item(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-           NULL, NULL, NULL, NULL)`,
+        `SELECT * FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
+           NULL, NULL, NULL, NULL, 'findings_only', NULL)`,
         [atlasCardSha256(9010), now],
       );
+      const replay = await client.query(
+        `SELECT reviewer_role FROM decide_atlas_card_item_with_role(9010, 'finding', 1, 'rejected', $1,
+           'A role check.', $2::timestamptz, NULL, NULL, NULL, NULL, 'primary', NULL)`, [atlasCardSha256(9010), now],
+      );
+      assert(replay.rows[0]?.reviewer_role === "findings_only", "ATLAS_REPLAY_CHANGED_REVIEWER");
       await client.query("SELECT * FROM forget_atlas_cards(ARRAY[9010], $1::timestamptz)", [now]);
     });
     // Owner answer 229a (migration 0025): the review role sets, moves and removes placements and lists them; a
@@ -6254,8 +6425,8 @@ export async function verifyAtlasStorage(context: {
       "ATLAS_READER_STATE_MISMATCH",
     );
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(
-      `SELECT * FROM decide_atlas_card_item(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
-         NULL, NULL, NULL, NULL)`,
+      `SELECT * FROM decide_atlas_card_item_with_role(9011, 'finding', 1, 'rejected', $1, 'A role check.', $2::timestamptz,
+         NULL, NULL, NULL, NULL, 'primary', NULL)`,
       [atlasCardSha256(9011), now],
     )));
     await expectPermissionDenied(() => asRole("askrigor_reader", (client) => client.query(

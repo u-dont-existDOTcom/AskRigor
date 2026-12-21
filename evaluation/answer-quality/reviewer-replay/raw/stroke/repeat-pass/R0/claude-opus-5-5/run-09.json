@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "repeat-pass",
+  "arm": "R0",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "8f13c4be5d97cb4a57711edfe506d9fc9c3dfe2c7106b289a5d075e19188d982",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:21:20.056Z",
+  "wall_ms": 14768,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Short answer: on average, yes, but not enough to tell which type someone is having.** Some symptoms are more common with a bleed, but the two types overlap so much that symptoms can't identify the type in one person. Only a brain scan (CT or MRI) can. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\n\n**Symptoms both types share** (sudden onset):\n- weakness or numbness of the face, arm or leg, usually on one side\n- facial droop\n- trouble speaking or understanding speech\n- loss of vision in one or both eyes\n- dizziness, loss of balance or trouble walking\n\n**Symptoms more common with a bleed (hemorrhagic stroke):**\n- coma or reduced consciousness\n- neck stiffness\n- seizures\n- vomiting\n- sudden, severe headache\n\nThe likelihood ratios for these come from the review described below.\n\n**The two types.** An **ischemic stroke** (about 85% of strokes) happens when a clot blocks an artery supplying the brain. A **hemorrhagic stroke** (about 15%) happens when a blood vessel in or around the brain bursts. Both damage the same brain areas, so both cause the shared symptoms above.\n\n**What the studies show.** A systematic review pooled 19 prospective studies with 6,438 patients, 24% of whom had a hemorrhage ([Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor). I haven't confirmed who funded it. A likelihood ratio above 1 makes a bleed more likely, and one below 1 makes it less likely.\n\nFindings that made a bleed more likely:\n- coma (likelihood ratio 6.2)\n- neck stiffness (5.0)\n- seizures accompanying the neurologic deficit (4.7)\n- diastolic blood pressure above 110 mm Hg (4.3)\n- vomiting (3.0)\n- headache (2.9)\n\nFindings that made a bleed less likely:\n- a bruit (a whooshing sound) over the neck arteries (0.12)\n- a previous transient ischemic attack (0.34)\n\nThe review also tested the Siriraj score, a bedside score built from several of these findings. A score above 1 raised the probability of hemorrhage and one below −1 lowered it. But 20% of patients scored in between, where the score did not help.\n\nMany patients had none of these findings. The review concluded that no finding or combination of findings is diagnostic in every patient, so certainty requires imaging. Headache, vomiting, reduced consciousness and seizures also occur in ischemic strokes, and many bleeds present without them.\n\nOne limit: the review pooled studies published up to 2010 of adults already known to have had a stroke. Its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\n\nAskRigor read 1 study in full and checked its methods.\n\nRun details: protocols HRP 20.6.54 and Universal 20.5.48. The server build was unavailable, and the surface did not provide a model or reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 13719,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.035265599999999994
+  },
+  "stderr_tail": ""
+}

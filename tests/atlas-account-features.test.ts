@@ -145,6 +145,19 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
 }
 
 describe("Your AskRigor features on the account page", () => {
+  it("keeps a developer account's findings in the private review queue in the research-access row", async () => {
+    const { f, service } = await atlas({ dev: [SUBJECT] });
+    await service.acceptFreeContributor(SUBJECT, agreement());
+    const session = await f.signIn();
+    const { response, body } = await f.get("/atlas/account", session);
+    expect(response.status).toBe(200);
+    expect(featureOf(body, "research-access").whoPays).toContain(
+      "your developer findings stay in the private review queue until a supervisor accepts or edits them.");
+    expect(featureOf(body, "research-access").whoPays).not.toContain("your findings cards are published in the Atlas");
+    expect(featureOf(body, "findings-cards").forYou).toContain(
+      "Your developer findings stay in the private review queue until a supervisor accepts or edits them.");
+  });
+
   it("lists a free contributor's features, each on or off with who pays and its limit, to them alone", async () => {
     const { f, service, reads } = await atlas();
     await service.acceptFreeContributor(SUBJECT, agreement());
