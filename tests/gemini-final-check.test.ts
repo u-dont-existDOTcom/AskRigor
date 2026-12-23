@@ -245,7 +245,8 @@ describe("Gemini's two read-only final checks", () => {
       { protocol: "hrp", section: "AIPerformanceClaims", status: "missing" },
       { protocol: "universal", section: "ValidationPhaseRules", status: "missing" },
       { protocol: "hrp", section: "NullEvidenceClassification", status: "missing" },
-      { protocol: "hrp", section: "CoreAcuteSafety", status: "missing" },
+      { protocol: "hrp", section: "CoreHierarchy", status: "missing" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
       { protocol: "universal", section: "HealthScope", status: "missing" },
       { protocol: "universal", section: "SafetyEvidenceClassification", status: "missing" },
     ]) } });

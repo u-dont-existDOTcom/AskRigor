@@ -29,3 +29,33 @@ The subsequent blinded singleton screen favored the unchanged canonical `Decisio
 Independent review reproduced three narrow integration defects: the directory filtered globally duplicated rule names before qualifying them; direct joint aliases outside the original three did not remind clients to load the other protocol; and an exact disclosure rule could be marked late solely because acquisition preceded it. Scope the directory's duplicate check to parent/name for qualified entries while preserving legacy bare-name behavior; derive reminders from the actual declaration dependencies; and apply workflow timing only to whole workflows or the operational leaves that call for those steps. No canonical XML, tag dependency, routing guide, or stronger final-blocking change.
 
 The exact source tree passed typecheck and the focused seven-file test set (135 distinct tests passed across runs, including both duplicated canonical HRP rules, joint/direct receipt parity, and signed disclosure-versus-operational timing). The first six-file sweep passed 121/122; one previously existing server test exceeded the default 10-second timeout at 10.26s. The server file and protocol-sections suite rerun with a 30-second timeout passed 33/33; the five other first-sweep files all passed. These are integration checks, not model-efficacy evidence. The frozen v3 benchmark source remains separate from these repairs.
+
+
+## 23 December health-screening decision and index measurement
+
+The owner chose the whole twelve-rule `CoreHierarchy` and every condition in `SafetyAndScopeGate` by default for health declarations on the development path. These are stable canonical section names; the rule directory and other selections remain individual. The two whole sections are the narrow deliberate exception to bare-parent refusal. Health dependencies include `@health`, `@clinical-workup`, `@clinical` / `@intervention`, `@absence` / `@safe`, and `@serious-harms`. `@environment` already selected an acute/environmental screen, and `@precaution` is specifically biomedical care or exposure precaution, so both also receive the complete screening lists. Nonclinical physical risk and generic decisions do not. Exact signed receipt coverage checks the whole canonical spans rather than just the individual trigger selected by the reader.
+
+Measured on 23 December using canonical ranges and each joint plan, unique rule bytes excluding inserted separators, startup, index, guide, and transport overhead. Same canonical XML, main `cd1f6f5e8`, reviewed draft `c36b65bcb`, and fixed candidate. A dash means the tag was not defined in that version. This is delivery-size evidence, not an answer-quality comparison.
+
+| Declaration | Main before atomic draft (bytes) | Reviewed atomic draft (bytes) | With whole screening (bytes) |
+|---|---:|---:|---:|
+| `@health` | 20,649 | 2,697 | 12,434 |
+| `@decision` | 950 | 1,259 | 1,259 |
+| `@precaution` | 1,023 | 1,250 | 11,083 |
+| `@clinical-workup` | — | 9,430 | 16,929 |
+| `@clinical` | 33,845 | 14,709 | 21,922 |
+| `@environment` | — | 2,053 | 11,297 |
+| `@physical-risk` | — | 1,383 | 1,383 |
+| `@absence` | 27,417 | 7,435 | 17,172 |
+| `@serious-harms` | — | 3,527 | 13,264 |
+| `@rates` | 474 | 474 | 474 |
+| `@counts` | 808 | 808 | 808 |
+| `@ai` | 643 | 643 | 643 |
+| `@validation` | 5,423 | 3,760 | 3,760 |
+| `@calculate` | 310 | 310 | 310 |
+| `@safe` | 27,417 | 7,435 | 17,172 |
+| `@intervention` | — | 14,709 | 21,922 |
+
+The two screening sections total 9,833 bytes (2,599 and 7,234). The `@health` selection remains smaller than main, 12,434 versus 20,649 bytes. The development index itself no longer duplicates the rule directory: HRP 82 entries / 30,133 JSON bytes becomes 62 / 25,178; Universal 232 / 67,651 becomes 40 / 16,250 (56,356 fewer index bytes in total). These are the index list sizes, not full-session totals.
+
+The exact name/parent/byte digest fixture pins all 212 aliases and all unaddressed fragments of their 21 parent sections; additions to the twelve-rule core or eight-condition triage inventory fail closed. The owner approved the screening inventory as default, so planted urgent-trigger model evaluations are not a condition of this correction. They would still be needed for a later proposal to narrow the screen, and the fresh blinded practical-comparison and semantic-routing audit boxes above stay unticked. No live model calls or setting changes.

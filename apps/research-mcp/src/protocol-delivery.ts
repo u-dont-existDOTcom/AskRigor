@@ -11,31 +11,35 @@ const INITIAL: Record<ProtocolName, readonly string[]> = {
   hrp: ["NotFlatMerge"],
 };
 
+// The health screening lists are deliberately indivisible: the reader needs
+// the whole list to notice a trigger, rather than recognizing it before choosing
+// a rule. Stable canonical parent names are independent of rank and wording.
+const HEALTH_SCREENING = ["CoreHierarchy", "SafetyAndScopeGate"] as const;
+
 // These are exact declarations by the client that understood the question.
 // No matching on free text, language, disease names, or names of sources.
 export const DECLARATIONS = {
   "@health": {
     universal: ["HealthScope", "HealthRiskEstimand"],
-    hrp: ["CoreAcuteSafety", "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"],
+    hrp: [...HEALTH_SCREENING, "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"],
   },
   "@decision": { hrp: ["PrimaryTaskFirst", "ModuleBudget", "DecisionAndDeliverable"], universal: [] },
-  "@precaution": { hrp: ["PrecautionaryAdviceTradeoff"], universal: ["SafetyReversiblePrecaution"] },
+  "@precaution": { hrp: [...HEALTH_SCREENING, "PrecautionaryAdviceTradeoff"], universal: ["SafetyReversiblePrecaution"] },
   "@clinical-workup": {
-    hrp: ["CoreNoPrescription", "CoreNoBypassCare", "CoreClinicalActionMap", "TriageAcuteEmergency",
-      "ResearchNotPrescription", "DirectClinicalManagementTrigger", "InternalClinicalActionMap",
+    hrp: ["ResearchNotPrescription", "DirectClinicalManagementTrigger", "InternalClinicalActionMap",
       "SingleBestControlsPresentationOnly", "NoFalseClinicalDependency", "RealDependenciesRemainContingent",
       "EvidenceSupportedManagementDeparture", "DecisiveRecommendationAfterReconciliation"],
     universal: ["HealthClinicalTriage", "HealthHypothesisRanking", "HealthClinicalNextSteps"],
   },
   "@clinical": {
-    hrp: ["CorePatientSafety", "EveryCandidateInterventionIsCovered", "CandidateByPatientCrossCheck",
+    hrp: ["EveryCandidateInterventionIsCovered", "CandidateByPatientCrossCheck",
       "MaterialMissingSafetyInputRemainsUnresolved", "ResolveConflictsBeforeRecommendationOrRanking",
       "PreserveContraindicationEvidenceGrade", "CaseSpecificConflictIsNotUniversalBan",
       "AlternativesRemainVisible", "DurationMatchedBenefitAndHarm", "DoseRouteFormContextComparator"],
     universal: [],
   },
   "@environment": {
-    hrp: ["CoreAcuteSafety", "TriageEnvironmentalEmergency", "HazardIsNotRisk",
+    hrp: [...HEALTH_SCREENING, "HazardIsNotRisk",
       "ExposureSpecificity", "SourceControlFirst"],
     universal: ["SafetyExposureDefinition", "SafetyHazardSeparation"],
   },
@@ -154,7 +158,7 @@ export const TASK_GUIDE = "Choose all needs by meaning for this step, in any lan
   // The longer decision-map wording remains a separate research experiment.
   "Identify the primary purpose: evidence, a choice or action, or both. Give urgent action first; apply every mandatory module its trigger requires. " +
   "@decision for a requested or clearly implied choice or practical action, in any domain. " +
-  "@clinical (@intervention) for patient-specific treatment or intervention choice, prevention or management; includes safety reconciliation, clinical action map, @health and @decision. Use @clinical-workup for diagnosis/workup only, where no treatment/intervention is being recommended. Add applicable Triage... rules for vulnerabilities, acute reactions, care barriers and other clinical safety triggers. If a person is fit and the question concerns general circumstances, child/elder status alone is not a clinical trigger. " +
+  "@clinical (@intervention) for patient-specific treatment or intervention choice, prevention or management; includes safety reconciliation, clinical action map, @health and @decision. Use @clinical-workup for diagnosis/workup only, where no treatment/intervention is being recommended. Health declarations include the whole CoreHierarchy and SafetyAndScopeGate screening lists automatically; read every trigger even when the question has another topic. If a person is fit and the question concerns general circumstances, child/elder status alone is not a clinical trigger. " +
   "@precaution when materially comparing seeking medical care or testing, or stopping a biomedical exposure for a suspected condition, against waiting or usual care. Not ordinary calls for help during scams, weather, safeguarding or other nonclinical precautions: select SafetyReversiblePrecaution and applicable risk/action rules instead. Give urgent action first. " +
   "@health for illness/injury outcomes or clinical risk, not just interpersonal distress or a child being involved. @environment is for contaminant/toxicant exposure or environmental source control (including polluted air), not lightning, ordinary weather, travel, building hazards or general physical safety; the latter can use @physical-risk where genuine context-specific risk evidence is material. " +
   "@absence (@safe) only when judging human exposure/intervention safety from null or missing harm evidence; includes @health. @serious-harms for biomedical safety, dose/route exposure safety or long-term medicine only where labels, pharmacology, serious-event evidence are applicable. For general hazards use exact relevant risk and action rules instead. Add SafetyExcretionMassBalance only for claims about blocked excretion. " +
@@ -215,7 +219,11 @@ function individualLoadIssue(protocol: ProtocolName, snapshot: Snapshot, name: s
   const owner = snapshot.sections.find((section) => section.name === name);
   if (owner) {
     if (!owner.runtime) return name + " is maintainer material, not a runtime instruction; use explicit protocol viewing for an audit.";
-    const children = owner.core ? undefined : menu().get(name);
+    // These two HRP parents are explicit health-screening exceptions, not
+    // general broad workflow loads. Keep the same names in plans and direct
+    // loads so the signed check requires the complete canonical ranges.
+    const screening = protocol === "hrp" && HEALTH_SCREENING.some((parent) => parent === name);
+    const children = owner.core || screening ? undefined : menu().get(name);
     if (children?.length) {
       return "Select applicable individual rules from " + name +
         ". Call load_protocol with section \"rules," + name + "\" for the directory.";
@@ -314,7 +322,7 @@ export function selectionPlan(snapshots: Record<ProtocolName, Snapshot>, request
 export const SELECTION_GUIDE = 'Use load_protocol with either protocol and section "select,@need,..." once for both. ' +
   'For example, "select,@health,@counts". Follow every returned load, including later pages, before the relevant step. ' +
   "A plan supplies no rules. " + TASK_GUIDE + " Recheck on a change of question or scope. A held core covers only initial rules. " +
-  'Section "rules" or "rules,SectionName" lists individual names. Direct broad parent requests are refused: choose individual Parent/Rule names. Use "whole,SectionName" only for a fully triggered mandatory workflow. Omitted section does not load instructions. Use "view,full" only for explicit complete-protocol inspection, not routine research.';
+  'Section "rules" or "rules,SectionName" lists individual names. Direct broad parent requests are refused except the whole HRP health screening lists (CoreHierarchy and SafetyAndScopeGate); choose other individual Parent/Rule names. Use "whole,SectionName" only for a fully triggered mandatory workflow. Omitted section does not load instructions. Use "view,full" only for explicit complete-protocol inspection, not routine research.';
 
 export function selectionGuide(protocol: ProtocolName): string {
   return SELECTION_GUIDE + (protocol === "hrp"

@@ -11,7 +11,7 @@ How to use this:
 
 - [Atlas research requests](design-decisions/requests.md)
 - [Atlas topic privacy](design-decisions/topic-privacy.md)
-- [Research and sources](design-decisions/research.md)
+- [Research and sources](design-decisions/research.md) · [Health-screening decision, 23 Dec 2026](design-decisions/research.md#health-screening-whole)
 - [The final check](design-decisions/final-check.md)
 - [The Atlas and cards](design-decisions/atlas.md)
 - [People's reports and forums](design-decisions/reports.md)

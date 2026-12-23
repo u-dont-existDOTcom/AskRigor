@@ -190,6 +190,34 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect((await call("load_protocol", { protocol: "hrp", section: "core, @unlisted" })).isError).toBe(true);
   });
 
+  it("always delivers the entire ranked core and triage list with every health declaration, independent of tag order", async () => {
+    const { call } = await server("on");
+    const canonical = await loadProtocolSectionSnapshot("hrp");
+    const bytes = Buffer.from(canonical.text);
+    const full = ["CoreHierarchy", "SafetyAndScopeGate"].map((name) => {
+      const holder = canonical.sections.find((section) => section.name === name)!;
+      return bytes.subarray(holder.byte_start, holder.byte_end_exclusive).toString();
+    });
+    for (const tags of ["@health", "@clinical-workup", "@clinical", "@intervention", "@absence", "@safe",
+      "@serious-harms", "@environment", "@precaution", "@counts,@health", "@health,@counts", "@precaution,@clinical", "@clinical,@precaution"]) {
+      const plan = await call("load_protocol", { protocol: "hrp", section: "select," + tags });
+      expect(plan.isError, tags).not.toBe(true);
+      const loads = plan.structuredContent!.loads as Array<{ protocol: string; section: string }>;
+      const hrp = loads.find(({ protocol }) => protocol === "hrp")!;
+      expect(hrp.section.split(","), tags).toEqual(expect.arrayContaining(["CoreHierarchy", "SafetyAndScopeGate"]));
+      for (const request of [hrp.section, tags]) {
+        const loaded = await call("load_protocol", { protocol: "hrp", section: request });
+        expect(loaded.isError, request).not.toBe(true);
+        const text = String(loaded.structuredContent!.text);
+        for (const exact of full) expect(text.split(exact).length, request).toBe(2);
+      }
+    }
+    for (const tag of ["@physical-risk", "@decision", "@counts", "@validation"]) {
+      const plan = await call("load_protocol", { protocol: "hrp", section: "select," + tag });
+      expect(JSON.stringify(plan.structuredContent!.loads), tag).not.toMatch(/CoreHierarchy|SafetyAndScopeGate/u);
+    }
+  });
+
   it("plans both manifests once and serves XML only on actual loads", async () => {
     const { call } = await server("on");
     const plan = async (section: string, protocol = "hrp") => {
@@ -209,7 +237,7 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const args of mixed) {
       expect(args.section.split(",")).toEqual(args.protocol === "hrp"
         ? ["NullEvidenceClassification", "NoWeaselSafetySubstitution", "SafetyClaimScope", "UnknownIsNotZero", "HazardExposureRiskSeparation",
-          "CountsNeedTheirGroupSizes", "RawCountsAndDenominators", "CoreAcuteSafety", "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"]
+          "CountsNeedTheirGroupSizes", "RawCountsAndDenominators", "CoreHierarchy", "SafetyAndScopeGate", "RelevanceBeforeWarning", "HazardIsNotRisk", "HarmWarningCalibration"]
         : ["SafetyEvidenceClassification", "SafetyExposureDefinition", "SafetyHazardSeparation", "SafetyPrimaryEvidence", "HealthScope", "HealthRiskEstimand"]);
       const loaded = (await call("load_protocol", args)).structuredContent!;
       expect(loaded.scope_sha256).toBe(sha256(String(loaded.text)));
@@ -232,21 +260,21 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     const exactDecision = Buffer.from(canonical.text).subarray(range.byte_start, range.byte_end_exclusive).toString();
     expect(decisionText).toContain(exactDecision);
     expect((await plan("@absence")).flatMap(({ section }) => section.split(","))).not.toContain("DecisionAndDeliverable");
-    expect(await plan("@precaution")).toEqual([{ protocol: "hrp", section: "PrecautionaryAdviceTradeoff" },
+    expect(await plan("@precaution")).toEqual([{ protocol: "hrp", section: "CoreHierarchy,SafetyAndScopeGate,PrecautionaryAdviceTradeoff" },
       { protocol: "universal", section: "SafetyReversiblePrecaution" }]);
     const clinical = await plan("@clinical,@precaution,@health");
     const names = clinical.flatMap(({ section }) => section.split(","));
-    for (const name of ["InternalClinicalActionMap", "TriageAcuteEmergency", "CoreNoBypassCare",
+    for (const name of ["InternalClinicalActionMap", "CoreHierarchy", "SafetyAndScopeGate",
       "ResearchNotPrescription", "PrimaryTaskFirst", "ModuleBudget", "DecisionAndDeliverable", "PrecautionaryAdviceTradeoff",
       "HealthClinicalTriage", "HealthScope", "SafetyReversiblePrecaution"]) expect(names).toContain(name);
     expect(names).toContain("CandidateByPatientCrossCheck"); // Cached clients used @clinical for all management, including treatment.
     const intervention = await plan("@intervention");
     expect(intervention).toEqual(await plan("@clinical"));
     const workup = (await plan("@clinical-workup")).flatMap(({ section }) => section.split(","));
-    expect(workup).toEqual(expect.arrayContaining(["InternalClinicalActionMap", "TriageAcuteEmergency", "HealthClinicalTriage", "CoreNoBypassCare"]));
+    expect(workup).toEqual(expect.arrayContaining(["InternalClinicalActionMap", "CoreHierarchy", "HealthClinicalTriage", "SafetyAndScopeGate"]));
     expect(workup).not.toContain("CandidateByPatientCrossCheck");
     expect(intervention.flatMap(({ section }) => section.split(","))).toEqual(expect.arrayContaining([
-      "CandidateByPatientCrossCheck", "CorePatientSafety", "DurationMatchedBenefitAndHarm", "InternalClinicalActionMap", "TriageAcuteEmergency"
+      "CandidateByPatientCrossCheck", "CoreHierarchy", "DurationMatchedBenefitAndHarm", "InternalClinicalActionMap", "SafetyAndScopeGate"
     ]));
     expect(names).not.toContain("ClinicalManagementPreservationGate");
     const physical = (await plan("@physical-risk")).flatMap(({ section }) => section.split(","));
@@ -465,11 +493,13 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     expect(loaded.text).not.toMatch(/Interview-evidence check:|## 6. Ratings|CollectionStrategyAfterGaugingVolume/u);
     for (const protocol of ["hrp", "universal"]) {
       const health = await read(protocol, "@health");
-      expect(health.text).not.toMatch(/ImmunosuppressedFever|OncologyRedFlag|Nutrient Prioritization Pyramid|excretion route/u);
+      expect(health.text).not.toMatch(/Nutrient Prioritization Pyramid|excretion route/u);
+      if (protocol === "hrp") expect(health.text).toMatch(/ImmunosuppressedFever[\s\S]*OncologyRedFlag/u);
     }
     const env = await read("hrp", "@environment");
     expect(env.text).toContain('domain="EnvironmentalEmergency"');
-    expect(env.text).not.toMatch(/PatientSpecificInterventionSafetyReconciliationGate|ImmunosuppressedFever|OncologyRedFlag/u);
+    expect(env.text).toMatch(/ImmunosuppressedFever[\s\S]*OncologyRedFlag/u);
+    expect(env.text).not.toContain("PatientSpecificInterventionSafetyReconciliationGate");
     expect((await read("universal", "@absence")).text).not.toContain("For claims that blocking sweating");
     expect((await read("universal", "SafetyExcretionMassBalance")).text).toContain("For claims that blocking sweating");
     expect((await read("universal", "whole,point_of_generation_checks")).text).toContain("Interview-evidence check:");

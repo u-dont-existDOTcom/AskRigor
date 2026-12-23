@@ -813,12 +813,14 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const clinicalReceipt = getReceipt(clinicalPlan);
     const clinicalNames = verifyGeminiResult(binding, scope, clinicalReceipt, Date.now())!.plannedSections!;
     expect(clinicalNames).toEqual(expect.arrayContaining(["PrimaryTaskFirst", "ModuleBudget",
-      "InternalClinicalActionMap", "TriageAcuteEmergency", "CandidateByPatientCrossCheck", "PrecautionaryAdviceTradeoff", "HealthClinicalTriage"]));
+      "InternalClinicalActionMap", "CoreHierarchy", "SafetyAndScopeGate", "CandidateByPatientCrossCheck", "PrecautionaryAdviceTradeoff", "HealthClinicalTriage"]));
     const clinicalMissing = await gemini.callTool({ name: "finalize_research", arguments: {
       run, receipts: [clinicalReceipt], sections: [], key_sources: [], answer_draft: "A synthetic answer.",
     } });
     expect(clinicalMissing.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
       { protocol: "hrp", section: "InternalClinicalActionMap", status: "missing" },
+      { protocol: "hrp", section: "CoreHierarchy", status: "missing" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "missing" },
       { protocol: "hrp", section: "CandidateByPatientCrossCheck", status: "missing" },
       { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "missing" },
       { protocol: "universal", section: "HealthClinicalTriage", status: "missing" },
@@ -838,6 +840,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     } });
     expect(clinicalComplete.structuredContent).toMatchObject({ notes: { sections: expect.arrayContaining([
       { protocol: "hrp", section: "InternalClinicalActionMap", status: "served" },
+      { protocol: "hrp", section: "CoreHierarchy", status: "served" },
+      { protocol: "hrp", section: "SafetyAndScopeGate", status: "served" },
       { protocol: "hrp", section: "CandidateByPatientCrossCheck", status: "served" },
       { protocol: "hrp", section: "PrecautionaryAdviceTradeoff", status: "served" },
       { protocol: "universal", section: "HealthClinicalTriage", status: "served" },

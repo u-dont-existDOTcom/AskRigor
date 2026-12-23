@@ -10,6 +10,14 @@ The draft serves the exact selection rule from HRP Architecture and Universal's 
 
 Publication groups stay available for historical comparison. No canonical XML, account setting, data source or release is changed by this decision. Assess missed as well as excess instructions before rollout.
 
+<a id="health-screening-whole"></a>
+
+**Health declarations keep the complete HRP core hierarchy and triage list.**
+
+Decided 23 December 2026 (00:19 UTC). On the development relevant-instruction path, every health declaration keeps all twelve rules of `CoreHierarchy` and the entire `SafetyAndScopeGate` screening list by default; other applicable instructions remain individually selected. This includes health dependencies and biomedical environmental and precaution declarations. The whole lists are named by canonical section, independent of wording or order. A triage list exists to make the AI notice an urgent situation; the AI can select a trigger by name only after it has noticed it.
+
+Not chosen: the reviewed narrow draft that brought only selected core rules and triage triggers; or keeping the entire old health selection unchanged. The first choice risks missing otherwise unnoticed urgent circumstances; the second gives substantially more unrelated text. The measured `@health` selection is 12,434 bytes rather than 2,697 in the reviewed narrow draft or 20,649 on the previous main. The [atomic delivery plan](../superpowers/plans/2026-12-21-atomic-relevance.md#23-december-health-screening-decision-and-index-measurement) records the full per-tag byte comparison. The release authorization, fresh blinded practical comparisons and semantic-routing audit remain separate; planted-trigger questions are not a condition of this correction with the complete screen present.
+
 <a id="six-method-rules"></a>
 
 **Check patient importance, AI benchmarks, analysis choices, pooled studies, low power and reference classes.**
