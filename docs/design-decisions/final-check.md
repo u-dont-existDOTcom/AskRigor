@@ -36,6 +36,9 @@ Not done: simplifying answers so they pass (the owner: "no need to dumb down the
 Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check. The owner approved the explicit wording on 23 Dec 2026: the panel and closing line say a draft was checked, not the subsequent chat answer; the panel also says the chat may be worded differently.\
 Not done: repeating the whole checked answer in the panel by default (dropped 2 Nov); claiming the answer in chat is the checked draft; another storage, network or tool call. · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a); optional closed view of the exact checked draft, 21 Dec 2026 (owner approval).
 
+**Try making the checked draft the full answer in the panel, for the owner's own account only.**\
+Why: avoid needless duplication of the checked answer in chat while preserving the checked conclusion and urgent action, exact copy, fixed disclosures and a full chat fallback on request. The owner answered on 23 Dec 2026 that they turn this trial on and off by asking in chat. Use the existing development-account test window, with optional `panelAnswer`, max two hours, memory-only; the server setting defaults off and accepts only off/trial. The ordinary ChatGPT connector alone uses it; a passing check after the window ends returns to the ordinary chat answer. No new tool, action or storage; no live trial or release authorized. · Decided: 23 Dec 2026 (coordinator comment 8012425651).
+
 <a id="evidence-explorer"></a>
 
 **Preview a filterable evidence explorer inside the existing ChatGPT final-check panel for the owner's account, with the same view in Claude and a plain-text version.**\

@@ -184,7 +184,8 @@ export function ownAiPlanAdditionsTrial(modes: ResearchSwitchModes, window: Rese
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
   const shown = SWITCH_NAMES.filter((name) => name === "sameDepth" ? (modes.sameDepth ?? "off") !== "off"
-    : (name !== "geminiFinalCheck" || modes[name] === "trial") &&
+    : (name !== "geminiFinalCheck" || modes[name] === "trial" ||
+      (modes.panelAnswer === "trial" && switchHolds(modes[name], true, false))) &&
       (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
     // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, same-depth, table-facts, health-declaration
@@ -202,6 +203,9 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
         (ownAiPlanAdditionsTrial(modes, window) ? "on" : "off"));
     }
   }
+  if (modes.panelAnswer === "trial") {
+    descriptions.push("giving the checked answer in the panel is " + (window?.panelAnswer === true ? "on" : "off"));
+  }
   return descriptions.join("; ");
 }
 
@@ -213,7 +217,12 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
       `(${new Date(window.until).toISOString()}): ${switchWords(modes, window)}. The window ends by itself at that time; ` +
       "0 minutes ends it now, and a restart of AskRigor's server ends it too. Set again while it runs, it keeps its " +
       `start and ends at most ${RESEARCH_TRIAL_MAX_MINUTES} minutes after it. inspect says nothing of it. Each call goes ` +
-      "by the window as it is when the call is made, so start each part of the round with inspect and a new registration.";
+      "by the window as it is when the call is made, so start each part of the round with inspect and a new registration." +
+      (modes.panelAnswer === "trial" && window.panelAnswer === true
+        ? " The checked-answer panel trial works only in ChatGPT with AskRigor's ordinary connector, whatever app opened " +
+          "this window. Where no panel shows, ask for the full answer in chat. To turn just the panel trial off, ask in " +
+          "chat and set the whole window again with panelAnswer false, or ask to end the window (0 minutes)."
+        : "");
 }
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
@@ -224,12 +233,13 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
   return {
     ...switches,
     ...((modes.sameDepth ?? "off") === "off" ? {} : { sameDepth }),
-    ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
+    ...(modes.geminiFinalCheck === "trial" || (modes.panelAnswer === "trial" && geminiFinalCheck) ? { geminiFinalCheck } : {}),
     // W48: the table facts are named only where the server has them in trial or dev.
     ...((modes.tableFacts ?? "off") !== "off" ? { tableFacts } : {}),
     ...(modes.ownAiPlanner === "trial" ? { ownAiPlanner: ownAiPlannerTrial(modes, window) === "own_ai" } : {}),
     ...(modes.ownAiPlanner === "trial" && window?.ownAiPlanAdditions !== undefined
       ? { ownAiPlanAdditions: ownAiPlanAdditionsTrial(modes, window) } : {}),
+    ...(modes.panelAnswer === "trial" ? { panelAnswer: window?.panelAnswer === true } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

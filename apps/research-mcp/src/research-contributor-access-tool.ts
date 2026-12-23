@@ -587,6 +587,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     ownAiPlanner: z.boolean().optional(),
     tableFacts: z.boolean().optional(),
     ownAiPlanAdditions: z.boolean().optional(),
+    panelAnswer: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
