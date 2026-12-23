@@ -249,9 +249,9 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const moves = readerMoves(e,v);
   const headline = v.step ? `From the records AskRigor could read, this recommendation is at step ${v.step}: ${SCALE[v.step-1]!.split(" — ")[0]}. ` :
     "From the records AskRigor could read: "+v.recordResult+". ";
-  const status = headline + (v.recordsComplete ? "The records are complete." : "The records are incomplete, so this result is not final. "+openStepSentence(moves));
+  const status = headline + (v.recordsComplete ? "The records are complete." : "The records are incomplete, so "+(v.step?"the step":"this result")+" is not final. "+openStepSentence(moves));
   const why = line((v.step ? "Why step "+v.step+": " : "Why no assigned step: ")+readerSummary(e,v)[0].text+" "+(v.step ? anonymousText(e,v.headline.text) : v.recordResult+"."),v.headline.refs);
-  const assumptions = v.stepCounted.length ? [line("The result uses the following assumptions: "+v.listAssumptionLines.map(l=>l.text).join(" ")+(!v.listAssumptionLines.some(l=>l.text.startsWith("Without")) ? " Without those assumptions the result remains "+(v.withoutStep?"step "+v.withoutStep:v.withoutResult)+"." : ""),v.listAssumptionLines.flatMap(l=>l.refs))] : [];
+  const assumptions = v.stepCounted.length ? [line("The result uses the following assumptions: "+v.listAssumptionLines.map(l=>l.text).join(" "),v.listAssumptionLines.flatMap(l=>l.refs))] : [];
   return {status,why,moves,assumptions};
 }
 export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";

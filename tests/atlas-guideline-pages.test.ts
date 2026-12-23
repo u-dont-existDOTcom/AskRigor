@@ -1843,3 +1843,10 @@ it("distinguishes the retried journal article from individual forms still not ob
   expect(e.people.every(p=>p.declarationRead!=="yes")).toBe(true);
   expect(readerGaps(e).find(g=>g.group==="askrigor")!.lines.some(l=>l.text.includes("error or access barrier was not logged"))).toBe(true);
 });
+
+it("does not introduce a without-assumptions sentence when the assigned result is unchanged",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v);
+    expect(m.assumptions.some(l=>/Without those links/u.test(l.text))).toBe(v.listAssumptionLines.some(l=>/Without those links/u.test(l.text)));
+  }
+});
