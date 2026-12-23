@@ -389,67 +389,359 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-compare": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=5",
+      "page": "PDF p. 5",
+      "quote": "Comparator Inpatient hospital-based care / services",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-selection": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=5",
+      "page": "PDF p. 5",
+      "quote": "Systematic reviews of RCTs, RCTs Observational studies will be included if insufficient RCTs are identified.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=6",
+      "page": "PDF p. 6",
+      "quote": "Embase (Ovid); Emcare (Ovid); Health Management Information Consortium (HMIC) (Ovid); and MEDLINE ALL (Ovid).",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-quality": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "PDF p. 21",
+      "quote": "all reported outcomes were rated as low or very low certainty.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-benefits": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=23",
+      "page": "PDF p. 23",
+      "quote": "Almost all outcomes from the RCT evidence showed no difference between people treated in hospital and people treated in their homes",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-harm": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "PDF p. 24",
+      "quote": "the risk of people’s condition worsening and this not being adequately monitored",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-burden": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=24",
+      "page": "PDF p. 24",
+      "quote": "if they were likely to be involved in providing care at home.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-safety": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "PDF p. 21",
+      "quote": "the most important outcomes were mortality, need for readmission and adverse events.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-assumed": {
+      "url": "https://www.nice.org.uk/guidance/ng250/evidence/b-clinical-and-costeffectiveness-of-care-outside-of-the-acute-hospital-inpatient-setting-for-people-with-communityacquired-pneumonia-who-would-otherwise-be-admitted-to-hospital-pdf-15432554127#page=21",
+      "page": "PDF p. 21",
+      "quote": "their clinical experience suggests that many patients, particularly frail elderly people, prefer to be treated in their own home.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-stakeholders": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/minutes-7#page=3",
+      "page": "PDF p. 3",
+      "quote": "a summary of the stakeholder feedback received and NICE’s process for addressing these.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update": {
+      "url": "https://www.nice.org.uk/guidance/ng250",
+      "page": "NICE NG250 overview, Next review",
+      "quote": "This guideline will be reviewed if there is new evidence that is likely to change the recommendations.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-board": {
+      "url": "https://www.nice.org.uk/guidance/ng250",
+      "page": "NICE NG250 overview, How we prioritise updating our guidance",
+      "quote": "Decisions about updating our guidance are made by NICE’s prioritisation board.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-0": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=1",
+      "page": "PDF p. 1",
+      "quote": "General Practitioner",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-1": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=3",
+      "page": "PDF p. 3",
+      "quote": "Lead Pharmacist Neonatology, Paediatrics and Women",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-2": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=4",
+      "page": "PDF p. 4",
+      "quote": "Consultant Paediatrics",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-3": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=5",
+      "page": "PDF p. 5",
+      "quote": "Consultant Respiratory Physician",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-4": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=8",
+      "page": "PDF p. 8",
+      "quote": "Consultant Physician Geriatric & General Internal Medicine",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-5": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=10",
+      "page": "PDF p. 10",
+      "quote": "Salaried employment in",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-6": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21",
+      "page": "PDF p. 21",
+      "quote": "commercialisation and marketing of innovative medical",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-7": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
+      "page": "PDF p. 22",
+      "quote": "Consultant in Emergency and Intensive Care Medicine",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-8": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=24",
+      "page": "PDF p. 24",
+      "quote": "Regional Antimicrobial Resistance Prescribing Lead",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-9": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=32",
+      "page": "PDF p. 32",
+      "quote": "Senior Pharmacist for Infection/ITU",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-10": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=32",
+      "page": "PDF p. 32",
+      "quote": "Consultant in Paediatric Infectious diseases",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-11": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=33",
+      "page": "PDF p. 33",
+      "quote": "Narborough road Surgery Leicester",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-12": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=33",
+      "page": "PDF p. 33",
+      "quote": "Consultant Microbiologist Birmingham",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-13": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=35",
+      "page": "PDF p. 35",
+      "quote": "NICE standing Lay Member Technical Appraisals Committee D Paid",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-14": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=38",
+      "page": "PDF p. 38",
+      "quote": "Advanced Clinical Practitioner",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-15": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=40",
+      "page": "PDF p. 40",
+      "quote": "Paid honorarium",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-16": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=39",
+      "page": "PDF p. 39",
+      "quote": "Principal Pharmacist for antimicrobial resistance and immunology",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-17": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=43",
+      "page": "PDF p. 43",
+      "quote": "Out-of-hours GP for Oxford Health NHS foundation trust",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-18": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=44",
+      "page": "PDF p. 44",
+      "quote": "Consultant in Medical Microbiology",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-19": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=45",
+      "page": "PDF p. 45",
+      "quote": "Physician & NIHR Advanced Fellow",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-20": {
+      "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=8",
+      "page": "PDF p. 8",
+      "quote": "Kings College Hospital NHS Foundation Trust",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "funding": {
       "status": "Unclear",
-      "reason": "NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "reason": "The review record names NICE as the source of funding for the evidence work; AskRigor could not confirm funding of the full guideline or whether the funder shaped its advice.",
       "refs": [
-        "fund"
+        "fund",
+        "roster"
       ]
     },
     "scope": {
       "status": "Documented",
-      "reason": "The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.",
+      "reason": "Recommendation 1.2.10 identifies improving adult inpatients needing continued monitoring or treatment; the evidence review compares alternatives at home with inpatient hospital care.",
       "refs": [
-        "rec"
+        "rec",
+        "process-compare"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "Final review B lists the databases, says another reviewer checked the search and describes how the search for papers citing earlier studies was updated.",
+      "reason": "Review B names its databases, gives the 21 October 2024 effectiveness-search update and identifies randomized trials and observational studies when randomized evidence is insufficient.",
       "refs": [
-        "search"
+        "search",
+        "process-databases",
+        "process-selection"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "Review B compares hospital and home care. It covers admissions, length of stay, deaths, patient satisfaction and areas of uncertainty.",
+      "reason": "The committee weighed readmission, mortality and adverse events against satisfaction and possible advantages of care at home, including the risks of worsening illness and the demands on carers.",
       "refs": [
+        "process-benefits",
+        "process-harm",
+        "process-burden",
         "values",
-        "certainty"
+        "process-safety"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel says it used conditional wording because there were few studies and their results might not apply to virtual wards.",
+      "reason": "The committee explains it could not make a strong recommendation; evidence for reported outcomes was low or very low certainty and the advice uses the conditional word “Consider”.",
       "refs": [
         "rec",
-        "certainty"
+        "certainty",
+        "process-quality"
       ]
     },
     "values": {
-      "status": "Documented",
-      "reason": "Review B separates satisfaction reported by patients in trials from the committee’s clinical experience.",
+      "status": "Unclear",
+      "reason": "The committee considered patient-reported satisfaction with the location of care and drew on clinical experience about preferences, but AskRigor could not establish actual patient or carer priorities about the safety trade-off.",
       "refs": [
         "values",
-        "certainty"
+        "process-assumed",
+        "process-safety"
       ]
     },
     "interests": {
       "status": "Documented",
-      "reason": "The register gives the dates people reported their interests, names the recipients and says how the interests were handled. The member list includes people representing the public.",
+      "reason": "The named roster and public register provide an individual declaration summary for all 21 members, regardless of whether their original forms were obtained.",
       "refs": [
         "roster",
         "register",
-        "hay",
-        "partial"
+        "process-declaration-0",
+        "process-declaration-1",
+        "process-declaration-2",
+        "process-declaration-3",
+        "process-declaration-4",
+        "process-declaration-5",
+        "process-declaration-6",
+        "process-declaration-7",
+        "process-declaration-8",
+        "process-declaration-9",
+        "process-declaration-10",
+        "process-declaration-11",
+        "process-declaration-12",
+        "process-declaration-13",
+        "process-declaration-14",
+        "process-declaration-15",
+        "process-declaration-16",
+        "process-declaration-17",
+        "process-declaration-18",
+        "process-declaration-19",
+        "process-declaration-20"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The record says who was excluded from writing the advice. That does not tell us who decided on the final wording or who stepped aside from the discussion.",
+      "reason": "The register identifies exclusion from drafting an area of advice, not from the final decision; the minutes do not establish entitlement to decide this recommendation for everyone.",
       "refs": [
         "partial",
         "minutes"
@@ -457,17 +749,18 @@
     },
     "review": {
       "status": "Unclear",
-      "reason": "The committee considered comments from interested groups. The meeting record does not name everyone who made the final decision on this advice or say whether anyone disagreed.",
+      "reason": "Meeting records confirm stakeholder consultation and consideration of comments, but AskRigor could not establish how the panel settled disagreements over this recommendation.",
       "refs": [
+        "process-stakeholders",
         "minutes"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and review date are public. AskRigor could not find a date for repeating the review.",
+      "status": "Documented",
+      "reason": "NICE’s guideline page names the prioritisation board and states that new evidence likely to change the advice triggers a review.",
       "refs": [
-        "rec",
-        "search"
+        "process-update",
+        "process-board"
       ]
     }
   },
@@ -550,7 +843,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Fresenius-Kabi Ltd"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Fresenius-Kabi Ltd"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Fresenius-Kabi Ltd",
           "purpose": "£62.50 contracted-services expenses; no service fee. The register gives a calendar year and does not establish payment before September publication.",
           "dates": "2025; no day reported.",
@@ -651,7 +949,12 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Pfizer"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer",
           "purpose": "University of Bristol research contract on vaccine-preventable lower respiratory illness. The record says Hay received no personal payments.",
           "dates": "January 2022; declared September 2022.",
@@ -689,7 +992,10 @@
         {
           "kind": "ownership",
           "provenance": "guideline declaration",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices",
           "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
           "dates": "Interest arose November 2019; register reviewed November 2022.",
@@ -860,7 +1166,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Syner-med"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Syner-med"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Syner-med",
           "purpose": "£310 contracted-services fees plus travel and service expenses; the register does not identify the service or a home-care product.",
           "dates": "2023; no day reported.",
@@ -947,7 +1258,10 @@
       "ties": [
         {
           "kind": "study",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "Study sponsors listed in evidence review B",
           "purpose": "Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded the member from drafting these recommendations.",
           "dates": "Study published 2014; declared January 2024.",
@@ -1114,18 +1428,19 @@
     },
     {
       "group": "askrigor",
-      "text": "Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "text": "the guideline funder and its role in shaping the advice remain unconfirmed",
       "refs": [
-        "fund"
+        "fund",
+        "roster"
       ],
       "checks": [
         "funding"
       ],
-      "short": "who developed the guideline or had final approval"
+      "short": "the guideline funder and its role in shaping the advice remain unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "NICE records exclusion from drafting. AskRigor could not establish who decided the final wording or who stayed out of discussion.",
+      "text": "who was entitled to decide and who stepped aside from the final decision remain unconfirmed",
       "refs": [
         "partial",
         "minutes"
@@ -1133,7 +1448,7 @@
       "checks": [
         "voting"
       ],
-      "short": "who decided the final wording or stepped aside from discussion"
+      "short": "who was entitled to decide and who stepped aside from the final decision remain unconfirmed"
     },
     {
       "group": "maker",
@@ -1157,6 +1472,31 @@
         "currency"
       ],
       "short": "a date for repeating the review"
+    },
+    {
+      "group": "askrigor",
+      "text": "patient or carer input on the trade-off between place of care and safety remains unconfirmed",
+      "short": "patient or carer input on the trade-off between place of care and safety remains unconfirmed",
+      "checks": [
+        "values"
+      ],
+      "refs": [
+        "values",
+        "process-assumed",
+        "process-safety"
+      ]
+    },
+    {
+      "group": "askrigor",
+      "text": "the panel’s decision or disagreement rule for this advice remains unconfirmed",
+      "short": "the panel’s decision or disagreement rule for this advice remains unconfirmed",
+      "checks": [
+        "review"
+      ],
+      "refs": [
+        "process-stakeholders",
+        "minutes"
+      ]
     }
   ],
   "earlierChecks": {
@@ -1207,5 +1547,6 @@
   "readerTerms": {
     "NICE": "National Institute for Health and Care Excellence"
   },
-  "unreadForms": "not obtained"
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
