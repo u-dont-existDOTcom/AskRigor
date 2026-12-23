@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import type Anthropic from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { createResearchPlanner, researchPlanOf, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
 import { createResearchReviewer, answerReviewOf } from "../apps/research-mcp/src/research-reviewer.js";
 import { paidModelNotice } from "../apps/research-mcp/src/research-steering.js";
@@ -261,4 +261,33 @@ it("a listed light plan still supplies its lane when the final check's target is
   expect(await planner.lane(source.asked, "other-account", "Reworded target about faces")).toBeUndefined();
   expect(f.send).toHaveBeenCalledOnce();
   expect(f.openSend).not.toHaveBeenCalled();
+});
+
+it("definite HTTP errors release the real hold; connection loss and timeout retain it", async () => {
+  for (const status of [429, 529, 400, 401]) {
+    const f = setup(plan);
+    f.send.mockImplementation(async () => {
+      expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2.68);
+      throw new Anthropic.APIError(status, undefined, "fixture rejection", undefined);
+    });
+    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).costUsd).toBe(0);
+    expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBe(0);
+    expect(f.openSend).not.toHaveBeenCalled();
+    const g = setup(plan);
+    g.openSend.mockImplementation(async () => new Response("", { status }));
+    expect((await createResearchPlanner(g.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(0.016);
+    expect(JSON.parse(g.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.016);
+  }
+  for (const mode of ["connection", "timeout"] as const) {
+    const f = setup(plan);
+    Object.assign(f.env, { ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS: "0.01" });
+    f.send.mockImplementation(async () => {
+      expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2.68);
+      if (mode === "connection") throw Error("fixture disconnect");
+      return new Promise<Anthropic.Beta.BetaMessage>(() => {});
+    });
+    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).costUsd).toBeCloseTo(2.68);
+    expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(2.68);
+    expect(f.openSend).not.toHaveBeenCalled();
+  }
 });

@@ -1,45 +1,13 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { OPENAI_RESPONSES_URL, providerErrorClass, readProviderAuth } from "./paid-model-auth.js";
+import { OPENAI_RESPONSES_URL, readProviderAuth } from "./paid-model-auth.js";
 import { asArray, asRecord, claudeReplyStatus, openAiReplyStatus, runReservedChain, PAID_OUTPUT_LIMIT,
+  claudeBill, openAiBill, nonnegative, transportFailure,
   PAID_SEARCH_LIMIT, type ChainSpend, type PaidChainResult, type PaidReply } from "./paid-model-chain.js";
-import { modelListEnabled, providerAllowed, selectModelChain, type CallerModel, type PaidModel, type PaidModelList, type PaidPrices } from "./paid-model-policy.js";
+import { modelListEnabled, providerAllowed, selectModelChain, type CallerModel, type PaidModel, type PaidModelList } from "./paid-model-policy.js";
 
 type Body = Anthropic.Beta.MessageCreateParamsNonStreaming;
 type Message = Anthropic.Beta.BetaMessage;
 type SendClaude = (body: Body, options: { signal: AbortSignal; timeout: number; maxRetries: number }) => PromiseLike<Message>;
-type Usage = { input: number; output: number; cacheWrite: number; cacheRead: number; searches: number };
-const nonnegative = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
-function cost(prices: PaidPrices, usage: Usage): number {
-  return (usage.input * prices.input + usage.output * prices.output +
-    usage.cacheWrite * prices.cacheWrite + usage.cacheRead * prices.cacheRead) / 1e6 + usage.searches * prices.search;
-}
-function modelPrice(list: PaidModelList, model: unknown, provider: PaidModel["provider"]): PaidPrices {
-  return list.models.find((entry) => entry.provider === provider &&
-    (entry.id === model || (typeof model === "string" && entry.names.includes(model))))?.prices ?? list.ceiling;
-}
-function claudeUsage(value: unknown): Usage | undefined {
-  const u = asRecord(value);
-  const input = nonnegative(u?.input_tokens), output = nonnegative(u?.output_tokens);
-  if (input === undefined || output === undefined) return undefined;
-  return { input, output, cacheWrite: nonnegative(u?.cache_creation_input_tokens) ?? 0,
-    cacheRead: nonnegative(u?.cache_read_input_tokens) ?? 0,
-    searches: nonnegative(asRecord(u?.server_tool_use)?.web_search_requests) ?? 0 };
-}
-function claudeBill(message: Message, list: PaidModelList): number | undefined {
-  const total = claudeUsage(message.usage);
-  if (!total) return undefined;
-  const iterations = asArray(message.usage?.iterations).map(asRecord).filter((item) =>
-    item?.type === "message" || item?.type === "fallback_message");
-  if (!iterations.length) return cost(modelPrice(list, message.model, "anthropic"), total);
-  let usd = total.searches * list.ceiling.search;
-  for (const iteration of iterations) {
-    const usage = claudeUsage(iteration);
-    if (!usage) return undefined;
-    usd += cost(modelPrice(list, iteration?.model ?? message.model, "anthropic"), { ...usage, searches: 0 });
-  }
-  return usd;
-}
-
 /** Only actual response search-source URLs become search-result blocks; generated citations/text are not receipts. */
 function openAiMessage(value: unknown, list: PaidModelList): PaidReply {
   const reply = asRecord(value);
@@ -48,11 +16,9 @@ function openAiMessage(value: unknown, list: PaidModelList): PaidReply {
   const input = nonnegative(usage?.input_tokens), output = nonnegative(usage?.output_tokens);
   const cached = nonnegative(asRecord(usage?.input_tokens_details)?.cached_tokens) ?? 0;
   const searchItems = asArray(reply?.output).map(asRecord).filter((item) => item?.type === "web_search_call");
-  const searchCount = searchItems.length;
   const completedSearchCount = searchItems.filter((item) => item?.status === "completed").length;
   const model = typeof reply?.model === "string" && /^[A-Za-z0-9._:-]{1,120}$/u.test(reply.model) ? reply.model : "unknown";
-  const charged = input === undefined || output === undefined || cached > input ? undefined
-    : cost(modelPrice(list, model, "openai"), { input: input - cached, output, cacheWrite: 0, cacheRead: cached, searches: searchCount });
+  const charged = openAiBill(value, list);
   const blocks: unknown[] = [];
   for (const item of searchItems) {
     if (item?.status !== "completed") continue;
@@ -110,7 +76,7 @@ export async function callPaidModelList(body: Body, options: PaidTransportOption
       if (status === "answered") log("paid_answered_anthropic_" +
         (list.models.find((m) => m.provider === "anthropic" && (m.id === message.model || m.names.includes(message.model)))?.id ?? "unknown"));
       return { status, message, ...(costUsd === undefined ? {} : { costUsd }) };
-    } catch { return { status: providerErrorClass(signal) }; }
+    } catch (error) { return transportFailure(signal, error); }
   }, async (model, signal) => {
     // Do not even build the body/client unless the independent, server-owned switch still allows it.
     if (!providerAllowed("openai", env) || !openAiFile) return { status: "refusal", costUsd: 0 };
@@ -132,7 +98,7 @@ export async function callPaidModelList(body: Body, options: PaidTransportOption
           include: ["web_search_call.action.sources"],
           text: { format: { type: "json_schema", name: "askrigor_result", strict: false, schema: schema.schema } } }),
       });
-      if (!response.ok) return { status: "error" };
+      if (!response.ok) return transportFailure(signal, undefined, response.status);
       const raw: unknown = await response.json();
       const reply = openAiMessage(raw, list);
       // The second provider's credential stays in this adapter. Reject an exact echo, including
@@ -146,7 +112,7 @@ export async function callPaidModelList(body: Body, options: PaidTransportOption
       if (reply.status === "answered") log("paid_answered_openai_" +
         (reply.message?.model === model.id || model.names.includes(reply.message?.model ?? "") ? model.id : "unknown"));
       return reply;
-    } catch { return { status: providerErrorClass(signal) }; }
+    } catch (error) { return transportFailure(signal, error); }
   });
   return result;
 }

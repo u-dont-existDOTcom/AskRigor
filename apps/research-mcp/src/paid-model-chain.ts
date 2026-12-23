@@ -1,5 +1,5 @@
-import type Anthropic from "@anthropic-ai/sdk";
-import { providerAllowed, type ModelChain, type PaidModel } from "./paid-model-policy.js";
+import Anthropic from "@anthropic-ai/sdk";
+import { providerAllowed, type ModelChain, type PaidModel, type PaidModelList, type PaidPrices } from "./paid-model-policy.js";
 
 export type PaidReplyStatus = "answered" | "refusal" | "unreadable" | "error" | "timeout";
 export interface PaidReply {
@@ -21,6 +21,56 @@ export function asRecord(value: unknown): RecordValue | undefined {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as RecordValue : undefined;
 }
 export function asArray(value: unknown): unknown[] { return Array.isArray(value) ? value : []; }
+
+type Usage = { input: number; output: number; cacheWrite: number; cacheRead: number; searches: number };
+export const nonnegative = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+function cost(prices: PaidPrices, usage: Usage): number {
+  return (usage.input * prices.input + usage.output * prices.output +
+    usage.cacheWrite * prices.cacheWrite + usage.cacheRead * prices.cacheRead) / 1e6 + usage.searches * prices.search;
+}
+function modelPrice(list: PaidModelList, model: unknown, provider: PaidModel["provider"]): PaidPrices {
+  return list.models.find((entry) => entry.provider === provider &&
+    (entry.id === model || (typeof model === "string" && entry.names.includes(model))))?.prices ?? list.ceiling;
+}
+function claudeUsage(value: unknown): Usage | undefined {
+  const u = asRecord(value);
+  const input = nonnegative(u?.input_tokens), output = nonnegative(u?.output_tokens);
+  if (input === undefined || output === undefined) return undefined;
+  return { input, output, cacheWrite: nonnegative(u?.cache_creation_input_tokens) ?? 0,
+    cacheRead: nonnegative(u?.cache_read_input_tokens) ?? 0,
+    searches: nonnegative(asRecord(u?.server_tool_use)?.web_search_requests) ?? 0 };
+}
+export function claudeBill(message: Anthropic.Beta.BetaMessage, list: PaidModelList): number | undefined {
+  const total = claudeUsage(message.usage);
+  if (!total) return undefined;
+  const iterations = asArray(message.usage?.iterations).map(asRecord).filter((item) =>
+    item?.type === "message" || item?.type === "fallback_message");
+  if (!iterations.length) return cost(modelPrice(list, message.model, "anthropic"), total);
+  let usd = total.searches * list.ceiling.search;
+  for (const iteration of iterations) {
+    const usage = claudeUsage(iteration);
+    if (!usage) return undefined;
+    usd += cost(modelPrice(list, iteration?.model ?? message.model, "anthropic"), { ...usage, searches: 0 });
+  }
+  return usd;
+}
+
+export function openAiBill(value: unknown, list: PaidModelList): number | undefined {
+  const reply = asRecord(value);
+  const usage = asRecord(reply?.usage);
+  const input = nonnegative(usage?.input_tokens), output = nonnegative(usage?.output_tokens);
+  const cached = nonnegative(asRecord(usage?.input_tokens_details)?.cached_tokens) ?? 0;
+  const searches = asArray(reply?.output).map(asRecord).filter((item) => item?.type === "web_search_call").length;
+  return input === undefined || output === undefined || cached > input ? undefined :
+    cost(modelPrice(list, reply?.model, "openai"), { input: input - cached, output, cacheWrite: 0, cacheRead: cached, searches });
+}
+
+/** An actual HTTP error response is definitive; network/timeout failures are not. */
+export function transportFailure(signal: AbortSignal, error: unknown, httpStatus?: number): PaidReply {
+  const status = httpStatus ?? (error instanceof Anthropic.APIError ? error.status : undefined);
+  if (typeof status === "number" && status >= 400 && status <= 599) return { status: "error", costUsd: 0 };
+  return { status: signal.aborted ? "timeout" : "error" };
+}
 
 /** Only a structured refusal field on a complete response qualifies, never language or keywords. */
 export function openAiReplyStatus(value: unknown): PaidReplyStatus {
