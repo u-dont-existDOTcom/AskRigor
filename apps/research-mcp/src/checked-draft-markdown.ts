@@ -5,6 +5,7 @@ export const CHECKED_DRAFT_MARKDOWN_SOURCE = String.raw`
 function renderCheckedDraftMarkdown(doc, parent, checkedText) {
   const add = (tag, container, text) => {
     const node = doc.createElement(tag);
+    node.setAttribute("dir", "auto");
     if (text !== undefined) node.textContent = text;
     container.appendChild(node);
     return node;
@@ -55,7 +56,8 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
           }
           if (url && (url.protocol === "http:" || url.protocol === "https:") && url.host) {
             flush();
-            const anchor = add("a", container, link.label);
+            const anchor = add("a", container);
+            add("bdi", anchor, link.label);
             anchor.setAttribute("href", url.href);
             anchor.setAttribute("target", "_blank");
             anchor.setAttribute("rel", "noopener noreferrer");
@@ -125,14 +127,14 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
       const scroll = add("div", parent);
       scroll.setAttribute("class", "checked-answer-table");
       const table = add("table", scroll), head = add("thead", table), header = add("tr", head);
-      for (const cell of headers) inline(add("th", header), cell);
+      for (const cell of headers) inline(add("bdi", add("th", header)), cell);
       const body = add("tbody", table);
       i += 2;
       for (; i < lines.length;) {
         const cells = row(lines[i]);
         if (!cells || cells.length !== headers.length) break;
         const tr = add("tr", body);
-        for (const cell of cells) inline(add("td", tr), cell);
+        for (const cell of cells) inline(add("bdi", add("td", tr)), cell);
         i++;
       }
       continue;

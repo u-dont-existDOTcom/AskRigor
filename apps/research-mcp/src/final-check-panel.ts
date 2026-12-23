@@ -181,6 +181,12 @@ function renderFinalCheck(doc, structuredContent) {
   const root = doc.getElementById("final-check-panel");
   const result = structuredContent && typeof structuredContent === "object" ? structuredContent : {};
   root.replaceChildren();
+  const directional = result.panel_answer?.state === "checked" || result.panel_answer?.state === "unchecked";
+  const create = (tag) => {
+    const node = doc.createElement(tag);
+    if (directional) node.setAttribute("dir", "auto");
+    return node;
+  };
   const limits = Array.isArray(result.limits) ? result.limits.length : 0;
   let line = "AskRigor's final check could not run here.";
   const hasCheckedDraft = typeof result.checked_answer === "string" && result.checked_answer.trim() !== "";
@@ -198,11 +204,11 @@ function renderFinalCheck(doc, structuredContent) {
   if (result.panel_answer?.state === "unchecked") {
     line = "This check did not pass or finish. No current checked answer is available.";
   }
-  const paragraph = doc.createElement("p");
+  const paragraph = create("p");
   paragraph.textContent = line;
   root.appendChild(paragraph);
   const appendText = (tag, text, parent = root) => {
-    const element = doc.createElement(tag);
+    const element = create(tag);
     element.textContent = text;
     parent.appendChild(element);
     return element;
@@ -211,7 +217,7 @@ function renderFinalCheck(doc, structuredContent) {
     ? result.reading_summary.sentence : undefined;
   if (typeof summary === "string" && summary.trim() !== "") appendText("p", summary);
   const fold = (summary) => {
-    const details = doc.createElement("details");
+    const details = create("details");
     appendText("summary", summary, details);
     root.appendChild(details);
     return details;
@@ -234,7 +240,7 @@ function renderFinalCheck(doc, structuredContent) {
     const checkedText = result.checked_answer;
     const answer = fold("Full checked answer");
     answer.setAttribute("open", "");
-    const formatted = doc.createElement("article");
+    const formatted = create("article");
     formatted.setAttribute("class", "checked-answer");
     answer.appendChild(formatted);
     renderCheckedDraftMarkdown(doc, formatted, checkedText);
@@ -344,7 +350,7 @@ function renderFinalCheck(doc, structuredContent) {
     const quoted = Array.isArray(result.source_lines) ? result.source_lines.filter((line) => line && typeof line.label === "string") : [];
     if (quoted.length > 0) {
       appendText("p", SOURCE_LINES_LEAD, checked);
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const [index, line] of quoted.entries()) {
         const number = hasExplorer ? "Source line " + (index + 1) + " · " : "";
         appendText("li", number + line.label + ": " + sourceLineOutcome(line), list);
@@ -352,7 +358,7 @@ function renderFinalCheck(doc, structuredContent) {
       checked.appendChild(list);
     }
     if (folded > 0) {
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const limit of strings(result.limits)) if (limit !== countLine) appendText("li", limit, list);
       checked.appendChild(list);
     }
@@ -361,7 +367,7 @@ function renderFinalCheck(doc, structuredContent) {
       for (const study of result.audit_limit_reasons) {
         if (typeof study?.source !== "string" || !Array.isArray(study.areas)) continue;
         appendText("p", study.source, checked);
-        const list = doc.createElement("ul");
+        const list = create("ul");
         for (const entry of study.areas) {
           if (typeof entry?.area === "string" && typeof entry.reason === "string") {
             appendText("li", entry.area + " — " + entry.reason, list);
@@ -379,7 +385,7 @@ function renderFinalCheck(doc, structuredContent) {
     if (findings.length > 0) {
       const open = fold("Problems AskRigor's check found that this answer leaves open (" + findings.length + ")");
       appendText("p", FINDINGS_LEAD, open);
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const entry of findings.slice(0, 20)) {
         const how = entry.disposition !== "disputed" ? "Not fixed"
           : typeof entry.reason === "string" && entry.reason !== "" ? "Disputed by the AI: " + entry.reason
@@ -411,7 +417,7 @@ function renderFinalCheck(doc, structuredContent) {
       const texts = Array.isArray(steps) ? steps.filter((entry) => entry && typeof entry.step === "string") : [];
       if (texts.length === 0) return;
       appendText("h2", heading);
-      const list = doc.createElement("ul");
+      const list = create("ul");
       for (const entry of texts) appendText("li", entry.step, list);
       root.appendChild(list);
     };
@@ -421,9 +427,9 @@ function renderFinalCheck(doc, structuredContent) {
   }
   const notes = Array.isArray(result.notes) ? result.notes.filter((note) => typeof note === "string") : [];
   if (notes.length > 0) {
-    const details = doc.createElement("details");
+    const details = create("details");
     appendText("summary", "Notes for the AI (" + notes.length + ")", details);
-    const list = doc.createElement("ul");
+    const list = create("ul");
     for (const note of notes) appendText("li", note, list);
     details.appendChild(list);
     root.appendChild(details);
@@ -469,9 +475,9 @@ summary { margin: 12px 0 4px; cursor: pointer; }
 .checked-answer-table { max-width: 100%; overflow-x: auto; }
 .checked-answer table { border-collapse: collapse; min-width: max-content; }
 .checked-answer th, .checked-answer td { border: 1px solid GrayText; padding: 4px 8px; max-width: 32ch; white-space: pre-wrap; overflow-wrap: anywhere; }
-.checked-answer-link-host { font-size: 0.85em; color: GrayText; }
+.checked-answer-link-host { unicode-bidi: isolate; font-size: 0.85em; color: GrayText; }
 details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 8px 0 12px; }
-ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
+ul { margin: 0 0 12px; padding-inline-start: 20px; white-space: pre-wrap; }
 .evidence-explorer { margin: 12px 0; }
 .evidence-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .evidence-filters button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor;

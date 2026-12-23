@@ -1590,6 +1590,25 @@ describe("C's checked Markdown view", () => {
       expect(link.getAttribute("target")).toBe("_blank");
     }
   });
+  it("uses auto direction for each block and isolates link labels and mixed-direction cells", () => {
+    const arabic = "العنوان";
+    const japanese = "日本語の長い文章に空白がありません";
+    const view = formatted("# " + arabic + "\n\n" + japanese + "\n\n- עברית [مصدر](https://example.org)\n\n" +
+      "| العربية | English |\n| --- | --- |\n| جرعة 12 mg | ABC אבג |");
+    for (const tag of ["h1", "p", "ul", "li", "div", "table", "thead", "tbody", "tr", "th", "td"]) {
+      expect(view.all(tag).length).toBeGreaterThan(0);
+      for (const node of view.all(tag)) expect(node.getAttribute("dir")).toBe("auto");
+    }
+    expect(view.all("h1")[0]!.textContent).toBe(arabic);
+    expect(view.all("p")[0]!.textContent).toBe(japanese);
+    expect(view.all("a")[0]!.all("bdi")[0]!.textContent).toBe("مصدر");
+    for (const cell of [...view.all("th"), ...view.all("td")]) {
+      expect(cell.all("bdi")[0]!.getAttribute("dir")).toBe("auto");
+      expect(cell.all("bdi")[0]!.textContent).toBe(cell.textContent);
+    }
+    expect(view.all("td").map(cell => cell.textContent)).toEqual(["جرعة 12 mg", "ABC אבג"]);
+    expect(view.all("span").find(node => node.getAttribute("class") === "checked-answer-link-host")!.getAttribute("dir")).toBe("ltr");
+  });
   it("keeps unsafe and unsupported destinations literal and does not construct an image or HTML", () => {
     const text = "[JS](javascript:alert(1)) [Data](data:text/html,x) [File](file:///tmp/example) " +
       "![image](https://image.example/p.png) <img src=x onerror=alert(1)> [HTTP](http://real.example/x)";

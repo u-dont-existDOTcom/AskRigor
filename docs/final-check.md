@@ -155,6 +155,10 @@ open it, give the latest passing checked_answer word for word in chat, with the 
 urgent action is absent from the checked draft, repair and recheck the draft; do not withhold urgent action when the
 check cannot pass.
 
+The formatted checked draft uses automatic direction per block, isolated link labels and table cells,
+left-to-right parsed host labels, wrapping text and a horizontally scrollable table. The raw fold
+keeps the exact original checked text, including mixed-language text.
+
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner
 question 125). The last two are limits too, so the panel still lists them, but the reference line leaves them out
