@@ -73,7 +73,7 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 1..9 LOOP
+  FOR i IN 0..9 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
     id_key := repeat('c', 63) || i;
     card := 84220 + i;
@@ -83,6 +83,12 @@ BEGIN
       'free-contributor-v6-2026-11-15','{"accepted":true}',now(),now(),now(),true);
     SELECT * INTO STRICT consent FROM set_research_dossier_publication_consent(account,true,
       'free-contributor-v7-2026-12-20',NULL);
+    IF i=0 THEN
+      -- Explicit approval of the next revision keeps that page attached. No page
+      -- erasure trigger will clean up the job on the grant trigger's behalf.
+      INSERT INTO research_dossier_owner_accounts(account_key) VALUES (account);
+      SELECT * INTO STRICT consent FROM research_dossier_publication_consent(account);
+    END IF;
     PERFORM pg_sleep(0.002);
     started := to_char(clock_timestamp(), 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
     body := jsonb_build_object(
@@ -201,9 +207,15 @@ BEGIN
         -- A subsequent independent update invalidates even the same card_replaced reason.
         UPDATE atlas_publications SET state_changed_at=clock_timestamp() WHERE card_number=card AND finding_number=2;
       END IF;
-      SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
-        research_dossier_public_projection(body), CASE WHEN revision=1 THEN '{}'::text[] ELSE ARRAY[page||'/1'] END,
-        'read','{}'::text[],clock_timestamp());
+      IF i=0 AND revision=2 THEN
+        SELECT * INTO STRICT result FROM publish_own_research_dossier(account,version,
+          research_dossier_public_projection(body),ARRAY[page||'/1'],'read','{}'::text[],clock_timestamp(),
+          encode(sha256(convert_to(body::text,'UTF8')),'hex'));
+      ELSE
+        SELECT * INTO STRICT result FROM publish_research_dossier_version(account,version,
+          research_dossier_public_projection(body), CASE WHEN revision=1 THEN '{}'::text[] ELSE ARRAY[page||'/1'] END,
+          'read','{}'::text[],clock_timestamp());
+      END IF;
       ASSERT result.state='shown' AND result.outcome='published', 'dossier was not shown';
       page := result.public_number;
       UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
@@ -230,10 +242,18 @@ BEGIN
       AND lease IS NULL), 'retired pair missing or still runnable';
     ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
       'a plan or saving change withdrew posted findings';
-    IF i=1 THEN
-      -- Remove without restoring saving. The pair must disappear with the page.
+    IF i IN (0,1) THEN
+      -- A repeated pause must not look like a withdrawal, even with the route already off.
+      UPDATE research_use_accounts SET findings_save=false WHERE account_key=account;
       SELECT * INTO STRICT consent FROM research_dossier_publication_consent(account);
-      PERFORM 1 FROM set_research_dossier_publication_consent(account,false,'free-contributor-v7-2026-12-20',consent.epoch);
+      ASSERT consent.withdrawal_only AND consent.route='off' AND consent.automatic_history, 'missing paused consent';
+      ASSERT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version AND retired),
+        'repeated pause discarded a retired pair';
+      SELECT * INTO STRICT result FROM set_research_dossier_publication_consent(account,false,
+        'free-contributor-v7-2026-12-20',consent.epoch);
+      ASSERT result.epoch <> consent.epoch AND result.route='off', 'withdrawal while saving off refused';
+      ASSERT NOT EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id=version),
+        'PAUSED_WITHDRAWAL_KEPT_RETIRED_JOB';
     ELSIF i=2 THEN
       UPDATE research_use_accounts SET status='REVOKED',mode=NULL,activated_at=NULL,revoked_at=clock_timestamp()
         WHERE account_key=account;
@@ -245,7 +265,12 @@ BEGIN
       'withdrawal, revocation or hold after retirement left the pair public';
     ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
       'independent finding was withdrawn';
-    ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=page), 'page still public';
+    IF i=0 THEN
+      ASSERT EXISTS (SELECT 1 FROM research_dossier_public_versions WHERE version_id=version AND state='shown'
+        AND accepted_at IS NOT NULL AND NOT automatic_origin), 'withdrawal removed explicit approval';
+    ELSE
+      ASSERT NOT EXISTS (SELECT 1 FROM research_dossier_public_pages WHERE public_number=page), 'page still public';
+    END IF;
   END LOOP;
 END
 $pair$;

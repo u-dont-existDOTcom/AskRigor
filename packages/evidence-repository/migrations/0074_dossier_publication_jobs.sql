@@ -62,8 +62,7 @@ BEGIN
     -- work. An explicit withdrawal or full revocation also removes old pairs.
     IF TG_OP <> 'DELETE' AND EXISTS (
       SELECT 1 FROM research_use_accounts a WHERE a.account_key = OLD.account_key AND a.status <> 'REVOKED'
-        AND (NEW.route <> 'off' OR a.status <> 'ACTIVE' OR a.mode IS DISTINCT FROM 'FREE_CONTRIBUTOR'
-          OR a.findings_save IS NOT TRUE OR a.notice_version IS DISTINCT FROM 'free-contributor-v6-2026-11-15')
+        AND (NEW.route <> 'off' OR NEW.paused)
     ) THEN
       UPDATE dossier_publication_jobs j SET retired = true, due_at = NULL, lease = NULL, lease_until = NULL
         FROM research_dossier_versions v, research_dossiers d

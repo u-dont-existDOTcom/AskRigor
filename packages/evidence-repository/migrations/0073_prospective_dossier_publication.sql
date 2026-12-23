@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS research_dossier_publication_grants (
   route text NOT NULL CHECK (route IN ('owner', 'contributor', 'off')),
   -- An operator designation or a pause alone never records a person's opt-in.
   opted_in boolean NOT NULL DEFAULT false,
+  -- A system pause and an explicit withdrawal both use route off, even on repeated updates.
+  paused boolean NOT NULL DEFAULT false CHECK (NOT paused OR route = 'off'),
   epoch uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
   since timestamptz NOT NULL DEFAULT clock_timestamp()
 );
@@ -164,7 +166,7 @@ BEGIN
     IF NOT enabled THEN PERFORM withdraw_automatic_dossier_copies(target_account_key); END IF;
     INSERT INTO research_dossier_publication_grants(account_key, notice_version, route, opted_in)
       VALUES (target_account_key, supplement, desired, enabled)
-    ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route, opted_in = EXCLUDED.opted_in,
+    ON CONFLICT (account_key) DO UPDATE SET route = EXCLUDED.route, opted_in = EXCLUDED.opted_in, paused = false,
       epoch = EXCLUDED.epoch, since = EXCLUDED.since;
   END IF;
   RETURN QUERY SELECT * FROM research_dossier_publication_consent(target_account_key);
@@ -202,9 +204,9 @@ BEGIN
        WHERE account_key = OLD.account_key AND route = 'owner';
     ELSE
       -- Rotate even the first, empty form token across an access interruption.
-      INSERT INTO research_dossier_publication_grants(account_key, notice_version, route)
-        VALUES (OLD.account_key, 'free-contributor-v7-2026-12-20', 'off')
-      ON CONFLICT (account_key) DO UPDATE SET route = 'off',
+      INSERT INTO research_dossier_publication_grants(account_key, notice_version, route, paused)
+        VALUES (OLD.account_key, 'free-contributor-v7-2026-12-20', 'off', true)
+      ON CONFLICT (account_key) DO UPDATE SET route = 'off', paused = true,
         epoch = EXCLUDED.epoch, since = EXCLUDED.since;
     END IF;
   END IF;
