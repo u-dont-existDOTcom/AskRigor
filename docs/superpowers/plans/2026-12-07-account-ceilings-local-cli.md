@@ -54,7 +54,7 @@ The server cannot directly spawn a CLI on the owner's laptop. The supported serv
 
 - Update the Atlas feature description to show caller-owned planning/readings, no AskRigor per-account call cap, and no paid model API spend for those caller-owned paths; show the configured shared caps for remaining Gemini readings and dossier checks.
 - Update the privacy/data-flow documentation: the server validates the caller's plan and finalization declarations but does not send dev-account questions/drafts to Anthropic for these readings.
-- Leave `AGENTS.md` and the policy JSON as they are.
+- Leave `AGENTS.md` and the historical owner answers unchanged. In the policy JSON, keep the original decisions and append the dated notes recording retirement of the per-account planner/reviewer counters for current owner development accounts (including the trial's addition call), with all shared USD caps and original spending authority unchanged.
 - Record in `docs/design-decisions.md` the switch's three values, the retired per-account limits and owner answer 494a.
 - Preserve the published MCP tool catalog byte-for-byte.
 
