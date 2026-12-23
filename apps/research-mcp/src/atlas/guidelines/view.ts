@@ -432,7 +432,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   } else {
     const parts = [];
     if (n) parts.push(howMany(n, "panel member") + (n === 1 ? " has" : " have") + (step === 2 ? " a direct" : " an indirect") +
-      (step !== 2 ? " link." : counted.every(m => m.ties[0]!.kind === "study" || ["self-trial", "inputs"].includes(m.ties[0]!.refs[0]!)) ? " research link." : " link to the subject of the advice."));
+      (step !== 2 ? " link." : counted.some(m => m.ties.some(t => countedByVagueness(t))) ? " link under the counting rules." : counted.every(m => m.ties[0]!.kind === "study" || ["self-trial", "inputs"].includes(m.ties[0]!.refs[0]!)) ? " research link." : " link to the subject of the advice."));
     if (n === 1 && counted[0]!.p.leftDecision === "unknown") {
       parts.push(counted[0]!.p.leftDiscussion === "no" ? "The member joined the discussion. The record does not identify the member’s vote."
         : "The record does not show whether the member joined the discussion or the decision.");
@@ -469,7 +469,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const groupLabels = { maker: "the guideline maker", askrigor: "AskRigor", "no public register": "outside public payment register coverage" };
   const groups = [...new Set((e.recordGaps ?? []).map(g => groupLabels[g.group]))];
   const completeness = result.recordsComplete ? "Records complete" : "Records incomplete" + (groups.length ? " — gaps: " + groups.join("; ") : "");
-  const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + " identified members" : "");
+  const recordResult = result.step ? "Step " + result.step : result.result + (!e.coverage.roster.complete && e.people.length ? " among " + e.people.length + (e.people.length === 1 ? " identified member" : " identified members") : "");
   const assumptionLines = result.counted.map(t => line(t.person + " — " + t.payer + ": " +
     [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs));
   if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.counted.flatMap(t => t.refs)));
@@ -484,7 +484,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     line(earlierPeople.length + " member" + (earlierPeople.length === 1 ? "" : "s") + " with an established earlier position." + (!e.people.some(p => p.chair) ? " Leader not identified." : leaders.length ? " A leader held one." : " No leader with an established earlier position."), earlier.flatMap(({t}) => t.refs)),
     ...earlier.map(({p,t}) => line(p.name + " — " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " recommendation. " + participation(e,p) + " " + t.purpose, t.refs)),
     ...(e.issuerEarlierDirection ? [line(e.issuer + " — earlier recommendation, " + e.issuerEarlierDirection + " direction. " + e.issuerPrior.reason, e.issuerPrior.refs)] : []),
-    ...(e.people.some(p => p.decided === "unknown" || p.leftDecision === "unknown") ? [line("Who voted is not published; listed members are counted unless a withdrawal is established.", e.checks.voting.refs)] : []),
+    ...(e.people.some(p => p.decided === "unknown" || p.leftDecision === "unknown") ? [line(e.votingCount !== undefined ? "Who voted is not published; the scale uses the recorded count of " + e.votingCount + " voters without assuming who voted." : "Who voted is not published; listed members are counted unless a withdrawal is established.", e.checks.voting.refs)] : []),
     ...(e.earlierChecks?.checked.length ? e.earlierChecks.checked : [{text:"No earlier-position checks recorded.", refs:[]}]).map(n => line("Checked: " + n.text, n.refs)),
     ...(e.earlierChecks?.notChecked.length ? e.earlierChecks.notChecked : [{text:e.earlierChecks?.checked.length ? "No specific unchecked areas recorded." : "No prior-position search recorded.", refs:[]}]).map(n => line("Not checked: " + n.text, n.refs)),
   ];

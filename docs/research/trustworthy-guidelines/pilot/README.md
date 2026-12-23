@@ -192,7 +192,7 @@ Reporting years for this recommendation: AskRigor could not read individual BMJ 
 
 - Decision participation: The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.
 
-**What the records show:** No related link found among 1 identified members | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
+**What the records show:** No related link found among 1 identified member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
 Not published by the guideline maker: The report names 22 votes and accounts for 21 people by role, but does not name all voters. Not checked by AskRigor or could not be opened: AskRigor could not obtain dated forms, corrected review, full CADILLAC trial report or complete named roster. Register matches and study roles were not all established. The records checked do not establish direct or indirect benefit for European Union, Horizon Europe.
 
@@ -200,7 +200,7 @@ Not published by the guideline maker: The report names 22 votes and accounts for
 
 - 0 members with an established earlier position. No leader with an established earlier position.
 
-- Who voted is not published; listed members are counted unless a withdrawal is established. [Source](<bmj-2025-colonoscopy-polyp-detection.md#src-vote>) [Source](<bmj-2025-colonoscopy-polyp-detection.md#src-panel>)
+- Who voted is not published; the scale uses the recorded count of 22 voters without assuming who voted. [Source](<bmj-2025-colonoscopy-polyp-detection.md#src-vote>) [Source](<bmj-2025-colonoscopy-polyp-detection.md#src-panel>)
 
 - Checked: No earlier-position checks recorded.
 
@@ -324,7 +324,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - 0 members with an established earlier position. Leader not identified.
 
-- Who voted is not published; listed members are counted unless a withdrawal is established. [Source](<esge-2025-colonoscopy-polyp-detection.md#src-discuss>) [Source](<esge-2025-colonoscopy-polyp-detection.md#src-vote>) [Source](<esge-2025-colonoscopy-polyp-detection.md#src-rules>)
+- Who voted is not published; the scale uses the recorded count of 19 voters without assuming who voted. [Source](<esge-2025-colonoscopy-polyp-detection.md#src-discuss>) [Source](<esge-2025-colonoscopy-polyp-detection.md#src-vote>) [Source](<esge-2025-colonoscopy-polyp-detection.md#src-rules>)
 
 - Checked: ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks. [Source](<esge-2025-colonoscopy-polyp-detection.md#src-prior>) [Source](<esge-2025-colonoscopy-polyp-detection.md#src-prior-detail>)
 
@@ -420,7 +420,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-2 panel members have a direct link to the subject of the advice. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 2 distinct people with direct links. Qualifying ownership interests: 1 person. 2 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+2 panel members have a direct link under the counting rules. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 2 distinct people with direct links. Qualifying ownership interests: 1 person. 2 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 - a panel member — Midnight Health (medical-device consultancy): counted because the declaration does not rule out an overlap.
 

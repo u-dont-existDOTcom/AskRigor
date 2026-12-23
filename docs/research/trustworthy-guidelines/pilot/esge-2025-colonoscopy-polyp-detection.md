@@ -25,7 +25,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 
 <ul>
 <li>0 members with an established earlier position. Leader not identified.</li>
-<li>Who voted is not published; listed members are counted unless a withdrawal is established.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>Who voted is not published; the scale uses the recorded count of 19 voters without assuming who voted.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li></ul></details></li>
