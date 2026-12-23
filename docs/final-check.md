@@ -457,7 +457,9 @@ and none establishes the truth of a claim.
   Any valid issued plan for that question and account is accepted: the final check does not compare its rows with a
   newer coverage receipt or require the latest plan. A matching coverage receipt without a declaration prompts a note.
   For each planned source, give a `results` entry with `task`, `source` and `state` (searched, limited or pending).
-  A searched entry needs its actual `query` and `answer_quote` found in the displayed draft. A historical-route task
+  A searched entry needs its actual `query` and `answer_quote` found in the displayed draft. A single-character
+  `answer_quote` can satisfy the presence check if it occurs in the draft; this is not proof that the quote describes
+  the search result or that the work was complete. A historical-route task
   covers older terms, primary books, citation trails and specialist studies; a regional-product task covers local
   names, makers, studies, trial registrations and official records. A matching signed literature search or a
   declared external `link` can support these searches, except trial registrations, which need a matching
