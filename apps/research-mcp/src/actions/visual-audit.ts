@@ -16,15 +16,24 @@ function labelInventory(doc:AuditableDocumentIndex) {
   const owners = new Map<string,string>();
   let references = doc.unread_visual_components?.more_figures ?? 0;
   const labeled = new Set<string>();
-  for (const ref of doc.unread_visual_components?.figures ?? []) {
-    const match = /^(?:fig(?:ure)?|f)[ _.-]*(s?)(?:0*)(\d+)([a-z])?$/iu.exec(ref);
+  // XML ids are opaque. Only the article's explicit label can identify a numbered figure.
+  const explicitLabel = (value:string | null | undefined) =>
+    value && /^(?:fig(?:ure)?\.?\s*)?(s?\d+)([a-z])?\.?$/iu.exec(value.trim());
+  for (const [i] of (doc.unread_visual_components?.figures ?? []).entries()) {
+    const match = explicitLabel(doc.unread_visual_components?.figure_labels?.[i]);
     if (!match) { references++; continue; }
-    const id = (match[1]!+match[2]!).toLowerCase();
-    add(id,match[3]);
+    const id = match[1]!.toLowerCase();
+    add(id,match[2]);
     labeled.add(id);
   }
   for (const block of doc.blocks) {
     if (block.kind === "abstract" || block.kind === "table") continue;
+    const label = block.kind === "figure_caption" && explicitLabel(block.figure_label);
+    if (label) {
+      const id = label[1]!.toLowerCase();
+      owners.set(block.block_id,id);
+      add(id,label[2]);
+    }
     for (const line of block.text.split(/\r?\n/u)) {
       const m = /^\s*fig(?:ure)?\.?\s*(s?\d+)([a-z])?(?=[.:|)]|\s|$)/iu.exec(line);
       if (!m) continue;

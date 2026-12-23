@@ -36,7 +36,8 @@ export const jatsStudyBlockSchema = z.object({
   kind: z.enum(["abstract", "paragraph", "table", "figure_caption", "list_item"]),
   section_path: sectionPathSchema,
   text: z.string().min(1).max(MAX_BLOCK_TEXT_LENGTH),
-  text_sha256: sha256Schema
+  text_sha256: sha256Schema,
+  figure_label: z.string().min(1).max(120).optional()
 }).strict();
 
 export const jatsStudyIndexSchema = z.object({
@@ -55,6 +56,7 @@ export const jatsStudyIndexSchema = z.object({
   publisher_notes_omitted: z.literal(true).optional(),
   unread_visual_components: z.object({
     figures: z.array(z.string()).max(8),
+    figure_labels: z.array(z.string().min(1).max(120).nullable()).max(8).optional(),
     tables: z.array(z.string()).max(8),
     more_figures: z.number().int().nonnegative(),
     more_tables: z.number().int().nonnegative(),
@@ -192,6 +194,7 @@ function unreadVisualComponents(
 ): JatsStudyIndex["unread_visual_components"] {
   const sampleLimit = 8;
   const figures: string[] = [];
+  const figureLabels: (string | null)[] = [];
   const tables: string[] = [];
   let moreFigures = 0;
   let moreTables = 0;
@@ -207,7 +210,11 @@ function unreadVisualComponents(
       if (fig !== undefined) {
         figure += 1;
         if (["graphic", "inline-graphic"].some((tag) => findNamedDescendants(fig, tag).length > 0)) {
-          if (figures.length < sampleLimit) figures.push(reference(node, `figure ${figure}`));
+          if (figures.length < sampleLimit) {
+            figures.push(reference(node, `figure ${figure}`));
+            const label = directNamedText(fig, "label");
+            figureLabels.push(label && label.length <= 120 ? label : null);
+          }
           else moreFigures += 1;
         }
       }
@@ -231,7 +238,8 @@ function unreadVisualComponents(
   };
   visit(nodes);
   return figures.length === 0 && tables.length === 0 ? undefined
-    : { figures, tables, more_figures: moreFigures, more_tables: moreTables };
+    : { figures, tables, more_figures: moreFigures, more_tables: moreTables,
+      ...(figureLabels.some(label=>label!==null) ? {figure_labels:figureLabels} : {}) };
 }
 
 type AuxiliaryCoverage = { omittedOversizedBlock: boolean; articleMetadataBlockIds: Set<string> };
@@ -302,7 +310,10 @@ function visitNode(
   if (figure !== undefined) {
     const caption = findNamedDescendants(figure, "caption")[0];
     if (caption !== undefined) {
+      const first = blocks.length;
       addBlock(blocks, "figure_caption", sectionPath, textContent(caption), auxiliaryCoverage);
+      const label = directNamedText(figure, "label");
+      if (blocks.length > first && label && label.length <= 120) blocks[first]!.figure_label = label;
     }
     return;
   }

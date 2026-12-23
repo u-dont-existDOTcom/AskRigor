@@ -151,7 +151,7 @@ export async function acquireOpenFullText(
               rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
               rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : "",
               visuals === undefined || visuals.figures.length === 0 ? ""
-                : `Figure images outside the extracted text: ${listed(visuals.figures, visuals.more_figures)}.`,
+                : `Figure images outside the extracted text: ${listed(visuals.figures.map((id,i)=>visuals.figure_labels?.[i] ? `${visuals.figure_labels[i]} (XML id ${id})` : id), visuals.more_figures)}.`,
               visuals === undefined || visuals.tables.length === 0 ? ""
                 : `Table bodies unavailable in the extracted text: ${listed(visuals.tables, visuals.more_tables)}.`,
             ].filter(Boolean);

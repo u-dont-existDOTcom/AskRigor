@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { createCanvas, loadImage, PDFDocument } from "@napi-rs/canvas";
 import { describe, expect, it, vi } from "vitest";
 import { acquireStudyVisual } from "../packages/sources/src/study-visuals.js";
+import { indexJatsStudyDocument, toAuditableDocumentIndex } from "../packages/sources/src/index.js";
 import type { AuditableDocumentIndex } from "../packages/sources/src/auditable-document-index.js";
 import { checkVisualAudit, visualAuditSchema, visualDepth } from "../apps/research-mcp/src/actions/visual-audit.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -133,12 +134,29 @@ describe("visual read depth",()=>{
     const parts = indexed("Fig. 1A Study results","Figure 1B. Outcome");
     expect(delivery(await attempt(parts,[both])).image).toBeDefined();
     const jats = {...indexed("Group means","Observed values"),unread_visual_components:{
-      figures:["F0001A","F0001B"],more_figures:0,tables:[],more_tables:0}};
+      figures:["F0001A","F0001B"],figure_labels:["Figure 1A","Figure 1B"],more_figures:0,tables:[],more_tables:0}};
     expect(delivery(await attempt(jats,[both])).image).toBeDefined();
     expect(delivery(await attempt(jats,[{...both,panels:[panel]}])).text).toContain("Missing labeled");
     expect(delivery(await attempt(parts,[{...both,panels:[{...panel,id:"B"}]}])).text).toContain("Missing labeled");
     expect(delivery(await attempt(indexed("Figure 1. Mean","Fig. 2. Change"),
       [{...figure,caption_block:"c1"},{...figure,id:"2",caption_block:"c0"}])).text).toContain("misassigned");
+  });
+  it("uses the actual JATS labels and treats opaque XML IDs as counts",async()=>{
+    const xml = '<article><front><article-meta><title-group><article-title>Invented report</article-title></title-group></article-meta></front>'+
+      '<body><sec><title>Results</title><p>Invented study results.</p>'+
+      '<fig id="f0005"><label>Figure 1</label><caption><p>First result</p></caption><graphic/></fig>'+
+      '<fig id="f0010"><label>Figure 2</label><caption><p>Second result</p></caption><graphic/></fig></sec></body></article>';
+    const index = toAuditableDocumentIndex(indexJatsStudyDocument({xml,pmcid:"PMC1234567",format:"jats_xml",
+      document_completeness:"full_text_with_body",content_sha256:hash(Buffer.from(xml)),content_bytes:Buffer.byteLength(xml)}));
+    const caps = index.blocks.filter(b=>b.kind==="figure_caption");
+    expect(caps.map(b=>b.figure_label)).toEqual(["Figure 1","Figure 2"]);
+    expect(index.unread_visual_components?.figures).toEqual(["f0005","f0010"]);
+    const get = vi.fn<Reader>(async()=>({attempts:["fixture"],image:graph()}));
+    const inventory = caps.map((b,i)=>({...figure,id:String(i+1),caption_block:b.block_id}));
+    expect(delivery(await checkVisualAudit("handle",index,visualAuditSchema.parse({figures:inventory}),get)).image).toBeDefined();
+    expect(get.mock.calls[0]?.[1]).toBe("1");
+    const renamed = inventory.map((f,i)=>({...f,id:String((i+1)*5)}));
+    expect(delivery(await checkVisualAudit("handle",index,visualAuditSchema.parse({figures:renamed}),get)).text).toContain("Missing labeled figure 1");
   });
   it.each(["<h4>Fig. 1.</h4>","<figcaption><b>Fig. 1.</b> Outcome</figcaption>"])("reads nested article labels %s",async label=>{
     const html = Buffer.from('<figure>'+label+'<img src="/chart.png"></figure>');

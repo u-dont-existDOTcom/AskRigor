@@ -25,7 +25,8 @@ export const auditableDocumentBlockSchema = z.object({
   section_path: z.array(z.string().min(1).max(500)).max(20),
   page_number: z.number().int().positive().optional(),
   text: z.string().min(1).max(200_000),
-  text_sha256: sha256Schema
+  text_sha256: sha256Schema,
+  figure_label: z.string().min(1).max(120).optional()
 }).strict();
 
 export const auditableDocumentIndexSchema = z.object({
