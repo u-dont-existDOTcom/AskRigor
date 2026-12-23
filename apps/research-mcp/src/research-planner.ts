@@ -973,7 +973,7 @@ export const researchPlannerReplySchema = z.object({
 /** One line of plain text, as a result shows it to the AI: no control or formatting characters, never the key. */
 export function plainLine(value: string, key: string, limit: number): string | undefined {
   const text = value.replace(/[\p{Cc}\p{Cf}]+/gu, " ").replace(/\s+/gu, " ").trim();
-  if (text === "" || text.includes(key) || /sk-ant-|sk-[A-Za-z0-9_-]{20,}/u.test(text)) return undefined;
+  if (text === "" || text.includes(key) || /(?<![\p{L}\p{N}])(?:sk-ant-|sk-[A-Za-z0-9_-]{20,})/u.test(text)) return undefined;
   return text.length <= limit ? text : `${text.slice(0, limit - 1).trimEnd()}…`;
 }
 

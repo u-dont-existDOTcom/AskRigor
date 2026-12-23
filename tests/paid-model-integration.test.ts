@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
-import { createResearchPlanner, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
+import { createResearchPlanner, researchPlanOf, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
 import { createResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import { paidModelNotice } from "../apps/research-mcp/src/research-steering.js";
 const DAY = "2026-12-23";
@@ -68,6 +68,18 @@ function setup(data: unknown, switchOn = true) {
     }, paidFetch: openSend as typeof fetch };
   return { deps, env, files, send, openSend, readFile, log };
 }
+it("shared plan parsing preserves hyphenated words but drops invented standalone token shapes", () => {
+  const phrase = "Assess a risk-benefit-assessment-of-screening";
+  const international = "Assess ésk-" + "screening-benefit-analysis";
+  const reply = { ...plan, about: phrase, tasks: [{ ...plan.tasks[0], task: international }] };
+  expect(researchPlanOf(reply, 0)?.about).toBe(phrase);
+  expect(researchPlanOf(reply, 0)?.tasks[0].task).toBe(international);
+  const invented = "sk-" + "fixture".repeat(4);
+  for (const about of [invented, "Invented (" + invented + ")", "Invented " + invented]) {
+    expect(researchPlanOf({ ...plan, about }, 0)).toBeUndefined();
+  }
+  expect(researchPlanOf({ ...plan, about: "x" + invented }, 0, invented)).toBeUndefined();
+});
 it("planner uses explicit Claude models and stronger OpenAI only after refusal, charging both attempts", async () => {
   const f = setup(plan);
   const planner = createResearchPlanner(f.deps);
