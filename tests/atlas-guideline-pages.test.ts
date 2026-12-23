@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1717,7 +1717,7 @@ it("shows every recorded gap once under its actual owner's heading", () => {
   for (const e of readGuidelines()) {
     const groups = readerGaps(e);
     for (const g of e.recordGaps??[]) {
-      const matches = groups.flatMap(group => group.lines.filter(l=>l.text.endsWith(": "+g.text) && group.group===g.group));
+      const matches = groups.flatMap(group => group.lines.filter(l=>l.text===g.text && group.group===g.group));
       expect(matches).toHaveLength(1);
       expect(matches[0]!.refs).toEqual([...new Set(g.refs)]);
     }
@@ -1754,7 +1754,7 @@ it("carries the same recorded owner of each check gap onto every entry's result"
       const tagged=(e.recordGaps??[]).filter(g=>g.checks?.includes(keys[i]!));
       expect(tagged.length,e.slug+" "+keys[i]).toBeGreaterThan(0);
       for(const g of tagged) {
-        const row=readerGaps(e).find(group=>group.group===g.group)!.lines.find(l=>l.text.endsWith(": "+g.text))!;
+        const row=readerGaps(e).find(group=>group.group===g.group)!.lines.find(l=>l.text===g.text)!;
         expect(row.text).toContain(g.text);
         expect(v.checks[i]!.text).toContain(g.short??g.text);
       }
@@ -1944,4 +1944,21 @@ it("B7: each of the five steps has exactly one current, open, or closed line wit
   }
   const e=readGuidelines().find(e=>e.slug.startsWith("esge-"))!;
   expect(readerMeaning(e,guidelineView(e,e.checked)).steps[3]!.text).toContain("all 23 listed members took part in discussion");
+});
+
+it("B8: every row has its actual use or omission reason and only unknown levels are unresolved",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    for(const f of readerFacts(e).filter(f=>f.rows.length)){
+      const {p,t}=f.rows[0]!, use=readerUse(e,p,t,v.step);
+      expect(f.fields!.some(l=>l.text===use)).toBe(true);
+      expect(use.startsWith("Unresolved")).toBe(tieLevel(t)==="unknown");
+      if(stepLinks(e,v.step).counted.some(m=>m.p===p&&m.ties.includes(t))) expect(use.startsWith("Used for the result")).toBe(true);
+    }
+    if(v.checks[0]!.outcome===OUTCOME.unknown){
+      const reasons=readerCheckReason(e,v,0);
+      for(const p of e.people) for(const t of p.ties.filter(t=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown")) expect(reasons.some(l=>l.text.includes(t.payer))).toBe(true);
+      for(const g of (e.recordGaps??[]).filter(g=>g.checks?.includes("first"))) expect(reasons.some(l=>l.text===g.text)).toBe(true);
+    }
+  }
 });

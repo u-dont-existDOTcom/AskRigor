@@ -140,17 +140,26 @@ export function readerMemberScope(e: GuidelineEntry, ps: Member[]) {
 export function memberBlockNumber(e: GuidelineEntry,p: Member) {
   return e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t))).indexOf(p)+1;
 }
+export function readerUse(e: GuidelineEntry,p:Member,t:Tie,step:number) {
+  const selected=stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t));
+  const level=tieLevel(t);
+  if(selected) return "Used for the result"+(countedByDate(t)?" on the assumption that the undated reported link falls inside the reporting years":"")+(countedByVagueness(t)?"; the reported relationship is too vague to rule out overlap with the advice":"")+".";
+  if(level==="unknown") return "Unresolved: "+(effectivePeriod(t)==="unknown"?"the reporting-year overlap is not established":t.industryPayer==="unknown"?"the payer's health-company status is not established":"the records do not establish the kind of qualifying relationship")+".";
+  if(level==="none") return "Not used: "+(t.afterDecision?"the record is after the decision":effectivePeriod(t)==="no"?"the link is outside the reporting years":t.industryPayer==="no"?"the payer is not a health company and no qualifying related role is established":t.inField==="no"?"the recorded work is outside the subject of this advice":"the link does not meet the relationship rule")+".";
+  if(!participated(p)&&step!==4&&!p.chair) return "Not used for the present result: participation is not established or the member stayed out.";
+  return "Not used for the present result: a different qualifying link determines the result.";
+}
 export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   const fact = (text: string, refs: string[] = [], rows: LinkRow[] = []): ReaderFact => ({...line(text,refs),rows});
   const facts: ReaderFact[]=[];
-  const selected=stepLinks(e,derive(e,e.checked).step).counted;
+  const step=derive(e,e.checked).step;
   for (const {p,t} of links(e)) {
     const fields=[
       line("Record: "+basisLabel(p,t)+".",t.refs),
       line("Relationship: "+sentence(anonymousText(e,t.readerDescription??t.purpose)),t.refs),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
       line("Timing: "+sentence(t.dates),t.refs),
-      line("Use in this result: "+(selected.some(m=>m.p===p&&m.ties.includes(t))?"Used.":"Not used."),t.refs),
+      line(readerUse(e,p,t,step),t.refs),
       ...(t.payments??[]).map(payment=>line("Listed amount: "+(payment.amount===null?"not stated":(payment.currency??"currency unknown")+" "+payment.amount)+".",t.refs)),
     ];
     const quote=t.declarationQuote;
@@ -176,7 +185,7 @@ export const gapHeading = (e: GuidelineEntry, group: GapGroup) =>
 export function readerGaps(e: GuidelineEntry) {
   return (["maker","askrigor","no public register"] as const).flatMap(group=>{
     const gaps = (e.recordGaps??[]).filter(g=>g.group===group);
-    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(gapText(e,g),g.refs))}] : [];
+    return gaps.length ? [{group, heading:gapHeading(e,group), lines:gaps.map(g=>line(g.text,g.refs))}] : [];
   });
 }
 
@@ -247,10 +256,10 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
     const evidence = rows.length ? " Records to resolve: member blocks "+list(members(rows).map(p=>String(memberBlockNumber(e,p))))+"." : "";
-    const blocked = step===4 ? rows.filter(r=>uncertainRow(r) && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
+    const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
     const block = blocked.length ? " The "+count(blocked.length,"unresolved link")+" ("+list(blocked.map(r=>r.t.payer))+") cannot change the present step 3 by resolving "+(blocked.length===1?"it":"them")+" alone, but would block step 4 if "+(blocked.length===1?"it qualifies and its member":"they qualify and their members")+" did not stay out of both the discussion and the decision." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
-    const owners = relevant.length ? " Records missing: "+list(relevant.map(g=>gapSummary(e,g)))+"." : "";
+    const owners = "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }
@@ -300,6 +309,16 @@ export function readerParticipationRule(e: GuidelineEntry,v: ReaderView) {
     line("Leaving a decision alone does not establish withdrawal from the discussion.",e.coverage.roster.refs),
     ...(v.decisionAssumption?[line(v.decisionAssumption,e.coverage.roster.refs)]:[]),
   ];
+}
+export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line[] {
+  const c=v.checks[i]!;
+  const key=["first","second",...Object.keys(e.checks)][i]!;
+  const gaps=c.outcome===OUTCOME.unknown?checkGaps(e,key):[];
+  const suffix=gaps.length?" "+gaps.map(g=>gapSummary(e,g)).join("; ")+".":"";
+  const base=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
+  const rows=i===0&&c.outcome===OUTCOME.unknown?links(e).filter(({t})=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown"):[];
+  return [...(rows.length?[line("The records list "+list(rows.map(r=>r.t.payer))+".",rows.flatMap(r=>r.t.refs))]:[]),
+    line(base,c.refs),...gaps.map(g=>line(g.text,g.refs))];
 }
 export function readerChecks(v: ReaderView) {
   return [OUTCOME.unmet,OUTCOME.unknown,OUTCOME.met].map(outcome=>({
