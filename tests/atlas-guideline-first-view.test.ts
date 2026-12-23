@@ -61,3 +61,16 @@ it("G: one shared eight-line scale marks precisely the assigned result, and is u
     expect(block.match(/data-result=/gu)).toHaveLength(8);
   }
 });
+import { firstEvidence, firstWho, possibleLinkSteps } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { stepLinks, tieLevel } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+it("H: selected members/links and unresolved links are exactly those selected by rules, with each selected funder named",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), evidence=firstEvidence(e,v), selected=stepLinks(e,v.step);
+    expect(new Set(evidence.setting.map(r=>r.p))).toEqual(new Set(selected.counted.map(m=>m.p)));
+    expect(new Set(evidence.setting.map(r=>r.t))).toEqual(new Set(selected.counted.flatMap(m=>m.ties)));
+    if(v.result==="Link found, not placed")expect(evidence.unresolved).toHaveLength(v.unplaced.length);
+    const text=firstWho(e,v).map(l=>l.text).join(" ");
+    for(const payer of selected.payers)expect(text).toContain(payer.name);
+    for(const r of evidence.unresolved)for(const step of possibleLinkSteps(e,v,r))expect(text).toContain("step "+step);
+  }
+});

@@ -82,3 +82,170 @@ export const FIRST_SCALE_DEFINITIONS=[
   "Counted in the decision means the member could decide unless a record establishes otherwise. The scale does not need to know the member’s individual vote; it can also count a member who stayed out of the decision but may have joined the discussion.",
   "Not placed means AskRigor found a link, but cannot use it to assign a step until the missing facts are known.",
 ];
+
+import type { Member, Tie } from "./entry.js";
+import { countedInDecision, decisionGroup, isEarlierStance, linkOutcome, participated, possibleLevels, tieLevel } from "./derive.js";
+import { anonymousText, basisLabel, memberCount, participationFacts, readerMoves, readerRowCompanies, readerTable, readerWords } from "./reader-first.js";
+import { datesInWords, votingRuleApplies } from "./view.js";
+export type EvidenceRow={p:Member;t:Tie};
+type EvidenceGroup={rows:EvidenceRow[];kind:string;source:string;outcome:ReturnType<typeof linkOutcome>};
+const unique=<T>(xs:T[])=>[...new Set(xs)];
+const allLinks=(e:GuidelineEntry)=>e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).map(t=>({p,t})));
+const sameRecord=(r:EvidenceRow,record:{person:string;payer:string;purpose:string;refs:string[]})=>
+  r.p.name===record.person&&r.t.payer===record.payer&&r.t.purpose===record.purpose&&r.t.refs.some(ref=>record.refs.includes(ref));
+export function firstEvidence(e:GuidelineEntry,v:ReaderView) {
+  const selected=stepLinks(e,v.step);
+  const rows=allLinks(e);
+  const setting=selected.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
+  const unresolved=rows.filter(r=>!v.step&&v.result==="Link found, not placed"&&v.unplaced.some(t=>sameRecord(r,t)));
+  const other=rows.filter(r=>![...setting,...unresolved].some(s=>s.t===r.t&&s.p===r.p));
+  return {selected,setting,unresolved,other};
+}
+function groupsFor(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):EvidenceGroup[] {
+  // Reuse the very same grouping partition as the full table, filtering to the reason.
+  return readerTable(e,v.step).flatMap(g=>{
+    const used=g.rows.filter(r=>rows.some(s=>s.p===r.p&&s.t===r.t));
+    return used.length?[{rows:used,kind:g.kind,source:basisLabel(e,used[0]!.p,used[0]!.t),outcome:g.outcome}]:[];
+  });
+}
+const peopleIn=(rows:EvidenceRow[])=>memberCount("members represented by these links",rows.map(r=>r.p));
+function groupNames(e:GuidelineEntry,rows:EvidenceRow[],limit?:number) {
+  const c=readerRowCompanies(e,rows), names=unique([...c.related,...c.unrelated,...c.unknown,...c.nonCompany,...c.nonHealth]);
+  const shown=limit?names.slice(0,limit):names;
+  return [readerList(shown)+(limit&&names.length>limit?" and "+(names.length-limit)+" more":""),...(c.unnamed?[c.unnamed+" record"+(c.unnamed===1?"":"s")+" without a named organisation"]:[]),...(c.additional?["additional organisations unnamed"]:[])].filter(Boolean).join("; ")||"no organisation named";
+}
+function dateText(rows:EvidenceRow[]) {
+  // Read only date tokens from designated date fields. Keep nonstandard source
+  // wording verbatim for small groups. Never treat a report date as a payment date.
+  const labels=unique(rows.map(({t})=>t.dates));
+  const dateLabels=unique(rows.flatMap(({t})=>(t.payments??[]).flatMap(p=>p.date?[p.date]:[])));
+  const iso=unique([...dateLabels,...labels.flatMap(d=>[...d.matchAll(/\b(?:19|20)\d{2}-\d{2}-\d{2}\b/gu)].map(m=>m[0]))]
+    .flatMap(d=>{
+      if(/^\d{4}-\d{2}-\d{2}$/u.test(d))return [d];
+      const match=/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/u.exec(d);
+      const month=match?["January","February","March","April","May","June","July","August","September","October","November","December"].indexOf(match[2]!):-1;
+      return match&&month>=0?[match[3]+"-"+String(month+1).padStart(2,"0")+"-"+match[1]!.padStart(2,"0")]:[];
+    })).sort();
+  const formatted=iso.length?[iso.length===1?datesInWords(iso[0]!):datesInWords(iso[0]!)+" to "+datesInWords(iso.at(-1)!)]:[];
+  if(rows.every(({t})=>t.provenance==="register")&&iso.length)return formatted.join("; ");
+  if(labels.length<=5)return labels.map(d=>datesInWords(d).replace(/[.]+$/u,"")).join("; ");
+  const years=unique(labels.flatMap(d=>[...d.matchAll(/\b(?:19|20)\d{2}\b/gu)].map(m=>m[0]))).sort();
+  return [...(years.length?["record-date years "+years[0]+(years.length===1?"":" to "+years.at(-1))]:[]),"exact date labels in the full table"].join("; ");
+}
+function kindWords(t:Tie,level:string) {
+  if(t.kind==="personal")return level==="direct"?"personal fees or payments, including related-product company fees":level==="indirect"?"personal payments about other products":"personal payments";
+  if(t.kind==="employer")return "funding paid to a member’s workplace";
+  if(t.kind==="study")return "a recorded research role";
+  if(t.kind==="ownership")return t.ownership?.personalStake==="unknown"?"company set-up or ownership role, personal stake not established":"company founding or ownership role";
+  if(t.kind==="other"&&t.readerKind)return t.readerKind;
+  if(t.kind==="practice")return "income from providing the treatment";
+  return "other recorded work or relationships";
+}
+function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOutcome=false):Line {
+  const p=peopleIn(g.rows), first=g.rows[0]!, t=first.t;
+  const descriptions=unique(g.rows.flatMap(({t})=>t.kind==="study"||t.kind==="ownership"||t.kind==="other"||t.kind==="employer" ? [t.readerDescription??t.purpose]:[]));
+  const activity = descriptions.length&&g.rows.length<=3&&(!showOutcome||t.kind==="study"||t.kind==="ownership"||t.kind==="employer"||descriptions.every(d=>d.length<=160))?" "+descriptions.map(d=>capital(d).replace(/[.]+$/u,"")+".").join(" "):"";
+  const role=p.numerator===1&&g.rows.every(r=>r.p===first.p)?", "+first.p.role:"";
+  const phrase=p.numerator+" "+(p.numerator===1?"member":"members")+role+": "+kindWords(t,g.outcome.level)+" ("+groupNames(e,g.rows,limit)+").";
+  const dates=dateText(g.rows);
+  return readerLine(phrase+activity+(dates?" Dates as recorded: "+dates+".":"")+" Source: "+g.source+"."+(showOutcome?" "+g.outcome.sentence:""),g.rows.flatMap(({p,t})=>[...p.refs,...t.refs]));
+}
+function reasonGroups(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
+  const groups=groupsFor(e,v,rows);
+  if(groups.length<=3)return groups.map(g=>groupDescription(e,g));
+  const kinds=unique(rows.map(r=>r.t.kind));
+  return kinds.map(kind=>{
+    const same=rows.filter(r=>r.t.kind===kind), sub=groupsFor(e,v,same);
+    const p=peopleIn(same), first=same[0]!;
+    return readerLine(p.numerator+" "+(p.numerator===1?"member":"members")+": "+kindWords(first.t,sub[0]!.outcome.level)+" ("+groupNames(e,same,3)+"). Dates as recorded: "+dateText(same)+". Sources: "+readerList(sub.map(g=>g.source))+".",same.flatMap(({t})=>t.refs));
+  });
+}
+function memberParticipation(p:Member) {
+  const discussion=p.leftDiscussion==="yes"?"stayed out of discussion":p.leftDiscussion==="no"?"took part in discussion":"whether the member joined discussion is not recorded";
+  const decision=p.leftDecision==="yes"?"stayed out of the decision":p.decided==="yes"&&p.leftDecision==="no"?"was recorded as deciding":"whether the member decided is not recorded";
+  return "What the member did: "+discussion+"; "+decision+".";
+}
+export function possibleLinkSteps(e:GuidelineEntry,v:ReaderView,r:EvidenceRow) {
+  const recorded=v.unplaced.find(t=>sameRecord(r,t));
+  const level=tieLevel(r.t);
+  const levels=recorded?.levels??possibleLevels(r.t);
+  const moves=readerMoves(e,v).filter(m=>m.rows.some(x=>x.p===r.p&&x.t===r.t));
+  const steps=new Set<number>();
+  const candidate=(p:Member)=>p.ties.some(t=>tieLevel(t)==="direct"||possibleLevels(t).includes("direct"))||p.declarationRead!=="yes";
+  const majorityPossible=e.coverage.roster.complete&&decisionGroup(e,candidate,true).maximum>decisionGroup(e,()=>true).total/2;
+  if(levels.includes("direct")) {
+    if(moves.some(m=>m.step===1)&&(r.p.chair||countedInDecision(r.p)&&majorityPossible))steps.add(1);
+    if(participated(r.p)&&moves.some(m=>m.step===2))steps.add(2);
+  }
+  if(levels.includes("indirect")&&participated(r.p)&&moves.some(m=>m.step===3))steps.add(3);
+  if((levels.length||level==="direct"||level==="indirect")&&!r.p.chair&&moves.some(m=>m.step===4))steps.add(4);
+  return [...steps].sort();
+}
+function possibleWords(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
+  const steps=unique(rows.flatMap(r=>possibleLinkSteps(e,v,r))).sort();
+  return steps.length?" With missing facts resolved, "+(rows.length===1?"this link could set":"these links could set")+" "+readerList(steps.map(s=>s===1?"step 1 if a leader or majority has a direct link":s===4?"step 4 if all requirements for withdrawal and complete records are met":"step "+s))+".":" The recorded facts do not yet establish a condition for a step.";
+}
+export function firstWho(e:GuidelineEntry,v:ReaderView):Line[] {
+  const {selected,setting,unresolved,other}=firstEvidence(e,v);
+  const out:Line[]=[];
+  const refs=(rows:EvidenceRow[])=>rows.flatMap(({p,t})=>[...p.refs,...t.refs]);
+  const add=(text:string,rs:EvidenceRow[]=[])=>out.push(readerLine(text,refs(rs)));
+  const all=allLinks(e);
+  if(!e.coverage.roster.complete) {
+    out.push(readerLine(e.coverage.roster.reason,e.coverage.roster.refs));
+    add("AskRigor could identify "+e.people.length+" panel "+(e.people.length===1?"member":"members")+".");
+  }
+  if(v.step===1) {
+    const leaders=setting.filter(r=>r.p.chair);
+    const majority=setting.filter(r=>countedInDecision(r.p));
+    if(leaders.length){add("A panel leader has a direct link.",leaders);out.push(...reasonGroups(e,v,leaders));}
+    if(selected.majority){
+      add("A majority has direct links: "+selected.linkedGroup.minimum+" of "+selected.linkedGroup.total+" members counted in the decision.",majority);
+      out.push(...reasonGroups(e,v,majority));
+      const distinct=peopleIn(majority).numerator;
+      add("These links belong to "+distinct+" different listed members; "+(majority.some(r=>r.p.chair)?"a leader is among them":"no leader is among them")+".",majority);
+    }
+  } else if(setting.length) {
+    const count=peopleIn(setting).numerator, level=v.step===2?"direct":v.step===3?"indirect":"direct or indirect";
+    add(count+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" panel "+(e.people.length===1?"member":"members")+(count===1?" has":" have")+" "+level+" "+(setting.length===1?"link":"links")+" that set the step.",setting);
+    out.push(...reasonGroups(e,v,setting));
+  } else if(unresolved.length) {
+    const p=peopleIn(unresolved).numerator;
+    add(p+" of "+e.people.length+" "+(e.coverage.roster.complete?"listed":"identified")+" members "+(p===1?"has a link":"have links")+" AskRigor could not place.",unresolved);
+    for(const g of groupsFor(e,v,unresolved)) {
+      const l=groupDescription(e,g,undefined,true);
+      out.push(readerLine(l.text+possibleWords(e,v,g.rows),l.refs));
+    }
+  } else if(!selected.payers.length) {
+    if(e.people.length)add("For "+(e.people.length===1?"the identified member":"the "+e.people.length+" members checked")+", the records show no direct or indirect link.");
+    else add("AskRigor could not identify the panel members.");
+  }
+  for(const p of selected.payers)out.push(readerLine(p.name+": "+(v.step===1?"the funder stands to gain directly":"the funder could benefit indirectly")+". "+p.control,p.refs));
+  const countedPeople=peopleIn([...setting,...unresolved]).members;
+  if(countedPeople.length===1)out.push(readerLine(memberParticipation(countedPeople[0]!),countedPeople[0]!.refs));
+  // Report participation across the whole roster, not just the selected links.
+  out.push(...participationFacts(e.people,e.coverage.roster.complete?"listed member":"identified member"));
+  for(const p of e.people)if(p.draftingExclusion)out.push(readerLine(p.draftingExclusion.text,p.draftingExclusion.refs));
+  if(e.votingRule)out.push(readerLine(e.votingRule.text,e.votingRule.refs));
+  if(e.votingRule?.tally)out.push(readerLine("Votes: "+e.votingRule.tally.for+" for and "+e.votingRule.tally.against+" against; individual voters not identified.",e.votingRule.tally.refs));
+  const without=memberCount("members with no recorded link",e.people,p=>!all.some(r=>r.p===p));
+  if(without.numerator&&all.length)out.push(readerLine(without.numerator+" "+(without.numerator===1?"member has":"members have")+" no link in the records checked.",without.members.flatMap(p=>p.refs)));
+  if(other.length) {
+    const grouped=groupsFor(e,v,other);
+    if(grouped.length<=3)for(const g of grouped){
+      const l=groupDescription(e,g,undefined,true);
+      out.push(readerLine("Other recorded links: "+l.text+(g.outcome.level==="unknown"?possibleWords(e,v,g.rows):""),l.refs));
+    }else{
+      const classes=["direct","indirect","unknown","none"] as const;
+      const items=classes.flatMap(k=>{
+        const rs=other.filter(r=>tieLevel(r.t)===k);
+        if(!rs.length)return [];
+        return [rs.length+" "+(rs.length===1?"link":"links")+" ("+peopleIn(rs).numerator+" "+(peopleIn(rs).numerator===1?"member":"members")+") "+(k==="unknown"?"not placed":k==="none"?"not counted":k+" but not setting this step")+(k==="unknown"?". "+possibleWords(e,v,rs).trim().replace(/\.$/u,""):"")];
+      });
+      add("Other recorded links: "+items.join("; ")+".",other);
+    }
+  } else add("No other links are recorded.");
+  const excluded=selected.members.filter(m=>!selected.counted.some(c=>c.p===m.p));
+  if(v.step===1&&selected.majority&&excluded.length)add(excluded.length+" further listed "+(excluded.length===1?"member has a direct link":"members have direct links")+" but "+(excluded.length===1?"is":"are")+" not counted for this step.",excluded.flatMap(m=>m.ties.map(t=>({p:m.p,t}))));
+  return out;
+}
