@@ -1218,6 +1218,16 @@ describe("evidence explorer switch and text fallback", () => {
     // A later turn can carry a finalization receipt instead of the round token.
     const laterTurn = await finish({ ...changed, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
     expect(laterTurn.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: true } });
+    // Turning the trial off cannot make an older signed panel appear current again.
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "off");
+    const off = await finish({ ...changed, receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(off.structuredContent).toMatchObject({ panel_answer: { state: "unchecked", earlier_panel: true } });
+    expect((off.content[0] as { text: string }).text).toContain(EARLIER_PANEL_WARNING);
+    expect(render(off.structuredContent).textContent).toContain(EARLIER_PANEL_WARNING);
+    const offUnrelated = await finish({ ...changed, research_target: "another research",
+      receipts: [firstOutput.finalization_receipt!] }, "dev", true);
+    expect(offUnrelated.structuredContent).not.toHaveProperty("panel_answer");
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "dev");
     available = true;
     const unrelated = await finish({ ...changed, research_target: "another research",
       round_token: firstOutput.round_token, receipts: [firstOutput.finalization_receipt!] }, "dev", true);

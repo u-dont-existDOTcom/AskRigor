@@ -146,6 +146,7 @@ with outer whitespace. Each result identifies its UTC check time and first 12 he
 (or no fingerprint if no draft was supplied); a failed result labels the submitted fingerprint as not passed.
 A signed round token or a matching signed finalization receipt identifies an earlier C pass of the same research.
 When a later check fails or is unfinished, the panel and chat say the earlier panel no longer stands.
+Even after the switch is set back to off, this same-research warning remains while its signed token or receipt is valid.
 Without evidence of an earlier panel, the warning is conditional. An earlier panel in the chat cannot be withdrawn
 or modified by this server. Never treat it as the current checked answer. Any change to answer text after any pass
 requires another check under the existing ten-round bound; otherwise present the honest unchecked/partial answer.
