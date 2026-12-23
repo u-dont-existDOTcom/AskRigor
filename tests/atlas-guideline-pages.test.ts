@@ -207,7 +207,9 @@ describe("checked-in review previews", () => {
         try { parsed = JSON.parse(source.quote); } catch { try { parsed = JSON.parse("[" + source.quote + "]"); } catch { parsed = null; } }
         const records = (Array.isArray(parsed) ? parsed : [parsed]).filter(r => r !== null && typeof r === "object" && !Array.isArray(r));
         if (!records.length || records.some(r => Object.values(r).some(v => typeof v !== "string"))) {
-          expect(page).toContain(escapeHtml(source.quote));
+          if (source.memberRecord === "external" && !entry.people.some(member => member.memberMatches?.some(match => match.records.includes(id)) && member.ties.some(tie => tie.refs.includes(id)))) {
+            expect(page).toContain("Record under the same name; not attributed to the panel member.");
+          } else expect(page).toContain(escapeHtml(source.quote));
           continue;
         }
         // Independently parse every stored structured record, and compare all fields,
@@ -945,7 +947,7 @@ describe("the words and payment lists readers see", () => {
   it.each([
     ["ash-aml-treatment-duration-2026", "BMS/Celgene"],
     ["ash-covid-critical-anticoagulation-2025", "PFIZER INC"],
-    ["nice-pneumonia-early-discharge-2025", "Midnight Health (medical-device consultancy)"],
+    ["nice-pneumonia-early-discharge-2025", "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices"],
   ])("attributes a found payment to the checked records for %s", (slug, payer) => {
     const e = readGuidelines().find(e => e.slug === slug)!;
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
@@ -1214,9 +1216,33 @@ it("does not state exact subject overlap for a vague ownership link or overstate
   const pneumonia = entries.find(e => e.slug === "nice-pneumonia-early-discharge-2025")!;
   expect(guidelineView(pneumonia, day).headline.text).toContain("2 panel members have a direct link under the counting rules.");
   expect(renderGuidelineList([pneumonia], new URLSearchParams(), day, new Set())).not.toContain("identifies Head as");
-  expect(renderMarkdown(pneumonia)).toContain("Led by Jennifer Head, founder of Midnight Health");
+  expect(renderMarkdown(pneumonia)).not.toContain("Midnight Health");
   const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
   expect(guidelineView(esge, day).earlierLines.map(l => l.text).join("\n")).toContain("Who voted is not published; the scale uses the recorded count of 19 voters without assuming who voted.");
   const bmj = entries.find(e => e.slug === "bmj-2025-colonoscopy-polyp-detection")!;
   expect(guidelineView(bmj, day).recordResult).toBe("No related link found among 1 identified member");
+});
+
+// One identity contract across the pilot, with an independent negative case.
+it("requires and displays cited identity matches for all externally attributed member records", () => {
+  for (const e of readGuidelines()) {
+    expect(guidelineSchema.safeParse(e).success, e.slug).toBe(true);
+    const surfaces = [renderMarkdown(e), renderGuideline(e, day, false)];
+    for (const p of e.people) for (const t of p.ties) for (const id of t.refs) {
+      if (e.sources[id]?.memberRecord !== "external") continue;
+      const match = p.memberMatches?.find(m => m.records.includes(id));
+      expect(match, id).toBeDefined();
+      expect(match!.refs.some(ref => !match!.records.includes(ref))).toBe(true);
+      for (const page of surfaces) expect(page).toContain(escapeHtml("Identity match: " + match!.text));
+    }
+  }
+  const e = atStep(2);
+  e.sources.outside = { ...e.sources.record!, memberRecord: "external", quote: "A name-only record." };
+  e.people[0]!.ties[0]!.refs = ["outside"];
+  expect(guidelineSchema.safeParse(e).success).toBe(false);
+  e.people[0]!.ties[0]!.refs = ["record"];
+  for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
+    expect(page).toContain("Record under the same name; not attributed to the panel member.");
+    expect(page).not.toContain("A name-only record.");
+  }
 });

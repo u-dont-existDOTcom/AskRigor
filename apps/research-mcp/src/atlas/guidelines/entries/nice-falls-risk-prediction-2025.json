@@ -56,7 +56,8 @@
       "quote": "Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests I am leading National Institute for Health Research Health Technology Assessment (NIHR HTA)-funded work to develop a falls prediction model using routinely available primary care electronic health record data. 01/10/2019 On application Ongoing Declare and participate Rationale: review if study publishes and is included in guideline.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "withdraw": {
       "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=3",
@@ -64,7 +65,8 @@
       "quote": "Andrew Clegg Guideline committee co-optee: Acute care physician Direct, non- financial professional and personal interests Report of the development & external validation of the eFalls tool Archer,L; Clegg,A et al Age & Ageing,2024;53. 2024 GC12 Ongoing Declare and withdraw for recommend ation making.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "model": {
       "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=40",
@@ -72,7 +74,8 @@
       "quote": "Evidence on the eFalls prediction model, is a recent UK based study by Archer 2024.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "context"
     },
     "search": {
       "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=52",

@@ -153,7 +153,8 @@
       "quote": "{\"record_id\":\"1023316605\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Windsor\",\"recipient_state\":\"VT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Eisai Inc.\",\"date_of_payment\":\"01\\/26\\/2023\",\"total_amount_of_payment_usdollars\":\"20.88\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Oncology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Lenvima\"},{\"record_id\":\"1023316607\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Windsor\",\"recipient_state\":\"VT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"Eisai Inc.\",\"date_of_payment\":\"04\\/20\\/2023\",\"total_amount_of_payment_usdollars\":\"23.41\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Oncology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"Lenvima\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "external"
     },
     "cms2024": {
       "url": "https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=982796&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false",
@@ -161,7 +162,8 @@
       "quote": "{\"record_id\":\"1125110937\",\"covered_recipient_first_name\":\"JOSEPH\",\"covered_recipient_last_name\":\"ANDERSON\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology\",\"recipient_city\":\"Farmington\",\"recipient_state\":\"CT\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"ERBE USA Inc\",\"date_of_payment\":\"08\\/14\\/2024\",\"total_amount_of_payment_usdollars\":\"20.58\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Internal Medicine - Gastroenterology\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"VIO3 APC3\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "external"
     },
     "corr": {
       "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40228302&retmode=xml",

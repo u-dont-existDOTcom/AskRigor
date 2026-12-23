@@ -73,6 +73,8 @@ const member = z.object({
   declarationRead: z.enum(["yes", "no", "none published"]), recusal: text, refs: cited, ties: z.array(interest),
   // A register line about this member that is not a link the steps count, shown on the member's own entry.
   notes: z.array(note).optional(),
+  // An outside record can be attributed only with cited evidence beyond a matching name.
+  memberMatches: z.array(z.object({ records: cited, text, refs: cited })).optional(),
 });
 const processCheck = z.object({
   status: z.enum(["Documented", "Falls short", "Unclear", "Does not apply"]), reason: text, refs,
@@ -88,6 +90,8 @@ export const guidelineSchema = z.object({
     depth: z.enum(["extract", "abstract", "full text", "not read"]),
     access: z.enum(["opened", "official index", "labelled copy", "indexed extract", "not reached"]),
     makerUrl: url.optional(),
+    // For sources cited by a member link: maker record, external member record, or context only.
+    memberRecord: z.enum(["maker", "external", "context"]).optional(),
   }).superRefine((source, ctx) => {
     if (source.access === "labelled copy" && !source.makerUrl)
       ctx.addIssue({ code: "custom", message: "A labelled copy needs its maker's record" });
@@ -132,8 +136,25 @@ export const guidelineSchema = z.object({
     verify(p.refs, true, true);
     for (const n of p.notes ?? []) verify(n.refs, true, true);
     if (p.decided === "yes" && p.leftDecision === "yes") problem("Contradictory decision for " + p.name);
+    const matched = new Set<string>();
+    for (const match of p.memberMatches ?? []) {
+      verify(match.records, true);
+      verify(match.refs, true, true);
+      if (!match.refs.some(id => !match.records.includes(id))) problem("Identity match needs corroborating evidence beyond the outside record");
+      for (const id of match.records) {
+        if (entry.sources[id]?.memberRecord !== "external" || !match.refs.includes(id)) problem("Identity match must cite the external member record: " + id);
+        matched.add(id);
+      }
+    }
     for (const tie of p.ties) {
       verify(tie.refs, true, true);
+      const linkRefs = [...tie.refs, ...(tie.countingNote?.refs ?? []), ...(tie.ownership?.publicRecord.refs ?? []), ...(tie.declarationTiming?.cleared?.refs ?? [])];
+      if (entry.sources[tie.refs[0]!]?.memberRecord === "context") problem("A contextual source cannot be the member's link record");
+      for (const id of linkRefs) {
+        const kind = entry.sources[id]?.memberRecord;
+        if (!kind) problem("Member link source needs a record classification: " + id);
+        if (kind === "external" && !matched.has(id)) problem("External member record needs a cited identity match beyond the name: " + id);
+      }
       if (tie.countingNote) verify(tie.countingNote.refs, true, true);
       if (tie.ownership) verify(tie.ownership.publicRecord.refs);
       if (tie.declarationTiming?.cleared) verify(tie.declarationTiming.cleared.refs, true, true);

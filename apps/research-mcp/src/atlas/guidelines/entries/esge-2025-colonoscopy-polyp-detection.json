@@ -80,7 +80,8 @@
       "quote": "Only members without financial interests in entities associated with CADe products were eligible as voting members",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "discuss": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=4",
@@ -112,7 +113,8 @@
       "quote": "G. Antonelli has received consultancy fees from Medtronic, Olympus, Cosmo IMD, and Odin Vision.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "bisschops": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -120,7 +122,8 @@
       "quote": "R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "gralnek": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -128,7 +131,8 @@
       "quote": "I. Gralnek declares collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "pellise": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -136,7 +140,8 @@
       "quote": "M. Pellise has received speaker fees from Olympus and Mayoli, consulted Olympus through her hospital and received material from Fujifilm.",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "inputs": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3",
@@ -144,15 +149,17 @@
       "quote": "data from a multinational RCT provided evidence of the effects of screening",
       "depth": "full text",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "nordicc": {
       "url": "https://www.med.uio.no/helsam/english/research/projects/nordicc/index.html",
       "page": "NordICC investigator site, Principal Investigator (PI)",
-      "quote": "Principal Investigator (PI) Michael Bretthauer, Prof.",
+      "quote": "Michael Bretthauer, prof. Oslo universitetssykehus Universitetet i Oslo",
       "depth": "extract",
-      "date": "2026-12-12",
-      "access": "opened"
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "external"
     },
     "nordicc-study": {
       "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36214590&retmode=xml",
@@ -160,7 +167,8 @@
       "quote": "In this randomized trial, the risk of colorectal cancer at 10 years was lower among participants who were invited to undergo screening colonoscopy than among those who were assigned to no screening. (Funded by the Research Council of Norway and others; NordICC ClinicalTrials.gov number, NCT00883792.).",
       "depth": "abstract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "context"
     },
     "currency": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6",
@@ -233,7 +241,8 @@
       "quote": "Development and implementation of artificial intelligence for better detection and characterization of colorectal diseases during colonoscopy",
       "depth": "extract",
       "date": "2026-12-23",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "external"
     },
     "cade-evidence-device": {
       "url": "https://www.scribd.com/document/904667813/Soleymanjahi-Et-Al-2024-Artificial-Intelligence-Assisted-Colonoscopy-for-Polyp-Detection",
@@ -242,7 +251,8 @@
       "quote": "compared with studies using GI Genius",
       "depth": "extract",
       "access": "labelled copy",
-      "date": "2026-12-23"
+      "date": "2026-12-23",
+      "memberRecord": "context"
     },
     "cade-medtronic-device": {
       "url": "https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module",
@@ -250,7 +260,8 @@
       "quote": "Medtronic Launches GI Genius™ Intelligent Endoscopy Module",
       "depth": "extract",
       "access": "opened",
-      "date": "2026-12-23"
+      "date": "2026-12-23",
+      "memberRecord": "context"
     },
     "cade-esge-review-ref": {
       "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7",
@@ -258,7 +269,26 @@
       "quote": "Soleymanjahi S, Huebner J, Elmansy L et al. Artificial intelligence-assisted colonoscopy for polyp detection: a systematic review and meta-analysis.",
       "depth": "extract",
       "access": "opened",
-      "date": "2026-12-23"
+      "date": "2026-12-23",
+      "memberRecord": "context"
+    },
+    "bretthauer-affiliation": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1",
+      "page": "ESGE position statement, p. 1, corresponding author",
+      "date": "2026-12-23",
+      "quote": "Michael Bretthauer, MD PhD, Clinical Effectiveness Research Group, University of Oslo",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
+    },
+    "bisschops-affiliation": {
+      "url": "https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1",
+      "page": "ESGE position statement, p. 1, affiliation 7",
+      "date": "2026-12-23",
+      "quote": "Department of Gastroenterology and Hepatology, University Hospital Leuven, Leuven, Belgium",
+      "depth": "extract",
+      "access": "indexed extract",
+      "memberRecord": "maker"
     }
   },
   "checks": {
@@ -431,7 +461,20 @@
           "relatedResearchRole": true
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "nordicc"
+          ],
+          "text": "The ESGE corresponding-author affiliation and the NordICC investigator page both identify the University of Oslo.",
+          "refs": [
+            "roster",
+            "bretthauer-affiliation",
+            "nordicc"
+          ]
+        }
+      ]
     },
     {
       "name": "Jabed Ahmed",
@@ -629,7 +672,20 @@
           }
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "spinoff-public-lookup"
+          ],
+          "text": "The ESGE byline assigns the member to gastroenterology at University Hospital Leuven; the university research portal describes colonoscopy AI research at Leuven. This is a research profile, not proof of the spinoff’s identity or product.",
+          "refs": [
+            "names",
+            "bisschops-affiliation",
+            "spinoff-public-lookup"
+          ]
+        }
+      ]
     },
     {
       "name": "Elena De Cristofaro",

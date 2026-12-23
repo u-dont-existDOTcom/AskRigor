@@ -140,7 +140,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124",
+      "memberRecord": "context"
     },
     "trialrole": {
       "url": "https://clinicaltrials.gov/api/v2/studies/NCT03975894",
@@ -148,7 +149,8 @@
       "quote": "{\"name\":\"Eugene Oteng-Ntim\",\"affiliation\":\"Guy's and St Thomas' NHS Foundation Trust\",\"role\":\"PRINCIPAL_INVESTIGATOR\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "external"
     },
     "trialfund": {
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11375263.1/PMC11375263.1.pdf#page=9",
@@ -156,7 +158,8 @@
       "quote": "Research for Patient Benefit Programme",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "context"
     },
     "review-search": {
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1",
@@ -214,7 +217,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124",
+      "memberRecord": "maker"
     },
     "member-aldughaishi": {
       "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65",
@@ -295,7 +299,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124",
+      "memberRecord": "maker"
     },
     "member-odame": {
       "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66",
@@ -313,7 +318,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.who.int/publications/i/item/9789240109124"
+      "makerUrl": "https://www.who.int/publications/i/item/9789240109124",
+      "memberRecord": "maker"
     },
     "member-pollock": {
       "url": "https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67",
@@ -708,7 +714,20 @@
           }
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "trialrole"
+          ],
+          "text": "WHO’s declaration describes the same feasibility trial of prophylactic exchange transfusion versus standard care in sickle cell disease as the trial registry naming the principal investigator.",
+          "refs": [
+            "member-oteng-ntim",
+            "trial",
+            "trialrole"
+          ]
+        }
+      ]
     },
     {
       "name": "Wendy Pollock",

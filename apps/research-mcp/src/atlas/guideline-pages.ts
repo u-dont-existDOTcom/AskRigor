@@ -76,7 +76,10 @@ function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
   // Structured payment extracts may be recorded while identity is unresolved.
   // Attribution comes from a member's recorded link, not a manually maintained flag.
   if (records && !e.people.some(member => member.ties.some(tie => tie.refs.includes(id))))
-    return html`<p>Payment row not attributed to the panel member; its fields are not displayed.</p>`;
+    return html`<p>Payment row not attributed to the panel member; its fields are not displayed. Record under the same name.</p>`;
+  if (e.sources[id]?.memberRecord === "external" && !e.people.some(member =>
+    member.memberMatches?.some(match => match.records.includes(id)) && member.ties.some(tie => tie.refs.includes(id))))
+    return html`<p>Record under the same name; not attributed to the panel member.</p>`;
   return records
     ? html`<details><summary>Read source record${records.length === 1 ? "" : "s"} (${records.length})</summary>${sourceLead(e, id)}:${records.map(row =>
       html`<dl class="guideline-source-record">${Object.entries(row).map(([key, value]) => html`<dt data-field="${key}">${fieldLabel(key)}</dt><dd>${value === "" ? "Empty field" : value}</dd>`)}</dl>`)}</details>`

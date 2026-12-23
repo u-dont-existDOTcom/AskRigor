@@ -89,7 +89,8 @@
       "quote": "Alastair Hay Committee member Non-financial professional and personal Senior Investigator on a primary care study funded by Pfizer to establish the community burden of vaccine preventable acute lower respiratory illness. The contract for the study is between Pfizer and the University of Bristol. No direct/indirect or personal payments are received for this research. 01/22 09/22 Non-specific Declare and participate Rationale: vaccines not within topic scope",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "partial": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48",
@@ -97,7 +98,8 @@
       "quote": "Study is included in the evidence review for review question 3.1. DW was excluded from drafting recommendations in this area.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "contribution": {
       "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3943804/fullTextXML",
@@ -105,7 +107,8 @@
       "quote": "DW - made substantial contributions to the initial study concept, data acquisition and manuscript revision; and has given final approval of the version to be published.",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "external"
     },
     "head": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22",
@@ -113,7 +116,8 @@
       "quote": "for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
       "depth": "extract",
       "date": "2026-12-23",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "carole": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=36",
@@ -169,7 +173,8 @@
       "quote": "Paediatric Pharmacist Sumiah Al- Azeib Lead Pharmacist Neonatology, Paediatrics and Women Medway NHS Foundation Trust",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "member-bandi": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=2",
@@ -289,7 +294,8 @@
       "quote": "Pharmacist - Primary Care Antimicrobial Avril Tucker Principal Pharmacist for antimicrobial resistance and immunology at Cwm Taf Morgannwg University Health Board",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     },
     "member-ward": {
       "url": "https://www.nice.org.uk/guidance/ng250/documents/committee-member-list#page=4",
@@ -337,7 +343,8 @@
       "quote": "4073935 Syner-med 2023 £0.00 £165.40 £310.00 £5.30 £480.70",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "external"
     },
     "uk-5752817": {
       "url": "https://search.disclosureuk.org.uk/Public/View?groupId=119195&searchTypeEnum=HCP",
@@ -345,7 +352,8 @@
       "quote": "5752817 Fresenius-Kabi Ltd 2025 £0.00 £0.00 £0.00 £62.50 £62.50",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "external"
     },
     "rationale": {
       "url": "https://www.nice.org.uk/guidance/ng250/chapter/Rationale-and-impact",
@@ -361,23 +369,8 @@
       "quote": "Jennifer Head | Committee member | Direct financial | Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. | 11/19 | 11/22 | | Specific. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.",
       "depth": "extract",
       "date": "2026-12-23",
-      "access": "opened"
-    },
-    "head-company": {
-      "url": "https://wainnovationcalendar.com.au/event/medtech-uk-market-entry-workshop/",
-      "page": "3 April 2025 MedTech UK Market Entry Workshop",
-      "date": "2026-12-23",
-      "quote": "Led by Jennifer Head, founder of Midnight Health, a seasoned expert with over 20 years of experience in Medtech Sales and Marketing.",
-      "depth": "extract",
-      "access": "opened"
-    },
-    "head-other-register": {
-      "url": "https://www.nice.org.uk/guidance/htg760/documents/register-of-interests#page=5",
-      "page": "Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024",
-      "date": "2026-12-23",
-      "quote": "I run my own consultancy focused on the introduction of new medtech to the UK.",
-      "depth": "extract",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "maker"
     }
   },
   "checks": {
@@ -559,7 +552,19 @@
           "provenance": "register"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "uk-5752817"
+          ],
+          "text": "AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.",
+          "refs": [
+            "member-al-azeib",
+            "uk-5752817"
+          ]
+        }
+      ]
     },
     {
       "name": "Srini Bandi",
@@ -653,18 +658,16 @@
         {
           "kind": "ownership",
           "provenance": "register",
-          "payer": "Midnight Health (medical-device consultancy)",
+          "payer": "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices",
           "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
-          "dates": "Interest arose November 2019; reviewed November 2022; separately declared December 2024.",
+          "dates": "Interest arose November 2019; register reviewed November 2022.",
           "inField": "no",
           "inPeriod": "yes",
           "inThreeYears": "yes",
-          "checkedAgainst": "NICE’s public register of interests and the public workshop organiser’s record",
+          "checkedAgainst": "NICE’s public register of interests",
           "refs": [
             "head-start",
-            "head",
-            "head-company",
-            "head-other-register"
+            "head"
           ],
           "ownership": {
             "healthCompany": "yes",
@@ -844,7 +847,19 @@
           "provenance": "register"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "uk-4073935"
+          ],
+          "text": "AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.",
+          "refs": [
+            "member-tucker",
+            "uk-4073935"
+          ]
+        }
+      ]
     },
     {
       "name": "Caroline Ward",
@@ -903,7 +918,20 @@
           "provenance": "register"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "contribution"
+          ],
+          "text": "NICE’s register identifies DW and the early-discharge study and the trial’s contributor record identifies Daniel G Wootton (DW) for that study.",
+          "refs": [
+            "member-wootton",
+            "partial",
+            "contribution"
+          ]
+        }
+      ]
     },
     {
       "name": "Saira Hague",

@@ -13,7 +13,7 @@ export function fixture(): GuidelineEntry {
     country: "Example", edition: "First edition", publicationDate: "2026-10-08", language: "English",
     url: "https://example.org/report", lastSearch: "2026-09-01", wording: "Offer the invented comparison.",
     translation: null, population: "Invented study participants", strength: "Conditional", certainty: "Low", recommendationRefs: ["record"],
-    sources: { record: { url: "https://example.org/report", page: "p. 8", quote: "Both partners voted.", access: "opened", depth: "extract", date: day } },
+    sources: { record: { url: "https://example.org/report", page: "p. 8", quote: "Both partners voted.", memberRecord: "maker", access: "opened", depth: "extract", date: day } },
     checks: Object.fromEntries(Object.keys(CHECKS).map(k => [k, { status: "Documented", reason: "Described in the invented record.", refs: ["record"] }])),
     period: "Two years before the panel meeting", coverage: { roster: complete, money: complete, study: complete,
       wider: complete, funders: complete, threeYears: complete }, people: [person, { ...person, chair: true, name: "Invented Lea Bov" }],

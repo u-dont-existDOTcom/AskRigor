@@ -79,7 +79,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "context"
     },
     "chairs": {
       "url": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf#page=26",
@@ -122,7 +123,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "position": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=4",
@@ -131,7 +133,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "travel": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=5",
@@ -140,7 +143,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "self-trial": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=7",
@@ -149,7 +153,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "patient": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
@@ -167,7 +172,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970",
+      "memberRecord": "maker"
     },
     "protocol": {
       "url": "https://www.nejm.org/doi/suppl/10.1056/NEJMoa1313265/suppl_file/nejmoa1313265_protocol.pdf#page=99",
@@ -183,7 +189,8 @@
       "quote": "(Funded by the Agency for Healthcare Research and Quality; ClinicalTrials.gov number, NCT01238536.).",
       "depth": "abstract",
       "date": "2026-12-12",
-      "access": "official index"
+      "access": "official index",
+      "memberRecord": "context"
     },
     "less-used": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=12",
@@ -192,7 +199,8 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "labelled copy",
-      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971"
+      "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079971",
+      "memberRecord": "context"
     },
     "nma-fund": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3b664011-b967-4050-bcca-fc03a661bbdc/download#page=14",
@@ -234,7 +242,8 @@
       "quote": "{\"record_id\":\"963868373\",\"covered_recipient_first_name\":\"JASON\",\"covered_recipient_last_name\":\"FRIEDRICH\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Physical Medicine \\u0026 Rehabilitation|Sports Medicine\",\"recipient_city\":\"AURORA\",\"recipient_state\":\"CO\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"MML US, Inc.\",\"date_of_payment\":\"10\\/13\\/2022\",\"total_amount_of_payment_usdollars\":\"177.46\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Pain Management\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"ReActiv8\"},{\"record_id\":\"963868371\",\"covered_recipient_first_name\":\"JASON\",\"covered_recipient_last_name\":\"FRIEDRICH\",\"covered_recipient_specialty_1\":\"Allopathic \\u0026 Osteopathic Physicians|Physical Medicine \\u0026 Rehabilitation|Sports Medicine\",\"recipient_city\":\"AURORA\",\"recipient_state\":\"CO\",\"applicable_manufacturer_or_applicable_gpo_making_payment_name\":\"MML US, Inc.\",\"date_of_payment\":\"04\\/19\\/2022\",\"total_amount_of_payment_usdollars\":\"113.77\",\"nature_of_payment_or_transfer_of_value\":\"Food and Beverage\",\"product_category_or_therapeutic_area_1\":\"Pain Management\",\"name_of_drug_or_biological_or_device_or_medical_supply_1\":\"ReActiv8\"}",
       "depth": "extract",
       "date": "2026-12-12",
-      "access": "opened"
+      "access": "opened",
+      "memberRecord": "external"
     },
     "trainee": {
       "url": "https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8",
@@ -246,12 +255,13 @@
       "makerUrl": "https://www.bmj.com/content/388/bmj-2024-079970"
     },
     "less-author": {
-      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24988555&retmode=xml",
-      "page": "PubMed 24988555, authors, Standaert",
-      "quote": "Standaert Christopher C",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24988555/",
+      "page": "PubMed 24988555, author list",
+      "quote": "Christopher Standaert",
       "depth": "extract",
-      "date": "2026-12-12",
-      "access": "official index"
+      "date": "2026-12-23",
+      "access": "official index",
+      "memberRecord": "external"
     }
   },
   "checks": {
@@ -650,7 +660,21 @@
           "relatedResearchRole": true
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "less-author"
+          ],
+          "text": "The member’s own form describes coauthoring the randomized epidural steroid injection trial for spinal stenosis; the trial’s PubMed author list names Christopher Standaert.",
+          "refs": [
+            "roster",
+            "self-trial",
+            "less",
+            "less-author"
+          ]
+        }
+      ]
     },
     {
       "name": "Kevin Carneiro",
@@ -724,7 +748,19 @@
           "provenance": "register"
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "memberMatches": [
+        {
+          "records": [
+            "cms"
+          ],
+          "text": "The panel lists this member as a physiatrist; CMS lists physical medicine and rehabilitation (sports medicine).",
+          "refs": [
+            "roster",
+            "cms"
+          ]
+        }
+      ]
     },
     {
       "name": "Manuela Ferreira",
