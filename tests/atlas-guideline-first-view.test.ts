@@ -232,3 +232,11 @@ it("every stored nonprofit display name is never shown as a company",()=>{
     }
   }
 });
+
+it("WHO meningitis nonprofit payment is shown as a non-company organization",()=>{
+  const e=readGuidelines().find(x=>x.slug==="who-meningitis-gram-stain-2025")!;
+  const p=e.people[13]!, t=p.ties[0]!;
+  const companies=readerRowCompanies(e,[{p,t}]);
+  expect(companies.nonCompany).toEqual([t.payer]);
+  expect(companies.unrelated).toEqual([]);
+});

@@ -1266,5 +1266,6 @@
   "readerTerms": {
     "WHO": "World Health Organization"
   },
+  "readerNonCompanyPayers": ["Community Care Network of Kansas"],
   "unreadForms": "not obtained"
 }
