@@ -25,6 +25,8 @@ The US Preventive Services Task Force recommends that health professionals check
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li></ul></details></li>
+<li>Other reported funding or payment records unrelated to this advice — one panel member. US National Institute on Aging: Public research grants reported outside the submitted work.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
@@ -198,7 +200,7 @@ The US Preventive Services Task Force recommends that health professionals check
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
-<li>Sei Lee — other link to the subject. Company, organisation or study: US National Institute on Aging. Dates: At publication; the declaration does not give a payment date.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>Sei Lee — other reported funding or payment record. Company, organisation or study: US National Institute on Aging. Dates: At publication; the declaration does not give a payment date.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-lee">Conflict of interest disclosures, p. E8</a></li>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>Public research grants reported outside the submitted work.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

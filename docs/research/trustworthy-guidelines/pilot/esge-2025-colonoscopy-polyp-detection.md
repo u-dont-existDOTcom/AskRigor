@@ -57,7 +57,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
-<li>The records list personal payments and other reported links for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-gralnek">p. 7, Conflict of Interest, I. Gralnek</a></li></ul></details></li>
 <li>The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -302,7 +302,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Maria Pellisé — other link to the subject. Company, organisation or study: Olympus and Fujifilm. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Maria Pellisé — other reported funding or payment record. Company, organisation or study: Olympus and Fujifilm. Dates: Reported 2025; dates absent.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>

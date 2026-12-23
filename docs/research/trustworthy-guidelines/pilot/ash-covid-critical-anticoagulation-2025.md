@@ -39,19 +39,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Personal payments related to this advice · payer type unknown — one panel member. By timing (a person can appear more than once): within the reporting years — one panel member; after the decision — one panel member. Health Services Advisory Group: Dr. Sanfilippo received direct payments of $2,100 from Health Services Advisory Group for serving as Research Consultant on Risk factors for anticoagulant associated bleeding. Health Services Advisory Group: Direct payment of USD 1,300 for research consulting on anticoagulant-associated bleeding.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li>
 <li><a href="#src-form-16-229-8">ASH participant declaration, PDF p. 229</a></li></ul></details></li>
-<li>Other reported links related to this advice — 4 panel members.<details class="guideline-sources"><summary>Sources (14)</summary><ul>
+<li>Other reported links related to this advice — 4 panel members.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li>
 <li><a href="#src-form-21-79-6">ASH participant declaration, PDF p. 79</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-trials">PDF p. 6</a></li>
 <li><a href="#src-form-21-137-2">ASH participant declaration, PDF p. 137</a></li>
-<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
-<li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
-<li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
-<li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
-<li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
-<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li>
 <li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
 <li><a href="#src-form-21-231-9">ASH participant declaration, PDF p. 231</a></li></ul></details></li>
 <li>Workplace funding or support related to this advice — 3 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel members; whether within reporting years is unknown — one panel member; after the decision — one panel member.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
@@ -63,6 +57,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-268-2">ASH participant declaration, PDF pp. 268–269</a></li>
 <li><a href="#src-form-16-269-2">ASH participant declaration, PDF p. 269</a></li>
 <li><a href="#src-form-16-271-3">ASH participant declaration, PDF pp. 271–272</a></li></ul></details></li>
+<li>Other reported funding or payment records related to this advice — 2 panel members.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
+<li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
+<li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
+<li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Personal payments unrelated to this advice · from health companies — 2 panel leaders and 8 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel leaders and 6 panel members; after the decision — one panel leader and 5 panel members; whether within reporting years is unknown — one panel member.<details class="guideline-sources"><summary>Sources (27)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
@@ -106,6 +107,11 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-233-1">ASH participant declaration, PDF p. 233</a></li>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li>
 <li><a href="#src-form-21-265-1">ASH participant declaration, PDF p. 265</a></li></ul></details></li>
+<li>Other reported funding or payment records unrelated to this advice — one panel member.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
+<li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
+<li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: American Society of Hematology. ASH is a nonprofit medical specialty society; AskRigor found no direct financial gain if the advice is followed. ASH funded the original guideline and composed its panel. The 2025 summary records final approval of the recommendations by ASH committees. Under the same rule used for self-funded guidelines, panel formation and final approval are more than financial support. This does not show that ASH changed a recommendation.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
@@ -157,7 +163,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-original-funding">Original guideline, PDF p. 6, funding</a></li>
 <li><a href="#src-original-panel">Original guideline, PDF p. 6, panel formation</a></li>
 <li><a href="#src-payer">PDF p. 5</a></li></ul></details></li>
-<li>The records list other reported links, personal payments, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (61)</summary><ul>
+<li>The records list other reported links, personal payments, other reported funding or payment records, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (61)</summary><ul>
 <li><a href="#src-form-21-41-1">ASH participant declaration, PDF p. 41</a></li>
 <li><a href="#src-form-21-33-2">ASH participant declaration, PDF p. 33</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
@@ -990,7 +996,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-2">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Alexion via Pharmacy Times Continuing Education.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Alexion via Pharmacy Times Continuing Education.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -1006,7 +1012,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Biomarin via Pharmacy Times Continuing Education.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Biomarin via Pharmacy Times Continuing Education.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-16-54-5">ASH participant declaration, PDF p. 54</a></li>
 <li><a href="#src-form-21-48-3">ASH participant declaration, PDF p. 48</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
@@ -1041,7 +1047,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-48-4">ASH participant declaration, PDF pp. 48–49</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Sanofi Genzyme, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Sanofi Genzyme, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -1057,7 +1063,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-55-3">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Alexion Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Alexion Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -1073,7 +1079,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-55-7">ASH participant declaration, PDF p. 55</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Bristol Myers Squibb, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Bristol Myers Squibb, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -1089,7 +1095,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Apellis Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Apellis Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -1105,7 +1111,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
-<li>Kathryn Dane — other link to the subject. Company, organisation or study: Vertex Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kathryn Dane — other reported funding or payment record. Company, organisation or study: Vertex Pharmaceuticals, via PTCE.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -1939,7 +1945,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
-<li>Jennifer Davila — other link to the subject. Company, organisation or study: ATHN and Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Jennifer Davila — other reported funding or payment record. Company, organisation or study: ATHN and Takeda.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -2782,7 +2788,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-124-2">ASH participant declaration, PDF p. 124</a></li></ul></details></li>
-<li>F.A. “Eric” Klok — other link to the subject. Company, organisation or study: BSCI.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>F.A. “Eric” Klok — other reported funding or payment record. Company, organisation or study: BSCI.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li>
 <li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
@@ -3190,7 +3196,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-234-0">ASH participant declaration, PDF p. 234</a></li></ul></details></li>
-<li>Kristen Sanfilippo — other link to the subject. Company, organisation or study: Expert review; payer unnamed.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Expert review; payer unnamed.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3208,7 +3214,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-expert-fee-1">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-0">ASH participant declaration, PDF p. 227</a></li></ul></details></li>
-<li>Kristen Sanfilippo — other link to the subject. Company, organisation or study: Expert review; payer unnamed.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Expert review; payer unnamed.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-expert-fee-2">Participant form, PDF p. 232</a></li>
 <li><a href="#src-form-21-227-1">ASH participant declaration, PDF p. 227</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3240,7 +3246,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-228-1">ASH participant declaration, PDF p. 228</a></li></ul></details></li>
-<li>Kristen Sanfilippo — other link to the subject. Company, organisation or study: Covington &amp; Burling LLP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Covington &amp; Burling LLP.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-228-2">ASH participant declaration, PDF p. 228</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -3296,7 +3302,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Can&#39;t tell. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-230-4">ASH participant declaration, PDF p. 230</a></li></ul></details></li>
-<li>Kristen Sanfilippo — other link to the subject. Company, organisation or study: Quinn Johnston.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Kristen Sanfilippo — other reported funding or payment record. Company, organisation or study: Quinn Johnston.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-231-2">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -4105,7 +4111,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-307-7">ASH participant declaration, PDF p. 307</a></li></ul></details></li>
-<li>Eric Tseng — other link to the subject. Company, organisation or study: Inari Medical.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Eric Tseng — other reported funding or payment record. Company, organisation or study: Inari Medical.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-16-307-8">ASH participant declaration, PDF pp. 307–308</a></li>
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>

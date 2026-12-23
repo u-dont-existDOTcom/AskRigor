@@ -15,6 +15,7 @@ export type Line = { text: string; refs: string[] };
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
 const words = { yes: "Yes", no: "No", unknown: "Can't tell" };
 const tookPart = { yes: "No", no: "Yes", unknown: "Can't tell" };
+const otherFunding = (t: Tie) => t.kind === "other" && !!t.payments?.length;
 const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)",
   employer: "paid to the person's employer (for example for a study the person runs)",
   study: "linked to a study this advice rests on", practice: "earns income from doing the treatment",
@@ -96,7 +97,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const quote = e.sources[id]?.quote;
   const form = t.checkedAgainst === "The participant’s ASH declaration of interests";
   const register = t.checkedAgainst.startsWith("CMS Open Payments");
-  const kind = t.kind === "study" && t.inField !== "yes" ? "linked to a study" : tieKinds[t.kind];
+  const kind = otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : tieKinds[t.kind];
   const refs = [...t.refs, ...p.refs];
   // Transaction dates from the US register are month/day/year. Free-form declarations can use
   // other conventions, so preserve their spelling inside the quotation.
@@ -359,7 +360,7 @@ function readerEvidence(e: GuidelineEntry) {
   const groups = new Map<string, MemberTie[]>();
   // The subject is separate from the reporting period and payment recipient.
   // A record of related fees with unknown dates is still a known fact, not a proved direct link.
-  const kindLabel = (t: Tie) => t.kind === "personal" ? "Personal payments"
+  const kindLabel = (t: Tie) => otherFunding(t) ? "Other reported funding or payment records" : t.kind === "personal" ? "Personal payments"
     : t.kind === "employer" ? "Workplace funding or support"
     : t.kind === "study" ? "Study roles" : "Other reported links";
   const timing = (t: Tie) => t.kind === "personal" || t.kind === "employer"
@@ -368,7 +369,7 @@ function readerEvidence(e: GuidelineEntry) {
   for (const r of rows) {
     const t = r.tie;
     if (t.inField === "unknown") continue;
-    if (t.inField === "no" && t.kind !== "personal" && t.kind !== "employer") continue;
+    if (t.inField === "no" && t.kind !== "personal" && t.kind !== "employer" && !otherFunding(t)) continue;
     const payer = t.kind === "personal" ? (t.industryPayer === "unknown" ? "payer type unknown"
       : t.industryPayer === "no" ? "not from a health company" : "from health companies") : "";
     const label = kindLabel(t) + (t.inField === "yes" ? " related to this advice" : " unrelated to this advice");

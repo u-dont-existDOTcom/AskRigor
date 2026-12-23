@@ -467,7 +467,11 @@ describe("the words and payment lists readers see", () => {
       }
     }
     const us = entries.find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
-    const v = guidelineView(us, day);
+    // The source correction in point 3 gives this entry a step. Exercise the
+    // earlier no-step evidence state on a copy, without changing the actual entry.
+    const before = structuredClone(us); before.people.find(p => p.name === "David Chelmow")!.ties[0]!.inField = "unknown";
+    const v = guidelineView(before, day);
+    expect(v.step).toBe(0);
     expect(v.headline.text).toContain("do not give all the form dates");
     expect(v.headline.text).toContain("could not open the JAMA article");
     expect(v.headline.text).toContain("13 clinicians in total across this and another Task Force statement");
@@ -475,6 +479,28 @@ describe("the words and payment lists readers see", () => {
     const esge = guidelineView(entries.find(e => e.slug.startsWith("esge-"))!, day);
     expect(esge.readerEvidence.gaps.find(l => l.text.startsWith("Published material checked:"))?.text).toContain("does not say who led the group");
     expect(v.readerEvidence.gaps.some(l => l.text.includes("indirect benefit") && l.text.includes("AHRQ"))).toBe(true);
+  });
+
+  it("records the verified osteoporosis guideline role as related, not as a personal payment or study role, and shows the unrelated federal grants", () => {
+    const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+    const chelmow = e.people.find(p => p.name === "David Chelmow")!.ties[0]!;
+    const lee = e.people.find(p => p.name === "Sei Lee")!.ties[0]!;
+    expect(chelmow).toMatchObject({ kind: "other", inField: "yes" });
+    expect(chelmow.refs).toEqual(expect.arrayContaining(["chelmow", "chelmow-acog-2021", "acog-screening-2021"]));
+    expect(lee).toMatchObject({ kind: "other", inField: "no", industryPayer: "no" });
+    expect(lee.refs).toEqual(expect.arrayContaining(["lee", "lee-nia-k24", "lee-nia-r01"]));
+    expect(derive(e, day)).toMatchObject({ step: 3, industry: "Can't tell", ranStudy: "Can't tell", mark: false });
+    const before = structuredClone(e); before.people.find(p => p.name === "David Chelmow")!.ties[0]!.inField = "unknown";
+    expect(derive(before, day)).toMatchObject({ step: 0, industry: "Can't tell", ranStudy: "Can't tell", mark: false });
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      const top = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked"));
+      expect(top).toContain("2021 ACOG guideline");
+      expect(top).toContain("age 65");
+      expect(top).toContain("US National Institute on Aging");
+      expect(top).toContain("Other reported funding or payment records unrelated to this advice");
+      expect(top).toContain("Personal payments unrelated to this advice");
+      expect(top).not.toContain("No reported member link was established");
+    }
   });
 
   it("describes the WHO institutional funding record without inferring a number of payments", () => {
@@ -823,7 +849,7 @@ describe("the words and payment lists readers see", () => {
 
   it("does not imply individual scale counts when the recommendation has no assigned step", () => {
     const entries = readGuidelines().filter(e => derive(e, day).step === 0);
-    expect(entries).toHaveLength(4);
+    expect(entries).toHaveLength(3);
     for (const e of [...entries, atStep(0)]) {
       expect(derive(e, day).step).toBe(0);
       for (const member of e.people) {

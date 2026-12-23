@@ -20,6 +20,8 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
 <li>Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Other reported funding or payment records unrelated to this advice — one panel member. Community Care Network of Kansas: Training talk on immunization for a nonprofit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
 <li>The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.</li>
 <li>Guideline funder: French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
@@ -231,7 +233,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
 <li><a href="#src-lived-13">PDF p. 115</a></li></ul></details></li>
-<li>Andy Marso — other link to the subject. Company, organisation or study: Community Care Network of Kansas. Dates: June 2022.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>Andy Marso — other reported funding or payment record. Company, organisation or study: Community Care Network of Kansas. Dates: June 2022.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>

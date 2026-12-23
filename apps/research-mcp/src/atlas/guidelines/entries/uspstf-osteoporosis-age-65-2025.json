@@ -193,6 +193,38 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened"
+    },
+    "chelmow-acog-2021": {
+      "url": "https://scholar.usuhs.edu/en/publications/osteoporosis-prevention-screening-and-diagnosis-acog-clinical-pra/",
+      "page": "Uniformed Services University publication record, author byline (David Chelmow, Catherine T. Witkop and Jo Ann V. Pinkerton), September 2021",
+      "date": "2026-12-23",
+      "quote": "Osteoporosis Prevention, Screening, and Diagnosis: ACOG Clinical Practice Guideline No. 1",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "acog-screening-2021": {
+      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
+      "page": "Recommendations of others, p. E9 and reference 67, ACOG 2021 guideline",
+      "date": "2026-12-23",
+      "quote": "BMD screening with DXA beginning at age 65 years in all women",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "lee-nia-k24": {
+      "url": "https://reporter.nih.gov/quickSearch/K24AG066998",
+      "page": "NIH RePORTER indexed award title, K24AG066998 (not the full award record)",
+      "date": "2026-12-23",
+      "quote": "Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer's Disease and Related Dementias",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "lee-nia-r01": {
+      "url": "https://taggs.hhs.gov/Detail/AwardDetail?arg_AwardNum=R01AG079982&arg_ProgOfficeCode=102",
+      "page": "HHS TAGGS, award title R01AG079982, National Institute on Aging",
+      "date": "2026-12-23",
+      "quote": "Prognostic Indices for Hospitalized Older Adults with and without Alzheimer’s Disease and Related Dementias",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -388,14 +420,16 @@
         {
           "kind": "other",
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "purpose": "Chaired committees involved in other osteoporosis guidance. The statement does not establish a prior personal position on this exact age-specific screening question.",
-          "dates": "Disclosed January 2025; work dates not specified.",
-          "inField": "unknown",
+          "purpose": "Chaired committees involved in other osteoporosis guidance. A publication record names him as a coauthor of the 2021 ACOG guideline, which the USPSTF statement describes as recommending screening beginning at age 65. This is related guideline work, not evidence of an individual vote or of a role running or funding a study used as direct evidence.",
+          "dates": "ACOG guideline published 1 September 2021; committee roles disclosed January 2025, other work dates not specified.",
+          "inField": "yes",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published statement of interests",
           "refs": [
-            "chelmow"
+            "chelmow",
+            "chelmow-acog-2021",
+            "acog-screening-2021"
           ]
         }
       ],
@@ -472,21 +506,24 @@
         {
           "kind": "other",
           "payer": "US National Institute on Aging",
-          "purpose": "Public research grants reported outside the submitted work.",
+          "purpose": "Two US federal research grants reported outside the submitted work: the indexed NIH record describes mentoring research to individualise hospital care (K24AG066998); the HHS award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
           "dates": "At publication; the declaration does not give a payment date.",
           "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "unknown",
           "checkedAgainst": "The published statement of interests",
           "refs": [
-            "lee"
+            "lee",
+            "lee-nia-k24",
+            "lee-nia-r01"
           ],
           "payments": [
             {
               "amount": null,
               "currency": null
             }
-          ]
+          ],
+          "industryPayer": "no"
         }
       ],
       "declarationRead": "no"
@@ -709,6 +746,10 @@
     {
       "date": "2026-12-12",
       "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "AskRigor rechecked the two disclosed interests against the statement, the 2021 guideline author record and public grant records. The related guideline role is an indirect link under the unchanged calculation; the federal grants are unrelated to this question. No full new panel or register review was performed."
     }
   ]
 }

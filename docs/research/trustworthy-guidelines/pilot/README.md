@@ -78,11 +78,15 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 - Workplace funding or support related to this advice — 3 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel members; whether within reporting years is unknown — one panel member; after the decision — one panel member.
 
+- Other reported funding or payment records related to this advice — 2 panel members.
+
 - Personal payments unrelated to this advice · from health companies — 2 panel leaders and 8 panel members. By timing (a person can appear more than once): within the reporting years — 2 panel leaders and 6 panel members; after the decision — one panel leader and 5 panel members; whether within reporting years is unknown — one panel member.
 
 - Personal payments unrelated to this advice · not from a health company · within the reporting years — one panel leader. Synergy CRO: Paid consultancy for clinical trial safety monitoring and pharmacovigilance. The declaration says the company does not make or sell health products or services used for diagnosis or treatment.
 
 - Workplace funding or support unrelated to this advice · within the reporting years — one panel leader and 4 panel members.
+
+- Other reported funding or payment records unrelated to this advice — one panel member.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -96,7 +100,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 - The records checked do not establish indirect benefit for American Society of Hematology.
 
-- The records list other reported links, personal payments, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.
+- The records list other reported links, personal payments, other reported funding or payment records, and workplace funding or support for 2 panel leaders and 10 panel members but do not establish whether they relate to this advice.
 
 - The records do not establish whether related payments or workplace support fell within the reporting years for one panel member. These records have not established a direct link within the reporting years.
 
@@ -202,7 +206,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 
 - AskRigor’s checks: AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not match a US physician to the US payment register or verify every role in the studies used directly.
 
-- The records list personal payments and other reported links for 2 panel members but do not establish whether they relate to this advice.
+- The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.
 
 - The records do not establish whether related payments or workplace support fell within the reporting years for 2 panel members. These records have not established a direct link within the reporting years.
 
@@ -302,6 +306,8 @@ The US Preventive Services Task Force recommends that health professionals check
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Abbott Laboratories: CMS reports food and beverage, $92.60 for FREESTYLE LIBRE 3. The listed product is a glucose sensor, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
 
+- Other reported funding or payment records unrelated to this advice — one panel member. US National Institute on Aging: Public research grants reported outside the submitted work.
+
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
 - Guideline funder: Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role.
@@ -330,9 +336,11 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 **Links the records show**
 
-- No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
+- Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: Chaired committees involved in other osteoporosis guidance. A publication record names him as a coauthor of the 2021 ACOG guideline, which the USPSTF statement describes as recommending screening beginning at age 65. This is related guideline work, not evidence of an individual vote or of a role running or funding a study used as direct evidence.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
+
+- Other reported funding or payment records unrelated to this advice — one panel member. US National Institute on Aging: Two US federal research grants reported outside the submitted work: the indexed NIH record describes mentoring research to individualise hospital care (K24AG066998); the HHS award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -346,15 +354,15 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 - The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
 
-- The records list other reported links for one panel member but do not establish whether they relate to this advice.
-
 - Incomplete evidence about payments and reporting years, roles in the studies used, and other links to this subject.
 
 - Decision participation: The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice.
 
-**Can't tell from the records checked. No step assigned.**
+**Step 3 · Indirect link to the recommendation**
 
-Published material checked: The Task Force-hosted statement and review do not give all the form dates or identify who voted on this particular decision. AskRigor’s checks: AskRigor could not open the JAMA article to look for individual journal forms; it reached the Task Force-hosted statement and review. It did not match every member against the people who ran or funded the studies, and did not recover an earlier topic-specific ballot or recusal list. AskRigor checked US records of general payments, research payments and ownership for 2020–2025 for 13 clinicians in total across this and another Task Force statement. That search did not cover all 18 members listed on this page. The records checked do not establish indirect benefit for Agency for Healthcare Research and Quality (AHRQ).
+One panel member has an indirect link to the subject of the advice. The record does not show whether the member joined the discussion or the decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 0 distinct people with direct links. Indirect links: 1 person; 1 count for this step because they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+
+For the scale calculation only, AskRigor includes 18 of the 18 listed members in the assumed decision group; this is not a count of votes.
 
 Of the 12 checks, the records checked show that 4 are true and 1 is not true. For 7, AskRigor can't tell from the records checked. This count describes how the advice was made.
 
@@ -367,6 +375,8 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 - No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
 
 - Personal payments unrelated to this advice · from health companies · outside the reporting years — one panel member. GSK: Ebola vaccine programme advice.
+
+- Other reported funding or payment records unrelated to this advice — one panel member. Community Care Network of Kansas: Training talk on immunization for a nonprofit.
 
 - The counts above include distinct listed people with each kind of record, whether or not they took part in the decision. Leaders are counted separately from other members; a person can appear in more than one group.
 
@@ -444,6 +454,6 @@ This comparison asks what would change if one calculation rule changed, not whic
 
 | Rule changed | Mark changes | Step changes | Mark, step or both change | Information missing under either rule |
 | --- | ---: | ---: | ---: | ---: |
-| Use the three years before publication for payments | 0 | 2 | 2 | 9 |
+| Use the three years before publication for payments | 0 | 1 | 1 | 9 |
 | Treat payments to a workplace as payments to the person | 0 | 0 | 0 | 9 |
 | Also withhold the mark for other personal interests or earlier advice from the publisher | 0 | 0 | 0 | 11 |
