@@ -1126,3 +1126,11 @@ it("describes the ESGE register search as an unidentified physician, not a faile
     expect(page).not.toContain("could not match a US physician to the US payment register");
   }
 });
+
+it("explains the omitted unidentified ESGE funder or leader without changing the candidate calculation", () => {
+  const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+  expect(guidelineView(e, day).possibleHigherStep?.text).toMatch(/^This could be step 2/);
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page).toContain("it cannot test a funder or leader who has not been identified. This does not rule out a more concerning step.");
+  }
+});

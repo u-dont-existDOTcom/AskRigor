@@ -357,6 +357,9 @@ function readerEvidence(e: GuidelineEntry) {
   const rows = memberTies(e);
   const known: Line[] = [];
   const gaps: Line[] = [...sourceGapLines(e), ...benefitGaps(e)];
+  if (e.slug === "esge-2025-colonoscopy-polyp-detection" && !e.payers.length && !e.people.some(p => p.chair)) {
+    gaps.push(line("The records do not identify the funder or who led the panel. The possible-step sentence tests only recorded funders with unknown direct benefit and identified members with unresolved direct links; it cannot test a funder or leader who has not been identified. This does not rule out a more concerning step.", [...e.coverage.funders.refs, ...e.coverage.roster.refs, ...e.checks.voting.refs]));
+  }
   const groups = new Map<string, MemberTie[]>();
   // The subject is separate from the reporting period and payment recipient.
   // A record of related fees with unknown dates is still a known fact, not a proved direct link.
