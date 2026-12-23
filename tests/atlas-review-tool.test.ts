@@ -185,7 +185,7 @@ function harness(options: { enabled?: boolean; configured?: boolean; additionalR
     later: (minutes: number) => { instant += minutes * 60_000; },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
       const result = await handler(input, auth as never);
-      const schema = input.action === "list_unplaced"
+      const schema = input.action === "list_unplaced" || input.action === "inspect_finding" && options.publications
         ? researchContributionReviewRuntimeOutputSchema : researchContributionReviewOutputSchema;
       const structured = schema.parse(result.structuredContent) as Record<string, any>;
       expect(structured.canonicalEvidenceChangedByThisCall).toBe(false);
