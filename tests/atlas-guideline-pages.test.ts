@@ -1184,3 +1184,17 @@ it("uses the writing-team and PubMed collaborator wording without calling the me
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
   }
 });
+
+it("links the corroborating osteoporosis role and grants to the named public records with honest access depth", () => {
+  const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  expect(e.sources["chelmow-acog-2021"]).toMatchObject({url:"https://pubmed.ncbi.nlm.nih.gov/34412075/", access:"official index", depth:"abstract"});
+  expect(e.sources["acog-screening-2021"]!.url).toBe("https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening");
+  for (const [key, award] of [["lee-nia-k24","K24AG066998"],["lee-nia-r01","R01AG079982"]]) {
+    expect(e.sources[key!]!).toMatchObject({url:"https://reporter.nih.gov/quickSearch/"+award, access:"indexed extract"});
+  }
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+    expect(page).toContain("https://pubmed.ncbi.nlm.nih.gov/34412075/");
+    expect(page).toContain("https://reporter.nih.gov/quickSearch/R01AG079982");
+    expect(page).toContain("https://reporter.nih.gov/quickSearch/K24AG066998");
+  }
+});

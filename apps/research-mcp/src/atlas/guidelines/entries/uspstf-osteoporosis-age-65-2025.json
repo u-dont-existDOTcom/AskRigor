@@ -195,16 +195,16 @@
       "access": "opened"
     },
     "chelmow-acog-2021": {
-      "url": "https://scholar.usuhs.edu/en/publications/osteoporosis-prevention-screening-and-diagnosis-acog-clinical-pra/",
-      "page": "Uniformed Services University publication record, author byline (David Chelmow, Catherine T. Witkop and Jo Ann V. Pinkerton), September 2021",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34412075/",
+      "page": "PubMed 34412075, committee author and collaborators (David Chelmow), September 2021",
       "date": "2026-12-23",
-      "quote": "Osteoporosis Prevention, Screening, and Diagnosis: ACOG Clinical Practice Guideline No. 1",
-      "depth": "extract",
-      "access": "opened"
+      "quote": "a writing team consisting of two specialists in obstetrics and gynecology",
+      "depth": "abstract",
+      "access": "official index"
     },
     "acog-screening-2021": {
-      "url": "https://www.uspreventiveservicestaskforce.org/home/getfilebytoken/hhrqMCEgbsBMJ_Ppbcp4yJ#page=9",
-      "page": "Recommendations of others, p. E9 and reference 67, ACOG 2021 guideline",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening",
+      "page": "USPSTF HTML recommendation, Recommendations of Others and reference 67, ACOG 2021 guideline",
       "date": "2026-12-23",
       "quote": "BMD screening with DXA beginning at age 65 years in all women",
       "depth": "extract",
@@ -219,10 +219,18 @@
       "access": "indexed extract"
     },
     "lee-nia-r01": {
-      "url": "https://taggs.hhs.gov/Detail/AwardDetail?arg_AwardNum=R01AG079982&arg_ProgOfficeCode=102",
-      "page": "HHS TAGGS, award title R01AG079982, National Institute on Aging",
+      "url": "https://reporter.nih.gov/quickSearch/R01AG079982",
+      "page": "NIH RePORTER indexed award title, R01AG079982 (not the full award record)",
       "date": "2026-12-23",
       "quote": "Prognostic Indices for Hospitalized Older Adults with and without Alzheimer’s Disease and Related Dementias",
+      "depth": "extract",
+      "access": "indexed extract"
+    },
+    "lee-nia-k24-profile": {
+      "url": "https://profiles.ucsf.edu/sei.lee",
+      "page": "UCSF researcher profile, NIH K24AG066998",
+      "date": "2026-12-23",
+      "quote": "Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer's Disease and Related Dementias",
       "depth": "extract",
       "access": "opened"
     }
@@ -506,7 +514,7 @@
         {
           "kind": "other",
           "payer": "US National Institute on Aging",
-          "purpose": "Two US federal research grants reported outside the submitted work: the indexed NIH record describes mentoring research to individualise hospital care (K24AG066998); the HHS award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
+          "purpose": "Two US federal research grants reported outside the submitted work: the indexed NIH record describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
           "dates": "At publication; the declaration does not give a payment date.",
           "inField": "no",
           "inPeriod": "unknown",
@@ -515,7 +523,8 @@
           "refs": [
             "lee",
             "lee-nia-k24",
-            "lee-nia-r01"
+            "lee-nia-r01",
+            "lee-nia-k24-profile"
           ],
           "payments": [
             {
