@@ -236,14 +236,14 @@ describe("the findings actions' calls", () => {
       ...DOI_CARD.findings[0]!, claim: "The exact PubMed model-name search returned zero records.",
       answer_quote: "The exact PubMed model-name search returned zero records.", sources: [],
       tags: ["documented_absence"], kind: "nothing_found", direction: "descriptive", numbers: [], searches,
-    }] }, ["bounded_absence"]);
+    }] }, ["bounded_absence.zero_record_search"]);
     const check = await h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
     expect(check.structured, check.text).toMatchObject({ checks: { community: "none", wouldBecome: "checked", problems: [] } });
     const accepted = await h.call({ action: "accept_finding", card: "ARF-0042", finding: 1,
       cardSha256: check.structured.card.cardSha256 });
     expect(accepted.structured, accepted.text).toMatchObject({ outcome: "finding_queued", atlas: { entryKind: "finding" } });
     const [intent] = await h.review.inspectIntents(["F-1001"]);
-    expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence"], searchScope: searches } });
+    expect(intent!.payload).toMatchObject({ sources: [], content: { verifiedBases: ["bounded_absence", "zero_record_search"], searchScope: searches } });
     expect((await h.promote()).result.status).toBe("promoted");
   });
 

@@ -1284,7 +1284,12 @@ call, with no new input: its verified bases, work a quick answer cannot do.
 `full_text_audit`: one of its sources has a study or review method-audit
 receipt in that call. `comment_audit`: one of its sources is a video whose
 comments that call's audits read. `bounded_absence`: its sentence is an
-`absence_claims` entry the check accepted. `research_correction`: its sentence
+`absence_claims` entry the check accepted. A second signed basis,
+`zero_record_search`, requires a complete receipt showing zero records for
+every declared database, query and date range. Only a descriptive
+`nothing_found` finding with both bases and a nonempty search scope may
+rely on its searches alone. An older receipt with only the first basis
+cannot prove a zero count. `research_correction`: its sentence
 is a `corrections[].change` that the research found (`by_user: false`).
 `forum_read` (owner answer 254a, 5 November 2026): its forum signal names
 threads AskRigor's own reader read in that call, shown by their verified

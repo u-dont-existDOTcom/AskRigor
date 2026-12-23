@@ -357,7 +357,12 @@ describe("a search that found nothing (owner decision 3b's bounded absence)", ()
     expect(findingsCardRequested(check(CARD, { ...noCard, receipts: [receipt({ ret: 1, n: 1 })] }))).toBe(false);
     const valid = run([receipt({})]);
     expect(valid.findings_card).toMatchObject({ status: "checked", problems: [], beyond_quick_answer: 1 });
-    expect(signedClaim(valid, "bases")).toEqual(["bounded_absence"]);
+    expect(signedClaim(valid, "bases")).toEqual(["bounded_absence.zero_record_search"]);
+    const withPaper = check(CARD, { receipts: [audit, receipt({})] });
+    expect(signedClaim(withPaper, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence.zero_record_search"]);
+    const mixed = withFinding(1, { searches: [...NOTHING_FOUND.searches, { database: "pubmed", query: "other" }] });
+    const mixedCheck = check(mixed, { receipts: [audit, receipt({}), receipt({ q: discoveryQueryDigest(["other"]), ret: 1, n: 1 })] });
+    expect(signedClaim(mixedCheck, "bases")).toEqual(["full_text_audit", "full_text_audit.bounded_absence"]);
     for (const receipts of [[], [receipt({ ret: 1, n: 1 })], [receipt({ x: "0" })],
       [receipt({ n: 12, ret: 0, pa: "1" })], [receipt({ src: "europepmc" })],
       [receipt({ q: discoveryQueryDigest(["another query"]) })], [receipt({ dr: "2020-01-01/2021-01-01" })]]) {
@@ -392,7 +397,7 @@ describe("a search that found nothing (owner decision 3b's bounded absence)", ()
       .toMatchObject({ status: "saved", card_id: "ARF-0042" });
     await library.publicationsSettled();
     expect(await store.inspect({})).toMatchObject([{ published: { kind: "nothing_found", direction: "descriptive",
-      sources: [], searches: twoSearches.findings[0]!.searches, verified_bases: ["bounded_absence"] } }]);
+      sources: [], searches: twoSearches.findings[0]!.searches, verified_bases: ["bounded_absence", "zero_record_search"] } }]);
   });
 
   it("binds each search to a literature search receipt of the same call, case and spacing aside", () => {

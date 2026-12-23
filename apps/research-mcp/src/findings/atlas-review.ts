@@ -2120,7 +2120,8 @@ export class AtlasReview {
           kind: "recheck",
           publicNumber: recheckOf,
           cardWordingKey: item.cardWordingKey,
-          verifiedBases: item.bases,
+          // A recheck does not replace the stored searches. Its zero count belongs only to its own queries.
+          verifiedBases: item.bases.filter((basis) => basis !== "zero_record_search"),
           sources: plan.sources,
           researchCheckedOn: researchDayOf(item.record.stamp),
           madeWith,

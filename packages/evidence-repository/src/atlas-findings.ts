@@ -44,10 +44,11 @@ export type AtlasCardItemKind = typeof ATLAS_CARD_ITEM_KINDS[number];
 /**
  * The work a quick answer cannot do that counts as a verified basis (139c). comment_audit is not one, and is never
  * stored (4a): a finding resting only on audited comments waits for the community rule. forum_read, forum threads
- * AskRigor's own reader read, is one since owner answer 254a (5 November 2026; migration 0029 admits it), listed last
- * so that a version stored before keeps its order.
+ * AskRigor's own reader read, is one since owner answer 254a (5 November 2026; migration 0029 admits it).
+ * Append new bases in order so that older versions keep their signed order. Migration 0072 adds the
+ * per-finding proof of complete searches returning zero records.
  */
-export const ATLAS_VERIFIED_BASES = ["full_text_audit", "bounded_absence", "research_correction", "forum_read"] as const;
+export const ATLAS_VERIFIED_BASES = ["full_text_audit", "bounded_absence", "research_correction", "forum_read", "zero_record_search"] as const;
 /** A card finding's tags without community_checked, which is never stored (4a). */
 export const ATLAS_FINDING_TAGS = [
   "full_text_read", "contradicts_common_answer", "overlooked_study", "documented_absence",
@@ -97,7 +98,8 @@ export function hasAtlasSearchOnlyBasis(value: {
   verifiedBases?: readonly string[] | undefined;
 }): boolean {
   return value.kind === ATLAS_SEARCH_KIND && value.direction === "descriptive" &&
-    (value.searches?.length ?? 0) > 0 && (value.verifiedBases ?? []).includes("bounded_absence");
+    (value.searches?.length ?? 0) > 0 && value.verifiedBases?.includes("bounded_absence") === true &&
+    value.verifiedBases.includes("zero_record_search");
 }
 
 /**

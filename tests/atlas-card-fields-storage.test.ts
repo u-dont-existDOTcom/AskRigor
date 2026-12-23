@@ -228,6 +228,15 @@ describe("the in-memory writer with the card's fields", () => {
     expect(JSON.stringify(canonical.snapshot())).not.toContain("zentarine children");
   });
 
+  it("requires the zero-record proof at the source-free accept intent itself", () => {
+    const attempt = (verifiedBases: string[]) => prepareAtlasFindingIntent({
+      ...accept(phase2Content("No trial in children was found.", { ...NOTHING_FOUND_FIELDS, numbers: [], verifiedBases })),
+      sources: [],
+    });
+    expect(() => attempt(["bounded_absence"])).toThrow(/sources/u);
+    expect(() => attempt(["bounded_absence", "zero_record_search"])).not.toThrow();
+  });
+
   it("clears the same texts from the finding's earlier intents, and keeps a missing field missing", () => {
     const nothing = prepareAtlasFindingIntent(accept(phase2Content("No trial in children was found.", {
       ...NOTHING_FOUND_FIELDS, numbers: [], verifiedBases: ["bounded_absence"],
