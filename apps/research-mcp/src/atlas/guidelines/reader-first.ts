@@ -112,7 +112,7 @@ export function readerChecked(e: GuidelineEntry): Line[] {
 
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: Line[] };
 const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" ? "Public register or other official record" : "Other public record";
-const anonymousText = (e: GuidelineEntry, text: string) => e.people.reduce((s,p)=>s.replaceAll(p.name,"the member"),text);
+export const anonymousText = (e: GuidelineEntry, text: string) => e.people.reduce((s,p)=>s.replaceAll(p.name,"the member"),text);
 export function readerTally(e: GuidelineEntry) {
   const declared = e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t)&&t.provenance==="guideline declaration"));
   const outside = e.people.filter(p=>!declared.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));

@@ -1881,3 +1881,10 @@ it("B2: discussion and voting facts are separate and distinguish recorded partic
     if(e.people.some(p=>p.decided!=="yes"&&p.leftDecision!=="yes")) expect(rows.some(r=>r.text.includes("who voted is not recorded"))).toBe(true);
   }
 });
+
+it("B3: names stay inside closed details, including first-check assumptions, on all pages",()=>{
+  for(const e of readGuidelines()) for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]){
+    const shown=page.slice(0,page.indexOf("<summary>More detail</summary>")).replace(/<details[\s\S]*?<\/details>/gu,"");
+    for(const p of e.people) expect(shown.includes(escapeHtml(p.name)),e.slug).toBe(false);
+  }
+});
