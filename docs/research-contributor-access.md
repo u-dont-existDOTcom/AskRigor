@@ -1289,6 +1289,9 @@ the same check held apart for YouTube comments refuses the dossier. Whether the 
 say what the dossier claims is stored as the AI's judgement (Codex's review of 16 November 2026 set the paper, forum,
 YouTube and privacy checks).
 
+The existing `rests_on` rule is unchanged. A declared YouTube use refuses the dossier whatever the conclusion’s kind.
+This includes `not_known` even when a literature search backs it.
+
 A final YouTube refusal tells the AI to leave the dossier unsaved for this research. It ends this submission.
 Migration `0071` keeps the rule and field path for 24 hours. A later submission goes through every check again.
 A later submission for the same research can save with “none” if it passes all checks. The earlier refusal is recorded privately for review and does not lock the run.

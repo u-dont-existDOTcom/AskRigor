@@ -17,6 +17,7 @@ import { findingsCardDigest, findingsCardSchema } from "../apps/research-mcp/src
 import { publicDossierOf } from "../apps/research-mcp/src/findings/dossier-publication.js";
 import { dossierPrivacyRule } from "../apps/research-mcp/src/findings/dossier-privacy.js";
 import {
+  DOSSIER_FINDING_KINDS,
   researchDossierLine,
   saveResearchDossier,
   type ResearchDossierSaveRequest,
@@ -982,4 +983,20 @@ it("keeps a declared use as a private mark and rechecks a later none on the same
   expect(JSON.stringify(payload.findings)).not.toContain("youtube_use");
   const unchecked = await saveResearchDossier(store, { ...later, receipts: [] });
   expect(unchecked?.disposition?.status).toBe("insufficient");
+});
+
+it.each(DOSSIER_FINDING_KINDS)("keeps backing independent and refuses declared use for %s", async kind => {
+  const value = noneUsed();
+  Object.assign(value.findings[0], { kind, rests_on: ["q1"] });
+  const ordinary = await problemsOf(value, withSearch);
+  if (kind === "not_known") expect(ordinary?.status).toBe("saved");
+  else expect(ordinary?.problems).toContainEqual({ path: "findings[0]", rule: "finding_without_backing" });
+
+  // Give each kind sufficient independent backing. It cannot excuse a declared use.
+  if (kind !== "not_known") value.findings[0].rests_on = ["r1"];
+  expect((await problemsOf(value, withSearch))?.status).toBe("saved");
+  value.findings[0].youtube_use = ["search"];
+  const refused = await saveResearchDossier(new InMemoryResearchDossierStore(), request(withSearch, value));
+  expect(refused?.disposition?.problems).toEqual([{ path: "findings[0].youtube_use", rule: "youtube_material" }]);
+  expect(refused?.note).toContain(useAdvice);
 });
