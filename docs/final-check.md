@@ -478,8 +478,8 @@ and none establishes the truth of a claim.
   `chance` with state matched or unknown, a draft quote and source ids when matched. The check verifies the
   presence of the declared passages in the same displayed prose block as the result, and membership of cited ids
   in `key_sources`. It does not assess scientific meaning or applicability. Missing or mismatched passages and ids
-  produce advisory notes. If the result quote itself cannot be located, only that repair is requested before checking
-  its other passages. Outside the experiment, this input is not offered or processed.
+  produce advisory notes. If the result quote itself cannot be located, the note asks for its exact words and independently checks
+  declared source ids before checking the other passages. Outside the experiment, this input is not offered or processed.
 
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
 people what it actually read, like 'In this study (abstract read/full text read/full text and images analyzed)' that will

@@ -41,21 +41,22 @@ export function evidenceMatchNotes(entries: z.output<typeof evidenceMatchSchema>
     if (claimBlocks.size === 0) {
       notes.push(`${row} needs the result's exact words from the draft.`);
       // Until the result is located, same-block checks cannot give useful feedback.
-      continue;
-    }
-    if (!besideClaim(entry.scope_quote)) {
-      notes.push(`${row} should show the study setting and comparison beside the result.`);
-    }
-    if (entry.fit !== "direct" && (entry.fit_quote === undefined || !besideClaim(entry.fit_quote))) {
-      notes.push(`${row} should say beside the result what applies and what still needs evidence.`);
-    }
-    if ((entry.layer === "animal" || entry.layer === "laboratory") &&
-        (entry.human_quote === undefined || !besideClaim(entry.human_quote))) {
-      notes.push(`${row} should say what is known in people within the same prose block as the result.`);
+    } else {
+      if (!besideClaim(entry.scope_quote)) {
+        notes.push(`${row} should show the study setting and comparison beside the result.`);
+      }
+      if (entry.fit !== "direct" && (entry.fit_quote === undefined || !besideClaim(entry.fit_quote))) {
+        notes.push(`${row} should say beside the result what applies and what still needs evidence.`);
+      }
+      if ((entry.layer === "animal" || entry.layer === "laboratory") &&
+          (entry.human_quote === undefined || !besideClaim(entry.human_quote))) {
+        notes.push(`${row} should say what is known in people within the same prose block as the result.`);
+      }
     }
     if (entry.source_ids?.some((id) => !context.keySource(id))) {
       notes.push(`${row} cites a source outside key_sources. Give this result's key source identifiers.`);
     }
+    if (claimBlocks.size === 0) continue;
     if (entry.chance !== undefined && (!besideClaim(entry.chance.quote) ||
         (entry.chance.state === "matched" && entry.chance.source_ids.some((id) => !context.keySource(id))))) {
       notes.push(`${row} should show the sourced estimate for a comparable untreated group over the same time or say that its rate is unknown.`);
