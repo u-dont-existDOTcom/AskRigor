@@ -2022,10 +2022,9 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     // The switch dev: the account's own AI plans.
     expect(row(true, on, true)).toMatchObject({ on: true, name: "Caller-owned research plan",
       whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply." });
+      limit: expect.stringContaining("dossier checks use the planner's shared $3 daily budget.") });
     expect(row(true, on, true).forYou).toContain("makes no paid model API call for it");
-    expect(row(false, on, true)).toMatchObject({ on: false,
-      forYou: "Caller-owned planning is enabled only on the owner's dev accounts." });
+    expect(row(false, on, true)).toEqual(row(false, on));
   });
 });
 

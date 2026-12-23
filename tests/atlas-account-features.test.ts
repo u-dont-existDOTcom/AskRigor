@@ -400,32 +400,36 @@ describe("the features' words", () => {
 
   // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): the account page says plainly what caller-owned
   // readings mean inside the apps.
-  it("shows the dev switch's own planning and final readings, with no per-account call ceiling", () => {
-    const server = { callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null },
-      researchPlanner: { on: false, dailyCapUsd: null } };
+  it("shows caller costs and remaining shared server limits, with unchanged ordinary-account rows", () => {
+    const server = { callerOwnedAi: true, meaningJudge: { on: true, dailyCapUsd: 1.25 },
+      researchPlanner: { on: true, dailyCapUsd: 1.75 }, researchReviewer: { on: true, dailyCapUsd: 3 },
+      secondReader: { on: true, dailyCapUsd: 4 } };
     const dev = rows({ devAccount: true }, server);
-    expect(row(dev, "meaning-judge")).toMatchObject({
-      on: true, name: "Caller-owned final AI readings",
-      forYou: `${CALLER_READINGS_IN_APPS} AskRigor's exact rule checks still run.`,
-      whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply.",
-    });
+    const readings = row(dev, "meaning-judge"), plan = row(dev, "research-planner");
+    expect(readings).toMatchObject({ on: true, name: "Caller-owned final AI readings" });
+    expect(readings.forYou).toContain(CALLER_READINGS_IN_APPS);
     expect(CALLER_READINGS_IN_APPS).toContain("In ChatGPT or Claude with the plugin, the server cannot reach a " +
       "command-line AI on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also " +
       "reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts.");
     expect(CALLER_READINGS_IN_APPS).toContain("In Gemini, AskRigor's own readings run as before.");
-    expect(row(dev, "research-planner")).toMatchObject({
-      on: true, name: "Caller-owned research plan",
-      whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply.",
-    });
-    const other = rows({ devAccount: false }, server);
-    expect(row(dev, "meaning-judge").whoPays).toContain("Gemini's usual final readings");
-    expect(row(other, "meaning-judge")).toMatchObject({ on: false, name: "The meaning judge",
-      whoPays: "Unavailable for this account.",
-      forYou: "Caller-owned final readings are enabled only on the owner's dev accounts." });
-    expect(row(other, "research-planner")).toMatchObject({ on: false,
-      forYou: "Caller-owned planning is enabled only on the owner's dev accounts." });
+    expect(readings.forYou).toContain("Gemini server readings");
+    for (const amount of ["$1.25", "$3", "$4"]) expect(readings.limit).toContain(amount);
+    expect(readings.whoPays).toContain("caller readings");
+    expect(readings.whoPays).toContain("AskRigor's owner");
+    expect(plan).toMatchObject({ on: true, name: "Caller-owned research plan" });
+    expect(plan.whoPays).toContain("your plan");
+    expect(plan.whoPays).not.toContain("caller readings");
+    expect(plan.limit).toContain("$1.75");
+    expect(plan.limit).toContain("dossier");
+    for (const id of ["meaning-judge", "research-planner"]) {
+      expect(row(rows({ devAccount: false }, server), id))
+        .toEqual(row(rows({ devAccount: false }, { ...server, callerOwnedAi: false }), id));
+    }
+    const disabled = row(rows({ devAccount: true }, { ...server, meaningJudge: { on: false, dailyCapUsd: null },
+      researchReviewer: { on: false, dailyCapUsd: null }, secondReader: { on: false, dailyCapUsd: null } }), "meaning-judge");
+    expect(disabled.forYou).toContain("Gemini server readings");
+    expect(disabled.forYou).toContain("off");
+    expect(disabled.limit).not.toContain("$1.25");
   });
 
   it("says when a server feature is not set up, closed, used up or unreadable", () => {
@@ -599,6 +603,7 @@ describe("the features from the server's settings", () => {
         videoSecondsLeft: 28_800,
         // The process's own judge and shared answers, which these tests' environment leaves off.
         callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
+        researchReviewer: { on: false, dailyCapUsd: null }, secondReader: { on: false, dailyCapUsd: null },
         ownerLibrary: true, sharedAnswers: false, findingsLibrary: true, devOnlyFeatures: REGISTRY_DEV_ONLY,
       });
       for (const value of Object.values(secrets)) expect(JSON.stringify(features)).not.toContain(value);
@@ -608,16 +613,35 @@ describe("the features from the server's settings", () => {
         gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
         aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null },
-        researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false, findingsLibrary: false,
+        researchPlanner: { on: false, dailyCapUsd: null }, researchReviewer: { on: false, dailyCapUsd: null },
+        secondReader: { on: false, dailyCapUsd: null }, ownerLibrary: false, sharedAnswers: false, findingsLibrary: false,
         devOnlyFeatures: REGISTRY_DEV_ONLY });
-      // ASKRIGOR_OWN_AI_PLANNER dev: the rows describe the account's own AI, and the judge and planner are not read.
-      for (const mode of ["dev", " dev "]) {
-        expect(await atlasServerFeaturesFromEnv({ ASKRIGOR_OWN_AI_PLANNER: mode })()).toMatchObject({ callerOwnedAi: true,
-          meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null } });
+      // The dev switch changes who makes the plan/readings, not the real server configuration.
+      const keyFile = join(directory, "model-key");
+      await writeFile(keyFile, "synthetic-credential-for-atlas", { mode: 0o600 });
+      const paidSettings = {
+        ASKRIGOR_MEANING_JUDGE: "on", ASKRIGOR_MEANING_JUDGE_KEY_FILE: keyFile,
+        ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD: "1.25",
+        ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: keyFile,
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1.75",
+        ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "3",
+        ASKRIGOR_SECOND_READER: "on", ASKRIGOR_SECOND_READER_BASE_URL: "https://fixture.invalid",
+        ASKRIGOR_SECOND_READER_MODEL: "fixture", ASKRIGOR_SECOND_READER_KEY: "synthetic-credential-for-atlas",
+        ASKRIGOR_SECOND_READER_PRICE_IN: "1", ASKRIGOR_SECOND_READER_PRICE_OUT: "2",
+        ASKRIGOR_SECOND_READER_DAILY_CAP_USD: "4",
+      };
+      const actualSettings = {
+        meaningJudge: { on: true, dailyCapUsd: 1.25 }, researchPlanner: { on: true, dailyCapUsd: 1.75 },
+        researchReviewer: { on: true, dailyCapUsd: 3 }, secondReader: { on: true, dailyCapUsd: 4 },
+      };
+      for (const mode of ["dev", " dev ", "off", "trial", "on", ""]) {
+        expect(await atlasServerFeaturesFromEnv({ ...paidSettings, ASKRIGOR_OWN_AI_PLANNER: mode })()).toMatchObject({
+          callerOwnedAi: mode.trim() === "dev", ...actualSettings });
       }
-      for (const mode of ["off", "trial", "on", ""]) {
-        expect(await atlasServerFeaturesFromEnv({ ASKRIGOR_OWN_AI_PLANNER: mode })()).toMatchObject({ callerOwnedAi: false });
-      }
+      // Invalid combined server caps turn the planner off, even on the caller-owned path.
+      expect(await atlasServerFeaturesFromEnv({ ...paidSettings, ASKRIGOR_OWN_AI_PLANNER: "dev",
+        ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "100" })()).toMatchObject({
+        callerOwnedAi: true, researchPlanner: { on: false, dailyCapUsd: null } });
       // A ledger in an unsafe place cannot be read: null, and the page says so.
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_AI_BUDGET_LEDGER: "relative/ai-budget.json" })())
         .toMatchObject({ gemini: true, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });

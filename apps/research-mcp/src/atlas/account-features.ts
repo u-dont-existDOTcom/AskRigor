@@ -18,13 +18,14 @@ import { GEMINI_VIDEO_MAX_SECONDS } from "../gemini-video-tool.js";
 import { infoAccessClientFromEnv } from "../infoaccess-client.js";
 import { MONTHLY_AI_BUDGET_NANO_USD } from "../lessons/ai-budget.js";
 import { DAILY_ATTEMPT_LIMIT, HOURLY_ATTEMPT_LIMIT } from "../lessons/rate-limit.js";
-import { meaningJudgeFromEnv } from "../meaning-judge.js";
-import { researchPlannerFromEnv } from "../research-planner.js";
+import { createMeaningJudge, meaningJudgeFromEnv } from "../meaning-judge.js";
+import { createResearchPlanner, researchPlannerFromEnv } from "../research-planner.js";
 import { redditReaderFromEnv, SEARCH_PAGE_SIZE } from "../reddit-reader-client.js";
 import { isDevAccount } from "../research-contributor-access-tool.js";
 import { PLAIN_ANSWER_LIMITS } from "../research-finalization-gate.js";
 import { researchReceiptSecretFromEnv } from "../research-receipts.js";
-import { OWNER_DAILY_CEILING_WITH_REVIEW_USD } from "../research-reviewer.js";
+import { createResearchReviewer, researchReviewerFromEnv, OWNER_DAILY_CEILING_WITH_REVIEW_USD } from "../research-reviewer.js";
+import { createSecondReader, secondReaderDailyCapUsd, secondReaderEnabled } from "../second-reader.js";
 import { SHARED_ANSWER_DAILY_LIMIT, SHARED_ANSWER_RETENTION_DAYS, sharedAnswersFromEnv } from "../shared-answers.js";
 
 /**
@@ -57,6 +58,9 @@ export interface AtlasServerFeatures {
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
   /** AskRigor's own planning call (owner answer 298b), with its daily cap in USD while on; no per-account ceiling. */
   researchPlanner: { on: boolean; dailyCapUsd: number | null };
+  /** Remaining paid server readings, where configured. */
+  researchReviewer?: { on: boolean; dailyCapUsd: number | null };
+  secondReader?: { on: boolean; dailyCapUsd: number | null };
   /** The owner's library (InfoAccess) is set up. */
   ownerLibrary: boolean;
   /** Shared answers (owner answer 200a) are kept. */
@@ -329,6 +333,20 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
   const scoutLeft = server.aiBudgetLeftNanoUsd;
   const videoLeft = server.videoSecondsLeft;
   const cap = server.meaningJudge.dailyCapUsd;
+  const callerOwned = server.callerOwnedAi && account.devAccount;
+  const remainingReadings = [
+    ["meaning judge", server.meaningJudge],
+    ["draft reviewer", server.researchReviewer],
+    ["second reading", server.secondReader],
+  ] as const;
+  const readingSettings = "Gemini server readings (where supported): " +
+    remainingReadings.map(([name, value]) => name + (value?.on ? " on" : " off")).join(", ") + ".";
+  const readingLimits = remainingReadings.map(([name, value]) => name + (value?.on && value.dailyCapUsd !== null
+    ? ` has a shared ${dollars(value.dailyCapUsd)} daily budget` : " is off")).join("; ") + ".";
+  const callerLimits = "Provider-owned subscription and usage limits apply; no AskRigor per-account call cap.";
+  const dossierLimit = server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
+    ? `Enabled dossier checks use the planner's shared ${dollars(server.researchPlanner.dailyCapUsd)} daily budget.`
+    : "The planner's paid API path for dossier checks is off.";
   const perHourAndDay = (what: string) => `${HOURLY_ATTEMPT_LIMIT} ${what} an hour and ${DAILY_ATTEMPT_LIMIT} a day, ` +
     "from everyone together.";
   return [
@@ -440,14 +458,13 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     {
       id: "meaning-judge",
       // switch: own-ai-planner
-      name: server.callerOwnedAi && account.devAccount ? "Caller-owned final AI readings" : "The meaning judge",
+      name: callerOwned ? "Caller-owned final AI readings" : "The meaning judge",
       // switch: meaning-judge, own-ai-planner
-      on: account.devAccount && usable && (server.callerOwnedAi || server.meaningJudge.on),
-      forYou: server.callerOwnedAi
+      on: account.devAccount && usable && (callerOwned || server.meaningJudge.on),
+      forYou: callerOwned
         // switch: own-ai-planner
-        ? !account.devAccount ? "Caller-owned final readings are enabled only on the owner's dev accounts."
-          : !usable ? NEEDS_ACCESS
-            : `${CALLER_READINGS_IN_APPS} AskRigor's exact rule checks still run.`
+        ? !usable ? NEEDS_ACCESS
+          : `${CALLER_READINGS_IN_APPS} AskRigor's exact rule checks still run. ${readingSettings}`
         : !server.meaningJudge.on
           ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
           // switch: meaning-judge
@@ -456,29 +473,26 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
               : "Your account is one of the owner's dev accounts: once a final check passes, Claude, Anthropic's AI, " +
                 "reads the answer and its findings card for what exact checks can't judge, such as whether each limit " +
                 "applies to the answer.",
-      whoPays: server.callerOwnedAi
+      whoPays: callerOwned
         // switch: own-ai-planner
-        ? !account.devAccount ? "Unavailable for this account."
-          : "Your authenticated local CLI or app uses your subscription for caller readings. " +
-            "For Gemini's usual final readings and any enabled dossier checks, AskRigor's owner pays the API costs."
+        ? "Your authenticated local CLI or app uses your subscription for caller readings. " +
+          "For Gemini's usual final readings where enabled, AskRigor's owner pays the API costs."
         : "AskRigor's owner, from their monthly Claude API credits.",
-      limit: server.callerOwnedAi
+      limit: callerOwned
         // switch: own-ai-planner
-        ? !account.devAccount ? "Unavailable for this account."
-          : "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply."
+        ? callerLimits + " For remaining server readings: " + readingLimits
         : server.meaningJudge.on && cap !== null ? `At most ${dollars(cap)} a day.` : "Nothing is spent while it is off.",
     },
     {
       id: "research-planner",
       // switch: own-ai-planner
-      name: server.callerOwnedAi && account.devAccount ? "Caller-owned research plan" : "AskRigor's own research plan",
+      name: callerOwned ? "Caller-owned research plan" : "AskRigor's own research plan",
       // switch: research-planner, own-ai-planner, planner-pause
-      on: account.devAccount && usable && (server.callerOwnedAi ||
+      on: account.devAccount && usable && (callerOwned ||
         (server.researchPlanner.on && account.plannerPausedUntil === undefined)),
-      forYou: server.callerOwnedAi
+      forYou: callerOwned
         // switch: own-ai-planner
-        ? !account.devAccount ? "Caller-owned planning is enabled only on the owner's dev accounts."
-          : !usable ? NEEDS_ACCESS
+        ? !usable ? NEEDS_ACCESS
             : "Your authenticated local CLI makes the plan when available; otherwise the invoking app's own " +
               "subscription-backed AI does. AskRigor checks the submitted plan and makes no paid model API call for " +
               "it."
@@ -496,16 +510,14 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
                 "one question to put to you before the research, or none, and the research tasks. Your question as " +
                 "you wrote it, your AI's quick answer and the search words go to Anthropic for this; AskRigor keeps " +
                 "none of them.",
-      whoPays: server.callerOwnedAi
+      whoPays: callerOwned
         // switch: own-ai-planner
-        ? !account.devAccount ? "Unavailable for this account."
-          : "Your authenticated local CLI or app uses your subscription for caller readings. " +
-            "For Gemini's usual final readings and any enabled dossier checks, AskRigor's owner pays the API costs."
+        ? "Your authenticated local CLI or invoking app uses your subscription for your plan. " +
+          "AskRigor's owner pays the API costs for any enabled dossier checks."
         : "AskRigor's owner, from their monthly Claude API credits.",
-      limit: server.callerOwnedAi
+      limit: callerOwned
         // switch: own-ai-planner
-        ? !account.devAccount ? "Unavailable for this account."
-          : "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply."
+        ? callerLimits + " " + dossierLimit
         : server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
           ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together; after that your AI ` +
             "plans the research itself until 00:00 UTC, and tells you so."
@@ -588,9 +600,15 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       : [null, null];
     // switch: own-ai-planner
     const callerOwnedAi = ownAiPlannerModeFromEnv(env.ASKRIGOR_OWN_AI_PLANNER) === "dev";
-    const judge = callerOwnedAi ? { enabled: false, dailyCapUsd: undefined } : meaningJudgeFromEnv();
-    const planner = callerOwnedAi ? { enabled: false, dailyCapUsd: undefined }
-      : researchPlannerFromEnv(judge.enabled ? judge.dailyCapUsd : undefined);
+    // The dev switch turns off paid plan/readings on the caller-owned path,
+    // not the shared settings still used for Gemini and dossier checks.
+    const liveEnv = env === process.env;
+    const judge = liveEnv ? meaningJudgeFromEnv() : createMeaningJudge({ env });
+    const judgeCap = judge.enabled ? judge.dailyCapUsd : undefined;
+    const planner = liveEnv ? researchPlannerFromEnv(judgeCap) : createResearchPlanner({ env, otherDailyCapUsd: judgeCap });
+    const combined = (judgeCap ?? 0) + (planner.enabled ? planner.dailyCapUsd ?? 0 : 0);
+    const reviewer = liveEnv ? researchReviewerFromEnv(combined) : createResearchReviewer({ env, otherDailyCapUsd: combined });
+    const second = liveEnv ? { enabled: secondReaderEnabled, dailyCapUsd: secondReaderDailyCapUsd } : createSecondReader({ env });
     return {
       redditReader,
       youtube,
@@ -600,6 +618,8 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       callerOwnedAi,
       meaningJudge: { on: judge.enabled, dailyCapUsd: judge.enabled ? judge.dailyCapUsd ?? null : null },
       researchPlanner: { on: planner.enabled, dailyCapUsd: planner.enabled ? planner.dailyCapUsd ?? null : null },
+      researchReviewer: { on: reviewer.enabled, dailyCapUsd: reviewer.enabled ? reviewer.dailyCapUsd ?? null : null },
+      secondReader: { on: second.enabled, dailyCapUsd: second.enabled ? second.dailyCapUsd ?? null : null },
       ownerLibrary,
       sharedAnswers: configured(() => sharedAnswersFromEnv()),
       findingsLibrary,
