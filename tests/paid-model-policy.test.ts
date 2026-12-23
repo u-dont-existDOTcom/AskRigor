@@ -25,3 +25,39 @@ it("the file cannot enable another recipient, or the new route, by itself", () =
   expect(providerAllowed("other", { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" })).toBe(false);
   expect(providerAllowed("openai", { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" })).toBe(true);
 });
+
+import { parseModelList, selectModelChain, SERVER_PRICE_CEILING } from "../apps/research-mcp/src/paid-model-policy.js";
+const prices = { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2, search: 0.01 };
+export const fixtureList = () => ({
+  schemaVersion: 1, last_checked_utc: "2026-12-23T21:00:00Z", benchmark: "fixture-comparable-v1",
+  ceiling: SERVER_PRICE_CEILING,
+  models: [
+    { id: "claude-fixture-a", provider: "anthropic", names: ["claude-fixture-a"], effort: "high", scores: { high: 60 }, prices, maxInputTokens: 10000 },
+    { id: "claude-fixture-b", provider: "anthropic", names: ["claude-fixture-b"], effort: "medium", scores: { medium: 50 }, prices, maxInputTokens: 10000 },
+    { id: "openai-fixture", provider: "openai", names: ["openai-fixture"], effort: "high", scores: { high: 45 }, prices, maxInputTokens: 10000 },
+  ],
+  callers: [{ names: ["weaker"], scores: { high: 10 } }],
+  chain: ["claude-fixture-a", "claude-fixture-b", "openai-fixture"],
+  allowedFallbackPairs: [["claude-fixture-a", "claude-fixture-b"]],
+});
+it("rejects unreviewed routes, raised ceilings, missing price, low effort, unknown company/model", () => {
+  const valid = fixtureList();
+  expect(parseModelList(JSON.stringify(valid))).toBeDefined();
+  for (const change of [
+    { chain: ["openai-fixture", "claude-fixture-a"] },
+    { chain: ["unknown"] },
+    { allowedFallbackPairs: [] },
+    { ceiling: { ...SERVER_PRICE_CEILING, output: 51 } },
+    { models: [{ ...valid.models[0], effort: "low" }, ...valid.models.slice(1)] },
+    { models: [{ ...valid.models[0], provider: "other" }, ...valid.models.slice(1)] },
+    { models: [{ ...valid.models[0], prices: { ...prices, output: 51 } }, ...valid.models.slice(1)] },
+    { models: [{ ...valid.models[0], prices: undefined }, ...valid.models.slice(1)] },
+  ]) expect(parseModelList(JSON.stringify({ ...valid, ...change }))).toBeUndefined();
+});
+it("never attempts OpenAI first, with the switch off, or without a lower comparable caller", () => {
+  const list = parseModelList(JSON.stringify(fixtureList()))!;
+  const weak = { model: "weaker", effort: "high" };
+  expect(selectModelChain(list, {}, weak).openai).toBeUndefined();
+  expect(selectModelChain(list, { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" }, undefined).claudes).toHaveLength(2);
+  expect(selectModelChain(list, { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" }, weak).openai?.id).toBe("openai-fixture");
+});
