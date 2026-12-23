@@ -2013,3 +2013,17 @@ it("small 2: all own-text strings in all eleven entries avoid gendered pronouns 
   }
   for(const e of readGuidelines()) walk(e,[],e.slug);
 });
+
+it("small 3: each searched osteoporosis member has an official NPI identity with specialty and location evidence",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("uspstf-osteoporosis"))!;
+  for(const p of e.people.filter(p=>p.registerSearch?.status==="searched")){
+    const id="npi-"+p.registerSearch!.npi, source=e.sources[id]!;
+    expect(source.url).toBe("https://npiregistry.cms.hhs.gov/provider-view/"+p.registerSearch!.npi);
+    expect(source.access).toBe("official index");
+    expect(source.quote).toMatch(/, [A-Z]{2}\n[0-9A-Z]+ - /u);
+    const note=p.notes!.find(n=>n.refs.includes(id))!;
+    expect(note.text).toContain("Identity match");
+    expect(note.refs.some(r=>r.startsWith("identity-bio-"))).toBe(true);
+    expect(memberView(e,p).lines.some(l=>l.text.includes(note.text))).toBe(true);
+  }
+});
