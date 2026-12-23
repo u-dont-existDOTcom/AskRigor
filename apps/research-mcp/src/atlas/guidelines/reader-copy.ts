@@ -3,6 +3,7 @@ import type { CHECKS, GuidelineEntry } from "./entry.js";
 
 const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
 const PAYMENT = "A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.";
+export const REPORTING_YEARS = "The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.";
 export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
 export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + PAYMENT;
 export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";

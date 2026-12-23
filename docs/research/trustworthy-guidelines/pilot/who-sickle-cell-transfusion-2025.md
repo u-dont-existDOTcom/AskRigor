@@ -13,7 +13,10 @@ The World Health Organization says to consider preventive blood transfusions \[g
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
 
 ## Links the records show
 
@@ -274,7 +277,6 @@ The World Health Organization says to consider preventive blood transfusions \[g
 ### What AskRigor was able to check
 
 <ul>
-<li>WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</li>
 <li>Who was on the panel — Named roster identified. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>

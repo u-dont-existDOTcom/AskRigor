@@ -13,7 +13,10 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
+<li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details>
 
 ## Links the records show
 
@@ -141,7 +144,6 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 ### What AskRigor was able to check
 
 <ul>
-<li>AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.</li>
 <li>Who was on the panel — Evidence incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>

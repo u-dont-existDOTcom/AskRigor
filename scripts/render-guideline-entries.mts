@@ -6,7 +6,7 @@ import { MARK, MARK_NOTE } from "../apps/research-mcp/src/atlas/guidelines/deriv
 import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, MARK_RULE, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
-import { LIST_ABOUT, LIST_TWELVE, SCALE_INTRO, SCALE_TITLE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE_INTRO, SCALE_TITLE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { GUIDELINE_CSS, guidelineSources, readerSections, recordSections, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 
 import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";
@@ -38,10 +38,10 @@ export function renderMarkdown(e: GuidelineEntry) {
 
 export function renderPreviews(entries: GuidelineEntry[]): Map<string, string> {
   const files = new Map(entries.map(e => [e.slug + ".md", renderMarkdown(e)]));
-  const index = ["# " + PAGE_LIST, LIST_ABOUT, LIST_TWELVE, MARK_RULE, "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
+  const index = ["# " + PAGE_LIST, LIST_ABOUT, REPORTING_YEARS, LIST_TWELVE, MARK_RULE, "## " + SCALE_TITLE, SCALE_INTRO, scale().value,
     ...entries.flatMap(e => {
       const v = guidelineView(e, e.checked);
-      return ["## " + link(e.title, e.slug + ".md"), md(v.advice), "**Links the records show**", ...v.readerEvidence.known.map(l => "- " + md(l.text)),
+      return ["## " + link(e.title, e.slug + ".md"), md(v.advice), md(v.reportingPeriod.text), "**Links the records show**", ...v.readerEvidence.known.map(l => "- " + md(l.text)),
         "**What could not be checked**", ...v.readerEvidence.gaps.map(l => "- " + md(l.text)),
         "**" + stepTitle(v.step) + "**", md(v.headline.text), ...(v.decisionAssumption ? [v.decisionAssumption] : []),
         ...(v.possibleHigherStep ? [md(v.possibleHigherStep.text)] : []), v.summary, ...(v.mark ? [MARK, MARK_NOTE] : [])];

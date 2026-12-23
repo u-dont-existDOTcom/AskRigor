@@ -11,7 +11,10 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
 
 ## Links the records show
 
@@ -328,7 +331,6 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 ### What AskRigor was able to check
 
 <ul>
-<li>WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</li>
 <li>Who was on the panel — Named roster identified. Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
 <li><a href="#src-chair">PDF p. 114</a></li></ul></details></li>

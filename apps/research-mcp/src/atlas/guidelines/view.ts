@@ -512,7 +512,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const coverageLabel = (key: keyof typeof c) => !c[key].complete ? "Evidence incomplete" : key === "roster" ? "Named roster identified" : key === "funders" ? "Funder and role identified" : "Evidence for this coverage check recorded";
   const sections = [
     { title: "Who funded the guideline and what did they control?", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
-    { title: "What AskRigor was able to check", lines: [line(e.period), ...Object.entries(c).filter(([key]) => key !== "money")
+    { title: "What AskRigor was able to check", lines: [...Object.entries(c).filter(([key]) => key !== "money")
       .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${coverageLabel(key as keyof typeof c)}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : fundingWords(e, v.reason)}`, v.refs))] },
     { title: "Earlier advice and other links", lines: [line(`${e.issuer} had already given the same advice: ${words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
       e.slug === "bmj-2025-colonoscopy-polyp-detection" && note.refs.includes("registry-byline")
@@ -526,6 +526,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
     summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
+    reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption: result.step > 0 ? `For the scale calculation only, AskRigor includes ${e.people.filter(countedInDecision).length} of the ${e.people.length} listed members in the assumed decision group; this is not a count of votes.` : "",
     ...stepEvidence(e, result.step), possibleHigherStep: possibleHigherStep(e, day, result.step), sections,
     moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)),

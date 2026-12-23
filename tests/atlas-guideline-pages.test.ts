@@ -553,6 +553,19 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
+  it("defines reporting years before displaying record counts for every edition, including unknown windows", () => {
+    for (const e of readGuidelines()) {
+      const pages = [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!];
+      for (const page of pages) {
+        const label = "Reporting years for this recommendation:";
+        expect(page, e.slug).toContain("The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.");
+        expect(page.indexOf(label), e.slug).toBeGreaterThan(-1);
+        expect(page.indexOf(label), e.slug).toBeLessThan(page.indexOf("Links the records show"));
+        expect(page).toContain(escapeHtml(e.period));
+      }
+    }
+  });
+
   it("explains why a step 2 direct member link cannot meet all twelve checks", () => {
     const paymentCase = atStep(2);
     const studyCase = atStep(2);

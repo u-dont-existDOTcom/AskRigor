@@ -13,7 +13,15 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-fsa">2024 FSA company disclosure list</a></li>
+<li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
+<li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-direct-end">ASH participant declaration, PDF p. 116</a></li>
+<li><a href="#src-cms-garcia">2023 CMS general payments, record 997315679</a></li></ul></details>
 
 ## Links the records show
 
@@ -7235,7 +7243,6 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 ### What AskRigor was able to check
 
 <ul>
-<li>Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.</li>
 <li>Who was on the panel — Named roster identified. Supplement 2 lists 20 panel members. The list beside it names the co-leader for research methods.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-chair">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-method">Panel and methodology roster, PDF p. 99</a></li></ul></details></li>

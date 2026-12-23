@@ -13,7 +13,15 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 
 ## What did AskRigor check?
 
-<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p>
+<p>AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.</p><p>The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.</p><p>Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
+<li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
+<li><a href="#src-dutch-retention">Veelgestelde vragen, retention</a></li>
+<li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-form-16-307-5">ASH participant declaration, PDF p. 307</a></li></ul></details>
 
 ## Links the records show
 
@@ -4171,7 +4179,6 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 ### What AskRigor was able to check
 
 <ul>
-<li>The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.</li>
 <li>Who was on the panel — Named roster identified. The May 2021 supplement lists 22 panel members. The executive summary thanks two former members separately. The chairs shown here are those at the April 2021 decision.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>

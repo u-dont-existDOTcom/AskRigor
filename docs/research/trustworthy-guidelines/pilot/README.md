@@ -2,6 +2,8 @@
 
 Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision. A personal payment means a health company paid the member directly. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.
 
+The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.
+
 The first two statements say the panel was free of personal payments from health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links. The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.
 
 A process and disclosure mark may appear on a recommendation. It means the recommendation passed AskRigor’s checks on how it was made and what was disclosed. It requires all 12 checks to be true, the original advice to be available to read and an assigned step of 3, 4 or 5. Step 2 requires a direct member link, so one of the first two checks cannot be true. Step 1 and no assigned step also rule out the mark. Other personal interests and the publisher’s earlier advice are recorded on each page but do not by themselves withhold the mark.
@@ -15,6 +17,8 @@ Step 1 means the most concern and step 5 the least. The step depends on who had 
 ## [How long to continue treatment in older adults whose acute myeloid leukemia has responded](<ash-aml-treatment-duration-2026.md>)
 
 The American Society of Hematology suggests that older adults whose acute myeloid leukemia \[a blood cancer\] responded to treatment based on a hypomethylating drug or low-dose cytarabine \[types of cancer medicine\], both initially and after remission \[when signs of cancer have decreased\], continue it until the cancer gets worse or side effects become unacceptable, instead of stopping after a fixed number of rounds.
+
+Reporting years for this recommendation: Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.
 
 **Links the records show**
 
@@ -67,6 +71,8 @@ Of the 12 checks, the records checked show that 8 are true and 3 are not true. F
 ## [Blood thinner doses for people critically ill with COVID-19](<ash-covid-critical-anticoagulation-2025.md>)
 
 The American Society of Hematology suggests a preventive dose of blood thinner over an intermediate dose for people critically ill with COVID-19 who have no suspected or confirmed clot in a vein or other reason to take a blood thinner.
+
+Reporting years for this recommendation: The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.
 
 **Links the records show**
 
@@ -124,6 +130,8 @@ Of the 12 checks, the records checked show that 8 are true and 2 are not true. F
 
 For adults who have agreed to a colonoscopy \[a camera examination of the large bowel\], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps \[small growths\].
 
+Reporting years for this recommendation: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.
+
 **Links the records show**
 
 - No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
@@ -151,6 +159,8 @@ Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can'
 ## [Epidural injections for long-lasting pain from spinal nerves](<bmj-2025-radicular-epidural-injection.md>)
 
 BMJ Rapid Recommendations advises against epidural injections \[injections into the space around the spinal nerves\] of a local anaesthetic \[numbing medicine\], a steroid \[medicine that reduces inflammation\], or both together.
+
+Reporting years for this recommendation: The archived summaries do not say when people completed their forms or which years they covered. A rule from another edition cannot establish those dates.
 
 **Links the records show**
 
@@ -192,6 +202,8 @@ Of the 12 checks, the records checked show that 6 are true. For 6, AskRigor can'
 
 The European Society of Gastrointestinal Endoscopy believes most well-informed patients who have already chosen a colonoscopy \[a camera examination of the large bowel\] for screening \[checking for signs of disease\] or follow-up checks would favour computer help to spot polyps \[small growths\].
 
+Reporting years for this recommendation: Members were asked for forms when they were recruited in November 2024. The statement does not include individual forms, payment dates or the question about which years to report. The 2020 ESGE Publications Policy says who should assess interests. AskRigor could not find a dated copy of the form used in November 2024.
+
 **Links the records show**
 
 - Personal payments related to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified.
@@ -228,6 +240,8 @@ Of the 12 checks, the records checked show that 5 are true. For 7, AskRigor can'
 
 For people aged 65 or over and those aged 50 to 64 at higher risk of falling, the National Institute for Health and Care Excellence advises against using a prediction tool \[a calculation or checklist that estimates risk\] to estimate how likely they are to fall. The guideline separately describes how to assess individual risk factors.
 
+Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.
+
 **Links the records show**
 
 - Study roles related to this advice — one panel member. National Institute for Health Research Health Technology Assessment programme: Led development of the electronic falls prediction model evaluated by this recommendation.
@@ -261,6 +275,8 @@ Of the 12 checks, the records checked show that 4 are true and 1 is not true. Fo
 ## [Early discharge to a virtual ward or hospital at home](<nice-pneumonia-early-discharge-2025.md>)
 
 The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home \[services that provide hospital care at home\] if they are getting better but still need checks or treatment.
+
+Reporting years for this recommendation: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.
 
 **Links the records show**
 
@@ -300,6 +316,8 @@ Of the 12 checks, the records checked show that 6 are true and 2 are not true. F
 
 The US Preventive Services Task Force recommends that health professionals check for violence by a partner in women of reproductive age \[the years when pregnancy is possible\], including during pregnancy and after giving birth.
 
+Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.
+
 **Links the records show**
 
 - No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
@@ -333,6 +351,8 @@ Of the 12 checks, the records checked show that 4 are true and 1 is not true. Fo
 ## [Osteoporosis screening in women aged 65 or older](<uspstf-osteoporosis-age-65-2025.md>)
 
 The US Preventive Services Task Force recommends checking women aged 65 or older for osteoporosis \[a condition that weakens bones\] to prevent broken bones.
+
+Reporting years for this recommendation: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.
 
 **Links the records show**
 
@@ -370,6 +390,8 @@ Of the 12 checks, the records checked show that 4 are true and 1 is not true. Fo
 
 The World Health Organization advises a Gram stain \[a dye test for bacteria\] on fluid from around the brain and spinal cord when acute meningitis \[sudden inflammation of their protective lining\] is suspected.
 
+Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.
+
 **Links the records show**
 
 - No reported member link was established as relating to this advice in the records checked. This does not establish that there were no such links.
@@ -405,6 +427,8 @@ Of the 12 checks, the records checked show that 4 are true. For 8, AskRigor can'
 ## [Preventive blood transfusions during pregnancy for people with sickle-cell disease](<who-sickle-cell-transfusion-2025.md>)
 
 The World Health Organization says to consider preventive blood transfusions \[giving donated blood\] for pregnant women with sickle-cell disease \[an inherited condition affecting red blood cells\] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.
+
+Reporting years for this recommendation: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.
 
 **Links the records show**
 
