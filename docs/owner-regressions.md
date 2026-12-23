@@ -1009,8 +1009,19 @@ a listed source with a verified reading receipt (and, for quantified claims, an 
 receive advisory feedback; an explicit empty list is the caller's declaration, not proof of completeness.
 No new blocker, round, model call, protocol byte change, or instruction to edit the checked draft is added.
 The source locator and precision are caller-declared, not independently verified; a matched span does not prove
-the number is right or that every material claim is present. Tests compare status, steps, limits, round and checked
-answer on passing calls and preserve an existing blocking failure. No-save marker: `later_inputs.findings_save: "off"`.
+the number is right or that every material claim is present. The comparator check is also only span binding:
+any exact span in the passage (even the magnitude wording) satisfies it, not an independent comparison judgment.
+The same rendered-text normal form is used for Markdown and displayed copies, with whitespace collapsed; a
+table row is one block, and adjacent rows or separate paragraphs cannot be joined. Tests compare status, steps,
+limits, round and checked answer on passing calls and preserve an existing blocking failure, including the
+successive-round change summary and stuck-step result when declarations are added, changed or removed.
+No-save marker: `later_inputs.findings_save: "off"`.
+
+**#472 remains open:** its Definition of done requires a source-to-output regression that fails the original
+unquantified generated answer, passes contextualized absolute/relative magnitudes and negative controls,
+preserves magnitude beside the main claim after final output transformations, and shows CI/fixture and live
+ChatGPT/AskRigor-path acceptance. It excludes a prose-only protocol addition and a nonblocking warning
+that a model never applies. This A-only draft does not satisfy that definition of done.
 
 **Live acceptance held:** the release judge must independently establish the executed criteria above against the
 fictional source fixtures and the actual answer, including each directional outcome the caller omitted from its
