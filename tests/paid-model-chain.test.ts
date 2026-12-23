@@ -5,6 +5,9 @@ import { SERVER_PRICE_CEILING, type PaidModel } from "../apps/research-mcp/src/p
 const model = (provider: PaidModel["provider"]): PaidModel => ({ id: provider + "-fixture", provider,
   names: [provider], effort: "high", scores: { high: 10 }, prices: SERVER_PRICE_CEILING, maxInputTokens: 10_000 });
 const chain = { claudes: [model("anthropic")], openai: model("openai"), ceiling: SERVER_PRICE_CEILING };
+const refusal = { status: "refusal" as const, message: {
+  stop_reason: "refusal", usage: { iterations: [{ type: "message", model: "anthropic-fixture" }] },
+} as unknown as Anthropic.Beta.BetaMessage };
 const enabled = { ASKRIGOR_PAID_OPENAI_FALLBACK: "on" };
 it("only the provider's explicit stop reason/refusal field triggers a refusal", () => {
   const msg = (stop_reason: string, text: string) => ({ stop_reason, content: [{ type: "text", text }] }) as unknown as Anthropic.Beta.BetaMessage;
@@ -27,9 +30,9 @@ it("never steps down after timeout, error, non-refusal answer, empty or cut-off 
 });
 it("dispatches only an admitted separate request after a refusal; rechecks switch", async () => {
   const second = vi.fn(async () => ({ status: "answered" as const }));
-  expect(await dispatchPaidChain(chain, {}, async () => ({ status: "refusal" }), second)).toHaveLength(1);
+  expect(await dispatchPaidChain(chain, {}, async () => refusal, second)).toHaveLength(1);
   expect(second).not.toHaveBeenCalled();
-  expect(await dispatchPaidChain(chain, enabled, async () => ({ status: "refusal" }), second)).toHaveLength(2);
+  expect(await dispatchPaidChain(chain, enabled, async () => refusal, second)).toHaveLength(2);
   expect(second).toHaveBeenCalledOnce();
 });
 

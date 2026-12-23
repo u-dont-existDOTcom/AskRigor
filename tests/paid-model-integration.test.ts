@@ -27,7 +27,11 @@ const review = { gaps: [{ what: "The definition is missing.", next_question: "Wh
 const claude = (status: string, data: unknown): Anthropic.Beta.BetaMessage => ({
   model: "fixture-claude-two", stop_reason: status, content: [{ type: "text", text: JSON.stringify(data) }],
   usage: { input_tokens: 1000, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0,
-    server_tool_use: { web_search_requests: 1 } },
+    server_tool_use: { web_search_requests: 1 },
+    ...(status === "refusal" ? { iterations: [
+      { type: "message", model: "fixture-claude-one", input_tokens: 400, output_tokens: 40 },
+      { type: "fallback_message", model: "fixture-claude-two", input_tokens: 600, output_tokens: 60 },
+    ] } : {}) },
 }) as unknown as Anthropic.Beta.BetaMessage;
 const open = (data: unknown) => new Response(JSON.stringify({
   status: "completed", model: "fixture-openai", usage: { input_tokens: 2000, output_tokens: 200,
@@ -192,5 +196,18 @@ it("list-mode planner, additions and reviewer cannot send or bootstrap zero spen
     expect(f.openSend).not.toHaveBeenCalled();
     for (const path of paths) expect(f.files.get(path)).toBe(bad);
     expect(f.log.mock.calls.filter(([category]) => category === "paid_spend_state_unavailable")).toHaveLength(2);
+  }
+});
+
+it("a recommended but overloaded fallback, or missing iteration, never permits another company", async () => {
+  for (const mode of ["overloaded", "absent-iteration"] as const) {
+    const f = setup(plan);
+    const message = claude("refusal", {});
+    const partial = { ...message, usage: { ...message.usage, iterations: message.usage.iterations?.slice(0, 1) },
+      stop_details: mode === "overloaded" ? { recommended_model: "fixture-claude-two" } : null } as Anthropic.Beta.BetaMessage;
+    f.send.mockResolvedValue(partial);
+    expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).planning.status).toBe("skipped");
+    expect(f.send).toHaveBeenCalledOnce();
+    expect(f.openSend).not.toHaveBeenCalled();
   }
 });

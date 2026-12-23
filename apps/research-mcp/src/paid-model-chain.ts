@@ -35,12 +35,29 @@ export function openAiReplyStatus(value: unknown): PaidReplyStatus {
     block.text.trim().length > 0) ? "answered" : "unreadable";
 }
 
-/** Anthropic handles its own approved fallback list; a separate recipient only follows explicit refusal. */
+/** The stop reason alone does not establish that fallback actually ran. */
+export function completeClaudeRefusal(reply: PaidReply, models: readonly PaidModel[]): boolean {
+  const message = reply.message;
+  if (reply.status !== "refusal" || message?.stop_reason !== "refusal") return false;
+  const recommendation = message.stop_details?.recommended_model;
+  if (recommendation !== undefined && recommendation !== null && recommendation !== "") return false;
+  const attempted = asArray(message.usage?.iterations).map(asRecord).filter((entry) =>
+    entry?.type === "message" || entry?.type === "fallback_message");
+  let next = 0;
+  for (const entry of attempted) {
+    const model = models[next];
+    if (model && (entry?.model === model.id ||
+      (typeof entry?.model === "string" && model.names.includes(entry.model)))) next++;
+  }
+  return models.length > 0 && next === models.length;
+}
+
+/** Anthropic handles its own approved fallback list; a separate recipient only follows complete refusal. */
 export async function dispatchPaidChain(chain: ModelChain, env: NodeJS.ProcessEnv,
   sendClaude: (models: readonly PaidModel[]) => Promise<PaidReply>,
   sendOpenAi: (model: PaidModel) => Promise<PaidReply>): Promise<PaidReply[]> {
   const first = await sendClaude(chain.claudes);
-  if (first.status !== "refusal" || chain.openai === undefined || !providerAllowed("openai", env)) return [first];
+  if (!completeClaudeRefusal(first, chain.claudes) || chain.openai === undefined || !providerAllowed("openai", env)) return [first];
   return [first, await sendOpenAi(chain.openai)];
 }
 
