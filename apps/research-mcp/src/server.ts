@@ -233,9 +233,9 @@ export function createAskRigorServer(
         mimeType: RESOURCE_MIME_TYPE,
         text: html,
         _meta: {
-          ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [], frameDomains: [] } },
+          ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
           // The same empty policy under OpenAI's older key, which ChatGPT still reads (Apps SDK reference).
-          "openai/widgetCSP": { connect_domains: [], resource_domains: [], frame_domains: [] },
+          "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
           ...(widgetDomain === undefined ? {} : { "openai/widgetDomain": widgetDomain }),
         },
       }],

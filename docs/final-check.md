@@ -162,7 +162,7 @@ The formatted checked draft uses automatic direction per block, isolated link la
 left-to-right parsed host labels, wrapping text and a horizontally scrollable table. The raw fold
 keeps the exact original checked text, including mixed-language text.
 
-The self-contained panel resource declares `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'`. Both host CSP metadata forms declare empty connection, resource and frame domain lists. No image, frame or connection is loaded; raw HTML, Markdown images and unsupported URL schemes remain literal. Only user-initiated navigation to an HTTP(S) link is possible, with the parsed host shown and no opener or referrer. This is a resource policy, not proof of a host sandbox's behavior; the live trial is still held.
+The self-contained panel resource declares `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'`. Both host CSP metadata forms retain only the existing empty connection and resource domain lists; neither declares a frame domain key. The page itself explicitly denies nested frames. No image, frame or connection is loaded; raw HTML, Markdown images and unsupported URL schemes remain literal. Only user-initiated navigation to an HTTP(S) link is possible, with the parsed host shown and no opener or referrer. This is a resource policy, not proof of a host sandbox's behavior; the live trial is still held.
 
 Under every check status, `caveats` holds only sentences the answer shows as written: the mobile notice, the
 findings save offer, the correction-report question (owner question 78) and the community-skip sentence (owner

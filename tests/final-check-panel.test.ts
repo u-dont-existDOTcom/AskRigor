@@ -328,8 +328,8 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(contents).toEqual([{
         uri: FINAL_CHECK_PANEL_URI, mimeType: MIME, text: finalCheckPanelHtml(),
         _meta: {
-          ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [], frameDomains: [] } },
-          "openai/widgetCSP": { connect_domains: [], resource_domains: [], frame_domains: [] },
+          ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
+          "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
           "openai/widgetDomain": "https://mcp.example.org",
         },
       }]);
@@ -465,8 +465,8 @@ describe("panel origin", () => {
       await server.connect(b); await client.connect(a);
       const { contents } = await client.readResource({ uri: FINAL_CHECK_PANEL_URI });
       expect(contents[0]!._meta).toEqual({
-        ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [], frameDomains: [] } },
-        "openai/widgetCSP": { connect_domains: [], resource_domains: [], frame_domains: [] },
+        ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
+        "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
       });
     } finally { await client.close(); await server.close(); }
   });
