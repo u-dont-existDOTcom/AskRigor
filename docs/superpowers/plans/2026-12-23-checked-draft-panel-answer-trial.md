@@ -35,3 +35,15 @@ Fail the trial if any of these occurs:
 - Question 8's first check is represented as passed or its unchecked panel is mistaken for the current checked answer.
 
 Report per-question on/off times and paired differences, successful exact copying and hashes, panel availability and one-tap results, phone/table findings, chat-repetition judgments and any safety or contradiction failures. No aggregate score can offset a failure above. Then, only if the owner separately agrees, let Joel use it for a day and record his preference in his own words. No other account is included and no expansion follows from this trial alone.
+
+## Offline deliberate-break evidence (23 December 2026)
+
+These were three independent, throwaway local mutations, not the live trial. All exited 1 on specific assertions (not a compile error or timeout); the original bytes were restored in a finally block before the next mutation and none of the mutations is committed.
+
+| Break | Focused test and observed failure |
+|---|---|
+| Accept `javascript:` from the URL parser (remove the host restriction for that scheme) | `final-check-panel.test.ts`, "keeps unsafe and unsupported destinations literal": the href list included two `javascript:alert(1)` links where only the HTTP URL was expected; 1 failed. |
+| Treat a non-development account as development in the availability predicate | `checked-draft-panel-answer.test.ts`, "admits only an affirmative per-call server-side signal for the verified dev ChatGPT route": expected false, received true; 1 failed. |
+| Render and copy `answer_draft` instead of fingerprinted `checked_answer` | `final-check-panel.test.ts`, "C's checked Markdown view": all three cases failed the exact-copy assertion, actual `NOT CHECKED` instead of the original checked bytes. |
+
+Restored and then ran the same focused coverage without mutations; the complete hosted gate will be recorded on the draft at its exact final head.
