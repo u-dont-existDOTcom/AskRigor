@@ -415,9 +415,9 @@ describe("the four guideline method decisions (invented records)", () => {
     e.people[0]!.ties.push({ ...payment, kind: "other", purpose: "Invented society office; no stance stated." });
     expect(derive(e, day).step).toBe(3);
   });
-  it("hides a flagged unattributed source irrespective of page or source name", () => {
+  it("hides an uncited structured source irrespective of page or source name", () => {
     const e = fixture();
-    e.sources["unmatched"] = { ...e.sources.record!, quote: JSON.stringify({ "recipient": "Invented unmatched secret row" }), notAttributedToMember: true };
+    e.sources["unmatched"] = { ...e.sources.record!, quote: JSON.stringify({ "recipient": "Invented unmatched secret row" }) };
     expect(renderMarkdown(e)).toContain("Payment row not attributed");
     expect(renderMarkdown(e)).not.toContain("Invented unmatched secret row");
   });

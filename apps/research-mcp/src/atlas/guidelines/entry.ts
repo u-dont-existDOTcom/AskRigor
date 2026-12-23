@@ -88,7 +88,6 @@ export const guidelineSchema = z.object({
     depth: z.enum(["extract", "abstract", "full text", "not read"]),
     access: z.enum(["opened", "official index", "labelled copy", "indexed extract", "not reached"]),
     makerUrl: url.optional(),
-    notAttributedToMember: z.boolean().optional(),
   }).superRefine((source, ctx) => {
     if (source.access === "labelled copy" && !source.makerUrl)
       ctx.addIssue({ code: "custom", message: "A labelled copy needs its maker's record" });
@@ -116,7 +115,7 @@ export const guidelineSchema = z.object({
     if (required && !ids.length) problem("Evidence reference required");
     if (needsRecord && !ids.some(id => {
       const source = entry.sources[id];
-      return source && !source.notAttributedToMember && ["opened", "official index", "labelled copy"].includes(source.access);
+      return source && ["opened", "official index", "labelled copy"].includes(source.access);
     })) problem("An opened record, official index or labelled copy is required");
     for (const id of ids) if (!Object.hasOwn(entry.sources, id)) problem("Unknown evidence reference: " + id);
   };

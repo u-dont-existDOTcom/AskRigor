@@ -217,7 +217,7 @@ describe("checked-in review previews", () => {
           const fold = surface.slice(start, end < 0 ? undefined : end);
           const decoded = [...fold.matchAll(/<dl class="guideline-source-record">([\s\S]*?)<\/dl>/gu)]
             .map(m => [...m[1]!.matchAll(/<dt data-field="([^"]+)">[^<]+<\/dt><dd>([^<]*)<\/dd>/gu)].map(pair => [pair[1], pair[2]]));
-          if (source.notAttributedToMember) {
+          if (!entry.people.some(member => member.ties.some(tie => tie.refs.includes(id)))) {
             expect(decoded, id).toEqual([]);
             expect(fold).toContain("Payment row not attributed to the panel member; its fields are not displayed.");
             expect(fold).toContain(escapeHtml(source.url));

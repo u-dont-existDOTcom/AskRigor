@@ -72,11 +72,11 @@ const sourceFields: Record<string, string> = {
 const fieldLabel = (field: string) => sourceFields[field.toLowerCase()]
   ?? field.replace(/^name_of_drug_or_biological_or_device_or_medical_supply_(\d+)$/iu, "Product $1").replaceAll("_", " ").replace(/^./u, c => c.toUpperCase());
 function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
-  // This same-name register row was explicitly not attributed to the member.
-  // Keep the source link and the identity-gap note, not the row's fields.
-  if (e.sources[id]?.notAttributedToMember)
-    return html`<p>Payment row not attributed to the panel member; its fields are not displayed.</p>`;
   const records = sourceRows(quote);
+  // Structured payment extracts may be recorded while identity is unresolved.
+  // Attribution comes from a member's recorded link, not a manually maintained flag.
+  if (records && !e.people.some(member => member.ties.some(tie => tie.refs.includes(id))))
+    return html`<p>Payment row not attributed to the panel member; its fields are not displayed.</p>`;
   return records
     ? html`<details><summary>Read source record${records.length === 1 ? "" : "s"} (${records.length})</summary>${sourceLead(e, id)}:${records.map(row =>
       html`<dl class="guideline-source-record">${Object.entries(row).map(([key, value]) => html`<dt data-field="${key}">${fieldLabel(key)}</dt><dd>${value === "" ? "Empty field" : value}</dd>`)}</dl>`)}</details>`

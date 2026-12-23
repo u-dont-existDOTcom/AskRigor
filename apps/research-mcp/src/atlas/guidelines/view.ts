@@ -96,7 +96,7 @@ function fundingWords(e: GuidelineEntry, text: string): string {
 function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   const rows = payments(t);
   const id = t.refs[0]!;
-  const quote = e.sources[id]?.notAttributedToMember ? null : e.sources[id]?.quote;
+  const quote = e.sources[id]?.quote;
   const form = t.checkedAgainst === "The participant’s ASH declaration of interests";
   const register = t.checkedAgainst.startsWith("CMS Open Payments");
   const kind = otherFunding(t) ? "other reported funding or payment record" : t.kind === "study" && t.inField !== "yes" ? "linked to a study" : tieKinds[t.kind];
