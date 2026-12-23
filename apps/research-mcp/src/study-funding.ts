@@ -142,6 +142,12 @@ export function checkStudyFunding({
       }
     }
   }
+  const interested = sources.filter(({ status }) => status === "interested_party").length;
+  const lesser = sources.filter(({ status }) => status === "lesser_tie").length;
+  // This is a count of declarations, not a material limit or a judgment of independence.
+  const declarationCount = interested + lesser === 0 ? undefined :
+    `Study funding declarations: ${interested} of ${sources.length} key studies by interested parties; ` +
+    `${lesser} of ${sources.length} with a lesser tie.`;
   const statusesFor = (ids: readonly string[]) => ids.map((id) => entries.get(normalizeId(id)) ?? "not_checked");
   const againstInterest = new Set<string>();
 
@@ -185,7 +191,7 @@ export function checkStudyFunding({
       limits.push(...describeRegistryCount(registry_count, label, registrySearchPassed));
     }
   }
-  return { notes, limits, statusesFor, hasAgainstInterest: (ids: readonly string[]) =>
+  return { notes, limits, declarationCount, statusesFor, hasAgainstInterest: (ids: readonly string[]) =>
     ids.some((id) => againstInterest.has(normalizeId(id))) };
 }
 

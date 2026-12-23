@@ -200,6 +200,7 @@ function renderFinalCheck(doc, structuredContent) {
   const summary = result.reading_summary && typeof result.reading_summary === "object"
     ? result.reading_summary.sentence : undefined;
   if (typeof summary === "string" && summary.trim() !== "") appendText("p", summary);
+  if (typeof result.study_funding_count === "string") appendText("p", result.study_funding_count);
   const fold = (summary) => {
     const details = doc.createElement("details");
     appendText("summary", summary, details);

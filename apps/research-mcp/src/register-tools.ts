@@ -3838,6 +3838,7 @@ function defineResearchOperations(
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (result.study_funding_count === undefined ? "" : `\n${result.study_funding_count} (For the panel; no further check.)`) +
           (fundingLimits.length === 0 ? "" :
             `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +

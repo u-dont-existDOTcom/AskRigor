@@ -1821,6 +1821,7 @@ const finalizeResearchRetainedOutputSchema = z.object({
 }).strict();
 
 export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema.extend({
+  study_funding_count: z.string().optional().describe("Panel-only count of declared interested-party and lesser-tie key sources."),
   audit_limit_reasons: auditLimitReasonsSchema.optional(),
   full_research_next: fullResearchNextSchema.optional(),
   check_delta: checkDeltaSchema.extend({ summary: z.string() }).optional(),
@@ -5659,6 +5660,7 @@ export function finalizeResearch(
     next_steps: nextSteps,
     next_step_kinds: stepKinds,
     limits,
+    ...(funding.declarationCount === undefined ? {} : { study_funding_count: funding.declarationCount }),
     caveats: caveats.filter((caveat) => asWritten.has(caveat)),
     must_report: mustReport,
     receipts_verified: verified.length,

@@ -35,7 +35,7 @@ import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, 
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   NOW, OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, SECRET as SAVED_SECRET, TARGET,
-  expectedLeadSearchWording, leadSearchWordingChanges,
+  expectedFundingDeclarationCount, expectedLeadSearchWording, leadSearchWordingChanges,
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
@@ -532,7 +532,7 @@ describe("evidence explorer replay", () => {
 
   it.each(OFF_CASES)("preserves each saved check and all planned requests for $name", ({ call, name }) => {
     expect(comparable(finalizeResearchUnwrapped(call, SAVED_OPTIONS) as unknown as Record<string, unknown>))
-      .toEqual(expectedLeadSearchWording(saved[name]));
+      .toEqual(expectedFundingDeclarationCount(expectedLeadSearchWording(saved[name]), name));
     replayExplorer(call, SAVED_OPTIONS);
     replayExplorer(call, { ...SAVED_OPTIONS, closingComparison: true });
   });
@@ -1446,6 +1446,15 @@ describe("evidence explorer switch and text fallback", () => {
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
 describe("rendered final check result", () => {
+  it("shows declared study funding counts outside the folded limits on every check status", () => {
+    const count = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    for (const status of ["ready", "ready_with_limits", "not_ready", "stopped"]) {
+      const root = render({ status, study_funding_count: count, limits: [] });
+      expect(root.children.filter(({ textContent }) => textContent === count)).toHaveLength(1);
+    }
+    expect(render({ status: "ready", limits: [] }).textContent).not.toContain("Study funding declarations:");
+  });
+
   it("shows the reading comparison once under the figures and above the folded limits", () => {
     const count = "Reading behind each side: benefits, 9 of 11 sources read in full; harms, 1 of 4 read in full.";
     const rest = "Not searched: <b>années perdues</b>.";

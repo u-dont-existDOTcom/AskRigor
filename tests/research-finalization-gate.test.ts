@@ -4632,6 +4632,18 @@ describe("funding declarations at the final check", () => {
     expect(checked.limits.includes("The other trials by parties who gain from the result weren't counted.")).toBe(hasLead);
   });
 
+  it("always reports the count of declared interested-party and lesser-tie studies, independently of recommendation details", () => {
+    const countLine = "Study funding declarations: 1 of 2 key studies by interested parties; 1 of 2 with a lesser tie.";
+    expect(fundingPanel(["interested_party", "lesser_tie"], { against_interest: [second] }).study_funding_count).toBe(countLine);
+    expect(fundingPanel(["interested_party", "lesser_tie"], { against_interest: ["missing"] }).study_funding_count).toBe(countLine);
+    expect(fundingPanel(["interested_party", "no_stake_found"]).study_funding_count).toBe(
+      "Study funding declarations: 1 of 2 key studies by interested parties; 0 of 2 with a lesser tie.");
+    const alone = finalizeResearchRaw({ ...request, key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" }] }, options);
+    expect(alone.study_funding_count).toBe("Study funding declarations: 1 of 1 key studies by interested parties; 0 of 1 with a lesser tie.");
+    expect(alone.limits.join(" ")).not.toContain("Study funding declarations:");
+    expect(finalizeResearchRaw(request, options).study_funding_count).toBeUndefined();
+  });
+
   it("limits the unchecked funding statement to cited studies with that status", () => {
     const mixed = fundingPanel(["interested_party", "not_checked"]);
     expect(mixed.limits).toContain("Who paid was not checked for at least one study cited for the invented option.");

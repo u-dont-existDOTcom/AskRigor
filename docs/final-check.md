@@ -182,7 +182,10 @@ on every note or completed the research method: the AI remains responsible for t
 
 For each entry in `later_inputs.key_sources`, give its normal source details, its `funding`, and any
 verbatim `funding_quote`. The server compares copied wording with stored text for that paper in any language.
-The AI declares the funding relationship. A quote mismatch is a note.
+The AI declares the funding relationship. A quote mismatch is a note. If at least one key study is declared as
+`interested_party` or `lesser_tie`, the panel always shows how many of the key studies have each of these two
+declared values, independently of the recommendations, search and direction declarations. This count is not a judgment
+of independence or a material limit, and needs no further check.
 
 In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
 list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`

@@ -174,3 +174,13 @@ export function expectedLeadSearchWording(result: Record<string, unknown>): Reco
   return { ...result, notes, ...(carried?.turn_notes === undefined ? {} : { carried: { ...carried,
     turn_notes: carried.turn_notes.map((digest) => changes.find(({ beforeDigest }) => digest === beforeDigest)?.afterDigest ?? digest) } }) };
 }
+
+// The funding count is the one new runtime-only field for the two frozen calls with a lesser-tie declaration.
+// Preserve the historical fixture and all its other fields, including the exact signed receipt.
+export function expectedFundingDeclarationCount(result: Record<string, unknown>, name: string): Record<string, unknown> {
+  const total = name === "abstract" ? 1 : name === "every reading" ? 3 : undefined;
+  if (total === undefined) return result;
+  return Object.fromEntries(Object.entries(result).flatMap(([key, value]) => key !== "finalization_receipt"
+    ? [[key, value]] : [[key, value], ["study_funding_count",
+      `Study funding declarations: 0 of ${total} key studies by interested parties; 1 of ${total} with a lesser tie.`]]));
+}
