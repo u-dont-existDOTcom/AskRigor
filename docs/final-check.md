@@ -51,7 +51,7 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    registered for other words or after the research began, or one from another account), unless the person turned the
    note off.
 
-7. Every key study declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
+7. Every key study declares who paid in `key_sources[].funding` at the top level or in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
    `no_stake_found`, `funder_stake_unclear`, `paper_doesnt_say` or `not_checked`. The last three show a limit naming
    the source. Both `paper_doesnt_say` and `no_stake_found` require `read_depth` of `full_text_read` or
    `full_text_audited`. Declare a known interested party or lesser tie even if another funder's stake is unclear.
@@ -180,8 +180,10 @@ The [strict runner](askrigor-strict-runner.md) still compares the delivered answ
 that integrity check is separate from wording a limit. A passing check does not certify that the AI acted
 on every note or completed the research method: the AI remains responsible for that work and its limits.
 
-For each study in `later_inputs.key_sources`, give its normal source details, its `funding`, and any
-verbatim `funding_quote`. The server compares copied wording with stored text for that paper in any language.
+For each study in `key_sources`, whether at the top level or in `later_inputs.key_sources`, give its normal source
+details, its `funding`, and any verbatim `funding_quote`. If both forms are given, the later list replaces the
+top-level list; give the complete list, including each source's id and status, rather than funding alone. An
+incomplete replacement that would drop a study holds the check back. The server compares copied wording with stored text for that paper in any language.
 A forum thread whose read receipt is verified here needs no funding declaration and is excluded from study funding assessments.
 The AI declares the funding relationship. A quote mismatch is a note. If at least one key study is declared as
 `interested_party` or `lesser_tie`, the panel always shows how many of the key studies have each of these two
@@ -189,7 +191,8 @@ declared values, independently of the recommendations, search and direction decl
 of independence or a material limit, and needs no further check.
 
 In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
-list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`
+list its key `sources`; an entry with no sources is omitted with a note. Name any of those cited sources declared
+`interested_party` or `lesser_tie` whose result goes against its backer's stake in `against_interest`
 (left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and
 an entry without it is dropped with a note. Give `registry_count` as `not_counted` (the default when left out) or
 an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
@@ -198,13 +201,14 @@ in `receipts`. When none of the cited studies is declared free of a stake and no
 panel names the recommendation and reports the declared search outcome. A study that received the product free can
 still confirm a lead under the conditions in `WhoHasAStake`. When a favourable lead bears on the recommendation,
 the panel gives the trial count or its limit. If the direction or count supplied cannot be read, the panel says
-which assessment it left out. It reports when the count lacks a matching receipt or its numbers do not add up. The model judges the stake and declares the counts.
+which assessment it left out. It reports when the count lacks a matching receipt, gives the remainder outside the three named groups, and reports inconsistent numbers only when those groups exceed the declared total. The model judges the stake and declares the counts.
 These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
-interest does not receive the `interested_party_only` flag.
+interest does not receive the `interested_party_only` or `independence_unconfirmed` flag; factual funding-not-checked
+or funding-not-reported flags can still apply.
 
 Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
-recommendation they belong to. A source declared against interest in any recommendation loses the
-`interested_party_only` flag on every card finding that cites it, including a finding about another recommendation for
+recommendation they belong to. A source declared against interest in any recommendation loses either
+independence caution flag on every card finding that cites it, including a finding about another recommendation for
 which the same source's result favours its backer. If the direction supplied for a recommendation is unreadable,
 the flag stays on findings that cite its sources: only a readable declaration removes it. The panel's notes are worked out per
 recommendation and are not affected.
