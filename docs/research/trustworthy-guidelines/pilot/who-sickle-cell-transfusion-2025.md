@@ -296,7 +296,7 @@
 <li><a href="#src-maker-draft">PDF p. 7, acknowledgements</a></li>
 <li><a href="#src-hrp-department">WHO SRH department overview</a></li>
 <li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
-<li>Step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-member-afolabi">PDF p. 65</a></li>
 <li><a href="#src-chair">PDF p. 59</a></li>
 <li><a href="#src-member-joseph">PDF p. 66</a></li>

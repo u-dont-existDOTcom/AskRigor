@@ -282,7 +282,7 @@
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-protocol">LESS supplementary protocol, reported site listing; publisher refused plain fetch</a></li></ul></details></li>
-<li>Step 2: Records establishing a direct link for a member counted in discussion or decision.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
+<li>Step 2: A direct link for a member counted in discussion or decision, with no established step 1 condition.<details class="guideline-sources"><summary>Source references (9)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>

@@ -255,7 +255,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>Step 2: Records ruling out step 1 and establishing a direct link for a member counted in discussion or decision.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
+<li>Step 2: A direct link for a member counted in discussion or decision, with no established step 1 condition.<details class="guideline-sources"><summary>Source references (11)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>
@@ -267,7 +267,7 @@
 <li><a href="#src-fund">Role of the funder/sponsor, pp. E8–E9</a></li>
 <li><a href="#src-approval">Role of the funder/sponsor, p. E9</a></li>
 <li><a href="#src-search">Evidence report, Methods, p. E3</a></li></ul></details></li>
-<li>Step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E8</a></li>

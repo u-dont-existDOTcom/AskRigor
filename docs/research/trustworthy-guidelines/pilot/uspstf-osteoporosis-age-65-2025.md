@@ -483,7 +483,7 @@
 <li><a href="#src-cms-coverage">CMS 2026 Open Payments covered recipient definition</a></li>
 <li><a href="#src-ruiz-role">Task Force announcement January 2022</a></li>
 <li><a href="#src-underwood-role">Task Force member biography</a></li></ul></details></li>
-<li>Step 2: Records establishing a direct link for a member counted in discussion or decision.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
+<li>Step 2: A direct link for a member counted in discussion or decision, with no established step 1 condition.<details class="guideline-sources"><summary>Source references (20)</summary><ul>
 <li><a href="#src-roster-nicholson">Task Force members, p. E9</a></li>
 <li><a href="#src-vote">Procedure manual 2023, §7.4, PDF p. 53</a></li>
 <li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>

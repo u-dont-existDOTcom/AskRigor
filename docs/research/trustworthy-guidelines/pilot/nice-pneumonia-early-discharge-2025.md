@@ -374,7 +374,7 @@
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
-<li>Step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (13)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li>

@@ -195,14 +195,14 @@
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Step 2: Records ruling out step 1 and establishing a direct link for a member counted in discussion or decision.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Step 2: A direct link for a member counted in discussion or decision, with no established step 1 condition.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li>
 <li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
 <li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
-<li>Step 3: Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
+<li>Step 3: An indirect link for a member counted in discussion or decision or an indirect benefit for a funder, with neither step 1 nor 2 established.<details class="guideline-sources"><summary>Source references (6)</summary><ul>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
 <li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
