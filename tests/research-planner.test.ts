@@ -3886,6 +3886,41 @@ describe("ARL-0137: inspect a supplied source before picking a meaning", () => {
       });
     });
 
+    it.each([
+      ["supplied", "inspected"], ["ambiguous_term", "clarified"],
+      ["supplied", "inaccessible_disclosed"], ["ambiguous_term", "ambiguity_disclosed"],
+    ] as const)("recovers stale %s with truthful outcome %s", async (before, outcome) => {
+      const memory = transitPlanner();
+      const { call } = await tool(memory.planner);
+      const original = read(await call(start(before)));
+      const updated = { ...plainAnswer, researchTarget: "Which rural routes does DRT serve?" };
+      const latest = read(await call({ action: "register_plain_answer", plainAnswer: updated,
+        later_inputs: { source_first_receipt: original.receipt, asked: "Only rural routes, please." } }));
+      expect(latest.claims.sfv).not.toBe(original.claims.sfv);
+      const menu = (receipt: string, target: string) => ({ action: "plan_research", later_inputs: {
+        source_first: outcome, researchMenu: { research_target: target, plain_answer_receipt: receipt,
+          steering_choice: "none", tasks: [task] },
+      } });
+      if (outcome === "inspected" || outcome === "clarified") {
+        const stale = await call(resume(original.receipt, outcome));
+        expect(stale.isError).toBe(true);
+        expect(words(stale)).toContain("For inspected or clarified, repeat register_plain_answer with the latest source_first_receipt");
+        const retry = resume(latest.receipt, outcome);
+        const fixed = await call({ ...retry, later_inputs: { ...retry.later_inputs, source_words_checked: false } });
+        const next = localMenu(fixed);
+        next.later_inputs.source_first = outcome;
+        expect((await call(next)).structuredContent).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+      } else {
+        const stale = await call(menu(original.receipt, plainAnswer.researchTarget));
+        expect(stale.isError).toBe(true);
+        expect(words(stale)).toContain("For inaccessible_disclosed or ambiguity_disclosed, do not register that outcome: use plan_research");
+        expect(words(stale)).toContain("researchMenu.plain_answer_receipt and the truthful source_first");
+        const fixed = await call(menu(latest.receipt, updated.researchTarget));
+        expect(fixed.structuredContent, words(fixed)).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+      }
+      expect(memory.seen).toEqual([]);
+    });
+
     it("shares one in-flight plan and replaces its menu locally when the target changes", async () => {
       const memory = transitPlanner();
       const release = Promise.withResolvers<void>();

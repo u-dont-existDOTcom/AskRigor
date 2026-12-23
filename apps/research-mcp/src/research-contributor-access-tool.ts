@@ -959,9 +959,14 @@ function sourceGrantDigest(secret: string, accountKey: string, asked: string | r
 }
 
 function staleSource(): CallToolResult {
-  return accessError("invalid_request", "This source menu or receipt is no longer current. Repeat register_plain_answer " +
-    "using the latest source_first_receipt and the truthful outcome. If its slot expired use a fresh local menu " +
-    "and ask for any required permission again.");
+  return accessError("invalid_request", "This source menu or receipt is no longer current. " +
+    "For inspected or clarified, repeat register_plain_answer with the latest source_first_receipt, the completed " +
+    "outcome and the revised answer, target and framing; then use its menu. For inaccessible_disclosed or " +
+    "ambiguity_disclosed, do not register that outcome: use plan_research with the latest initial registration's " +
+    "researchMenu.plain_answer_receipt and the truthful source_first beside researchMenu. " +
+    "If there is no live initial registration for a gap, or the slot expired, start a fresh neutral register_plain_answer " +
+    "with supplied or ambiguous_term, follow its source check and use a fresh local menu (omit source_words_checked). " +
+    "Ask for any required permission again.");
 }
 
 /** A menu without the light lane only AskRigor's own plan sets (owner answer 395b: not honoured during a pause). */
