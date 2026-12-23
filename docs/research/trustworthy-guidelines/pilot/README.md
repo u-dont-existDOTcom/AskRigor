@@ -118,7 +118,7 @@ Reporting years for this recommendation: The May 2021 forms ask about ties at th
 
 **Step 2 · Direct link involving a panel member**
 
-4 members received personal payments from health companies linked to this advice. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
+4 members with qualifying personal payments from health companies count for this step. The record shows that 3 took part in the decision. Known related personal payment records from health companies: 6 people; 5 meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles: 0 people. Counting people with both just once gives 5 distinct people with direct links. 4 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 For the scale calculation only, AskRigor includes 21 of the 22 listed members in the assumed decision group; this is not a count of votes.
 

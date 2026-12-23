@@ -1108,3 +1108,11 @@ it("names indirect research and guideline links in the step 3 definition", () =>
     expect(page).toContain("a role in related research not used as direct evidence, or work on earlier related guidelines");
   }
 });
+
+it("identifies the step-setting group rather than all people with related fees", () => {
+  const e = readGuidelines().find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page).toContain("4 members with qualifying personal payments from health companies count for this step.");
+    expect(page).toContain("The record shows that 3 took part in the decision.");
+  }
+});

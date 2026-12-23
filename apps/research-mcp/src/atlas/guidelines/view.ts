@@ -468,7 +468,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
       (counted[0]!.p.leftDiscussion === "no" ? "The member took part in the discussion." : "The record does not show whether the member left the discussion.");
   } else if (step === 2 && n && counted.every(m => m.ties.some(t => t.kind === "personal"))) {
     const decided = counted.filter(m => m.p.decided === "yes" && m.p.leftDecision === "no").length;
-    reason = howMany(n, "member") + " received personal payments from health companies linked to this advice." +
+    reason = howMany(n, "member") + " with qualifying personal payments from health companies count for this step." +
       (decided ? ` The record shows that ${decided} took part in the decision.` : "");
   } else if (step === 2 && n === 1 && counted[0]!.ties[0]!.kind === "study" && counted[0]!.p.leftDecision === "unknown") {
     reason = "One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision.";
