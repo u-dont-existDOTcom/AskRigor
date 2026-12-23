@@ -1930,3 +1930,18 @@ it("B6: an actual voting rule replaces the generic decision-group assumption",()
     } else expect(rule.length).toBeGreaterThan(0);
   }
 });
+
+it("B7: each of the five steps has exactly one current, open, or closed line with a reason",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v);
+    expect(m.steps).toHaveLength(5);
+    for(let step=1;step<=5;step++){
+      const row=m.steps[step-1]!;
+      if(step===v.step) expect(row.text).toBe("Step "+step+": present result.");
+      else if(m.moves.some(r=>r.step===step)) expect(row).toEqual(m.moves.find(r=>r.step===step));
+      else expect(row.text).toMatch(new RegExp("^Step "+step+" is not open: .+"));
+    }
+  }
+  const e=readGuidelines().find(e=>e.slug.startsWith("esge-"))!;
+  expect(readerMeaning(e,guidelineView(e,e.checked)).steps[3]!.text).toContain("all 23 listed members took part in discussion");
+});

@@ -254,6 +254,29 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }
+export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves(e,v)): Line[] {
+  const all=links(e);
+  const fixed=all.filter(fixedLink);
+  const fixedPersonal=all.filter(fixedDirect);
+  const fixedLeader=fixedPersonal.find(r=>r.p.chair);
+  const fixedMajority=decisionGroup(e,p=>fixedPersonal.some(r=>r.p===p&&!canSitOut(p))).minimum>decisionGroup(e,()=>true).total/2;
+  const funder=e.payers.find(p=>p.direct==="yes"||p.indirect==="yes");
+  const currentRefs=v.headline.refs;
+  return [1,2,3,4,5].map(step=>{
+    if(step===v.step) return line("Step "+step+": present result.",currentRefs);
+    const move=moves.find(m=>m.step===step); if(move) return move;
+    const reason=step===4&&e.people.length&&e.people.every(p=>p.leftDiscussion==="no") ? "the record says all "+e.people.length+" listed members took part in discussion" :
+      v.step===1&&fixedLeader ? "a panel leader has a qualifying link that remains even without the assumptions" :
+      v.step===1&&fixedMajority ? "the records establish a qualifying majority even without the assumptions" :
+      funder?.direct==="yes" ? "the records establish a funder's potential gain from a product" :
+      step===4&&funder ? "a qualifying funder link remains" :
+      step===5&&fixed.length ? "at least one qualifying member link remains even without the assumptions" :
+      step>=3&&fixedPersonal.some(r=>!canSitOut(r.p)) ? "at least one member's qualifying personal, company or study link remains and the member is recorded as participating" :
+      v.recordsComplete ? "the complete records establish the present result" :
+      "none of the recorded missing facts would meet this step's conditions";
+    return line("Step "+step+" is not open: "+reason+".",[...currentRefs,...fixed.flatMap(r=>r.t.refs),...(funder?.refs??[]),...e.coverage.roster.refs]);
+  });
+}
 export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+list(moves.map(m=>"step "+m.step))+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";
 export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const moves = readerMoves(e,v);
@@ -262,7 +285,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const status = headline + (v.recordsComplete ? "The records are complete." : "The records are incomplete, so "+(v.step?"the step":"this result")+" is not final. "+openStepSentence(moves));
   const why = line((v.step ? "Why step "+v.step+": " : "Why no assigned step: ")+readerSummary(e,v)[0].text+" "+(v.step ? anonymousText(e,v.headline.text) : v.recordResult+"."),v.headline.refs);
   const assumptions = v.stepCounted.length ? [line("The result uses the following assumptions: "+v.listAssumptionLines.map(l=>l.text).join(" "),v.listAssumptionLines.flatMap(l=>l.refs))] : [];
-  return {status,why,moves,assumptions};
+  return {status,why,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
 export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";
 export const readerDefinitions = [
