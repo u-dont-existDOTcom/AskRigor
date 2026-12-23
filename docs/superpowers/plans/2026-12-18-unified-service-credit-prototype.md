@@ -33,6 +33,20 @@ Prototype reserves all needed provider pools and the account's quoted credit amo
 
 [ChatGPT plugin guidelines, commerce](https://developers.openai.com/plugins/plugin-guidelines#5-commerce-and-monetization) currently exclude selling digital credits in plugins, including indirect upsells. Existing paid accounts may sign in, and information about availability is permitted within guidelines; no purchase flow or link to start checkout inside ChatGPT. Keep independently accessed website billing separate and verify each app's current rules before offering access. No bypass.
 
+## Money rules to decide before any real payment
+
+These are proposed rules embodied in the offline fixture, not approved customer terms.
+All named cases below are in `tests/unified-credit-postgres.test.ts`; the alternatives
+need the owner's decision before using real money or dispatching to a supplier.
+
+| Proposed fixture rule | Executable evidence and decision still needed |
+| --- | --- |
+| Refunding already-spent units records debt against the refunded purchase; other lots stay spendable in full. | “partial refund/chargeback withdraw only their purchase lot; debt recorded after consumption” checks available 100 beside debt 10, then 30, and a further reservation against the other lot. Decide whether to recover that debt from later purchases, hold further paid service, or handle it manually. |
+| Money refunds revoke the floor of the **cumulative** refunded proportion in whole credit units, not individually rounded refunds; a sufficiently small refund revokes zero and a full refund revokes all units. | “official signed notifications reconcile registered attempts, exact cumulative money refunds and replacements” checks the cumulative rounding and full-refund behavior. Decide fractional-credit treatment and how it is explained on receipts. |
+| A disputed purchase goes on review hold, leaves unrelated purchases available, and abandons affected work; the fixture has no automatic release when a dispute is won. | “disputed canonical purchase suspends only that lot and abandons pending work without granting again” and “a dispute receipt must be coherent and review hold cannot be requeued to release by technical reviewer”. Decide who may release a hold after verified resolution, and on what evidence. |
+| After cancellation, including cancellation triggered by a refund or dispute, a late usable result never debits the customer; the supplier's actual cost still counts. | “cancellation fences late success; provider costs retained, no customer debit” and the partial-refund/chargeback case. Decide the user-facing cancellation and recovery terms; no later automatic charge is proposed here. |
+| A coherent pending refund does not itself revoke finished units. If a payment company's reported cumulative refund includes pending money and disagrees with the sum of completed refunds, the canonical receipt is invalid. A terminal event with a not-yet-terminal refund also waits for canonical evidence. The inbox tries three times, then retains a review item if the inconsistency persists. | “official signed notifications reconcile registered attempts, exact cumulative money refunds and replacements” (coherent pending refund), “authenticated refund hints require the current canonical receipt to catch up, without trusting hints as funds” (terminal hint), and “exhausted incoherent receipt becomes an attention item; only reviewer can requeue technical failure” (bounded retry). No offline fixture proves how a real payment company reports pending refunds. Decide review/retry and customer treatment after that receipt contract is established. |
+
 ## Verification and next steps
 
 At the original in-memory checkpoint, `db82f469f`

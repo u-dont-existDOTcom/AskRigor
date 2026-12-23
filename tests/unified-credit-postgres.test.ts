@@ -276,6 +276,8 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     const noRefund=stripeSnapshot("pi_replacement");
     await call(stripeEvent("evt_pending_refund","pi_replacement","refund.updated"),{...noRefund,refunds:[{id:"re_pending",payment_intent:"pi_replacement",charge:noRefund.charge!.id,currency:"usd",amount:33,status:"pending"}]});
     expect(await db.balance("stripe-user")).toBe(7);
+    await call(stripeEvent("evt_refund1","pi_replacement","charge.refunded"),refunded("pi_replacement",1));
+    expect(await db.balance("stripe-user")).toBe(7);
     await call(stripeEvent("evt_refund33","pi_replacement","charge.refunded"),refunded("pi_replacement",33));
     expect(await db.balance("stripe-user")).toBe(5);
     const next=refunded("pi_replacement",67);
@@ -391,6 +393,18 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     expect(await db.requeueInbox("evt_inbox_review",tick)).toBe("not_reviewable");
     expect(await db.inboxAudit("evt_inbox_review")).toEqual(expect.arrayContaining([expect.objectContaining({transition:"requeued",reason:"invalid_receipt",actor:"credit_fixture_stripereview"})]));
     expect(await processStripeInboxOnce(db,async()=>stripeSnapshot("pi_inbox_review"),()=>tick)).toBe("granted");
+    expect(await db.balance("inbox-review")).toBe(9);
+    const base=stripeSnapshot("pi_inbox_review");
+    const pendingRefund={id:"re_review_pending",payment_intent:base.intent.id,charge:base.charge!.id,currency:"usd",amount:10,status:"pending"};
+    const pendingEvent=stripeEvent("evt_review_pending","pi_inbox_review","refund.updated",{
+      data:{object:{object:"refund",id:pendingRefund.id,payment_intent:base.intent.id,status:"pending"}}
+    },tick);
+    await acceptStripeNotice(pendingEvent,stripeSecret,tick,db);
+    const ambiguous=async()=>({...base,charge:{...base.charge!,amount_refunded:10},refunds:[pendingRefund]});
+    expect(await processStripeInboxOnce(db,ambiguous,()=>tick)).toBe("retry");
+    tick+=5;expect(await processStripeInboxOnce(db,ambiguous,()=>tick)).toBe("retry");
+    tick+=10;expect(await processStripeInboxOnce(db,ambiguous,()=>tick)).toBe("manual_review");
+    expect(await db.inboxReviewItems()).toContainEqual(expect.objectContaining({event:"evt_review_pending",reason:"invalid_receipt"}));
     expect(await db.balance("inbox-review")).toBe(9);
   });
   it("success receipt that is still pending retries, and an expired lease cannot finish or fail newer work",async()=>{
@@ -660,6 +674,11 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     await db.notice(signed({event:"refund-reversed",payment:"pay-refund"}),key,now,async()=>paid("refund","refund",{revision:3,refundedUnits:100}));
     expect(await db.balance("refund")).toBe(100);
     expect(await db.debt("refund")).toBe(30);
+    expect(await db.reserve("refund","op-r-other-lot","refund-quote",30)).toBe("reserved");
+    expect(await db.balance("refund")).toBe(70);
+    expect(await db.debt("refund")).toBe(30);
+    await db.abandon("refund","op-r-other-lot");
+    expect(await db.balance("refund")).toBe(100);
   });
   it("supplier outbox reserves atomically, prevents legacy bypass and reconciles a lost send response once",async()=>{
     await setup("supp-reply",60,25);
