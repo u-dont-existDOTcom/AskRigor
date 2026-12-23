@@ -1244,6 +1244,7 @@ describe("the pages' PostgreSQL reads", () => {
     expect(detail.response.status).toBe(200);
     expect(detail.body).toContain(earlier.claim);
     expect(detail.body).toContain("<strong>PubMed</strong>: <code>synthetic model</code>");
+    expect(detail.body).toContain("<dt>What the research verified</dt><dd>nothing supporting it was found in the searches shown</dd>");
     expect(detail.body).toContain(NOT_CHECKED_LABEL);
     const [row] = await source.read((reads) => reads.listPublications({ limit: 1 }));
     expect(row?.published).toEqual(earlier);
