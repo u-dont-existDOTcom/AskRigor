@@ -20,17 +20,27 @@ export function createModelListLoader(env: NodeJS.ProcessEnv, read: (path: strin
   return {
     read(): ModelSnapshot | undefined {
       if (!modelListEnabled(env)) { mark("off"); return undefined; }
+      const current = now();
+      const fresh = (list: PaidModelList) => {
+        const age = current - Date.parse(list.last_checked_utc);
+        return age >= 0 && age <= 14 * 86_400_000;
+      };
+      const fallback = (next: ModelListHealth): ModelSnapshot | undefined => {
+        // Even a previously approved snapshot must pass its own freshness check on every read.
+        // Keep its last checked date in memory for stale health reporting, but never serve it when stale.
+        if (snapshot && !fresh(snapshot.list)) { mark("stale"); return undefined; }
+        mark(next, snapshot !== undefined);
+        return snapshot;
+      };
       const path = env.ASKRIGOR_PAID_MODEL_LIST_FILE;
       let text: string;
       try {
         if (!path) throw new Error("missing");
         text = read(path);
-      } catch { mark("missing", snapshot !== undefined); return snapshot; }
+      } catch { return fallback("missing"); }
       const list = Buffer.byteLength(text) <= 128_000 ? parseModelList(text) : undefined;
-      if (!list) { mark("invalid", snapshot !== undefined); return snapshot; }
-      // A stale candidate is not promoted. Retain a previously approved in-memory snapshot, if any.
-      const age = now() - Date.parse(list.last_checked_utc);
-      if (age < 0 || age > 14 * 86_400_000) { mark("stale", snapshot !== undefined); return snapshot; }
+      if (!list) return fallback("invalid");
+      if (!fresh(list)) return fallback("stale");
       snapshot = { list, identity: createHash("sha256").update(text).digest("hex") };
       mark("ready");
       return snapshot;

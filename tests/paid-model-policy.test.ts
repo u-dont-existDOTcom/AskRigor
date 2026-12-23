@@ -101,3 +101,28 @@ it("a stale candidate cannot become the active snapshot on startup or reload", (
   expect(loader.read()).toEqual(first);
   expect(loader.health()).toBe("stale");
 });
+
+it("a previously valid list expires in memory without a restart, even when the file is unchanged or unreadable", () => {
+  const valid = fixtureList();
+  let file: string | undefined = JSON.stringify(valid);
+  let clock = Date.parse(valid.last_checked_utc);
+  const loader = createModelListLoader({ ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_MODEL_LIST_FILE: "/fixture/list" },
+    () => { if (file === undefined) throw Error("fixture missing"); return file; }, () => {}, () => clock);
+  const first = loader.read();
+  expect(first).toBeDefined();
+  clock += 14 * 86_400_000;
+  expect(loader.read()).toEqual(first);
+  clock += 1;
+  expect(loader.read()).toBeUndefined();
+  expect(loader.health()).toBe("stale");
+  expect(loader.retained()).toBe(false);
+  for (const broken of [undefined, "{}"]) {
+    file = broken;
+    expect(loader.read()).toBeUndefined();
+    expect(loader.health()).toBe("stale");
+    expect(loader.retained()).toBe(false);
+  }
+  file = JSON.stringify({ ...valid, last_checked_utc: new Date(clock).toISOString() });
+  expect(loader.read()).toBeDefined();
+  expect(loader.health()).toBe("ready");
+});
