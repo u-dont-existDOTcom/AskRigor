@@ -84,6 +84,19 @@ describe("matched product benchmarks", () => {
     expect(finding).toContain("If uncertainty spans a tie, or, when missing, a plausible error could close the gap");
   });
 
+  it.each([[950, 900, 1000, 150], [256, 243, 317, 135], [550, 490, 1000, 960]])(
+    "prints exact maximum possible disagreements for %i vs %i on %i items", (a, b, total, max) => {
+      const rows = [{ product: "A", hits: a, recount: a, rescored: b }, { product: "B", hits: b, recount: b, rescored: a }];
+      const finding = notes({ ...stable, total, rows }, ["A", "B"]).find(n => n.includes("raw order"))!;
+      expect(finding).toContain(`Maximum possible differing items on the ${total}-item set (original, alternative): rows 1 and 2, ${max}, ${max}.`);
+    });
+
+  it("uses the valid recount for the original bound and the separate rescored count for the alternative", () => {
+    const finding = notes({ ...sample, rows: [{ ...sample.rows[0]!, hits: 255 }, sample.rows[1]!] })
+      .find(n => n.includes("raw order"))!;
+    expect(finding).toContain("Maximum possible differing items on the 317-item set (original, alternative): rows 1 and 2, 135, 228.");
+  });
+
   it("documents the conditional ranking and the common-denominator boundary", () => {
     const docs = readFileSync(new URL("../docs/final-check.md", import.meta.url), "utf8");
     const section = docs.slice(docs.indexOf("## Classifier benchmarks"), docs.indexOf("## Reading depth on benefits and harms"));

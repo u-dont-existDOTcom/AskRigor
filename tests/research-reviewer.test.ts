@@ -227,6 +227,7 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead.");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("Flag an asserted order as unresolved if uncertainty spans a tie, or, when missing, a plausible error could close the gap.");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.");
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("The maximum is the smaller of the sum of both catch counts and the sum of both miss counts on the same items.");
     expect(RESEARCH_REVIEWER_RUBRIC).not.toContain("missing uncertainty");
     // AskRigor-lessons#116: a review relabelled claims found eligible as claims paid and offered an older cut-off as
     // current; a figure it gives keeps its source's status, group, denominator and date.

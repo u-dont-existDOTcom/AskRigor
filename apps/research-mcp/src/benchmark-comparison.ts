@@ -98,10 +98,19 @@ function rowNotes(set: Comparison, index: number, printed: ReadonlySet<string> |
   return notes;
 }
 
+// Marginal catches bound the number of differing items, not the uncertainty itself.
+// Use integer arithmetic even when the two valid counts sum beyond Number.MAX_SAFE_INTEGER.
+function maxDisagreements(a: number, b: number, total: number): bigint {
+  const catches = BigInt(a) + BigInt(b);
+  const misses = 2n * BigInt(total) - catches;
+  return catches < misses ? catches : misses;
+}
+
 // Differences are first row minus second. Recount discrepancies affect only the
 // disputed rows. Marginal counts cannot supply exact paired uncertainty.
 function orderNotes(set: Comparison, index: number): CheckRule[] {
   const changes: string[] = [];
+  const bounds: string[] = [];
   const { rows, total } = set;
   for (const [j, a] of rows.entries()) {
     const first = a.recount ?? a.hits;
@@ -116,10 +125,11 @@ function orderNotes(set: Comparison, index: number): CheckRule[] {
       if (Math.sign(before) === Math.sign(after)) continue;
       const basis = first !== a.hits || second !== b.hits ? " using the recount" : "";
       changes.push(`rows ${j + 1} minus ${k + 1}${basis}, ${before} to ${after}`);
+      bounds.push(`rows ${j + 1} and ${k + 1}, ${maxDisagreements(first, second, total)}, ${maxDisagreements(a.rescored, b.rescored, total)}`);
     }
   }
   if (!changes.length) return [];
-  return [rule`Benchmark ${index} raw order or tie changes under rescoring (${changes.join("; ")} catches on ${total} items). The observed order depends on the scoring rule. A tie does not establish a strict lead. Give paired uncertainty for each difference using item disagreements when available. Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it. A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is. Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead. If uncertainty spans a tie, or, when missing, a plausible error could close the gap, leave the order unresolved. Report all rules tried and justify the alternative regardless of who benefits. Equal cutoffs can differ in calibration. Give false positives under each rule if tested. Catch rate alone cannot establish accuracy.`];
+  return [rule`Benchmark ${index} raw order or tie changes under rescoring (${changes.join("; ")} catches on ${total} items). Maximum possible differing items on the ${total}-item set (original, alternative): ${bounds.join("; ")}. The observed order depends on the scoring rule. A tie does not establish a strict lead. Give paired uncertainty for each difference using item disagreements when available. Without item-level results, bound paired sampling uncertainty by the maximum possible disagreements the counts allow; shared-source dependence may widen it. A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is. Unreported uncertainty is a limit to state, not by itself a reason to withhold a lead. If uncertainty spans a tie, or, when missing, a plausible error could close the gap, leave the order unresolved. Report all rules tried and justify the alternative regardless of who benefits. Equal cutoffs can differ in calibration. Give false positives under each rule if tested. Catch rate alone cannot establish accuracy.`];
 }
 
 function controlNotes(set: Comparison, index: number): CheckRule[] {

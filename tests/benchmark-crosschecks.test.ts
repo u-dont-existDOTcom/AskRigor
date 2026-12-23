@@ -49,15 +49,28 @@ it("checks 10,000 printed percentages against integer division at zero to six de
 it("checks all 10,000 pairs of raw orders for counts zero through nine, including ties", () => {
   // Only the observed ordering is checked. The counts alone do not establish a leader.
   const order = (a: number, b: number) => a === b ? "tie" : a > b ? "A" : "B";
+  // Enumerate all feasible intersections; the largest disagreement is the largest
+  // number of items caught by exactly one product, independent of the formula in the note.
+  const maximum = (a: number, b: number) => {
+    const possible = [];
+    for (let both = 0; both <= Math.min(a, b); both++) {
+      if (a + b - both <= 9) possible.push((a - both) + (b - both));
+    }
+    return Math.max(...possible);
+  };
   let checked = 0;
   let changes = 0;
   for (let a = 0; a <= 9; a++) for (let b = 0; b <= 9; b++) {
     for (let c = 0; c <= 9; c++) for (let d = 0; d <= 9; d++) {
       const changed = order(a, b) !== order(c, d);
-      const reported = notes(9, row("A", a, c), row("B", b, d)).some(({ text }) => /raw order/i.test(text));
+      const finding = notes(9, row("A", a, c), row("B", b, d)).find(({ text }) => /raw order/i.test(text));
+      const reported = finding !== undefined;
       if (reported !== changed) throw new Error(`Raw counts ${a}, ${b} then ${c}, ${d} should give changed=${changed}`);
       checked++;
-      if (reported) changes++;
+      if (reported) {
+        expect(finding.text).toContain(`Maximum possible differing items on the 9-item set (original, alternative): rows 1 and 2, ${maximum(a, b)}, ${maximum(c, d)}.`);
+        changes++;
+      }
     }
   }
   expect(checked).toBe(10_000);

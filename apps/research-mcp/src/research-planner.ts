@@ -343,7 +343,7 @@ the gap. Unreported uncertainty is a limit to state, not by itself a reason to w
 whether uncertainty spans a tie or, when missing, a plausible error could close the gap; it does not decide
 the order. For classifier or detection rates, plan paired uncertainty with shared inputs rescored where possible.
 Without item-level results, plan to bound paired sampling uncertainty by the maximum possible disagreements the
-counts allow; shared-source dependence may widen it. A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.
+counts allow; shared-source dependence may widen it. The maximum is the smaller of the sum of both catch counts and the sum of both miss counts on the same items. A lead that clears a tie at the bound stands against paired sampling uncertainty; failure at the bound alone does not make it unresolved, so judge and state how plausible that much disagreement is.
 Plan false positives under each rule and the cost of errors. Equal cutoffs can differ in calibration; catch rate alone
 cannot establish accuracy. Combine related work within the task limit. Respect restricted sources, narrow
 calculations and urgent priorities.
