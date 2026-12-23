@@ -46,6 +46,14 @@ describe("repairing a not_ready final check", () => {
     ]));
     expect(plan.required.flatMap(({ next_step_indexes }) => next_step_indexes).sort((a, b) => a - b))
       .toEqual(blocked.next_steps.map((_, i) => i));
+    const stepText: Record<string, RegExp> = {
+      recover_source_receipt_or_look_up: /has no receipt showing it was found or looked up/,
+      correct_source_reading: /without saying how it was read/,
+      assess_and_search_named_harms: /harm_screen/,
+    };
+    for (const { action, next_step_indexes } of plan.required) {
+      for (const index of next_step_indexes) expect(blocked.next_steps[index]).toMatch(stepText[action]!);
+    }
     for (const value of [foreign, doi, "https", quote, safety_claims[0]!.quote, base.research_target, blocked.round_token!]) {
       expect(JSON.stringify(plan)).not.toContain(value);
     }
@@ -90,6 +98,30 @@ describe("repairing a not_ready final check", () => {
     expect(actions(59)).toContain("retry_full_text_after_minute");
     expect(actions(60)).toContain("report_as_unaudited_lead");
     expect(actions(60)).not.toContain("retry_full_text_after_minute");
+  });
+
+  it("keeps the retry note but does not label a source already fully read for another acquisition", () => {
+    const failed = issueResearchReceipt("full_text_route_failure", {
+      doi, pmcid: "PMC9990001", routes: ["europe_pmc"], http: ["500"], state: "PROVIDER_UNAVAILABLE", t: "1"
+    }, { secret });
+    const read = issueResearchReceipt("full_text_read", { doi, content: "a".repeat(16) }, { secret });
+    const fields = { key_sources: [{ ...source, status: "lead_only", read_depth: "full_text_read" }],
+      safety_claims, later_inputs: {} };
+    const withoutRead = check({ ...fields, receipts: [failed] });
+    expect(withoutRead.repair_plan?.advisory.map(({ action }) => action)).toContain("retry_full_text_after_minute");
+    const withRead = check({ ...fields, receipts: [failed, read] });
+    expect(withRead.status).toBe("not_ready");
+    expect(withRead.notes?.some(note => note.includes("call acquire_open_full_text again at least a minute"))).toBe(true);
+    expect(withRead.repair_plan?.advisory.map(({ action }) => action)).not.toContain("retry_full_text_after_minute");
+  });
+
+  it("includes the malformed reading field hint even when an unrelated harm is the only blocker", () => {
+    const blocked = check({ safety_claims, later_inputs: { source_reading: [reading,
+      { source: "10.1000/unrelated", read_depth: "abstract_only" }] } });
+    expect(blocked.repair_plan?.required).toEqual([{ action: "assess_and_search_named_harms", next_step_indexes: [0] }]);
+    expect(blocked.repair_plan?.source_reading).toEqual({
+      field: "later_inputs.source_reading", entry_fields: ["source", "reading", "quote"]
+    });
   });
 
   it("does not accept conflicting aliases or restart a stopped round", () => {

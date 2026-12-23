@@ -60,6 +60,44 @@ describe("the research-record attachment", () => {
     }
   });
 
+  it("bounds receipt candidates and excludes access management, even with a receipt-shaped field", async () => {
+    const check = { ...step, tool: "finalize_research", arguments: { receipts: [] },
+      result: { structuredContent: { status: "not_ready", next_steps: ["synthetic problem"] } } };
+    const result = { structuredContent: { research_receipt: "rr1~literature_search~new~1~" + "b".repeat(22) } };
+    const search = { ...step, tool: "search_pubmed", arguments: {}, result };
+    const render = async (rows: ResearchRecordStep[]) => {
+      const data = [];
+      for await (const chunk of researchRecordAttachment("group", rows.length, null,
+        async function* () { yield* rows.map((row, index) => ({ ...row, id: String(index + 1) })); })) data.push(chunk);
+      return data.join("").split("Complete data (JSON)")[0]!;
+    };
+    const preview = await render([check, { ...search, tool: "manage_research_access" }, ...Array(17).fill(search)]);
+    expect(preview).toContain("Later steps with a receipt absent from that submission: " +
+      Array.from({ length: 16 }, (_, i) => i + 3).join(", ") + ".");
+  });
+
+  it.each([
+    ["cut", { cut: true }],
+    ["interrupted", { outcome: "interrupted", replyDelivery: "disconnected" as const }],
+  ])("excludes both checks and receipt candidates marked %s", async (_state, invalid) => {
+    const check = { ...step, tool: "finalize_research", arguments: { receipts: [] },
+      result: { structuredContent: { status: "not_ready", next_steps: ["synthetic problem"] } } };
+    const search = { ...step, tool: "search_pubmed", arguments: {}, result: { structuredContent: {
+      research_receipt: "rr1~literature_search~new~1~" + "b".repeat(22) } } };
+    // Defensive streaming fixtures: deliberately retain the structured-looking body in a row marked
+    // cut/interrupted. The complete-data decoder would reject that inconsistent shape; the readable
+    // preview must independently refuse it, rather than rely on an absent body.
+    const preview = async (rows: ResearchRecordStep[]) => {
+      const data = [];
+      for await (const chunk of researchRecordAttachment("group", rows.length, null,
+        async function* () { yield* rows.map((row, index) => ({ ...row, id: String(index + 1) })); })) data.push(chunk);
+      return data.join("").split("Complete data (JSON)")[0]!;
+    };
+    expect(await preview([check, { ...check, ...invalid }, search])).not.toContain("Resume a check");
+    expect(await preview([check, { ...search, ...invalid }, search]))
+      .toContain("Later steps with a receipt absent from that submission: 3.");
+  });
+
   it("quotes recorded words, shows what was read, and preserves the complete original in reconstruction", () => {
     const view = renderResearchRecordStep(step, 1);
     expect(view).toContain("Step 1 · 2026-12-08T22:00:00.000Z · acquire_open_full_text · chatgpt · answered");
