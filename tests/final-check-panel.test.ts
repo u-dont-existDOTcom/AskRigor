@@ -1738,6 +1738,16 @@ describe("C's checked Markdown view", () => {
     expect(view.all("p")[2]!.textContent).toContain("<5% of people");
     expect(view.all("p")[3]!.textContent).toContain(">1");
   });
+  it("formats a link inside bold text without making unsafe destinations clickable", () => {
+    const view = formatted("**[Smith 2020](https://example.org/s)** found less pain. " +
+      "**[Unsafe](javascript:alert(1))** stays literal.");
+    const bold = view.all("strong");
+    expect(bold[0]!.all("a")[0]!.getAttribute("href")).toBe("https://example.org/s");
+    expect(bold[0]!.all("bdi")[0]!.textContent).toBe("Smith 2020");
+    expect(bold[0]!.textContent).toBe("Smith 2020 (example.org)");
+    expect(bold[1]!.all("a")).toEqual([]);
+    expect(bold[1]!.textContent).toBe("[Unsafe](javascript:alert(1))");
+  });
   it("uses auto direction for each block and isolates link labels and mixed-direction cells", () => {
     const arabic = "العنوان";
     const japanese = "日本語の長い文章に空白がありません";

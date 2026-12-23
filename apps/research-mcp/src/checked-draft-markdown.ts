@@ -72,7 +72,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
       if (text.startsWith("**", i)) {
         const end = text.indexOf("**", i + 2);
         if (end > i + 2) {
-          flush(); add("strong", container, text.slice(i + 2, end)); i = end + 2; continue;
+          flush(); inline(add("strong", container), text.slice(i + 2, end)); i = end + 2; continue;
         }
       }
       if (char.charCodeAt(0) === 96) {
