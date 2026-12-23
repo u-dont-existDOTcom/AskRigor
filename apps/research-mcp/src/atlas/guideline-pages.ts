@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerTitle, readerSummary, readerRecommendation, readerChecked, readerFacts, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerTitle, readerSummary, readerRecommendation, readerChecked, readerAccessCounts, readerFacts, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -151,7 +151,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
   return [
     { title: "In short", body: html`${readerSummary(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
     { title: "What the guideline says", body: html`${readerRecommendation(e,v).map(l=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`)}` },
-    { title: "What AskRigor checked", body: html`<ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul>` },
+    { title: "What AskRigor checked", body: html`<ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul><details><summary>Read-access counts</summary><ul>${readerAccessCounts(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title: "What the records show", body: visibleFacts(e) },
     { title: "What could not be checked", body: html`${readerGaps(e).map(g=>html`<h3>${g.heading}</h3><ul>${g.lines.map(l=>visibleItem(e,l))}</ul>`)}` },
     { title: "What this means", body: html`${meaning.statusLines.map(t=>html`<p>${t}</p>`)}

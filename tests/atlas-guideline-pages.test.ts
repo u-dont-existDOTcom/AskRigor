@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1980,5 +1980,15 @@ it("D: result, applied rule, five lines and scale precede the folded method in e
     const positions=[m.statusLines[0]!,m.why.text,m.steps[0]!.text,"Step 1 is the most concern","How the step is worked out"].map(t=>area.indexOf(escapeHtml(t)));
     expect(positions.every(n=>n>=0),e.slug).toBe(true);
     expect(positions).toEqual([...positions].sort((a,b)=>a-b));
+  }
+});
+
+it("E: every reached source has a visible document row with plain access depth; counts are folded",()=>{
+  for(const e of readGuidelines()){
+    const docs=readerDocumentRows(e);
+    expect(docs.flatMap(r=>r.refs).sort()).toEqual(Object.keys(e.sources).filter(id=>e.sources[id]!.access!=="not reached").sort());
+    for(const row of docs) expect(row.text).toMatch(/read in full|read in part|read the study summary|seen only as a search-engine extract/u);
+    expect(docs.every(r=>!r.text.includes(" × "))).toBe(true);
+    expect(readerAccessCounts(e).flatMap(r=>r.refs).sort()).toEqual(docs.flatMap(r=>r.refs).sort());
   }
 });

@@ -90,20 +90,39 @@ export function readerReadGroups(e: GuidelineEntry): ReadGroup[] {
     seen.add(id); return true;
   }) })).filter(g=>g.refs.length);
 }
-export function readerChecked(e: GuidelineEntry): Line[] {
-  const groups = readerReadGroups(e).map(g=>{
-    const descriptions = new Map<string,number>();
-    for (const id of g.refs) {
-      const s = e.sources[id]!;
-      const label = s.access === "official index" ? "official index record" :
-        s.access === "indexed extract" ? "indexed extract" :
-        s.access === "labelled copy" ? (s.depth === "full text" ? "full text in a labelled copy" : s.depth === "abstract" ? "abstract in a labelled copy" : "extract from a labelled copy") :
-        s.depth === "full text" ? "full text opened" : s.depth === "abstract" ? "abstract opened" : "extract from an opened source";
-      descriptions.set(label,(descriptions.get(label)??0)+1);
+function readDepth(s: GuidelineEntry["sources"][string]) {
+  return s.access==="indexed extract"?"seen only as a search-engine extract":
+    s.depth==="full text"?"read in full":s.depth==="abstract"?"read the study summary":"read in part";
+}
+export function readerDocumentRows(e: GuidelineEntry):Line[] {
+  const docs=new Map<string,{label:string;refs:string[]}>();
+  for(const g of readerReadGroups(e)) for(const id of g.refs){
+    const s=e.sources[id]!, url=new URL(s.url);
+    url.hash="";
+    const register=url.hostname.includes("openpaymentsdata.cms.gov");
+    if(register) url.search="";
+    const key=url.href+"|"+readDepth(s);
+    if(!docs.has(key)){
+      const name=register?"CMS Open Payments (US payment register)":anonymousText(e,s.page)
+        .replace(/\b(?:[A-Z]\.\s*)?[A-Z][\p{L}’-]+(?:,?\s*)$/u,match=>e.people.some(p=>p.name.split(" ").some(n=>match.includes(n)&&n.length>2))?"member record":match);
+      docs.set(key,{label:g.label+": "+name+" — "+readDepth(s)+".",refs:[]});
     }
-    const details = [...descriptions].map(([label,n])=>n + " × " + label);
-    return line(g.label + ": " + list(details) + ".", g.refs);
+    docs.get(key)!.refs.push(id);
+  }
+  return [...docs.values()].map(d=>line(d.label,d.refs));
+}
+export function readerAccessCounts(e:GuidelineEntry):Line[] {
+  return readerReadGroups(e).map(g=>{
+    const counts=new Map<string,number>();
+    for(const id of g.refs){
+      const s=e.sources[id]!, label=s.access+", "+s.depth;
+      counts.set(label,(counts.get(label)??0)+1);
+    }
+    return line(g.label+": "+list([...counts].map(([label,n])=>n+" × "+label))+".",g.refs);
   });
+}
+export function readerChecked(e: GuidelineEntry): Line[] {
+  const groups=readerDocumentRows(e);
   const register=e.people.filter(p=>p.registerSearch);
   const registerLine=register.length?line("CMS Open Payments: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; the register does not cover "+register.filter(p=>p.registerSearch?.status==="not covered").length+" in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" were not searched.",register.flatMap(p=>p.registerSearch!.refs)):undefined;
   return [readerDeclarationRead(e), ...groups,...(registerLine?[registerLine]:[]),
