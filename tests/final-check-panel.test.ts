@@ -327,8 +327,8 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       expect(contents).toEqual([{
         uri: FINAL_CHECK_PANEL_URI, mimeType: MIME, text: finalCheckPanelHtml(),
         _meta: {
-          ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
-          "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
+          ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [], frameDomains: [] } },
+          "openai/widgetCSP": { connect_domains: [], resource_domains: [], frame_domains: [] },
           "openai/widgetDomain": "https://mcp.example.org",
         },
       }]);
@@ -464,8 +464,8 @@ describe("panel origin", () => {
       await server.connect(b); await client.connect(a);
       const { contents } = await client.readResource({ uri: FINAL_CHECK_PANEL_URI });
       expect(contents[0]!._meta).toEqual({
-        ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
-        "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
+        ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [], frameDomains: [] } },
+        "openai/widgetCSP": { connect_domains: [], resource_domains: [], frame_domains: [] },
       });
     } finally { await client.close(); await server.close(); }
   });
@@ -505,8 +505,7 @@ describe("self-contained panel document", () => {
     expect(html).not.toMatch(/\bexport\s*\{/u);
     expect(() => new Script(script)).not.toThrow();
     const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/u.exec(html)![1]!;
-    expect(csp).toBe("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:");
-    expect(csp).not.toContain("connect-src");
+    expect(csp).toBe("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; frame-src 'none'");
     expect(html).toContain("p { margin: 0; white-space: pre-wrap; }");
     expect(html).toContain("details > pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;");
     // Schema/validation URL strings in the installed bundle are data, not resource loads.
@@ -1610,14 +1609,18 @@ describe("C's checked Markdown view", () => {
     expect(view.all("span").find(node => node.getAttribute("class") === "checked-answer-link-host")!.getAttribute("dir")).toBe("ltr");
   });
   it("keeps unsafe and unsupported destinations literal and does not construct an image or HTML", () => {
-    const text = "[JS](javascript:alert(1)) [Data](data:text/html,x) [File](file:///tmp/example) " +
-      "![image](https://image.example/p.png) <img src=x onerror=alert(1)> [HTTP](http://real.example/x)";
-    const view = formatted(text);
+    const literals = ["[JS](javascript:alert(1))", "[Mixed JS](JaVaScRiPt:alert(1))",
+      "[Data](data:text/html,x)", "[File](file:///tmp/example)", "[Encoded](java%73cript:alert(1))",
+      "![image](https://image.example/p.png)", "![inline](data:image/png;base64,AA)",
+      "<img src=x onerror=alert(1)>", "<iframe src=https://remote.example/>", "<script>alert(1)</script>"];
+    const view = formatted(literals.join(" ") + " [HTTP](http://real.example/x)");
     expect(view.all("a").map(x => x.getAttribute("href"))).toEqual(["http://real.example/x"]);
-    for (const literal of ["[JS](javascript:alert(1))", "[Data](data:text/html,x)", "[File](file:///tmp/example)",
-      "![image](https://image.example/p.png)", "<img src=x onerror=alert(1)>"]) expect(view.textContent).toContain(literal);
-    expect(view.all("img")).toEqual([]);
-    expect(view.all("script")).toEqual([]);
+    for (const literal of literals) expect(view.textContent).toContain(literal);
+    for (const tag of ["img", "script", "iframe", "object", "embed"]) expect(view.all(tag)).toEqual([]);
+    const raw = formatted("<div><img src=x><a href=javascript:alert(1)>raw</a></div>");
+    expect(raw.textContent).toBe("<div><img src=x><a href=javascript:alert(1)>raw</a></div>");
+    expect(raw.all("a")).toEqual([]);
+    expect(raw.all("img")).toEqual([]);
   });
 });
 

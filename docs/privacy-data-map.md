@@ -2690,6 +2690,17 @@ out of the panel field. The preview adds no requests to outside providers and st
   only to the caller that sent it. The final-check panel shows that answer as
   plain text. This adds no recipient, storage or log; the answer remains
   request-local and is never included in a receipt, carried state or debug report.
+  The dormant panel-as-answer trial (C) is off, development-only, and additionally needs an affirmative
+  server-side panel-availability signal that the deployed transport does not provide. In C a passing
+  result uses the canonical trimmed draft as `checked_answer`, the same UTF-8 bytes whose SHA-256 is signed
+  in the finalization receipt. Its result adds the full fingerprint, UTC check time and fixed panel
+  disclosures; signed round state and the receipt may mark an earlier C pass. The panel displays and
+  copies that result in the existing client frame, with no image, connection or frame sources in its CSP.
+  It adds no provider or storage path. Existing enabled full-call logs and private research records (both
+  default on for development accounts) can retain the arguments and result, including the checked text,
+  fingerprints, time and markers. The full log can be deleted by turning it off (otherwise expires within
+  30 days); the account can delete recorded research or all steps, subject to the shared-step and backup
+  rules below. The chat host can retain an earlier panel and this server cannot withdraw it.
   Caveat sentences and any check or unchecked line inside a `<details>` element must be moved outside it; other
   text may remain inside. This is a structural check of the server's sentences, not a judgment about other advice.
   The draft also supplies the sentences where it says something was not found, not studied
