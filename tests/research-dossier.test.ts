@@ -959,14 +959,15 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(JSON.stringify(read?.payload)).not.toContain(article);
   });
 
-  it("preserves the two material findings and their own version depths across a card and dossier, with exact repair", async () => {
+  // #546: fictional child-restraint-law data, not the report's real paper or estimates.
+  async function materialFindingsCase(saveCard = true) {
     process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
-    const primary = "10.99999/fictional-permit-participation";
-    const secondary = "10.99999/fictional-permit-equipment-working-paper";
-    const unreadVersion = "10.99999/fictional-permit-equipment-journal";
-    const primaryQuote = "The abstract reports an adjusted participation difference of minus 6 percentage points (95% interval minus 10 to minus 2) versus towns without the rule; this is an association, not a proven cause.";
-    const secondaryQuote = "The working paper reports a 12-point shift to approved equipment versus towns without the rule; method details remain incomplete.";
-    const question = "Interpret the supplied fictional equipment-permit policy estimates, including their limitations.";
+    const primary = "10.99999/fictional-restraint-fertility";
+    const secondary = "10.99999/fictional-restraint-switching-working-paper";
+    const unreadVersion = "10.99999/fictional-restraint-switching-journal";
+    const primaryQuote = "The abstract reports an adjusted difference in the probability of a subsequent birth of minus 6 percentage points (95% interval minus 10 to minus 2) versus towns without the restraint rule; this is an association, not a proven cause.";
+    const secondaryQuote = "The working paper reports a 12-point shift from seat belts to child seats versus towns without the restraint rule; method details remain incomplete.";
+    const question = "Interpret the supplied fictional child-restraint policy estimates, including their limitations.";
     const reason = "The fixture interprets supplied model estimates, not new firsthand accounts.";
     const answer = `${primaryQuote} [Abstract](https://doi.org/${primary})\n\n${secondaryQuote} [Working paper](https://doi.org/${secondary})\n\n${communitySkipCaveat(reason)}`;
     const asReturned = [
@@ -975,35 +976,35 @@ describe("finalize_research saves the dossier of a free contributor's research",
       issueResearchReceipt("study_audit", { id: secondary, doi: secondary, status: "complete_no_unresolved_fields" }, { secret: SECRET }),
     ];
     const card = {
-      ...CARD, question, usual_answer: "A general answer might only mention equipment substitution.",
-      public_value: { scope: "public", who_else: "Readers evaluating equipment-permit rules",
-        what_it_changes: "The primary participation association matters separately from substitution." },
-      topic: { key: "fictional-permit-policy", label: "Equipment-permit policy" },
+      ...CARD, question, usual_answer: "A general answer might only mention restraint switching.",
+      public_value: { scope: "public", who_else: "Readers evaluating child-restraint rules",
+        what_it_changes: "The primary fertility association matters separately from substitution." },
+      topic: { key: "fictional-restraint-policy", label: "Child-restraint policy" },
       open_leads: ["Read the eventual journal version separately."],
       findings: [
         { ...CARD.findings[0], claim: primaryQuote, answer_quote: primaryQuote, certainty: "low",
-          applies_to: "Towns in the model", sources: [primary], tags: [], kind: "harm", subject: "Equipment-permit rule",
-          direction: "harm", numbers: [], why_not_usual: "Equipment changes are not the only result.",
+          applies_to: "Towns in the model", sources: [primary], tags: [], kind: "harm", subject: "Child-restraint rule",
+          direction: "harm", numbers: [], why_not_usual: "Restraint changes are not the only result.",
           what_would_change_it: "Independent estimates and a full method audit." },
         { ...CARD.findings[0], claim: secondaryQuote, answer_quote: secondaryQuote, certainty: "moderate",
           applies_to: "Towns in the working paper", sources: [secondary], tags: ["full_text_read"], kind: "effect",
-          subject: "Equipment-permit rule", direction: "descriptive", numbers: [],
-          why_not_usual: "The equipment substitution is separately quantified.",
+          subject: "Child-restraint rule", direction: "descriptive", numbers: [],
+          why_not_usual: "The restraint switching is separately quantified.",
           what_would_change_it: "Independent data and the later publication's own reading." },
       ],
     };
     const dossier = {
-      ...DOSSIER, question, topic: { key: "fictional-permit-policy", name: "Equipment-permit policy" },
+      ...DOSSIER, question, topic: { key: "fictional-restraint-policy", name: "Child-restraint policy" },
       value: { saves_work: "substantial", adds: ["f1", "f2"], reason: "Two distinct model estimates and their limitations." },
       studies: [
         { id: "s1", identifiers: [primary], kind: "human_observational", decision: "used" },
         { id: "s2", identifiers: [secondary], kind: "human_observational", decision: "used" },
       ],
       results: [
-        { id: "r1", study: "s1", outcome: "Participation", comparator: "Towns without the rule", direction: "harm",
+        { id: "r1", study: "s1", outcome: "Subsequent birth", comparator: "Towns without the rule", direction: "harm",
           certainty: "low", figure: { kind: "value", value: -6, unit: "percentage points", measure: "adjusted difference" },
           provenance: "reported" },
-        { id: "r2", study: "s2", outcome: "Equipment substitution", comparator: "Towns without the rule", direction: "unclear",
+        { id: "r2", study: "s2", outcome: "Restraint switching", comparator: "Towns without the rule", direction: "unclear",
           certainty: "moderate", figure: { kind: "value", value: 12, unit: "percentage points", measure: "difference" },
           provenance: "reported" },
       ],
@@ -1029,7 +1030,10 @@ describe("finalize_research saves the dossier of a free contributor's research",
     const service = await accessService();
     const source = new InMemoryAtlasPageSource({ publications });
     const finalize = finalizeTool({ researchContributorAccessService: service, findingsLibrary: true,
-      researchDossiers: store, atlasLookupSource: source, findingsSave: async (input, context) => {
+      researchDossiers: store, atlasLookupSource: source,
+      findingsKeep: async () => ({ status: "not_kept", reason: "not_available" }),
+      findingsSave: async (input, context) => {
+        if (!saveCard) return { status: "not_saved", reason_code: "queue_service_unavailable", retryable: false };
         const saved = await library.save(input, context);
         await library.publicationsSettled();
         return saved;
@@ -1043,6 +1047,68 @@ describe("finalize_research saves the dossier of a free contributor's research",
       ],
       answer_draft: answer, findings_card: card,
     };
+    return { primaryQuote, secondaryQuote, unreadVersion, answer, asReturned, dossier, github, store, service, source, finalize, initial };
+  }
+
+  it("reports the omitted primary fertility finding after the #546 card passes; the dossier alone retains it", async () => {
+    const { primaryQuote, secondaryQuote, dossier, github, store, service, source, finalize, initial } =
+      await materialFindingsCase();
+    const incompleteCard = { ...initial.findings_card, findings: [initial.findings_card.findings[1]!] };
+    // The checked answer and the dossier declare both findings, but the card omits the primary one.
+    const incompleteDossier = { ...dossier, findings: [
+      { ...dossier.findings[0]!, card_finding: "none" },
+      { ...dossier.findings[1]!, card_finding: 1 },
+    ] };
+    const result = await finalize({ ...initial, findings_card: incompleteCard,
+      later_inputs: { research_dossier: incompleteDossier } });
+    const passed = result.structuredContent as Record<string, any>;
+    expect(passed.status).toBe("ready_with_limits");
+    expect(passed.finalization_receipt).toBeTypeOf("string");
+    expect(passed.findings_card).toMatchObject({ status: "checked", saved: { status: "saved" } });
+    expect(passed.research_dossier).toMatchObject({ status: "saved", visibility: "private_review" });
+    const note = passed.notes.find((n: string) => n.startsWith("Card coverage not established"));
+    expect(note).toContain("findings[0].card_finding");
+    expect(note).not.toContain("findings[1].card_finding");
+    expect(passed.next_steps).toEqual([]);
+    expect(passed.findings_card.problems.join(" ")).not.toContain("call finalize_research once more");
+    expect(github.issues).toHaveLength(1);
+    expect(github.issues[0]?.body).toContain(secondaryQuote);
+    expect(github.issues[0]?.body).not.toContain(primaryQuote);
+    const published = await loadAtlasFinding(source, "P-1001");
+    expect(published?.finding.claim).toBe(secondaryQuote);
+    expect(published?.siblings).toHaveLength(0);
+    const read = await store.readVersion(service.accountKeyForSubject("auth0|free"), store.snapshot()[0]!.versionId);
+    expect(researchDossierDigest(read!.payload)).toBe(read!.payloadSha256);
+    expect(read?.payload?.findings).toMatchObject([
+      { claim: primaryQuote, certainty: "low" }, { claim: secondaryQuote, certainty: "moderate" },
+    ]);
+
+    // Contrast a first pass with no card: only it receives the existing one-more-check reminder.
+    const absent = await materialFindingsCase();
+    const noCard = await absent.finalize({ ...absent.initial, findings_card: undefined, later_inputs: {
+      research_dossier: { ...absent.dossier, findings: absent.dossier.findings.map(finding => ({ ...finding, card_finding: "none" })) },
+    } });
+    expect(noCard.structuredContent).toMatchObject({ status: "ready_with_limits", findings_card: { status: "absent" },
+      research_dossier: { status: "saved" } });
+    const missing = noCard.structuredContent as Record<string, any>;
+    expect(missing.findings_card.problems.join(" ")).toContain("call finalize_research once more");
+    expect(missing.notes.some((n: string) => n.startsWith("Card coverage not established"))).toBe(false);
+    expect(absent.github.issues).toEqual([]);
+
+    // A checked but unsaved card is not a saved card either, even with a known card count.
+    const unsaved = await materialFindingsCase(false);
+    const failedSave = await unsaved.finalize({ ...unsaved.initial, findings_card: incompleteCard,
+      later_inputs: { research_dossier: incompleteDossier } });
+    expect(failedSave.structuredContent).toMatchObject({ status: "ready_with_limits",
+      findings_card: { status: "checked", saved: { status: "not_saved" } }, research_dossier: { status: "saved" } });
+    expect((failedSave.structuredContent as Record<string, any>).notes
+      .some((n: string) => n.startsWith("Card coverage not established"))).toBe(false);
+    expect(unsaved.github.issues).toEqual([]);
+  });
+
+  it("preserves the two material findings and their own version depths across a card and dossier, with exact repair", async () => {
+    const { primaryQuote, secondaryQuote, unreadVersion, answer, asReturned, dossier, github, store, service, source, finalize, initial } =
+      await materialFindingsCase();
     // Intentionally tamper with the secondary receipt (do not create a replacement). This cannot pass.
     const forged = asReturned[2]!.replace("study_audit", "review_audit");
     const failed = await finalize({ ...initial, receipts: [asReturned[0], asReturned[1], forged],
