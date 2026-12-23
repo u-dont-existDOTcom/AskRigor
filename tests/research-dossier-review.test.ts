@@ -960,3 +960,26 @@ describe("YouTube material in a conclusion, however obtained", () => {
     expect(result?.note).not.toContain("Correct this");
   });
 });
+
+it("keeps a declared use as a private mark and rechecks a later none on the same run", async () => {
+  const store = new InMemoryResearchDossierStore();
+  const value = noneUsed();
+  value.findings[0].youtube_use = ["search"];
+  const first = request(withSearch, value);
+  const refused = await saveResearchDossier(store, first);
+  expect(refused?.disposition?.status).toBe("insufficient");
+  expect(refused?.note).toContain(useAdvice);
+  expect(store.snapshot()).toEqual([]);
+  const later = { ...first, dossier: { given: true as const, value: noneUsed() } };
+  const saved = await saveResearchDossier(store, later);
+  expect(saved?.disposition?.status).toBe("saved");
+  expect(store.snapshot()).toHaveLength(1);
+  const payload = store.versionPayload(store.snapshot()[0]!.versionId)!;
+  expect(payload.stamp).toMatchObject({
+    prior_privacy_refusals: [{ rule: "youtube_reference", path: "findings[0].youtube_use" }],
+  });
+  expect(JSON.stringify(payload)).not.toContain(SEARCH);
+  expect(JSON.stringify(payload.findings)).not.toContain("youtube_use");
+  const unchecked = await saveResearchDossier(store, { ...later, receipts: [] });
+  expect(unchecked?.disposition?.status).toBe("insufficient");
+});
