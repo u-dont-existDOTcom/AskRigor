@@ -1559,6 +1559,24 @@ describe("finalize_research, save_research_findings and the findings library", (
     };
   }
 
+  it("keeps no private fallback when a record needs a safe exact excerpt", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const { calls, findingsSave } = recorder();
+    const { kept, findingsKeep } = keeper();
+    const finalize = connectorTool("finalize_research", {
+      researchContributorAccessService: await accessService(), findingsLibrary: true, findingsSave, findingsKeep,
+    });
+    const record = { kind: "official_report", identifier: "Invented report", edition_or_version: "First",
+      locator: "Opening", passage: "The invented register explains the opening. https://youtu.be/FakeExample",
+      claim: "The register describes an opening." };
+    const card = { ...CHECKED_CARD, findings: [{ ...CHECKED_CARD.findings[0], record_citations: [record] }] };
+    const result = await finalize({ ...request(), findings_card: card, later_inputs: { ai_readings: "caller" } }, "auth0|free");
+    expect(result.structuredContent).toMatchObject({ findings_card: { status: "rejected" } });
+    expect(resultText(result)).toContain("Choose another exact excerpt");
+    expect(calls).toEqual([]);
+    expect(kept).toEqual([]);
+  });
+
   // The free Claude test of 5 Nov 2026: the regression harness and the owner's own research share one account and its one
   // saving switch, which the owner's research turned on mid-run, so test cases saved ARF-0297 and ARF-0300. A call
   // marked later_inputs.findings_save "off" saves no card and keeps no copy, whatever the switch says.

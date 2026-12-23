@@ -16,7 +16,7 @@ import { sectionKind, type ForumPage } from "@askrigor/sources";
 
 import { checkRecordCitations } from "../apps/research-mcp/src/findings/record-citations.js";
 import { checkAtlasSources } from "../apps/research-mcp/src/findings/source-checks.js";
-import { forumTextDigest, forumThreadDigest } from "../apps/research-mcp/src/forum-thread-links.js";
+import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest, forumThreadDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { checkNewsCard, newsCardDigest, newsCardSchema, type NewsCard } from "../apps/research-mcp/src/news/card.js";
 import { publishNewsDay, type NewsDayPayload, type NewsReading } from "../apps/research-mcp/src/news/day.js";
 import {
@@ -424,6 +424,66 @@ describe("finalize_research looks an official notice's quotes up in the page its
       }
       expect(atlasRecordEvidenceLabel(partial!)).toContain("did not find a whole-sentence match");
     });
+
+  it("checks each record receipt against its own digest, even when the requested URL is shared", async () => {
+    const passage = "The invented reading room opened on the first spring Monday.";
+    const previous = ["Old register.", passage, filler(30)].join("\n");
+    const current = ["Updated register.", passage, filler(30)].join("\n");
+    const signedPage = (text: string) => issueResearchReceipt("forum_thread_read", {
+      v: "page", w: forumPageDigest(NOTICE), wu: exactForumReadUrlDigest(NOTICE), tx: forumTextDigest(text),
+    }, { secret: SECRET });
+    const base = { kind: "archival_record" as const, identifier: "Invented register", edition_or_version: "First",
+      locator: "Opening", claim: passage, passage, url: NOTICE };
+    const read = vi.fn(async () => page(current));
+    const [checked] = await checkRecordCitations([{ record_citations: [
+      { ...base, read_receipt: signedPage(previous) }, { ...base, read_receipt: signedPage(current) },
+    ] }], SECRET, new Date(), read);
+    expect(checked!.map(({ evidence }) => evidence.passage)).toEqual(["page_changed", "found"]);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not find a too-short passage, does not call a cut page missing, and checks edition as a whole line", async () => {
+    const passage = "The invented reading room opened on the first spring Monday.";
+    const original = ["Opening register.", "Second edition appears in a later catalogue.", "Room opens today.",
+      passage, filler(30)].join("\n");
+    const receipt = issueResearchReceipt("forum_thread_read", {
+      v: "page", w: forumPageDigest(NOTICE), wu: exactForumReadUrlDigest(NOTICE), tx: forumTextDigest(original),
+    }, { secret: SECRET });
+    const record = { kind: "archival_record" as const, identifier: "Invented register", edition_or_version: "Second edition",
+      locator: "Opening", claim: passage, url: NOTICE, read_receipt: receipt };
+    const [checked] = await checkRecordCitations([{ record_citations: [
+      { ...record, passage: "Room opens today." },
+      { ...record, passage: "A later reading room opened on the first Monday of winter." },
+      { ...record, passage },
+    ] }], SECRET, new Date(), async () => page(original, { truncated: true }));
+    expect(checked!.map(({ evidence }) => evidence.passage)).toEqual(["read_not_confirmed", "read_not_confirmed", "found"]);
+    expect(checked![2]!.evidence).toMatchObject({ edition_as_stated_on_page: false });
+  });
+
+  it("requires a signed page read, not a different receipt type or a non-page forum read", async () => {
+    const original = ["Opening register.", ACTION, filler(30)].join("\n");
+    const signedClaims = { v: "page", w: forumPageDigest(NOTICE), wu: exactForumReadUrlDigest(NOTICE),
+      tx: forumTextDigest(original) };
+    const record = { kind: "official_report" as const, identifier: "Invented register", edition_or_version: "First",
+      locator: "Opening", passage: ACTION, claim: ACTION, url: NOTICE };
+    const read = vi.fn(async () => page(original));
+    const [checked] = await checkRecordCitations([{ record_citations: [
+      { ...record, read_receipt: issueResearchReceipt("study_audit", signedClaims, { secret: SECRET }) },
+      { ...record, read_receipt: issueResearchReceipt("forum_thread_read", { ...signedClaims, v: "reddit" }, { secret: SECRET }) },
+    ] }], SECRET, new Date(), read);
+    expect(checked!.map(({ evidence }) => evidence.passage)).toEqual(["unread", "unread"]);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("signs the requested URL rather than the answered address after a redirect", async () => {
+    const redirected = NOTICE + "/redirected";
+    const { call, reader } = await setUp(async () => page(NOTICE_TEXT, { url: redirected }));
+    const result = await call("read_forum_thread", { url: NOTICE });
+    const signed = verifyResearchReceipt(result.research_receipt as string, { secret: SECRET });
+    expect(signed).toMatchObject({ ok: true, kind: "forum_thread_read",
+      claims: { wu: exactForumReadUrlDigest(NOTICE), w: forumPageDigest(redirected) } });
+    expect(reader.mock.calls[0]![0]).toBe(NOTICE);
+  });
 
   it("teaches and accepts the record fields in later_inputs without changing the answer checks", async () => {
     const { finalize, receipts, textOfLastCall } = await setUp(async (url) => page(NOTICE_TEXT, { url }));
