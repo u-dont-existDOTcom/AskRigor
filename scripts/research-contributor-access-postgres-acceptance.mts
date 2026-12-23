@@ -1,6 +1,7 @@
 import { verifyLargeRecordDeletion } from "./research-record-large-deletion-acceptance.mts";
 import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
+import { rejects } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -1843,8 +1844,9 @@ async function verifyResearchDossiers(context: {
     assert(refused.outcome === "account_refused", `DOSSIER_ACCOUNT_NOT_REFUSED_${label}`);
     // Includes a valid, active free account with saving on but the earlier v5 notice.
     const input = { ...history, accountKey: key, threadKey: hex(`thread:${label}`) };
-    await expectMessage(() => store.privacyHistory({ ...input, marks: [mark] }), "RESEARCH_DOSSIER_ACCOUNT_REFUSED");
-    await expectMessage(() => store.privacyHistory(input), "RESEARCH_DOSSIER_ACCOUNT_REFUSED");
+    const refusedHistory = { message: "RESEARCH_DOSSIER_ACCOUNT_REFUSED" };
+    await rejects(() => store.privacyHistory({ ...input, marks: [mark] }), refusedHistory);
+    await rejects(() => store.privacyHistory(input), refusedHistory);
     const count = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_privacy_marks WHERE thread_key = $1`,
       [input.threadKey]);
     assert(count.rowCount === 0, `DOSSIER_INELIGIBLE_MARK_WRITTEN_${label}`);
