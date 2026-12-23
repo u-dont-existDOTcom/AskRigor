@@ -164,6 +164,38 @@ export function readerDeclarationRead(e: GuidelineEntry): Line {
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
 const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
+export type ReaderTableRow = {letter:string;key:string;rows:LinkRow[];members:number;kind:string;source:string;timing:string;companyText:string;relatedCompanies:string[];otherNames:string[];outcome:ReturnType<typeof linkOutcome>;refs:string[]};
+const rowLetter=(index:number):string=>index<26?String.fromCharCode(65+index):rowLetter(Math.floor(index/26)-1)+rowLetter(index%26);
+export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
+  const groups=new Map<string, {rows:LinkRow[];outcome:ReturnType<typeof linkOutcome>;source:string}>();
+  for(const r of links(e)){
+    const {p,t}=r, outcome=linkOutcome(e,p,t,step), source=basisLabel(p,t);
+    const key=JSON.stringify([outcome.code,t.kind,source]);
+    const group=groups.get(key);
+    if(group) group.rows.push(r); else groups.set(key,{rows:[r],outcome,source});
+  }
+  return [...groups].map(([key,g],i)=>{
+    const distinct=(values:string[])=>[...new Set(values)];
+    const relatedCompanies=distinct(g.rows.flatMap(({t})=>t.relatedProductCompanies??
+      (t.companyProductChecks?.filter(c=>c.status==="yes").map(c=>c.company) ??
+      (t.kind==="personal"&&t.inField==="yes"&&t.industryPayer!=="no"?[t.payer]:[]))));
+    const names=distinct(g.rows.flatMap(({t})=>t.companyProductChecks?.map(c=>c.company)??[t.payer]));
+    const otherNames=names.filter(n=>!relatedCompanies.includes(n));
+    const undated=g.rows.filter(({t})=>t.declarationTiming?.undated===true).length;
+    const timing=undated===g.rows.length?"undated":undated?"some undated":"dates or periods recorded";
+    const showNames=relatedCompanies.slice(0,5).join("; ");
+    const remaining=relatedCompanies.length-5;
+    const companyText=[showNames,...(remaining>0?[remaining+" more related payer names"]:[]),
+      ...(otherNames.length?[otherNames.length+" other named record"+(otherNames.length===1?"":"s")]:[])].filter(Boolean).join("; ")||"No company named";
+    const kinds=distinct(g.rows.map(({t})=>linkKind(t)));
+    const refs=distinct(g.rows.flatMap(({t})=>[...t.refs,...(t.companyProductChecks??[]).flatMap(c=>c.refs)]));
+    return {letter:rowLetter(i),key,rows:g.rows,members:members(g.rows).length,kind:list(kinds),source:g.source,timing,companyText,relatedCompanies,otherNames,outcome:g.outcome,refs};
+  });
+}
+export function tableLetters(table:ReaderTableRow[],rows:LinkRow[]) {
+  return table.filter(g=>g.rows.some(r=>rows.some(other=>other.p===r.p&&other.t===r.t))).map(g=>g.letter);
+}
+const rowWords=(letters:string[])=>letters.length?(letters.length===1?"row ":"rows ")+list(letters):"";
 const escapeRegex=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/gu,"\\$&");
 export function anonymousText(e: GuidelineEntry,text:string,replacement="the member") {
   return e.people.reduce((s,p)=>{
@@ -308,11 +340,11 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
-    const evidence = rows.length ? " Already-recorded links to clarify: numbered member records "+list(members(rows).map(p=>String(memberBlockNumber(e,p))))+"." : "";
+    const evidence = rows.length ? " See "+rowWords(tableLetters(readerTable(e,v.step),rows))+"." : "";
     const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
-    const block = blocked.length ? " Resolving the "+count(blocked.length,"undetermined link")+" ("+list(blocked.map(r=>r.t.payer))+") alone cannot change the present step 3. "+(blocked.length===1?"It could":"Those links could")+" prevent step 4 if "+(blocked.length===1?"it qualifies and the member":"they qualify and their members")+" did not stay out of both discussion and decision." : "";
+    const block = blocked.length ? " Clarifying "+rowWords(tableLetters(readerTable(e,v.step),blocked))+" alone cannot change step 3; those links could prevent step 4 if they qualify and the members took part." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
-    const owners = rows.length&&relevant.length ? " Other gaps listed above may also matter; these numbered records are not all the evidence needed." : "";
+    const owners = rows.length&&relevant.length ? " Unresolved gaps may also matter." : "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
   });
 }
@@ -347,7 +379,9 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const statusLines=[headline,v.recordsComplete?"The records are complete.":"The records are incomplete, so this result is not final.",...(!v.recordsComplete||moves.length?[openStepSentence(moves)]:[])];
   const status=statusLines.join(" ");
   const setting=stepLinks(e,v.step);
-  const blocks=list(setting.counted.map(m=>String(memberBlockNumber(e,m.p))));
+  const table=readerTable(e,v.step);
+  const selectedRows=setting.counted.flatMap(({p,ties})=>ties.map(t=>({p,t})));
+  const blocks=rowWords(tableLetters(table,selectedRows));
   const unconfirmedParticipants=setting.counted.filter(m=>participated(m.p)&&m.p.leftDiscussion!=="no"&&!(m.p.decided==="yes"&&m.p.leftDecision==="no"));
   const participationAssumed=unconfirmedParticipants.length>0;
   const timingAssumed=setting.counted.some(m=>m.ties.some(t=>countedByDate(t)));
@@ -356,7 +390,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
     v.step===2?"The step counts "+count(setting.counted.length,"member")+" with direct links"+(timingAssumed||overlapAssumed?" under the assumptions below":"")+".":v.step===3?(setting.counted.length?"The step counts "+list(setting.counted.flatMap(m=>m.ties.map(t=>linkKind(t))))+" as indirect links"+(participationAssumed||timingAssumed?" under the assumptions below":"")+".":"The step is set by a funder's indirect link.") :
     v.step===4?"All qualifying links belong to members who stayed out of both discussion and decision.":v.step===5?"The complete records establish no qualifying link.":"There is not enough information about the links or panel to assign a step.";
   const why=line(rule,v.headline.refs);
-  const basis=blocks?line("Numbered member records used for this step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
+  const basis=blocks?line("Links setting the step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
     ...(participationAssumed?[line("Actual participation is not established for "+count(unconfirmedParticipants.length,"member used for the result","members used for the result")+".",unconfirmedParticipants.flatMap(m=>m.p.refs)),line("AskRigor counts a listed member who could have decided as taking part.",e.coverage.roster.refs),line("Withdrawing from the vote does not establish that the member also stayed out of the discussion.",e.coverage.roster.refs)]:[]),
@@ -365,10 +399,16 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   ];
   const assumptions=v.listAssumptionLines.filter(l=>!l.text.startsWith("Without those links"));
   if(v.step!==v.withoutStep||v.result!==v.withoutResult){
+    const assumed=selectedRows.filter(({t})=>countedByDate(t)||countedByVagueness(t));
     const rows=v.withoutStep?v.withoutStepBasis:v.withoutUnplaced;
-    const names=rows.map(r=>e.people.find(p=>p.name===r.person)).filter((p):p is Member=>!!p);
-    const remaining=list(names.map(p=>String(memberBlockNumber(e,p))));
-    assumptions.push(line("Without those links counted under the stated assumptions, "+(v.withoutStep?"the result would be step "+v.withoutStep:"no step would be assigned")+"; "+(remaining?"the remaining records are in member blocks "+remaining:rows.length?"the remaining result rests on "+list(rows.map(r=>r.payer)):"no remaining qualifying link establishes a less uncertain result")+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
+    const remaining=links(e).filter(({p,t})=>!assumed.some(a=>a.p===p&&a.t===t)&&rows.some(r=>r.person===p.name&&r.payer===t.payer&&r.purpose===t.purpose&&r.refs.some(ref=>t.refs.includes(ref))));
+    const removedWords=rowWords(tableLetters(table,assumed)), remainingWords=rowWords(tableLetters(table,remaining));
+    const result=v.withoutStep?"step "+v.withoutStep:v.withoutResult;
+    const reason=v.withoutStep===5?"the complete remaining records establish no qualifying link":
+      v.withoutStep?remainingWords?"the result would rest on "+remainingWords:"a remaining funder link would set the step":
+      v.withoutResult==="Link found, not placed"?"links would remain on record but their missing facts would prevent a step"+(remainingWords?"; see "+remainingWords:""):
+      "the remaining records would not establish a step or show that all qualifying links are absent"+(remainingWords?"; see "+remainingWords:"");
+    assumptions.push(line("Without those links in "+removedWords+", the result would be "+result+": "+reason+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
   }
   return {status,statusLines,why,basis,rules,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
@@ -391,13 +431,18 @@ export function readerCheckReason(e: GuidelineEntry,v:ReaderView,i:number): Line
   const gaps=c.outcome===OUTCOME.unknown?checkGaps(e,key):[];
   const suffix=gaps.length?" "+gaps.map(g=>gapSummary(e,g)).join("; ")+".":"";
   const fullBase=suffix&&c.text.endsWith(suffix)?c.text.slice(0,-suffix.length):c.text;
-  const draftingNote="This result concerns its role in drafting, not a finding of commercial influence.";
-  const hasDraftingNote=key==="funding"&&fullBase.endsWith(draftingNote);
-  const base=hasDraftingNote?fullBase.slice(0,-draftingNote.length).trimEnd():fullBase;
-  const rows=i===0&&c.outcome===OUTCOME.unknown?links(e).filter(({t})=>(t.kind==="personal"||t.kind==="ownership")&&tieLevel(t)==="unknown"):[];
-  return [...(hasDraftingNote?[line(draftingNote,c.refs)]:[]), ...(rows.length?[line(rows.every(r=>effectivePeriod(r.t)==="unknown")?"The records list "+list(rows.map(r=>r.t.payer))+", but do not establish whether those links fall within the reporting years.":"The records list "+list(rows.map(r=>r.t.payer))+", but leave facts needed to classify those links missing.",rows.flatMap(r=>r.t.refs))]:[]),
-    ...(rows.some(({t})=>t.kind==="personal"&&t.inField==="no")?[line("For the first check, a payment from a health company can count even if it concerned a different product.",rows.filter(({t})=>t.kind==="personal"&&t.inField==="no").flatMap(r=>r.t.refs))]:[]),
-    line(base,c.refs),...gaps.map(g=>line(g.text.replace(/The maker\b/gu,e.issuer).replace(/the maker\b/gu,e.issuer),g.refs))];
+  if(i===0){
+    const table=readerTable(e,v.step);
+    const yes=table.filter(g=>g.rows.some(({t})=>money(t)==="yes"));
+    const unknown=table.filter(g=>g.rows.some(({t})=>money(t)==="unknown"));
+    if(yes.length){
+      const fixed=yes.filter(g=>g.rows.some(({t})=>money(t)==="yes"&&!countedByDate(t)));
+      const chosen=fixed.length?fixed:yes;
+      return [line("Personal payment or a qualifying personal stake is established by "+rowWords(chosen.map(g=>g.letter))+(fixed.length?".":" under the undated-declaration rule."),chosen.flatMap(g=>g.refs))];
+    }
+    if(unknown.length) return [line("The records do not establish absence of personal payments or ownership stakes: "+rowWords(unknown.map(g=>g.letter))+" remain unresolved for this check.",unknown.flatMap(g=>g.refs))];
+  }
+  return [line(fullBase,c.refs)];
 }
 export function readerChecks(v: ReaderView) {
   return [OUTCOME.unmet,OUTCOME.unknown,OUTCOME.met].map(outcome=>({

@@ -49,3 +49,27 @@ it("B: document groups and detailed rows count the same documents once",()=>{
     expect(groups.every(g=>g.text.includes("; to "))).toBe(true);
   }
 });
+
+import { readerTable, readerTally, readerMeaning } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { isEarlierStance } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+it("C: lettered rows partition links exactly; the tally counts people once",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), table=readerTable(e,v.step);
+    const expected=e.people.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)));
+    expect(table.flatMap(g=>g.rows.map(r=>r.t))).toHaveLength(expected.length);
+    expect(new Set(table.flatMap(g=>g.rows.map(r=>r.t)))).toEqual(new Set(expected));
+    expect(new Set(table.map(g=>g.key)).size).toBe(table.length);
+    expect(new Set(table.map(g=>g.letter)).size).toBe(table.length);
+    for(const g of table){
+      expect(g.members).toBe(new Set(g.rows.map(r=>r.p)).size);
+      expect(new Set(g.rows.map(({p,t})=>linkOutcome(e,p,t,v.step).code))).toEqual(new Set([g.outcome.code]));
+      expect(new Set(g.rows.map(({t})=>t.kind)).size).toBe(1);
+      expect(new Set(g.rows.map(({p,t})=>t.provenance==="guideline declaration"?p.declarationRead==="yes"?"form":"summary":t.provenance==="register"&&t.kind!=="study"?"register":"other")).size).toBe(1);
+      expect(g.outcome.sentence).toBeTruthy();
+    }
+    const tally=readerTally(e);
+    expect(tally.declared.length+tally.outside.length+tally.none.length).toBe(e.people.length);
+    const meaning=readerMeaning(e,v);
+    expect([meaning.basis?.text,...meaning.steps.map(l=>l.text)].join(" ")).not.toMatch(/numbered member records|member blocks/iu);
+  }
+});
