@@ -206,7 +206,8 @@ describe("findings library save", () => {
       const message = JSON.stringify(reply.content);
       const next: Record<string, string> = {
         receipt_invalid: "Recover the valid finalization_receipt for the exact checked card from this run",
-        receipt_expired: "On a later authorized save request, recheck the matching draft and card with finalize_research",
+        receipt_expired: "This receipt is more than 24 hours old: check the same draft and card again with finalize_research now, " +
+          "then save with the new receipt.",
         card_not_in_receipt: "Call finalize_research on the same draft once with the findings_card included",
         card_changed: "Restore the exact checked card and its matching valid finalization_receipt",
       };
@@ -215,6 +216,11 @@ describe("findings library save", () => {
       expect(message).toContain("Keep any findings_save off choice");
       expect(message).toContain("resubmit finalize_research");
       expect(message).toContain("only as authorized");
+      if (reason === "receipt_expired") {
+        expect(message).not.toContain("On a later authorized save request");
+        expect(message).not.toContain("Do not repeat an unchanged pass in the same turn");
+        expect(message).toContain("Save only after a pass, with permission for this card and saving enabled.");
+      }
       if (reason === "card_not_in_receipt") {
         expect(message).toContain("Adding the card is a new input, not a repeat of the same check");
         expect(message).not.toContain("Never repeat a pass on an unchanged draft");
