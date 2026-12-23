@@ -1,5 +1,6 @@
 import { FOLLOW_UP_EXAMPLE, screenFollowUpLesson } from "./lessons/follow-up-screen.js";
 import { withinDeadline } from "./deadline.js";
+import { PASSING_NOTES_HEADING, REPEAT_PASS_NOTES_HEADING } from "./final-check-messages.js";
 import {
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type FollowUpSignalStore, type ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
@@ -91,6 +92,41 @@ const PROPOSE = " A single well-founded exception deserves review. If the check 
   "Only after the person approves that exact wording, submit one screened lesson with submit_lesson_candidate. " +
   "Do not duplicate an existing report.";
 
+const INVALID_SIGNAL = "No follow-up counted. Only the two named categories are accepted. No retry needed.";
+const UNCONFIRMED_SIGNAL = "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
+const SAVED_SUGGESTION = "A screened follow-up suggestion was saved privately for review. No rule changed. Do not submit it again.";
+const COUNTED_SIGNAL = "Follow-up counted by category only. No lesson was submitted or rule changed.";
+const privateNotes = new Set([INVALID_SIGNAL, UNCONFIRMED_SIGNAL, SAVED_SUGGESTION, COUNTED_SIGNAL, COUNTED_SIGNAL + PROPOSE]);
+const notesHeadings = new Set(["Notes about the call:", PASSING_NOTES_HEADING, REPEAT_PASS_NOTES_HEADING]);
+
+function object(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** Project the account-linked logging copy only. Match our own generated receipts exactly, not the meaning of arbitrary notes.
+ * Keep ordinary notes, the result, and the text client's JSON mirror consistent. The original response must still acknowledge
+ * the contribution to its caller, while neither history retains an account-linked indication of a contribution. */
+export function withoutFollowUpNotesForLogs(value: unknown): unknown {
+  if (!object(value) || !object(value.structuredContent)) return value;
+  const structured = value.structuredContent;
+  if (!Array.isArray(structured.notes)) return value;
+  const removed = new Set(structured.notes.filter((note): note is string => typeof note === "string" && privateNotes.has(note)));
+  if (removed.size === 0) return value;
+  const ordinary = structured.notes.filter(note => !removed.has(note));
+  const { notes: _notes, ...rest } = structured;
+  const clean = ordinary.length ? { ...rest, notes: ordinary } : rest;
+  const mirror = JSON.stringify(structured);
+  const content = Array.isArray(value.content) ? value.content.map(block => {
+    if (!object(block) || block.type !== "text" || typeof block.text !== "string") return block;
+    if (block.text === mirror) return { ...block, text: JSON.stringify(clean) };
+    const lines = block.text.split("\n");
+    const text = lines.filter(line => ![...removed].some(note => line === "- " + note) &&
+      (ordinary.length > 0 || !notesHeadings.has(line))).join("\n");
+    return { ...block, text };
+  }) : value.content;
+  return { ...value, structuredContent: clean, content };
+}
+
 export async function noteFollowUp(input: {
   store: FollowUpSignalStore | undefined;
   access: Pick<ResearchContributorAccessService, "conversationLearningEnabled"> &
@@ -107,7 +143,7 @@ export async function noteFollowUp(input: {
   const enabled = await withinDeadline(access.conversationLearningEnabled(account.accountKey)
     .catch(() => false), 350, false);
   if (!enabled) return;
-  if (!parsed.success) return "No follow-up counted. Only the two named categories are accepted. No retry needed.";
+  if (!parsed.success) return INVALID_SIGNAL;
   const { gap, effect } = parsed.data;
   // The caller can be out of date. Keep rejected words away from the database, including its query parameters.
   const level = parsed.data.candidate === undefined || reportOffered || !access.storedResearchPrivacy
@@ -117,8 +153,7 @@ export async function noteFollowUp(input: {
   const recorded = await withinDeadline(store.record(account.accountKey, { gap, effect, ...(candidate ? { candidate } : {}) })
     .catch(() => undefined), 400, undefined);
   if (recorded === false) return;
-  if (recorded === undefined) return "Could not confirm the optional follow-up count. Do not retry or delay the answer.";
-  if (recorded === "lesson") return "A screened follow-up suggestion was saved privately for review. No rule changed. Do not submit it again.";
-  const status = "Follow-up counted by category only. No lesson was submitted or rule changed.";
-  return status + (reportOffered || candidate ? "" : PROPOSE);
+  if (recorded === undefined) return UNCONFIRMED_SIGNAL;
+  if (recorded === "lesson") return SAVED_SUGGESTION;
+  return COUNTED_SIGNAL + (reportOffered || candidate ? "" : PROPOSE);
 }

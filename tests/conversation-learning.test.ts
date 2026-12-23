@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, PostgresFollowUpSignalStore,
   FOLLOW_UP_EFFECTS, FOLLOW_UP_GAPS, type ResearchFullCallLogEntry, type ResearchRecordEntry } from "@askrigor/evidence-repository";
 import { NOTICE_AGREEMENT } from "../apps/research-mcp/src/account-terms/decision.js";
-import { noteFollowUp, splitFollowUp, withoutFollowUpForLogs } from "../apps/research-mcp/src/conversation-learning.js";
+import { noteFollowUp, splitFollowUp, withoutFollowUpForLogs, withoutFollowUpNotesForLogs } from "../apps/research-mcp/src/conversation-learning.js";
 import { FOLLOW_UP_EXAMPLE } from "../apps/research-mcp/src/lessons/follow-up-screen.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
@@ -279,7 +279,48 @@ describe("Learning from follow-ups", () => {
       expect(steps[3]?.arguments).toEqual(base);
       expect(JSON.parse(full[3]!.payload).arguments).toEqual(base);
       expect(JSON.stringify([full, steps])).not.toContain(sentinel);
+      // The account-linked histories keep ordinary results but must not identify the contribution or its receipt.
+      const counted = "Follow-up counted by category only.";
+      expect(JSON.stringify(sent.mock.calls.at(-1)?.[0])).toContain(counted);
+      expect.soft(JSON.stringify(full[3])).not.toContain(counted);
+      expect.soft(JSON.stringify(steps[3])).not.toContain(counted);
+      record.mockResolvedValueOnce("lesson");
+      await send(5, "finalize_research", { ...base, later_inputs: { follow_up: { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE } } });
+      expect(record).toHaveBeenLastCalledWith(key, { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE });
+      const saved = "A screened follow-up suggestion was saved privately for review.";
+      expect(JSON.stringify(sent.mock.calls.at(-1)?.[0])).toContain(saved);
+      expect(steps[4]?.arguments).toEqual(base);
+      expect(JSON.parse(full[4]!.payload).arguments).toEqual(base);
+      for (const history of [full[4], steps[4]]) {
+        expect(JSON.stringify(history)).not.toContain(FOLLOW_UP_EXAMPLE.lesson);
+        expect.soft(JSON.stringify(history)).not.toContain(saved);
+        expect(JSON.stringify(history)).toContain("ready_with_limits");
+      }
+      await transport.refuse({ jsonrpc: "2.0", id: 6, method: "tools/call", params: {
+        name: "finalize_research", arguments: { ...base, later_inputs: { follow_up: { ...SIGNAL, candidate: FOLLOW_UP_EXAMPLE } } },
+      } });
+      await vi.waitFor(() => {
+        expect(full).toHaveLength(6);
+        expect(steps).toHaveLength(6);
+      });
+      expect(steps[5]?.arguments).toEqual(base);
+      expect(JSON.parse(full[5]!.payload).arguments).toEqual(base);
     } finally { await server.close(); }
+  });
+
+  it("keeps ordinary result notes and a matching JSON mirror when omitting a contribution receipt", () => {
+    const note = "A screened follow-up suggestion was saved privately for review. No rule changed. Do not submit it again.";
+    const structured = { status: "ready", notes: ["Ordinary note.", note] };
+    const original = { structuredContent: structured, content: [
+      { type: "text", text: "Before\n- Ordinary note.\n- " + note + "\nAfter" },
+      { type: "text", text: JSON.stringify(structured) },
+    ] };
+    const ordinary = { status: "ready", notes: ["Ordinary note."] };
+    expect(withoutFollowUpNotesForLogs(original)).toEqual({ structuredContent: ordinary, content: [
+      { type: "text", text: "Before\n- Ordinary note.\nAfter" },
+      { type: "text", text: JSON.stringify(ordinary) },
+    ] });
+    expect(original.structuredContent.notes).toEqual(["Ordinary note.", note]);
   });
 
   it("strips only its own input and prevents arbitrary values reaching SQL", async () => {
