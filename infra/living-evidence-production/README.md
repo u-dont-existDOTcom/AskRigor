@@ -1595,6 +1595,19 @@ Earlier decision, publication and held-finding changes may already have
 committed. GitHub cleanup has yet to start and the named card still identifies
 the thread. Restore the grant, retry the same card and verify completion.
 
+A new source-free search acceptance requires the signed zero-record basis
+at the acceptance check, when the review tool prepares the intent, and when
+the review store validates the write. Keep writes on that path. The canonical
+writer (`prepareStoredAtlasIntent`) checks stored structure, kind, number
+and payload hash. It does not recheck zero-record proof. A structurally
+valid, hash-matching intent inserted outside that path can therefore be
+applied under the earlier rule, even if inserted today.
+
+The intent timestamp records creation, not which writer admitted it.
+Deployments can overlap and old intents can be retried. A date cut-off
+could strand a valid earlier intent or accept a backdated one. Historical
+records retain their actual evidence. No proof is inferred or backfilled.
+
 Once an intent, version, held finding or publication contains
 `zero_record_search`, the previous image cannot decode that evidence.
 A rollback to it can break inspection, lists and removals. Keep both the
