@@ -1328,3 +1328,20 @@ it("uses one bounded decision-count explanation across all recommendation surfac
     }
   }
 });
+
+it("shows every link named below a result in the preceding evidence list on all entries", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    const names = [...v.stepCounted, ...v.industryCounted, ...(v.result === "Link found, not placed" ? v.unplaced : [])];
+    for (const a of names) expect(v.readerEvidence.known.some(l => l.text.includes(a.payer) && a.refs.some(id => l.refs.includes(id))), e.slug + ": " + a.payer).toBe(true);
+    for (const p of v.witnesses.filter(w => w.role !== "Guideline funder")) {
+      const member = e.people.find(m => m.name === p.name)!;
+      const tie = member.ties.find(t => (v.step === 3 ? tieLevel(t) === "indirect" : v.step === 4 ? ["direct", "indirect"].includes(tieLevel(t)) : tieLevel(t) === "direct"))!;
+      expect(v.readerEvidence.known.some(l => l.text.includes(tie.payer)), e.slug + ": " + tie.payer).toBe(true);
+    }
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      const overview = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked"));
+      for (const a of names) expect(overview.replaceAll("\\\\", ""), e.slug).toContain(escapeHtml(a.payer).replaceAll("&#39;", page.includes("**Links the records show**") ? "'" : "&#39;"));
+    }
+  }
+});

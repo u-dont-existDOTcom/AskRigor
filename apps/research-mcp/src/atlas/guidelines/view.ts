@@ -304,12 +304,17 @@ function benefitGaps(e: GuidelineEntry) {
   return e.payers.filter(p => p.direct === "unknown" || p.indirect === "unknown").map(p => line(
     `The records checked do not establish ${p.direct === "unknown" && p.indirect === "unknown" ? "direct or indirect benefit" : p.direct === "unknown" ? "direct benefit" : "indirect benefit"} for ${p.name}.`, p.refs));
 }
-function readerEvidence(e: GuidelineEntry) {
+function readerEvidence(e: GuidelineEntry, result: Result) {
   const rows = memberTies(e).filter(r => !isEarlierStance(r.tie));
   const known: Line[] = [];
   const gaps: Line[] = [...sourceGapLines(e), ...benefitGaps(e)];
   if (!e.payers.length && !e.people.some(p => p.chair)) gaps.push(line("The records do not identify the funder or who led the panel.", [...e.coverage.funders.refs, ...e.coverage.roster.refs]));
   const groups = new Map<string, MemberTie[]>();
+  // Every link named below a result must also be visible in the overview, even
+  // when its relationship is unknown or the group has many rows.
+  const named = [...result.stepCounted, ...result.industryCounted, ...(result.result === "Link found, not placed" ? result.unplaced : [])];
+  const witnessTies = new Set(stepLinks(e, result.step).counted.map(m => m.ties[0]));
+  const namedUnderResult = ({ member, tie }: MemberTie) => witnessTies.has(tie) || named.some(a => a.person === member.name && a.payer === tie.payer && a.purpose === tie.purpose);
   // The subject is separate from the reporting period and payment recipient.
   // A record of related fees with unknown dates is still a known fact, not a proved direct link.
   const kindLabel = (t: Tie) => otherFunding(t) ? "Other reported funding or payment records" : t.kind === "personal" ? "Personal payments"
@@ -324,11 +329,11 @@ function readerEvidence(e: GuidelineEntry) {
       known.push(line(`Ownership interest (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
       continue;
     }
-    if (t.inField === "unknown") continue;
-    if (t.inField === "no" && t.kind !== "personal" && t.kind !== "employer" && !otherFunding(t)) continue;
+    if (t.inField === "unknown" && !namedUnderResult(r)) continue;
+    if (t.inField === "no" && t.kind !== "personal" && t.kind !== "employer" && !otherFunding(t) && !namedUnderResult(r)) continue;
     const payer = t.kind === "personal" ? (t.industryPayer === "unknown" ? "payer type unknown"
       : t.industryPayer === "no" ? "not from a health company" : "from health companies") : "";
-    const label = kindLabel(t) + (t.inField === "yes" ? " related to this advice" : " unrelated to this advice");
+    const label = kindLabel(t) + (t.inField === "yes" ? " related to this advice" : t.inField === "no" ? " unrelated to this advice" : " whose relevance to this advice is unknown");
     const key = [label, payer].filter(Boolean).join(" · ");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(r);
@@ -342,7 +347,8 @@ function readerEvidence(e: GuidelineEntry) {
       : "";
     const breakdown = periods.length > 1 ? " By timing (a person can appear more than once): " + periods.map(period =>
       `${period} — ${roles(group.filter(r => timing(r.tie) === period))}`).join("; ") + "." : "";
-    const evidence = group.length <= 3 ? " " + group.map(({ tie }) => `${tie.payer}: ${end(tie.purpose)}`).join(" ") : "";
+    const namedRows = group.length <= 3 ? group : group.filter(namedUnderResult);
+    const evidence = namedRows.length ? " " + [...new Set(namedRows.map(({ tie }) => `${tie.payer}: ${end(tie.purpose)}`))].join(" ") : "";
     known.push(line(`${label}${when} — ${roles(group)}.${breakdown}${evidence}`, group.flatMap(r => r.tie.refs)));
   }
   // An explicit counting note on a non-payment, other link records a known
@@ -506,7 +512,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     listEarlierLines: earlierLines.map(anonymous), listAssumptionLines: assumptionLines.map(anonymous), listCheckAssumptionLines: checkAssumptionLines.map(anonymous), listUnplacedLines: unplacedLines.map(anonymous), mark: result.mark && !reopened, hold: reopened === "unavailable" ? "AskRigor could not check right now whether an error has been reported on this page, so the mark is on hold."
     : reopened ? "Someone reported an error on this page. AskRigor is checking it again, so the mark is on hold." : "",
     advice: adviceSummary(e), gloss: e.wording && quoteGloss[e.slug], checks: rows,
-    summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e),
+    summary: countSentence(rows.map(r => r.outcome)), readerEvidence: readerEvidence(e, result),
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption: e.votingCount !== undefined ? `The records report ${decision.total} voters and list ${e.people.length} members. For the scale, ${decision.listed} listed members are eligible unless nonparticipation or withdrawal from the decision is recorded${decision.missing ? `, with ${decision.missing} additional unidentified members allowed for in the bounds` : ""}. AskRigor uses the published voter total and bounds how many of those eligible members could have voted; this does not identify individual votes.` : e.people.length ? `For the scale, ${decision.listed} of the ${e.people.length} listed members are eligible unless nonparticipation or withdrawal from the decision is recorded${decision.missing ? `, plus ${decision.missing} unidentified members allowed for in the count` : ""}. This is a calculation group, not a count of votes.` : "",
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
