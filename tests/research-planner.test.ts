@@ -383,6 +383,7 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
   it("includes the coverage paragraph and the null instruction in the planner rubric", () => {
     expect(RESEARCH_PLANNER_RUBRIC).toContain(
       RESEARCH_COVERAGE_TASK_GUIDE + "\nIn your structured reply use null for coverage when it does not apply.");
+    expect(RESEARCH_PLANNER_RUBRIC).not.toContain("Leave coverage out when it does not apply.");
   });
 
   it("never blocks: a refusal, an unreadable reply, a failure and a timeout are skipped, with what they cost", async () => {

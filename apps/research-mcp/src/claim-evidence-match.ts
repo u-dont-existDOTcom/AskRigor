@@ -21,7 +21,7 @@ export const EVIDENCE_MATCH_GUIDE =
   "Before summarizing a result that could change the answer, independently compare its setting, population, exposure, " +
   "comparison, outcome and follow-up with what the person asked. State the study setting and exact comparison beside " +
   "the result. Say which parts apply and which remain unanswered. Give animal and laboratory results their measured " +
-  "outcomes and say separately what is known in people. If you offer chance as an explanation for firsthand reports, " +
+  "outcomes and distinguish what is known in people within the same prose block as that result. If you offer chance as an explanation for firsthand reports, " +
   "use a sourced estimate from a comparable untreated group over the same period or state that the rate is unknown. " +
   "Record one later_inputs.evidence_match entry per result, with claim_quote, scope_quote, the source_ids when cited, " +
   "fit direct, indirect or unknown and fit_quote when limited, layer human, animal, laboratory or community and " +
@@ -40,7 +40,10 @@ export function evidenceMatchNotes(entries: z.output<typeof evidenceMatchSchema>
     const besideClaim = (text: string): boolean => context.blocksWith(text).some((block) => claimBlocks.has(block));
     if (claimBlocks.size === 0) {
       notes.push(`${row} needs the result's exact words from the draft.`);
-    } else if (!besideClaim(entry.scope_quote)) {
+      // Until the result is located, same-block checks cannot give useful feedback.
+      continue;
+    }
+    if (!besideClaim(entry.scope_quote)) {
       notes.push(`${row} should show the study setting and comparison beside the result.`);
     }
     if (entry.fit !== "direct" && (entry.fit_quote === undefined || !besideClaim(entry.fit_quote))) {

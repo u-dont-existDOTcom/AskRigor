@@ -193,7 +193,7 @@ export const planTaskSchema = z.object({
       "goal (HRP OpenDiscoveryBeforeShortlist): a study or registry search seeded only by the condition, its stage " +
       "and the outcomes that matter, never by a treatment's name. AskRigor always recommends it. Leave it out " +
       "otherwise."),
-  coverage: researchCoverageTaskSchema.optional().describe(RESEARCH_COVERAGE_TASK_GUIDE),
+  coverage: researchCoverageTaskSchema.optional().describe(RESEARCH_COVERAGE_TASK_GUIDE + " Leave coverage out when it does not apply."),
   minutes: z.tuple([minutesSchema, minutesSchema]).optional()
     .describe("Your own estimate, low and high, for a task of kind other, or when the task is much longer or shorter " +
       "than its kind's usual time."),

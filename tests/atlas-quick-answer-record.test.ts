@@ -70,5 +70,16 @@ describe("the private Atlas quick-answer record", () => {
   it("requires a material declared difference for a pass", () => {
     const alreadyCovered = { ...fixture, baseline: { ...fixture.baseline, comparisons: fixture.baseline.comparisons.slice(0, 1) } };
     expect(() => atlasQuickAnswerLogEntry(alreadyCovered)).toThrow("difference that could change a decision");
+    const noDecision = { ...fixture, baseline: { ...fixture.baseline,
+      comparisons: [fixture.baseline.comparisons[0], { state: "missing", claim: "A different cover exists" }] } };
+    expect(() => atlasQuickAnswerLogEntry(noDecision)).toThrow("difference that could change a decision");
+
   });
+
+  it("rejects two comparisons for the same material claim", () => {
+    expect(() => atlasQuickAnswerLogEntry({ ...fixture, baseline: { ...fixture.baseline,
+      comparisons: [...fixture.baseline.comparisons, fixture.baseline.comparisons[0]] } }))
+      .toThrow("one comparison per material claim");
+  });
+
 });

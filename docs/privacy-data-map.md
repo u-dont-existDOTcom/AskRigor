@@ -3098,6 +3098,33 @@ The runtime role can append under the account's locked preference and expire row
 
 The logged `research_full_call_log_erasures` table holds an account key, call UUID and expiry for an erased call while it could still receive a delayed diagnostic write. The writer checks this under the same account lock. Each marker expires 30 days after the original call and is swept hourly. It contains no arguments or results. Diagnostic rows and these markers are excluded from logical backups. The proposed daily private export contains the three record tables, their identity sequence and the pseudonymous key and creation time for each parent account those tables need. The export takes all of these from the same database snapshot. The parent rows restore in an inactive state. The archive includes no other account settings, tokens or sign-in identities. These files can retain a deleted step for up to 14 UTC days when the daily export succeeds. A failed export leaves the last good copy in place until a later success. A failed export or an archive older than 26 hours triggers a fixed public maintenance issue for the daily bug checker. Only the fixed issue text leaves the host. The issue reporter has a dedicated Issues credential and records the last reported archive timestamp in separate private state. The archives contain pseudonymous account keys and private research payloads. Separate one-off rollback dumps have their own handling. Reconcile later deletions and consent before restoring any data. The maintainer's dedicated terminal reader can also inspect one account. These rows do not enter public Atlas pages, public findings, standard output logs or model context.
 
+## Planned coverage, review targets and claim matching (owner answer 449, draft)
+
+A coverage plan has client-carried rows and an account/question-bound HMAC; the accompanying receipt carries the
+account binding and the target and row digests, not the raw plan's targets or exposure text. No new plan store is
+created. The final check processes `research_coverage.results` (including queries, links, draft quotes, reported
+counts and reasons), `review_reading_targets` (site, product, count and reasons) and, where the development/trial
+experiment applies, `evidence_match` (draft quotations, source ids, fit/layer and chance declarations) in memory.
+The new inputs do not themselves write to an account, findings card, proposal, or public Atlas record. Existing
+eligible findings-card fields derived through the ordinary finalization path remain governed by the existing
+card/privacy rules; none of these declarations independently authorizes persistence or publication. Masked
+debugging and ordinary error-log shape/option/count rules are unchanged.
+
+The existing full call log and private research record are important exceptions: on accounts where either is
+enabled, the submitted declarations can be retained as part of scrubbed tool arguments, and their resulting notes
+and limits as part of the tool result, subject to each store's existing truncation, access, retention and deletion
+rules above. This includes external links and quotes carried in final-check calls, not merely their digests. No
+new data is sent to a provider by the deterministic final check; a planner call's normal provider processing
+continues under its existing rules.
+
+The private Atlas quick-answer comparison record is distinct from those account records. Its local formatter
+`scripts/record-atlas-quick-answer.mts` validates stdin and writes the formatted entry to stdout; it does not itself
+persist, transmit, or publish anything. The coordinator appends it to the existing restricted quick-answer log:
+the public finding id, date, exact problem-only question, complete real baseline answer and its claim comparisons
+(including exact matching passages and material decision differences), or unavailable baseline and reason. Keep
+identifying/private user details out of the question and record, and never copy the private log into a public
+finding, tool output or public repository. It is an internal reviewer trace, not a change to publication authority.
+
 ## Sense check, read by the person's own AI
 
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` turns it on for development accounts (`dev`) or for every

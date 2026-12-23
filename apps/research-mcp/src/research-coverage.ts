@@ -95,7 +95,7 @@ For a regional product, use coverage {kind: regional_product, target: the produc
 local names, the maker, studies, trial registrations and official records. Distinguish measured outcomes,
 dispensing and legal permission. Before sampling firsthand reports, use coverage {kind: principal_community,
 target: the specialist community, why, exposure: the dose or exposure, route, duration, outcome}.
-Say why the community matters and keep other exposures separate. Leave coverage out when it does not apply.`;
+Say why the community matters and keep other exposures separate.`;
 
 export const RESEARCH_COVERAGE_RESULT_GUIDE =
   "Pass researchMenu.coverage_receipt unchanged with your other receipts in finalize_research. " +
@@ -138,7 +138,11 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
   for (const [index, value] of results.entries()) {
     const checked = coverageResultSchema.safeParse(value);
     if (!checked.success) {
-      notes.push(`The search entry at research_coverage.results[${index}] is incomplete or invalid.`);
+      // Name the schema fields, never their submitted values or an arbitrary non-field key.
+      const fields = checked.error.issues.flatMap((issue) => issue.code === "unrecognized_keys"
+        ? issue.keys.map((key) => /^[a-zA-Z_][a-zA-Z_0-9]{0,39}$/u.test(key) ? key : "unrecognized field")
+        : [typeof issue.path[0] === "string" ? issue.path[0] : "entry"]);
+      notes.push(`The search entry at research_coverage.results[${index}] is incomplete or invalid: ${[...new Set(fields)].join(", ")}.`);
       continue;
     }
     const row = checked.data;

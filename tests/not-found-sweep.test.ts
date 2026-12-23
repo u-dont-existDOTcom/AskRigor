@@ -223,6 +223,23 @@ describe("covering the source plan in the final check", () => {
       { research_coverage: { plan, results } }).limits).not.toContain(limit);
   });
 
+  it("names invalid entry keys without including the submitted values", () => {
+    const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
+      TARGET, "", SECRET)!;
+    const result = check({}, { research_coverage: { plan, results: [
+      { source: "historical_terms", state: "searched", task_number: 1, secret_value: "not for an error message" },
+      { task: 1, source: "historical_terms", state: "searched", "private field with spaces": "private value" },
+    ] } });
+    const notes = advisoryNotes(result).filter((note) => note.includes("research_coverage.results["));
+    expect(notes).toHaveLength(2);
+    expect(notes[0]).toContain("task");
+    expect(notes[0]).toContain("task_number");
+    expect(notes[1]).toContain("unrecognized field");
+    expect(notes.join(" ")).not.toContain("not for an error message");
+    expect(notes.join(" ")).not.toContain("private field with spaces");
+    expect(notes.join(" ")).not.toContain("private value");
+  });
+
   it("flags a source of the wrong kind and distinguishes declared external links from missing searches", () => {
     const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
       TARGET, "", SECRET)!;
@@ -358,6 +375,11 @@ describe("covering the source plan in the final check", () => {
       chance: { state: "unknown", quote: chance } };
     const result = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${statement}` }, { evidence_match: [evidence] });
     expect(advisoryNotes(result).filter((note) => note.startsWith("evidence_match"))).toEqual([]);
+    const absent = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${[scope, difference, human, chance].join(" ")}` },
+      { evidence_match: [evidence] });
+    expect(advisoryNotes(absent).filter((note) => note.startsWith("evidence_match"))).toEqual([
+      "evidence_match[0] needs the result's exact words from the draft.",
+    ]);
     const bad = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${claim}\n\n${scope}` }, { evidence_match: [{
       ...evidence, chance: { state: "matched", quote: claim, source_ids: ["10.1000/other-paper"] },
     }] });
