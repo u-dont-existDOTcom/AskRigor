@@ -17,6 +17,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    setupFiles: ["./tests/setup-no-outbound.ts"],
     testTimeout: 10_000
   }
 });
