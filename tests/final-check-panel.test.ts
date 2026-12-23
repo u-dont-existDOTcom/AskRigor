@@ -753,7 +753,7 @@ describe("evidence explorer replay", () => {
     const result = replayExplorer(call, options);
     expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
     const root = render(result);
-    const note = fold(root, "How this answer differs from a quick answer").textContent;
+    const note = fold(root, "How the checked draft differs from a quick answer").textContent;
     const methods = `In the study's full text, AskRigor found: “${CONCLUSION}”`;
     const results = `In the study's full text, AskRigor found: “${SENTENCE}”`;
     expect(note).toContain(methods);
@@ -1476,7 +1476,7 @@ describe("rendered final check result", () => {
     const root = render({ status: "ready_with_limits", checked_answer: "A change of 12%.", limits: [count, rest] });
     const checked = fold(root, "What AskRigor checked");
     const at = root.children.indexOf(checked);
-    expect(root.children[at - 2]!.textContent).toContain("Figures in the answer AskRigor checked: 12%");
+    expect(root.children[at - 2]!.textContent).toContain("Figures in the checked draft: 12%");
     expect(root.children[at - 1]!.textContent).toBe(count);
     expect(checked.all("li").map(({ textContent }) => textContent)).toEqual([rest]);
     expect(root.all("b")).toEqual([]);
@@ -1491,7 +1491,7 @@ describe("rendered final check result", () => {
     const limits = [...result.limits, "<b>A second limit is plain text.</b>"];
     const root = render({ ...result, limits });
     const checked = fold(root, "What AskRigor checked");
-    expect(checked.children[0]!.textContent).toBe(`What AskRigor checked, and this answer's ${limits.length} limits`);
+    expect(checked.children[0]!.textContent).toBe(`What AskRigor checked, and the checked draft's ${limits.length} limits`);
     expect(checked.all("li").map(({ textContent }) => textContent)).toEqual(limits);
     expect(root.all("b")).toEqual([]);
     // The exact returned checked answer (including existing source-reading disclosures) stays in the closed fold.
@@ -1536,9 +1536,9 @@ describe("rendered final check result", () => {
   it.each([
     [{ status: "ready" }, "AskRigor's final check result does not include a checked draft.", "What AskRigor checked"],
     [{ status: "ready_with_limits", limits: ["a", "b", "c"] }, "AskRigor's final check result does not include a checked draft.",
-      "What AskRigor checked, and this answer's 3 limits"],
+      "What AskRigor checked, and the checked draft's 3 limits"],
     [{ status: "ready_with_limits", limits: ["a"] }, "AskRigor's final check result does not include a checked draft.",
-      "What AskRigor checked, and this answer's 1 limit"],
+      "What AskRigor checked, and the checked draft's 1 limit"],
     [{ status: "not_ready", next_steps: ["a", "b", "c"] }, "AskRigor's final check asked for more work on this draft.", undefined],
     [{ status: "receipts_unavailable" }, "AskRigor's final check could not run here.", undefined],
     [{ status: "unknown" }, "AskRigor's final check could not run here.", undefined],
@@ -1548,6 +1548,8 @@ describe("rendered final check result", () => {
     expect(root.children.map(({ tagName }) => tagName)).toEqual(opening === undefined ? ["p"] : ["p", "details"]);
     expect(root.children[0]!.textContent).toBe(line);
     if (opening === undefined) return;
+    expect(fold(root, opening).textContent).toContain("the figures shown in the checked draft");
+    expect(fold(root, opening).textContent).toContain("compared with the checked draft.");
     const checked = fold(root, opening);
     expect(checked.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
       ["summary", opening], ["p", FINAL_CHECK_PANEL_SCOPE], ["p", COUNTS(0, 0, 0)],
@@ -1581,10 +1583,10 @@ describe("rendered final check result", () => {
     const answer = ' \n<script>alert(1)</script>\n<img src=x onerror="alert(2)">\n# Checked draft — ١٢٪ **verbatim**\r\n ';
     const root = render({ status, checked_answer: answer, plain_answer_note: note });
     expect(root.children.map(({ tagName }) => tagName)).toEqual(["p", "details", "details", "details"]);
-    const difference = fold(root, "How this answer differs from a quick answer");
+    const difference = fold(root, "How the checked draft differs from a quick answer");
     expect(root.children[1]).toBe(difference);
     expect(difference.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
-      ["summary", "How this answer differs from a quick answer"], ["p", FINAL_CHECK_PANEL_DIFFERENCE_LEAD], ["p", note],
+      ["summary", "How the checked draft differs from a quick answer"], ["p", FINAL_CHECK_PANEL_DIFFERENCE_LEAD], ["p", note],
     ]);
     const draft = fold(root, "The draft AskRigor checked, word for word");
     expect(draft.children.map(({ tagName, textContent }) => [tagName, textContent])).toEqual([
@@ -1597,9 +1599,9 @@ describe("rendered final check result", () => {
     expect(root.all("script")).toEqual([]);
     expect(root.all("img")).toEqual([]);
     for (const empty of ["", "  \n", 7, undefined]) {
-      expect(render({ status, plain_answer_note: empty }).textContent).not.toContain("How this answer differs");
+      expect(render({ status, plain_answer_note: empty }).textContent).not.toContain("How the checked draft differs");
     }
-    expect(render({ status: "not_ready", plain_answer_note: note }).textContent).not.toContain("How this answer differs");
+    expect(render({ status: "not_ready", plain_answer_note: note }).textContent).not.toContain("How the checked draft differs");
   });
 
   it.each(["ready", "ready_with_limits"])("omits the exact checked draft fold for absent, empty or malformed text, %s", (status) => {
@@ -1624,7 +1626,7 @@ describe("rendered final check result", () => {
     for (const [plain, sentence] of Object.entries(FINAL_CHECK_PANEL_NO_COMPARISON)) {
       const root = render({ status, plain_answer: { status: plain, reason: "for the AI" } });
       expect(root.children.map(({ tagName, textContent }) => [tagName, textContent])[1]).toEqual(["p", sentence]);
-      expect(root.textContent).not.toContain("How this answer differs");
+      expect(root.textContent).not.toContain("How the checked draft differs");
       expect(root.textContent).not.toContain("for the AI");
     }
     expect(render({ status, plain_answer: { status: "note_off" } }).textContent).not.toContain("No comparison");
@@ -1633,7 +1635,7 @@ describe("rendered final check result", () => {
       expect(render({ status, plain_answer: odd }).textContent).not.toContain("No comparison");
     }
     const noted = render({ status, plain_answer: { status: "registered", claims: 1 }, plain_answer_note: "Quick: 40%." });
-    expect(noted.textContent).toContain("How this answer differs");
+    expect(noted.textContent).toContain("How the checked draft differs");
     expect(noted.textContent).not.toContain("No comparison");
     expect(render({ status: "not_ready", plain_answer: { status: "other_target" } }).textContent)
       .not.toContain("No comparison");
@@ -1645,29 +1647,29 @@ describe("rendered final check result", () => {
     const checked_answer = "1. Bacopa improved recall by 12% (95% CI 4 to 20) in 3 trials of 1,000 people [1]; " +
       "p=0.03, −0.5 SD, 12% again, 10-20 mg.\nAvoid confusing B12, COVID-19 or omega-3; see ARF-0042, PMID: 29340206, " +
       "https://doi.org/10.1159/000337947 and doi:10.5152/iao.2021.9072. En France, 12 % ; 1,5 mg ; ١٢٪.";
-    const figures = "Figures in the answer AskRigor checked: 12% · 95% · 4 · 20 · 3 · 1,000 · " +
+    const figures = "Figures in the checked draft: 12% · 95% · 4 · 20 · 3 · 1,000 · " +
       "0.03 · −0.5 · 10 · 12 % · 1,5 · ١٢٪.";
     for (const status of ["ready", "ready_with_limits"]) {
       const limits = status === "ready_with_limits" ? ["A limit."] : [];
       const checked = fold(render({ status, checked_answer, limits }), "What AskRigor checked");
       expect(checked.children.map(({ tagName, textContent }) => [tagName, textContent]).slice(1)).toEqual([
         ["p", FINAL_CHECK_PANEL_SCOPE], ["p", COUNTS(0, 0, 0)],
-        ["p", `${figures} Any other figure in the answer was added or changed after the check.`],
+        ["p", `${figures} Any other figure in the chat answer was added or changed after the check.`],
         ...(status === "ready_with_limits" ? [["ul", "A limit."]] : []),
       ]);
     }
     // The quick-answer note quotes the quick answer's own figures, which the checked answer may not have.
     const noted = fold(render({ status: "ready", checked_answer, plain_answer_note: "Without AskRigor, 40%." }),
       "What AskRigor checked");
-    expect(noted.children[3]!.textContent).toBe(`${figures} Any other figure in the answer, apart from the ` +
+    expect(noted.children[3]!.textContent).toBe(`${figures} Any other figure in the chat answer, apart from the ` +
       "quick-answer note's, was added or changed after the check.");
     expect(fold(render({ status: "ready", checked_answer: "See [2] at https://example.org/7 (PMID 42)." }),
-      "What AskRigor checked").children[3]!.textContent).toBe("The answer AskRigor checked gives no figures, so any " +
-      "figure in the answer was added after the check.");
+      "What AskRigor checked").children[3]!.textContent).toBe("The checked draft gives no figures, so any " +
+      "figure in the chat answer was added after the check.");
     for (const absent of [undefined, 7, ["12%"]]) {
       expect(fold(render({ status: "ready", checked_answer: absent }), "What AskRigor checked").children).toHaveLength(3);
     }
-    expect(render({ status: "not_ready", checked_answer }).textContent).not.toContain("Figures in the answer");
+    expect(render({ status: "not_ready", checked_answer }).textContent).not.toContain("Figures in the checked draft");
   });
 
   it.each([
@@ -1719,7 +1721,7 @@ describe("rendered final check result", () => {
       community: { communities_searched: ["Community"] }, findings_card: { status: "checked", problems: [] },
     });
     expect(root.textContent).toBe("AskRigor's final check result does not include a checked draft." +
-      "What AskRigor checked, and this answer's 2 limits" + FINAL_CHECK_PANEL_SCOPE + COUNTS(1, 1, 1) + "onetwo");
+      "What AskRigor checked, and the checked draft's 2 limits" + FINAL_CHECK_PANEL_SCOPE + COUNTS(1, 1, 1) + "onetwo");
     expect(root.all("script")).toEqual([]);
   });
 

@@ -636,7 +636,7 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   part), and `own_read_to_end` for all of it. The last two have an `_examined` form for an analysis reported without
   a validated audit. The note carries “unseen by AskRigor” in the answer's language. The panel lists these readings
   separately. A key source takes a key-source reading. The panel
-  also says "AskRigor read part or all of N of the M links in this answer", from the runtime `own_reading`. A linked paper
+  also says "AskRigor read part or all of N of the M links in the checked draft", from the runtime `own_reading`. A linked paper
   contributes to N when receipts show its abstract or deeper reading. A forum thread, a video (including a moment),
   or comments returned for that video also count. A DOI lookup, a record without an abstract, a video's title and
   description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
@@ -713,7 +713,7 @@ identifiers and links are forms, not meanings.
   resolve_doi for a DOI) and pass its research_receipt. Only if you don't, say beside it that AskRigor did not look it
   up." (The review of #422, fourth round: a PubMed page of a study read by its DOI, with nothing tying the two, is "not
   looked up" only until its record is fetched.) Under a passing check the panel lists them apart from the key studies:
-  "Other studies the answer links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
+  "Other studies the checked draft links, as AskRigor's receipts show them: "Tanzania cohort" (…), not looked up by AskRigor;
   …". A link that holds a DOI but names no paper exactly (a publisher's or a preprint server's address, where a
   version, a view or a longer DOI can follow the DOI, an unclear bare address, or a bare address whose DOI no receipt
   names) gets no reading, so never a wrong "not looked up": one note lists those links and says each holds a DOI
