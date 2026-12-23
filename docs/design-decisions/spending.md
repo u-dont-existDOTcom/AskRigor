@@ -32,6 +32,12 @@ Not done: until the runner has GPT as a provider, its runs use Claude. · Decide
 Why: every cost is the owner's call, made in advance with a ceiling, and paid users' own model use, once payments exist, is theirs to pay.\
 Not done: paid paths a coding worker proposes on its own; spending beyond the credit. · Decided: by 1 Sep 2026 (spending policy); Gemini, 27 Sep; paid users, 29 Oct; 2 Nov (owner answer 221, USD 3 a day); the planning call, 13 Nov (298b); the review and the ceiling raised to USD 7 a day, 13 Nov (301a); the planner's additions, counted against the planning call's caps, 10 Dec (497b).
 
+<a id="dossier-readings-alone"></a>
+
+**While the dossier's privacy reading is on, it and the conflict comparison run without the planning call.**\
+Why: on 23 December 2026 the owner had the planning call and the draft review switched off ("No need to pay just use my actual ai plan(s)"). The privacy reading that every dossier needs before it is stored could only run while the planning call was on, so no dossier could be saved. The reading decides what may become public, so it is not left to the AI that wrote the dossier. It uses the smallest Claude model, at most about 0.7 US cents a reading, under the planning call's daily cap.\
+Not done: the person's own AI reading its own dossier; saving a dossier unread. · Status: built 23 Dec 2026; its release waits for the owner's answer.
+
 <a id="subscription-model-work"></a>
 
 **Model work runs on the owner's subscription plans; paid API calls only for what a real product would have to pay.**\

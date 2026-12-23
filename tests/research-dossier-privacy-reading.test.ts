@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import Anthropic from "@anthropic-ai/sdk";
 import {
@@ -24,7 +26,7 @@ import {
 } from "../apps/research-mcp/src/findings/dossier-privacy-reading.js";
 import { dossierReadingTexts, researchDossierInputSchema, saveResearchDossier,
   type ResearchDossierSaveRequest } from "../apps/research-mcp/src/findings/dossier.js";
-import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { capsBesideTheReviewUsd, registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { PRICES, createResearchPlanner, type ResearchPlanner, type ResearchPlannerClient }
   from "../apps/research-mcp/src/research-planner.js";
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
@@ -243,10 +245,76 @@ describe("the reading on the research planner's API path", () => {
     await expect(reading).resolves.toEqual({ status: "unavailable", reason: "timeout" });
   });
 
-  it("is absent while the planner is off", () => {
-    const off = createResearchPlanner({ env: {} as NodeJS.ProcessEnv, log: () => undefined });
-    expect(off.enabled).toBe(false);
-    expect(off.readDossierPrivacy).toBeUndefined();
+  it("is absent while both the planner and the reading are off, whatever else is set", () => {
+    for (const env of [{}, { ...ENV, ASKRIGOR_RESEARCH_PLANNER: "off" },
+      { ...ENV, ASKRIGOR_RESEARCH_PLANNER: "", ASKRIGOR_DOSSIER_PRIVACY_READING: "off" }]) {
+      const off = createResearchPlanner({ env: env as NodeJS.ProcessEnv, log: () => undefined,
+        client: () => { throw new Error("no client may be made"); },
+        readFile: () => { throw new Error("no file may be read"); } });
+      expect(Object.keys(off).sort()).toEqual(["enabled", "lane", "plan"]);
+      expect(off.enabled).toBe(false);
+    }
+  });
+
+  const READING_ALONE = { ASKRIGOR_RESEARCH_PLANNER: "", ASKRIGOR_DOSSIER_PRIVACY_READING: "on" };
+
+  it("reads with the planning call off: no plan, no additions, no lane, and the same count of the day's spend", async () => {
+    const { made, bodies, states } = planner(() => reply({ decision: "pass", reason: "none", path: "" }), READING_ALONE);
+    expect(Object.keys(made).sort()).toEqual(
+      ["dailyCapUsd", "enabled", "lane", "plan", "readDossierConflicts", "readDossierPrivacy"]);
+    expect(made.enabled).toBe(false);
+    expect(made.dailyCapUsd).toBe(planner(() => reply({})).made.dailyCapUsd);
+    await expect(made.plan({ researchTarget: "Magnesium for night cramps in adults" } as never, ACCOUNT)).resolves
+      .toMatchObject({ planning: { status: "skipped", reason: "off" }, costUsd: 0 });
+    await expect(made.lane("Does magnesium help?", ACCOUNT)).resolves.toBeUndefined();
+    expect(bodies).toEqual([]);
+    expect(states).toEqual([]);
+    await expect(made.readDossierPrivacy!(TEXTS)).resolves.toEqual({ status: "pass" });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatchObject({ model: DOSSIER_PRIVACY_READING_MODEL,
+      max_tokens: DOSSIER_PRIVACY_READING_LIMITS.outputTokens });
+    const withPlanner = planner(() => reply({ decision: "pass", reason: "none", path: "" }));
+    await withPlanner.made.readDossierPrivacy!(TEXTS);
+    expect(bodies).toEqual(withPlanner.bodies);
+    expect(states).toEqual(withPlanner.states);
+    expect(afterReading(states).spent_usd).toBeGreaterThan(0);
+  });
+
+  it("compares a public copy's findings with the planning call off, on the same count", async () => {
+    const { made, bodies, states } = planner(() => reply({ conflicts: [] }), READING_ALONE);
+    await expect(made.readDossierConflicts!("{}")).resolves.toEqual({ status: "reply", reply: { conflicts: [] } });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]!.model).toBe(DOSSIER_PRIVACY_READING_MODEL);
+    expect(afterReading(states).spent_usd).toBeGreaterThan(0);
+  });
+
+  it("counts the readings' cap beside a review's, with the planning call on or off, and none while both are off", () => {
+    const judge = { enabled: true, dailyCapUsd: 1 };
+    const cap = { ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "1.5" };
+    expect(capsBesideTheReviewUsd(judge, planner(() => reply({}), cap).made)).toBe(2.5);
+    expect(capsBesideTheReviewUsd(judge, planner(() => reply({}), { ...cap, ...READING_ALONE }).made)).toBe(2.5);
+    expect(capsBesideTheReviewUsd({ ...judge, enabled: false }, planner(() => reply({}), { ...cap, ...READING_ALONE }).made))
+      .toBe(1.5);
+    expect(capsBesideTheReviewUsd(judge, planner(() => reply({}), { ...cap, ASKRIGOR_RESEARCH_PLANNER: "" }).made)).toBe(1);
+  });
+
+  it("keeps the day's cap, the refusal and the missing key with the planning call off", async () => {
+    const capped = planner(() => reply({ decision: "pass", reason: "none", path: "" }),
+      { ...READING_ALONE, ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0.005" });
+    await expect(capped.made.readDossierPrivacy!(TEXTS)).resolves.toEqual({ status: "unavailable", reason: "daily_budget" });
+    expect(capped.bodies).toEqual([]);
+    const refused = planner(() => reply({ decision: "refuse", reason: "names_a_person", path: "question" }), READING_ALONE);
+    await expect(refused.made.readDossierPrivacy!(TEXTS)).resolves.toEqual(
+      { status: "refuse", reason: "names_a_person", path: "question" });
+    const lines: string[] = [];
+    const keyless = createResearchPlanner({ env: { ...ENV, ...READING_ALONE } as NodeJS.ProcessEnv,
+      log: (line) => { lines.push(line); }, readFile: () => { throw new Error("absent"); } });
+    expect(Object.keys(keyless).sort()).toEqual(["enabled", "lane", "plan"]);
+    expect(lines).toEqual(["key_file_unreadable"]);
+    const over = createResearchPlanner({ env: { ...ENV, ...READING_ALONE } as NodeJS.ProcessEnv, otherDailyCapUsd: 1_000,
+      log: (line) => { lines.push(line); }, readFile: () => `${KEY}\n` });
+    expect(over.readDossierPrivacy).toBeUndefined();
+    expect(lines.at(-1)).toBe("daily_caps_exceed_owner_ceiling");
   });
 });
 
@@ -327,5 +395,47 @@ describe("finalize_research with the reading on", () => {
     expect(plannerOff.structured.research_dossier).toEqual({ status: "unavailable", reason: "privacy_reading_off" });
     expect(plannerOff.store.snapshot()).toEqual([]);
     expect(plannerOff.structured.saved_line).toContain("No research dossier was saved");
+  });
+
+  it("reaches the reading from the server's own settings with the planning call off", async () => {
+    // The process's planner is made once from its environment, so this one is made in a fresh copy of the modules. The
+    // text is longer than a reading takes, which the reading says before it asks anything; an absent one says "off".
+    const folder = await mkdtemp(join(tmpdir(), "askrigor-reading-"));
+    try {
+      await writeFile(join(folder, "key"), "sk-ant-api03-synthetic-key-for-tests-only-0123456789\n");
+      vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "");
+      vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER_KEY_FILE", join(folder, "key"));
+      vi.stubEnv("ASKRIGOR_DOSSIER_PRIVACY_READING", "on");
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      vi.resetModules();
+      const fresh = await import("../apps/research-mcp/src/register-tools.js");
+      await expect(fresh.dossierPrivacyReaderOf()!([{ path: "question", text: "x".repeat(64_001) }])).resolves
+        .toEqual({ status: "unavailable", reason: "too_long" });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+      vi.resetModules();
+      await rm(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("saves after a pass, once, from a planner with only the reading on", async () => {
+    const calls: unknown[] = [];
+    const made = createResearchPlanner({
+      env: { ASKRIGOR_DOSSIER_PRIVACY_READING: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/run/secret/claude-key" } as NodeJS.ProcessEnv,
+      readFile: () => "sk-ant-api03-synthetic-key-for-tests-only-0123456789\n", log: () => undefined,
+      client: () => ({ beta: { messages: { create: async (body) => {
+        calls.push(body);
+        return { id: "msg_synthetic", type: "message", role: "assistant", model: DOSSIER_PRIVACY_READING_MODEL,
+          stop_reason: "end_turn", stop_sequence: null,
+          content: [{ type: "text", text: JSON.stringify({ decision: "pass", reason: "none", path: "" }), citations: null }],
+          usage: { input_tokens: 1_800, output_tokens: 240, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+        } as unknown as Anthropic.Beta.BetaMessage;
+      } } } }),
+    });
+    const saved = await finalizeWith({ reading: true, planner: made });
+    expect(saved.structured.research_dossier).toMatchObject({ status: "saved" });
+    expect(saved.store.snapshot()).toHaveLength(1);
+    expect(calls).toHaveLength(1);
   });
 });
