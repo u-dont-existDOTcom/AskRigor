@@ -229,3 +229,17 @@ it("small 4: outside-review reasons answer the outside-review question, not elig
     }
   }
 });
+
+import { datesInWords } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+it("small 5: list and detail use the same day-month-year date format",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), row=readerListRow(e,v);
+    const detail=visibleText(renderMarkdown(e)), listRow=visibleText(readerListArticle(e,v,e.slug+".md").value);
+    expect(row.checked).toBe(datesInWords(e.checked));
+    expect(row.checked).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/u);
+    for(const text of [detail,listRow]){
+      expect(text).toContain("Checked "+row.checked+".");
+      expect(text).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4}\b/u);
+    }
+  }
+});
