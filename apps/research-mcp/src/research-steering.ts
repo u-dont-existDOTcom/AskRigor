@@ -1285,7 +1285,7 @@ export function paidModelNotice(kind: "plan" | "review" | "additions", env: Node
   const material = kind === "review" ? "the question, their relevant words and your draft answer" : kind === "additions"
     ? "the question, their relevant words, quick answer, claims, framing, checked plan and any enabled learning history"
     : "the question, their relevant words, quick answer, claims, framing and any enabled learning history";
-  return " Tell the person before sending: AskRigor sends " + material + " (including health details if present) to Anthropic. " +
+  return " Tell the person before sending: AskRigor " + (kind === "review" ? "may send " : "sends ") + material + " (including health details if present) to Anthropic. " +
     "Anthropic may keep it under its own privacy terms." +
     (openAiFallbackEnabled(env) ? " If the eligible Anthropic models explicitly refuse, AskRigor may send the same material to OpenAI only if its model is stronger than yours, under the applicable privacy notice. OpenAI may keep it under its own privacy terms. " +
       "Give later_inputs.caller_model with your exact model name and effort only if you know both; otherwise leave it out. Never guess." : "");

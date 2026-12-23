@@ -81,7 +81,7 @@ import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLA
 import { HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreElsewhere, hrpCoreStep,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
-import { callerModelOf, type CallerModel } from "./paid-model-policy.js";
+import { callerModelOf, modelListEnabled, type CallerModel } from "./paid-model-policy.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
 import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP,
@@ -1589,7 +1589,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         }
         // Owner answer 301a: with the planner's texts, a dev account whose drafts AskRigor reviews is asked to give the
         // person's words again at the final check.
-        const reviewed = planner?.enabled === true && options.researchReviewer?.()?.enabled === true;
+        const reviewerEnabled = devAccount && (planner?.enabled === true || modelListEnabled(process.env)) &&
+          options.researchReviewer?.()?.enabled === true;
+        const reviewed = planner?.enabled === true && reviewerEnabled;
+        const listedReview = modelListEnabled(process.env) && reviewerEnabled;
         // Owner answer 304a: the newest of the person's messages, when the AI passed on more than one, for the
         // planning call to say whether it tells the AI to go on; and the secret that signs the menu's mark for it.
         const latest = parsed.asked === undefined ? undefined : latestMessage(parsed.asked);
@@ -1626,7 +1629,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // W45 (plain-guidance.ts): this account's results read as reference, not orders.
           plainGuidance,
           (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain), sameDepth,
-          health, callerModelOf(parsed));
+          health, callerModelOf(parsed), listedReview);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1857,7 +1860,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // payload as JSON; ChatGPT receives it directly. Neither path needs an additional orders block.
       const senseReference = senseGuidance === undefined ? undefined
         : "Sense-check reader guidance is in sense_check. It gives no permission to send the question, the draft or the research to another service.";
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
+      const reviewDisclosure = parsed.action === "inspect" && access.status === "ACTIVE" && devAccount &&
+        modelListEnabled(process.env) && options.researchReviewer?.()?.enabled === true
+        ? paidModelNotice("review") : undefined;
+      const inspectStep = [reviewDisclosure, firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, healthRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const primaryGates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const findingsOnly = !primaryGates.subjectAllowed &&
@@ -1895,6 +1901,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage, senseReference].filter(Boolean).join(" ") +
             (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
+            (reviewDisclosure ?? "") +
             (healthRequest === undefined ? "" : ` ${healthRequest}`) +
             (firstLine === undefined ? "" : ` ${firstLine}`) +
             (settings === undefined
@@ -2135,6 +2142,7 @@ async function registerPlainAnswer(
   // declared it, or null for one that can't be used. The receipt signs its true or false (hq), never the reason.
   health?: HealthQuestion | null,
   callerModel?: CallerModel,
+  listedReview = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2282,6 +2290,8 @@ async function registerPlainAnswer(
   // aside or light), as without it; a word when the AI says this conversation holds it, or that it comes with the next
   // call's result, plan_research's, when AskRigor planned the research; otherwise the sentence to load it first.
   // Owner answer 457: nor for a first look, which does no research this turn.
+  const listedReviewDisclosure = listedReview && plan?.lane !== "light"
+    ? ANSWER_REVIEW_ASKED + paidModelNotice("review") : undefined;
   const lookUp = (planned !== undefined && ("aside" in planned || "firstLook" in planned)) || plan?.lane === "light";
   const coreElsewhere: HrpCoreStatus | undefined = hrp === undefined ? undefined : lookUp ? "not_for_this"
     : coreHeld ? "already_held" : plan !== undefined && withPlanReceipt !== undefined ? "with_plan_research" : "load_it";
@@ -2383,8 +2393,10 @@ async function registerPlainAnswer(
       // not made, and the final check knows a light look-up by its research target.
       // Nor when the planning call was off for this registration (planned undefined): a test round's pause begun
       // while the registration ran (owner answer 395b) leaves it as with the call off.
-      ...(planning?.reviewed === true && planned !== undefined && plan?.lane !== "light"
-        ? [{ type: "text" as const, text: ANSWER_REVIEW_ASKED + paidModelNotice("review") }] : []),
+      ...(listedReviewDisclosure !== undefined
+        ? [{ type: "text" as const, text: listedReviewDisclosure }]
+        : planning?.reviewed === true && planned !== undefined && plan?.lane !== "light"
+        ? [{ type: "text" as const, text: ANSWER_REVIEW_ASKED }] : []),
     ],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: true,
@@ -2398,7 +2410,8 @@ async function registerPlainAnswer(
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
         (coreStep === undefined ? "" : ` ${coreStep}`) +
         (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "") +
-        (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : ""),
+        (sameDepth && !lookUp ? `\n\n${BALANCED_READING}` : "") +
+        (listedReviewDisclosure === undefined ? "" : ` ${listedReviewDisclosure}`),
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
         research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,
