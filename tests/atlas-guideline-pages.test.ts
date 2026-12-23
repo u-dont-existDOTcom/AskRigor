@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerListRow, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { anonymousText, readerSummary, readerListRow, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -1774,7 +1774,7 @@ it("keeps the level vocabulary out of visible sections one through six, for all 
     const lines=[...readerSummary(e,v),...readerRecommendation(e,v),...readerChecked(e),...readerFacts(e),...readerGaps(e).flatMap(g=>g.lines)];
     for(const row of lines) expect(row.text,e.slug).not.toMatch(/\b(?:direct|indirect|step|counted|placed)\b/iu);
     for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]) {
-      const opening=page.slice(0,page.indexOf("What this means")).replace(/<details[\s\S]*?<\/details>/gu,"").replace(/<[^>]+>/gu,"").replace(/^[^\n]*\| AskRigor Atlas/u,"");
+      const opening=page.slice(0,page.indexOf("What this means")).replace(/<details[\s\S]*?<\/details>/gu,"").replace(/<q>[\s\S]*?<\/q>/gu,"").replace(/<[^>]+>/gu,"").replace(/^[^\n]*\| AskRigor Atlas/u,"");
       expect(opening,e.slug).not.toMatch(/\b(?:direct|indirect|step|counted|placed)\b/iu);
     }
   }
@@ -2032,4 +2032,18 @@ it("small 4: the dated catalog quotation contains the product whose presence it 
   const e=readGuidelines().find(e=>e.slug.startsWith("esge"))!;
   const product=e.people[22]!.ties[0]!.companyProductChecks!.find(c=>c.company==="Pentax")!;
   expect(product.refs.some(id=>e.sources[id]!.url.includes("Catalogue-Produits-septembre-2020")&&/DISCOVERY/i.test(e.sources[id]!.quote??""))).toBe(true);
+});
+
+it("small 5: quoted word choice never suppresses a recorded declaration; source-attributed quotations stay distinct from own copy",()=>{
+  let matched=0;
+  for(const e of readGuidelines()) for(const f of readerFacts(e).filter(f=>f.rows.length)){
+    const q=f.rows[0]!.t.declarationQuote;
+    if(!q)continue;
+    if(/\b(?:direct|indirect|step|counted|placed)\b/iu.test(q.text))matched++;
+    expect(f.quotations).toHaveLength(1);
+    expect(f.quotations![0]!.text).toBe(anonymousText(e,q.text,"[member name omitted]"));
+    expect(f.quotations![0]!.refs).toEqual(q.refs);
+    for(const page of [renderGuideline(e,e.checked,false),renderMarkdown(e)]) expect(page).toContain("<q>"+escapeHtml(f.quotations![0]!.text)+"</q>");
+  }
+  expect(matched).toBeGreaterThan(0);
 });

@@ -140,7 +140,15 @@ export function readerDeclarationRead(e: GuidelineEntry): Line {
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
 const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
-export const anonymousText = (e: GuidelineEntry, text: string) => e.people.reduce((s,p)=>s.replaceAll(p.name,"the member"),text);
+const escapeRegex=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/gu,"\\$&");
+export function anonymousText(e: GuidelineEntry,text:string,replacement="the member") {
+  return e.people.reduce((s,p)=>{
+    const last=p.name.split(" ").at(-1)!;
+    return s.replace(new RegExp(escapeRegex(p.name),"giu"),replacement)
+      .replace(new RegExp("\\b(?:Dr\\.?|[A-Z]\\.)\\s+"+escapeRegex(last)+"\\b","giu"),replacement);
+  },text);
+}
+
 export function readerTally(e: GuidelineEntry) {
   const declared = e.people.filter(p=>p.ties.some(t=>!isEarlierStance(t)&&t.provenance==="guideline declaration"));
   const outside = e.people.filter(p=>!declared.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
@@ -188,7 +196,9 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
       ...(t.payments??[]).map(payment=>line("Listed amount: "+(payment.amount===null?"not stated":(payment.currency??"currency unknown")+" "+payment.amount)+".",t.refs)),
     ];
     const quote=t.declarationQuote;
-    const quotations=quote&&!e.people.some(p=>quote.text.includes(p.name))&&!/\b(?:direct|indirect|step|counted|placed)\b/iu.test(quote.text)?[{...line(quote.text,quote.refs),record:basisLabel(p,t)}]:[];
+    const quoted=quote?anonymousText(e,quote.text,"[member name omitted]"):"";
+    const quotations=quote?[{...line(quoted,quote.refs),record:basisLabel(p,t)+(quoted!==quote.text?" (member name omitted)":"")}]:[];
+
     facts.push({...fact(anonymousText(e,t.payer),t.refs,[{p,t}]),fields,quotations});
   }
   for(const row of participationFacts(e.people,"listed member")) facts.push(fact(row.text,row.refs));

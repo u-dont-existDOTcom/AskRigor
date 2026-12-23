@@ -2967,7 +2967,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Education materials for the Society of Hospital Medicine on prevention of blood clots in veins. Janssen funded the project, expected to last two years; no personal payment from Janssen was reported."
         },
         {
           "kind": "other",
@@ -3016,7 +3017,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "USD 200 for peer review; the form classifies this as payment through another route."
         },
         {
           "kind": "other",
@@ -3059,7 +3061,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Grant for education on acquired thrombotic thrombocytopenic purpura; payment reported through PTCE."
         },
         {
           "kind": "other",
@@ -3084,7 +3087,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Grant for education on atypical hemolytic uremic syndrome; payment reported through PTCE."
         },
         {
           "kind": "other",
@@ -4919,7 +4923,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Site co-investigator of a study reducing enoxaparin to a preventive dose after six months of full-dose treatment for cancer-associated blood clots in veins."
         },
         {
           "kind": "employer",
@@ -5146,7 +5151,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Institutional study of empagliflozin in chronic kidney disease; the investigator reported no personal compensation or compensation through another route."
         },
         {
           "kind": "personal",
@@ -5471,7 +5477,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "USD 1,253.49 for travel, lodging and food for a required investigator meeting; the form refers to another payment category."
         },
         {
           "kind": "personal",
@@ -5726,7 +5733,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Personal payments of USD 2,100 from Health Services Advisory Group for research consulting on risk factors for bleeding associated with anticoagulants."
         },
         {
           "kind": "other",
@@ -5750,7 +5758,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Personal payments of USD 900 from Covington & Burling LLP for expert review of a closed case concerning bleeding associated with anticoagulants."
         },
         {
           "kind": "position",
@@ -5794,7 +5803,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Personal payment of USD 1,300 for research consulting on bleeding associated with anticoagulants."
         },
         {
           "kind": "employer",
@@ -6512,7 +6522,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Funding through the institution for three presentations, including two in March 2021, on blood clots in veins, oral anticoagulants and bleeding."
         },
         {
           "kind": "employer",
@@ -6532,7 +6543,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Funding through the institution for a presentation on preventing blood clots in COVID-19."
         },
         {
           "kind": "employer",
@@ -6772,7 +6784,8 @@
           "declarationTiming": {
             "undated": false,
             "window": "unknown"
-          }
+          },
+          "readerDescription": "Personal payment for consulting on racial disparities in thrombotic thrombocytopenic purpura."
         }
       ],
       "declarationRead": "yes"
