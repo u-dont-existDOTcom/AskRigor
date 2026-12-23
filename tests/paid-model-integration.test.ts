@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type Anthropic from "@anthropic-ai/sdk";
 import { createResearchPlanner, researchPlanOf, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
-import { createResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
+import { createResearchReviewer, answerReviewOf } from "../apps/research-mcp/src/research-reviewer.js";
 import { paidModelNotice } from "../apps/research-mcp/src/research-steering.js";
 const DAY = "2026-12-23";
 const time = Date.parse(DAY + "T21:30:00Z");
@@ -68,17 +68,26 @@ function setup(data: unknown, switchOn = true) {
     }, paidFetch: openSend as typeof fetch };
   return { deps, env, files, send, openSend, readFile, log };
 }
-it("shared plan parsing preserves hyphenated words but drops invented standalone token shapes", () => {
-  const phrase = "Assess a risk-benefit-assessment-of-screening";
-  const international = "Assess ésk-" + "screening-benefit-analysis";
-  const reply = { ...plan, about: phrase, tasks: [{ ...plan.tasks[0], task: international }] };
-  expect(researchPlanOf(reply, 0)?.about).toBe(phrase);
-  expect(researchPlanOf(reply, 0)?.tasks[0].task).toBe(international);
-  const invented = "sk-" + "fixture".repeat(4);
-  for (const about of [invented, "Invented (" + invented + ")", "Invented " + invented]) {
-    expect(researchPlanOf({ ...plan, about }, 0)).toBeUndefined();
+it("shared plan and review parsing preserve ordinary names and reject only the existing prefix or exact credential", () => {
+  for (const phrase of ["sk-hynix-hbm4-memory-roadmap-2026", "https://example.invalid/sk-telecom-user-data-breach-report",
+    "Assess a risk-benefit-assessment-of-screening"]) {
+    expect(researchPlanOf({ ...plan, about: phrase }, 0)?.about).toBe(phrase);
+    expect(answerReviewOf({ gaps: [{ ...review.gaps[0], what: phrase }] }, 0)?.gaps[0].what).toBe(phrase);
   }
+  const invented = "sk-" + "fixture".repeat(4);
+  expect(researchPlanOf({ ...plan, about: invented }, 0)?.about).toBe(invented);
   expect(researchPlanOf({ ...plan, about: "x" + invented }, 0, invented)).toBeUndefined();
+  expect(answerReviewOf({ gaps: [{ ...review.gaps[0], what: invented }] }, 0, invented)).toBeUndefined();
+  expect(researchPlanOf({ ...plan, about: "xsk-ant-invented" }, 0)).toBeUndefined();
+});
+it("the second adapter refuses its exact invented credential in either plan or review output", async () => {
+  const f = setup({ ...plan, about: fakeO });
+  expect((await createResearchPlanner(f.deps).plan(source, "fixture-account")).planning).toEqual({ status: "skipped", reason: "unreadable" });
+  expect(f.openSend).toHaveBeenCalledOnce();
+  const g = setup({ gaps: [{ ...review.gaps[0], what: fakeO }] });
+  const given = { asked: source.asked, researchTarget: source.researchTarget, answer: source.quickAnswer, callerModel: source.callerModel };
+  expect((await createResearchReviewer(g.deps).review(given, "fixture-account")).reviewing).toEqual({ status: "skipped", reason: "unreadable" });
+  expect(g.openSend).toHaveBeenCalledOnce();
 });
 it("planner uses explicit Claude models and stronger OpenAI only after refusal, charging both attempts", async () => {
   const f = setup(plan);

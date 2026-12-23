@@ -133,7 +133,16 @@ export async function callPaidModelList(body: Body, options: PaidTransportOption
           text: { format: { type: "json_schema", name: "askrigor_result", strict: false, schema: schema.schema } } }),
       });
       if (!response.ok) return { status: "error" };
-      const reply = openAiMessage(await response.json(), list);
+      const raw: unknown = await response.json();
+      const reply = openAiMessage(raw, list);
+      // The second provider's credential stays in this adapter. Reject an exact echo, including
+      // escaped characters in the nested JSON output text; do not reject ordinary names by prefix.
+      const echoesCredential = JSON.stringify(raw)?.includes(auth) || reply.message?.content.some((block) => {
+        if (block.type !== "text") return false;
+        try { return JSON.stringify(JSON.parse(block.text))?.includes(auth) === true; }
+        catch { return false; }
+      });
+      if (echoesCredential) return { status: "unreadable", costUsd: reply.costUsd };
       if (reply.status === "answered") log("paid_answered_openai_" +
         (reply.message?.model === model.id || model.names.includes(reply.message?.model ?? "") ? model.id : "unknown"));
       return reply;
