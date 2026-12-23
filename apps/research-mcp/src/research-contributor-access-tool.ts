@@ -91,6 +91,7 @@ import { MCP_RESULT_MAX_BYTES } from "./config.js";
 import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
 import {
   ANSWER_REVIEW_ASKED,
+  paidModelNotice,
   ASKED_LIMIT,
   ASKED_REQUEST,
   COULD_CHANGE,
@@ -1812,8 +1813,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? "Tell the person that AskRigor may send their words, the quick answer and its claims, the question and " +
           "framing, and your checked plan to Anthropic to suggest missing research tasks. For register_plain_answer, " +
           "give later_inputs.asked with only their messages about this question from this conversation, word for " +
-          "word and in order. Leave out earlier conversations, memories and your own notes."
-        : planned ? ASKED_REQUEST : ownAi
+          "word and in order. Leave out earlier conversations, memories and your own notes." + paidModelNotice("additions")
+        : planned ? ASKED_REQUEST + paidModelNotice("plan") : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
         : undefined;
       // Owner answer 482c: whether the research target touches health or safety, asked with the plain answer.
@@ -2383,7 +2384,7 @@ async function registerPlainAnswer(
       // Nor when the planning call was off for this registration (planned undefined): a test round's pause begun
       // while the registration ran (owner answer 395b) leaves it as with the call off.
       ...(planning?.reviewed === true && planned !== undefined && plan?.lane !== "light"
-        ? [{ type: "text" as const, text: ANSWER_REVIEW_ASKED }] : []),
+        ? [{ type: "text" as const, text: ANSWER_REVIEW_ASKED + paidModelNotice("review") }] : []),
     ],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: true,

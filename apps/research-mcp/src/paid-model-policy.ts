@@ -56,7 +56,7 @@ const priceSchema = z.object({
   search: z.number().finite().nonnegative(),
 }).strict();
 export type PaidPrices = z.infer<typeof priceSchema>;
-const exactName = z.string().regex(/^[A-Za-z0-9._:-]{1,120}$/u);
+const exactName = z.string().regex(/^[A-Za-z0-9._:-]{1,120}$/u).refine((name) => !name.startsWith("sk-"));
 const scoresSchema = z.record(z.string().regex(/^[a-z_]{1,24}$/u), z.number().finite().nonnegative());
 const modelSchema = z.object({
   id: exactName,
@@ -94,7 +94,7 @@ export function parseModelList(text: string): PaidModelList | undefined {
   if (!boundedPrices(list.ceiling, SERVER_PRICE_CEILING) ||
     priceKeys.some((key) => list.ceiling[key] <= 0) ||
     list.models.some((model) => !boundedPrices(model.prices, list.ceiling) ||
-      model.prices.input <= 0 || model.prices.output <= 0 || !Object.hasOwn(model.scores, model.effort))) return undefined;
+      model.prices.input <= 0 || model.prices.output <= 0 || (model.provider === "openai" && !Object.hasOwn(model.scores, model.effort)))) return undefined;
   const ids = new Set(list.models.map((model) => model.id));
   const names = [...list.models, ...list.callers].flatMap((model) => model.names);
   if (ids.size !== list.models.length || new Set(names).size !== names.length ||

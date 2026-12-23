@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { realpathSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { openAiFallbackEnabled, type PaidProvider } from "./paid-model-policy.js";
 
 export const ANTHROPIC_ORIGIN = "https://api.anthropic.com";
@@ -20,7 +20,13 @@ export function providerFiles(env: NodeJS.ProcessEnv, canonical: (path: string) 
   return { anthropic, ...(openai && openAiFallbackEnabled(env) ? { openai } : {}) };
 }
 
-export function resolveProviderFiles(env: NodeJS.ProcessEnv) { return providerFiles(env, realpathSync); }
+export function resolveProviderFiles(env: NodeJS.ProcessEnv) {
+  return providerFiles(env, (path) => {
+    const actual = realpathSync(path);
+    const stat = statSync(actual);
+    return stat.dev + ":" + stat.ino;
+  });
+}
 
 export function readProviderAuth(provider: PaidProvider, path: string, read: (path: string) => string): string | undefined {
   let value: string;

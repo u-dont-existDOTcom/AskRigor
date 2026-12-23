@@ -1,0 +1,128 @@
+import { expect, it, vi } from "vitest";
+import type Anthropic from "@anthropic-ai/sdk";
+import { createResearchPlanner, type ResearchPlannerSource } from "../apps/research-mcp/src/research-planner.js";
+import { createResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
+import { paidModelNotice } from "../apps/research-mcp/src/research-steering.js";
+const DAY = "2026-12-23";
+const time = Date.parse(DAY + "T21:30:00Z");
+const fakeA = "sk-ant-" + "fixture".repeat(4);
+const fakeO = "sk-" + "fixture".repeat(4);
+const price = { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2, search: 0.01 };
+const policy = () => ({
+  schemaVersion: 1, last_checked_utc: "2026-12-23T21:00:00Z", benchmark: "invented-test-v1", ceiling: price,
+  models: [
+    { id: "fixture-claude-one", provider: "anthropic", names: ["fixture-claude-one"], effort: "high", scores: {}, prices: price, maxInputTokens: 100_000 },
+    { id: "fixture-claude-two", provider: "anthropic", names: ["fixture-claude-two"], effort: "medium", scores: {}, prices: price, maxInputTokens: 100_000 },
+    { id: "fixture-openai", provider: "openai", names: ["fixture-openai"], effort: "high", scores: { high: 40 }, prices: price, maxInputTokens: 100_000 },
+  ],
+  chain: ["fixture-claude-one", "fixture-claude-two", "fixture-openai"],
+  allowedFallbackPairs: [["fixture-claude-one", "fixture-claude-two"]],
+  callers: [{ names: ["fixture-weaker"], scores: { medium: 10 } }],
+});
+const source: ResearchPlannerSource = { researchTarget: "Invented question about a cube", quickAnswer: "It has six faces.",
+  claims: ["It has six faces."], asked: "How many faces are there?", callerModel: { model: "fixture-weaker", effort: "medium" } };
+const plan = { about: "Counting the faces of a cube", steering_choice: "none", lane: "research",
+  tasks: [{ task: "Check the geometry of the cube", kind: "other", could_change: "detail", sources: 1 }] };
+const review = { gaps: [{ what: "The definition is missing.", next_question: "What is a cube?", add: "Define a cube.", kind: "missing" }] };
+const claude = (status: string, data: unknown): Anthropic.Beta.BetaMessage => ({
+  model: "fixture-claude-two", stop_reason: status, content: [{ type: "text", text: JSON.stringify(data) }],
+  usage: { input_tokens: 1000, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0,
+    server_tool_use: { web_search_requests: 1 } },
+}) as unknown as Anthropic.Beta.BetaMessage;
+const open = (data: unknown) => new Response(JSON.stringify({
+  status: "completed", model: "fixture-openai", usage: { input_tokens: 2000, output_tokens: 200,
+    input_tokens_details: { cached_tokens: 0 } },
+  output: [{ type: "web_search_call", status: "completed", action: { sources: [{ url: "https://example.invalid/cube" }] } },
+    { type: "message", content: [{ type: "output_text", text: JSON.stringify(data) }] }],
+}));
+function setup(data: unknown, switchOn = true) {
+  const env = { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_REVIEWER: "on",
+    ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_OPENAI_FALLBACK: switchOn ? "on" : "off",
+    ASKRIGOR_PAID_MODEL_LIST_FILE: "/fixture/list", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/fixture/anthropic",
+    ASKRIGOR_PAID_OPENAI_KEY_FILE: "/fixture/openai", ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "/fixture/planner-state",
+    ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: "/fixture/review-state" };
+  const state = JSON.stringify({ schema_version: 1, utc_day: DAY, spent_usd: 0, account_calls: {} });
+  const files = new Map([["/fixture/list", JSON.stringify(policy())], ["/fixture/anthropic", fakeA], ["/fixture/openai", fakeO],
+    ["/fixture/planner-state", state], ["/fixture/review-state", state]]);
+  const send = vi.fn(async () => claude("refusal", {}));
+  const openSend = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+    expect(url === "https://api.openai.com/v1/responses").toBe(true);
+    expect(init?.redirect === "error").toBe(true);
+    const auth = new Headers(init?.headers).get("Authorization");
+    expect(auth === "Bearer " + fakeO && !auth.includes(fakeA)).toBe(true);
+    const body = JSON.parse(String(init?.body));
+    expect(body.model).toBe("fixture-openai");
+    expect(body.store).toBe(false);
+    expect(body.max_tool_calls).toBe(2);
+    expect(body.reasoning.effort).toBe("high");
+    expect(body.text.format.type).toBe("json_schema");
+    expect(JSON.stringify(body).includes("fixture-weaker")).toBe(false);
+    return open(data);
+  });
+  const readFile = vi.fn((path: string) => { if (!files.has(path)) throw Error("fixture absent"); return files.get(path)!; });
+  const log = vi.fn();
+  const deps = { env, now: () => time, log, readFile, writeFile: (path: string, text: string) => { files.set(path, text); },
+    client: (settings: { apiKey: string }) => {
+      expect(settings.apiKey === fakeA && settings.apiKey !== fakeO).toBe(true);
+      return { beta: { messages: { create: send } } };
+    }, paidFetch: openSend as typeof fetch };
+  return { deps, env, files, send, openSend, readFile, log };
+}
+it("planner uses explicit Claude models and stronger OpenAI only after refusal, charging both attempts", async () => {
+  const f = setup(plan);
+  const planner = createResearchPlanner(f.deps);
+  const result = await planner.plan(source, "fixture-account");
+  expect(result.planning.status).toBe("planned");
+  expect(result.model).toBe("fixture-openai");
+  expect(result.costUsd).toBeCloseTo(0.016 + 0.022);
+  expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(result.costUsd);
+  expect(f.send).toHaveBeenCalledOnce();
+  const body = f.send.mock.calls[0] as unknown as [Anthropic.Beta.MessageCreateParamsNonStreaming];
+  expect(body[0].model).toBe("fixture-claude-one");
+  expect(body[0].fallbacks).toEqual([{ model: "fixture-claude-two", max_tokens: 8000, output_config: { effort: "medium" } }]);
+  expect(body[0].output_config?.effort).toBe("high");
+  expect(f.openSend).toHaveBeenCalledOnce();
+});
+it("reviewer uses the same list, preserves once-per-question and charges its existing state", async () => {
+  const f = setup(review);
+  const reviewer = createResearchReviewer(f.deps);
+  const given = { asked: source.asked, researchTarget: source.researchTarget, answer: source.quickAnswer, callerModel: source.callerModel };
+  const result = await reviewer.review(given, "fixture-account");
+  expect(result.reviewing.status).toBe("reviewed");
+  expect(result.model).toBe("fixture-openai");
+  expect(JSON.parse(f.files.get("/fixture/review-state")!).spent_usd).toBeCloseTo(result.costUsd);
+  expect((await reviewer.review(given, "fixture-account")).reviewing).toEqual({ status: "skipped", reason: "given_before" });
+  expect(f.openSend).toHaveBeenCalledOnce();
+});
+it("off, unknown caller, malformed list, or misplaced provider never dispatches OpenAI", async () => {
+  for (const mode of ["off", "unknown", "misplaced", "broken", "swapped"] as const) {
+    const f = setup(plan, mode !== "off");
+    if (mode === "misplaced") f.files.set("/fixture/list", JSON.stringify({ ...policy(), chain: ["fixture-openai", "fixture-claude-one"] }));
+    if (mode === "broken") f.files.set("/fixture/list", "{}");
+    if (mode === "swapped") f.files.set("/fixture/openai", fakeA);
+    const planner = createResearchPlanner(f.deps);
+    const result = await planner.plan(mode === "unknown" ? { ...source, callerModel: undefined } : source, "fixture-account");
+    expect(result.planning.status).toBe("skipped");
+    expect(f.openSend).not.toHaveBeenCalled();
+    if (mode === "misplaced" || mode === "broken") expect(f.send).not.toHaveBeenCalled();
+    if (mode === "off" || mode === "unknown") {
+      expect(f.send).toHaveBeenCalledOnce();
+      expect(f.readFile.mock.calls.some(([path]) => path === "/fixture/openai")).toBe(false);
+    }
+  }
+});
+it("a successful first provider steps down to nobody and refunds the unused worst-case hold", async () => {
+  const f = setup(plan);
+  f.send.mockResolvedValue(claude("end_turn", plan));
+  const result = await createResearchPlanner(f.deps).plan(source, "fixture-account");
+  expect(result.planning.status).toBe("planned");
+  expect(result.costUsd).toBeCloseTo(0.016);
+  expect(f.openSend).not.toHaveBeenCalled();
+  expect(JSON.parse(f.files.get("/fixture/planner-state")!).spent_usd).toBeCloseTo(0.016);
+});
+it("new disclosure names possible recipients only under separate switches", () => {
+  expect(paidModelNotice("plan", {})).toBe("");
+  expect(paidModelNotice("review", { ASKRIGOR_PAID_MODEL_LIST: "on" })).toContain("Anthropic");
+  expect(paidModelNotice("review", { ASKRIGOR_PAID_MODEL_LIST: "on" })).not.toContain("OpenAI");
+  expect(paidModelNotice("additions", { ASKRIGOR_PAID_MODEL_LIST: "on", ASKRIGOR_PAID_OPENAI_FALLBACK: "on" })).toContain("OpenAI");
+});
