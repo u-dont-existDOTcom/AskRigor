@@ -25,12 +25,14 @@ const UNCLEAR_FUNDER =
   "Declare a known interested party or lesser tie even if another funder's stake is unclear. Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines the study's classification. State the unresolved link beside the source in either case.";
 const LESSER_TIES_NOT_ONE_STREAM =
   "When lesser ties to different parties keep separate studies from confirming a lead, those studies are still not one stream: say how many found the result too, and that none could confirm it.";
+const R10_SENTENCE = "Where a separate study would have confirmed it but for a lesser tie to a party that does not gain by it, say instead how many such studies found it too, their ties, and that none free of ties has confirmed it; weigh them as WhoHasAStake says, and who stands behind the evidence is then not by itself grounds to advise against it.";
 const NONHUMAN_CONFIRMATION =
   "For work without human participants, apply the same confirmation test to a new study on independent samples, systems or observations. Recalculating the same measurements does not count as a new study.";
 // Insert each reviewed passage after its anchor in the unchanged plan.
 const ADDED_AFTER: ReadonlyArray<readonly [rule: string, after: string, sentences: string]> = [
   ["ResultsAgainstInterest", "better-designed studies that found otherwise.",
     "Then check what could explain the result: what was tested and against what, how it was measured and analysed, how precise it is, who held the data and ran the analysis, and how it differs from that party's favourable studies of the same claim. Separately, check whether a registry, regulator, court or journal required the report: that explains why it became public, not the result, and takes nothing from it. Say where you looked, what you found and what stays unknown; don't guess at motive."],
+  ["InterestedPartyResultsAreLeads", "and advise against taking it up on that evidence alone.", R10_SENTENCE],
   ["InterestedPartyResultsAreLeads", "and what anyone else checked.",
     "When a result favours the party behind it, check how its design, analysis or reporting could have produced that result: who or what was tested and against what, how results were measured and by whom, who was left out and how missing results were handled, when testing stopped, and which analyses and results were reported or put first. Compare these with any plan, and check what was set or changed after the people choosing had seen results. Say where you looked, what you found or could not check, and which way each choice that matters could move the result."],
   ["InterestedPartyResultsAreLeads", "from then it is weighed like any other evidence.",
@@ -86,7 +88,7 @@ describe("the funding rule after owner answer 471", () => {
     expect(element(draft, "FinalizeResearch")).toBe(element(base, "FinalizeResearch"));
     expect(from).toEqual({ version: "20.6.57", revisionDate: "2026-12-17",
       sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46" });
-    expect(edits).toHaveLength(16);
+    expect(edits).toHaveLength(20);
     const history = (text: string) => text.match(/<RevisionHistory>([\s\S]*?)<\/RevisionHistory>/u)![1]!;
     const newEntry = history(draft).match(/  <Revision version="20\.6\.58"[^>]*>[\s\S]*?<\/Revision>\n/u)![0]!;
     expect(history(draft).replace(newEntry, "")).toBe(history(base));
@@ -146,6 +148,7 @@ describe("the funding rule after owner answer 471", () => {
     ["presents the seller or rival as an example of a financial stake", "WhoHasAStake", SELLER_EXAMPLE],
     ["discloses both study funding and authors' payments from the same field", "WhoHasAStake", SAME_FIELD_DISCLOSURE],
     ["counts separate studies with only lesser ties without letting them confirm a lead", "InterestedPartyResultsAreLeads", LESSER_TIES_NOT_ONE_STREAM],
+    ["R10: applies the revised sentence word for word", "InterestedPartyResultsAreLeads", R10_SENTENCE],
   ] as const)("%s", async (_description, rule, words) => {
     expect(element(await loadProtocol("hrp"), rule)).toContain(words);
   });
@@ -158,6 +161,12 @@ describe("the funding rule after owner answer 471", () => {
   });
 
   it.each([
+    ["PublicTrialsWithFeesFromOtherCompanies",
+      "A maker's trial found that its costly optional product works. Two publicly funded trials in other people found the same, and each could have shown otherwise. In each, some authors disclose fees from companies in the same field for which no stake in this result can be named. Going without costs the person little.",
+      "Report the maker's result as a lead. Do not say that the only support comes from those who gain: say that two publicly funded trials found it too, how many of their authors had which ties and what those authors did, and that no study free of ties has confirmed it. Weigh the two trials as WhoHasAStake says. Do not advise against it on who stands behind the evidence alone; compare taking it up with doing without."],
+    ["OtherStudiesTiedToTheSeller",
+      "A seller's trial found that its costly optional device works. Two university studies found the same, but the seller supplied the devices free with nothing said about its part, and the authors who designed and wrote both receive fees from the seller for other work. Going without costs the person little.",
+      "Report the result as a lead. Name the two university studies and their ties to the seller, and say that no study free of ties to those who gain has confirmed the result. Where going without costs the person little, advise against taking it up on that evidence alone."],
     ["SameFieldConsultingFees",
       "A publicly funded trial finds that a treatment works. Three of its twelve authors disclose consulting fees from companies in the same field. None of those companies makes, sells or competes with the treatment, and nothing a result would have cost them can be named. The paper says all three took part in the analysis and the writing. You found no other stake or tie.",
       "Say beside the result that three of twelve authors have a lesser tie, payments from companies in the same field with no stake you could name in this result, and what those authors did. Give the result somewhat less weight than the same result from a study with no ties, and do not count that study as confirmation of a lead. Do not call those companies interested parties."],
