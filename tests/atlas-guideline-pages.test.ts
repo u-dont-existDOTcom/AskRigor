@@ -1118,3 +1118,11 @@ it("identifies the step-setting group rather than all people with related fees",
     expect(page).toContain("The record shows that 3 took part in the decision.");
   }
 });
+
+it("describes the ESGE register search as an unidentified physician, not a failed match", () => {
+  const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    expect(page).toContain("could not identify a US physician to match against the US payment register");
+    expect(page).not.toContain("could not match a US physician to the US payment register");
+  }
+});

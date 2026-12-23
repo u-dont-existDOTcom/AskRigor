@@ -216,7 +216,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Published material checked: The list names all 23 panel members but does not say who led the group or which 19 voted. The report names fees without their dates or reporting years and does not identify the funder of the statement.
 
-- AskRigor’s checks: AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not match a US physician to the US payment register or verify every role in the studies used directly.
+- AskRigor’s checks: AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not identify a US physician to match against the US payment register or verify every role in the studies used directly.
 
 - The records list personal payments, other reported funding or payment records, and other reported links for 2 panel members but do not establish whether they relate to this advice.
 

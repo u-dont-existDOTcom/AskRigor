@@ -184,7 +184,7 @@ export const sourceLimits: Record<string, { published: string; checked: string }
   },
   "esge-2025-colonoscopy-polyp-detection": {
     published: "The list names all 23 panel members but does not say who led the group or which 19 voted. The report names fees without their dates or reporting years and does not identify the funder of the statement.",
-    checked: "AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not match a US physician to the US payment register or verify every role in the studies used directly.",
+    checked: "AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not identify a US physician to match against the US payment register or verify every role in the studies used directly.",
   },
   "nice-falls-risk-prediction-2025": niceLimits,
   "nice-pneumonia-early-discharge-2025": niceLimits,

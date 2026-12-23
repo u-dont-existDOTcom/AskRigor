@@ -49,7 +49,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-prior">p. 3, replacement of 2022 statement</a></li>
 <li><a href="#src-search">p. 3, Methods</a></li></ul></details></li>
-<li>AskRigor’s checks: AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not match a US physician to the US payment register or verify every role in the studies used directly.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
+<li>AskRigor’s checks: AskRigor could not find individual forms or a dated copy of the form used at recruitment; it could not identify a US physician to match against the US payment register or verify every role in the studies used directly.<details class="guideline-sources"><summary>Sources (11)</summary><ul>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-vote">p. 6, Voting results and final recommendation</a></li>
