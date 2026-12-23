@@ -952,6 +952,11 @@ describe("finalize_research saves the dossier of a free contributor's research",
     expect(refused.structuredContent?.research_dossier).toMatchObject({ status: "insufficient", problems: [
       { path: "community.threads[0]", rule: "community_thread_not_read" },
     ] });
+    const explanation = (refused.structuredContent?.research_dossier as Record<string, any>)
+      .explanations.community_thread_not_read;
+    expect(explanation).toContain("the calling AI declares the page as a discussion");
+    expect(explanation).toContain("a verified reading receipt");
+    expect(explanation).not.toContain("the final check declares");
     expect(store.snapshot()).toEqual([]);
     dossier.community.threads = [thread];
     const accepted = await finalize({ ...input, later_inputs: { research_dossier: dossier } });
