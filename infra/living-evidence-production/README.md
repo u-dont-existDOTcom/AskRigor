@@ -1866,19 +1866,29 @@ the withdrawal effects below. Removing it is a separate action from rollback.
 
 ## Prospective automatic publication (#477)
 
+**Draft database compatibility.** Migrations 0073, 0074, 0076 and 0077 changed in place before release.
+A database that applied an earlier draft of any changed file cannot upgrade in place.
+Use a fresh disposable database for verification. Preserve existing data and migration
+digests. An installation already using a draft needs a separately reviewed migration.
+
 Follow [the release and rollback checklist](../../docs/automatic-dossier-acceptance.md).
 Migrate through 0077 first and provision both roles. The optional supplement applies to new work
 within the current authorization interval. The existing owner designation and the new permission
 table must agree. Migration 0073 enrolls eligible designated accounts in automatic
 publication. Adding a designation later also enrolls an eligible account or changes a
-contributor grant to the owner route. An earlier choice of off stays off. Verify the
+contributor grant to the owner route. An earlier choice of off stays off. This also applies when the system recorded off because
+saving stopped, the plan changed or access was interrupted, even if the person never
+chose off. Restoring eligibility or adding a designation leaves that record off.
+A pause alone gives no permission and does not open the sharing section outside automatic mode. Verify the
 owner's standing permission before either step. With `ASKRIGOR_PUBLIC_DOSSIERS=automatic`,
 new qualifying research can appear without a save request, including routine results
 and findings of no effect. It stays unreviewed until a separate review.
 
 Removing a designation with an active owner grant withdraws that permission. It erases
-unaccepted copies, including held ones, and withdraws their paired findings. Accepted
-copies can stay public detached from the account. Verify the pages and links before
+unaccepted automatic copies, including held ones, and withdraws their paired findings.
+Copies first published by explicit owner request keep their status and links. The creation
+route of each version governs removal, including when both routes share a public number. Accepted automatic
+copies can stay public without their private version links. Verify the pages and links before
 and after removal. Reinstating the designation does not restore erased copies.
 
 Automatic mode enables enrollment and the HTTP worker. Reverting to `owner` pauses

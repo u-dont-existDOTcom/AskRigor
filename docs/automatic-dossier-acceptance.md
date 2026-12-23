@@ -2,18 +2,28 @@
 
 This is a release checklist for #477. A successful migration, a private dossier or a public findings card cannot establish that readers can find a complete dossier.
 
+**Draft database compatibility.** Migrations 0073, 0074, 0076 and 0077 changed in place before release.
+A database that applied an earlier draft of any changed file cannot upgrade in place.
+Use a fresh disposable database for verification. Preserve existing data and migration
+digests. An installation already using a draft needs a separately reviewed migration.
+
 ## Before enabling
 
 Check the owner's standing permission before applying 0073 or adding a designation.
 Migration 0073 enrolls eligible designated accounts automatically. A later designation
 also enrolls an eligible account, including one with a contributor grant. An earlier
-choice of off stays off. In automatic mode, qualifying new research can then appear
+choice of off stays off. This also applies when the system recorded off because
+saving stopped, the plan changed or access was interrupted, even if the person never
+chose off. Restoring eligibility or adding a designation leaves that record off.
+A pause alone gives no permission and does not open the sharing section outside automatic mode. In automatic mode, qualifying new research can then appear
 without a save request, including routine results and findings of no effect. Check
 that the copy carries the unreviewed label until someone reviews it.
 
 Removing a designation while the owner grant is active withdraws that permission.
-It erases unaccepted copies, including held ones, and withdraws their paired findings.
-Accepted copies can remain public without the account link. Verify those effects on
+It erases unaccepted automatic copies, including held ones, and withdraws their paired findings.
+Copies first published by explicit owner request keep their status and links. The creation
+route of each version governs removal, including when both routes share a public number.
+Accepted automatic copies can remain public without their private version links. Verify those effects on
 test data. Keep the designation in place for a temporary rollback.
 
 1. Record the revision, previous settings, approved release window, and rollback image. Apply the forward migrations through 0077, including the exact-version owner actions in 0068. Provision both research roles. Verify the restricted reader view and that neither the reader nor anonymous sessions can list permissions, private versions, jobs or account history.
