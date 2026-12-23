@@ -1427,3 +1427,37 @@ it("labels founding and setting up a company without asserting that a personal s
     }
   }
 });
+
+it("states the AML affiliation against a city in a cited transaction, not a discarded row", () => {
+  const e = readGuidelines().find(e => e.slug.startsWith("ash-aml-"))!;
+  const matched = e.people.filter(p => p.memberMatches?.length);
+  expect(matched).toHaveLength(12);
+  for (const p of matched) {
+    const m = p.memberMatches![0]!;
+    const id = m.refs.find(r => r.startsWith("article-affiliation-"))!;
+    const source = e.sources[id]!;
+    expect(source.page, p.name).toContain(p.name);
+    expect(source.date).toBe(e.checked);
+    const quote = source.quote!;
+    const city = quote.split(", ").at(-2)!;
+    expect(m.text, p.name).toContain(city);
+    if (p.name === "Chong Chyn Chua") {
+      expect(m.text).toContain("Epping VIC address matches the Northern Hospital");
+      expect(m.refs).toContain("hospital-address");
+    } else {
+      const cities = new Set<string>();
+      for (const ref of m.records) {
+        const ids = new Set(p.ties.filter(t => t.refs.includes(ref)).flatMap(t => [
+          ...Array.from(t.dates.matchAll(/\(record (\d+)\)/gu), a => a[1]),
+          ...(t.payments ?? []).map(row => row.record),
+        ]));
+        const rows = JSON.parse(e.sources[ref]!.quote!) as { record_id: string | number; recipient_city: string }[];
+        for (const row of rows) if (ids.has(String(row.record_id))) cities.add(row.recipient_city.toLowerCase());
+      }
+      expect(cities.has(city.toLowerCase()), p.name).toBe(true);
+      expect(m.text, p.name).toContain("CMS payment rows cited for this member list " + city);
+      for (const other of cities) if (other !== city.toLowerCase()) expect(m.text.toLowerCase(), p.name).toContain(other);
+    }
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) expect(page).toContain(escapeHtml(m.text));
+  }
+});

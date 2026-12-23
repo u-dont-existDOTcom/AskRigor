@@ -3078,6 +3078,114 @@
       "date": "2026-12-23",
       "access": "opened",
       "memberRecord": "context"
+    },
+    "article-affiliation-1": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Mikkael A. Sekeres, affiliation 1",
+      "quote": "Sylvester Comprehensive Cancer Center, University of Miami, Miami, FL",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-3": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Andrew Artz, affiliation 3",
+      "quote": "City of Hope, Duarte, CA",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-4": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Maria R. Baer, affiliation 4",
+      "quote": "University of Maryland Greenebaum Comprehensive Cancer Center, Baltimore, MD",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-5": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Chong Chyn Chua, affiliation 5",
+      "quote": "Monash Hospital, Monash University and Northern Hospital Melbourne, Melbourne, Australia",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-7": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Pamela C. Egan, affiliation 7",
+      "quote": "MaineHealth Cancer Center, South Portland, ME",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-8": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Luke Fletcher, affiliation 8",
+      "quote": "Willamette Valley Cancer Institute, Eugene, OR",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-9": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Charles Foucar, affiliation 9",
+      "quote": "The University of New Mexico, Albuquerque, NM",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-10": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Jacqueline S. Garcia, affiliation 10",
+      "quote": "Dana-Farber Cancer Institute, Boston, MA",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-13": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Jeffrey Lancet, affiliation 13",
+      "quote": "Moffitt Cancer Center, Tampa, FL",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-14": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Kah Poh Loh, affiliation 14",
+      "quote": "University of Rochester Medical Center, Rochester, NY",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-2": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Ryan Mattison, affiliation 2",
+      "quote": "University of Wisconsin-Madison, Madison, WI",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
+    },
+    "article-affiliation-18": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12993901/",
+      "page": "ASH 2026 guideline, author affiliations, Mohamed L. Sorror, affiliation 18",
+      "quote": "Fred Hutchinson Cancer Center, Seattle, WA",
+      "depth": "extract",
+      "date": "2026-12-23",
+      "access": "opened",
+      "memberRecord": "maker"
     }
   },
   "checks": {
@@ -4264,8 +4372,9 @@
             "register-0-2024",
             "register-0-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names Sylvester Comprehensive Cancer Center, University of Miami (Miami, FL); CMS payment rows cited for this member list Miami. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Cleveland; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-1",
             "member-0",
             "register-0-2021",
             "register-0-2022",
@@ -4688,8 +4797,9 @@
             "register-1-2024",
             "register-1-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names City of Hope (Duarte, CA); CMS payment rows cited for this member list Duarte. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Chicago; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-3",
             "member-1",
             "register-1-2021",
             "register-1-2022",
@@ -4946,8 +5056,9 @@
             "register-2-2024",
             "register-2-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names University of Maryland Greenebaum Comprehensive Cancer Center (Baltimore, MD); CMS payment rows cited for this member list Baltimore. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-4",
             "member-2",
             "register-2-2021",
             "register-2-2022",
@@ -5301,8 +5412,9 @@
             "australian-register-september-2022",
             "australian-practice"
           ],
-          "text": "The short name, Northern Hospital workplace and address, payer and advisory-board work match the practice information and the panel declarations.",
+          "text": "The guideline byline identifies Monash Hospital, Monash University and Northern Hospital Melbourne in Melbourne, Australia. The register’s Epping VIC address matches the Northern Hospital’s published address; the short name, hematology specialty, payer and advisory-board work also match the practice information and panel declarations.",
           "refs": [
+            "article-affiliation-5",
             "member-3",
             "australian-practice",
             "hospital-address",
@@ -5941,8 +6053,9 @@
             "register-5-2024",
             "register-5-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names MaineHealth Cancer Center (South Portland, ME); CMS payment rows cited for this member list South Portland. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Providence; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-7",
             "member-5",
             "register-5-2021",
             "register-5-2022",
@@ -7129,8 +7242,9 @@
             "register-6-2024",
             "register-6-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names Willamette Valley Cancer Institute (Eugene, OR); CMS payment rows cited for this member list Eugene. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Portland, Houston; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-8",
             "member-6",
             "register-6-2022",
             "register-6-2023",
@@ -7392,8 +7506,9 @@
           "records": [
             "register-7-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names The University of New Mexico (Albuquerque, NM); CMS payment rows cited for this member list Albuquerque. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Ann Arbor; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-9",
             "member-7",
             "register-7-2025"
           ]
@@ -8615,8 +8730,9 @@
             "register-8-2024",
             "register-8-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names Dana-Farber Cancer Institute (Boston, MA); CMS payment rows cited for this member list Boston. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Brookline, Chicago; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-10",
             "member-8",
             "register-8-2021",
             "register-8-2022",
@@ -9621,8 +9737,9 @@
             "register-11-2024",
             "register-11-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names Moffitt Cancer Center (Tampa, FL); CMS payment rows cited for this member list Tampa. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. Other cited rows list Atlanta; those cities are not independent affiliation matches. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-13",
             "member-11",
             "register-11-2021",
             "register-11-2022",
@@ -9723,8 +9840,9 @@
             "register-12-2024",
             "register-12-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names University of Rochester Medical Center (Rochester, NY); CMS payment rows cited for this member list Rochester. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-14",
             "member-12",
             "register-12-2021",
             "register-12-2023",
@@ -10059,8 +10177,9 @@
             "register-15-2023",
             "register-15-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names University of Wisconsin-Madison (Madison, WI); CMS payment rows cited for this member list Madison. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-2",
             "member-15",
             "register-15-2022",
             "register-15-2023",
@@ -10516,8 +10635,9 @@
             "register-17-2024",
             "register-17-2025"
           ],
-          "text": "The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.",
+          "text": "The ASH guideline author affiliation names Fred Hutchinson Cancer Center (Seattle, WA); CMS payment rows cited for this member list Seattle. The name and hematology or oncology specialty on the panel roster are also consistent with the CMS recipient records, grouped under one registry identifier. The published affiliation does not establish where the member worked throughout the reporting years.",
           "refs": [
+            "article-affiliation-18",
             "member-17",
             "register-17-2023",
             "register-17-2024",
