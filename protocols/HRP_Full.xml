@@ -3074,6 +3074,7 @@ implementation protocols, and official surveillance.
 <Rule name="NoSingleLayerDominates" priority="Critical">
 Weight depends on the exact claim, endpoint, population, risk, route, urgency, reversibility, and proposed action.
 A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. A fair test against its backers counts more than a neutral one.
+Say who paid for each key study, any author's tie to a party with a stake in its result, and funding or author payments from companies in the same field (WhoHasAStake).
 </Rule>
 
 <Rule name="EvidenceLayerMisuseControl" priority="Critical">
@@ -3800,7 +3801,7 @@ separate and identify the additional evidence needed for each.
    available has not therefore been read, and a full text read has not therefore been audited. A review read in full
    does not make the studies it cites read. If the status is unknown, say so; never imply a fuller reading than
    happened.
-   Say who paid for each key study, and any tie of its authors to a party with a stake in its result (WhoHasAStake), beside the result in the same way, or that the paper doesn't say; a statement that a study had no outside funding does not show that no one had a stake.
+   Say who paid for each key study, any tie of its authors to a party with a stake in its result, and any study funding or authors' payments from companies in the same field (WhoHasAStake), beside the result in the same way, or that the paper doesn't say; a statement that a study had no outside funding does not show that no one had a stake.
    For a study read in full, also say what the reading found, in plain words and specific to that study: what makes
    its result trustworthy, or the problems that most affect the claim it supports (for example, no comparison group,
    few people, a short follow-up, or people unlike the reader). Give more words to a study central to the answer and

@@ -88,7 +88,7 @@ describe("the funding rule after owner answer 471", () => {
     expect(element(draft, "FinalizeResearch")).toBe(element(base, "FinalizeResearch"));
     expect(from).toEqual({ version: "20.6.57", revisionDate: "2026-12-17",
       sha256: "55e0611ebff9179d64257fdc05df7c21f4df47344b6d94b503032bdc40688a46" });
-    expect(edits).toHaveLength(22);
+    expect(edits).toHaveLength(24);
     const history = (text: string) => text.match(/<RevisionHistory>([\s\S]*?)<\/RevisionHistory>/u)![1]!;
     const newEntry = history(draft).match(/  <Revision version="20\.6\.58"[^>]*>[\s\S]*?<\/Revision>\n/u)![0]!;
     expect(history(draft).replace(newEntry, "")).toBe(history(base));
@@ -110,7 +110,7 @@ describe("the funding rule after owner answer 471", () => {
     };
     expect(Buffer.byteLength(core(base))).toBe(39_995);
     const served = core(draft);
-    expect(Buffer.byteLength(served)).toBe(38_965);
+    expect(Buffer.byteLength(served)).toBe(39_134);
     expect(Buffer.byteLength(served)).toBeLessThanOrEqual(PROTOCOL_PAGE_MAX_BYTES);
     expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served, scope_sha256: sha256(served) });
   });
@@ -188,7 +188,10 @@ describe("the funding rule after owner answer 471", () => {
     const namedEdits = new Map([...plan.matchAll(/^- `(StudyReadDepthDisclosure|COINotAutomaticDisqualification|ConsilienceForPracticalEffectiveness)`[^\n]*? "(.+)"$/gmu)]
       .map(([, name, words]) => [name!, words!]));
     expect(namedEdits.size).toBe(3);
-    for (const [name, words] of namedEdits) expect(element(draft, name)).toContain(words);
+    const oldFunding = "Say who paid for each key study, and any tie of its authors to a party with a stake in its result (WhoHasAStake)";
+    const newFunding = "Say who paid for each key study, any tie of its authors to a party with a stake in its result, and any study funding or authors' payments from companies in the same field (WhoHasAStake)";
+    for (const [name, words] of namedEdits) expect(element(draft, name)).toContain(
+      name === "StudyReadDepthDisclosure" ? words.replace(oldFunding, newFunding) : words);
     const pointer = /Add to the rule that governs the study search plan this sentence and no other: "([^"]+)"/u.exec(plan)![1]!;
     const planning = "CollectionStrategyAfterGaugingVolume";
     const base = undoFundingRule471(draft);

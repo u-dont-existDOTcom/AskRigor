@@ -155,7 +155,8 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
       "A fair test against its backers counts more than a neutral one.";
     expect(core.text.split("\n").filter((line) => line.includes(approved))).toEqual([approved]);
     expect(core.text).not.toContain(previous);
-    expect(Buffer.byteLength(core.text)).toBe(38_965);
+    expect(core.text).toContain("Say who paid for each key study, any author's tie to a party with a stake in its result, and funding or author payments from companies in the same field (WhoHasAStake).");
+    expect(Buffer.byteLength(core.text)).toBe(39_134);
   });
 
   // The review of draft #631 (8 December 2026): the always-loaded sections carry no indentation, because their bytes

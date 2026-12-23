@@ -8,7 +8,7 @@
     "to": {
       "version": "20.6.58",
       "revisionDate": "2026-12-23",
-      "sha256": "ae3afc423fa9df7628e6909cd1e9694c2ce036664be4ddeb0d8dd7fa326d677b"
+      "sha256": "8f1c3e66a2a4662dab2aa7e4c5a653cc23517cb165671bac449bbc0551f64815"
     },
     "edits": [
       [
@@ -98,6 +98,14 @@
       [
         "Say whether an independent study was sought, call the claim untested, and name what a useful study would measure.\n    The evidence gap does not show ineffectiveness.",
         "Say whether an independent study was sought. If sellers or promoters have studies, report their results as leads, not established results; say what was and was not confirmed. Call the claim untested only if no adequate study exists, and say what a useful study would measure.\n    The evidence gap does not show ineffectiveness."
+      ],
+      [
+        "Say who paid for each key study, and any tie of its authors to a party with a stake in its result (WhoHasAStake)",
+        "Say who paid for each key study, any tie of its authors to a party with a stake in its result, and any study funding or authors' payments from companies in the same field (WhoHasAStake)"
+      ],
+      [
+        "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. A fair test against its backers counts more than a neutral one.",
+        "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. A fair test against its backers counts more than a neutral one.\nSay who paid for each key study, any author's tie to a party with a stake in its result, and funding or author payments from companies in the same field (WhoHasAStake)."
       ]
     ]
   }

@@ -256,8 +256,8 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Targets just inside and just outside the delivery boundary for the 38,965-byte funding core.
-    for (const [targetLength, status] of [[1754, "here"], [1796, "load_it"]] as const) {
+    // Targets just inside and just outside the delivery boundary for the 39,134-byte funding core.
+    for (const [targetLength, status] of [[1585, "here"], [1627, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
       expect(old.status).toBe(status);
