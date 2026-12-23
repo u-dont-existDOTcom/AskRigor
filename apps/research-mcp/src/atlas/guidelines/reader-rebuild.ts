@@ -196,7 +196,9 @@ function groupDescription(e:GuidelineEntry,g:EvidenceGroup,limit?:number,showOut
   const role=!showOutcome&&p.numerator===1&&g.rows.every(r=>r.p===first.p)&&!/^Named /u.test(first.p.role)?", "+first.p.role:"";
   const phrase=p.numerator+" "+(p.numerator===1?"member":"members")+role+": "+kindWords(t,g.outcome.level)+" ("+groupNames(e,g.rows,limit)+").";
   const dates=dateText(g.rows);
-  return readerLine(phrase+activity+(dates?" Dates: "+dates+".":"")+" Source: "+g.source+"."+(showOutcome?" "+g.outcome.sentence:""),g.rows.flatMap(({p,t})=>[...p.refs,...t.refs]));
+  const companies=readerRowCompanies(e,g.rows);
+  const unrelated=showOutcome&&g.outcome.level==="unknown"&&companies.unrelated.length>0&&!companies.related.length&&!companies.unknown.length&&!companies.unnamed&&!companies.additional&&!companies.nonCompany.length&&!companies.nonHealth.length?" Recorded products unrelated to this advice.":"";
+  return readerLine(phrase+unrelated+activity+(dates?" Dates: "+dates+".":"")+" Source: "+g.source+"."+(showOutcome?" "+g.outcome.sentence:""),g.rows.flatMap(({p,t})=>[...p.refs,...t.refs]));
 }
 function reasonGroups(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]):Line[] {
   const groups=groupsFor(e,v,rows);
@@ -232,7 +234,8 @@ export function possibleLinkSteps(e:GuidelineEntry,v:ReaderView,r:EvidenceRow,al
 function possibleWords(e:GuidelineEntry,v:ReaderView,rows:EvidenceRow[]) {
   const moves=readerMoves(e,v);
   const steps=unique(rows.flatMap(r=>possibleLinkSteps(e,v,r,moves))).sort();
-  return steps.length?" If confirmed, could contribute to "+readerList(steps.map(s=>s===1?"step 1 if a leader or majority has direct links":s===4?"step 4 (only with complete records and both withdrawals)":"step "+s))+".":" These links cannot change the current step on their own.";
+  const participatingSteps=steps.filter(s=>s!==4);
+  return (participatingSteps.length?" If confirmed, could contribute to "+readerList(participatingSteps.map(s=>s===1?"step 1 if a leader or majority has direct links":"step "+s))+".":"")+(steps.includes(4)?" Step 4 also needs complete records and withdrawal from discussion and decision.":"")||" These links cannot change the current step on their own.";
 }
 export function firstReporting(e:GuidelineEntry,v:ReaderView):Line[] {
   const {setting}=firstEvidence(e,v);
@@ -367,7 +370,7 @@ export function firstMoves(e:GuidelineEntry,v:ReaderView):Line[] {
     const blocked=m.blockedRows.length?" Clarifying "+describeMoveLinks(e,m.blockedRows)+" alone cannot change step 3: these could count only as indirect links and would prevent step 4 if the members took part.":"";
     return readerLine(base+blocked,m.refs);
   });
-  for(const g of byLinks.values())open.push(readerLine("To establish "+(g.steps.length===1?"step ":"steps ")+readerList(g.steps.map(String))+", clarify "+describeMoveLinks(e,g.rows)+".",g.refs));
+  for(const g of byLinks.values())open.push(readerLine("For "+(g.steps.length===1?"step ":"steps ")+readerList(g.steps.map(String))+", unresolved: "+describeMoveLinks(e,g.rows)+".",g.refs));
   const closed=new Map<string,{steps:number[];refs:string[]}>();
   for(const l of readerStepLines(e,v,moves,true))if(l.closedReason) {
     const g=closed.get(l.closedReason)??{steps:[],refs:[]};

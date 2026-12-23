@@ -71,7 +71,7 @@ it("H: selected members/links and unresolved links are exactly those selected by
     if(v.result==="Link found, not placed")expect(evidence.unresolved).toHaveLength(v.unplaced.length);
     const text=firstWho(e,v).map(l=>l.text).join(" ");
     for(const payer of selected.payers)expect(text).toContain(payer.name);
-    for(const r of evidence.unresolved)for(const step of possibleLinkSteps(e,v,r))expect(text).toContain("step "+step);
+    for(const r of evidence.unresolved)for(const step of possibleLinkSteps(e,v,r))expect(text.toLowerCase()).toContain("step "+step);
   }
 });
 import { readerLinkNotes } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
@@ -194,5 +194,17 @@ it("reader recheck: participation in possible moves is the same counted particip
     const evidence=firstEvidence(e,v);
     const overlap=evidence.other.some(r=>[...evidence.setting,...evidence.unresolved].some(x=>x.p===r.p));
     expect(firstWho(e,v).some(l=>l.text==="Some other links involve the result-setting members.")).toBe(overlap);
+  }
+});
+
+it("move descriptions distinguish direct funder gain, unresolved evidence, and extra withdrawal conditions",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked);
+    const moves=firstMoves(e,v).map(l=>l.text);
+    for(const row of moves.filter(s=>s.startsWith("Step 1: A record")))expect(row).toContain("stands to gain directly");
+    expect(moves.some(s=>s.startsWith("To establish")&&s.includes("clarify"))).toBe(false);
+    const who=firstWho(e,v).map(l=>l.text);
+    expect(who.some(s=>s.includes("step 4 (only with complete records and both withdrawals)"))).toBe(false);
+    if(who.some(s=>s.includes("Step 4 also needs")))expect(who.join(" ")).toContain("withdrawal from discussion and decision");
   }
 });
