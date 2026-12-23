@@ -429,7 +429,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   } else {
     const parts = [];
     if (n) parts.push(howMany(n, "panel member") + (n === 1 ? " has" : " have") + (step === 2 ? " a direct" : " an indirect") +
-      (counted.every(m => m.ties[0]!.kind === "study" || ["self-trial", "inputs"].includes(m.ties[0]!.refs[0]!)) ? " research link." : " link to the subject of the advice."));
+      (step !== 2 ? " link." : counted.every(m => m.ties[0]!.kind === "study" || ["self-trial", "inputs"].includes(m.ties[0]!.refs[0]!)) ? " research link." : " link to the subject of the advice."));
     if (n === 1 && counted[0]!.p.leftDecision === "unknown") {
       parts.push(counted[0]!.p.leftDiscussion === "no" ? "The member joined the discussion. The record does not identify the member’s vote."
         : "The record does not show whether the member joined the discussion or the decision.");
