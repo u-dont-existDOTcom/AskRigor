@@ -149,6 +149,40 @@ CREATE TRIGGER withdraw_paired_dossier_findings_on_revoke AFTER DELETE OR UPDATE
 DROP TRIGGER IF EXISTS withdraw_paired_dossier_findings_on_hold ON research_dossier_public_versions;
 CREATE TRIGGER withdraw_paired_dossier_findings_on_hold AFTER UPDATE OF state ON research_dossier_public_versions
   FOR EACH ROW WHEN (OLD.state = 'shown' AND NEW.state <> 'shown') EXECUTE FUNCTION withdraw_paired_dossier_findings();
+
+-- A partially decided card skips the publisher. At the leased finish after
+-- readback, restore just this pair's previously shown rows in place. Closure
+-- alone grants nothing. Check decisions separately because a decision made
+-- during correction need not have changed an already withdrawn publication.
+CREATE OR REPLACE FUNCTION restore_undecided_dossier_findings()
+RETURNS trigger LANGUAGE plpgsql SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $function$
+BEGIN
+  UPDATE atlas_publications p
+     SET state = 'unreviewed', withdrawn_because = NULL, dossier_withdrawal_marker = NULL,
+         state_changed_at = greatest(clock_timestamp(), p.state_changed_at)
+    FROM research_dossier_versions v
+   WHERE v.version_id = NEW.version_id AND v.erased_at IS NULL
+     AND p.card_number = v.card_number AND p.card_sha256 = v.payload_json #>> '{stamp,card_sha256}'
+     AND jsonb_typeof(v.payload_json #> '{stamp,card_safety_findings}') = 'array'
+     AND NOT (v.payload_json #> '{stamp,card_safety_findings}' @> jsonb_build_array(p.finding_number))
+     AND p.publication_number = ANY(NEW.paired_publications) AND p.dossier_withdrawal_marker = NEW.pair_token
+     AND p.state = 'withdrawn' AND p.withdrawn_because = 'card_replaced' AND p.shown_by = 'automatic_showing'
+     AND p.held_because IS NULL AND p.owner_decision IS NULL AND p.owner_reason IS NULL
+     AND p.card_forgotten_at IS NULL AND p.texts_erased_at IS NULL
+     AND EXISTS (SELECT 1 FROM atlas_card_decisions d WHERE d.card_number = p.card_number)
+     AND NOT EXISTS (SELECT 1 FROM atlas_card_decisions d WHERE d.card_number = p.card_number
+       AND d.item_kind = 'finding' AND d.item_number = p.finding_number);
+  RETURN NULL;
+END
+$function$;
+REVOKE ALL ON FUNCTION restore_undecided_dossier_findings() FROM PUBLIC;
+DROP TRIGGER IF EXISTS restore_undecided_dossier_findings ON dossier_publication_jobs;
+CREATE TRIGGER restore_undecided_dossier_findings AFTER UPDATE OF stage ON dossier_publication_jobs
+  FOR EACH ROW WHEN (NEW.stage = 'card_reviewed' AND NOT NEW.retired AND OLD.lease IS NOT NULL
+    AND NEW.lease IS NULL AND cardinality(NEW.paired_publications) > 0)
+  EXECUTE FUNCTION restore_undecided_dossier_findings();
+
 DO $roles$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_research_review') THEN

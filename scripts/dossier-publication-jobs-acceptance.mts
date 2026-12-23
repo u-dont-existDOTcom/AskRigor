@@ -68,6 +68,7 @@ DECLARE
   version uuid;
   prior uuid;
   page text;
+  original_p text;
   result record;
   drafts jsonb := '[
     {"findingNumber":1,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"paired"}},
@@ -75,7 +76,7 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 0..12 LOOP
+  FOR i IN 0..14 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
     id_key := repeat('c', 63) || to_hex(i);
     card := 84220 + i;
@@ -230,10 +231,13 @@ BEGIN
       ASSERT result.outcome='inserted', 'append failed';
       IF revision = 2 THEN
         ASSERT NOT finish_dossier_publication_job(prior,ticket,'confirm'), 'old ticket survived correction';
-        ASSERT (SELECT count(*)=2 FROM atlas_publications WHERE card_number=card AND state='withdrawn'),
+        ASSERT (SELECT count(*)=CASE WHEN i=13 THEN 1 ELSE 2 END FROM atlas_publications
+          WHERE card_number=card AND state='withdrawn'),
           'replacement withdrew unrelated findings or left a paired row visible';
         -- A subsequent independent update invalidates even the same card_replaced reason.
-        UPDATE atlas_publications SET state_changed_at=clock_timestamp() WHERE card_number=card AND finding_number=2;
+        IF i < 13 THEN
+          UPDATE atlas_publications SET state_changed_at=clock_timestamp() WHERE card_number=card AND finding_number=2;
+        END IF;
       END IF;
       IF i=0 AND revision=2 THEN
         SELECT * INTO STRICT result FROM publish_own_research_dossier(account,version,
@@ -263,10 +267,35 @@ BEGIN
       SELECT * INTO STRICT job FROM claim_dossier_publication_job(ticket);
       ASSERT job.version_id=version AND job.public_version=revision, 'incorrect claim';
       ASSERT NOT lock_verified_dossier_card(version,ticket,revision+1,card,digest), 'wrong revision admitted';
-      PERFORM 1 FROM publish_verified_dossier_findings(version,ticket,revision,card,digest,drafts,clock_timestamp());
+      -- A reviewed card skips the normal Atlas publisher entirely.
+      IF NOT (i IN (13,14) AND revision=2) THEN
+        PERFORM 1 FROM publish_verified_dossier_findings(version,ticket,revision,card,digest,drafts,clock_timestamp());
+      END IF;
       ASSERT (SELECT cardinality(paired_publications)=2 FROM dossier_publication_jobs WHERE version_id=version),
         'independent publication adopted';
-      IF i=12 AND revision=2 THEN
+      -- Reject the second finding either before correction or while the pair is withdrawn.
+      -- In the latter case decide_atlas_publications leaves the withdrawn row untouched.
+      IF (i=13 AND revision=1) OR (i=14 AND revision=2) THEN
+        INSERT INTO atlas_card_decisions(card_number,item_kind,item_number,decision,card_sha256,owner_reason,decided_at)
+          VALUES (card,'finding',2,'rejected',digest,'Synthetic rejection',clock_timestamp());
+        PERFORM 1 FROM decide_atlas_publications(card,2,'rejected',NULL,clock_timestamp());
+      END IF;
+      IF i IN (13,14) AND revision=1 THEN
+        SELECT publication_number INTO STRICT original_p FROM atlas_publications WHERE card_number=card AND finding_number=1;
+      ELSIF i IN (13,14) THEN
+        ASSERT NOT finish_dossier_publication_job(version,gen_random_uuid(),'card_reviewed'), 'stale finish accepted';
+        ASSERT EXISTS (SELECT 1 FROM atlas_publications p JOIN dossier_publication_jobs j
+          ON p.dossier_withdrawal_marker=j.pair_token WHERE j.version_id=version AND p.publication_number=original_p
+          AND p.state='withdrawn'), 'pair restored before verified finish';
+        ASSERT finish_dossier_publication_job(version,ticket,'card_reviewed'), 'reviewed correction not acknowledged';
+        ASSERT EXISTS (SELECT 1 FROM atlas_publications WHERE publication_number=original_p AND state='unreviewed'
+          AND published_json=drafts->0->'published' AND dossier_withdrawal_marker IS NULL AND withdrawn_because IS NULL),
+          'REVIEWED_CORRECTION_LOST_UNDECIDED_FINDING';
+        ASSERT (SELECT state=CASE WHEN i=13 THEN 'rejected' ELSE 'withdrawn' END FROM atlas_publications
+          WHERE card_number=card AND finding_number=2), 'reviewed correction overrode a rejection';
+        ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
+          'reviewed correction changed independent finding';
+      ELSIF i=12 AND revision=2 THEN
         ASSERT (SELECT count(*)=2 FROM atlas_publications WHERE card_number=card AND state='withdrawn'),
           'SHOW_REVIVED_MODERATED_PAIR';
         ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
@@ -276,7 +305,7 @@ BEGIN
           'verified correction did not restore its finding';
       END IF;
     END LOOP;
-    IF i=12 THEN CONTINUE; END IF;
+    IF i IN (12,13,14) THEN CONTINUE; END IF;
     ASSERT (SELECT state='withdrawn' FROM atlas_publications WHERE card_number=card AND finding_number=2),
       'independent moderation was overridden';
     IF i=0 THEN
