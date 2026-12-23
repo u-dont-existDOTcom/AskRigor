@@ -1726,6 +1726,9 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const separate = await publisher.publishOwn(await copy(ownKey, explicitOnly), digest(savedPayloads.get(explicitOnly)));
     assert(separate.outcome === "published" && separate.state === "shown", "EXPLICIT_SHOWN_MISSING");
     const separateBefore = await review.inspect(separate.publicNumber);
+    const explicitJob = () => admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_publication_jobs WHERE version_id = $1`,
+      [explicitOnly]);
+    assert((await explicitJob()).rowCount === 1, "EXPLICIT_JOB_MISSING_BEFORE_WITHDRAWAL");
     // In the other order, an accepted explicit version loses its page to a newer automatic one.
     const older = await probe("explicit-first", undefined, ownKey);
     const firstExplicit = await publisher.publishOwn(await copy(ownKey, older), digest(savedPayloads.get(older)));
@@ -1748,6 +1751,7 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       (await review.inspect(autoOwner.publicNumber))[0]?.dossierNumber === null &&
       (await pages.listShown({ publicNumbers: [autoOwner.publicNumber], limit: 1 }))[0]?.accepted === true,
       "ACCEPTED_OWNER_WITHDRAWAL_WRONG");
+    assert((await explicitJob()).rowCount === 0, "EXPLICIT_JOB_SURVIVED_WITHDRAWAL");
     const afterReplacement = await review.inspect(replacedNumber);
     assert(afterReplacement.some(v => v.versionNumber === 1 && v.accepted && v.state === "superseded" &&
       v.dossierNumber !== null && v.payload !== null) &&

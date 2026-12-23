@@ -1885,13 +1885,23 @@ new qualifying research can appear without a save request, including routine res
 and findings of no effect. It stays unreviewed until a separate review.
 
 Removing a designation with an active owner grant withdraws that permission. It erases
-unaccepted automatic copies, including held ones, and withdraws their paired findings.
+unaccepted automatic copies, including held ones.
+
 Withdrawal leaves the status and private version link of an explicitly published
 dossier copy unchanged. Check both orders under one public number. A held explicit
 revision stays held when the earlier automatic copy is removed. If an unaccepted
 automatic revision replaced an accepted explicit copy, removing that revision
 leaves no public page or visible history. The accepted copy stays superseded.
-Withdrawal never republishes an older version. Accepted automatic
+Withdrawal never republishes an older version.
+
+Check the paired findings separately. Withdrawal by an eligible account removes
+all its publication jobs, including jobs for explicitly published versions.
+Unreviewed or held paired findings are withdrawn unless they have a separate
+owner decision or were shown by owner action. An accepted finding keeps its
+own decision. A pending card can no longer be linked by the cancelled job.
+The dossier can therefore remain visible after its paired findings disappear.
+
+Accepted automatic
 copies can stay public without their private version links. Verify the pages and links before
 and after removal. Reinstating the designation does not restore erased copies.
 
