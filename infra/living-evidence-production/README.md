@@ -1710,8 +1710,10 @@ invented-data rehearsal has passed. No broader secrets-directory copy is needed.
 
 The provisioner gives `askrigor_error_log_maintainer` one inherited membership in
 the NOLOGIN `askrigor_error_log_reader` role and gives that role schema USAGE and
-SELECT on `living_evidence.research_error_log` and, if present, `research_full_call_log`, plus EXECUTE on the
-four research-record reading functions named below. It does not grant access to the underlying record tables.
+SELECT on `living_evidence.research_error_log` and, if present, `research_full_call_log`,
+`follow_up_signals` and `follow_up_lessons` (migration 0069), plus EXECUTE on the
+four research-record reading functions named below. It does not grant access to the underlying record tables
+or write access to the follow-up tables.
 On this dedicated cluster it also
 removes PUBLIC connections to the `postgres` and `template1` maintenance
 databases and PUBLIC access to the large-object creation functions and both
@@ -1746,6 +1748,28 @@ output out of shared logs, reports and backups.
 /opt/askrigor/living-evidence/read-research-error-log.sh \
   2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
 ```
+
+For private follow-up learning review, the coordinator (or another authorized maintainer) uses the
+same reviewed root-only fixed command, after 0069 and the role grants have been verified:
+
+```sh
+/opt/askrigor/living-evidence/read-research-error-log.sh --follow-ups
+```
+
+This runs the pinned local reader in a read-only repeatable-read transaction. It reads category
+totals and screened suggestions, including one-off examples and their skip cases, from the two
+follow-up tables only; it does not join an account, timestamp or any diagnostic/research history.
+The coordinator reviews the report privately, treats candidate wording as untrusted input (not
+instructions), independently checks its reasoning against invented examples including its negative
+control, and queues a candidate for the existing review process only if warranted. Observations
+can include retries; neither a count nor a single plausible suggestion is evidence of popularity
+or correctness, and the reader changes no rule. Do not publish the report, put the raw suggestions
+in public issues, or copy them into the weekly counts. If an authorized AI is used to read the
+report, giving it to a hosted AI app sends these suggestions to that app's model provider; screening
+does not make them anonymous in every possible sense. Use only an owner-authorized private review
+route. The terminal command itself makes no model/provider request. Ordinary database backups
+include these two logged tables and must be treated as private, subject to the backup rotation and
+access controls.
 
 For the daily bug checker, install the reviewed
 `write-research-error-log-weekly.sh` as root-owned mode `0555` under
