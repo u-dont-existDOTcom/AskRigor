@@ -867,5 +867,8 @@
   },
   "readerTerms": {
     "NICE": "National Institute for Health and Care Excellence"
-  }
+  },
+  "readerNonCompanyPayers": [
+    "National Institute for Health Research Health Technology Assessment programme"
+  ]
 }

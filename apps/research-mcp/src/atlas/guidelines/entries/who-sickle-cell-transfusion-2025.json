@@ -994,5 +994,8 @@
     "UNDP": "United Nations Development Programme",
     "UNFPA": "United Nations Population Fund",
     "UNICEF": "United Nations Children’s Fund"
-  }
+  },
+  "readerNonCompanyPayers": [
+    "National Institute for Health and Care Research"
+  ]
 }

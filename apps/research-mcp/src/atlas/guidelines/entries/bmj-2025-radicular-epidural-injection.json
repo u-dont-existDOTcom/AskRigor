@@ -1116,5 +1116,8 @@
   "readerTerms": {
     "BMJ": "medical journal",
     "MAGIC": "nonprofit research programme"
-  }
+  },
+  "readerNonCompanyPayers": [
+    "AHRQ funded the trial"
+  ]
 }

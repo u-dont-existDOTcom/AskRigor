@@ -375,3 +375,27 @@ it("review 2: dates of records and decisions are distinguished, without changing
   expect(aml.people[6]!.ties.slice(13,16).map(t=>t.missingDate)).toEqual(["link date","link date","link date"]);
   expect(aml.people[17]!.ties[7]!.missingDate).toBe("decision date");
 });
+
+import { readerPayerKey, readerPayerName, readerRowCompanies } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("review 3: companies have named categories and canonical display names across all rows",()=>{
+  expect(readerPayerKey("ABBVIE INC.")).toBe(readerPayerKey("AbbVie"));
+  expect(readerPayerKey("Daiichi-Sankyo")).toBe(readerPayerKey("Daiichi Sankyo"));
+  for(const e of readGuidelines()){
+    const table=readerTable(e,derive(e,e.checked).step);
+    const displayed=new Map<string,string>();
+    for(const row of table){
+      expect(row.companyText).not.toMatch(/\b\d+ others?\b|others unspecified|1 more related companies/u);
+      const companies=readerRowCompanies(e,row.rows);
+      expect(row.relatedCompanies).toEqual(companies.related);
+      for(const name of companies.related.slice(0,5))expect(row.companyText).toContain(name);
+      for(const name of [...companies.related,...companies.unrelated,...companies.unknown,...companies.nonCompany]){
+        const key=readerPayerKey(name);
+        if(displayed.has(key))expect(name).toBe(displayed.get(key));
+        displayed.set(key,name);
+      }
+    }
+    for(const group of e.readerPayerNames??[])for(const alias of group.aliases)expect(readerPayerName(e,alias)).toBe(group.name);
+    if(e.slug==="ash-aml-treatment-duration-2026")expect(table.find(r=>r.rows.some(({p,t})=>p===e.people[19]&&t===p.ties[1]))?.companyText).toContain("Johnson & Johnson");
+    if(e.slug==="uspstf-osteoporosis-age-65-2025")expect(table.find(r=>r.letter==="C")?.companyText).toBe("2 companies, unrelated recorded products");
+  }
+});

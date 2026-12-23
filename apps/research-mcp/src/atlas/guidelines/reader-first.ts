@@ -270,6 +270,35 @@ export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?:
 const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
 export type ReaderTableRow = {letter:string;key:string;rows:LinkRow[];members:number;kind:string;source:string;timing:string;companyText:string;relatedCompanies:string[];otherNames:string[];outcome:ReturnType<typeof linkOutcome>;refs:string[]};
 const rowLetter=(index:number):string=>index<26?String.fromCharCode(65+index):rowLetter(Math.floor(index/26)-1)+rowLetter(index%26);
+// A recorded product/relationship is not proof that the entire company has
+// no related products. Display the relationship actually checked, not a broader claim.
+export const readerPayerKey=(name:string)=>name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()
+  .replace(/(?:\s+(?:incorporated|inc|corp(?:oration)?|llc|l l c|ltd|limited|plc|lp|llp|gmbh|ag|sa|s a|co|company))+$/u,"").replace(/ /gu,"");
+export const readerPayerName=(e:GuidelineEntry,name:string)=>
+  e.readerPayerNames?.find(g=>g.name===name||g.aliases.includes(name))?.name??name;
+export function readerRowCompanies(e:GuidelineEntry,rows:LinkRow[]) {
+  type Status="related"|"unrelated"|"unknown"|"nonCompany";
+  const names=new Map<string,{name:string;status:Status}>();
+  let unnamed=0,additional=false;
+  for(const {t} of rows){
+    const raw=t.namedCompanies??t.companyProductChecks?.map(c=>c.company)??[t.payer];
+    if(t.payer.includes("among others"))additional=true;
+    for(const n of raw){
+      if(/(?:not (?:named|stated|classified|identified)|unnamed|no (?:company specified|payer identified)|listed in evidence review|institutions organizing|IMPACT study|university spinoff)/iu.test(n)){unnamed++;continue}
+      const name=readerPayerName(e,n),key=readerPayerKey(name);
+      const check=t.companyProductChecks?.find(c=>c.company===n)?.status;
+      const related=t.relatedProductCompanies?.includes(n)||check==="yes"||
+        t.ownership?.relationship==="same"&&t.ownership.healthCompany==="yes"||
+        !t.relatedProductCompanies&&!t.companyProductChecks&&t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes";
+      const status:Status=e.readerNonCompanyPayers?.includes(n)||e.readerNonCompanyPayers?.includes(name)?"nonCompany":
+        related?"related":check==="no"||t.ownership?.relationship==="different"||t.inField==="no"&&t.industryPayer!=="unknown"?"unrelated":"unknown";
+      const rank:Record<Status,number>={unknown:0,unrelated:1,related:2,nonCompany:3};
+      const prev=names.get(key);if(!prev||rank[status]>rank[prev.status])names.set(key,{name,status});
+    }
+  }
+  const of=(status:Status)=>[...names.values()].filter(n=>n.status===status).map(n=>n.name);
+  return {related:of("related"),unrelated:of("unrelated"),unknown:of("unknown"),nonCompany:of("nonCompany"),unnamed,additional};
+}
 export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
   const groups=new Map<string, {rows:LinkRow[];outcome:ReturnType<typeof linkOutcome>;source:string}>();
   for(const r of links(e)){
@@ -280,17 +309,17 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
   }
   return [...groups].map(([key,g],i)=>{
     const distinct=(values:string[])=>[...new Set(values)];
-    const relatedCompanies=distinct(g.rows.flatMap(({t})=>t.relatedProductCompanies??
-      (t.companyProductChecks?.filter(c=>c.status==="yes").map(c=>c.company) ??
-      (t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[t.payer]:[]))));
-    const names=distinct(g.rows.flatMap(({t})=>t.namedCompanies??t.companyProductChecks?.map(c=>c.company)??[t.payer]));
-    const otherNames=names.filter(n=>!relatedCompanies.includes(n));
+    const companies=readerRowCompanies(e,g.rows);
     const undated=g.rows.filter(({t})=>t.declarationTiming?.undated===true).length;
     const timing=undated===g.rows.length?"undated":undated?"some undated":g.outcome.reason.startsWith("date")?"timing unresolved":"timing stated";
-    const showNames=relatedCompanies.slice(0,5).join("; ");
+    const relatedCompanies=companies.related, otherNames=[...companies.unrelated,...companies.unknown,...companies.nonCompany];
     const remaining=relatedCompanies.length-5;
-    const companyText=[showNames,...(remaining>0?[remaining+" more related companies"]:[]),
-      ...(otherNames.length?[otherNames.length+" other"+(otherNames.length===1?"":"s")]:[]),...(g.rows.some(({t})=>t.payer.includes("among others"))?["others unspecified"]:[])].filter(Boolean).join("; ")||"No company named";
+    const companyText=[relatedCompanies.slice(0,5).join("; "),...(remaining>0?[count(remaining,"more related company","more related companies")]:[]),
+      ...(companies.unrelated.length?[count(companies.unrelated.length,"company","companies")+", unrelated recorded "+(g.rows.every(({t})=>t.kind==="personal")?"products":"links")]:[]),
+      ...(companies.unknown.length?[count(companies.unknown.length,"payer","payers")+", product unknown"]:[]),
+      ...(companies.nonCompany.length?[count(companies.nonCompany.length,"non-company payer")]:[]),
+      ...(companies.unnamed?[count(companies.unnamed,"record")+" without named payer"]:[]),
+      ...(companies.additional?["additional payers unnamed"]:[])].filter(Boolean).join("; ")||"No company named";
     const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"personal payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, direction unestablished",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
     const refs=distinct(g.rows.flatMap(({t})=>[...t.refs,...(t.companyProductChecks??[]).flatMap(c=>c.refs)]));
     return {letter:rowLetter(i),key,rows:g.rows,members:members(g.rows).length,kind:list(kinds),source:({ "Individual interest form":"Individual form","Published summary of interests":"Published summary","Public register":"Register","Other public record":"Other public record" } as Record<string,string>)[g.source]??g.source,timing,companyText,relatedCompanies,otherNames,outcome:g.outcome,refs};

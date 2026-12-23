@@ -3355,6 +3355,8 @@
         {
           "kind": "personal",
           "payer": "BMS/Celgene",
+          "namedCompanies": ["BMS", "Celgene"],
+          "relatedProductCompanies": ["Celgene"],
           "purpose": "Advisory Board; the FDA label identifies a Celgene azacitidine maintenance product after intensive induction.",
           "dates": "1/23; Updated end date in Section 4 to 12/24",
           "inField": "yes",
@@ -5362,6 +5364,8 @@
         {
           "kind": "personal",
           "payer": "Limbic Digital Media (with funding by Pfizer)",
+          "namedCompanies": ["Limbic Digital Media", "Pfizer"],
+          "relatedProductCompanies": ["Pfizer"],
           "purpose": "Podcast for management of AML",
           "dates": "3 Oct 2023",
           "inField": "yes",
@@ -11496,5 +11500,143 @@
     "AML": "acute myeloid leukemia",
     "HMA": "hypomethylating drug",
     "LDAC": "low-dose cytarabine"
-  }
+  },
+  "readerPayerNames": [
+    {
+      "name": "Novartis",
+      "aliases": [
+        "Novartis*"
+      ]
+    },
+    {
+      "name": "Secura Bio",
+      "aliases": [
+        "Secura Bio, Inc."
+      ]
+    },
+    {
+      "name": "Incyte",
+      "aliases": [
+        "Incyte Corporation"
+      ]
+    },
+    {
+      "name": "Novartis Pharmaceuticals Corporation",
+      "aliases": [
+        "NOVARTIS PHARMACEUTICALS CORPORATION"
+      ]
+    },
+    {
+      "name": "Celgene",
+      "aliases": [
+        "Celgene Corporation"
+      ]
+    },
+    {
+      "name": "Stemline Therapeutics",
+      "aliases": [
+        "Stemline Therapeutics Inc."
+      ]
+    },
+    {
+      "name": "Daiichi Sankyo",
+      "aliases": [
+        "Daiichi Sankyo Inc.",
+        "Daiichi-Sankyo"
+      ]
+    },
+    {
+      "name": "Geron",
+      "aliases": [
+        "Geron Corporation"
+      ]
+    },
+    {
+      "name": "AstraZeneca",
+      "aliases": [
+        "Astra Zeneca"
+      ]
+    },
+    {
+      "name": "AbbVie",
+      "aliases": [
+        "ABBVIE INC.",
+        "AbbVie Inc.",
+        "Abbvie"
+      ]
+    },
+    {
+      "name": "Genentech",
+      "aliases": [
+        "Genentech, Inc."
+      ]
+    },
+    {
+      "name": "Servier Pharmaceuticals",
+      "aliases": [
+        "SERVIER PHARMACEUTICALS LLC",
+        "Servier Pharmaceuticals LLC"
+      ]
+    },
+    {
+      "name": "Pharmacyclics LLC, An AbbVie Company",
+      "aliases": [
+        "Pharmacyclics LLC, an AbbVie Company"
+      ]
+    },
+    {
+      "name": "Pfizer",
+      "aliases": [
+        "PFIZER INC."
+      ]
+    },
+    {
+      "name": "Amgen",
+      "aliases": [
+        "AMGEN",
+        "Amgen Inc."
+      ]
+    },
+    {
+      "name": "Jazz Pharmaceuticals Inc.",
+      "aliases": [
+        "JAZZ PHARMACEUTICALS INC."
+      ]
+    },
+    {
+      "name": "CTI biopharma",
+      "aliases": [
+        "CTI BioPharma Corp."
+      ]
+    },
+    {
+      "name": "Blueprint Medicines",
+      "aliases": [
+        "Blueprint Medicines Corporation",
+        "Blueprint medicines"
+      ]
+    },
+    {
+      "name": "Kite Pharma",
+      "aliases": [
+        "Kite Pharma, Inc."
+      ]
+    },
+    {
+      "name": "Johnson & Johnson",
+      "aliases": [
+        "JNJ Inc.",
+        "J&J"
+      ]
+    },
+    {
+      "name": "Bristol Myers Squibb",
+      "aliases": [
+        "BMS"
+      ]
+    }
+  ],
+  "readerNonCompanyPayers": [
+    "Binaytara Foundation"
+  ]
 }

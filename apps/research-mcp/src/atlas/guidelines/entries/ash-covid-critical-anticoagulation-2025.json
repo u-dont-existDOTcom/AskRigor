@@ -7359,5 +7359,45 @@
     "IMPACT": "trial of blood thinning in critically ill patients",
     "VTE": "blood clot in a vein",
     "TTP": "thrombotic thrombocytopenic purpura"
-  }
+  },
+  "readerPayerNames": [
+    {
+      "name": "Novo Nordisk",
+      "aliases": [
+        "Novo Nordisk Inc"
+      ]
+    },
+    {
+      "name": "Pfizer",
+      "aliases": [
+        "PFIZER INC."
+      ]
+    },
+    {
+      "name": "Genentech",
+      "aliases": [
+        "Genentech, Inc."
+      ]
+    },
+    {
+      "name": "Bayer HealthCare Pharmaceuticals",
+      "aliases": [
+        "Bayer HealthCare Pharmaceuticals Inc."
+      ]
+    },
+    {
+      "name": "Amgen Inc",
+      "aliases": [
+        "Amgen Inc."
+      ]
+    }
+  ],
+  "readerNonCompanyPayers": [
+    "Anticoagulation Forum",
+    "HOPA",
+    "Dutch internist society",
+    "Yale New Haven Health System",
+    "Washington University in St. Louis",
+    "Thrombosis Canada"
+  ]
 }
