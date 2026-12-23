@@ -526,6 +526,38 @@ describe("Atlas record citations through private save, owner review and promotio
     expect(html).toContain("Passage found on the page AskRigor read.");
     expect(html).toContain("Receipt SHA-256");
   });
+
+  it("renders all three record evidence states, digest labels and escaped passage text on a public page", async () => {
+    const { h, save, inspect, accept } = recordFixture();
+    await save();
+    await accept((await inspect()).structured.card.cardSha256);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const [row] = await h.publications!.inspect({});
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    const model = (await loadAtlasFinding(pages, row!.publicationNumber))!;
+    const found = model.finding.recordCitations![0]!;
+    if (found.evidence.passage !== "found") throw new Error("Expected a matched record");
+    const receipt = found.evidence.receipt;
+    // Exercise the renderer's independent escaping seam even for a string that the earlier privacy screen rejects.
+    const html = renderAtlasFinding({ ...model, finding: { ...model.finding, recordCitations: [
+      found,
+      { ...found, identifier: "Missing register", passage: "An invented <script> & quotation.",
+        evidence: { passage: "not_found", receipt } },
+      { ...found, identifier: "Unread register", evidence: { passage: "unread" } },
+    ] } });
+    const section = html.split('<section aria-labelledby="record-citations">')[1]!.split("</section>")[0]!;
+    expect(section).toContain("Reports, books and archival records");
+    expect(section).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
+    expect(section).toContain("AskRigor did not find a whole-sentence match on the page it read.");
+    expect(section).toContain("AskRigor could not read this source.");
+    expect(section.match(/Issuer and record identity unverified\./gu)).toHaveLength(3);
+    expect(section.match(/<summary>Read receipt<\/summary>/gu)).toHaveLength(2);
+    for (const digest of [receipt.receipt_sha256, receipt.page_digest, receipt.text_digest]) {
+      expect(section.split(digest)).toHaveLength(3);
+    }
+    expect(section).toContain("An invented &lt;script&gt; &amp; quotation.");
+    expect(section).not.toContain("<script>");
+  });
 });
 
 async function inspected(h: Harness, card: string, finding: number): Promise<string> {
