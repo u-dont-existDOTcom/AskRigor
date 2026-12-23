@@ -300,7 +300,7 @@ describe("the words and payment lists readers see", () => {
       const members = [...page.matchAll(/<details><summary>([^<]*Invented [^<]+)<\/summary>([\s\S]*?)(?=<details><summary>Invented |<\/section>|### Who paid|$)/gu)];
       const first = members.find(m => m[1]!.includes(e.people[0]!.name))!;
       const other = members.find(m => m[1]!.includes(e.people[1]!.name))!;
-      expect(first[1]).toContain("4 payment records listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) · 1 record with amount unknown");
+      expect(first[1]).toContain("4 payment records listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) total of 2 records · 1 record with amount unknown");
       expect(first[1]).toContain(escapeHtml(memberDeclaration(e, e.people[0]!).text));
       expect(first[2]).toContain("Unnamed amount company");
       expect(first[2]).toContain("Amount unknown");
@@ -523,9 +523,11 @@ describe("the words and payment lists readers see", () => {
     const dates = "Director since September 2021; dates of funding absent.";
     const years = "The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of funding to the institute or check all payments for each person.";
     expect(memberView(e, p, v.step).lines.some(l => l.text.includes(dates))).toBe(true);
-    expect(v.sections.flatMap(s => s.lines).some(l => l.text.endsWith(years))).toBe(true);
+    expect(e.coverage.threeYears.reason).toContain("The older Siemens and GSK roles fall outside April 2022–April 2025.");
+    expect(v.sections.flatMap(s => s.lines).some(l => l.text.endsWith(years))).toBe(false);
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-      for (const sentence of [v.moneyCoverage.text, dates, years]) expect(page).toContain(escapeHtml(sentence));
+      for (const sentence of [v.moneyCoverage.text, dates]) expect(page).toContain(escapeHtml(sentence));
+      expect(page).not.toContain(escapeHtml(years));
       expect(page).not.toContain("The institute received the payments, not the individual.");
       expect(page).not.toContain("dates of payments absent.");
       expect(page).not.toContain("dates of payments to the institute");
@@ -584,7 +586,8 @@ describe("the words and payment lists readers see", () => {
     studyCase.people[0]!.ties[0] = {...studyCase.people[0]!.ties[0]!, kind: "study", inField: "yes"};
     expect(derive(paymentCase, day)).toMatchObject({step: 2, industry: "Yes", mark: false});
     expect(derive(studyCase, day)).toMatchObject({step: 2, ranStudy: "Yes", mark: false});
-    for (const page of [renderGuidelineList([paymentCase, studyCase], new URLSearchParams(), day, new Set()), renderPreviews([paymentCase, studyCase]).get("README.md")!]) {
+    const marked = atStep(5);
+    for (const page of [renderGuidelineList([paymentCase, studyCase, marked], new URLSearchParams(), day, new Set()), renderPreviews([paymentCase, studyCase, marked]).get("README.md")!]) {
       expect(page).toContain("A page is at step 2 only when a member has a direct link, so one of the first two checks cannot be true.");
       expect(page).not.toContain("Step 2 requires a direct member link");
       expect(page).toContain("an assigned step of 3, 4 or 5.");
@@ -634,7 +637,7 @@ describe("the words and payment lists readers see", () => {
   });
 
   it("introduces the mark and the optional rule comparison before presenting their results", () => {
-    const entries = readGuidelines();
+    const entries = [atStep(5), ...readGuidelines()];
     const title = escapeHtml(entries[0]!.title);
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       const mark = "A process and disclosure mark may appear on a recommendation.";
@@ -1086,7 +1089,7 @@ describe("the words and payment lists readers see", () => {
     const e = atStep(2);
     e.people[0]!.ties[0]!.dates = "2025-07-01 USD 1,200.45 (record 8901), 2025-07-02 USD 12.35 (record 8902)";
     e.people[0]!.ties.push({ ...e.people[0]!.ties[0]!, payments: [{ amount: "50", currency: null }] });
-    expect(renderGuideline(e, day, false)).toContain("3 payment records listed · USD 1,212.80 (US Dollar) · 1 record with currency unknown");
+    expect(renderGuideline(e, day, false)).toContain("3 payment records listed · USD 1,212.80 (US Dollar) total of 2 records · 1 record with currency unknown");
     e.people[0]!.ties[0]!.payments = [{ amount: null, currency: "EUR" }, { amount: "0.00", currency: "USD" }];
     expect(renderGuideline(e, day, false)).toContain(
       "3 payment records listed · USD 0.00 (US Dollar) · 1 record with amount unknown (EUR, Euro) · 1 record with currency unknown",
@@ -1154,8 +1157,10 @@ it("omits the totals-and-currencies explanation when there are no addable amount
   const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e)])
     expect(page).not.toContain("Only amounts given are added, separately for each currency.");
-  const paid = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
-  for (const page of [renderGuideline(paid, day, false), renderMarkdown(paid)])
+  const single = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  for (const page of [renderGuideline(single, day, false), renderMarkdown(single)])
+    expect(page).not.toContain("Only amounts given are added, separately for each currency.");
+  for (const page of [renderGuideline(paymentsFixture(), day, false), renderMarkdown(paymentsFixture())])
     expect(page).toContain("Only amounts given are added, separately for each currency.");
 });
 
@@ -1531,4 +1536,33 @@ it("states the actual timing, ownership and maker voting rules where the results
   expect(tieLevel(esge.people[0]!.ties[0]!)).toBe("unknown");
   expect(tieLevel(covid.people[3]!.ties[3]!)).toBe("unknown");
   expect(esge.votingRule!.affectedMembers).toEqual([esge.people[2]!.name, esge.people[6]!.name]);
+});
+
+it("shows fixed explanations only with the records or results that use them, across all entries and filtered lists", () => {
+  const mark = "A process and disclosure mark may appear on a recommendation.";
+  const totals = "Only amounts given are added, separately for each currency.";
+  const practice = "only when the records identify it as a relevant practice link.";
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      expect(page.includes(totals), e.slug).toBe(v.hasPaymentTotals);
+      expect(page.includes(" total of "), e.slug).toBe(v.hasPaymentTotals);
+      expect(page.includes(practice), e.slug).toBe(e.people.some(p => p.ties.some(t => t.kind === "practice")));
+      expect(page, e.slug).not.toContain("separate three-year check");
+      expect(page, e.slug).not.toContain("Payments in the three years before publication —");
+      expect(page, e.slug).toContain("Broadcast and social media are not searched.");
+    }
+    for (const page of [renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      expect(page.includes(mark), e.slug).toBe(v.mark);
+      expect(page).not.toContain("Each page looks at one recommendation.");
+      expect(page).toContain("Use the three years before publication for payments");
+    }
+  }
+  const e = atStep(5);
+  expect(renderGuidelineList([e], new URLSearchParams(), day, new Set())).toContain(mark);
+  expect(renderGuidelineList([e], new URLSearchParams(), day, new Set([e.slug]))).not.toContain(mark);
+  expect(renderGuidelineList([e], new URLSearchParams({ country: "Absent" }), day, new Set())).not.toContain(mark);
+  e.people[0]!.ties.push({...payment, kind:"practice"});
+  expect(renderGuideline(e, day, false)).toContain(practice);
+  expect(renderPreviews([e]).get("README.md")!).toContain(practice);
 });

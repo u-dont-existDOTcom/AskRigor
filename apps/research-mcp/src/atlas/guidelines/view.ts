@@ -47,6 +47,7 @@ function paymentText(p: Payment) {
 const currencyNames = new Intl.DisplayNames("en", { type: "currency" });
 function paymentSummary(rows: Payment[]) {
   const totals = new Map<string, bigint>();
+  const counts = new Map<string, number>();
   const unknownAmounts = new Map<string | null, number>();
   let noCurrency = 0;
   for (const { amount, currency } of rows) {
@@ -58,17 +59,18 @@ function paymentSummary(rows: Payment[]) {
     const [whole, fraction = ""] = amount.split(".");
     const cents = BigInt(whole!) * 100n + BigInt(fraction.padEnd(2, "0"));
     totals.set(currency, (totals.get(currency) ?? 0n) + cents);
+    counts.set(currency, (counts.get(currency) ?? 0) + 1);
   }
   const parts = [`${rows.length} payment record${rows.length === 1 ? "" : "s"} listed`];
   for (const [currency, cents] of [...totals].sort(([a], [b]) => a.localeCompare(b))) {
-    parts.push(`${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})`);
+    parts.push(`${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})${counts.get(currency)! > 1 ? " total of " + counts.get(currency) + " records" : ""}`);
   }
   for (const [currency, count] of unknownAmounts) {
     const unit = currency ? ` (${currency}, ${currencyNames.of(currency)})` : "";
     parts.push(`${count} record${count === 1 ? "" : "s"} with amount unknown${unit}`);
   }
   if (noCurrency) parts.push(`${noCurrency} record${noCurrency === 1 ? "" : "s"} with currency unknown`);
-  return parts.join(" · ");
+  return { text: parts.join(" · "), hasTotals: [...counts.values()].some(n => n > 1) };
 }
 export function sourceLead(e: GuidelineEntry, id: string) {
   const page = e.sources[id]!.page;
@@ -216,10 +218,10 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
   const register = (p.registerYears ?? []).map(year => {
     const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
-    return line(`CMS Open Payments (the US government register of payments from health companies), general payments in ${year}: ${paymentSummary(rows.map(r => r.payment))}.`,
+    return line(`CMS Open Payments (the US government register of payments from health companies), general payments in ${year}: ${paymentSummary(rows.map(r => r.payment)).text}.`,
       rows.flatMap(r => r.refs));
   });
-  const paymentCount = entries.length ? paymentSummary(entries.map(r => r.payment)) : "";
+  const paymentCount = entries.length ? paymentSummary(entries.map(r => r.payment)).text : "";
   const disclosure = memberDeclaration(e, p);
   const name = p.name === "F.A. “Eric” Klok" ? "Frederikus A. Klok (listed as F.A. “Eric” Klok)" : p.name;
   const unknown = p.chair ? unknownDirectTies(p) : [];
@@ -514,7 +516,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
   const coverageLabel = (key: keyof typeof c) => !c[key].complete ? "Evidence incomplete" : key === "roster" ? "Named roster identified" : key === "funders" ? "Funder and role identified" : "Evidence for this coverage check recorded";
   const sections = [
     { title: "Who funded the guideline and what did they control?", lines: e.payers.map(p => line(`${p.name}. ${p.control} Gains directly if the advice is followed: ${words[p.direct]}. Could benefit indirectly if the advice is followed: ${words[p.indirect]}.`, p.refs)) },
-    { title: "What AskRigor was able to check", lines: [...Object.entries(c).filter(([key]) => key !== "money")
+    { title: "What AskRigor was able to check", lines: [...Object.entries(c).filter(([key]) => key !== "money" && key !== "threeYears")
       .map(([key, v]) => line(`${coverageNames[key as keyof typeof c]} — ${coverageLabel(key as keyof typeof c)}. ${key === "study" && e.slug === "nice-falls-risk-prediction-2025" ? studyCoverage.text : fundingWords(e, v.reason)}`, v.refs))] },
     { title: "Earlier advice and other links", lines: [line(`${e.issuer} — ${e.issuerEarlierDirection ? "earlier recommendation, " + e.issuerEarlierDirection + " direction" : e.issuerPrior.status === "yes" ? "earlier recommendation recorded; direction not established" : "earlier advice established: " + words[e.issuerPrior.status]}. ${e.issuerPrior.reason}`, e.issuerPrior.refs), ...e.widerNotes.map(note =>
       e.slug === "bmj-2025-colonoscopy-polyp-detection" && note.refs.includes("registry-byline")
@@ -534,7 +536,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     reportingPeriod: line("Reporting years for this recommendation: " + e.period, [...c.money.refs, ...c.threeYears.refs]),
     decisionAssumption,
     ...stepEvidence(e, result.step), possibleHigherStep: result.openSteps.length ? line("The gaps leave open worse " + (result.openSteps.length === 1 ? "step " : "steps ") + result.openSteps.join(", ") + ".", (e.recordGaps ?? []).flatMap(g => g.refs)) : undefined, sections,
-    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentAmounts: e.people.some(p => p.ties.some(t => payments(t).some(row => row.amount !== null && row.currency !== null))),
+    moneyCoverage: line(coverageText + (e.slug === "who-meningitis-gram-stain-2025" ? " " + fundingWords(e, c.money.reason) : ""), c.money.refs), hasPayments: e.people.some(p => p.registerYears?.length || p.ties.some(t => payments(t).length)), hasPaymentTotals: e.people.some(p => paymentSummary(p.ties.flatMap(payments)).hasTotals),
     dates: datesInWords(`Checked by AskRigor on ${e.checked}. Next check by ${e.recheckBy}.`),
     details: datesInWords(`${e.issuer} · ${e.edition} · Published ${e.publicationDate} · ${e.country} · ${end(e.language)} Last search for studies: ${end(e.lastSearch)}`),
     applicability: plainContext[e.slug] ?? `Who the advice covers: ${end(e.population)} How strongly the panel advises it: ${end(e.strength)} How sure the panel is of the evidence: ${end(e.certainty)}` };
@@ -563,6 +565,9 @@ export function markListNote(views: readonly { mark: boolean }[]) {
 }
 export const COMPARISON_NOTE = "This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations with no assigned step or an unanswered payment or study-role check under either rule. In the row about other personal interests it also counts recommendations where evidence for those interests is incomplete. It does not count all recommendations with incomplete records.";
 export const COMPARISON_COLUMNS = ["Rule changed", "Mark changes", "Step changes", "Mark, step or both change", "Unresolved step or link evidence under either rule"];
+export function markExplanation(views: readonly { mark: boolean }[]) {
+  return views.some(v => v.mark) ? MARK_RULE : markListNote(views);
+}
 export function comparisons(entries: readonly GuidelineEntry[]) {
   return [
     sensitivity(entries, "threeYears", "Use the three years before publication for payments"),

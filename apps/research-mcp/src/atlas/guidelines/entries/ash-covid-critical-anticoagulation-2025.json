@@ -2315,7 +2315,7 @@
       ]
     }
   },
-  "period": "The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021. The separate three-year check covers 25 March 2022 to 25 March 2025.",
+  "period": "The May 2021 forms ask about ties at the time of declaration and in the previous 24 months. They also ask for updates while people serve. For recommendation 1a, the cutoff is 7 April 2021.",
   "coverage": {
     "roster": {
       "complete": true,
@@ -2366,7 +2366,7 @@
     },
     "threeYears": {
       "complete": false,
-      "reason": "The panel kept updating its forms for longer than three years. Some payments fall within these three years. AskRigor could not check the whole period.",
+      "reason": "The separate three-year check covers 25 March 2022 to 25 March 2025. The panel kept updating its forms for longer than three years. Some payments fall within these three years. AskRigor could not check the whole period.",
       "refs": [
         "form-16-307-5"
       ]

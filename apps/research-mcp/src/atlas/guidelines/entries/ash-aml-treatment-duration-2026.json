@@ -3264,7 +3264,7 @@
       ]
     }
   },
-  "period": "Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments. The separate three-year check runs from 24 March 2023 to publication on 24 March 2026.",
+  "period": "Each form asked about current ties and the previous 24 months. AskRigor included additions dated up to the November 2024 decision on recommendation 6. Later updates are shown separately and may describe earlier payments.",
   "coverage": {
     "roster": {
       "complete": true,
@@ -3296,7 +3296,7 @@
     },
     "threeYears": {
       "complete": false,
-      "reason": "Some records give dates. AskRigor could not check every member and payer for all three years.",
+      "reason": "The separate three-year check runs from 24 March 2023 to publication on 24 March 2026. Some records give dates. AskRigor could not check every member and payer for all three years.",
       "refs": [
         "direct-end",
         "cms-garcia"

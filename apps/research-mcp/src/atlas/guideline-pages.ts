@@ -4,8 +4,8 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, METHOD_NOTE } from "./guidelines/reader-copy.js";
-import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
+import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markExplanation, OVERDUE, PAGE_LIST, pathOf, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
@@ -105,7 +105,7 @@ export function recordSections(e: GuidelineEntry, v: View) {
   return [
     { title: "About this recommendation", body: html`<p>${v.details}</p><p>${v.applicability}</p><p>${v.dates} ${v.overdue ? OVERDUE : ""}</p><p><a href="${e.url}">Original guideline</a></p>` },
     { title: e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
-${v.hasPayments ? html`<p>${PAYMENT_RECORD_NOTE}</p>` : ""}${v.hasPaymentAmounts ? html`<p>${TOTALS_NOTE}</p>` : ""}${sharedRecord}${members.length ? members.map(m => {
+${v.hasPayments ? html`<p>${PAYMENT_RECORD_NOTE}</p>` : ""}${v.hasPaymentTotals ? html`<p>${TOTALS_NOTE}</p>` : ""}${sharedRecord}${members.length ? members.map(m => {
       const grouped = groups.get(participationKey(m))!.length > 1;
       return html`<details><summary>${m.summary}</summary><ul>${grouped ? item(e, {text: "See the shared participation record above.", refs: m.person.refs}) : ""}${m.lines.slice(grouped ? 2 : 0).map(l => item(e, l))}</ul></details>`;
     }) : html`<p>${EMPTY_SECTION}</p>`}` },
@@ -124,7 +124,7 @@ export function readerSections(e: GuidelineEntry, v: View) {
   return [
     { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
-    { title: "What did AskRigor check?", body: html`<p>${aboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${METHOD_NOTE}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
+    { title: "What did AskRigor check?", body: html`<p>${aboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${methodNote([e])}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
     { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
     { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
@@ -139,8 +139,8 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
   reopened: ReadonlySet<string> | undefined) {
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
   const rows = filtered.map(e => ({ e, v: guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable") }));
-  const markNotice = markListNote(rows.map(r => r.v));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${METHOD_NOTE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO} ${ownershipRuleCopy()}</p>${scale()}
+  const markNotice = markExplanation(rows.map(r => r.v));
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(filtered)}</p>${markNotice ? html`<p>${markNotice}</p>` : ""}<h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO} ${ownershipRuleCopy()}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
