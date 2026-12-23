@@ -8,7 +8,7 @@ import { readerTitle } from "../apps/research-mcp/src/atlas/guidelines/reader-fi
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, markExplanation, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
 import { listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE_INTRO, SCALE_TITLE, methodNote } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
-import { GUIDELINE_CSS, guidelineSources, readerSections, recordSections, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { GUIDELINE_CSS, readerFirstSections, moreDetail, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 
 import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";
 
@@ -23,17 +23,8 @@ const link = (s: string, url: string) => `[${md(s)}](<${url.replaceAll(">", "%3E
 export function renderMarkdown(e: GuidelineEntry) {
   const v = guidelineView(e, e.checked);
   const blocks = ["# " + md(readerTitle(e))];
-  for (const s of readerSections(e, v)) {
-    blocks.push("## " + s.title);
-    if (s.title === "What the guideline says" && e.wording) {
-      blocks.push(md(v.advice), "> " + literal(e.wording).replaceAll("\n", "\n> "));
-      if (v.gloss) blocks.push(md(v.gloss));
-      blocks.push(guidelineSources(e, e.recommendationRefs).value);
-      if (e.translation) blocks.push(md("Translation by " + e.translation.by + ": " + e.translation.text));
-    } else blocks.push(s.body.value);
-  }
-  blocks.push("## The full record");
-  for (const s of recordSections(e, v)) blocks.push("### " + s.title, s.body.value);
+  for (const s of readerFirstSections(e,v)) blocks.push("## " + s.title,s.body.value);
+  blocks.push(moreDetail(e,v).value);
   return blocks.join("\n\n").trimEnd() + "\n";
 }
 

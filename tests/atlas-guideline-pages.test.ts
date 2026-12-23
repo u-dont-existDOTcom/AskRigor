@@ -430,16 +430,16 @@ describe("the words and payment lists readers see", () => {
   });
 
   it("puts the reader’s questions in order and matches every count to its twelve lines", () => {
-    const headings = (n: number) => ["What the guideline says", "What did AskRigor check?", "Links the records show", "What could not be checked",
-      SCALE_TITLE, stepHeading(n), "12 checks on how the advice was made", "The full record"];
+    const headings = ["In short", "What the guideline says", "What AskRigor checked", "What the records show", "What could not be checked", "What this means", "The 12 checks"];
     const exception = fixture();
     exception.checks.currency = { status: "Does not apply", reason: "Explained exception.", refs: ["record"] };
     for (const e of [...readGuidelines(), exception]) {
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const offsets = headings(derive(e, day).step).map(h => page.indexOf(page.includes("<html") ? `<h2>${h}</h2>` : `## ${h}\n`));
+        const offsets = headings.map(h => page.indexOf(page.includes("<html") ? `<h2>${h}</h2>` : `## ${h}\n`));
         expect(offsets[0]).toBeGreaterThan(-1);
         expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
-        const area = page.slice(offsets[6], offsets[7]);
+        expect(page.indexOf("<summary>More detail</summary>")).toBeGreaterThan(offsets[6]!);
+        const area = page.slice(page.indexOf("12 checks on how the advice was made"), page.indexOf("The full record"));
         const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> — <em>([^<]+)<\/em> ([^<]+)/gu)];
         expect(rows).toHaveLength(12);
         expect(new Set(rows.map(row => row[2])).size).toBe(12);
@@ -504,7 +504,7 @@ describe("the words and payment lists readers see", () => {
     const before = structuredClone(e); before.people.find(p => p.name === "David Chelmow")!.ties[0]!.inField = "unknown";
     expect(derive(before, day)).toMatchObject({ step: 0, industry: "Can't tell", ranStudy: "Can't tell", mark: false });
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-      const top = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked"));
+      const top = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked", page.indexOf("Links the records show")));
       expect(page).toContain("2021 ACOG guideline");
       expect(page).toContain("age 65");
       expect(top).toContain("US National Institute on Aging");
@@ -540,9 +540,9 @@ describe("the words and payment lists readers see", () => {
     for (const e of entries) {
       const step = derive(e, day).step;
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const scale = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step)));
+        const scale = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)));
         expect(scale).toContain(escapeHtml(guidelineView(e, day).decisionAssumption));
-        const why = page.slice(page.indexOf(stepHeading(step)), page.indexOf("12 checks on how the advice was made"));
+        const why = page.slice(page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)), page.indexOf("12 checks on how the advice was made"));
         expect(why).toContain("A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.");
         if (step === 0) {
           expect(why).toContain("AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.");
@@ -677,7 +677,7 @@ describe("the words and payment lists readers see", () => {
     for (const e of [...readGuidelines(), ...[0,1,2,3,4,5].map(atStep)]) {
       const { step } = derive(e, day);
       for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-        const area = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step)));
+        const area = page.slice(page.indexOf(SCALE_TITLE), page.indexOf(stepHeading(step), page.indexOf(SCALE_TITLE)));
         const list = area.match(/<ol class="guideline-scale">([\s\S]*?)<\/ol>/u)![1]!;
         const steps = [...list.matchAll(/<li>([\s\S]*?)<\/li>/gu)];
         expect(steps).toHaveLength(5);
@@ -1506,7 +1506,7 @@ it("states the actual timing, ownership and maker voting rules where the results
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
       const timing = page.indexOf("declared for this guideline without dates");
       expect(timing, e.slug).toBeGreaterThan(-1);
-      expect(timing, e.slug).toBeLessThan(page.indexOf("What the records show"));
+      expect(timing, e.slug).toBeLessThan(page.indexOf("What the records show", timing));
       expect(page, e.slug).toContain("even a dated register payment remains unplaced when the reporting years are unknown");
       expect(page, e.slug).toContain("Founding, setting up or owning a health company");
       expect(page, e.slug).toContain("too vague to rule out an overlap");
