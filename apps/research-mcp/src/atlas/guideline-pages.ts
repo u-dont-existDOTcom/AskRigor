@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerTitle, readerSummary, readerRecommendation, readerChecked, readerAccessCounts, readerFacts, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerAccessCounts, readerFacts, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -160,7 +160,7 @@ ${meaning.rules.map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
 <ul>${meaning.steps.map(l=>visibleItem(e,l))}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul><p>${readerScaleIntro}</p>${scale(v.step||undefined)}
 <details><summary>How the step is worked out</summary>${readerDefinitions.map(t=>html`<p>${t}</p>`)}<p>${v.reportingPeriod.text}</p>${guidelineSources(e,v.reportingPeriod.refs)}
 ${readerParticipationRule(e,v).map(l=>html`<p>${l.text}${guidelineSources(e,l.refs)}</p>`)}
-<ul>${readerLinkReasons(e).map(l=>visibleItem(e,l))}${meaning.assumptions.filter(l=>!l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul></details><p>${LINK_NOTE}</p>${mark(v)}` },
+<ul>${readerLinkReasons(e).map(l=>visibleItem(e,l))}</ul>${meaning.assumptions.some(l=>!l.text.startsWith("Without those links"))?html`<p>Assumptions for this step</p><ul>${meaning.assumptions.filter(l=>!l.text.startsWith("Without those links")).map(l=>visibleItem(e,l))}</ul>`:""}</details><p>${LINK_NOTE}</p>${mark(v)}` },
     { title: "The 12 checks", body: html`<p>${READER_CHECKS_INTRO(e)}</p>${checked.map(g=>html`<h3>${g.label} (${g.checks.length})</h3>${g.outcome==="True"?html`<p>${g.checks.map(c=>c.statement).join(" · ")}</p>`:html`<ul>${g.checks.map(c=>html`${html`<li><strong>${c.statement}</strong><ul>${readerCheckReason(e,v,v.checks.indexOf(c)).map(l=>visibleItem(e,l))}</ul></li>`}${c===v.checks[0]&&v.checkAssumptionLines.length?html`<p>Assumptions for the first check</p><ul>${v.listCheckAssumptionLines.map(l=>visibleItem(e,l))}</ul>`:""}`)}</ul>`}`)}` },
   ];
 }
@@ -181,10 +181,12 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
 <button type="submit">Filter</button></form><p>${filtered.length} recommendation${filtered.length === 1 ? "" : "s"}</p>
-${rows.map(({ e, v }) => html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
-<p>${v.advice}</p><p>${v.reportingPeriod.text}</p><p><strong>Links the records show</strong></p><ul>${v.readerEvidence.known.map(l => html`<li>${l.text}</li>`)}</ul>
-<p><strong>What could not be checked</strong></p><ul>${v.readerEvidence.gaps.map(l => html`<li>${l.text}</li>`)}</ul>
-${twoResults(v)}<p>${v.headline.text}</p>${v.listAssumptionLines.length ? html`<p><strong>Assumptions for this step</strong></p><ul>${v.listAssumptionLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>` : ""}${v.listCheckAssumptionLines.length ? html`<p><strong>Assumptions for the first check</strong></p><ul>${v.listCheckAssumptionLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>` : ""}${v.listUnplacedLines.map(l => html`<p>${listEvidence(e,l)}</p>`)}<p><strong>Earlier positions</strong></p><ul>${v.listEarlierLines.map(l => html`<li>${listEvidence(e,l)}</li>`)}</ul>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${v.possibleHigherStep ? html`<p>${v.possibleHigherStep.text}</p>` : ""}<p>${v.summary}</p>${mark(v)}</article>`)}
+${rows.map(({e,v})=>{
+  const row=readerListRow(e,v);
+  return html`<article><h2>${row.title}</h2><p>${row.maker}</p><p>${row.advice}</p>
+<p><strong>In short</strong></p>${row.summary.map(l=>html`<p>${l.text}</p>`)}
+<p><strong>Result:</strong> <span class="step-${v.step}">${row.result}</span>${v.mark?html` · <strong>${MARK}</strong>`:v.hold?html` · ${v.hold}`:""}</p><p><a href="${pathOf(e)}">Read the full page</a></p></article>`;
+})}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}

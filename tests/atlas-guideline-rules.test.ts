@@ -295,8 +295,8 @@ describe("guideline pages, report status and pilot switch", () => {
       const check = output.indexOf(STATEMENTS.search, lead);
       expect(check).toBeGreaterThan(lead);
       const tie = output.indexOf(payment.purpose);
-      expect(tie).toBeGreaterThan(output.indexOf("Links the records show"));
-      expect(tie).toBeLessThan(output.indexOf(SCALE_TITLE));
+      expect(tie).toBeGreaterThan(output.indexOf("What the records show"));
+      expect(tie).toBeLessThan(output.indexOf("What this means"));
       expect(tie).toBeLessThan(output.indexOf("The full record"));
       expect(output).not.toContain("Mark withheld");
     }

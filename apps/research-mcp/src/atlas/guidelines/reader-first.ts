@@ -64,6 +64,9 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const completeness=line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":"The records are incomplete"+(owners?" because of gaps in "+owners:"")+".",gaps.flatMap(g=>g.refs));
   return [first,...(participation?[participation]:[]),completeness];
 }
+export function readerListRow(e: GuidelineEntry,v:ReaderView) {
+  return {title:readerTitle(e),maker:e.issuer,advice:v.advice,summary:readerSummary(e,v),result:v.step?"Step "+v.step+": "+SCALE[v.step-1]!.split(" — ")[0]:v.recordResult};
+}
 export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   const c = e.readerContext;
   return [
@@ -103,7 +106,7 @@ export function readerDocumentRows(e: GuidelineEntry):Line[] {
     if(register) url.search="";
     const key=url.href+"|"+readDepth(s);
     if(!docs.has(key)){
-      const name=register?"CMS Open Payments (US payment register)":anonymousText(e,s.page)
+      const name=register?"CMS Open Payments (US government register of payments from health companies)":anonymousText(e,s.page)
         .replace(/\b(?:[A-Z]\.\s*)?[A-Z][\p{L}’-]+(?:,?\s*)$/u,match=>e.people.some(p=>p.name.split(" ").some(n=>match.includes(n)&&n.length>2))?"member record":match);
       docs.set(key,{label:g.label+": "+name+" — "+readDepth(s)+".",refs:[]});
     }
@@ -180,7 +183,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
       ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line("The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
       ...(t.inField==="unknown"?[line("The relationship of this link to the advice is not established.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
-      line("Timing: "+sentence(t.dates),t.refs),
+      line("Timing: "+sentence(t.kind==="employer"?t.dates.replace("dates of payments absent","dates of funding absent"):t.dates),t.refs),
       line(readerUse(e,p,t,step),t.refs),
       ...(t.payments??[]).map(payment=>line("Listed amount: "+(payment.amount===null?"not stated":(payment.currency??"currency unknown")+" "+payment.amount)+".",t.refs)),
     ];
@@ -345,8 +348,7 @@ export const readerDefinitions = [
 
 export function readerParticipationRule(e: GuidelineEntry,v: ReaderView) {
   return e.votingRule ? [] : [
-    line("AskRigor treats a listed member as taking part unless the records say otherwise.",e.coverage.roster.refs),
-    line("Leaving a decision alone does not establish withdrawal from the discussion.",e.coverage.roster.refs),
+        line("Leaving a decision alone does not establish withdrawal from the discussion.",e.coverage.roster.refs),
     ...(v.decisionAssumption?[line(v.decisionAssumption,e.coverage.roster.refs)]:[]),
   ];
 }

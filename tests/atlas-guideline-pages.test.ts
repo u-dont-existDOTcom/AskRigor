@@ -11,7 +11,7 @@ import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { runGuidelineReportsAdmin } from "../apps/research-mcp/src/atlas/person-claims-admin.js";
-import { readerSummary, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerSummary, readerListRow, readerRecommendation, readerReadGroups, readerChecked, readerDocumentRows, readerAccessCounts, readerFacts, readerTally, participationFacts, readerDeclarationRead, readerMemberScope, readerParticipationRule, readerCheckReason, readerUse, memberBlockNumber, readerGaps, readerMeaning, readerMoves, futureLevels, openStepSentence, readerChecks, readerLinkReasons } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { previewDir, renderMarkdown, renderPreviews } from "../scripts/render-guideline-entries.mts";
 
 import { atStep, day, fixture, guidelineRequest, payment, paymentsFixture, type PageRequest } from "./fixtures/atlas-guideline.js";
@@ -347,9 +347,9 @@ describe("the words and payment lists readers see", () => {
       const previews = renderPreviews([entry]);
       const list = renderGuidelineList([entry], new URLSearchParams(), day, new Set());
       const index = previews.get("README.md")!;
-      const selected = n ? "Step " + n + " · " + labels[n] : "No related link found among 2 identified members";
+      const selected = n ? "Step " + n + ": " + labels[n] : "No related link found among 2 identified members";
       expect(list.slice(list.indexOf("<article>"), list.indexOf("</article>"))).toContain(">" + selected + "</span>");
-      expect(index).toContain("**What the records show:** " + selected.replace("&#39;", "'"));
+      expect(index).toContain("**Result:** " + selected.replace("&#39;", "'"));
       for (const page of [list, index]) {
         expect(page).toContain("without judging the advice or telling you whether to follow it.");
         expect(page).toContain("free of personal payments from, or personal ownership stakes in, health companies");
@@ -364,7 +364,7 @@ describe("the words and payment lists readers see", () => {
         expect(page).toContain("meals or travel");
         expect(page).toContain("does not count as a personal payment in this check");
         expect(page).toContain(labels[n]!);
-        expect(page.includes("Records incomplete")).toBe(n === 0);
+        expect(page.includes("Records incomplete")||page.includes("The records are incomplete")).toBe(n === 0);
       }
       for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!]) {
         expect(page).toContain(stepHeading(n));
@@ -395,37 +395,13 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
-  it("shows known links, then missing evidence, then step and process checks on each reader surface", () => {
-    const entries = readGuidelines();
-    const esge = entries.find(e => e.slug.startsWith("esge-"))!;
-    const us = entries.find(e => e.slug.startsWith("uspstf-osteoporosis"))!;
-    const list = renderGuidelineList(entries, new URLSearchParams(), day, new Set());
-    const index = renderPreviews(entries).get("README.md")!;
-    const known = "Links the records show";
-    const missing = "What could not be checked";
-    for (const e of [esge, us]) {
-      const title = escapeHtml(e.title);
-      const liveRow = list.slice(list.indexOf(title), list.indexOf("</article>", list.indexOf(title)));
-      const start = index.indexOf(e.slug + ".md");
-      const next = index.indexOf("\n## ", start);
-      const indexRow = index.slice(start, next < 0 ? undefined : next);
-      for (const page of [renderGuideline(e, day, false), renderMarkdown(e), liveRow, indexRow]) {
-        const offsets = [known, missing, page.includes(SCALE_TITLE) ? SCALE_TITLE : "Step " + derive(e, day).step, "Of the 12 checks"];
-        if (!derive(e, day).step && !page.includes(SCALE_TITLE)) offsets[2] = "What the records show";
-        expect(offsets.map(h => page.indexOf(h,page.indexOf(known)))).toEqual([...offsets.map(h => page.indexOf(h,page.indexOf(known)))].sort((a,b) => a-b));
-        expect(offsets.every(h => page.includes(h))).toBe(true);
-        const evidence = page.slice(page.indexOf(known), page.indexOf(missing,page.indexOf(known)));
-        if (e === esge) {
-          expect(evidence).toContain("3 panel members");
-          expect(evidence).toContain("Personal payments related to this advice");
-          expect(evidence).toContain("announcement identifies GI Genius as a computer-aided detection device for colorectal polyps");
-          expect(evidence).toContain("within the reporting years");
-        } else {
-          expect(evidence).toContain("Personal payments unrelated to this advice");
-          expect(evidence).toContain("2 panel members");
-          expect(evidence).toContain("outside this screening question");
-        }
-      }
+  it("shows known links, then missing evidence, then step and process checks on detail surfaces",()=>{
+    for(const e of readGuidelines()) for(const page of [renderGuideline(e,day,false),renderMarkdown(e)]){
+      const order=["What the records show","What could not be checked","What this means","The 12 checks"].map(h=>page.indexOf(h));
+      expect(order.every(i=>i>=0)).toBe(true);
+      expect(order).toEqual([...order].sort((a,b)=>a-b));
+      const evidence=page.slice(order[0],order[1]);
+      for(const f of readerFacts(e).filter(f=>f.rows.length)) expect(evidence).toContain(escapeHtml(f.text));
     }
   });
 
@@ -464,7 +440,7 @@ describe("the words and payment lists readers see", () => {
       const access = v.readerEvidence.gaps.find(l => l.text.startsWith("Not checked by AskRigor or could not be opened: "));
       expect(publish, e.slug).toBeDefined();
       expect(access, e.slug).toBeDefined();
-      for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         expect(page).toContain(escapeHtml(publish!.text));
         expect(page).toContain(escapeHtml(access!.text));
         expect(page).not.toContain("tell from what was published");
@@ -482,7 +458,7 @@ describe("the words and payment lists readers see", () => {
     const v = guidelineView(before, day);
     expect(v.step).toBe(0);
     expect(v.headline.text).toContain("do not give all the form dates");
-    expect(v.headline.text).toContain("earlier check did not open the JAMA article");
+    expect(v.headline.text).toContain("not the individual forms");
     expect(v.headline.text).toContain("searched for 11 of 18");
     expect(v.headline.text).toContain("5 were not searched");
     const esge = guidelineView(entries.find(e => e.slug.startsWith("esge-"))!, day);
@@ -503,7 +479,7 @@ describe("the words and payment lists readers see", () => {
     expect(derive(e, day)).toMatchObject({ step: 3, result: "step", industry: "Can't tell", ranStudy: "Can't tell", mark: false });
     const before = structuredClone(e); before.people.find(p => p.name === "David Chelmow")!.ties[0]!.inField = "unknown";
     expect(derive(before, day)).toMatchObject({ step: 0, industry: "Can't tell", ranStudy: "Can't tell", mark: false });
-    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const top = page.slice(page.indexOf("Links the records show"), page.indexOf("What could not be checked", page.indexOf("Links the records show")));
       expect(page).toContain("2021 ACOG guideline");
       expect(page).toContain("age 65");
@@ -561,23 +537,22 @@ describe("the words and payment lists readers see", () => {
       }
     }
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
-      expect(page).toContain("For the scale, every listed member");
+      expect(page).not.toContain("For the scale, every listed member");
       expect(page).toContain("an assigned step of 3, 4 or 5.");
       expect(page).not.toContain("a step from 2 to 5.");
       expect(page).not.toContain("a step from 1 to 5");
     }
   });
 
-  it("defines reporting years before displaying record counts for every edition, including unknown windows", () => {
-    for (const e of readGuidelines()) {
-      const pages = [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!];
-      for (const page of pages) {
-        const label = "Reporting years for this recommendation:";
-        expect(page, e.slug).toContain("The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.");
-        expect(page.indexOf(label), e.slug).toBeGreaterThan(-1);
-        expect(page.indexOf(label), e.slug).toBeLessThan(page.indexOf("Links the records show"));
+  it("defines reporting years in the dedicated method fold rather than the list row for every edition",()=>{
+    for(const e of readGuidelines()){
+      for(const page of [renderGuideline(e,day,false),renderMarkdown(e)]){
+        const label="Reporting years for this recommendation:";
+        expect(page).toContain("The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.");
+        expect(page.indexOf(label)).toBeGreaterThan(page.indexOf("How the step is worked out"));
         expect(page).toContain(escapeHtml(e.period));
       }
+      for(const page of [renderGuidelineList([e],new URLSearchParams(),day,new Set()),renderPreviews([e]).get("README.md")!]) expect(page).not.toContain("Reporting years for this recommendation:");
     }
   });
 
@@ -702,7 +677,7 @@ describe("the words and payment lists readers see", () => {
       const original = JSON.stringify(entry);
       const result = derive(entry, day);
       expect(result.step).toBe(assigned); expect(result.openSteps).toEqual(open);
-      for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()), renderMarkdown(entry), renderPreviews([entry]).get("README.md")!])
+      for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)])
         expect(page.includes("The gaps leave open worse step")).toBe(open.length > 0);
       expect(JSON.stringify(entry)).toBe(original);
     }
@@ -729,8 +704,8 @@ describe("the words and payment lists readers see", () => {
     const sentence = "The gaps leave open worse steps 1, 2.";
     expect(guidelineView(e, day).possibleHigherStep?.text).toBe(sentence);
     const previews = renderPreviews([e]);
-    for (const page of [renderGuideline(e, day, false), renderGuidelineList([e], new URLSearchParams(), day, new Set()),
-      previews.get(e.slug + ".md")!, previews.get("README.md")!]) expect(page).toContain(escapeHtml(sentence));
+    for (const page of [renderGuideline(e, day, false),
+      previews.get(e.slug + ".md")!]) expect(page).toContain(escapeHtml(sentence));
     expect(JSON.stringify(e)).toBe(original);
   });
 
@@ -751,7 +726,7 @@ describe("the words and payment lists readers see", () => {
 
   it("keeps the ESGE undated assumptions explicit on each surface", () => {
     const entry = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
-    for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()), renderMarkdown(entry), renderPreviews([entry]).get("README.md")!]) {
+    for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)]) {
       expect(page).toContain("counted because the dates were not published");
       expect(page).toContain("counted because the declaration does not rule out an overlap");
       expect(page).toContain("The gaps leave open worse step 1.");
@@ -784,7 +759,7 @@ describe("the words and payment lists readers see", () => {
       const directClause = `Qualifying study roles established in the records checked: ${studied} ${studied === 1 ? "person" : "people"}.` +
         (direct.length ? ` Counting each person once gives ${direct.length} distinct ${direct.length === 1 ? "person" : "people"} with direct links.` : "");
       const usedClause = v.step === 1 ? `${counted} of those people could have decided` : v.step === 2 ? `${involved} of those people count for this step` : "";
-      for (const page of [v.headline.text, textOf(renderGuideline(entry, day, false)), textOf(renderGuidelineList([entry], new URLSearchParams(), day, new Set())), renderPreviews([entry]).get("README.md")!, textOf(renderMarkdown(entry))]) {
+      for (const page of [v.headline.text, textOf(renderGuideline(entry, day, false)), textOf(renderMarkdown(entry))]) {
         expect(page, entry.slug).toContain(paymentClause);
         expect(page, entry.slug).toContain(directClause);
         if (!direct.length) expect(page, entry.slug).not.toContain("Counting each person once gives 0");
@@ -815,7 +790,7 @@ describe("the words and payment lists readers see", () => {
       const r = derive(entry, day);
       expect([r.step,r.result,r.industry,r.ranStudy,r.openSteps],entry.slug).toEqual(expected[entry.slug as keyof typeof expected]);
       expect(r.mark).toBe(false); expect(r.recordsComplete).toBe(false);
-      for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()), renderMarkdown(entry), renderPreviews([entry]).get("README.md")!]) {
+      for (const page of [renderGuideline(entry, day, false), renderMarkdown(entry)]) {
         expect(page).toContain("Records incomplete"); expect(page).toContain("Earlier positions");
         expect(page).toContain("What the records show");
         expect(page).toContain(r.step ? "Step " + r.step : r.result);
@@ -828,7 +803,8 @@ describe("the words and payment lists readers see", () => {
     const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
     const note = guidelineView(esge, day).decisionAssumption;
     for (const page of [renderGuideline(esge, day, false), renderMarkdown(esge)]) {
-      expect(page).toContain(`<p>${escapeHtml(note)}</p>`);
+      expect(page).not.toContain(escapeHtml(note));
+      expect(page).toContain(escapeHtml(esge.votingRule!.text));
     }
     const ash = entries.find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
     const chair = ash.people.find(p => p.chair && memberView(ash, p).lines.some(l => l.text.includes("unconfirmed link")))!;
@@ -893,7 +869,7 @@ describe("the words and payment lists readers see", () => {
     const entries = readGuidelines();
     for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
       expect(page.split('class="guideline-scale"')).toHaveLength(2);
-      expect(page.match(/Of the 12 checks/gu)).toHaveLength(entries.length);
+      expect(page.match(/Read the full page/gu)).toHaveLength(entries.length);
       for (const e of entries) {
         expect(page).toContain(e.title);
         for (const person of e.people) expect(textOf(page)).not.toContain(person.name);
@@ -1030,11 +1006,11 @@ describe("the words and payment lists readers see", () => {
       expect(page).toContain("19 votes were recorded");
       expect(page).not.toContain("Counted in the decision for the scale:");
       const assumption = guidelineView(esge, day).decisionAssumption;
-      expect(page).toContain(assumption);
+      expect(page).not.toContain(assumption);
       const opening = page.slice(0, page.indexOf("12 checks on how the advice was made"));
       expect(opening).toContain("19 votes were recorded");
-      expect(opening).toContain(assumption);
-      expect(page).toContain("It does not establish who voted.");
+      expect(opening).not.toContain(assumption);
+      expect(opening).toContain("who voted is not recorded");
       expect(page).not.toContain("Counted as voting if a vote took place?");
       expect(textOf(render(covid))).not.toContain("It does not establish that a vote took place or how anyone voted.");
     }
@@ -1109,7 +1085,7 @@ it("names indirect research and guideline links in the step 3 definition", () =>
 
 it("identifies the step-setting group rather than all people with related fees", () => {
   const e = readGuidelines().find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
     expect(page).toContain("4 members with qualifying personal payments from health companies count for this step.");
     expect(page).toContain("The record shows that 3 took part in the decision.");
   }
@@ -1117,7 +1093,7 @@ it("identifies the step-setting group rather than all people with related fees",
 
 it("describes the ESGE register search as an unidentified physician, not a failed match", () => {
   const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
     expect(page).toContain("could not identify a US physician to match against the US payment register");
     expect(page).not.toContain("could not match a US physician to the US payment register");
   }
@@ -1126,7 +1102,7 @@ it("describes the ESGE register search as an unidentified physician, not a faile
 it("explains the omitted unidentified ESGE funder or leader without changing the candidate calculation", () => {
   const e = readGuidelines().find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;
   expect(guidelineView(e, day).openSteps).toEqual([1]);
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
     expect(page).toContain("The records do not identify the funder or who led the panel.");
   }
 });
@@ -1138,7 +1114,7 @@ it("records the disclosed ESGE spinoff as an ownership link without inventing a 
   expect(tie).toMatchObject({kind: "ownership", ownership: { personalStake: "unknown", healthCompany: "yes", relationship: "too vague" }});
   expect(tie.refs).toContain("bisschops"); expect(tieLevel(tie)).toBe("direct");
   expect(derive(e, day)).toMatchObject({step:2,industry:"Yes",withoutStep:0,withoutIndustry:"Can't tell"});
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
     expect(page).toContain("counted because the declaration does not rule out an overlap");
     expect(page).toContain("personal stake");
   }
@@ -1168,7 +1144,7 @@ it("omits the totals-and-currencies explanation when there are no addable amount
 
 it("distinguishes the credited collaboration from unestablished writing-team membership", () => {
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
     expect(page).toMatch(/PubMed lists (David Chelmow|a panel member) alongside Catherine T Witkop and JoAnn V Pinkerton/u);
     expect(page).toContain("does not expressly identify the member’s writing-team role");
     expect(page).not.toContain("and an external subject-matter expert");
@@ -1199,12 +1175,12 @@ it("uses PubMed's spelling of the named ACOG collaborator", () => {
 it("dates the current K24 grant title rather than attributing it to every award year", () => {
   const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
   expect(e.sources["lee-nia-k24"]!.page).toContain("current award title, K24AG066998 (checked December 2026");
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) expect(page).toContain("current (2026) indexed NIH award title");
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) expect(page).toContain("current (2026) indexed NIH award title");
 });
 
 it("uses singular agreement for one member with a qualifying personal payment", () => {
   const e = atStep(2);
-  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
     expect(page).toContain("One member with qualifying personal payments from health companies counts for this step.");
     expect(page).not.toContain("One member with qualifying personal payments from health companies count for this step.");
   }
@@ -1311,7 +1287,7 @@ it("keeps scale assumptions and first-check assumptions in their own lists acros
       expect(money(t), e.slug).toBe("yes");
       expect(a.vague, e.slug).toBe(false);
     }
-    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       expect(page.includes("Assumptions for this step"), e.slug).toBe(v.stepCounted.length > 0);
       expect(page.includes("Assumptions for the first check"), e.slug).toBe(v.industryCounted.length > 0);
     }
@@ -1329,8 +1305,8 @@ it("uses one bounded decision-count explanation across all recommendation surfac
     if (e.votingCount !== undefined) expect(v.decisionAssumption).toContain("The report gives " + e.votingCount + " voter");
     if (e.people.length && n === e.people.length) expect(v.decisionAssumption).toContain("every listed member");
     if (e.people.length && n !== e.people.length) expect(v.decisionAssumption).toContain(n + " of the " + e.people.length + " listed " + (e.people.length === 1 ? "member" : "members"));
-    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
-      if (v.decisionAssumption) expect(page.split(escapeHtml(v.decisionAssumption)).length, e.slug).toBe(2);
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      if (v.decisionAssumption) expect(page.split(escapeHtml(v.decisionAssumption)).length, e.slug).toBe(e.votingRule?1:2);
       expect(page, e.slug).not.toContain("assumed decision group");
       expect(page, e.slug).not.toContain("without assuming who voted");
     }
@@ -1347,7 +1323,7 @@ it("shows every link named below a result in the preceding evidence list on all 
       const tie = member.ties.find(t => (v.step === 3 ? tieLevel(t) === "indirect" : v.step === 4 ? ["direct", "indirect"].includes(tieLevel(t)) : tieLevel(t) === "direct"))!;
       expect(v.readerEvidence.known.some(l => l.text.includes(tie.payer)), e.slug + ": " + tie.payer).toBe(true);
     }
-    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const start=page.indexOf("<summary>More detail</summary>") >= 0 ? page.indexOf("What the records show") : page.indexOf("Links the records show");
       const overview = page.slice(start, page.indexOf("What could not be checked",start));
       for (const a of names) expect(overview.replaceAll("\\\\", ""), e.slug).toContain(escapeHtml(a.payer).replaceAll("&#39;", page.includes("**Links the records show**") ? "'" : "&#39;"));
@@ -1431,7 +1407,7 @@ it("labels founding and setting up a company without asserting that a personal s
       const label = "Company founding, set-up or ownership link (" + t.payer + ")";
       expect(v.readerEvidence.known.some(l => l.text.includes(label)), e.slug).toBe(true);
       expect(memberView(e, p).lines.some(l => l.text.includes("company founding, set-up or ownership link")), e.slug).toBe(true);
-      for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
         expect(page, e.slug).toContain(escapeHtml(label));
         expect(page, e.slug).not.toContain("Ownership interest (");
       }
@@ -1504,10 +1480,10 @@ it("derives the newest log date, each declaration/check statement and counterfac
 it("states the actual timing, ownership and maker voting rules where the results first use them, across all entries", () => {
   for (const e of readGuidelines()) {
     const v = guidelineView(e, day);
-    for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const timing = page.indexOf("declared for this guideline without dates");
       expect(timing, e.slug).toBeGreaterThan(-1);
-      expect(timing, e.slug).toBeLessThan(page.indexOf("What the records show", timing));
+      expect(timing, e.slug).toBeGreaterThan(page.indexOf("How the step is worked out"));
       expect(page, e.slug).toContain("even a dated register payment remains unplaced when the reporting years are unknown");
       expect(page, e.slug).toContain("Founding, setting up or owning a health company");
       expect(page, e.slug).toContain("too vague to rule out an overlap");
@@ -2002,5 +1978,20 @@ it("F: recommendation strength includes its meaning and payments distinguish pro
       const {t}=f.rows[0]!;
       if(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes") expect(f.fields!.some(l=>l.text.includes("company that sells a product this advice is about"))).toBe(true);
     }
+  }
+});
+
+it("G: every visible listing row contains only the shared title, maker, advice, short summary, result and detail link",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), row=readerListRow(e,v);
+    const page=renderGuidelineList([e],new URLSearchParams(),e.checked,new Set());
+    const article=page.slice(page.indexOf("<article>"),page.indexOf("</article>"));
+    expect(article).toContain(escapeHtml(row.title));
+    expect(article).toContain(escapeHtml(row.maker));
+    expect(article).toContain(escapeHtml(row.advice));
+    for(const l of row.summary) expect(article).toContain(escapeHtml(l.text));
+    expect(article).toContain(escapeHtml(row.result));
+    expect(article).toContain("Read the full page");
+    expect(article).not.toMatch(/Links the records show|Assumptions for|Earlier positions|What could not be checked/u);
   }
 });
