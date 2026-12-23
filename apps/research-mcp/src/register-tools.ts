@@ -427,6 +427,7 @@ import {
   saveResearchDossier,
   type ResearchDossierSaveOutcome,
 } from "./findings/dossier.js";
+import type { YouTubeSource } from "./findings/dossier-youtube.js";
 import {
   assessTreatmentCoverageFromReceipts,
   treatmentCoverageFromReceiptsInputSchema,
@@ -3390,6 +3391,7 @@ function defineResearchOperations(
           : {})
       };
       let commentsRead = false;
+      let youtubeSources: ReadonlySet<YouTubeSource> = new Set();
       // AskRigor#477: the card guidance says the dossier's own value test only where one can be saved (Codex's red team
       // of the instruction proposal, item 3).
       const dossierAsk = researchDossierAllowed(options.researchDossiers !== undefined, researcher, findingsSaveOff(input)) &&
@@ -3400,6 +3402,7 @@ function defineResearchOperations(
       const newsGiven = newsCardFromCall(input);
       const newsChecked = newsGiven === undefined ? undefined : checkNewsCard(newsGiven);
       let gateOptions: FinalizeResearchOptions = { ...finalizeOptions, onCommentsRead: (read) => { commentsRead = read; },
+        onYouTubeSources: sources => { youtubeSources = sources; },
         ...(dossierAsk ? { researchDossierAsk: true } : {}),
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
@@ -3712,7 +3715,7 @@ function defineResearchOperations(
           cardId: savedCardId,
           // Codex's second pass: whether comments were read is the final check's own decision, never a receipt's kind;
           // the card's findings are what its receipt's held places refer to.
-          commentsRead,
+          commentsRead, youtubeSources,
           ...(checkedInput.findings_card === undefined ? {} : { cardFindings: checkedInput.findings_card.findings.length }),
           ...(privacyReading === undefined ? {} : { privacyReading }),
           // AskRigor#477 stage 2: where the research ran, and the public copy, only while public dossiers are on.

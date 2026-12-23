@@ -14,6 +14,7 @@ import { sourceIdentifierOf } from "../atlas/page-data.js";
 import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
 import { discoveryQueryDigest, verifyResearchReceipt } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
+import { dossierYouTubeSources, type YouTubeSource } from "./dossier-youtube.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
 import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
 import {
@@ -453,6 +454,7 @@ export function checkResearchDossier(
     atlasSources: ReadonlySet<string>;
     /** Whether this research read YouTube comments, as the final check itself decides it (owner answer 219b). */
     commentsRead: boolean;
+    youtubeSources?: ReadonlySet<YouTubeSource>;
     /** The places on the card (1 for the first) the same check signed as held apart for YouTube comments (219b). */
     heldCardPlaces?: ReadonlySet<number>;
     /** How many findings the call's card has, when one came with it. */
@@ -916,6 +918,8 @@ export interface ResearchDossierSaveRequest {
   cardId: string | undefined;
   /** Whether this research read YouTube comments, as the final check decided it (its onCommentsRead). */
   commentsRead: boolean;
+  /** The final check replaces this set on every pass. Direct callers can use the reverified receipts. */
+  youtubeSources?: ReadonlySet<YouTubeSource>;
   /** How many findings the call's card has, when one came: the finalization receipt's held places refer to them. */
   cardFindings?: number;
   /**
@@ -1080,6 +1084,7 @@ export async function saveResearchDossier(
   const { privacyReading } = request;
   const { problems, checked, final, refusalMarks } = checkResearchDossier(parsed.data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
+    youtubeSources: request.youtubeSources ?? dossierYouTubeSources(receipts, target, request.commentsRead),
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });

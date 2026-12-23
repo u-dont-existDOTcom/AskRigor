@@ -10,6 +10,7 @@ import {
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
+import { dossierYouTubeSources, type YouTubeSource } from "./findings/dossier-youtube.js";
 import { RESEARCH_DOSSIER_CARD_SENTENCE, researchDossierDispositionSchema } from "./findings/dossier-disposition.js";
 import { preventingRuleSchema } from "./protocol-rule-names.js";
 import { rule, joinRules, ruleText, ruleParts, type RuleInput, type CheckRule } from "./check-rules.js";
@@ -2023,6 +2024,8 @@ export interface FinalizeResearchOptions {
   newsPubmedFallback?: { doi: string; pmid: string };
   /** Told whether this research read YouTube comments, for a kept copy of a card that wasn't saved to leave them out. */
   onCommentsRead?: (read: boolean) => void;
+  /** For this call's dossier only. Neither identifiers nor receipt contents leave the gate here. */
+  onYouTubeSources?: (sources: ReadonlySet<YouTubeSource>) => void;
   /**
    * AskRigor#477 stage 1: a research dossier can be saved for this account and call (researchDossierAllowed, and no
    * short look-up), so the card guidance also says the dossier's own value test (Codex's red team of the instruction
@@ -2791,6 +2794,7 @@ export function finalizeResearch(
   // Owner answer 219b: whether this research read YouTube comments, for the findings card, by an audit or outside one.
   const commentsRead = commentVideos.size > 0 || directlyReadComments;
   options.onCommentsRead?.(commentsRead);
+  options.onYouTubeSources?.(dossierYouTubeSources(verified, targetDigest, commentsRead));
   const readVideos = new Set([...audited.keys(), ...communityRead]);
   let materialVideos: string[] = [];
   let saturated = false;

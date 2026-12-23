@@ -39,7 +39,11 @@ export const YOUTUBE_RECEIPT_SOURCES: Record<YouTubeKind, Classifier> = {
   youtube_survey: c => search(c.videos, c.alt),
   youtube_scout: c => search(c.videos, c.alt, c.unres),
   youtube_candidate_check: c => search(c.videos, c.alt),
-  youtube_community_audit: (c, read) => [...search(c.videos, c.alt), ...comments(read)],
+  // The gate sets aside untargeted discovery for research credit. For the dossier
+  // count the material shown even then, including the legacy fallback before read.
+  youtube_community_audit: (c, read) => [
+    ...search(c.videos, c.alt), ...comments(read || (!c.target && Boolean((c.read ?? c.videos)?.length))),
+  ],
   youtube_comments_read: (_, read) => comments(read),
   youtube_video_metadata: () => ["details"],
   youtube_video_audit: (c, read) => {
@@ -51,3 +55,18 @@ export const YOUTUBE_RECEIPT_SOURCES: Record<YouTubeKind, Classifier> = {
   youtube_video_claims: c => Number(c.n) > 0 || c.mode === "moment" ? ["details", "claim"] : ["details"],
   youtube_video_unread: () => [],
 };
+
+/** Verified receipts only. An absent binding cannot prove that a result was from
+ * another run. A different signed target is excluded, as for discovery in the gate. */
+export function dossierYouTubeSources(
+  receipts: readonly { kind: string; claims: Claims }[],
+  target: string,
+  commentsRead: boolean,
+): ReadonlySet<YouTubeSource> {
+  const sources = new Set<YouTubeSource>();
+  for (const { kind, claims } of receipts) {
+    if (!Object.hasOwn(YOUTUBE_RECEIPT_SOURCES, kind) || (claims.target && claims.target !== target)) continue;
+    for (const source of YOUTUBE_RECEIPT_SOURCES[kind as YouTubeKind](claims, commentsRead)) sources.add(source);
+  }
+  return sources;
+}
