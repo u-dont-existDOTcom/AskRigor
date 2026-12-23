@@ -42,6 +42,19 @@ describe("follow-up input in the pre-learning rollback image", () => {
         { input: { ...ordinary, answer_draft: null, later_inputs: [{ follow_up: { candidate: secret } }] },
           expected: { ...ordinary, answer_draft: null }, outcome: "refused" },
         { input: { ...ordinary, later_inputs: secret }, expected: ordinary, outcome: "answered" },
+        { input: { ...ordinary, later_inputs: JSON.stringify({ asked: "ordinary text-form question",
+          follow_up: { candidate: secret }, learn_from_conversation: secret, later_inputs: { follow_up: secret },
+          reading: { follow_up: "6 months" } }) },
+          expected: { ...ordinary, later_inputs: JSON.stringify({ asked: "ordinary text-form question",
+            reading: { follow_up: "6 months" } }) }, outcome: "answered" },
+        { input: { ...ordinary, answer_draft: null,
+          later_inputs: JSON.stringify({ asked: "ordinary refused question", follow_up: { candidate: secret } }) },
+          expected: { ...ordinary, answer_draft: null, later_inputs: JSON.stringify({ asked: "ordinary refused question" }) },
+          outcome: "refused" },
+        { input: { ...ordinary, later_inputs: ' { "asked": "ordinary unchanged text" } ' },
+          expected: { ...ordinary, later_inputs: ' { "asked": "ordinary unchanged text" } ' }, outcome: "answered" },
+        { input: { ...ordinary, later_inputs: JSON.stringify([{ follow_up: secret }]) },
+          expected: ordinary, outcome: "answered" },
       ];
       try {
         await server.connect(transport);
@@ -61,9 +74,8 @@ describe("follow-up input in the pre-learning rollback image", () => {
           expect(JSON.parse(full[index]!.payload).arguments).toEqual(entry.expected);
           expect(JSON.stringify([full[index], rows[index]])).not.toContain(secret);
         }
-        expect(observed).toHaveBeenCalledTimes(2);
-        expect(observed.mock.calls[0]![0]).toEqual(cases[0]!.input);
-        expect(observed.mock.calls[1]![0]).toEqual(cases[2]!.input);
+        expect(observed.mock.calls.map(call => call[0]))
+          .toEqual(cases.filter(entry => entry.outcome === "answered").map(entry => entry.input));
       } finally {
         await server.close();
       }
