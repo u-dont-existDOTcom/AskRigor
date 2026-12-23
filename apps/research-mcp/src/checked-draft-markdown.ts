@@ -29,6 +29,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     const destination = raw.startsWith("<") && raw.endsWith(">") ? raw.slice(1, -1) : raw;
     return { end: end + 1, label: text.slice(start + 1, close), destination };
   };
+  const tagStart = (text, at) => text[at] === "<" && /[A-Za-z\/!?]/u.test(text[at + 1] ?? "");
   function inline(container, text) {
     let plain = "";
     const flush = () => {
@@ -37,7 +38,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     for (let i = 0; i < text.length;) {
       const char = text[i];
       if (char === "\\" && i + 1 < text.length) { plain += text.slice(i, i + 2); i += 2; continue; }
-      if (char === "<") {
+      if (tagStart(text, i)) {
         const close = text.indexOf(">", i + 1);
         const end = close < 0 ? text.length : close + 1;
         plain += text.slice(i, end); i = end; continue;
@@ -154,7 +155,7 @@ function renderCheckedDraftMarkdown(doc, parent, checkedText) {
     const beginParagraph = i++;
     while (i < lines.length && lines[i].trim() && !blockStart(i)) i++;
     const paragraph = lines.slice(beginParagraph, i).join("\n");
-    if (/^\s*</u.test(paragraph)) add("p", parent, paragraph);
+    if (tagStart(paragraph.trimStart(), 0)) add("p", parent, paragraph);
     else inline(add("p", parent), paragraph);
   }
 }

@@ -1721,6 +1721,23 @@ describe("C's checked Markdown view", () => {
       expect(link.getAttribute("target")).toBe("_blank");
     }
   });
+  it("keeps ordinary less-than comparisons literal without suppressing later links and bold", () => {
+    const view = formatted("The risk fell to <1 in 100 ([Trial](https://example.org/a)).\n\n" +
+      "Benefit was real (p<0.05, [BMJ 2019](https://example.org/b)), and **harms** were rare.\n\n" +
+      "| Group | Risk |\n| --- | --- |\n| A | <1% ([X](https://example.org/x)) |\n\n" +
+      "<5% of people ([Study](https://example.org/s)) had **pain**.\n\n" +
+      "p<0.05, [Another](https://example.org/c), >1 and **benefits**.");
+    expect(view.all("a").map(x => x.getAttribute("href"))).toEqual([
+      "https://example.org/a", "https://example.org/b", "https://example.org/x",
+      "https://example.org/s", "https://example.org/c",
+    ]);
+    expect(view.all("strong").map(x => x.textContent)).toEqual(["harms", "pain", "benefits"]);
+    expect(view.all("p")[0]!.textContent).toContain("<1 in 100");
+    expect(view.all("p")[1]!.textContent).toContain("p<0.05");
+    expect(view.all("td")[1]!.textContent).toContain("<1%");
+    expect(view.all("p")[2]!.textContent).toContain("<5% of people");
+    expect(view.all("p")[3]!.textContent).toContain(">1");
+  });
   it("uses auto direction for each block and isolates link labels and mixed-direction cells", () => {
     const arabic = "العنوان";
     const japanese = "日本語の長い文章に空白がありません";
