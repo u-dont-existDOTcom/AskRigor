@@ -949,13 +949,19 @@ markers no reader could follow and never called `finalize_research`:
 
 **Advice attributed to a supplied source (ARL-0137, draft).** A study can test an action that its presenter
 later advises against. Keep those claims separate. Check the full argument and any later corrections before
-attributing advice. The final check issues notes only. The six blocking checks and research rounds stay the same.
+attributing advice. The attribution check issues notes only; continuation proof can also produce stated limits and a
+skipped draft-review note. The six blocking checks and research rounds stay the same.
 
 - At registration, keep the original term and mark a relevant link, attachment or excerpt with
   `later_inputs.source_first` set to `supplied`. A URL in the question or target also triggers the check unless
   marked `incidental`. With a genuinely ambiguous term and no source, use `ambiguous_term`. Preserve urgent
-  action and the person's steering choices. The caller handles planning for this run. It reads the
-  source within existing permissions, then screens the evidence and makes the menu under the original target.
+  action and the person's steering choices. The caller reads within existing permissions before screening. If
+  reading or clarification settles the meaning, repeat registration with revised question, target, answer, claims
+  and framing and the preceding signed receipt. An eligible development account then gets at most one planning
+  call; subsequent changes use the local menu. Keep the person's actual words for registration and permission.
+  The planner's copy replaces parsable HTTP(S) links in the person's words with a fixed placeholder; other fields
+  must be free of links. If the source is inaccessible, the meaning remains unresolved or the sharing check fails,
+  use the local menu; the fallback names the cause.
 - On every `plan_research` call carrying a signed plain-answer receipt with a source-first prerequisite, give
   `source_first` beside `researchMenu`, including later menus and re-plans. For `supplied`, the allowed results are
   `inspected` after reading, `inaccessible_disclosed` after saying what could not be read, or
@@ -966,6 +972,16 @@ attributing advice. The final check issues notes only. The six blocking checks a
   `later_inputs.source_first_receipt`. These are declarations. The server cannot observe external reading or
   earlier searches, or recover the prerequisite from a new attachment-only registration that carries neither
   a declaration nor the preceding receipt.
+- At finalization an original-only registration follows the ordinary path, as do unrelated targets. For a
+  claimed continuation, pass the signed original and latest signed revision for this question. The original
+  and revision must match account, handle and prerequisite; the revision must follow the original. The
+  latest supplied signed issue order resolves revisions for the same handle; conflicting handles or
+  unverifiable claimed continuations produce a limit and a note. An omitted newer revision cannot be detected.
+  Signed health, plan and full-research fields are read from the applicable registration. The pre-reading
+  comparison remains distinct, and a changed target may have no eligible pre-reading answer. Expiry or eviction
+  of the planner's one-hour memory slot does not invalidate signed proof within the receipt's own validity.
+  The outside draft review follows the ordinary path for an original-only registration and skips a light or
+  unverifiable continuation, including a local continuation with no signed review lane.
 - At `finalize_research`, give `later_inputs.source_attributions` as an array of up to 80 entries, or `[]` for no
   attributed advice. Each entry gives a whole sentence from the draft (`answer_quote`), `position`
   (`recommends` or `advises_against`), `speaker` and the supporting `quote`. The existing final-check sentence
@@ -977,6 +993,7 @@ attributing advice. The final check issues notes only. The six blocking checks a
   `unclear`). Include a short public supporting quotation in the draft. Keep private material out.
 - Matching fields cannot establish a paraphrase's meaning or identify an undeclared attribution. Video positions
   come from the reader model. For other sources the check compares declarations and draft passages only.
+  A video declared as a non-video passage without a claim ID is not compared with its signed reading.
   No new model call reads the source. A registration with no marker and no recognizable link follows the old path.
 
 Owner answer 219b (2 November 2026) adds one declaration and no blocking rule: each finding of a findings card may

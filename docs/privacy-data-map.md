@@ -3117,7 +3117,7 @@ the owner’s eligible development accounts can use the existing Claude API
 planner. At all levels it receives the fixed instructions and schema, date,
 question and clarifications, current target, revised quick answer and claims,
 and optional framing (likely question, premise doubts and redirecting
-questions). A list of messages can repeat the last unedited reply separately.
+questions). A list of messages can repeat the last reply separately. Registration and permission retain the original words; the planner’s copies of the question and latest reply replace parsable HTTP(S) links with a fixed placeholder.
 Earlier menu history stays out at every level.
 
 Only `inspected` permits `later_inputs.source_glossary`, up to 400 characters
@@ -3127,11 +3127,11 @@ drops the glossary first. Clarifying a term alone never adds a glossary.
 
 Before requesting a plan, the caller checks every field and declares
 `later_inputs.source_words_checked=true`.
-Keep pasted passages, quotations, source identifiers, files, links,
-private names, credentials and the full reading map out of the request.
+Keep pasted passages, quotations, source identifiers, files,
+private names, credentials and the full reading map out of the request. Links in fields other than the person’s words are refused for planning, as are remaining links after transport redaction.
 The service checks field structure, limits and obvious links. It cannot
 verify the origin of prose. When the caller cannot separate the material,
-it plans locally. Account keys, receipts and local matches stay out of the
+it plans locally and the result gives the reason. Account keys, receipts and local matches stay out of the
 provider request. Even a paraphrase can disclose sensitive information.
 Anthropic processes the request under the existing planner terms. Claude
 can use words from any allowed field in up to two web searches. The
@@ -3149,7 +3149,7 @@ fingerprint contains the quoted sentence. The issuing process keeps up to 200 en
 holds an account fingerprint, handle, revision identifiers, expiry, status,
 a matching digest and any pending or completed planner result. Plans can
 repeat submitted details. A restart clears these entries. If an entry is lost,
-replaying the receipt permits only local planning. The existing daily
+replaying the receipt permits only local planning. At the final check, signed original and revision receipts, within receipt validity, establish the plan and review lane independently of slot eviction. The latest supplied revision of one handle is used, and the server cannot detect an omitted later revision. First registrations alone and receipts for unrelated targets follow the ordinary path. The existing daily
 spending file, when configured, keeps the UTC day, spend including holds
 and counts under shortened account hashes. It contains no questions,
 glossaries or plans. Planner diagnostics log event classes.
