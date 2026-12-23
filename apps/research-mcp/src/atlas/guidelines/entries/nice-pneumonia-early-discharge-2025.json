@@ -656,7 +656,7 @@
           "payer": "Midnight Health (medical-device consultancy)",
           "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
           "dates": "Interest arose November 2019; reviewed November 2022; separately declared December 2024.",
-          "inField": "unknown",
+          "inField": "no",
           "inPeriod": "yes",
           "inThreeYears": "yes",
           "checkedAgainst": "NICE’s public register of interests and the public workshop organiser’s record",
@@ -669,12 +669,12 @@
           "ownership": {
             "healthCompany": "yes",
             "personalStake": "yes",
-            "relationship": "too vague",
+            "relationship": "different",
             "publicRecord": {
-              "text": "The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it.",
+              "text": "The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.",
               "refs": [
-                "head-company",
-                "head-other-register"
+                "head-start",
+                "head"
               ]
             }
           }
