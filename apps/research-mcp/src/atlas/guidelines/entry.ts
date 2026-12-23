@@ -118,7 +118,7 @@ export const guidelineSchema = z.object({
   issuerEarlierDirection: z.enum(["same", "opposite"]).optional(),
   votingCount: z.number().int().positive().optional(),
   // A maker's published rule and the named members to whom its unnamed exclusion may apply.
-  votingRule: z.object({ text, refs: cited, affectedMembers: z.array(text).min(1) }).optional(),
+  votingRule: z.object({ text, refs: cited, memberNote: text, affectedMembers: z.array(text).min(1) }).optional(),
   gaps: z.array(text), checked: day, recheckBy: day, minutes: z.number().nonnegative(),
   timing: z.literal("single-entry fix").optional(),
   history: z.array(z.object({ date: day, text })).min(1),

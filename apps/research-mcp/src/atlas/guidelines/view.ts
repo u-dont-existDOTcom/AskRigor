@@ -296,7 +296,7 @@ function participationRefs(e: GuidelineEntry, p: Member) {
   return [...p.refs, ...(votingRuleApplies(e, p) ? e.votingRule!.refs : [])];
 }
 function participation(e: GuidelineEntry, p: Member) {
-  if (votingRuleApplies(e, p)) return e.votingRule!.text + " The unnamed three may include this member. " + (p.leftDiscussion === "no" ? "The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established." : "The record does not establish individual participation in the discussion.");
+  if (votingRuleApplies(e, p)) return e.votingRule!.text + " " + e.votingRule!.memberNote + " " + (p.leftDiscussion === "no" ? "The member joined the discussion; the step counts a qualifying link because the member took part in the discussion, not because an individual vote was established." : "The record does not establish individual participation in the discussion.");
   if (!withdrawalInstruction(e, p) && p.decided !== "no" && p.leftDecision === "unknown" && p.leftDiscussion === "unknown") return "The record does not say whether this member joined the discussion or decision.";
   const decision = withdrawalInstruction(e, p) ? requiredWithdrawal + " The register does not show whether a vote took place."
     : p.leftDecision === "yes" ? "The member stepped aside from the decision."

@@ -1515,7 +1515,7 @@ it("states the actual timing, ownership and maker voting rules where the results
       if (e.votingRule?.affectedMembers.includes(p.name)) {
         const m = memberView(e,p);
         expect(m.lines[0]!.text, p.name).toContain(e.votingRule.text);
-        expect(m.lines[0]!.text, p.name).toContain("The unnamed three may include this member.");
+        expect(m.lines[0]!.text, p.name).toContain(e.votingRule.memberNote);
         expect(m.lines[0]!.text, p.name).toContain("the step counts a qualifying link because the member took part in the discussion");
         expect(e.votingRule.refs.every(id => m.lines[0]!.refs.includes(id)), p.name).toBe(true);
         expect(v.witnesses.some(w => w.name === p.name && w.action.includes(e.votingRule!.text)), p.name).toBe(true);
