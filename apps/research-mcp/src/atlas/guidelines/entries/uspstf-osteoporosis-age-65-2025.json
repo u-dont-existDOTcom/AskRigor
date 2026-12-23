@@ -596,10 +596,9 @@
     },
     "review": {
       "status": "Unclear",
-      "reason": "The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.",
+      "reason": "The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled.",
       "refs": [
-        "comments",
-        "vote"
+        "comments"
       ]
     },
     "currency": {
@@ -1524,10 +1523,9 @@
     },
     {
       "group": "askrigor",
-      "text": "The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed.",
+      "text": "The statement reports public comments, including a request to specify a screening interval. AskRigor could not establish how outside reviewers’ disagreements were handled.",
       "refs": [
-        "comments",
-        "vote"
+        "comments"
       ],
       "checks": [
         "review"

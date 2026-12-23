@@ -217,3 +217,15 @@ it("small 3: the participation assumption is stated under the result, or the act
     expect(visible).not.toContain("a member eligible to count in the decision");
   }
 });
+
+it("small 4: outside-review reasons answer the outside-review question, not eligibility to vote",()=>{
+  for(const e of readGuidelines()){
+    expect(e.checks.review.reason).not.toMatch(/who was eligible to decide/iu);
+    if(e.slug.startsWith("uspstf-")){
+      expect(e.checks.review.status).toBe("Unclear");
+      expect(e.checks.review.reason).toContain("outside reviewers’ disagreements");
+      expect(e.checks.review.refs).toEqual(["comments"]);
+      expect(e.recordGaps?.find(g=>g.checks?.includes("review"))?.text).toBe(e.checks.review.reason);
+    }
+  }
+});
