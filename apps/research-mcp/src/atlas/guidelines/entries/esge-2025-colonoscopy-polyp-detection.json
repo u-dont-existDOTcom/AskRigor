@@ -464,7 +464,13 @@
             "nordicc"
           ]
         }
-      ]
+      ],
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Jabed Ahmed",
@@ -480,7 +486,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Giulio Antonelli",
@@ -526,7 +538,13 @@
           }
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared consultancy fees",
+        "refs": [
+          "antonelli"
+        ]
+      }
     },
     {
       "name": "Hanneke Beaumont",
@@ -542,7 +560,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Sabina Beg",
@@ -558,7 +582,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Ariel Benson",
@@ -574,7 +604,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Raf Bisschops",
@@ -671,7 +707,13 @@
             "spinoff-public-lookup"
           ]
         }
-      ]
+      ],
+      "declarationStatement": {
+        "text": "declared speaker and consultancy fees, research grants and involvement in a spinoff",
+        "refs": [
+          "bisschops"
+        ]
+      }
     },
     {
       "name": "Elena De Cristofaro",
@@ -687,7 +729,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Eimear Gibbons",
@@ -703,7 +751,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Michael Häfner",
@@ -719,7 +773,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "David Karsenti",
@@ -735,7 +795,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Arthur Laquière",
@@ -751,7 +817,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Jean-Philippe Loly",
@@ -767,7 +839,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Susanne M. O’Reilly",
@@ -783,7 +861,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Maria Pellisé",
@@ -842,7 +926,13 @@
           }
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared speaker fees, hospital consultancy and materials",
+        "refs": [
+          "pellise"
+        ]
+      }
     },
     {
       "name": "Katja Grubelic Ravic",
@@ -858,7 +948,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Konstantinos Triantafyllou",
@@ -874,7 +970,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Georgios Tziatzios",
@@ -890,7 +992,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Roberto Valente",
@@ -906,7 +1014,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Benjamin M. Walter",
@@ -922,7 +1036,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Malina Wiesand",
@@ -938,7 +1058,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Vicente Lorenzo-Zúñiga",
@@ -954,7 +1080,13 @@
         "discuss"
       ],
       "ties": [],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared no relevant conflicts of interest",
+        "refs": [
+          "disclosures"
+        ]
+      }
     },
     {
       "name": "Ian Mark Gralnek",
@@ -989,7 +1121,13 @@
           }
         }
       ],
-      "declarationRead": "no"
+      "declarationRead": "no",
+      "declarationStatement": {
+        "text": "declared company collaborations",
+        "refs": [
+          "gralnek"
+        ]
+      }
     }
   ],
   "payers": [],

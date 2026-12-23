@@ -210,6 +210,8 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   });
   const paymentCount = entries.length ? paymentSummary(entries.map(r => r.payment))
     : p.declarationRead === "yes" ? "company payments: none on the form AskRigor read" : "company payments: not fully checked";
+  const declared = p.declarationStatement;
+  const disclosure = declared ? `${declared.text} · ${p.declarationRead === "yes" ? "individual form read" : "individual forms and payment records not fully checked"}` : "";
   const name = p.name === "F.A. “Eric” Klok" ? "Frederikus A. Klok (listed as F.A. “Eric” Klok)" : p.name;
   const allUnknown = decision === words.unknown && tookPart[p.leftDiscussion] === words.unknown;
   const participation = withdrawalInstruction(e, p)
@@ -220,7 +222,7 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   const unknown = p.chair ? unknownDirectTies(p) : [];
   const unresolved = unknown.length && step > 1
     ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
-  return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
+  return { summary: [`${name} — ${p.role}`, disclosure, !declared || entries.length || p.declarationRead === "yes" ? paymentCount : ""].filter(Boolean).join(" · "), lines: [line(participation, p.refs), line(p.recusal, p.refs), ...(declared ? [line("Published declaration: " + end(declared.text), declared.refs)] : []), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(p.memberMatches ?? []).map(n => line("Identity match: " + n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };

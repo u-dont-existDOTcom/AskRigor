@@ -1370,3 +1370,20 @@ it("describes the indirect step from the links that can actually set it across t
     if (v.step === 3) expect(e.payers.some(p => p.indirect === "yes") || e.people.some(p => participated(p) && p.ties.some(t => tieLevel(t) === "indirect")), e.slug).toBe(true);
   }
 });
+
+it("separates published declarations from incomplete checking on every member line", () => {
+  for (const e of readGuidelines()) for (const p of e.people) {
+    const m = memberView(e, p);
+    if (!p.declarationStatement) continue;
+    expect(m.summary, e.slug).toContain(p.declarationStatement.text);
+    expect(m.summary, e.slug).toContain(p.declarationRead === "yes" ? "individual form read" : "individual forms and payment records not fully checked");
+    expect(m.lines.some(l => l.text.includes(p.declarationStatement!.text) && p.declarationStatement!.refs.every(id => l.refs.includes(id))), e.slug).toBe(true);
+  }
+  const e = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
+  expect(e.people.filter(p => p.declarationStatement?.text === "declared no relevant conflicts of interest")).toHaveLength(19);
+  expect(e.people.filter(p => p.declarationStatement?.text !== "declared no relevant conflicts of interest")).toHaveLength(4);
+  expect(e.coverage.money.complete).toBe(false);
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+    expect(page.match(/declared no relevant conflicts of interest · individual forms and payment records not fully checked/gu)).toHaveLength(19);
+  }
+});
