@@ -2047,3 +2047,12 @@ it("small 5: quoted word choice never suppresses a recorded declaration; source-
   }
   expect(matched).toBeGreaterThan(0);
 });
+
+it("small 6: the public article route history states how it was fetched and what remained unavailable",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("uspstf-osteoporosis"))!;
+  const h=e.history.find(h=>h.text.includes("Retried JAMA"))!;
+  expect(h.text).toContain("ordinary public page reader");
+  expect(h.text).toContain("without sign-in or an unlocking service");
+  expect(h.text).toContain("Nothing was retried past a refusal.");
+  expect(h.text).toContain("not the separate member forms");
+});

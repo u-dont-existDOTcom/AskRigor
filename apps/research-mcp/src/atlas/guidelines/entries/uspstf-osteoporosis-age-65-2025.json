@@ -1430,7 +1430,7 @@
     },
     {
       "date": "2026-12-23",
-      "text": "Retried JAMA direct full and abstract article routes, DOI redirect, public minimal article and PubMed. Reached the article disclosure summary, not the separate member forms. Earlier access failure's technical cause was not preserved. No additional payment or participation finding."
+      "text": "Retried JAMA direct full and abstract article routes, DOI redirect, public minimal article and PubMed. Reached the article disclosure summary, not the separate member forms. All five routes were fetched with AskRigor’s ordinary public page reader, without sign-in or an unlocking service. Nothing was retried past a refusal. Earlier access failure's technical cause was not preserved. No additional payment or participation finding."
     },
     {
       "date": "2026-12-23",
