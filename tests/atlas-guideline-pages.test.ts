@@ -1215,7 +1215,9 @@ it("reports earlier positions, unknown ballots and checked/not-checked even for 
 it("does not state exact subject overlap for a vague ownership link or overstate unnamed voters", () => {
   const entries = readGuidelines();
   const pneumonia = entries.find(e => e.slug === "nice-pneumonia-early-discharge-2025")!;
-  expect(guidelineView(pneumonia, day).headline.text).toContain("2 panel members have a direct link under the counting rules.");
+  expect(guidelineView(pneumonia, day).headline.text).toContain("One member has a direct link to a study the panel used.");
+  expect(pneumonia.people[6]!.ties[0]!.ownership?.relationship).toBe("different");
+  expect(tieLevel(pneumonia.people[6]!.ties[0]!)).toBe("indirect");
   expect(renderGuidelineList([pneumonia], new URLSearchParams(), day, new Set())).not.toContain("identifies Head as");
   expect(renderMarkdown(pneumonia)).not.toContain("Midnight Health");
   const esge = entries.find(e => e.slug === "esge-2025-colonoscopy-polyp-detection")!;

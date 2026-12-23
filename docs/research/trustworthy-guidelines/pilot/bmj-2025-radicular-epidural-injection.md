@@ -38,7 +38,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <ul>
 <li>Other reported links related to this advice — one panel member. AHRQ funded the trial: Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
 <li>Personal payments unrelated to this advice · from health companies · assumed within the reporting years (dates not published) — one panel member. Grünenthal: Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -102,7 +102,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details><p><strong>The gaps leave open worse steps 1, 2.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
@@ -127,7 +127,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
 <li><strong>Christopher J Standaert</strong> — Panel member with experience treating patients. The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that he ran it. The member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul><details><summary>Show 1 more</summary><ul>
@@ -271,9 +271,14 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li></ul></details></li></ul></details><details><summary>Christopher J Standaert — Clinical expert · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
+<li>Identity match: The member’s own form describes coauthoring the randomized epidural steroid injection trial for spinal stenosis; the trial’s PubMed author list names Christopher Standaert.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
+<li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li></ul></details></li>
 <li>Christopher J Standaert — other link to the subject. Company, organisation or study: AHRQ funded the trial. Dates: Trial report 3 July 2014.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
@@ -281,23 +286,26 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li></ul></details></li>
 <li>Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. AskRigor checked: The published form and the study summary listed in an index.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li>
 <li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-self-trial">Archive PDF p. 7, Standaert, previously published opinions</a></li>
-<li><a href="#src-less-author">PubMed 24988555, authors, Standaert</a></li>
+<li><a href="#src-less-author">PubMed 24988555, author list</a></li>
 <li><a href="#src-less">PubMed 24988555, abstract, Conclusions</a></li>
 <li><a href="#src-less-used">BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12</a></li></ul></details></li></ul></details><details><summary>Kevin Carneiro — Clinical expert · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason Friedrich — Clinical expert · 2 payment records listed · USD 291.23 (US Dollar)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
+<li>Identity match: The panel lists this member as a physiatrist; CMS lists physical medicine and rehabilitation (sports medicine).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
+<li><a href="#src-cms">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a></li></ul></details></li>
 <li>Jason Friedrich — had already spoken or written about this in public. Company, organisation or study: No payer identified for the cited article. Dates: 2010.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-position">Archive PDF p. 4, Friedrich, Intellectual interests</a></li>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
@@ -444,4 +452,4 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li id="src-responses"><a href="https://www.bmj.com/content/388/bmj-2024-079970/rapid-responses">Publisher rapid responses; plain fetch refused</a> · AskRigor could not open the source · Text not read · checked 12 December 2026</li>
 <li id="src-cms"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/df01c2f8-dc1f-4e79-96cb-8208beaf143c/0?limit=500&amp;conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&amp;conditions%5B0%5D%5Bvalue%5D=663095&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B%5D=record_id&amp;properties%5B%5D=covered_recipient_first_name&amp;properties%5B%5D=covered_recipient_last_name&amp;properties%5B%5D=covered_recipient_specialty_1&amp;properties%5B%5D=recipient_city&amp;properties%5B%5D=recipient_state&amp;properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B%5D=date_of_payment&amp;properties%5B%5D=total_amount_of_payment_usdollars&amp;properties%5B%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B%5D=product_category_or_therapeutic_area_1&amp;properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;keys=true&amp;schema=false">CMS 2022 general payments, records 963868371 and 963868373 for profile 663095</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read source records (2)</summary>The payment register says:<dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>963868373</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>JASON</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>FRIEDRICH</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Physical Medicine &amp; Rehabilitation|Sports Medicine</dd><dt data-field="recipient_city">Recipient city</dt><dd>AURORA</dd><dt data-field="recipient_state">Recipient state</dt><dd>CO</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>MML US, Inc.</dd><dt data-field="date_of_payment">Payment date</dt><dd>10/13/2022</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>177.46</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="product_category_or_therapeutic_area_1">Product category or therapeutic area</dt><dd>Pain Management</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>ReActiv8</dd></dl><dl class="guideline-source-record"><dt data-field="record_id">Record identifier</dt><dd>963868371</dd><dt data-field="covered_recipient_first_name">Recipient first name</dt><dd>JASON</dd><dt data-field="covered_recipient_last_name">Recipient last name</dt><dd>FRIEDRICH</dd><dt data-field="covered_recipient_specialty_1">Recipient specialty</dt><dd>Allopathic &amp; Osteopathic Physicians|Physical Medicine &amp; Rehabilitation|Sports Medicine</dd><dt data-field="recipient_city">Recipient city</dt><dd>AURORA</dd><dt data-field="recipient_state">Recipient state</dt><dd>CO</dd><dt data-field="applicable_manufacturer_or_applicable_gpo_making_payment_name">Company reporting the payment</dt><dd>MML US, Inc.</dd><dt data-field="date_of_payment">Payment date</dt><dd>04/19/2022</dd><dt data-field="total_amount_of_payment_usdollars">Amount in US dollars</dt><dd>113.77</dd><dt data-field="nature_of_payment_or_transfer_of_value">Type of payment or benefit</dt><dd>Food and Beverage</dd><dt data-field="product_category_or_therapeutic_area_1">Product category or therapeutic area</dt><dd>Pain Management</dd><dt data-field="name_of_drug_or_biological_or_device_or_medical_supply_1">Product 1</dt><dd>ReActiv8</dd></dl></details></li>
 <li id="src-trainee"><a href="https://access.archive-ouverte.unige.ch/access/metadata/3567fcd3-d3df-4dc6-80ef-65aad0ed5ddc/download#page=8">Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)</a> · <a href="https://www.bmj.com/content/388/bmj-2024-079970">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Arnav Agarwal Methods trainee co-chair Internist, methodologist McMaster University, Hamilton, ON, Canada Arnav Agarwal is a resident physician in general internal medicine at McMaster University, and is involved with research focused on systematic reviews and clinical guideline development.</q></details></li>
-<li id="src-less-author"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=24988555&amp;retmode=xml">PubMed 24988555, authors, Standaert</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Standaert Christopher C</q></details></li></ul>
+<li id="src-less-author"><a href="https://pubmed.ncbi.nlm.nih.gov/24988555/">PubMed 24988555, author list</a> · Listed in an official index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Christopher Standaert</q></details></li></ul>

@@ -620,6 +620,16 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
 <li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (University of Pennsylvania / Philadelphia). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payment records listed · USD 1,786.52 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
@@ -1252,6 +1262,16 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
 <li><a href="#src-may-date-4">Participant form, PDF p. 75</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (Children’s Hospital at Montefiore / Bronx). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (9)</summary><ul>
+<li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payment records listed · USD 27.43 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
@@ -2194,6 +2214,14 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-may-date-5">Participant form, PDF p. 90</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (Weill Cornell Medicine / New York). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
+<li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 1 payment record listed · USD 24.36 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
@@ -2556,6 +2584,15 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
 <li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
 <li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (Columbia University / New York). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 3 payment records listed · USD 113.32 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
@@ -2775,6 +2812,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
 <li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
 <li><a href="#src-may-date-7">Participant form, PDF p. 120</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (ProHealth Care / New Hyde Park, New York). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 1 payment record listed · USD 18.55 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
@@ -3150,6 +3194,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
 <li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
 <li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (Yale School of Medicine / New Haven). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payment records listed · USD 214.03 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
@@ -3207,6 +3255,9 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
 <li><a href="#src-form-16-161-7">ASH participant declaration, PDF p. 161</a></li>
 <li><a href="#src-may-date-11">Participant form, PDF p. 178</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (University of Kansas / Kansas City). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 6 payment records listed · USD 1,069.34 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
@@ -3291,6 +3342,10 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
 <li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
 <li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (Kaiser Permanente Oakland Medical Center / Oakland). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
+<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 0 payment records listed.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payment records listed.</li>
@@ -3374,6 +3429,33 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
 <li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
 <li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li></ul></details></li>
+<li>Identity match: The ASH roster’s affiliation and the CMS recipient location correspond (Washington University in St. Louis / St. Louis). Where multiple years are available, the register searches group records by recipient profile or professional identifier; some rows may give other locations.<details class="guideline-sources"><summary>Sources (26)</summary><ul>
+<li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
+<li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li>
+<li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560543199">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560543199; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885840">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885840; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560886710">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560886710; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885941">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885941; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885291">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885291; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887335">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887335; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560885343">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560885343; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887107">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887107; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887691">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887691; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888491; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560887229">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560887229; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-560888763">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 560888763; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561168143">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561168143; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-561325917">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 561325917; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562223549">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562223549; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562358767">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562358767; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-562487235">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 562487235; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610376491">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610376491; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-610380293">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 610380293; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
+<li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 24 payment records listed · USD 10,895.23 (US Dollar).<details class="guideline-sources"><summary>Sources (26)</summary><ul>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>

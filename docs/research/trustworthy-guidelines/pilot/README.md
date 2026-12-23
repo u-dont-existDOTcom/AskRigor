@@ -284,7 +284,7 @@ Reporting years for this recommendation: Members were asked for forms when they 
 
 - Ownership interest (University spinoff concerning AI in endoscopy); direct link. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake. Counted because the declaration does not rule out an overlap.
 
-- Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.
+- Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.
 
 - Other reported links related to this advice — one panel member. Research Council of Norway and other funders identified by NordICC: Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe.
 
@@ -394,7 +394,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **Links the records show**
 
-- Ownership interest (Midnight Health (medical-device consultancy)); direct link. The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it. Counted because the declaration does not rule out an overlap.
+- Ownership interest (Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices); indirect link. The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.
 
 - Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.
 
@@ -412,7 +412,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 - The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.
 
-- The records list personal payments and other reported links for 3 panel members but do not establish whether they relate to this advice.
+- The records list personal payments for 2 panel members but do not establish whether they relate to this advice.
 
 - Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.
 
@@ -420,9 +420,7 @@ Reporting years for this recommendation: Members reported ties from the 12 month
 
 **What the records show:** Step 2 · Direct link involving a panel member | **How complete the records are:** Records incomplete — gaps: the guideline maker; AskRigor
 
-2 panel members have a direct link under the counting rules. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 2 distinct people with direct links. Qualifying ownership interests: 1 person. 2 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
-
-- a panel member — Midnight Health (medical-device consultancy): counted because the declaration does not rule out an overlap.
+One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.
 
 **Earlier positions**
 
@@ -504,7 +502,7 @@ Reporting years for this recommendation: The forms asked about the 36 months bef
 
 **Links the records show**
 
-- Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; the 2021 ACOG guideline credits collaboration but does not expressly name him on its writing team.
+- Other reported links related to this advice — one panel member. Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists: The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.
 
 - Personal payments unrelated to this advice · from health companies · whether within reporting years is unknown — 2 panel members. Novo Nordisk Inc: CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. Janssen Pharmaceuticals, Inc: CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question.
 
@@ -540,11 +538,11 @@ One panel member has an indirect link. The record does not show whether the memb
 
 - Checked: The 2018 statement included this recommendation for the selected population. [Source](<uspstf-osteoporosis-age-65-2025.md#src-prior>)
 
-- Checked: The 2021 ACOG guideline credits a panel member as a collaborator. Its summary describes a writing team composed of two obstetrics and gynecology specialists and an external subject-matter expert, but the public text checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-copy>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
+- Checked: PubMed lists a panel member alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-2021>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-acog-screening-2021>)
 
 - Not checked: A complete search of each member’s earlier guidelines, consensus statements and signed published opinions was not done. [Source](<uspstf-osteoporosis-age-65-2025.md#src-prior>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-disclosures>)
 
-- Not checked: His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-copy>)
+- Not checked: His specific participation on another guideline writing team was not established; the disclosed chair offices are recorded separately. [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow>) [Source](<uspstf-osteoporosis-age-65-2025.md#src-chelmow-acog-authors>)
 
 For the scale calculation only, AskRigor includes 18 of the 18 listed members in the assumed decision group; this is not a count of votes.
 

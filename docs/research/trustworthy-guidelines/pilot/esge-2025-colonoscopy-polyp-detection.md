@@ -45,10 +45,9 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li>Ownership interest (University spinoff concerning AI in endoscopy); direct link. The declaration identifies the proposed company’s health field. The university research profile lists related colonoscopy AI research, but did not identify the spinoff or its product or establish a personal stake. Counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
-<li>Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li>Personal payments related to this advice · from health companies · assumed within the reporting years (dates not published) — 2 panel members. Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
@@ -109,16 +108,14 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 ## Could money or research links have influenced the advice?
 
 <p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>The published decision group contains 19 voters. The records list 23 members; the scale does not assume which of them voted.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>2 members with qualifying personal payments from health companies count for this step. Known related personal payment records from health companies: 2 people; 2 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 0 people. Counting each person once gives 2 distinct people with direct links. Qualifying ownership interests: 1 person. 2 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><ul>
-<li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Giulio Antonelli — Medtronic, Olympus, Cosmo IMD and Odin Vision: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Raf Bisschops — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Raf Bisschops — Fujifilm, Pentax, Medtronic and Norgine, among others: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
 <li>Raf Bisschops — University spinoff concerning AI in endoscopy: counted because the dates were not published; counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -126,18 +123,16 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
 <li>Maria Pellisé — Olympus and Mayoli: counted because the dates were not published.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li>
-<li>Without those links: step 3.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Without those links: step 3.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li>
-<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (10)</summary><ul>
+<li><a href="#src-pellise">p. 7, Conflict of Interest, M. Pellise</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (9)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -159,19 +154,17 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 ## Whose links explain this step?
 
 <p>2 panel members.</p><ul>
-<li><strong>Giulio Antonelli</strong> — ESGE expert panel member. The record lists a link to Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The record does not say whether the member took part in the final decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Giulio Antonelli</strong> — ESGE expert panel member. The record lists a link to Medtronic, Olympus, Cosmo IMD and Odin Vision: Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The record does not say whether the member took part in the final decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li><strong>Raf Bisschops</strong> — ESGE expert panel member. The record lists a link to Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The record does not say whether the member took part in the final decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Raf Bisschops</strong> — ESGE expert panel member. The record lists a link to Fujifilm, Pentax, Medtronic and Norgine, among others: Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer. The member declared this link. The record does not say whether the member took part in the final decision. The member took part in the discussion.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -181,10 +174,9 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 5 are true and 1 is not true. For 6, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years. Without the links counted because of undated declarations or unresolved overlap, the first check would answer Can&#39;t tell from the records checked.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment from Medtronic, Olympus, Cosmo IMD and Odin Vision. Its dates were not published; it is assumed to fall within the reporting years. Without the links counted because of undated declarations or unresolved overlap, the first check would answer Can&#39;t tell from the records checked.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
@@ -253,6 +245,10 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
+<li>Identity match: The ESGE corresponding-author affiliation and the NordICC investigator page both identify the University of Oslo.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
+<li><a href="#src-bretthauer-affiliation">ESGE position statement, p. 1, corresponding author</a></li>
+<li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li></ul></details></li>
 <li>Michael Bretthauer — other link to the subject. Company, organisation or study: Research Council of Norway and other funders identified by NordICC. Dates: Trial report 2022; evidence considered December 2024.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-inputs">p. 3, modelling inputs and refs. 11, 12</a></li>
 <li><a href="#src-nordicc">NordICC investigator site, Principal Investigator (PI)</a></li>
@@ -280,10 +276,9 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>Giulio Antonelli — paid to the person (money, travel, meals or gifts). Company, organisation or study: Medtronic, Olympus, Cosmo IMD and Odin Vision. Dates: Disclosed in 2025 report; payment dates not supplied.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Giulio Antonelli — paid to the person (money, travel, meals or gifts). Company, organisation or study: Medtronic, Olympus, Cosmo IMD and Odin Vision. Dates: Disclosed in 2025 report; payment dates not supplied.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -291,39 +286,33 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
 <li>The published statement of interests says: “G. Antonelli has received consultancy fees from Medtronic, Olympus, Cosmo IMD, and Odin Vision.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li></ul></details></li>
-<li>Consultancy fees. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Consultancy fees. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>About the same illness or treatment: Yes. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>About the same illness or treatment: Yes. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>AskRigor&#39;s note: The quoted review and dated company announcement establish why at least one named payer is in the field; they do not establish the subject of the individual consulting work.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>AskRigor&#39;s note: The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-antonelli">p. 7, Conflict of Interest, G. Antonelli</a></li></ul></details></li></ul></details><details><summary>Hanneke Beaumont — ESGE expert panel member · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
@@ -342,10 +331,13 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
 <li><a href="#src-names">p. 1, authors and affiliations</a></li>
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
-<li>Raf Bisschops — paid to the person (money, travel, meals or gifts). Company, organisation or study: Fujifilm, Pentax, Medtronic and Norgine, among others. Dates: Reported 2025; payment dates absent.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>Identity match: The ESGE byline assigns the member to gastroenterology at University Hospital Leuven; the university research portal describes colonoscopy AI research at Leuven. This is a research profile, not proof of the spinoff’s identity or product.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-names">p. 1, authors and affiliations</a></li>
+<li><a href="#src-bisschops-affiliation">ESGE position statement, p. 1, affiliation 7</a></li>
+<li><a href="#src-spinoff-public-lookup">KU Leuven research portal, research projects (company identity not established)</a></li></ul></details></li>
+<li>Raf Bisschops — paid to the person (money, travel, meals or gifts). Company, organisation or study: Fujifilm, Pentax, Medtronic and Norgine, among others. Dates: Reported 2025; payment dates absent.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
 <li><a href="#src-roster">p. 3, Methods, recruitment and byline link</a></li>
@@ -353,39 +345,33 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li><a href="#src-discuss">p. 4, Recommendation, 17 December 2024</a></li></ul></details></li>
 <li>The published statement of interests says: “R. Bisschops has received speaker’s and consultancy fees and research grants from Fujifilm, Pentax, Medtronic, and Norgine; consultancy fees from GI supply, CDX diagnostics, Boston Scientific, and Cook; and speaker’s fees from Ipsen and Medivators; he is involved in the set-up of a spinoff from his university regarding AI in endoscopy.”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
-<li>Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic supplied CADe devices in the shared evidence base: the cited 2024 review includes GI Genius studies and Medtronic announced its launch in 2021. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Speaker and consultancy fees; research grants are also listed but their recipient is not specified. Medtronic’s 2021 announcement identifies GI Genius as a computer-aided detection device for colorectal polyps, the subject of this advice. The cited 2024 review was not checked for individual products in an official full-text source. The disclosure does not assign fees to individual products or date them; the relation is established for Medtronic, not separately for every named payer.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Amount unknown<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>About the same illness or treatment: Yes. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>About the same illness or treatment: Yes. Within the reporting period: Assumed yes (dates not published). AskRigor checked: The published form.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Record origin: guideline declaration.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>Counted because the dates were not published.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li>
 <li><a href="#src-rules">p. 3, Methods, voting eligibility</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li></ul></details></li>
-<li>AskRigor&#39;s note: The quoted review and dated company announcement establish why at least one named payer is in the field; they do not establish the subject of the individual consulting work.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>AskRigor&#39;s note: The company’s dated product announcement establishes why at least one named payer is in the field; the review citation does not identify individual products or the subject of the member’s consulting work.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-cade-esge-review-ref">ESGE position statement, reference 6</a></li>
-<li><a href="#src-cade-evidence-device">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a></li>
 <li><a href="#src-cade-medtronic-device">Medtronic, 12 April 2021 product announcement title</a></li>
 <li><a href="#src-bisschops">p. 7, Conflict of Interest, R. Bisschops</a></li></ul></details></li>
 <li>Raf Bisschops — ownership interest. Company, organisation or study: University spinoff concerning AI in endoscopy. Dates: Reported in 2025; dates not given.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
@@ -602,7 +588,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li id="src-gralnek"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">p. 7, Conflict of Interest, I. Gralnek</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>I. Gralnek declares collaboration with Olympus, Pentax, Medtronic, Motus GI, ERGO GI, and ERBE.</q></details></li>
 <li id="src-pellise"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">p. 7, Conflict of Interest, M. Pellise</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>M. Pellise has received speaker fees from Olympus and Mayoli, consulted Olympus through her hospital and received material from Fujifilm.</q></details></li>
 <li id="src-inputs"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">p. 3, modelling inputs and refs. 11, 12</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>data from a multinational RCT provided evidence of the effects of screening</q></details></li>
-<li id="src-nordicc"><a href="https://www.med.uio.no/helsam/english/research/projects/nordicc/index.html">NordICC investigator site, Principal Investigator (PI)</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Principal Investigator (PI) Michael Bretthauer, Prof.</q></details></li>
+<li id="src-nordicc"><a href="https://www.med.uio.no/helsam/english/research/projects/nordicc/index.html">NordICC investigator site, Principal Investigator (PI)</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Michael Bretthauer, prof. Oslo universitetssykehus Universitetet i Oslo</q></details></li>
 <li id="src-nordicc-study"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=36214590&amp;retmode=xml">PubMed 36214590, trial abstract, Conclusions</a> · Listed in an official index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>In this randomized trial, the risk of colorectal cancer at 10 years was lower among participants who were invited to undergo screening colonoscopy than among those who were assigned to no screening. (Funded by the Research Council of Norway and others; NordICC ClinicalTrials.gov number, NCT00883792.).</q></details></li>
 <li id="src-currency"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=6">p. 6, Discussion, future indications</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>when more evidence becomes available.</q></details></li>
 <li id="src-prior"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=3">p. 3, replacement of 2022 statement</a> · AskRigor opened the source · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>It replaces previous ESGE recommendations for CADe in colonoscopy</q></details></li>
@@ -613,6 +599,7 @@ The European Society of Gastrointestinal Endoscopy believes most well-informed p
 <li id="src-policy"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2020_a_1067_4657.pdf#page=1">ESGE Publications Policy, Update 2020, p. 123, working group selection</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>The Committee Chair is responsible for conflict of interest evaluation and selection of members.</q></details></li>
 <li id="src-aga-collaboration"><a href="https://scholarworks.indianapolis.iu.edu/server/api/core/bitstreams/a49ffc0c-c416-45f8-ae8e-2e07d9b59577/content#page=4">AGA published manuscript p. 4, guideline development process</a> · <a href="https://doi.org/10.1053/j.gastro.2025.01.002">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>The collaboration between the BMJ recommendation panel and the AGA guideline panel allowed for collective efforts in conducting22 and updating23 systematic reviews (SRs), as well as shared evidence profiles.</q></details></li>
 <li id="src-spinoff-public-lookup"><a href="https://research.kuleuven.be/portal/en/user/U0031939">KU Leuven research portal, research projects (company identity not established)</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Development and implementation of artificial intelligence for better detection and characterization of colorectal diseases during colonoscopy</q></details></li>
-<li id="src-cade-evidence-device"><a href="https://www.scribd.com/document/904667813/Soleymanjahi-Et-Al-2024-Artificial-Intelligence-Assisted-Colonoscopy-for-Polyp-Detection">Soleymanjahi et al. 2024, CADe platform sensitivity analysis, public labelled text copy</a> · <a href="https://doi.org/10.7326/ANNALS-24-00981">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>compared with studies using GI Genius</q></details></li>
-<li id="src-cade-medtronic-device"><a href="https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module">Medtronic, 12 April 2021 product announcement title</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Medtronic Launches GI Genius™ Intelligent Endoscopy Module</q></details></li>
-<li id="src-cade-esge-review-ref"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">ESGE position statement, reference 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Soleymanjahi S, Huebner J, Elmansy L et al. Artificial intelligence-assisted colonoscopy for polyp detection: a systematic review and meta-analysis.</q></details></li></ul>
+<li id="src-cade-medtronic-device"><a href="https://news.medtronic.com/2021-04-12-U-S-FDA-Grants-De-Novo-Clearance-for-First-and-Only-Artificial-Intelligence-System-for-Colonoscopy-Medtronic-Launches-GI-Genius-TM-Intelligent-Endoscopy-Module">Medtronic, 12 April 2021 product announcement title</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>commercially available computer-aided detection (CADe) system using artificial intelligence (AI) to identify colorectal polyps.</q></details></li>
+<li id="src-cade-esge-review-ref"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=7">ESGE position statement, reference 6</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Soleymanjahi S, Huebner J, Elmansy L et al. Artificial intelligence-assisted colonoscopy for polyp detection: a systematic review and meta-analysis.</q></details></li>
+<li id="src-bretthauer-affiliation"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1">ESGE position statement, p. 1, corresponding author</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Michael Bretthauer, MD PhD, Clinical Effectiveness Research Group, University of Oslo</q></details></li>
+<li id="src-bisschops-affiliation"><a href="https://www.esge.com/assets/downloads/pdfs/guidelines/2025_a-2543-0370.pdf#page=1">ESGE position statement, p. 1, affiliation 7</a> · Found in an index · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Department of Gastroenterology and Hepatology, University Hospital Leuven, Leuven, Belgium</q></details></li></ul>

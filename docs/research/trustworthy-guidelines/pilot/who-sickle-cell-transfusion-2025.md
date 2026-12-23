@@ -275,6 +275,10 @@ The World Health Organization says to consider preventive blood transfusions \[g
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
 <li>WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
+<li>Identity match: WHO’s declaration describes the same feasibility trial of prophylactic exchange transfusion versus standard care in sickle cell disease as the trial registry naming the principal investigator.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
 <li>Eugene Oteng-Ntim — linked to a study this advice rests on. Company, organisation or study: National Institute for Health and Care Research. Dates: Trial published in 2024.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
 <li><a href="#src-trial">PDF p. 35</a></li>

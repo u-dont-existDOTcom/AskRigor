@@ -34,11 +34,9 @@ The National Institute for Health and Care Excellence says to consider letting a
 ## Links the records show
 
 <ul>
-<li>Ownership interest (Midnight Health (medical-device consultancy)); direct link. The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it. Counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li>
+<li>Ownership interest (Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices); indirect link. The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
 <li>Study roles related to this advice — one panel member. Study sponsors listed in evidence review B: Contributed substantially to the early-discharge trial’s initial study concept and data acquisition. NICE included the study and excluded him from drafting these recommendations.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
@@ -69,13 +67,9 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
 <li>The records checked do not establish direct or indirect benefit for National Institute for Health and Care Excellence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-fund">Final evidence review B, protocol, p. 43</a></li></ul></details></li>
-<li>The records list personal payments and other reported links for 3 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li>The records list personal payments for 2 panel members but do not establish whether they relate to this advice.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li>Incomplete evidence about payments and reporting years, roles in the studies used, other links to this subject, and the funder’s role or benefit.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -91,17 +85,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 ## Could money or research links have influenced the advice?
 
-<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 21 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>2 panel members have a direct link under the counting rules. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 2 distinct people with direct links. Qualifying ownership interests: 1 person. 2 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><ul>
-<li>Jennifer Head — Midnight Health (medical-device consultancy): counted because the declaration does not rule out an overlap.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li></ul><details class="guideline-sources"><summary>Sources (8)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li>
-<li><a href="#src-member-head">Committee member list, p. 2</a></li>
+<p>Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean receiving a personal payment or having an ownership interest related to the advice or helping run or fund a study the panel used as direct evidence. AskRigor counts a listed member in the decision unless the record says they did not take part. Earlier positions are shown on their own line.</p><p>For the scale calculation only, AskRigor includes 21 of the 21 listed members in the assumed decision group; this is not a count of votes.</p><div class="guideline-results"><p><strong>What the records show</strong> — <span class="step-2">Step 2 · Direct link involving a panel member</span></p><p><strong>How complete the records are</strong> — Records incomplete — gaps: the guideline maker; AskRigor</p></div><ol class="guideline-scale"><li>Step 1: Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Step 2: Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. <strong class="step-2">This recommendation’s step</strong></li><li>Step 3: Indirect link to the recommendation — a funder could benefit indirectly, or a member counted in the decision or discussion has a link such as company funding for their workplace, a role in related research not used as direct evidence.</li><li>Step 4: Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.</li><li>Step 5: No relevant link found in the records checked — the records cover the panel and its funders.</li></ol><p><strong>One member has a direct link to a study the panel used. The record does not show whether the member stepped aside from the final decision. Known related personal payment records from health companies: 0 people; 0 meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: 1 person. Counting each person once gives 1 distinct person with direct links. 1 of those people count for this step: they are in the assumed decision group or withdrew from the decision without a recorded withdrawal from the discussion.</strong></p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li></ul></details><p><strong>The gaps leave open worse step 1.</strong></p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
@@ -116,13 +100,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 ## Whose links explain this step?
 
-<p>2 panel members.</p><ul>
-<li><strong>Jennifer Head</strong> — Lay member (member representing the public). The record lists a link to Midnight Health (medical-device consultancy): NICE’s pneumonia register declares ownership of a consultancy involved in commercialisation and marketing of medical devices; no work, payments or benefits in kind were reported in that row. The record does not say whether the member declared this link. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li>
-<li><a href="#src-member-head">Committee member list, p. 2</a></li></ul></details></li>
+<p>1 panel member.</p><ul>
 <li><strong>Dan Wootton</strong> — Panel member and specialist in lung care. The member helped design a study of leaving hospital early and collected data for it. He declared the link and was excluded from drafting this advice. The record does not say whether the member took part in the final decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
@@ -131,11 +109,9 @@ The National Institute for Health and Care Excellence says to consider letting a
 ## 12 checks on how the advice was made
 
 <p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the records checked show that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from the records checked. This count describes how the advice was made.</p><ol class="guideline-checks">
-<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify a personal ownership interest in Midnight Health (medical-device consultancy).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li>
+<li><strong>Not true</strong> — <em>The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.</em> The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li><strong>Not true</strong> — <em>The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.</em> The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles. AskRigor counts this role as a study link.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
@@ -191,8 +167,8 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-member-furmedge">Committee member list, p. 2</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>
 <li><a href="#src-member-head">Committee member list, p. 2</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
 <li><a href="#src-member-horner">Committee member list, p. 2</a></li>
 <li><a href="#src-member-howard">Committee member list, p. 3</a></li>
 <li><a href="#src-member-lanzman">Committee member list, p. 3</a></li>
@@ -217,8 +193,8 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-member-furmedge">Committee member list, p. 2</a></li>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li>
 <li><a href="#src-member-head">Committee member list, p. 2</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
 <li><a href="#src-member-horner">Committee member list, p. 2</a></li>
 <li><a href="#src-member-howard">Committee member list, p. 3</a></li>
 <li><a href="#src-member-lanzman">Committee member list, p. 3</a></li>
@@ -239,6 +215,9 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li></ul></details><details><summary>Sumiah Al-Azeib — Paediatric pharmacist · 1 payment record listed · GBP 62.50 (British Pound)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
+<li>Identity match: AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li>
+<li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li></ul></details></li>
 <li>Sumiah Al-Azeib — paid to the person (money, travel, meals or gifts). Company, organisation or study: Fresenius-Kabi Ltd. Dates: 2025; no day reported.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-5752817">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a></li>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
@@ -277,34 +256,24 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-hay">Alastair Hay, declared September 2022, p. 10</a></li></ul></details></li></ul></details><details><summary>Jennifer Head — Lay member (member representing the public) · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-head">Committee member list, p. 2</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li></ul></details></li>
-<li>Jennifer Head — ownership interest. Company, organisation or study: Midnight Health (medical-device consultancy). Dates: Interest arose November 2019; reviewed November 2022; separately declared December 2024.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li></ul></details></li>
+<li>Jennifer Head — ownership interest. Company, organisation or study: Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices. Dates: Interest arose November 2019; register reviewed November 2022.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
 <li><a href="#src-member-head">Committee member list, p. 2</a></li></ul></details></li>
-<li>NICE’s pneumonia register declares ownership of a consultancy involved in commercialisation and marketing of medical devices; no work, payments or benefits in kind were reported in that row.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li>
-<li>Within the reporting period: Yes. AskRigor checked: NICE’s public register of interests and the public workshop organiser’s record.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li>
-<li>Record origin: register.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li>
-<li>Ownership: too vague; personal stake: Yes. Counted because the declaration does not rule out an overlap. The public workshop identifies the member as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
-<li><a href="#src-head-company">3 April 2025 MedTech UK Market Entry Workshop</a></li>
-<li><a href="#src-head-other-register">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a></li></ul></details></li></ul></details><details><summary>Daniel Horner — Emergency and intensive care consultant · company payments: not fully checked</summary><ul>
+<li>NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>Within the reporting period: Yes. AskRigor checked: NICE’s public register of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>Record origin: register.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li>
+<li>Ownership: different; personal stake: Yes. The maker’s register states that the consultancy did no work for respiratory-related products or companies from its formation. This is evidence of a different field, so the ownership is an indirect link. The declaration does not mention virtual-ward or home-monitoring technology. NICE classed it as Specific and let the member participate.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li></ul></details></li></ul></details><details><summary>Daniel Horner — Emergency and intensive care consultant · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-horner">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Philip Howard — Pharmacist · company payments: not fully checked</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -327,6 +296,9 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li></ul></details><details><summary>Avril Tucker — Primary care antimicrobial pharmacist · 1 payment record listed · GBP 480.70 (British Pound)</summary><ul>
 <li>See the shared participation record above.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
+<li>Identity match: AskRigor’s recorded Disclosure UK identity check matched the pharmacist role and NHS employer as well as the name; the payment extract itself does not show the employer.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-tucker">Committee member list, p. 3</a></li>
+<li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li></ul></details></li>
 <li>Avril Tucker — paid to the person (money, travel, meals or gifts). Company, organisation or study: Syner-med. Dates: 2023; no day reported.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
@@ -354,6 +326,10 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li>Excluded from drafting the home-care recommendations. Leaving the discussion and final decision is not documented.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li></ul></details></li>
+<li>Identity match: NICE’s register identifies DW and the early-discharge study and the trial’s contributor record identifies Daniel G Wootton (DW) for that study.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-wootton">Committee member list, p. 4</a></li>
+<li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
+<li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li></ul></details></li>
 <li>Dan Wootton — linked to a study this advice rests on. Company, organisation or study: Study sponsors listed in evidence review B. Dates: Study published 2014; declared January 2024.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
 <li><a href="#src-contribution">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a></li>
@@ -402,11 +378,11 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li>Caroline Ward’s roster entry names a virtual acute care role. It does not establish what share of her income came from early supported discharge.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-ward">Committee member list, p. 4</a></li></ul></details></li>
 <li>Jennifer Head disclosed device consultancy and reported no payment for respiratory-related work. Carole Pitkeathley and Alan Thomas reported public-sector committee honoraria. The chair reported an agreed BMJ webinar honorarium for antimicrobial stewardship. None of these entries identifies an industry payment for early discharge services.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
-<li><a href="#src-head">Jennifer Head, pp. 21–22, November 2022 declaration</a></li>
+<li><a href="#src-head">Public register p. 22, continuation of Jennifer Head&#39;s row</a></li>
 <li><a href="#src-carole">Carole Pitkeathley, June 2023 declaration, p. 36</a></li>
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li>
-<li><a href="#src-head-start">Public register p. 21, Jennifer Head, row continued on p. 22</a></li></ul></details></li>
+<li><a href="#src-head-start">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a></li></ul></details></li>
 <li>The final HTML rationale explicitly includes 1.2.10. Evidence review B lists a different range of recommendation numbers in section 1.1.13, but discusses early supported discharge and the Collins trial.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-rationale">Community-acquired pneumonia: assessing severity and making decisions about place of care</a></li>
 <li><a href="#src-partial">Dan Wootton, declared January 2024, pp. 47–48</a></li>
@@ -442,7 +418,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li id="src-hay"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=10">Alastair Hay, declared September 2022, p. 10</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Alastair Hay Committee member Non-financial professional and personal Senior Investigator on a primary care study funded by Pfizer to establish the community burden of vaccine preventable acute lower respiratory illness. The contract for the study is between Pfizer and the University of Bristol. No direct/indirect or personal payments are received for this research. 01/22 09/22 Non-specific Declare and participate Rationale: vaccines not within topic scope</q></details></li>
 <li id="src-partial"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=48">Dan Wootton, declared January 2024, pp. 47–48</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Study is included in the evidence review for review question 3.1. DW was excluded from drafting recommendations in this area.</q></details></li>
 <li id="src-contribution"><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3943804/fullTextXML">Primary trial, Authors’ contributions, Daniel G Wootton (DW)</a> · Listed in an official index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>DW - made substantial contributions to the initial study concept, data acquisition and manuscript revision; and has given final approval of the version to be published.</q></details></li>
-<li id="src-head"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22">Jennifer Head, pp. 21–22, November 2022 declaration</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>No payments or benefits in kind received. Declare and participate Rationale: Declaration was kept under review however no conflicts arose during guideline development.</q></details></li>
+<li id="src-head"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=22">Public register p. 22, continuation of Jennifer Head&#39;s row</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The interests register says: <q>for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.</q></details></li>
 <li id="src-carole"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=36">Carole Pitkeathley, June 2023 declaration, p. 36</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Carole Pitkeathley Committee member Direct financial interest Patient and Public Voice Partner National Infection Prevention Control Programme Board. Paid NHSE honorarium 05/22 06/23 Non-specific Declare and participate Rationale: Not specific to the scope of the guideline</q></details></li>
 <li id="src-alan"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=40">Alan Thomas, May 2023 declaration, p. 40</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Alan Thomas Committee member Direct financial interest Lay Member NICE Acute Respiratory Infection Development Guideline Committee. Paid honorarium 05/23 05/23 11/23 Specific Declare and participate</q></details></li>
 <li id="src-lewis"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=3">Tessa Lewis, declared November 2024, p. 3</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The interests register says: <q>Tessa Lewis Committee Chair Direct financial interest BMJ masterclass webinar, “Antimicrobial stewardship from the frontline – updates and opportunities” (honorarium agreed) 11/24 11/24 Non-specific Declare and participate Rationale: Not specific to the scope of the guideline</q></details></li>
@@ -473,6 +449,4 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li id="src-uk-4073935"><a href="https://search.disclosureuk.org.uk/Public/View?groupId=89672&amp;searchTypeEnum=HCP">HCP search: Avril Tucker, 2023, reference 4073935</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>4073935 Syner-med 2023 £0.00 £165.40 £310.00 £5.30 £480.70</q></details></li>
 <li id="src-uk-5752817"><a href="https://search.disclosureuk.org.uk/Public/View?groupId=119195&amp;searchTypeEnum=HCP">HCP search: Sumiah Al-Azeib, 2025, reference 5752817</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>5752817 Fresenius-Kabi Ltd 2025 £0.00 £0.00 £0.00 £62.50 £62.50</q></details></li>
 <li id="src-rationale"><a href="https://www.nice.org.uk/guidance/ng250/chapter/Rationale-and-impact">Community-acquired pneumonia: assessing severity and making decisions about place of care</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Recommendations 1.2.3 and 1.2.9 to 1.2.11</q></details></li>
-<li id="src-head-start"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21">Public register p. 21, Jennifer Head, row continued on p. 22</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Jennifer Head Committee member Direct financial Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted 11/19 11/22 Specific</q></details></li>
-<li id="src-head-company"><a href="https://wainnovationcalendar.com.au/event/medtech-uk-market-entry-workshop/">3 April 2025 MedTech UK Market Entry Workshop</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Led by Jennifer Head, founder of Midnight Health, a seasoned expert with over 20 years of experience in Medtech Sales and Marketing.</q></details></li>
-<li id="src-head-other-register"><a href="https://www.nice.org.uk/guidance/htg760/documents/register-of-interests#page=5">Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>I run my own consultancy focused on the introduction of new medtech to the UK.</q></details></li></ul>
+<li id="src-head-start"><a href="https://www.nice.org.uk/guidance/ng250/documents/register-of-interests-2#page=21">Public register pp. 21–22, Jennifer Head, full row joined across the page break</a> · AskRigor opened the source · Read part of the text · checked 23 December 2026<details><summary>Read quotation</summary>The source says: <q>Jennifer Head | Committee member | Direct financial | Owner of a consultancy business, specialising in the commercialisation and marketing of innovative medical devices. No work has been conducted for respiratory-related products or companies since the company was formed. No payments or benefits in kind received. | 11/19 | 11/22 | | Specific. Declare and participate. Rationale: Declaration was kept under review however no conflicts arose during guideline development.</q></details></li></ul>

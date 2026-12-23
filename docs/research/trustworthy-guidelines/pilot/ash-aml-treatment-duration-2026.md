@@ -838,6 +838,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
 <li><a href="#src-form-date-0">Participant form, PDF p. 114</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 22 payment records listed · USD 50,949.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
@@ -2013,6 +2020,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
 <li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
 <li><a href="#src-form-date-1">Participant form, PDF p. 130</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 2 payment records listed · USD 48.11 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
@@ -2468,6 +2482,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
 <li><a href="#src-signed-form-2">Participant form, PDF p. 134</a></li>
 <li><a href="#src-form-date-2">Participant form, PDF p. 147</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li>
+<li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment record listed · USD 43.36 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
@@ -2707,6 +2728,15 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-role">PDF p. 5</a></li>
 <li><a href="#src-signed-form-3">Participant form, PDF p. 151</a></li>
 <li><a href="#src-form-date-3">Participant form, PDF p. 165</a></li></ul></details></li>
+<li>Identity match: The short name, Northern Hospital workplace and address, payer and advisory-board work match the practice information and the panel declarations.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
+<li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
+<li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
+<li><a href="#src-form-1-154-7">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-form-1-156-2">ASH participant declaration, PDF pp. 156–157</a></li>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li>
+<li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li>
+<li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li></ul></details></li>
 <li>Chong Chyn Chua — linked to a study this advice rests on. Company, organisation or study: Payers of the included 2022 cohort not classified here. Dates: Published 2022.<details class="guideline-sources"><summary>Sources (8)</summary><ul>
 <li><a href="#src-chua-study">PDF p. 47</a></li>
 <li><a href="#src-chua-role">PDF p. 4</a></li>
@@ -3334,6 +3364,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
 <li><a href="#src-signed-form-5">Participant form, PDF p. 186</a></li>
 <li><a href="#src-form-date-5">Participant form, PDF p. 199</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li>
+<li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment record listed · USD 11.07 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
@@ -3504,6 +3541,12 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
 <li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
 <li><a href="#src-form-date-6">Participant form, PDF p. 215</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 15 payment records listed · USD 4,978.50 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -4816,6 +4859,9 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
 <li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
 <li><a href="#src-form-date-7">Participant form, PDF p. 233</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
@@ -5037,6 +5083,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
 <li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
 <li><a href="#src-form-date-8">Participant form, PDF p. 252</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
+<li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 11 payment records listed · USD 14,751.64 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
@@ -6472,6 +6525,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
 <li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
 <li><a href="#src-form-date-11">Participant form, PDF p. 300</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 13 payment records listed · USD 19,392.94 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
@@ -7283,6 +7343,12 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
 <li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
 <li><a href="#src-form-date-12">Participant form, PDF p. 316</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li>
+<li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment record listed · USD 2,525.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
@@ -7470,6 +7536,11 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
 <li><a href="#src-signed-form-15">Participant form, PDF p. 354</a></li>
 <li><a href="#src-form-date-15">Participant form, PDF p. 366</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li>
+<li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li>
+<li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payment records listed · USD 364.32 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -7861,6 +7932,11 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
 <li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
 <li><a href="#src-form-date-17">Participant form, PDF p. 400</a></li></ul></details></li>
+<li>Identity match: The panel roster gives a hematology or oncology specialty; the CMS recipient records include the same specialty and are grouped by the same registry identifier across the years searched.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
+<li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
 <li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
