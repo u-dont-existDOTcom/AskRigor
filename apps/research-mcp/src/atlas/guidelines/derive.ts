@@ -102,7 +102,7 @@ const LINK_REASONS = {
   dateOutside: ["unknown", "Not placed: outside-record overlap with reporting years missing."],
   dateDeclared: ["unknown", "Not placed: reporting-year overlap not established."],
   dateForm: ["unknown", "Not placed: member’s form date missing; reporting-year overlap unknown."],
-  dateDecision: ["unknown", "Not placed: exact decision date missing; reporting-year overlap unknown."],
+  dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
   dateReporting: ["unknown", "Not placed: reporting years missing; outside-record overlap unknown."],
   dateLink: ["unknown", "Not placed: exact link date missing; reporting-year overlap unknown."],
   healthUnknown: ["unknown", "Not placed: payer’s health-company status not established."],

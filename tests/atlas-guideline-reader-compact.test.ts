@@ -16,7 +16,7 @@ describe("compact reader: one rules-owned outcome per link", () => {
         expect(o.sentence).toBeTruthy();
         if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
         sentences.set(o.code,o.sentence);
-        if (o.level==="unknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established)/u);
+        if (o.level==="unknown") expect(o.sentence).toMatch(/^Not placed: .* (?:missing|not established|not published)/u);
         if (t.financialInterest==="unknown"&&o.level==="unknown") expect(o.reason).toBe("personalUnknown");
       }
     }
@@ -202,7 +202,7 @@ it("small 2: dated unresolved links state the missing date rather than applying 
   for(const e of readGuidelines())for(const p of e.people)for(const t of p.ties){
     const o=linkOutcome(e,p,t,derive(e,e.checked).step);
     if(t.missingDate&&o.level==="unknown"&&o.reason.startsWith("date")){
-      expect(o.sentence).toContain(t.missingDate);
+      expect(o.sentence).toContain(t.missingDate==="decision date"?"day of the decision":t.missingDate);
       expect(o.assumedDate).toBe(false);
     }
     if(t.provenance!=="guideline declaration"&&t.inPeriod==="unknown"&&o.level==="unknown"&&o.reason.startsWith("date"))expect(t.missingDate).toBeDefined();
@@ -365,4 +365,13 @@ it("review 1: each named member scope counts distinct outcomes, with identical s
   }
   const aml=readGuidelines().find(e=>e.slug.startsWith("ash-aml"))!;
   expect(readerSummary(aml,guidelineView(aml,aml.checked))[0]!.text).toContain("13 of 21 listed panel members");
+});
+
+it("review 2: dates of records and decisions are distinguished, without changing a link level",()=>{
+  for(const e of readGuidelines())for(const p of e.people)for(const t of p.ties){
+    if(t.missingDate==="decision date")expect(linkOutcome(e,p,t,derive(e,e.checked).step).sentence).toBe("Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it.");
+  }
+  const aml=readGuidelines().find(e=>e.slug.startsWith("ash-aml"))!;
+  expect(aml.people[6]!.ties.slice(13,16).map(t=>t.missingDate)).toEqual(["link date","link date","link date"]);
+  expect(aml.people[17]!.ties[7]!.missingDate).toBe("decision date");
 });
