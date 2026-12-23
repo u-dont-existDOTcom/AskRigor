@@ -68,3 +68,17 @@ export function firstCheckAssumptions(v:ReaderView):Line[] {
   return [readerLine(capital(assumptionSummary(v.industryCounted))+". Without "+(v.industryCounted.length===1?"it":"those links")+
     " the first check would be "+(v.industry===v.withoutIndustry?"the same: ":"")+result+".",v.industryCounted.flatMap(t=>t.refs))];
 }
+
+import { SCALE, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, ownershipRuleCopy } from "./reader-copy.js";
+export const FIRST_SCALE = [
+  ...SCALE.map((text,i)=>({key:"step-"+(i+1),text:"Step "+(i+1)+": "+text})),
+  {key:"No step",text:"No step: the panel or the facts needed to assign a step are not established."},
+  {key:"Link found, not placed",text:"Link found, not placed: a link is recorded but the missing facts prevent assigning a step."},
+  {key:"No related link found",text:"No related link found: no direct or indirect link was found in the records checked, but incomplete records cannot establish step 5."},
+];
+export const firstScaleKey=(v:ReaderView)=>v.step?"step-"+v.step:v.result;
+export const FIRST_SCALE_DEFINITIONS=[
+  DIRECT_LINK_DEFINITION,INDIRECT_LINK_DEFINITION,
+  "Counted in the decision means the member could decide unless a record establishes otherwise. The scale does not need to know the member’s individual vote; it can also count a member who stayed out of the decision but may have joined the discussion.",
+  "Not placed means AskRigor found a link, but cannot use it to assign a step until the missing facts are known.",
+];

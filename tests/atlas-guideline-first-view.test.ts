@@ -48,3 +48,16 @@ it("F: both marks and both without-link results follow the rules' actual counted
     }
   }
 });
+import { FIRST_SCALE, firstScaleKey } from "../apps/research-mcp/src/atlas/guidelines/reader-rebuild.js";
+import { firstViewScale } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+it("G: one shared eight-line scale marks precisely the assigned result, and is unmarked on the list",()=>{
+  expect(FIRST_SCALE).toHaveLength(8);
+  expect(new Set(FIRST_SCALE.map(r=>r.key)).size).toBe(8);
+  expect(firstViewScale().value).not.toContain('aria-current="true"');
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), block=firstViewScale(v).value;
+    expect(block.match(/aria-current="true"/gu)).toHaveLength(1);
+    expect(block).toContain('data-result="'+firstScaleKey(v)+'" aria-current="true"');
+    expect(block.match(/data-result=/gu)).toHaveLength(8);
+  }
+});

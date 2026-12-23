@@ -32,8 +32,8 @@ export const SCALE = [
   "Direct link involving a leader, a funder or a majority — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.",
   "Direct link involving a panel member — a member with a direct link is counted in the decision, or the record shows a withdrawal or an instruction to withdraw from the decision but the member may have joined the discussion. The scale can count a member who joined the discussion even when the record does not identify the member’s vote.",
   "Indirect link involving a member or funder — a funder could benefit indirectly, or a member eligible to count in the decision or involved in the discussion has a link such as a payment from a health company unrelated to the advice, company funding for their workplace, founding or owning a health company in another field, an office in a society that writes guidelines on the same subject, a role in related research not used as direct evidence, or an interest in providing the treatment.",
-  "Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.",
-  "No relevant link found in the records checked — the records cover the panel and its funders.",
+  "Members with direct or indirect links sat out both discussion and decision — the records are complete, none led the panel, and no funder link counts.",
+  "No direct or indirect link found — complete records cover the panel and its funders.",
 ] as const;
 // The same complete definitions accompany the scale, list, and link table.
 export const DIRECT_LINK_DEFINITION = "Direct links include personal payments from companies selling related health products, health-company founding or ownership where related business and a personal stake are not ruled out (including vague declarations), and roles in studies used as direct evidence.";

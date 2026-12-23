@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { anonymousText, readerWords, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, READER_LIST_ASSUMPTIONS, READER_LIST_LINK_TERM, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, readerLinkDefinitions, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
-import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions } from "./guidelines/reader-rebuild.js";
+import { firstResult, firstCompleteness, firstOpenSteps, firstStepAssumptions, firstCheckAssumptions, FIRST_SCALE, FIRST_SCALE_DEFINITIONS, firstScaleKey } from "./guidelines/reader-rebuild.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -144,6 +144,10 @@ function visibleFacts(e: GuidelineEntry, v: View, words:(text:string)=>string) {
 ${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>Form means individual interest form. Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}</td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
 `;
 }
+export function firstViewScale(v?:View) {
+  const key=v?firstScaleKey(v):undefined;
+  return html`${FIRST_SCALE_DEFINITIONS.slice(0,2).map(t=>html`<p>${t}</p>`)}<ol class="guideline-scale first-view-scale">${FIRST_SCALE.map(row=>html`<li data-result="${row.key}"${key===row.key?html` aria-current="true"`:""}>${row.text}${key===row.key?html` <strong class="${v?.step?"step-"+v.step:"step-0"}">This recommendation’s result</strong>`:""}</li>`)}</ol>${FIRST_SCALE_DEFINITIONS.slice(2).map(t=>html`<p>${t}</p>`)}`;
+}
 export function readerFirstSections(e: GuidelineEntry, v: View) {
   const meaning=readerMeaning(e,v);
   const words=readerWords(e);words(e.title);
@@ -153,6 +157,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title:"What the guideline says", body:html`<p>${e.issuer}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${v.gloss?html`<p>${v.gloss}</p>`:""}${guidelineSources(e,e.recommendationRefs)}`:html`<p>${MISSING_WORDING}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
     { title:"What this page is", body:html`<p>AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence. ${LINK_NOTE}</p><p><a href="/terms/">AskRigor is a product operated by Mayan Roots LLC.</a></p>` },
     { title:"The result", body:html`<div class="guideline-results"><p><strong>What the records show:</strong> ${firstResult(e,v)}</p><p><strong>How complete the records are:</strong> ${firstCompleteness(e,v)}</p></div><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p>${firstOpenSteps(e,v).map(paragraph)}${firstStepAssumptions(v).map(paragraph)}` },
+    { title:"The scale", body:firstViewScale(v) },
     { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
 ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
 
@@ -160,7 +165,7 @@ ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith
     { title:"What the records show", body:visibleFacts(e,v,words) },
     { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(displayItem)}</ul>` },
     { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<p><strong>${g.heading}</strong></p><ul>${g.lines.map(displayItem)}</ul>`)}` },
-    { title:"What would change the result", body:html`<ul>${meaning.steps.map(displayItem)}</ul><details><summary>How the step is worked out</summary><p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}</details>` },
+    { title:"What would change the result", body:html`<ul>${meaning.steps.map(displayItem)}</ul><details><summary>Detailed timing and company-role rules</summary>${readerDefinitions.slice(2).map(t=>html`<p>${t}</p>`)}</details>` },
     { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome=== "Can't tell from the records checked"?"Can't tell":c.outcome}</strong> — ${c.statement} ${words(anonymousText(e,c.text))}${guidelineSources(e,c.refs)}${i===0?firstCheckAssumptions(v).map(paragraph):""}</li>`)}</ol>${mark(v)}` },
   ];
 }
@@ -172,7 +177,7 @@ ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section
 </details>`;
 }
 export function readerListIntro() {
-  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p>${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>Each entry names assumptions used in its result, even if the result would be the same without them. The full page compares results without date and company-role assumptions; it does not remove the participation rule.</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>Step 1 is the most concern, step 5 the least. The step is about links, not about whether the advice is right.</p>${firstViewScale()}<ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
   const row=readerListRow(e,v), words=readerWords(e);
@@ -181,7 +186,7 @@ export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[]) {
   const markNotice=markExplanation(views);
-  return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${ownershipRuleCopy()}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}${scale()}${views.some(v=>v.mark||v.hold)?html`<ul>${entries.flatMap((e,i)=>views[i]!.mark||views[i]!.hold?[html`<li>${readerTitle(e)}: ${mark(views[i]!)}</li>`]:[])}</ul>`:""}
+  return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${ownershipRuleCopy()}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}${views.some(v=>v.mark||v.hold)?html`<ul>${entries.flatMap((e,i)=>views[i]!.mark||views[i]!.hold?[html`<li>${readerTitle(e)}: ${mark(views[i]!)}</li>`]:[])}</ul>`:""}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(entries).map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></details>`;
