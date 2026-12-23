@@ -1282,6 +1282,8 @@ Portuguese and Italian, a first name about a particular person, a date of birth 
 links, and any word in a script it cannot read or that mixes scripts, after folding look-alike letters, invisible
 characters and capitals; an author before "et al." and patients' partners in a study's report pass. It refuses the
 whole dossier when in doubt, and still cannot prove that a text identifies no one, so the owner's review reads each one.
+The YouTube check folds only the look-alike letters listed in `LOOK_ALIKE`,
+so a disguised or reworded name for YouTube can pass.
 A study's identifiers that receipts link through one another are one paper, and a conclusion that repeats a card finding
 the same check held apart for YouTube comments refuses the dossier. Whether the papers
 say what the dossier claims is stored as the AI's judgement (Codex's review of 16 November 2026 set the paper, forum,

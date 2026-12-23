@@ -11,6 +11,8 @@ import type { PrivacyScreenReasonCode } from "../lessons/privacy-screen.js";
  * after folding look-alike forms (full-width and other compatibility letters, invisible characters, Cyrillic and Greek
  * letters shaped like Latin ones, text in capitals), refuses words in scripts it cannot read and words that mix scripts,
  * and keeps the findings card's own screen (contacts, identifiers, English health narratives) and its YouTube check.
+ * The YouTube check folds only the look-alike letters listed in `LOOK_ALIKE`,
+ * so a disguised or reworded name for YouTube can pass.
  * Ordinary research phrasing passes: an author before "et al." or "and colleagues", numerals such as phase I or I², and
  * patients' relatives in a study's report, and so do public research identifiers in their exact published shapes (a
  * DOI, "PMID" and its number, a PMCID, a trial registry number with its prefix: research-identifiers.ts), whose digits
