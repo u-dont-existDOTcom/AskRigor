@@ -28,7 +28,7 @@ export function dossierConsentForMode(store: DossierConsentStore, mode: "automat
 }
 
 function recentStatus(item: OwnDossierStatus): SafeHtml {
-  const valid = (item.stage === "verified" || item.stage === "card_pending" || item.stage === "retired_link") && item.publicNumber &&
+  const valid = ["verified", "card_pending", "retired_link", "retired_pending"].includes(item.stage) && item.publicNumber &&
     /^D-[1-9][0-9]{3,}$/u.test(item.publicNumber) && Number.isSafeInteger(item.version) && item.version! > 0;
   const dossier = valid
     ? html`<a href="${dossierPagePath(item.publicNumber!)}">Public dossier ${item.publicNumber}, version ${item.version}</a>.`
@@ -37,8 +37,10 @@ function recentStatus(item: OwnDossierStatus): SafeHtml {
     : item.stage === "repair" ? "Dossier needs a correction. Contact AskRigor to resolve it."
     : item.stage === "page_missing" ? "Dossier could not be found on the public site. AskRigor will check again."
     : "Dossier publication pending. AskRigor will check again.";
-  const findings = valid && item.stage === "retired_link"
-    ? "This page changed after automatic checks stopped. Its current version has not been rechecked automatically."
+  const findings = valid && item.stage === "retired_pending"
+    ? "Automatic checks stopped before all associated findings were confirmed."
+    : valid && item.stage === "retired_link"
+    ? "Automatic checks have stopped. This link was verified earlier and the page may have changed."
     : !item.paired ? "No findings card attached."
     : valid && item.stage === "verified" ? "Associated findings verified on the public site."
     : valid ? "Some findings still await checks or public confirmation."

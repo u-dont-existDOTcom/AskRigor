@@ -1797,6 +1797,11 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
         await dossiers.setPublicationConsent(key, false, SUPPLEMENT, priorEpoch) === undefined, "PAUSE_ALLOWED_STALE_WRITE");
       assert((await dossiers.publicationStatus(key))[0]?.publicNumber === shown.publicNumber &&
         (await pages.listShown({ publicNumbers: [shown.publicNumber], limit: 1 })).length === 1, "PAUSED_LINK_MISSING");
+      await admin.query(`UPDATE ${SCHEMA}.dossier_publication_jobs SET stage = 'card_pending'
+        WHERE version_id = $1 AND retired`, [version]);
+      const stoppedStatus = (await dossiers.publicationStatus(key))[0];
+      assert(stoppedStatus?.stage === "retired_pending" && stoppedStatus.publicNumber === shown.publicNumber,
+        "STOPPED_PENDING_PUBLICATION_REPORTED_AS_RUNNABLE");
       const removed = await dossiers.setPublicationConsent(key, false, SUPPLEMENT, paused.epoch);
       assert(removed?.route === "off" && removed.withdrawalOnly && removed.epoch !== paused.epoch &&
         (await dossiers.publicationStatus(key)).length === 0 &&

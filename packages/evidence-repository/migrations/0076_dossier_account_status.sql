@@ -10,8 +10,8 @@ RETURNS TABLE (started timestamptz, stage text, paired boolean, public_number te
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
   SELECT v.created_at, CASE
-    WHEN j.retired AND (p.revision_of IS NOT NULL OR p.accepted_at IS NOT NULL OR p.decided_at <> p.created_at)
-      THEN 'retired_link'
+    WHEN j.retired AND j.stage = 'card_pending' THEN 'retired_pending'
+    WHEN j.retired THEN 'retired_link'
     WHEN j.stage = 'repair' AND v.payload_json #>> '{stamp,card_pending}' = 'true'
       THEN 'card_repair' ELSE j.stage END,
     v.card_number IS NOT NULL OR coalesce(v.payload_json #>> '{stamp,card_pending}' = 'true', false),

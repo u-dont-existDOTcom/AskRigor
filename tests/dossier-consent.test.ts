@@ -69,7 +69,20 @@ describe("optional prospective dossier publication", () => {
     expect(body).toContain("Dossier held for review");
     expect(body).not.toMatch(/D-823[67]/u);
     expect(body).toContain('href="/atlas/dossiers/D-8238"');
-    expect(body).toContain("This page changed after automatic checks stopped");
+    expect(body).toContain("Automatic checks have stopped. This link was verified earlier");
+  });
+
+  it("links a previously verified dossier without promising a retired findings check", async () => {
+    const f = await fixture({ researchDossierConsent: {
+      publicationConsent: async () => on, setPublicationConsent: async () => off,
+      publicationStatus: async () => [{ started: "2026-12-20T12:00:00Z", stage: "retired_pending",
+        publicNumber: "D-8239", version: 1, paired: true }],
+    } });
+    const { body } = await f.get(ACCOUNT_PATH, await f.signIn());
+    expect(body).toContain('href="/atlas/dossiers/D-8239"');
+    expect(body).toContain("Automatic checks stopped before all associated findings were confirmed.");
+    expect(body).not.toContain("Some findings still await");
+    expect(body).not.toContain("AskRigor will check again");
   });
 
   it("requires a current session, a current notice and exactly one affirmative choice", async () => {
