@@ -1501,7 +1501,7 @@
       "checks": [
         "interests"
       ],
-      "short": "leader, voter identities, funder, fee dates and reporting years unknown"
+      "short": "who led or voted, who funded the statement, fee dates or reporting years"
     },
     {
       "group": "askrigor",
@@ -1523,7 +1523,7 @@
         "first",
         "second"
       ],
-      "short": "unobtained forms and incomplete study and payment checks; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified"
+      "short": "individual dated forms, study roles or payment records (no US physician identified)"
     },
     {
       "group": "askrigor",
@@ -1536,7 +1536,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "members’ dated forms, reporting years or the project leader’s identity"
     },
     {
       "group": "maker",
@@ -1549,7 +1549,7 @@
       "checks": [
         "voting"
       ],
-      "short": "identities of nonvoters and voters unknown"
+      "short": "which members lacked voting rights or did not vote"
     },
     {
       "group": "maker",
@@ -1561,7 +1561,7 @@
       "checks": [
         "funding"
       ],
-      "short": "who funded or controlled the statement"
+      "short": "who paid for or controlled the statement"
     },
     {
       "group": "maker",
@@ -1573,7 +1573,7 @@
       "checks": [
         "review"
       ],
-      "short": "outside review and handling outside objections"
+      "short": "whether outsiders reviewed the statement or how objections were handled"
     },
     {
       "group": "maker",
@@ -1585,7 +1585,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "when or what would prompt the next review"
     }
   ],
   "votingCount": 19,

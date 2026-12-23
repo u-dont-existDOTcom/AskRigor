@@ -827,7 +827,7 @@
         "approval"
       ],
       "funderIndirect": true,
-      "short": "missing form dates and voter identities"
+      "short": "every form date or who voted on this decision"
     },
     {
       "group": "askrigor",
@@ -850,7 +850,7 @@
         "second",
         "interests"
       ],
-      "short": "unobtained individual forms, incomplete study and ballot checks"
+      "short": "individual journal forms, all study roles or topic-specific ballot and withdrawal records"
     },
     {
       "group": "askrigor",
@@ -861,7 +861,7 @@
       "checks": [
         "values"
       ],
-      "short": "unestablished patient preferences"
+      "short": "whose priorities were sought among affected patients"
     },
     {
       "group": "maker",
@@ -873,7 +873,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "every form date, every interest or how each was handled"
     },
     {
       "group": "askrigor",
@@ -885,7 +885,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "the final voter and withdrawal list"
     },
     {
       "group": "askrigor",
@@ -896,7 +896,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "how outside reviewers’ disagreements were handled"
     },
     {
       "group": "maker",
@@ -908,7 +908,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "the next review date for this edition"
     }
   ],
   "issuerEarlierDirection": "same",

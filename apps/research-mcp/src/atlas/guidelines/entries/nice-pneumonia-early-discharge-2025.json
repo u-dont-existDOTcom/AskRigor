@@ -1079,7 +1079,7 @@
         "fund"
       ],
       "funderIndirect": true,
-      "short": "missing application dates and participation"
+      "short": "every application date or participation record"
     },
     {
       "group": "askrigor",
@@ -1099,7 +1099,7 @@
         "first",
         "second"
       ],
-      "short": "unread individual forms, incomplete register and study checks"
+      "short": "every individual form, register payment or study role"
     },
     {
       "group": "askrigor",
@@ -1110,7 +1110,7 @@
       "checks": [
         "funding"
       ],
-      "short": "unestablished funder role"
+      "short": "who developed the guideline or had final approval"
     },
     {
       "group": "askrigor",
@@ -1122,7 +1122,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "who decided the final wording or stepped aside from discussion"
     },
     {
       "group": "maker",
@@ -1133,7 +1133,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "who made the final decision or whether anyone disagreed"
     },
     {
       "group": "askrigor",
@@ -1145,7 +1145,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "a date for repeating the review"
     }
   ],
   "earlierChecks": {

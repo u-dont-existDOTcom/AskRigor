@@ -731,7 +731,7 @@
         "fund"
       ],
       "funderIndirect": true,
-      "short": "missing application dates and participation"
+      "short": "every application date or participation record"
     },
     {
       "group": "askrigor",
@@ -751,7 +751,7 @@
         "first",
         "second"
       ],
-      "short": "unread individual forms, incomplete register and study checks"
+      "short": "every individual form, register payment or study role"
     },
     {
       "group": "askrigor",
@@ -762,7 +762,7 @@
       "checks": [
         "funding"
       ],
-      "short": "unestablished funder role"
+      "short": "who developed the guideline or had final approval"
     },
     {
       "group": "askrigor",
@@ -774,7 +774,7 @@
       "checks": [
         "outcomes"
       ],
-      "short": "unestablished injury outcomes and burdens"
+      "short": "evidence of the effect on injuries or the burden of incorrect risk classification"
     },
     {
       "group": "askrigor",
@@ -787,7 +787,7 @@
       "checks": [
         "values"
       ],
-      "short": "unestablished patient preferences"
+      "short": "how patients’ and carers’ views changed the advice"
     },
     {
       "group": "maker",
@@ -799,7 +799,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "who else could vote or whether a vote took place"
     },
     {
       "group": "askrigor",
@@ -810,7 +810,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "who gave final agreement or whether anyone disagreed"
     },
     {
       "group": "askrigor",
@@ -822,7 +822,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "a date for the next review of the research"
     }
   ],
   "issuerEarlierDirection": "same",

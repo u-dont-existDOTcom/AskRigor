@@ -1632,7 +1632,7 @@
         "approval"
       ],
       "funderIndirect": true,
-      "short": "missing form dates and voter identities"
+      "short": "every form date or who voted on this decision"
     },
     {
       "group": "askrigor",
@@ -1661,7 +1661,7 @@
         "second",
         "interests"
       ],
-      "short": "unobtained individual forms, incomplete study and ballot checks"
+      "short": "individual forms, all study links or decision and withdrawal records"
     },
     {
       "group": "askrigor",
@@ -1672,7 +1672,7 @@
       "checks": [
         "values"
       ],
-      "short": "how the panel obtained patient preferences"
+      "short": "who spoke for affected patients or what priorities they were asked about"
     },
     {
       "group": "maker",
@@ -1684,7 +1684,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "every form date, every interest or how each was handled"
     },
     {
       "group": "askrigor",
@@ -1696,7 +1696,7 @@
       "checks": [
         "voting"
       ],
-      "short": "identities of voters and members who stepped aside"
+      "short": "the final voter and withdrawal list"
     },
     {
       "group": "askrigor",
@@ -1707,7 +1707,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "how outside reviewers’ disagreements were handled"
     },
     {
       "group": "maker",
@@ -1719,7 +1719,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "the next review date for this edition"
     },
     {
       "group": "no public register",
@@ -1732,7 +1732,7 @@
       "checks": [
         "first"
       ],
-      "short": "two members outside CMS coverage as clinical psychologist and registered nurse"
+      "short": "the two members in clinical psychologist and registered nurse roles"
     },
     {
       "group": "askrigor",
@@ -1744,7 +1744,7 @@
       "checks": [
         "first"
       ],
-      "short": "five listed physicians not searched"
+      "short": "register records for five listed physicians"
     }
   ],
   "issuerEarlierDirection": "same",

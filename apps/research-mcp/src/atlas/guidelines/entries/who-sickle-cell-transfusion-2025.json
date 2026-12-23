@@ -880,7 +880,7 @@
         "hrp-department"
       ],
       "funderIndirect": true,
-      "short": "missing payers, dates and attendance"
+      "short": "every payer or payment date, or who attended each decision"
     },
     {
       "group": "askrigor",
@@ -901,7 +901,7 @@
         "first",
         "second"
       ],
-      "short": "unobtained forms and evidence explanation, incomplete register and study checks"
+      "short": "individual forms, evidence-to-decision explanation, all register and study checks"
     },
     {
       "group": "no public register",
@@ -929,7 +929,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "one payer’s identity or some fee dates"
     },
     {
       "group": "askrigor",
@@ -940,7 +940,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "whether withdrawal included discussion or who attended the decision"
     }
   ],
   "earlierChecks": {

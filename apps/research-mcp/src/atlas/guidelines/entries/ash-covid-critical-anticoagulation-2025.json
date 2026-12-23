@@ -7268,7 +7268,7 @@
         "payer"
       ],
       "funderIndirect": true,
-      "short": "different decision and form dates"
+      "short": "one common decision and form date"
     },
     {
       "group": "askrigor",
@@ -7295,7 +7295,7 @@
         "first",
         "second"
       ],
-      "short": "unavailable Dutch and Swiss records; partial other register and study checks"
+      "short": "Dutch and Swiss payment records, all other register records or trial roles"
     },
     {
       "group": "askrigor",
@@ -7309,7 +7309,7 @@
       "checks": [
         "values"
       ],
-      "short": "unestablished patient preferences"
+      "short": "the research used on patient preferences"
     }
   ],
   "earlierChecks": {

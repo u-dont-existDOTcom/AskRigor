@@ -991,7 +991,7 @@
         "funder"
       ],
       "funderIndirect": true,
-      "short": "missing payment dates and reporting years"
+      "short": "every payment date or reporting period"
     },
     {
       "group": "askrigor",
@@ -1011,7 +1011,7 @@
         "first",
         "second"
       ],
-      "short": "missing attendance and form dates; incomplete register, study and funder checks"
+      "short": "individual attendance records, exact form dates, all register records, study roles or funder benefit"
     },
     {
       "group": "askrigor",
@@ -1025,7 +1025,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "dates and reporting years for all 22 members’ forms"
     },
     {
       "group": "askrigor",
@@ -1037,7 +1037,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "who attended or stepped aside for this decision"
     },
     {
       "group": "maker",
@@ -1048,7 +1048,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "who reviewed the advice from outside or what objections they raised"
     },
     {
       "group": "askrigor",
@@ -1060,7 +1060,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "the publisher’s responses page"
     },
     {
       "group": "askrigor",
@@ -1072,7 +1072,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "a new search or timetable after the first edition"
     }
   ],
   "earlierChecks": {

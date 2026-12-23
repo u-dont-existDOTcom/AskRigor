@@ -149,7 +149,7 @@ it("G: mandatory reader content stays visible, with one reason for each check an
       expect(visible).toContain(readerCheckReason(e,v,i)[0]!.text);
     }
     const sentences=visible.split(/\n+|(?<=[.!?])\s+/gu).map(s=>s.trim()).filter(s=>wordCount(s)>8);
-    const outcomes=new Set(readerTable(e,v.step).map(g=>g.outcome.sentence));
+    const outcomes=new Set(readerTable(e,v.step).flatMap(g=>[g.outcome.sentence,g.companyText]));
     const duplicate=sentences.filter((s,i)=>sentences.indexOf(s)!==i&&!outcomes.has(s));
     expect(duplicate,e.slug).toEqual([]);
   }
@@ -168,7 +168,7 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
   expect(preview).toContain("How these results are worked out");
   for(const e of entries){
     const row=readerListRow(e,guidelineView(e,e.checked));
-    for(const t of [row.title,row.maker,row.year,row.advice,row.summary[0]!.text,row.result,row.gaps,row.checked])expect(unexpand(e,visibleText(readerListArticle(e,guidelineView(e,e.checked),e.slug+".md").value))).toContain(unexpand(e,t));
+    for(const t of [row.title,row.maker,row.year,row.advice,row.summary[0]!.text,row.result,row.forms,row.gaps,row.checked])expect(unexpand(e,visibleText(readerListArticle(e,guidelineView(e,e.checked),e.slug+".md").value))).toContain(unexpand(e,t));
   }
   expect(renderGuidelineList(entries,new URLSearchParams(),entries[0]!.checked,new Set())).toContain("How these results are worked out");
 });
@@ -428,5 +428,25 @@ it("review 5: outcome copy consists of plain clauses and definitions precede eac
         expect(page.indexOf(definition)).toBeLessThan(page.indexOf("guideline-link-table"));
       }
     }
+  }
+});
+
+import { readerFormsRead } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("review 6: every gap is one bullet under its recorded owner, and list rows count those gaps",()=>{
+  for(const e of readGuidelines()){
+    const gaps=e.recordGaps??[], groups=readerShortGaps(e), v=guidelineView(e,e.checked), row=readerListRow(e,v);
+    expect(row.forms).toBe(readerFormsRead(e).text);
+    for(const [owner,label] of [["maker",e.issuer],["askrigor","AskRigor"],["no public register","Register"]] as const){
+      const selected=gaps.filter(g=>g.group===owner);
+      expect(row.gaps).toContain(label+": "+selected.length);
+      if(!selected.length)continue;
+      const group=groups.find(g=>g.group===owner)!;
+      expect(group.heading).toMatch(/:$/u);
+      expect(group.lines.map(l=>l.text)).toEqual(selected.map(g=>g.short));
+      expect(group.lines.every(l=>!/^(?:missing|unestablished|unobtained|unread|no date)\b/iu.test(l.text))).toBe(true);
+    }
+    const gapSection=renderMarkdown(e).split("## What could not be checked")[1]!.split("## What would change the result")[0]!;
+    expect((gapSection.replace(/<details\b[^>]*>[\s\S]*?<\/details>/gu,"").match(/<li>/gu)??[]).length).toBe(gaps.length);
+    expect(row.gaps).toContain("Listed on the full page.");
   }
 });

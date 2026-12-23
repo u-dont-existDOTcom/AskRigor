@@ -11420,7 +11420,7 @@
         "outsidereview"
       ],
       "funderIndirect": true,
-      "short": "forms sometimes omit cash or goods, product or research topic"
+      "short": "whether payments were cash or goods, or the product or research topic in every form"
     },
     {
       "group": "askrigor",
@@ -11441,7 +11441,7 @@
         "first",
         "second"
       ],
-      "short": "incomplete register, ownership, and study checks"
+      "short": "all register, ownership and study records (including inaccessible German and partial Italian records)"
     },
     {
       "group": "askrigor",
@@ -11452,7 +11452,7 @@
       "checks": [
         "currency"
       ],
-      "short": "no date or trigger for reviewing this recommendation"
+      "short": "a scheduled review date or trigger"
     }
   ],
   "issuerEarlierDirection": "same",

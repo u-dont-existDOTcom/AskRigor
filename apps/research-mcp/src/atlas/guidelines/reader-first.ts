@@ -114,55 +114,11 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   return [readerDecidingFact(e,v),line(readerResultSentence(v),v.headline.refs),
     line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The recorded links fix the step, but records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
 }
-// The list uses the same facts and gap owners as the detail. Common gap labels
-// have a short list form; the detail retains the complete stored short label.
-const LIST_GAPS:Record<string,string>={
-  "leader, voter identities, funder, fee dates and reporting years unknown":"leader/voters/funder/fee dates",
-  "identities of nonvoters and voters unknown":"voters",
-  "who funded or controlled the statement":"funder",
-  "outside review and handling outside objections":"outside review",
-  "how the panel obtained patient preferences":"patient preferences",
-  "identities of voters and members who stepped aside":"voting/withdrawals",
-  "two members outside CMS coverage as clinical psychologist and registered nurse":"two members",
-  "forms sometimes omit cash or goods, product or research topic":"goods/products/topics",
-  "no date or trigger for reviewing this recommendation":"next review",
-  "unspecified goods, product or topic":"goods/products/topics",
-  "incomplete register, ownership, and study checks":"registers/ownership/studies",
-  "unestablished next review":"next review",
-  "different decision and form dates":"decision/form dates",
-  "unavailable Dutch and Swiss records; partial other register and study checks":"Dutch/Swiss/other registers/studies",
-  "unestablished patient preferences":"patient preferences",
-  "unidentified voters":"voter identities",
-  "missing dated forms, roster, review and trial; incomplete register checks":"forms/roster/review/trial/registers",
-  "incomplete member-interest records":"interests",
-  "unestablished voting and withdrawal record":"voting/withdrawals",
-  "unestablished funder role":"funder",
-  "unestablished outside review or final agreement":"outside review/agreement",
-  "missing payment dates and reporting years":"payment/form dates",
-  "missing attendance and form dates; incomplete register, study and funder checks":"attendance/forms/registers/studies/funder",
-  "unidentified leader, voters, funder and fee dates":"leader/voters/funder/fee dates",
-  "unobtained individual forms and incomplete study and payment checks":"forms/studies/payments",
-  "unobtained forms and incomplete study and payment checks; the only public payment register AskRigor could search for this panel covers US physicians, and none was identified":"forms/studies/payments, US register",
-  "missing application dates and participation":"application dates/participation",
-  "unread individual forms, incomplete register and study checks":"forms/registers/studies",
-  "unestablished injury outcomes and burdens":"injuries/burdens",
-  "missing form dates and voter identities":"form dates/voters",
-  "unobtained individual forms, incomplete study and ballot checks":"forms/studies/ballots",
-  "two members outside CMS coverage":"two members",
-  "five listed physicians not searched":"five physicians not searched",
-  "missing dates and relevance of company work":"company-work dates/relevance",
-  "unobtained forms, ballots and incomplete register, study and funder checks":"forms/ballots/registers/studies/funder",
-  "members outside US jurisdiction":"non-US members",
-  "unestablished search end date":"search end date",
-  "missing payers, dates and attendance":"payers/dates/attendance",
-  "unobtained forms and evidence explanation, incomplete register and study checks":"forms/evidence/registers/studies",
-};
+// The list reports the same forms sentence and counts stored gap records by owner.
 export function readerListGaps(e:GuidelineEntry) {
-  const groups=(["maker","askrigor","no public register"] as const).flatMap(group=>{
-    const gaps=(e.recordGaps??[]).filter(g=>g.group===group);
-    return gaps.length?[(group==="maker"?"Maker omits":group==="askrigor"?"AskRigor gaps":"Register excludes")+": "+[...new Set(gaps.flatMap(g=>(LIST_GAPS[g.short??""]??g.short??g.text).split("/")))].join(", ")]:[];
-  });
-  return groups.join("; ");
+  const groups=([["maker",e.issuer],["askrigor","AskRigor"],["no public register","Register"]] as const)
+    .map(([group,label])=>label+": "+(e.recordGaps??[]).filter(g=>g.group===group).length);
+  return "Gaps: "+groups.join("; ")+". Listed on the full page.";
 }
 export const READER_LIST_INTRO=[
   "This list shows how guideline recommendations were made.",
@@ -181,7 +137,7 @@ export const READER_LIST_SCALE=[
 export function readerListRow(e: GuidelineEntry,v:ReaderView) {
   return {title:readerTitle(e),maker:e.issuer,year:e.publicationDate.slice(0,4),advice:v.advice,
     summary:[readerDecidingFact(e,v)],result:v.step?"Step "+v.step:v.recordResult,
-    gaps:readerListGaps(e),checked:datesInWords(e.checked)};
+    forms:readerFormsRead(e).text,gaps:readerListGaps(e),checked:datesInWords(e.checked)};
 }
 export function readerRecommendation(e: GuidelineEntry, v: ReaderView): Line[] {
   const c = e.readerContext;
@@ -260,11 +216,14 @@ export function readerRegisterCoverage(e:GuidelineEntry):Line[] {
   return register.length?[line("US payment register: searched for "+register.filter(p=>p.registerSearch?.status==="searched").length+" of "+e.people.length+" listed members; "+register.filter(p=>p.registerSearch?.status==="not covered").length+" not covered in their recorded roles; "+register.filter(p=>p.registerSearch?.status==="not searched").length+" not searched.",register.flatMap(p=>p.registerSearch!.refs))]:[];
 }
 
+export function readerFormsRead(e:GuidelineEntry):Line {
+  const forms=memberCount("listed members",e.people,p=>p.declarationRead==="yes");
+  return line("AskRigor read "+(forms.numerator===0?"none of the "+forms.denominator:forms.numerator===forms.denominator?"all "+forms.numerator:forms.numerator+" of the "+forms.denominator)+" members’ own forms in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
+}
 export function readerDeclarationRead(e: GuidelineEntry): Line {
-  const forms=memberCount("listed members",e.people,p=>p.declarationRead==="yes").numerator;
+  const forms=readerFormsRead(e);
   const summary=e.people.some(p=>p.declarationStatement||p.ties.some(t=>t.provenance==="guideline declaration"&&p.declarationRead!=="yes"));
-  return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+
-    "AskRigor read "+(forms===0?"none of the "+e.people.length:forms===e.people.length?"all "+forms:forms+" of the "+e.people.length)+" members’ own forms in full.",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
+  return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+forms.text,forms.refs);
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
 const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
@@ -417,7 +376,7 @@ export function readerGaps(e: GuidelineEntry) {
 }
 
 export function readerShortGaps(e:GuidelineEntry) {
-  return readerGaps(e).map(g=>({...g,lines:(e.recordGaps??[]).filter(r=>r.group===g.group).map(r=>line(r.short??r.text,r.refs))}));
+  return readerGaps(e).map(g=>({...g,heading:g.group==="maker"?e.issuer+"’s published records do not say:":g.group==="askrigor"?"AskRigor did not obtain or check:":"The US payment register does not cover:",lines:(e.recordGaps??[]).filter(r=>r.group===g.group).map(r=>line(r.short??r.text,r.refs))}));
 }
 // Use the actual scale classifier’s return type rather than declaring a second vocabulary.
 type FutureLevel = Exclude<ReturnType<typeof tieLevel>, "unknown">;

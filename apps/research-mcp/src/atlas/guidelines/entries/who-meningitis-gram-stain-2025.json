@@ -1102,7 +1102,7 @@
         "payer"
       ],
       "funderIndirect": true,
-      "short": "missing dates and relevance of company work"
+      "short": "exact dates or signatures of company work, or its relevance to the advice"
     },
     {
       "group": "askrigor",
@@ -1121,7 +1121,7 @@
         "first",
         "second"
       ],
-      "short": "unobtained forms, ballots and incomplete register, study and funder checks"
+      "short": "individual forms, ballots, all register and study records or funder powers"
     },
     {
       "group": "no public register",
@@ -1146,7 +1146,7 @@
       "checks": [
         "search"
       ],
-      "short": "unestablished search end date"
+      "short": "the search end date"
     },
     {
       "group": "maker",
@@ -1157,7 +1157,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "every payment date or how each payment relates to the test"
     },
     {
       "group": "askrigor",
@@ -1168,7 +1168,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "the identities and decisions of voters or their withdrawals"
     },
     {
       "group": "askrigor",
@@ -1179,7 +1179,7 @@
       "checks": [
         "funding"
       ],
-      "short": "unestablished funder role"
+      "short": "what the funder had the right to decide"
     },
     {
       "group": "askrigor",
@@ -1190,7 +1190,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "objections to this advice from outside reviewers or how they were handled"
     },
     {
       "group": "askrigor",
@@ -1201,7 +1201,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "the search end date for studies of the test"
     }
   ],
   "issuerEarlierDirection": "same",

@@ -156,7 +156,7 @@ ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith
     { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title:"What the records show", body:visibleFacts(e,v,words) },
     { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(displayItem)}</ul>` },
-    { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<h3>${g.heading}</h3><p>${words(anonymousText(e,g.lines.map(l=>l.text).join("; "))) }.${guidelineSources(e,g.lines.flatMap(l=>l.refs))}</p>`)}` },
+    { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<p><strong>${g.heading}</strong></p><ul>${g.lines.map(displayItem)}</ul>`)}` },
     { title:"What would change the result", body:html`<ul>${meaning.steps.map(displayItem)}</ul><details><summary>How the step is worked out</summary><p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}</details>` },
     { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome=== "Can't tell from the records checked"?"Can't tell":c.outcome}</strong> — ${words(c.statement)} ${readerCheckReason(e,v,i).map(l=>html`${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}`)}</li>`)}</ol>${mark(v)}` },
   ];
@@ -174,7 +174,7 @@ export function readerListIntro() {
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
   const row=readerListRow(e,v), words=readerWords(e);
   return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>
-<p>${words(row.summary[0]!.text)}</p><p><strong>Result:</strong> ${row.result}</p>${row.gaps?html`<p>${words(row.gaps)}.</p>`:""}<p>Checked ${row.checked}. <a href="${href}">Full page</a></p></article>`;
+<p>${words(row.summary[0]!.text)}</p><p><strong>Result:</strong> ${row.result}</p><p>${words(row.forms)} ${words(row.gaps)}</p><p>Checked ${row.checked}. <a href="${href}">Full page</a></p></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[]) {
   const markNotice=markExplanation(views);

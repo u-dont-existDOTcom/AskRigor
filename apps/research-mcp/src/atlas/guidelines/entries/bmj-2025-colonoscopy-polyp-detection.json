@@ -513,7 +513,7 @@
       ],
       "unidentifiedMembers": 21,
       "funderIndirect": true,
-      "short": "unidentified voters"
+      "short": "the names of all 22 voters"
     },
     {
       "group": "askrigor",
@@ -531,7 +531,7 @@
         "first",
         "second"
       ],
-      "short": "missing dated forms, roster, review and trial; incomplete register checks"
+      "short": "dated forms, complete named roster, corrected review, full CADILLAC trial report, all register or study matches"
     },
     {
       "group": "askrigor",
@@ -543,7 +543,7 @@
       "checks": [
         "interests"
       ],
-      "short": "incomplete member-interest records"
+      "short": "individual forms showing interests and dates"
     },
     {
       "group": "maker",
@@ -555,7 +555,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "which additional member accounts for 22 votes with 21 identified by role"
     },
     {
       "group": "askrigor",
@@ -567,7 +567,7 @@
       "checks": [
         "voting"
       ],
-      "short": "unestablished voting and withdrawal record"
+      "short": "every decision-maker’s identity or who was excluded"
     },
     {
       "group": "maker",
@@ -578,7 +578,7 @@
       "checks": [
         "funding"
       ],
-      "short": "unestablished funder role"
+      "short": "which decisions the funder controlled"
     },
     {
       "group": "askrigor",
@@ -589,7 +589,7 @@
       "checks": [
         "review"
       ],
-      "short": "unestablished outside review or final agreement"
+      "short": "whether outside experts reviewed the advice or how their comments were handled"
     },
     {
       "group": "askrigor",
@@ -601,7 +601,7 @@
       "checks": [
         "currency"
       ],
-      "short": "unestablished next review"
+      "short": "the corrected review or evidence the panel checked its advice again"
     }
   ],
   "votingCount": 22,
