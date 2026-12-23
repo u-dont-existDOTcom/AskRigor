@@ -580,6 +580,29 @@ describe("rechecking a verified false positive", () => {
       .map(rule => ({ rule, path: "open_trails[0]" })));
     expect(JSON.stringify(stamp)).not.toContain(text);
   });
+  it("keeps a final YouTube refusal when the refusal mark cannot be written", async () => {
+    const store = new InMemoryResearchDossierStore();
+    store.privacyHistory = async () => { throw new Error("private write error"); };
+    const result = await saveResearchDossier(store, request({}, edited(d => { d.open_trails = ["A YouTube video"]; })));
+    expect(result?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed",
+      problems: [{ path: "open_trails[0]", rule: "youtube_reference" }] });
+    expect(result?.note).toContain("A YouTube refusal is final");
+    expect(result?.note).toContain("The private refusal mark could not be confirmed.");
+    expect(result?.note).not.toContain("verified false positive");
+    expect(JSON.stringify(result)).not.toContain("private write error");
+    expect(store.snapshot()).toEqual([]);
+  });
+  it("reports ineligibility when the account refuses the refusal mark", async () => {
+    const store = new InMemoryResearchDossierStore({ eligible: () => false });
+    const expected = { status: "consent_blocked", reason: "account_not_eligible" };
+    const refused = await saveResearchDossier(store, request({}, edited(d => { d.open_trails = ["A YouTube video"]; })));
+    expect(refused?.disposition).toEqual(expected);
+    expect(refused?.note).toContain("A YouTube refusal is final");
+    const read = await saveResearchDossier(store, request({ privacyReading: async () =>
+      ({ status: "refuse", reason: "names_a_person", path: "question" }) }));
+    expect(read).toEqual({ disposition: expected });
+    expect(store.snapshot()).toEqual([]);
+  });
   it("orders prior privacy marks by rule and then path, independently of refusal order", async () => {
     const store = new InMemoryResearchDossierStore();
     const marks = [

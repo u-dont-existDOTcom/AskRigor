@@ -1099,11 +1099,17 @@ export async function saveResearchDossier(
     const runKeys = marks.length ? writeKeys : readKeys;
     return store.privacyHistory({ accountKey: account.accountKey, threadKey, runKeys, at: now(), marks });
   };
-  const recordRefusal = async (marks: DossierProblem[], result: ResearchDossierSaveOutcome) => {
+  const accountRefused = (error: unknown) =>
+    error instanceof Error && error.message === "RESEARCH_DOSSIER_ACCOUNT_REFUSED";
+  const recordRefusal = async (marks: DossierProblem[], result: ResearchDossierSaveOutcome): Promise<ResearchDossierSaveOutcome> => {
     if (marks.length === 0) return result;
     try {
       await history(marks);
-    } catch {
+    } catch (error) {
+      if (accountRefused(error)) {
+        return { disposition: { status: "consent_blocked", reason: "account_not_eligible" },
+          ...(final ? { note: YOUTUBE_REFUSAL } : {}) };
+      }
       // Keep the refusal (especially a final YouTube exclusion) even if diagnostics cannot be written.
       return { ...result, note: result.note + " The private refusal mark could not be confirmed." };
     }
@@ -1153,7 +1159,7 @@ export async function saveResearchDossier(
   try {
     prior = await history([]);
   } catch (error) {
-    if (error instanceof Error && error.message === "RESEARCH_DOSSIER_ACCOUNT_REFUSED") {
+    if (accountRefused(error)) {
       return { disposition: { status: "consent_blocked", reason: "account_not_eligible" } };
     }
     return { disposition: { status: "unavailable", reason: "store_unavailable" } };
