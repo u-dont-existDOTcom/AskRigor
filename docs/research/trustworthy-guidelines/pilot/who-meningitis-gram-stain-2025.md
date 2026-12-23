@@ -57,13 +57,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 
 ## Why the records leave the step uncertain
 
-<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.</p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
-<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
-<li><a href="#src-declaration-window">PDF p. 2</a></li>
-<li><a href="#src-evidence">PDF p. 45</a></li>
-<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
-<li><a href="#src-payer">PDF p. 8</a></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 

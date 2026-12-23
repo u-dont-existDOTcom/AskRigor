@@ -71,15 +71,7 @@ The US Preventive Services Task Force recommends checking women aged 65 or older
 
 ## Why the records leave the step uncertain
 
-<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>Missing form dates leave it unclear whether the payment records cover every member’s reporting period. AskRigor could not match every member to the people who ran or funded the studies.</p><details class="guideline-sources"><summary>Sources (8)</summary><ul>
-<li><a href="#src-disclosures">Conflict of interest disclosures, p. E9</a></li>
-<li><a href="#src-period">Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)</a></li>
-<li><a href="#src-cms-1078127607">General payments, reporting year 2024, record 1078127607</a></li>
-<li><a href="#src-cms-1188340607">General payments, reporting year 2025, record 1188340607</a></li>
-<li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
-<li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li>
-<li><a href="#src-search">Evidence report, Methods, p. E2</a></li>
-<li><a href="#src-prior">Clinician summary, p. E4</a></li></ul></details><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
+<p>AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.</p><p>A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.</p>
 
 ## The full record
 

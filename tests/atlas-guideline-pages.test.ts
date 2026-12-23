@@ -6,7 +6,7 @@ import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelin
 import { derive, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { guidelineView, memberView } from "../apps/research-mcp/src/atlas/guidelines/view.js";
-import { guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { guidelineSources, guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
@@ -393,8 +393,15 @@ describe("the words and payment lists readers see", () => {
         if (step === 0) {
           expect(why).toContain("AskRigor could not place this recommendation on the scale. The full record below shows what could be checked.");
           expect(why).not.toContain("AskRigor checked the panel members and funders listed below.");
-          const headline = scale.match(/<p><strong>([^<]+)<\/strong><\/p>/gu)!.at(-1)!;
-          expect(why).toContain(headline.replace("<strong>", "").replace("</strong>", ""));
+          const headline = guidelineView(e, day).headline;
+          const reason = escapeHtml(headline.text);
+          const sources = guidelineSources(e, headline.refs).value;
+          expect(scale).toContain(`<p><strong>${reason}</strong></p>${sources}`);
+          expect(why).not.toContain(reason);
+          if (sources) {
+            expect(why).not.toContain(sources);
+            expect(scale.split(sources)).toHaveLength(2);
+          }
         }
       }
     }

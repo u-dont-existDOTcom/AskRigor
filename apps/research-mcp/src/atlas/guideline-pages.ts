@@ -35,7 +35,7 @@ function mark(v: View) {
 }
 function witnessList(e: GuidelineEntry, v: View) {
   const n = v.witnesses.length;
-  if (!n) return html`<p>${v.step ? "AskRigor checked the panel members and funders listed below." : "AskRigor could not place this recommendation on the scale. The full record below shows what could be checked."}</p>${v.step === 0 ? html`<p>${v.headline.text}</p>${guidelineSources(e, v.headline.refs)}` : ""}<p>${LINK_NOTE}</p>`;
+  if (!n) return html`<p>${v.step ? "AskRigor checked the panel members and funders listed below." : "AskRigor could not place this recommendation on the scale. The full record below shows what could be checked."}</p><p>${LINK_NOTE}</p>`;
   const funders = v.witnesses.filter(w => w.role === "Guideline funder").length;
   const count = [n > funders && `${n - funders} panel member${n - funders === 1 ? "" : "s"}`,
     funders > 0 && `${funders} funder${funders === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
