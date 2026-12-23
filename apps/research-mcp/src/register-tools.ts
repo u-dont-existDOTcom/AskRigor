@@ -1579,8 +1579,7 @@ function defineResearchOperations(
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
                 (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
-              (reminder ? " " + reminder : "") +
-              (protocol === "hrp" && section === "core" && textPage.page === 1 ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
+              (reminder ? " " + reminder : ""),
             {
               ok: true,
               protocol,
@@ -1661,8 +1660,7 @@ function defineResearchOperations(
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
             (reminder ? " " + reminder : "") +
-            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`) +
-            (protocol === "hrp" && section === undefined && textPage.page === 1 ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
+            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
             ok: true,
             protocol,
@@ -3837,17 +3835,22 @@ function defineResearchOperations(
       }
       // #472: report the caller's optional declaration only after settling the ordinary result.
       // Nothing from it enters a stopping check, round, receipt, saved finding or findings ledger.
+      let effectReviewGuidance = "";
       if (checkedInput?.answer_draft !== undefined) {
-        const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources);
-        if (effectNotes.length > 0) result.notes = [...(result.notes ?? []), ...effectNotes.map(note =>
-          note + " Declaration feedback only, for later answers; no change to this checked draft or additional check.")];
+        const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources,
+          result.source_reading ?? []);
+        const advisory = effectNotes.map(note =>
+          note + " Declaration feedback only, for later answers; no change to this checked draft or additional check.");
+        // Missing optional input is guidance in the result text, not a new finding/panel note on every sourced answer.
+        if (checkedInput.effect_review === undefined) effectReviewGuidance = advisory.length ? "\n" + advisory.join("\n") : "";
+        else if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
-          senseText +
+          senseText + effectReviewGuidance +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
           "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +

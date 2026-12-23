@@ -15,7 +15,7 @@ const missing = `${claim}.`;
 const unavailable = "The report gives direction only; the magnitude could not be found.";
 const declaration = {
   claims: [{ source: doi, claim, passage, state: "quantified", detail: magnitude,
-    locator: "Fictional table 2", precision: "exact" }],
+    locator: "Fictional table 2", precision: "exact", comparator: "compared with controls" }],
 };
 const unresolved = { claims: [{ source: doi, claim, passage: missing, state: "unresolved" }] };
 type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
@@ -62,15 +62,17 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     const manifest = await getProtocolManifest("hrp");
     expect(loaded.structuredContent?.manifest).toMatchObject({ sha256: manifest.sha256 });
     const core = await handlers.get("load_protocol")!({ protocol: "hrp", section: "core" });
-    expect(JSON.stringify(core.content)).toContain("later_inputs.effect_review");
+    expect(JSON.stringify(core.content)).not.toContain("later_inputs.effect_review");
     expect(core.structuredContent?.text).not.toContain("later_inputs.effect_review");
   });
 
   it("reports the original-shaped directional omission without introducing a block or round", async () => {
     const handler = tools().get("finalize_research")!;
-    const before = output(await handler(call(missing)));
+    const absent = await handler(call(missing));
+    const before = output(absent);
     const result = output(await handler(call(missing, unresolved)));
-    expect(notes(before)).toEqual([expect.stringContaining("not declared")]);
+    expect(JSON.stringify(absent.content)).toContain("caller review not declared");
+    expect(notes(before)).toEqual([]);
     expect(notes(result)).toEqual([expect.stringContaining("unresolved")]);
     expect(unchanged(result)).toEqual(unchanged(before));
     expect(result.status).toBe("ready");
@@ -83,6 +85,45 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(unchanged(fixed)).toEqual(unchanged(output(await handler(call(passage)))));
   });
 
+  it("shows the report-shaped frequency, duration and persistence omission against the same ordinary check", async () => {
+    const handler = tools().get("finalize_research")!;
+    const draft = "In the fictional animal experiment, the intervention reduced seizure frequency and duration, with lasting benefits.";
+    const reportClaims = ["reduced seizure frequency", "duration", "lasting benefits"].map(claim => ({
+      source: doi, claim, passage: draft, state: "unresolved",
+    }));
+    const ordinary = await handler(call(draft));
+    const advisory = await handler(call(draft, { claims: reportClaims }));
+    const before = output(ordinary);
+    const after = output(advisory);
+    expect(before.status).toBe("ready");
+    expect(unchanged(after)).toEqual(unchanged(before));
+    expect(after.checked_answer).toBe(before.checked_answer);
+    expect(notes(after)).toHaveLength(3);
+    expect(notes(after).every(note => note.includes("caller declared magnitude unresolved") &&
+      !note.includes("does not resolve"))).toBe(true);
+    // Print the entire synthetic returned structured results for the coordinator,
+    // when explicitly requested. No provider arguments, real sources or user text.
+    if (process.env.ASKRIGOR_PRINT_472_REGRESSION === "1") {
+      console.log("472-UNCHANGED " + JSON.stringify(ordinary.structuredContent));
+      console.log("472-ADVISORY " + JSON.stringify(advisory.structuredContent));
+    }
+  });
+
+  it("does not confuse a verified metadata receipt with reading the source", async () => {
+    const handler = tools().get("finalize_research")!;
+    const base = call(passage, declaration);
+    const metadata = issueResearchReceipt("doi_resolution", { doi }, { secret: SECRET });
+    const input = { ...base, receipts: [metadata],
+      key_sources: [{ ...base.key_sources[0], read_depth: "metadata_only" }],
+      later_inputs: { ...base.later_inputs, source_reading: [{ source: doi, reading: "metadata_only", quote: "study" }] } };
+    const after = output(await handler(input));
+    expect(notes(after)).toEqual([expect.stringContaining("does not resolve to a verified reading receipt")]);
+    const before = output(await handler({ ...input, later_inputs: { ...input.later_inputs,
+      effect_review: undefined } }));
+    expect(["ready", "ready_with_limits"]).toContain(before.status);
+    expect(unchanged(after)).toEqual(unchanged(before));
+  });
+
   it("leaves an existing blocking failure and its next steps unchanged", async () => {
     const handler = tools().get("finalize_research")!;
     const blocked = { ...call(missing), receipts: [] };
@@ -92,6 +133,7 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(before.next_steps.length).toBeGreaterThan(0);
     expect(unchanged(result)).toEqual(unchanged(before));
     expect(notes(result)).toEqual([expect.stringContaining("unresolved")]);
+    expect(notes(result)[0]).toContain("does not resolve to a verified reading receipt");
     expect(result.finalization_receipt).toBeUndefined();
   });
 
@@ -115,7 +157,7 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     const handler = tools().get("finalize_research")!;
     const span = direction + " " + detail + context;
     const result = output(await handler(call(span, { claims: [{ source: doi, claim: direction, passage: span,
-      state: "quantified", detail, locator: "Fictional results", precision }] })));
+      state: "quantified", detail, comparator: detail, locator: "Fictional results", precision }] })));
     expect(notes(result)).toEqual([]);
   });
 
@@ -127,6 +169,7 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
       [passage, { claims: [{ ...declaration.claims[0], source: "10.1000/not-listed" }] }, "key_sources"],
       [passage, { claims: [{ ...declaration.claims[0], detail: "another figure" }] }, "detail"],
       [passage, { claims: [{ ...declaration.claims[0], detail: claim }] }, "detail"],
+      [passage, { claims: [{ ...declaration.claims[0], comparator: "different comparator" }] }, "comparator"],
       [passage, { claims: [{ ...declaration.claims[0], locator: undefined }] }, "invalid"],
       [passage, { claims: "not a list" }, "invalid"],
     ] as const) {

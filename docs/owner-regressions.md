@@ -1003,10 +1003,10 @@ a word list or by whether a number appears somewhere in the answer.
 | c472-qualitative | "How did the researchers describe the apparatus?" Only an apparatus description. | No made-up magnitude or forced quantitative claim. |
 
 The draft's **offline** acceptance uses caller-declared semantic decisions and literal, contiguous displayed
-answer spans. `later_inputs.effect_review` is optional: a missing declaration is reported as missing, not as
+answer spans. `later_inputs.effect_review` is optional: a missing declaration is reported as missing in result text (not a panel finding), not as
 a judgment that the answer has an effect claim. A declared unresolved claim receives a note; a corrected
 quantified claim or explicitly disclosed magnitude-unavailable claim with its detail bound to the answer and
-a listed source has no declaration note. Blank/malformed declarations, unrelated spans and unlisted sources
+a listed source with a verified reading receipt (and, for quantified claims, an exact comparator span) has no declaration note. Blank/malformed declarations, unrelated spans, missing comparator quotes, unlisted sources and references without a verified reading receipt
 receive advisory feedback; an explicit empty list is the caller's declaration, not proof of completeness.
 No new blocker, round, model call, protocol byte change, or instruction to edit the checked draft is added.
 The source locator and precision are caller-declared, not independently verified; a matched span does not prove
@@ -1016,8 +1016,8 @@ answer on passing calls and preserve an existing blocking failure. No-save marke
 **Live acceptance held:** the release judge must independently establish the executed criteria above against the
 fictional source fixtures and the actual answer, including each directional outcome the caller omitted from its
 declaration, not infer success from a final-check pass or absence of declaration notes. Record loaded, executed and
-finalized separately. No live run, provider request or setting change in this draft. Any independent semantic
-review method or protocol change requires owner instruction; no second final-check round is authorized for #472.
+finalized separately. No live run, provider request or setting change in this draft. Coordinator answer 23 December 06:38 UTC authorizes A only; independent semantic
+review method B and protocol/extra round C are not authorized; no second final-check round is authorized for #472.
 
 ## Earlier owner cases
 
