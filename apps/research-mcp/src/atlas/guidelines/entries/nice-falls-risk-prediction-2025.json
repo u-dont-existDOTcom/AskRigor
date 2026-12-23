@@ -286,70 +286,296 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-alternatives": {
+      "url": "https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=25",
+      "page": "PDF p. 25",
+      "quote": "case-finding of people who have had a previous injury from a fall or have had multiple falls",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-pop": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=5",
+      "page": "PDF p. 5",
+      "quote": "People aged 65 and over",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-databases": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=52",
+      "page": "PDF p. 52",
+      "quote": "Medline ALL (OVID)",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-eligibility": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/d-electronic-patient-records-pdf-15308399921#page=6",
+      "page": "PDF p. 6",
+      "quote": "Internal or external validation studies (prospective or retrospective cohort studies or systematic reviews of these).",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-wrong-low": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=5",
+      "page": "PDF p. 5",
+      "quote": "missing the opportunity to participate in fall prevention interventions and going on to have further falls with associated harm.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-wrong-high": {
+      "url": "https://www.nice.org.uk/guidance/ng249/evidence/c-accuracy-of-screening-tools-pdf-15308399920#page=5",
+      "page": "PDF p. 5",
+      "quote": "preventing those at higher risk from accessing services and adding to treatment burden for older people.",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-decision": {
+      "url": "https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=25",
+      "page": "PDF p. 25",
+      "quote": "risk assessment tools are not particularly useful and can be a distraction",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-quality": {
+      "url": "https://www.nice.org.uk/guidance/ng249/resources/falls-assessment-and-prevention-in-older-people-and-in-people-50-and-over-at-higher-risk-pdf-66143964997573#page=25",
+      "page": "PDF p. 25",
+      "quote": "The evidence related to tools was very low quality",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-directive": {
+      "url": "https://www.nice.org.uk/Media/Default/About/what-we-do/our-programmes/developing-NICE-guidelines-the-manual.pdf#page=179",
+      "page": "PDF p. 179",
+      "quote": "should use directive language",
+      "depth": "extract",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-update": {
+      "url": "https://www.nice.org.uk/guidance/ng249",
+      "page": "NICE NG249 overview, Next review",
+      "quote": "This guideline will be reviewed if there is new evidence that is likely to change the recommendations.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-board": {
+      "url": "https://www.nice.org.uk/guidance/ng249",
+      "page": "NICE NG249 overview, How we prioritise updating our guidance",
+      "quote": "Decisions about updating our guidance are made by NICE’s prioritisation board.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-0": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15",
+      "page": "PDF p. 15",
+      "quote": "Declared interest in the NICE guideline on medicines associated with dependency or withdrawal symptoms.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-1": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=7",
+      "page": "PDF p. 7",
+      "quote": "Employed as local authority Consultant in public health with remit for Ageing Well",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-2": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=11",
+      "page": "PDF p. 11",
+      "quote": "Lecturer in physiotherapy.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-3": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15",
+      "page": "PDF p. 15",
+      "quote": "Employed in NHS as Consultant Physician",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-4": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=9",
+      "page": "PDF p. 9",
+      "quote": "Employed in NHS as Nurse specialist for older adults",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-5": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=6",
+      "page": "PDF p. 6",
+      "quote": "Employed in NHS as Consultant psychiatrist",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-6": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=4",
+      "page": "PDF p. 4",
+      "quote": "Employed as Care quality advisor on falls management for Anchor",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-7": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=6",
+      "page": "PDF p. 6",
+      "quote": "Employed in NHS as Consultant nurse falls prevention & Bone Health",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-8": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=15",
+      "page": "PDF p. 15",
+      "quote": "Employee of Royal Voluntary Service.",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-9": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=4",
+      "page": "PDF p. 4",
+      "quote": "Nil Nil",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-10": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=10",
+      "page": "PDF p. 10",
+      "quote": "Employed in NHS as GP locum",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-11": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=2",
+      "page": "PDF p. 2",
+      "quote": "Employed as University Professor of geriatric medicine",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-12": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=8",
+      "page": "PDF p. 8",
+      "quote": "Employed as a health and fitness advisor",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-13": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=8",
+      "page": "PDF p. 8",
+      "quote": "Employed in NHS as Consultant pharmacist for older people",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
+    },
+    "process-declaration-14": {
+      "url": "https://www.nice.org.uk/guidance/ng249/documents/register-of-interests-2#page=11",
+      "page": "PDF p. 11",
+      "quote": "Self-employed OT. Contract work for NRS Healthcare",
+      "depth": "full text",
+      "access": "opened",
+      "date": "2026-12-23"
     }
   },
   "checks": {
     "funding": {
       "status": "Unclear",
-      "reason": "NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "reason": "NICE names itself as the payer for the evidence review; AskRigor could not establish funding for the entire guideline and whether the funder could shape the advice.",
       "refs": [
-        "fund"
+        "fund",
+        "roster"
       ]
     },
     "scope": {
       "status": "Documented",
-      "reason": "The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors.",
+      "reason": "The guideline identifies older people at risk of falls and advises against prediction tools, explaining the alternative of identifying individual risk factors and using comprehensive assessment.",
       "refs": [
         "rec",
-        "model"
+        "process-pop",
+        "process-alternatives"
       ]
     },
     "search": {
       "status": "Documented",
-      "reason": "Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.",
+      "reason": "The evidence review names its databases, gives the search end of 7 May 2024 and describes eligible validation studies.",
       "refs": [
         "search",
-        "model"
+        "process-databases",
+        "process-eligibility"
       ]
     },
     "outcomes": {
-      "status": "Unclear",
-      "reason": "The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group.",
+      "status": "Documented",
+      "reason": "The review explicitly addresses missed prevention opportunities and further falls from wrongly classifying people as low risk, and resource and treatment burden from wrongly classifying them as high risk; the committee judged the tools unhelpful and distracting.",
       "refs": [
-        "performance",
-        "prior"
+        "process-wrong-low",
+        "process-wrong-high",
+        "process-decision"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.",
+      "reason": "The recommendation uses directive wording against prediction tools; the rationale separately identifies very low-quality evidence and the maker’s method explains what directive wording means.",
       "refs": [
         "rec",
-        "performance",
-        "prior"
+        "process-quality",
+        "process-directive"
       ]
     },
     "values": {
       "status": "Unclear",
-      "reason": "The list includes patients and carers. AskRigor could not tell how their views changed this advice.",
+      "reason": "Patient and carer representatives are named, but AskRigor could not establish how their input shaped the prediction-tool recommendation.",
       "refs": [
-        "roster",
-        "patient",
-        "carer"
+        "member-manzie",
+        "member-ruane",
+        "minutes"
       ]
     },
     "interests": {
       "status": "Documented",
-      "reason": "The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join.",
+      "reason": "The roster and public interests register cover all 15 named members, recording declared interests or nil where applicable; individual forms are not required for this publication check.",
       "refs": [
         "roster",
         "register",
-        "withdraw"
+        "process-declaration-0",
+        "process-declaration-1",
+        "process-declaration-2",
+        "process-declaration-3",
+        "process-declaration-4",
+        "process-declaration-5",
+        "process-declaration-6",
+        "process-declaration-7",
+        "process-declaration-8",
+        "process-declaration-9",
+        "process-declaration-10",
+        "process-declaration-11",
+        "process-declaration-12",
+        "process-declaration-13",
+        "process-declaration-14"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The record names one person who stepped aside. It does not say who else could take part or who actually did.",
+      "reason": "The register names one member who withdrew from recommendation-making and the minutes list attendees, but AskRigor could not establish who was entitled to decide for this recommendation.",
       "refs": [
         "withdraw",
         "minutes"
@@ -357,17 +583,17 @@
     },
     "review": {
       "status": "Unclear",
-      "reason": "The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.",
+      "reason": "The minutes record preparation of the advice for consultation, but AskRigor did not establish the actual outside review or the rule used to resolve disagreements on this advice.",
       "refs": [
         "minutes"
       ]
     },
     "currency": {
-      "status": "Unclear",
-      "reason": "The edition and search dates are public. AskRigor could not find a date for the next review of the research.",
+      "status": "Documented",
+      "reason": "NICE’s guideline page says that its prioritisation board decides updates and that the guideline will be reviewed when new evidence is likely to change the recommendations.",
       "refs": [
-        "rec",
-        "search"
+        "process-update",
+        "process-board"
       ]
     }
   },
@@ -602,7 +828,12 @@
       "ties": [
         {
           "kind": "study",
-          "readerPayers": {"names": ["National Institute for Health Research Health Technology Assessment programme"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "National Institute for Health Research Health Technology Assessment programme"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "National Institute for Health Research Health Technology Assessment programme",
           "purpose": "Led development of the electronic falls prediction model evaluated by this recommendation.",
           "dates": "Work began 1 October 2019; paper in 2024.",
@@ -756,39 +987,37 @@
     },
     {
       "group": "askrigor",
-      "text": "Both conditions must be met for this check. NICE paid for the review. AskRigor could not find a full account of who developed the guideline and who had final approval.",
+      "text": "who funded the whole guideline and whether that funder shaped the advice remain unconfirmed",
       "refs": [
-        "fund"
+        "fund",
+        "roster"
       ],
       "checks": [
         "funding"
       ],
-      "short": "who developed the guideline or had final approval"
+      "short": "who funded the whole guideline and whether that funder shaped the advice remain unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "AskRigor read extracts of NICE’s evidence reviews but did not establish whether they report injuries prevented or the burden of incorrect risk classification.",
+      "text": "AskRigor did not establish whether the effects on injuries were measured or quantified in the evidence reviews.",
       "refs": [
-        "performance",
-        "prior"
+        "process-wrong-low",
+        "process-wrong-high"
       ],
-      "checks": [
-        "outcomes"
-      ],
-      "short": "evidence of injuries prevented or the burden of incorrect risk classification"
+      "short": "measured or quantified effects on injuries"
     },
     {
       "group": "askrigor",
-      "text": "The list includes patients and carers. AskRigor could not tell how their views changed this advice.",
+      "text": "how patient and carer input shaped this recommendation remains unconfirmed",
       "refs": [
-        "roster",
-        "patient",
-        "carer"
+        "member-manzie",
+        "member-ruane",
+        "minutes"
       ],
       "checks": [
         "values"
       ],
-      "short": "how patients’ and carers’ views changed the advice"
+      "short": "how patient and carer input shaped this recommendation remains unconfirmed"
     },
     {
       "group": "maker",
@@ -804,26 +1033,35 @@
     },
     {
       "group": "askrigor",
-      "text": "The guideline describes the consultation. AskRigor could not find who gave final agreement to recommendation 1.1.1 or whether anyone disagreed.",
+      "text": "outside reviewers and how the committee settled disagreements remain unconfirmed",
       "refs": [
         "minutes"
       ],
       "checks": [
         "review"
       ],
-      "short": "who gave final agreement or whether anyone disagreed"
+      "short": "outside reviewers and how the committee settled disagreements remain unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "The edition and search dates are public. AskRigor could not find a date for the next review of the research.",
+      "text": "NICE specifies an evidence-triggered review rather than a fixed next review date.",
       "refs": [
-        "rec",
-        "search"
+        "process-update",
+        "process-board"
       ],
+      "short": "a fixed next-review date (NICE uses an evidence trigger)"
+    },
+    {
+      "group": "askrigor",
+      "text": "the full decision eligibility record remains unconfirmed",
+      "short": "the full decision eligibility record remains unconfirmed",
       "checks": [
-        "currency"
+        "voting"
       ],
-      "short": "a date for the next review of the research"
+      "refs": [
+        "withdraw",
+        "minutes"
+      ]
     }
   ],
   "issuerEarlierDirection": "same",
@@ -872,5 +1110,6 @@
   "readerNonCompanyPayers": [
     "National Institute for Health Research Health Technology Assessment programme"
   ],
-  "unreadForms": "not obtained"
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
