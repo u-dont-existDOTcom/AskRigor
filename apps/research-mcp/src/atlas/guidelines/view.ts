@@ -19,7 +19,8 @@ const otherFunding = (t: Tie) => t.kind === "other" && !!t.payments?.length;
 const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)",
   employer: "paid to the person's employer (for example for a study the person runs)",
   study: "linked to a study this advice rests on", practice: "earns income from doing the treatment",
-  position: "had already spoken or written about this in public", other: "other link to the subject" };
+  position: "had already spoken or written about this in public", other: "other link to the subject",
+  ownership: "ownership interest", "earlier stance": "earlier position" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";

@@ -14,8 +14,44 @@ const cited = refs.min(1);
 const answer = z.enum(["yes", "no", "unknown"]);
 const coverage = z.object({ complete: z.boolean(), refs, reason: text });
 const note = z.object({ text, refs });
+// A researcher records these judgments against the cited record; never infer them from wording.
+const provenance = z.enum(["guideline declaration", "register", "other record"]);
+const declarationTiming = z.object({
+  undated: z.boolean(),
+  window: z.enum(["unknown", "within", "wider", "past decision", "outside"]),
+  cleared: z.object({
+    reason: z.enum(["dated record", "statement window", "mandatory register"]),
+    refs: cited,
+    register: text.optional(),
+    mandatory: z.literal(true).optional(),
+    coversMemberAndPaymentEveryYear: z.literal(true).optional(),
+  }).superRefine((v, ctx) => {
+    if (v.reason === "mandatory register" && (!v.register || !v.mandatory || !v.coversMemberAndPaymentEveryYear))
+      ctx.addIssue({ code: "custom", message: "Register clearance requires mandatory reporting, member and link coverage in every reporting year, and its name" });
+  }).optional(),
+});
+const ownership = z.object({
+  healthCompany: answer, personalStake: answer,
+  relationship: z.enum(["same", "different", "too vague", "unknown"]),
+  publicRecord: note,
+});
+const earlierStance = z.object({
+  kind: z.enum(["other guideline", "earlier edition", "signed article"]),
+  direction: z.enum(["same", "opposite"]),
+});
+const recordGap = z.object({
+  group: z.enum(["maker", "askrigor", "no public register"]),
+  text, refs,
+  // The gap's consequences are recorded as facts, not inferred from its text.
+  leader: z.boolean().optional(), funder: z.boolean().optional(),
+  funderIndirect: z.boolean().optional(),
+  unidentifiedMembers: z.number().int().nonnegative().optional(),
+});
+const earlierChecks = z.object({ checked: z.array(note), notChecked: z.array(note) });
 const interest = z.object({
-  kind: z.enum(["personal", "employer", "study", "practice", "position", "other"]),
+  kind: z.enum(["personal", "employer", "study", "practice", "position", "other", "ownership", "earlier stance"]),
+  provenance: provenance.optional(), declarationTiming: declarationTiming.optional(),
+  ownership: ownership.optional(), earlierStance: earlierStance.optional(),
   payer: text, purpose: text, countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
   // Each item is one listed payment. A record can name several, or give no amount or currency.
   payments: z.array(z.object({
@@ -24,6 +60,12 @@ const interest = z.object({
     date: text.optional(), record: text.optional(),
   })).optional(),
   industryPayer: answer.optional(), afterDecision: z.boolean().optional(), checkedAgainst: text, refs: cited,
+}).superRefine((tie, ctx) => {
+  const issue = (message: string) => ctx.addIssue({ code: "custom", message });
+  if (tie.declarationTiming && tie.provenance !== "guideline declaration") issue("Declaration timing requires guideline declaration provenance");
+  if ((tie.kind === "ownership") !== !!tie.ownership) issue("Ownership details belong to an ownership link");
+  if ((tie.kind === "earlier stance") !== !!tie.earlierStance) issue("Earlier stance direction and kind are required only for an earlier stance link");
+  if (tie.ownership?.relationship === "too vague" && tie.ownership.healthCompany !== "yes") issue("Too-vague overlap requires a known health company");
 });
 const member = z.object({
   name: text, role: text, chair: z.boolean(), decided: answer, leftDiscussion: answer, leftDecision: answer,
@@ -46,6 +88,7 @@ export const guidelineSchema = z.object({
     depth: z.enum(["extract", "abstract", "full text", "not read"]),
     access: z.enum(["opened", "official index", "labelled copy", "indexed extract", "not reached"]),
     makerUrl: url.optional(),
+    notAttributedToMember: z.boolean().optional(),
   }).superRefine((source, ctx) => {
     if (source.access === "labelled copy" && !source.makerUrl)
       ctx.addIssue({ code: "custom", message: "A labelled copy needs its maker's record" });
@@ -59,6 +102,11 @@ export const guidelineSchema = z.object({
     threeYears: coverage }),
   people: z.array(member), payers: z.array(z.object({ name: text, control: text, direct: answer, indirect: answer.default("unknown"), refs: cited })),
   issuerPrior: z.object({ status: answer, reason: text, refs }), widerNotes: z.array(note), studies: z.array(note),
+  // Legacy narrative gaps are preserved as evidence until the reader migration is complete.
+  recordGaps: z.array(recordGap).optional(),
+  earlierChecks: earlierChecks.optional(),
+  issuerEarlierDirection: z.enum(["same", "opposite"]).optional(),
+  votingCount: z.number().int().positive().optional(),
   gaps: z.array(text), checked: day, recheckBy: day, minutes: z.number().nonnegative(),
   timing: z.literal("single-entry fix").optional(),
   history: z.array(z.object({ date: day, text })).min(1),
@@ -88,8 +136,13 @@ export const guidelineSchema = z.object({
     for (const tie of p.ties) {
       verify(tie.refs, true, true);
       if (tie.countingNote) verify(tie.countingNote.refs, true, true);
+      if (tie.ownership) verify(tie.ownership.publicRecord.refs);
+      if (tie.declarationTiming?.cleared) verify(tie.declarationTiming.cleared.refs, true, true);
     }
   }
+  for (const gap of entry.recordGaps ?? []) verify(gap.refs);
+  for (const n of [...(entry.earlierChecks?.checked ?? []), ...(entry.earlierChecks?.notChecked ?? [])]) verify(n.refs);
+  if (entry.issuerEarlierDirection && entry.issuerPrior.status !== "yes") problem("An earlier issuer direction requires a recorded earlier position");
   for (const payer of entry.payers) verify(payer.refs, true, true);
   for (const n of [...entry.widerNotes, ...entry.studies]) verify(n.refs, true, true);
   if (entry.recheckBy < entry.checked) problem("Recheck date precedes check");
