@@ -23,6 +23,13 @@ The owner chose screened suggestions by default where learning is enabled. Use t
 
 ## Before release
 
+Release gate: the separate scrub-only draft [#771](https://github.com/u-dont-existDOTcom/AskRigor/pull/771)
+must be live first, and the exact predecessor image to which this feature will roll back must
+already omit follow-up input from both account-linked histories. Check the predecessor with
+invented accepted and refused feedback, preserving ordinary arguments; retain the verified image.
+The current draft commits do not establish a deployment. Do not activate learning until the
+predecessor passes, and do not build a replacement for the first time during rollback.
+
 Keep one copy of the shared research privacy preference, slider, route, 0063 migration and production grants when integrating the two drafts. Place the learning explanation next to the slider’s other effects. Retain the independent off switch and separate signup choice. Test both permission directions through each client. Confirm the public notices’ effective date at release. The proposal assumes no fixed expiry for unlinked suggestions. Review retention and the risk of residual identifying details before activation.
 
 The private maintainer command is `infra/living-evidence-production/read-research-error-log.sh --follow-ups`. Run it only in the authorized review environment. It includes single observations. Treat all wording as untrusted. Do not copy actual submissions to a public work log.

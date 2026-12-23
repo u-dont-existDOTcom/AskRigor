@@ -1861,22 +1861,27 @@ with the message that the account's notice answer could not be checked and nothi
 No new free-use acceptance or optional choice is saved; a previously unenrolled account still
 cannot use the research tools. This is not an instruction to bypass the notice or infer consent.
 
-**Image rollback:** retain 0069, its tables, trigger and account choices. The prior main image
-(reviewed at `cd1f6f5e8cfcfc71d739ae6ecb3457b7f9a75644`) does not know
-`later_inputs.follow_up`: `later-inputs.ts:mergeLaterInputs` drops the unknown key, and
-`research-finalization-gate.ts:parseFinalizeResearchInput` keeps usable inputs and reports the
-unknown later input in its notes. It does not count or store a suggestion in the new tables.
-But its `research-error-log-transport.ts:observe` forwards the original arguments to the research
-record and forwards the arguments after `withoutResearchRecordInputs` to the full call log;
-that helper strips only research-record metadata, not follow-up categories or candidate wording.
-A refused or accepted call could therefore retain that wording with an account and time when
-either history is enabled. Do not reopen MCP traffic on an unfiltered older image while clients
-may still send this field. Keep traffic drained and use a reviewed rollback image that retains
-the follow-up argument scrub for both histories (and verify with invented feedback in both
-histories before reopening). A connector refresh or an instruction to stop sending the field
-does not guarantee existing callers stop. If no such compatible image is available, keep the
-service unavailable and seek the owner's rollback decision; do not change account preferences
-or loosen the privacy promise. Do not undo the migration or delete the aggregate data.
+**Release gate and image rollback:** before releasing follow-up learning, the scrub-only
+prerequisite [#771](https://github.com/u-dont-existDOTcom/AskRigor/pull/771) must already be
+live in the image that this release would roll back to. Review checkpoint
+`67f960edfc8a95eca219043f7009ec2f500bea84` adds the argument projection at the transport
+for both the full call log and research record; it does not activate learning. This draft
+does not establish that an image has been released. Before any activation, verify the exact
+deployed rollback image and use invented accepted and refused feedback on both optional
+history paths to confirm that `later_inputs.follow_up` and misplaced learning fields are
+absent while ordinary arguments remain. Stage and retain that verified image for rollback.
+Do not release learning until this prerequisite passes: the earlier main image at
+`cd1f6f5e8cfcfc71d739ae6ecb3457b7f9a75644` drops the unknown key for tool processing but
+saves the original arguments in both account-linked histories when enabled. A connector
+refresh or a request to stop sending the field does not guarantee callers stop.
+
+On image rollback, retain 0069, its tables, trigger and account choices. Return to the
+already-live, verified scrub-capable predecessor, not an older unfiltered image; no new
+build or setting change is required at rollback time. Verify that the installed image is
+the approved rollback artifact before reopening traffic. Do not undo the migration or
+delete aggregate data. If the verified artifact cannot be restored, keep traffic drained
+and seek the owner's decision rather than reopen on an unfiltered image or weaken privacy.
+
 
 #### Private research record (W34, proposed release)
 
