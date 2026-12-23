@@ -21,6 +21,7 @@ export function firstResult(e:GuidelineEntry,v:ReaderView) {
   if(v.step===3)return "Step 3 of 5. "+(setting.counted.length?"A member with an indirect link "+tookPart+" in discussion or decision":"A funder could benefit indirectly")+(setting.counted.length&&setting.payers.length?"; a funder could also benefit indirectly":"")+", and no direct link sets a worse step.";
   if(v.step===4)return "Step 4 of 5. Complete records show that members with direct or indirect links stayed out of both discussion and decision, none led the panel and no funder link counts.";
   if(v.step===5)return "Step 5 of 5. Complete records show no direct or indirect member or funder link.";
+  if(v.result==="No step")return "No step: no panel member could be identified.";
   const scope = !e.coverage.roster.complete && (v.result==="Link found, not placed"||v.result==="No related link found")?
     ", among the "+e.people.length+" panel "+(e.people.length===1?"member":"members")+" AskRigor could identify":"";
   return v.result+scope+". This is not a step.";
@@ -64,7 +65,7 @@ function assumptionSummary(rows:Counted[]) {
   return counts.filter(([,n])=>n).map(([mark,n])=> n+" "+(mark===OVERLAP_MARK&&both===n?"of those ":"")+(n===1?(mark===OVERLAP_MARK&&both===n?"links is ":"link is "):"links are ")+mark+(mark===OVERLAP_MARK&&both&&both!==n?" ("+both+" also counted for dates)":"")).join("; ");
 }
 const capital=(s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
-const resultWord=(step:number,result:string)=>step?"step "+step:result;
+const resultWord=(step:number,result:string)=>step?"step "+step:result==="No step"?"No step: no panel member could be identified":result;
 export function firstStepAssumptions(v:ReaderView):Line[] {
   if(!v.stepCounted.length)return [];
   const same=v.step===v.withoutStep&&v.result===v.withoutResult;
@@ -169,7 +170,7 @@ function kindUncertainty(t:Tie):Line[] {
   if(!fact)return [];
   const kinds=unresolvedKindLevels(t);
   const branches=fact.fact==="study leadership"?
-    [kinds.includes("indirect")?"Coauthorship without leadership or running the trial would be indirect (subject to reporting years).":"",kinds.includes("direct")?"If the member led or ran it, the link would be direct.":""]:
+    [kinds.includes("indirect")?"Coauthorship alone would be indirect within reporting years.":"",kinds.includes("direct")?"Leading or running it would be direct.":""]:
     [kinds.includes("direct")?"If the member received a personal payment from a related-product company, the link would be direct and could set step 2.":"",kinds.includes("indirect")?"Funding paid only to the workplace or research group would be indirect and could set step 3.":""];
   return [readerLine((fact.fact==="study leadership"?"Coauthorship is recorded; who led or ran the trial is not established.":"Collaboration is declared; the records do not establish who received payment.")+" "+branches.filter(Boolean).join(" ")+" "+fact.settlingRecord.text,[...fact.readRefs,...fact.settlingRecord.refs])];
 }

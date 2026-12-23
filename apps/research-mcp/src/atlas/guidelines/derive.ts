@@ -172,7 +172,7 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number, 
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
     : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? (recused(p) ? "withdrew-both" : "participation-unestablished") : "other-link";
-  const suffix = selected ? "; it sets the step" : use === "no-step" ? "; no step is established" :
+  const suffix = selected ? "; it sets the step" : use === "no-step" ? "; no numbered step is established" :
     use === "outside-decision" ? "; the member neither led nor counted for the decision" : use === "withdrew-both" ? "; the member stayed out of both discussion and decision" : use === "participation-unestablished" ? "; the member’s participation is unestablished" :
     use === "other-link" ? "; it does not set this step" : "";
   const dateSentence = assumedDate ? "; AskRigor counts this undated link within reporting years" : "";
@@ -320,6 +320,18 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
   const candidateDirect = (person: Member) => person.ties.some(t => tieLevel(t, scenario) === "direct" || possibleOpenLevels(t, scenario).includes("direct"));
   const group = decisionGroup(e, p => candidateDirect(p) || p.declarationRead !== "yes", true);
   const missingMembers = group.missing;
+  const unidentified = missingMembers > 0 || !e.coverage.roster.complete;
+  const unreadDecision = e.people.some(p=>countedInDecision(p)&&p.declarationRead!=="yes");
+  const unreadParticipation = e.people.some(p=>participated(p)&&p.declarationRead!=="yes");
+  const unknownMembers = (unread:boolean) => [
+    ...(unidentified?["unidentified members"]:[]),
+    ...(unread?["members with unread declarations"]:[]),
+  ].join(" or ");
+  const unknownDecision = unknownMembers(unreadDecision);
+  const unknownParticipation = unknownMembers(unreadParticipation);
+  const linkedGroup = decisionGroup(e,candidateDirect);
+  const majorityPossible = group.maximum > group.total/2;
+
   // Keep the original predicates and expose their activating conditions to the
   // reader. The reason list, not a separate page-layer inference, sets openSteps.
   const openStepReasons: {step:number; conditions:string[]}[] = [];
@@ -336,14 +348,16 @@ function resultDetails(e: GuidelineEntry, scenario: Scenario, step: number) {
       [!e.people.some(p=>p.chair),"the leader is not identified"],
       [!e.payers.length,"the funder is not identified"],
       [e.payers.some(p=>p.direct==="unknown"),"a funder's potential direct gain is unknown"],
-      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"the leader's declarations or possible direct links are incomplete"],
-      [group.maximum>group.total/2,"the missing member or link records leave a direct-link majority possible"],
+      [e.people.some(p=>p.chair&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"the leader’s declarations or direct links are incomplete"],
+      [linkedGroup.maximum>linkedGroup.total/2,"recorded or not-placed links leave a direct-link majority possible"],
+      [majorityPossible&&!!unknownDecision,unknownDecision+" could have direct links making a decision majority possible"],
     ]);
     record(2,[
-      [missingMembers>0||!e.coverage.roster.complete,"not all panel members are identified"],
-      [e.people.some(p=>participated(p)&&(p.declarationRead!=="yes"||p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct")))),"declarations or possible direct links of members who took part or could have taken part are incomplete"],
+      [!!unknownParticipation,unknownParticipation+" could have direct links and have taken part"],
+      [e.people.some(p=>participated(p)&&p.ties.some(t=>possibleOpenLevels(t,scenario).includes("direct"))),"a participating member has a possible direct link"],
     ]);
     record(3,[
+      [!!unknownParticipation,unknownParticipation+" could have indirect links and have taken part"],
       [gaps.some(g=>!!g.funderIndirect)||e.payers.some(p=>p.indirect==="unknown"),"the funder's possible indirect benefit is unresolved"],
       [e.people.some(p=>participated(p)&&p.ties.some(t=>possibleOpenLevels(t,scenario).includes("indirect"))),"a member who took part or could have taken part has a possible indirect link"],
     ]);

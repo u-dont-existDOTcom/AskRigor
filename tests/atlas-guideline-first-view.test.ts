@@ -241,7 +241,7 @@ it("WHO meningitis nonprofit payment is shown as a non-company organization",()=
   expect(companies.unrelated).toEqual([]);
 });
 
-import { derive, possibleOpenLevels, unresolvedKindLevels } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, possibleOpenLevels, unresolvedKindLevels, countedInDecision, participated } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readerMoves } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 it("Rule 2A: unknown kind broadens only the future steps, with a source-bound settling record",()=>{
   const e=atStep(3);
@@ -263,6 +263,44 @@ it("Rule 2A: unknown kind broadens only the future steps, with a source-bound se
       expect(unresolvedKindLevels(tie)).toContain("direct");
       expect(readerLinkNotes(entry,v,[{p,t:tie}]).map(l=>l.text).join(" ")).toContain(tie.kindUnestablished.settlingRecord.text);
       for(const move of readerMoves(entry,v))expect(move.blockedRows.some(r=>r.t===tie)).toBe(false);
+    }
+  }
+});
+
+it("Rule 2B: unknown-member conditions appear for every reachable worse step, not the assigned or better steps",()=>{
+  const entries=readGuidelines();
+  const blank=fixture(); blank.people=[]; blank.coverage.roster.complete=false; blank.coverage.money.complete=false;
+  blank.recordGaps=[{group:"maker",text:"Two unidentified members.",refs:["record"],unidentifiedMembers:2}];
+  const unread=fixture(); unread.coverage.money.complete=false; unread.people.forEach(p=>p.declarationRead="no");
+  const withdrawn=structuredClone(unread); withdrawn.people.forEach(p=>{p.leftDecision="yes";p.leftDiscussion="yes";p.decided="no";p.chair=false;});
+  for(const e of [...entries,blank,unread,withdrawn]){
+    const v=derive(e,e.checked);
+    const candidate=(p:typeof e.people[number])=>p.ties.some(t=>tieLevel(t)==="direct"||possibleOpenLevels(t).includes("direct"));
+    const group=decisionGroup(e,p=>candidate(p)||p.declarationRead!=="yes",true);
+    const unidentified=group.missing>0||!e.coverage.roster.complete;
+    const unknownDecision=e.people.some(p=>countedInDecision(p)&&p.declarationRead!=="yes");
+    const unknownDiscussion=e.people.some(p=>participated(p)&&p.declarationRead!=="yes");
+    for(const n of [1,2,3]){
+      const worse=!v.step||n<v.step;
+      const conditions=v.openStepReasons.find(r=>r.step===n)?.conditions??[];
+      const unknown=conditions.find(c=>c.includes("unidentified members")||c.includes("members with unread declarations"));
+      const expected=worse&&(n===1?(unidentified||unknownDecision)&&group.maximum>group.total/2:unidentified||unknownDiscussion);
+      expect(!!unknown,e.slug+" "+n).toBe(expected);
+      if(expected)expect(unknown).toContain(n===3?"indirect links":"direct links");
+    }
+  }
+});
+it("No step names the absence of an identified panel in the result; other unnumbered results keep distinct labels",()=>{
+  const blank=fixture(); blank.people=[]; blank.coverage.roster.complete=false; blank.coverage.money.complete=false;
+  const v=guidelineView(blank,day);
+  expect(v.result).toBe("No step");
+  expect(firstResult(blank,v)).toBe("No step: no panel member could be identified.");
+  expect(firstListFact(blank,v)).toBe(firstResult(blank,v));
+  for(const e of readGuidelines()){
+    const view=guidelineView(e,e.checked);
+    if(!view.step&&view.result!=="No step"){
+      expect(firstResult(e,view)).not.toMatch(/\bno step\b/iu);
+      expect(firstListFact(e,view)).not.toMatch(/\bno step\b/iu);
     }
   }
 });
