@@ -6,7 +6,7 @@ import type { GuidelineEntry } from "./guidelines/entry.js";
 import { anonymousText, readerTitle, readerListRow, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerTable, readerTally, readerGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
-import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
@@ -88,7 +88,7 @@ function sourceQuotation(e: GuidelineEntry, id: string, quote: string) {
 }
 export function recordSections(e: GuidelineEntry, v: View) {
   const money = v.moneyCoverage;
-  const members = e.people.map(p => ({ person: p, ...memberView(e, p, v.step) }));
+  const members = e.people.map(p => ({ person: p, ...memberView(e, p, v.step, true) }));
   // The two leading member lines carry participation and withdrawal evidence.
   // Consolidate identical pairs, retaining which people and original sources they cover.
   const groups = new Map<string, typeof members>();
@@ -108,7 +108,7 @@ export function recordSections(e: GuidelineEntry, v: View) {
     { title: e.coverage.roster.complete ? "Every panel member and their reported links" : "Panel members AskRigor could identify, and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
 ${v.paymentRecordNote ? html`<p>${v.paymentRecordNote}</p>` : ""}${v.hasPaymentTotals ? html`<p>${TOTALS_NOTE}</p>` : ""}${sharedRecord}${members.length ? members.map(m => {
       const grouped = groups.get(participationKey(m))!.length > 1;
-      return html`<details><summary>${m.summary}</summary><ul>${grouped ? item(e, {text: "See the shared participation record above.", refs: m.person.refs}) : ""}${m.lines.slice(grouped ? 2 : 0).map(l => item(e, l))}</ul></details>`;
+      return html`<details><summary>${m.summary}</summary><ul>${grouped ? item(e, {text: "See the shared participation record above.", refs: m.person.refs}) : ""}${m.lines.slice(grouped ? 2 : 0).map(l => item(e, l))}</ul>${registerPaymentGroups(e,m.person).map(g=>html`<p>${g.summary.text}${guidelineSources(e,g.summary.refs)}</p><details><summary>Individual register records (${g.records.length})</summary><ul>${g.details.map(l=>item(e,l))}</ul></details>`)}</details>`;
     }) : html`<p>${EMPTY_SECTION}</p>`}` },
     ...v.sections.filter(s => s.lines.length).map(s => ({ title: s.title, body: html`<ul>${s.lines.map(l => item(e, l))}</ul>` })),
     { title: "Every source", body: html`<ul>${Object.entries(e.sources).map(([id,s]) => html`

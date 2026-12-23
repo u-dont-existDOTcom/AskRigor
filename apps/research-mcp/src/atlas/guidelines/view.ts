@@ -230,7 +230,25 @@ export function memberDeclaration(e: GuidelineEntry, p: Member): Line {
   const coverage = e.coverage.money.complete ? "payment records cover the reporting years" : "payment records not established as complete";
   return line(record.text + " · " + form + " · " + coverage, [...record.refs, ...p.refs]);
 }
-export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.checked).step) {
+// Each register transaction is grouped by the recorded company, calendar year
+// and currency. Never add unlike currencies or infer missing amounts.
+export function registerPaymentGroups(e:GuidelineEntry,p:Member) {
+  const groups=new Map<string,{company:string;year:string;currency:string|null;records:{tie:Tie;payment:Payment}[]}>();
+  for(const tie of p.ties.filter(t=>t.provenance==="register")) for(const payment of payments(tie)){
+    const date=payment.date??tie.dates;
+    const year=/^(\d{4})-\d{2}-\d{2}/u.exec(date)?.[1]??/^\d{2}\/\d{2}\/(\d{4})$/u.exec(date)?.[1]??"year not stated";
+    const key=JSON.stringify([tie.payer,year,payment.currency]);
+    if(!groups.has(key))groups.set(key,{company:tie.payer,year,currency:payment.currency,records:[]});
+    groups.get(key)!.records.push({tie,payment});
+  }
+  return [...groups.values()].sort((a,b)=>a.company.localeCompare(b.company)||a.year.localeCompare(b.year)||(a.currency??"").localeCompare(b.currency??"")).map(g=>{
+    const refs=g.records.flatMap(r=>r.tie.refs);
+    const summary=line(g.company+" — "+g.year+": "+paymentSummary(g.records.map(r=>r.payment)).text+".",refs);
+    const details=[...new Set(g.records.map(r=>r.tie))].flatMap(t=>tieLines(e,p,t));
+    return {...g,summary,details};
+  });
+}
+export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.checked).step, groupedRegister = false) {
   const entries = p.ties.flatMap(t => payments(t).map(payment => ({ payment, refs: t.refs })));
   const register = (p.registerYears ?? []).map(year => {
     const rows = entries.filter(({ payment }) => payment.record && payment.date?.startsWith(year + "-"));
@@ -246,7 +264,7 @@ export function memberView(e: GuidelineEntry, p: Member, step = derive(e, e.chec
   return { summary: [`${name} — ${p.role}`, disclosure.text, paymentCount].filter(Boolean).join(" · "), lines: [line(participation(e, p), participationRefs(e, p)), line(p.recusal, p.refs), disclosure, ...(p.registerSearch ? [line("CMS Open Payments search: "+p.registerSearch.status+".",p.registerSearch.refs)] : []), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(p.memberMatches ?? []).map(n => line("Identity match: " + n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
-    ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };
+    ...register, ...unresolved, ...p.ties.filter(t=>!groupedRegister||t.provenance!=="register"||!payments(t).length).flatMap(t => tieLines(e, p, t))] };
 }
 
 type Result = ReturnType<typeof derive>;

@@ -73,3 +73,25 @@ it("C: lettered rows partition links exactly; the tally counts people once",()=>
     expect([meaning.basis?.text,...meaning.steps.map(l=>l.text)].join(" ")).not.toMatch(/numbered member records|member blocks/iu);
   }
 });
+
+import { registerPaymentGroups } from "../apps/research-mcp/src/atlas/guidelines/view.js";
+it("D: register payment groups preserve every recorded transaction and exact currency totals",()=>{
+  for(const e of readGuidelines())for(const p of e.people){
+    const groups=registerPaymentGroups(e,p);
+    const all=groups.flatMap(g=>g.records);
+    for(const t of p.ties.filter(t=>t.provenance==="register"&&t.payments?.length)){
+      expect(all.filter(r=>r.tie===t).map(r=>({amount:r.payment.amount,currency:r.payment.currency,date:r.payment.date,record:r.payment.record}))).toEqual(t.payments);
+    }
+    for(const g of groups){
+      expect(g.records.every(r=>r.tie.payer===g.company&&r.payment.currency===g.currency)).toBe(true);
+      const cents=g.records.reduce((n,r)=>{
+        const amount=r.payment.amount;
+        if(amount===null)return n;
+        const [whole,frac=""]=amount.split(".");
+        return n+BigInt(whole!)*100n+BigInt(frac.padEnd(2,"0"));
+      },0n);
+      if(g.currency&&g.records.some(r=>r.payment.amount!==null))expect(g.summary.text).toContain(g.currency+" "+(cents/100n).toLocaleString("en-US")+"."+String(cents%100n).padStart(2,"0"));
+      expect(g.details.length).toBeGreaterThan(0);
+    }
+  }
+});
