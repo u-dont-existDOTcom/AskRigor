@@ -101,6 +101,8 @@ describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)
     expect(unchanged(after)).toEqual(unchanged(before));
     expect(after.checked_answer).toBe(before.checked_answer);
     expect(notes(after)).toHaveLength(3);
+    expect(notes(after).filter(note => note.includes("Declaration feedback only, for later answers;"))).toHaveLength(1);
+    expect(notes(after).at(-1)).toContain("no change to this checked draft or additional check");
     expect(notes(after).every(note => note.includes("caller declared magnitude unresolved") &&
       !note.includes("does not resolve"))).toBe(true);
     // Print the entire synthetic returned structured results for the coordinator,

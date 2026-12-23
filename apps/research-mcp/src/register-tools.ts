@@ -3838,8 +3838,9 @@ function defineResearchOperations(
       if (checkedInput?.answer_draft !== undefined) {
         const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources,
           result.source_reading ?? []);
-        const advisory = effectNotes.map(note =>
-          note + " Declaration feedback only, for later answers; no change to this checked draft or additional check.");
+        const advisory = effectNotes.map((note, index) => index === effectNotes.length - 1
+          ? note + " Declaration feedback only, for later answers; no change to this checked draft or additional check."
+          : note);
         if (advisory.length > 0) result.notes = [...(result.notes ?? []), ...advisory];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
