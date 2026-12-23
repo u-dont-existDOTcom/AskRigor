@@ -53,7 +53,7 @@ For adults who have agreed to a colonoscopy \[a camera examination of the large 
 
 ## 12 checks on how the advice was made
 
-<p>Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The article says the publisher checked members’ interests. AskRigor did not obtain individual disclosure forms or ballots and could not identify the whole panel.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
 <li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>

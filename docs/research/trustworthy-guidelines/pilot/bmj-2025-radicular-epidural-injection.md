@@ -76,7 +76,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 
 ## 12 checks on how the advice was made
 
-<p>Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Can&#39;t tell from what was published</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> AskRigor relied on the article’s assurances and published summaries. It did not obtain individual disclosure forms or ballots. Payment dates and reporting periods are missing for some members.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>

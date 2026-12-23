@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { ABOUT, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
+import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
@@ -100,7 +100,7 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
     { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${v.decisionAssumption ? html`<p>${v.decisionAssumption}</p>` : ""}${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}${v.possibleHigherStep ? html`<p><strong>${v.possibleHigherStep.text}</strong></p>${guidelineSources(e, v.possibleHigherStep.refs)}` : ""}` },
     { title: v.step === 0 ? "Why the records leave the step uncertain" : v.step === 5 ? "Whose records were checked?" : "Whose links explain this step?", body: html`${witnessList(e, v)}${mark(v)}` },
-    { title: "12 checks on how the advice was made", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
+    { title: "12 checks on how the advice was made", body: html`<p>${CHECK_RESULT_NOTE}</p><p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
       html`
 <li><strong>${c.outcome}</strong> — <em>${c.statement}</em> ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
   ];

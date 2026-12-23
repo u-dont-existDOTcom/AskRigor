@@ -343,8 +343,8 @@ describe("the words and payment lists readers see", () => {
       expect(index).toContain("**" + selected.replace("&#39;", "'") + "**");
       for (const page of [list, index]) {
         expect(page).toContain("without judging the advice or telling you whether to follow it.");
-        expect(page).toContain("any member received a personal payment from a health company");
-        expect(page).toContain("helped run or fund a study the panel used as direct evidence");
+        expect(page).toContain("free of personal payments from health companies");
+        expect(page).toContain("running or funding a study the panel used as direct evidence");
       }
       for (const page of [renderGuideline(entry, day, false), previews.get(entry.slug + ".md")!, list, index]) {
         expect(page).toContain("The panel is the group responsible for developing the recommendation.");
@@ -711,11 +711,14 @@ describe("the words and payment lists readers see", () => {
     }
   });
 
-  it("explains how the answers to the first two checks map to each statement's result", () => {
+  it("explains the statements directly instead of reversing the answer to a question", () => {
     const entries = [atStep(3)];
-    const sentence = "Each corresponding statement on the detail page is marked True if the records support an answer of no, Not true if they establish a payment or study role, and Can't tell from what was published if the records cannot establish either answer.";
-    expect(renderGuidelineList(entries, new URLSearchParams(), day, new Set())).toContain(escapeHtml(sentence));
-    expect(renderPreviews(entries).get("README.md")).toContain(sentence);
+    const sentence = "True means the records support the statement. Not true means the records contradict it. Can't tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
+    const previews = renderPreviews(entries);
+    for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), previews.get("README.md")!, renderGuideline(entries[0]!, day, false), previews.get(entries[0]!.slug + ".md")!]) {
+      expect(page.replaceAll("&#39;", "'")).toContain(sentence);
+      expect(page).not.toContain("answer of no");
+    }
   });
 
   it("does not imply individual scale counts when the recommendation has no assigned step", () => {

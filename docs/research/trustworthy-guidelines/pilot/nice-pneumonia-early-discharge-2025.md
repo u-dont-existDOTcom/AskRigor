@@ -62,7 +62,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 
 ## 12 checks on how the advice was made
 
-<p>Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
+<p>True means the records support the statement. Not true means the records contradict it. Can&#39;t tell from what was published means the records are not sufficient to tell. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.</p><p>Of the 12 checks, the published record shows that 6 are true and 2 are not true. For 4, AskRigor can&#39;t tell from what was published. This count describes how the advice was made.</p><ol class="guideline-checks">
 <li><strong>Not true</strong> — <em>The panel was free of personal payments from health companies during the years members had to report.</em> The records identify at least one personal payment in those years from Syner-med.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-uk-4073935">HCP search: Avril Tucker, 2023, reference 4073935</a></li>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
