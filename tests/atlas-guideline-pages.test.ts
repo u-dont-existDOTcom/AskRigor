@@ -2031,7 +2031,7 @@ it("reader result explicitly distinguishes counted assumptions from established 
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), m=readerMeaning(e,v), counted=stepLinks(e,v.step).counted;
     if(counted.some(row=>participated(row.p)&&row.p.leftDiscussion!=="no"&&!(row.p.decided==="yes"&&row.p.leftDecision==="no")))
-      expect(m.rules.some(l=>l.text.includes("AskRigor assumes each")||l.text.includes("Withdrawal from the decision alone"))).toBe(true);
+      expect(m.rules.some(l=>l.text.includes("AskRigor assumes each")||(l.text.includes("still counts toward the step")&&l.text.includes("not counted among those who decided")))).toBe(true);
     if(counted.some(row=>row.ties.some(t=>countedByVagueness(t))))
       expect(m.rules.some(l=>l.text.includes("relevance to the advice cannot be ruled out"))).toBe(true);
     if(counted.some(row=>row.ties.some(t=>countedByDate(t))))
