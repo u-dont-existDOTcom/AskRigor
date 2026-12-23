@@ -1,0 +1,139 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { getProtocolManifest } from "@askrigor/protocol";
+
+const SECRET = "synthetic-magnitude-review-0123456789";
+const doi = "10.1000/fictional-effect";
+const link = `[study](https://doi.org/${doi})`;
+const claim = "The intervention reduced episode frequency";
+const magnitude = "from 8/100 to 4/100 (4 fewer per 100)";
+const passage = `${claim} ${magnitude} among 200 fictional animals over four weeks, compared with controls.`;
+const missing = `${claim}.`;
+const unavailable = "The report gives direction only; the magnitude could not be found.";
+const declaration = {
+  claims: [{ source: doi, claim, passage, state: "quantified", detail: magnitude,
+    locator: "Fictional table 2", precision: "exact" }],
+};
+const unresolved = { claims: [{ source: doi, claim, passage: missing, state: "unresolved" }] };
+type Handler = (input: unknown, extra?: unknown) => Promise<CallToolResult>;
+function tools() {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  const handlers = new Map<string, Handler>();
+  registerTools({ registerTool: (name: string, _config: unknown, handler: Handler) => {
+    handlers.set(name, (input) => handler(input, {}));
+  } } as unknown as McpServer, {
+    mcpSurface: "/mcp/claude", researchAccessRequired: false, findingsLibrary: false,
+    secondReader: { enabled: false, readAnswer: async () => { throw new Error("No external reader"); } },
+    meaningJudge: { enabled: false, judge: async () => { throw new Error("No external judge"); } },
+  });
+  return handlers;
+}
+function call(draft: string, effectReview?: unknown) {
+  const receipt = issueResearchReceipt("study_audit", { doi, content: "a".repeat(16) }, { secret: SECRET });
+  return {
+    answer_draft: `${draft} ${link}`, research_target: "Fictional experiment", receipts: [receipt],
+    key_sources: [{ id: doi, status: "validated", read_depth: "full_text_audited", answer_marker: "study" }],
+    research_depth: "deep", treatment_choice: "not_compared", community_evidence: "not_relevant",
+    not_relevant_basis: "emergency_before_triage", not_relevant_reason: "Synthetic isolated check.",
+    question_about: "other", safety_question: false, safety_claims: [],
+    later_inputs: { findings_save: "off",
+      source_reading: [{ source: doi, reading: "full_text_audited", quote: "study" }],
+      ...(effectReview === undefined ? {} : { effect_review: effectReview }) },
+  };
+}
+const output = (r: CallToolResult) => r.structuredContent as { status: string; round: unknown;
+  next_steps: string[]; next_step_kinds: unknown; limits: string[]; notes?: string[];
+  finalization_receipt?: string; checked_answer?: string; };
+const notes = (r: ReturnType<typeof output>) => (r.notes ?? []).filter(n => n.startsWith("Effect magnitude review:"));
+const unchanged = (r: ReturnType<typeof output>) => ({
+  status: r.status, round: r.round, next_steps: r.next_steps, next_step_kinds: r.next_step_kinds, limits: r.limits,
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("owner bug #472: caller-declared effect magnitude (not a meaning judge)", () => {
+  it("names the existing rule and optional input before drafting, outside the canonical bytes", async () => {
+    const handlers = tools();
+    const loaded = await handlers.get("load_protocol")!({ protocol: "hrp", section: "index" });
+    expect(JSON.stringify(loaded.content)).toContain("WordsAreNotSizes");
+    expect(JSON.stringify(loaded.content)).toContain("later_inputs.effect_review");
+    const manifest = await getProtocolManifest("hrp");
+    expect(loaded.structuredContent?.manifest).toMatchObject({ sha256: manifest.sha256 });
+    const core = await handlers.get("load_protocol")!({ protocol: "hrp", section: "core" });
+    expect(JSON.stringify(core.content)).toContain("later_inputs.effect_review");
+    expect(core.structuredContent?.text).not.toContain("later_inputs.effect_review");
+  });
+
+  it("reports the original-shaped directional omission without introducing a block or round", async () => {
+    const handler = tools().get("finalize_research")!;
+    const before = output(await handler(call(missing)));
+    const result = output(await handler(call(missing, unresolved)));
+    expect(notes(before)).toEqual([expect.stringContaining("not declared")]);
+    expect(notes(result)).toEqual([expect.stringContaining("unresolved")]);
+    expect(unchanged(result)).toEqual(unchanged(before));
+    expect(result.status).toBe("ready");
+    expect(result.finalization_receipt).toBeTruthy();
+    expect(result.checked_answer).toBe(call(missing).answer_draft);
+    expect(result.checked_answer).toBe(before.checked_answer);
+    expect(notes(result)[0]).toContain("no change to this checked draft or additional check");
+    const fixed = output(await handler(call(passage, declaration)));
+    expect(notes(fixed)).toEqual([]);
+    expect(unchanged(fixed)).toEqual(unchanged(output(await handler(call(passage)))));
+  });
+
+  it("leaves an existing blocking failure and its next steps unchanged", async () => {
+    const handler = tools().get("finalize_research")!;
+    const blocked = { ...call(missing), receipts: [] };
+    const before = output(await handler(blocked));
+    const result = output(await handler({ ...blocked, later_inputs: { ...blocked.later_inputs, effect_review: unresolved } }));
+    expect(before.status).toBe("not_ready");
+    expect(before.next_steps.length).toBeGreaterThan(0);
+    expect(unchanged(result)).toEqual(unchanged(before));
+    expect(notes(result)).toEqual([expect.stringContaining("unresolved")]);
+    expect(result.finalization_receipt).toBeUndefined();
+  });
+
+  it("accepts a stated access/measurement boundary and caller-declared absence of claims, without guessing", async () => {
+    const handler = tools().get("finalize_research")!;
+    const span = missing + " " + unavailable;
+    const r = output(await handler(call(span, { claims: [{ source: doi, claim, passage: span,
+      state: "magnitude_unavailable", detail: unavailable, locator: "Fictional abstract; full report unavailable" }] })));
+    expect(notes(r)).toEqual([]);
+    const qualitative = output(await handler(call("The report describes how the fictional apparatus was assembled.", { claims: [] })));
+    expect(notes(qualitative)).toEqual([]);
+  });
+
+  it.each([
+    ["La fréquence a diminué", "de 8 sur 100 à 4 sur 100", " dans le groupe fictif pendant quatre semaines.", "exact"],
+    ["Score changed", "from 10 to 9.99 points", " versus control at week 4.", "exact"],
+    ["Score changed", "from 10 to 5 points", " versus control at week 4.", "exact"],
+    ["No episodes were observed", "0/20 over a week; this does not establish zero risk", ".", "exact"],
+    ["The surrogate marker fell", "about 3 units from the plotted figure", "; clinical benefit was not measured.", "approximate_figure"],
+  ])("checks exact declared spans without judging language or size: %s", async (direction, detail, context, precision) => {
+    const handler = tools().get("finalize_research")!;
+    const span = direction + " " + detail + context;
+    const result = output(await handler(call(span, { claims: [{ source: doi, claim: direction, passage: span,
+      state: "quantified", detail, locator: "Fictional results", precision }] })));
+    expect(notes(result)).toEqual([]);
+  });
+
+  it("does not accept unrelated passages, a missing source, missing information or malformed declarations", async () => {
+    const handler = tools().get("finalize_research")!;
+    for (const [draft, review, expected] of [
+      [missing + "\n\n" + magnitude, declaration, "passage"],
+      [missing + ` [hidden](https://example.invalid/${encodeURIComponent(passage)})`, declaration, "passage"],
+      [passage, { claims: [{ ...declaration.claims[0], source: "10.1000/not-listed" }] }, "key_sources"],
+      [passage, { claims: [{ ...declaration.claims[0], detail: "another figure" }] }, "detail"],
+      [passage, { claims: [{ ...declaration.claims[0], detail: claim }] }, "detail"],
+      [passage, { claims: [{ ...declaration.claims[0], locator: undefined }] }, "invalid"],
+      [passage, { claims: "not a list" }, "invalid"],
+    ] as const) {
+      const before = output(await handler(call(draft)));
+      const after = output(await handler(call(draft, review)));
+      expect(notes(after)).toEqual([expect.stringContaining(expected)]);
+      expect(unchanged(after)).toEqual(unchanged(before));
+    }
+  });
+});

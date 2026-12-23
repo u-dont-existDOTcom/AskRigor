@@ -65,6 +65,7 @@ import {
 import { textualAbsenceNotes } from "./textual-absence.js";
 import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
+import { EFFECT_MAGNITUDE_GUIDANCE, effectMagnitudeNotes } from "./effect-magnitude-review.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -1527,7 +1528,8 @@ function defineResearchOperations(
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
               "commas load several in one call. Sections marked runtime: false are maintainer material." +
-              (relevantInstructions ? " " + selectionGuide(protocol) : ""),
+              (relevantInstructions ? " " + selectionGuide(protocol) : "") +
+              (protocol === "hrp" ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
             {
               ok: true,
               protocol,
@@ -1577,7 +1579,8 @@ function defineResearchOperations(
               : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
                 `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
                 (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)) +
-              (reminder ? " " + reminder : ""),
+              (reminder ? " " + reminder : "") +
+              (protocol === "hrp" && section === "core" && textPage.page === 1 ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
             {
               ok: true,
               protocol,
@@ -1658,7 +1661,8 @@ function defineResearchOperations(
             : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
               (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
             (reminder ? " " + reminder : "") +
-            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
+            (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`) +
+            (protocol === "hrp" && section === undefined && textPage.page === 1 ? "\n" + EFFECT_MAGNITUDE_GUIDANCE : ""),
           {
             ok: true,
             protocol,
@@ -3830,6 +3834,13 @@ function defineResearchOperations(
         ? researchMapSavedLine(cardId, statuses) : cardId === undefined ? undefined : findingsSavedLine(cardId, statuses);
       if (savedLine !== undefined) {
         result.saved_line = result.saved_line === undefined ? savedLine : savedLine + " " + result.saved_line;
+      }
+      // #472: report the caller's optional declaration only after settling the ordinary result.
+      // Nothing from it enters a stopping check, round, receipt, saved finding or findings ledger.
+      if (checkedInput?.answer_draft !== undefined) {
+        const effectNotes = effectMagnitudeNotes(checkedInput.effect_review, checkedInput.answer_draft, checkedInput.key_sources);
+        if (effectNotes.length > 0) result.notes = [...(result.notes ?? []), ...effectNotes.map(note =>
+          note + " Declaration feedback only, for later answers; no change to this checked draft or additional check.")];
       }
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
