@@ -89,17 +89,23 @@ export const ATLAS_KINDS_WITH_NUMBERS: readonly AtlasFindingKind[] = ["effect", 
 /** The one kind that carries the searches that found nothing, and states no direction. */
 export const ATLAS_SEARCH_KIND: AtlasFindingKind = "nothing_found";
 
-/** A search-only finding has a verified bounded absence, not a paper or an effect. The final check signs
- * the basis after matching the declared searches to complete zero-record receipts; storage preserves that basis. */
-export function hasAtlasSearchOnlyBasis(value: {
+interface SearchEvidence {
   kind?: string | null | undefined;
   direction?: string | null | undefined;
   searches?: readonly unknown[] | null | undefined;
   verifiedBases?: readonly string[] | undefined;
-}): boolean {
+}
+
+/** Compatibility contract of the stored v1 intent and v1–3 publication formats.
+ * Never impose later admission requirements on a historical read or infer a new basis. */
+export function hasStoredAtlasSearchScope(value: SearchEvidence): boolean {
   return value.kind === ATLAS_SEARCH_KIND && value.direction === "descriptive" &&
-    (value.searches?.length ?? 0) > 0 && value.verifiedBases?.includes("bounded_absence") === true &&
-    value.verifiedBases.includes("zero_record_search");
+    (value.searches?.length ?? 0) > 0 && value.verifiedBases?.includes("bounded_absence") === true;
+}
+
+/** New decisions require the final check's proof for the exact declared searches. */
+export function hasAtlasSearchOnlyBasis(value: SearchEvidence): boolean {
+  return hasStoredAtlasSearchScope(value) && value.verifiedBases?.includes("zero_record_search") === true;
 }
 
 /**
@@ -418,7 +424,7 @@ function sharedIdentifier(sources: readonly AtlasSource[]): boolean {
  * accept_finding (and edit_finding before acceptance): a card finding or open lead as the owner accepts it. The
  * database gives it its public number; the payload never names the card, whose SHA-256 binds the decision row only.
  */
-export const atlasAcceptIntentSchema = z.object({
+const storedAcceptIntentSchema = z.object({
   schema: z.literal(ATLAS_INTENT_SCHEMA),
   kind: z.literal("accept"),
   entryKind: z.enum(["finding", "lead"]),
@@ -455,7 +461,7 @@ export const atlasAcceptIntentSchema = z.object({
     // Owner answers 252a and 254a: a finding may rest on its forum signal alone, the threads AskRigor's reader read.
     const forumOnly = intent.content.research?.forum_signal !== undefined &&
       intent.content.verifiedBases.includes("forum_read");
-    const searchOnly = hasAtlasSearchOnlyBasis({ kind: intent.content.kind, direction: intent.content.direction,
+    const searchOnly = hasStoredAtlasSearchScope({ kind: intent.content.kind, direction: intent.content.direction,
       searches: intent.content.searchScope, verifiedBases: intent.content.verifiedBases });
     if (intent.sources.length === 0 && !forumOnly && !searchOnly) {
       issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, its verified forum signal, " +
@@ -472,6 +478,16 @@ export const atlasAcceptIntentSchema = z.object({
   }
   if (intent.topic.key.length === 0) issue(["topic", "key"], "a topic key");
   if (sharedIdentifier(intent.sources)) issue(["sources"], "each source once");
+});
+
+/** New evidence rules belong here, outside the versioned decoder. */
+export const atlasAcceptIntentSchema = storedAcceptIntentSchema.superRefine((intent, context) => {
+  const c = intent.content;
+  if (intent.sources.length === 0 && intent.leadOrigin !== "open_lead" &&
+      !(c.research?.forum_signal && c.verifiedBases.includes("forum_read")) &&
+      !hasAtlasSearchOnlyBasis({ kind: c.kind, direction: c.direction, searches: c.searchScope, verifiedBases: c.verifiedBases })) {
+    context.addIssue({ code: "custom", path: ["sources"], message: "missing proof of a zero-record search" });
+  }
 });
 
 /** A later card whose normalized question and claim match an accepted finding: a new research date (design 3). */
@@ -576,15 +592,16 @@ export const atlasEraseIntentSchema = z.object({
   decidedWith: atlasDecidedWithSchema,
 }).strict();
 
-export const atlasFindingIntentSchema = z.discriminatedUnion("kind", [
-  atlasAcceptIntentSchema,
+const otherIntents = [
   atlasRecheckIntentSchema,
   atlasReviseIntentSchema,
   atlasWithdrawIntentSchema,
   atlasLinkIntentSchema,
   atlasUnlinkIntentSchema,
   atlasEraseIntentSchema,
-]);
+] as const;
+const storedIntentSchema = z.discriminatedUnion("kind", [storedAcceptIntentSchema, ...otherIntents]);
+export const atlasFindingIntentSchema = z.discriminatedUnion("kind", [atlasAcceptIntentSchema, ...otherIntents]);
 export type AtlasFindingIntent = z.infer<typeof atlasFindingIntentSchema>;
 
 export class AtlasIntentMismatchError extends Error {
@@ -610,7 +627,15 @@ export function prepareAtlasFindingIntent(
   input: unknown,
   expected: { kind?: AtlasIntentKind; publicNumber?: string; payloadSha256?: string } = {},
 ): PreparedAtlasFindingIntent {
-  const parsed = atlasFindingIntentSchema.parse(input);
+  return verifyIntent(atlasFindingIntentSchema.parse(input), expected);
+}
+
+function readStoredIntent(input: unknown, expected: { kind: AtlasIntentKind; publicNumber: string; payloadSha256: string }) {
+  return verifyIntent(storedIntentSchema.parse(input), expected);
+}
+
+function verifyIntent(parsed: AtlasFindingIntent, expected: NonNullable<Parameters<typeof prepareAtlasFindingIntent>[1]>):
+  PreparedAtlasFindingIntent {
   const payload = JSON.parse(JSON.stringify(parsed)) as AtlasFindingIntent;
   assertNoProhibitedPersistentKeys(payload);
   if (expected.kind !== undefined && payload.kind !== expected.kind) {
@@ -940,7 +965,7 @@ export interface PreparedAtlasStoredIntent extends AtlasStoredIntent {
 
 /** Re-validates a stored intent: its payload parses, and its kind, number and hash are the row's. */
 export function prepareStoredAtlasIntent(intent: AtlasStoredIntent): PreparedAtlasStoredIntent {
-  const prepared = prepareAtlasFindingIntent(intent.payload, {
+  const prepared = readStoredIntent(intent.payload, {
     kind: intent.intentKind,
     publicNumber: intent.publicNumber,
     payloadSha256: intent.payloadSha256,
@@ -2554,7 +2579,7 @@ function decisionFromRow(row: DecisionRow): AtlasDecisionView {
 function intentFromRow(row: IntentRow): AtlasIntentView {
   const textsErasedAt = nullableInstant(row.texts_erased_at);
   const payload = textsErasedAt === null
-    ? prepareAtlasFindingIntent(row.payload_json, {
+    ? readStoredIntent(row.payload_json, {
       kind: row.intent_kind,
       publicNumber: row.public_number,
       payloadSha256: row.payload_sha256,

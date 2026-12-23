@@ -18,6 +18,7 @@ import {
   ATLAS_RETRACTION_STATUSES,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_KIND,
+  hasStoredAtlasSearchScope,
   ATLAS_SOURCE_KINDS,
   ATLAS_SOURCE_PROVIDERS,
   ATLAS_SUBJECT_MAX_CHARACTERS,
@@ -921,6 +922,7 @@ export type AtlasCardView = z.infer<typeof atlasCardViewSchema>;
 
 /** An accepted finding: its number, kind, label and version, and the intents that write it. */
 export const atlasStatusSchema = z.object({
+  earlierSearchRule: z.literal(true).optional(),
   atlasNumber: publicNumberSchema,
   entryKind: z.enum(["finding", "lead"]).nullable(),
   label: z.enum(ATLAS_LABELS).nullable(),
@@ -1908,6 +1910,11 @@ export class AtlasReview {
     const own = intents.filter((intent) => intent.publicNumber === publicNumber ||
       ("toPublicNumber" in intent.payload && intent.payload.toPublicNumber === publicNumber));
     const views = own.map(intentView);
+    const earlierSearchRule = own.some(({ payload, textsErasedAt, status }) =>
+      textsErasedAt === null && status !== "FAILED" && payload.kind === "accept" && payload.sources.length === 0 &&
+      !payload.content.research?.forum_signal && !payload.content.verifiedBases.includes("zero_record_search") &&
+      hasStoredAtlasSearchScope({ kind: payload.content.kind, direction: payload.content.direction,
+        searches: payload.content.searchScope, verifiedBases: payload.content.verifiedBases }));
     const decided = decision?.intentId === null || decision === undefined
       ? undefined
       : views.find(({ intentId }) => intentId === decision.intentId);
@@ -1920,6 +1927,7 @@ export class AtlasReview {
       return {
         atlasNumber: publicNumber,
         entryKind: payload.entryKind,
+        ...(earlierSearchRule ? { earlierSearchRule: true as const } : {}),
         label: null,
         labelAfter: accept.status === "FAILED" ? null : payload.entryKind === "finding" ? "checked" : "lead",
         version: null,
@@ -1940,6 +1948,7 @@ export class AtlasReview {
     return {
       atlasNumber: publicNumber,
       entryKind: finding.entryKind,
+      ...(earlierSearchRule ? { earlierSearchRule: true as const } : {}),
       label: labelsWith(state, [finding.findingId]).get(finding.findingId) ?? null,
       labelAfter: null,
       version: latest.versionNumber,
@@ -4058,12 +4067,14 @@ function outcomeOf(status: "PENDING" | "COMPLETED" | "FAILED"): AtlasReviewOutco
 }
 
 function statusSentence(status: AtlasStatus): string {
+  const earlier = status.earlierSearchRule
+    ? " This finding was accepted under the earlier search rule. Its record has no separate proof of zero records." : "";
   if (status.version === null) {
     return status.intent?.status === "FAILED"
       ? `The Atlas writer refused ${status.atlasNumber}'s accept with ${status.intent.failureCode}: ` +
         `${status.intent.explanation}. Accept its card item again to retry under the same number.`
       : `${status.atlasNumber} waits for the Atlas writer (about 5 minutes)` +
-        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.`;
+        `${status.wording === null ? "" : `: "${clip(status.wording, 160)}"`}.${earlier}`;
   }
   const links = status.links.filter(({ withdrawn }) => !withdrawn);
   const refused = status.intents.filter(({ status: state }) => state === "FAILED");
@@ -4080,7 +4091,7 @@ function statusSentence(status: AtlasStatus): string {
       ? `${link.relation} ${link.other}` : `${link.other} ${link.relation} it`).join(", ")}`}` +
     `${waiting.length === 0 ? "" : `. Waiting for the writer: ${waiting.map(({ kind }) => kind).join(", ")}`}` +
     `${refused.length === 0 ? "" : `. Refused by the writer: ${refused.map((intent) =>
-      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.`;
+      `${intent.kind} (${intent.failureCode}: ${intent.explanation})`).join("; ")}`}.${earlier}`;
 }
 
 /** Whether an erasure takes the question too, or who else still uses it (decision 7). */

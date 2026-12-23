@@ -4454,9 +4454,16 @@ export async function verifyAtlasPublications(context: {
     checks.push("atlas_challenge_marks_are_kept_read_by_the_pages_without_who_marked_them_and_cleared_whole");
     checks.push("atlas_challenge_marks_take_the_joiners_scripts_need_and_refuse_other_format_characters");
 
-    await store.publish({ cardNumber: 7003, cardSha256: atlasHex("synthetic-publication-card-c"),
-      findings: [draft(1), draft(2)], publishedAt: tick(), revive: false });
+    // Seed a copy from before zero-record receipts. Today's admission check would refuse a new copy like it.
+    const earlier: AtlasPublishedFinding = { ...published("No matching trial was found."), kind: "nothing_found",
+      direction: "descriptive", numbers: [], searches: [{ database: "pubmed", query: "synthetic model" }],
+      sources: [], verified_bases: ["bounded_absence"] };
+    await admin.query(`SELECT publication_number FROM ${schema}.publish_atlas_findings(7003, $1, $2::jsonb, $3, false)`,
+      [atlasHex("synthetic-publication-card-c"), JSON.stringify([draft(1, { published: earlier }), draft(2)]), tick()]);
     await store.decide({ cardNumber: 7003, findingNumber: 1, state: "accepted", atlasNumber: "F-1003", decidedAt: tick() });
+    const copies = await store.inspect({ cardNumbers: [7003], limit: 5 });
+    assert(copies.length === 2 && copies.some(row => row.state === "accepted" &&
+      isDeepStrictEqual(row.published, earlier)), "ATLAS_EARLIER_SEARCH_RECORD_CHANGED");
     const forgotten = await store.withdraw({ reason: "card_forgotten", cardNumbers: [7003], withdrawnAt: tick() });
     const forgottenAgain = await store.withdraw({ reason: "card_forgotten", cardNumbers: [7003], withdrawnAt: tick() });
     const rows = await admin.query<{ state: string; card_sha256: string | null; published_json: unknown;
@@ -4466,7 +4473,7 @@ export async function verifyAtlasPublications(context: {
     );
     assert(
       forgotten.length === 2 && forgottenAgain.length === 0 && rows.rows.length === 2 &&
-        rows.rows[0]!.state === "accepted" && rows.rows[0]!.published_json !== null &&
+        rows.rows[0]!.state === "accepted" && isDeepStrictEqual(rows.rows[0]!.published_json, earlier) &&
         rows.rows[1]!.state === "withdrawn" && rows.rows[1]!.published_json === null &&
         rows.rows.every((row) => row.card_sha256 === null && row.card_forgotten_at !== null),
       "ATLAS_PUBLICATION_FORGET_MISMATCH",
