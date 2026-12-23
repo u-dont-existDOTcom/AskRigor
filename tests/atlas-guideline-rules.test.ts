@@ -437,3 +437,12 @@ it("does not mark irrelevant undated facts or print unchanged counterfactual ans
   expect(renderMarkdown(e)).not.toContain("Without those links:");
   expect(renderMarkdown(e)).not.toContain("the first check would answer");
 });
+
+it("distinguishes declared undated payments from dated facts on the page", () => {
+  const e = fixture();
+  e.people[0]!.ties.push({ ...payment, provenance: "guideline declaration", inPeriod: "unknown", declarationTiming: { undated: true, window: "unknown" } });
+  const page = renderMarkdown(e);
+  expect(page).toContain("Within the reporting period: Assumed yes (dates not published)");
+  expect(page).toContain("assumed within the reporting years (dates not published)");
+  expect(page).toContain("Its dates were not published; it is assumed to fall within the reporting years.");
+});

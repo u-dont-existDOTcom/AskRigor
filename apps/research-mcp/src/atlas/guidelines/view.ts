@@ -1,5 +1,5 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
-import { countedInDecision, countedByDate, countedByVagueness, effectivePeriod, derive, METHOD_EXTENSIONS, participated, tieLevel, type Scenario } from "./derive.js";
+import { countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, METHOD_EXTENSIONS, participated, tieLevel, type Scenario } from "./derive.js";
 
 import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
@@ -143,7 +143,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   for (const row of rows) lines.push(line([row.date && datesInWords(row.date), paymentText(row),
     row.record && "Payment record " + row.record].filter(Boolean).join(" · "), t.refs));
   const payer = t.industryPayer ? `Paid by a health company: ${words[t.industryPayer]}. ` : "";
-  lines.push(line(`${payer}About the same illness or treatment: ${words[t.inField]}. Within the reporting period: ${words[effectivePeriod(t)]}. ` +
+  lines.push(line(`${payer}${t.kind === "ownership" ? "" : `About the same illness or treatment: ${words[t.inField]}. `}Within the reporting period: ${dateAssumptionApplies(t) ? "Assumed yes (dates not published)" : words[effectivePeriod(t)]}. ` +
     (t.afterDecision ? "This link began after the panel decided on the advice. " : "") + `AskRigor checked: ${end(source)}`, t.refs));
   if (t.provenance) lines.push(line("Record origin: " + t.provenance + ".", t.refs));
   if (countedByDate(t)) lines.push(line("Counted because the dates were not published.", t.refs));
@@ -235,7 +235,10 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && effectivePeriod(t) === "yes" && ((t.kind === "personal" && (t.industryPayer ?? "yes") === "yes") || (t.kind === "ownership" && t.ownership?.healthCompany === "yes" && t.ownership.personalStake === "yes"))));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
-  const moneyReason = result.industry === "Yes" ? `The records identify ${personal[0]?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment in those years from"} ${end(personal[0]?.payer ?? "a health company")}`
+  const first = personal.find(t => !dateAssumptionApplies(t)) ?? personal[0];
+  const moneyReason = result.industry === "Yes" ? (first && dateAssumptionApplies(first) ?
+    `The records identify ${first?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment from"} ${end(first?.payer ?? "a health company")} Its dates were not published; it is assumed to fall within the reporting years.` :
+    `The records identify ${first?.kind === "ownership" ? "a personal ownership interest in" : "at least one personal payment in those years from"} ${end(first?.payer ?? "a health company")}`)
     : result.industry === "No" ? "The declarations checked for the whole panel show no such payment."
     : missingMoney[e.slug] ?? (!c.roster.complete ? "The list of members is incomplete, so the records cannot answer for everyone." : c.money.reason);
   let studyReason = c.study.reason;
@@ -244,7 +247,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
   if (result.ranStudy === "No") studyReason = "The records checked for the whole panel show no such role. " + studyReason;
-  return [panelCheck(MONEY, result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${result.withoutIndustry}.` : ""), [...(personal.length ? personal[0]!.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
+  return [panelCheck(MONEY, result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${result.withoutIndustry}.` : ""), [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
     panelCheck(STUDY, result.ranStudy, studyReason, [...studies.flatMap(t => t.refs), ...c.study.refs]),
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
@@ -309,7 +312,7 @@ function readerEvidence(e: GuidelineEntry) {
     : t.kind === "employer" ? "Workplace funding or support"
     : t.kind === "study" ? "Study roles" : "Other reported links";
   const timing = (t: Tie) => t.kind === "personal" || t.kind === "employer"
-    ? t.afterDecision ? "after the decision" : effectivePeriod(t) === "yes" ? "within the reporting years"
+    ? t.afterDecision ? "after the decision" : dateAssumptionApplies(t) ? "assumed within the reporting years (dates not published)" : effectivePeriod(t) === "yes" ? "within the reporting years"
       : effectivePeriod(t) === "no" ? "outside the reporting years" : "whether within reporting years is unknown" : "";
   for (const r of rows) {
     const t = r.tie;
@@ -447,7 +450,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   const directPayments = distinctPeople(directRows.filter(({ tie }) => tie.kind === "personal"));
   const studyPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "study"));
   const personCount = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
-  const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within the reporting years, not after the decision). Qualifying study roles established in the records checked: ${personCount(studyPeople.length)}.` +
+  const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: ${personCount(studyPeople.length)}.` +
     (directPeople.length ? ` Counting each person once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
   const ownershipPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "ownership"));
   const ownershipCount = ownershipPeople.length ? ` Qualifying ownership interests: ${personCount(ownershipPeople.length)}.` : "";
