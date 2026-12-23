@@ -1101,7 +1101,9 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
             researchMenu: menu({ research_target: target, tasks: [{ task, kind: "full_text", could_change: "conclusion" }],
               steering_could_help: false }),
           } });
-          if ((value.structuredContent?.researchMenu as { next?: string } | undefined)?.next === "ask") {
+          const nextAction = (value.structuredContent?.researchMenu as { next?: string } | undefined)?.next;
+          if (style === "guided") expect(nextAction).toBe("ask");
+          if (nextAction === "ask") {
             const text = value.content[0]!.text;
             const next = String(value.structuredContent?.next_step);
             expect(text).not.toContain("later_inputs.benchmark_comparison");

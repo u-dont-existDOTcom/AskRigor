@@ -675,7 +675,8 @@ describe("the core with plan_research, when the registration has no room for it"
           expect(message).not.toContain("or is unknown");
           expect(message).toContain("one period and common denominator per set when ranking products");
           expect(message).toContain(plain ? "The comparison covers every rule tried" : "Report every rule tried");
-          if (plain) expect(message).not.toContain("Give each difference");
+          if (plain) expect(message).not.toContain("Give paired uncertainty for each difference.");
+          else expect(message).toContain("Give paired uncertainty for each difference.");
         }
       }
       expect(hrp_core_status).toBe("here");
