@@ -15,6 +15,7 @@ import { DurableCreditFixture, type Canonical, type Notice } from "./fixtures/du
 
 const url = process.env.ASKRIGOR_SYNTHETIC_CREDIT_PG_URL;
 const phase = process.env.ASKRIGOR_SYNTHETIC_CREDIT_PHASE ?? "initial";
+if (phase !== "initial" && phase !== "restart") throw Error("Unknown synthetic credit fixture phase");
 const key = "public-test-fixture-only-signing-secret";
 const now = 1_800_000_000;
 let db: DurableCreditFixture;

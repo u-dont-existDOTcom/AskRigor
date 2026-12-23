@@ -48,9 +48,27 @@ connect_fixture(){
   done
   echo "Synthetic PostgreSQL loopback endpoint did not become ready" >&2; exit 1
 }
+run_phase(){
+  local phase="$1" suite="$2" minimum="$3" report="$work/$1.json"
+  ASKRIGOR_SYNTHETIC_CREDIT_PHASE="$phase" timeout 120 npx --no-install vitest run --maxWorkers=2 \
+    --reporter=default --reporter=json --outputFile.json="$report" tests/unified-credit-postgres.test.ts
+  # A green run of the three non-database checks is not a database acceptance.
+  node --input-type=module - "$report" "$suite" "$minimum" <<'JS'
+import { readFileSync } from "node:fs";
+const [file, suite, minimum] = process.argv.slice(2);
+const report = JSON.parse(readFileSync(file, "utf8"));
+const cases = report.testResults.flatMap(result => result.assertionResults)
+  .filter(result => result.ancestorTitles.includes(suite));
+if (report.success !== true || cases.length < Number(minimum) || cases.some(result => result.status !== "passed")) {
+  console.error("Incomplete synthetic PostgreSQL suite:", suite, cases.length, "cases reported");
+  process.exit(1);
+}
+console.log(suite + ": " + cases.length + " database cases passed");
+JS
+}
 connect_fixture
-ASKRIGOR_SYNTHETIC_CREDIT_PHASE=initial timeout 120 npx --no-install vitest run --maxWorkers=2 tests/unified-credit-postgres.test.ts
+run_phase initial "isolated durable credit journal — real PostgreSQL and fake notifications" 43
 docker restart --time 5 "$container" >/dev/null
 connect_fixture
-ASKRIGOR_SYNTHETIC_CREDIT_PHASE=restart timeout 120 npx --no-install vitest run --maxWorkers=2 tests/unified-credit-postgres.test.ts
+run_phase restart "same PostgreSQL database after actual restart" 6
 echo "Synthetic PostgreSQL transaction and database restart checks complete"
