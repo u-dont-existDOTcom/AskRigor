@@ -1582,6 +1582,46 @@ real timer-triggered acceptance are preserved in
 `../../docs/audits/2026-09-01-promotion-scheduler-production-release.md` and its
 machine JSON.
 
+## Dossier privacy history and zero-record searches (0071 and 0072)
+
+After migration and before serving traffic, rerun the reviewed role provisioners
+in the database service. Verify that the access role can execute
+`dossier_privacy_history(text, text, text, jsonb)` from
+`provision-research-access-role.sh` and the review role can execute
+`erase_dossier_privacy_history(text)` from `provision-research-review-role.sh`.
+A missing review grant stops `forget_card` for a known thread. The dossier and
+its marks remain together because their erasure is one SQL statement.
+Earlier decision, publication and held-finding changes may already have
+committed. GitHub cleanup has yet to start and the named card still identifies
+the thread. Restore the grant, retry the same card and verify completion.
+
+A new source-free search acceptance requires the signed zero-record basis
+at the acceptance check, when the review tool prepares the intent, and when
+the review store validates the write. Keep writes on that path. The canonical
+writer (`prepareStoredAtlasIntent`) checks stored structure, kind, number
+and payload hash. It does not recheck zero-record proof. A structurally
+valid, hash-matching intent inserted outside that path can therefore be
+applied under the earlier rule, even if inserted today.
+
+The intent timestamp records creation, not which writer admitted it.
+Deployments can overlap and old intents can be retried. A date cut-off
+could strand a valid earlier intent or accept a backdated one. Historical
+records retain their actual evidence. No proof is inferred or backfilled.
+
+Once an intent, version, held finding or publication contains
+`zero_record_search`, the previous image cannot decode that evidence.
+A rollback to it can break inspection, lists and removals. Keep both the
+evidence and the widened constraints. Use a reviewed image that understands
+the new basis for recovery, or fix forward. Migration 0072 alone adds no
+basis to historical rows.
+
+The previous image also leaves private refusal marks behind. Its `forget_card`
+does not erase marks written by this version, and it never clears expired
+marks. The 24-hour window limits which marks a history lookup returns.
+Cleanup runs on a history lookup by a compatible image. Use a recovery image
+that erases marks on forget and clears expired marks. If the previous image
+handled any forget requests, reconcile those threads before resuming saves.
+
 ## Failure and rollback
 
 - Reader timeout, database unavailability, corrupt record, stale freshness,

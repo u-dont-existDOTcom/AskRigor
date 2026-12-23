@@ -15,7 +15,7 @@ import { forumThreadDigest, publishedThreadOf } from "../forum-thread-links.js";
 import { discoveryQueryDigest, verifyResearchReceipt } from "../research-receipts.js";
 import { FINDING_CERTAINTIES, heldFindingsFromReceipt, holdsYouTubeReference } from "./card.js";
 import type { ResearchDossierDisposition } from "./dossier-disposition.js";
-import { DOSSIER_PRIVACY_PROBLEMS, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
+import { DOSSIER_PRIVACY_PROBLEMS, dossierHasYouTubeReference, dossierPrivacyRule, type DossierPrivacyRule } from "./dossier-privacy.js";
 import {
   DOSSIER_PRIVACY_REFUSALS, type DossierPrivacyReader, type DossierPrivacyReading, type DossierText,
 } from "./dossier-privacy-reading.js";
@@ -403,6 +403,7 @@ interface CheckedStudy {
 
 export interface CheckedDossier {
   input: ResearchDossierInput;
+  privacyReferrals: DossierProblem[];
   studies: Map<string, CheckedStudy>;
   searches: Map<string, { recordsFound: number | null }>;
   /** The communities the forum reads' receipts name, as the Atlas would name them; none for a person's profile. */
@@ -457,7 +458,7 @@ export function checkResearchDossier(
     /** How many findings the call's card has, when one came with it. */
     cardFindings?: number;
   },
-): { problems: DossierProblem[]; checked?: CheckedDossier; final: boolean } {
+): { problems: DossierProblem[]; checked?: CheckedDossier; final: boolean; refusalMarks: DossierProblem[] } {
   const problems: DossierProblem[] = [];
   // Every rule a check names has its explanation (DOSSIER_CHECK_PROBLEMS, DOSSIER_PRIVACY_PROBLEMS).
   const problem = (path: string, rule: DossierCheckRule | DossierPrivacyRule) => problems.push({ path, rule });
@@ -536,6 +537,7 @@ export function checkResearchDossier(
   const studies = new Map<string, CheckedStudy>();
   const papers = new Map<string, number>();
   const reviewedDescriptions = new Set<string>();
+  const privacyReferrals: DossierProblem[] = [];
   input.studies.forEach((study, index) => {
     const own = study.identifiers.map((value, at) => {
       const identifier = identifiersOf(value);
@@ -720,6 +722,10 @@ export function checkResearchDossier(
     if (ids.get(id) !== "finding") problem(`value.adds[${index}]`, "unknown_reference");
   });
 
+  // Inspect original fields, including identifiers and links, before normalizing operands or
+  // splitting slugs. Keep a more specific diagnostic even when the YouTube exclusion also applies.
+  const youtubePaths = new Set(dossierTexts(input, "", false, true, true)
+    .filter(([, text]) => dossierHasYouTubeReference(text)).map(([path]) => path));
   // Every supplied text, the topic key and the ids included, through the dossier's privacy screen; identifiers are
   // papers the receipts named, and thread links are checked against their reads and never stored.
   for (const [path, value] of dossierTexts(input)) {
@@ -732,15 +738,32 @@ export function checkResearchDossier(
           return paperOf.has(key) || found.has(key) ? `PMID:${id}` : operand;
         })
       : value;
-    const rule = dossierPrivacyRule(screened, reviewedDescriptions.has(path));
+    const review = reviewedDescriptions.has(path);
+    const rule = dossierPrivacyRule(screened, review);
     if (rule !== undefined) problem(path, rule);
+    else if (review && dossierPrivacyRule(screened) === "personal_relation") {
+      privacyReferrals.push({ path, rule: "personal_relation" });
+    }
+  }
+  for (const path of youtubePaths) {
+    if (!problems.some((problem) => problem.path === path)) problem(path, "youtube_reference");
   }
   // Decide from all problems, before the response is shortened. Only the YouTube exclusion applies
   // to the whole research run. A fresh submission must still pass every check.
-  const final = problems.some(({ rule }) => rule === "youtube_reference" || rule === "youtube_comment_material" ||
-    rule === "held_card_finding");
-  return problems.length > 0 ? { problems, final }
-    : { problems, final, checked: { input, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
+  const finalCauses = problems.filter(({ rule }) => rule === "youtube_reference" ||
+    rule === "youtube_comment_material" || rule === "held_card_finding");
+  // A more specific field diagnostic can hide a second cause from the correction note.
+  // Use the same complete set for finality and the private refusal stamp.
+  for (const path of youtubePaths) {
+    if (!finalCauses.some(cause => cause.path === path && cause.rule === "youtube_reference")) {
+      finalCauses.push({ path, rule: "youtube_reference" });
+    }
+  }
+  const final = finalCauses.length > 0;
+  const refusalMarks = [...problems.filter(({ rule }) => rule !== "youtube_reference" &&
+    Object.hasOwn(DOSSIER_PRIVACY_PROBLEMS, rule)), ...finalCauses];
+  return problems.length > 0 ? { problems, final, refusalMarks }
+    : { problems, final, refusalMarks, checked: { input, privacyReferrals, studies, searches, communities: [...communities].sort(), threadsRead: threadsRead.size } };
 }
 
 // Every string a dossier holds is screened but its fixed values; a key or an id is read as words.
@@ -751,13 +774,13 @@ const NOT_TEXT_KEYS: ReadonlySet<string> = new Set([
 const SLUG_KEYS: ReadonlySet<string> = new Set(["id", "study", "rests_on", "adds", "search", "key", "related",
   "population_key"]);
 
-function dossierTexts(value: unknown, path = "", slug = false, idsToo = true): Array<[string, string]> {
-  if (typeof value === "string") return [[path, slug ? value.replace(/[-_.]+/gu, " ") : value]];
-  if (Array.isArray(value)) return value.flatMap((item, index) => dossierTexts(item, `${path}[${index}]`, slug, idsToo));
+function dossierTexts(value: unknown, path = "", slug = false, idsToo = true, raw = false): Array<[string, string]> {
+  if (typeof value === "string") return [[path, !raw && slug ? value.replace(/[-_.]+/gu, " ") : value]];
+  if (Array.isArray(value)) return value.flatMap((item, index) => dossierTexts(item, `${path}[${index}]`, slug, idsToo, raw));
   if (value === null || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, item]) =>
-    NOT_TEXT_KEYS.has(key) || (!idsToo && SLUG_KEYS.has(key) && key !== "key") ? []
-      : dossierTexts(item, path === "" ? key : `${path}.${key}`, SLUG_KEYS.has(key), idsToo));
+    (!raw && NOT_TEXT_KEYS.has(key)) || (!idsToo && SLUG_KEYS.has(key) && key !== "key") ? []
+      : dossierTexts(item, path === "" ? key : `${path}.${key}`, SLUG_KEYS.has(key), idsToo, raw));
 }
 
 /** The dossier's text fields as the privacy reading reads them: the screen's, its ids and references left out. */
@@ -1045,6 +1068,7 @@ export async function saveResearchDossier(
   if (typeof target !== "string" || target === "" || typeof answer !== "string" || answer === "") {
     return { disposition: { status: "insufficient", reason: "final_check_not_passed" } };
   }
+  const threadKey = findingsThreadKey(request.secret, account.accountKey, target);
   const receipts = request.receipts.flatMap((token) => {
     const verified = verifyResearchReceipt(token, { secret: request.secret!, now });
     return verified.ok ? [{ kind: verified.kind, claims: verified.claims }] : [];
@@ -1054,12 +1078,36 @@ export async function saveResearchDossier(
   const heldCardPlaces = new Set([...heldFindingsFromReceipt(receipt.claims.held, request.cardFindings ?? 5)]
     .map((index) => index + 1));
   const { privacyReading } = request;
-  const { problems, checked, final } = checkResearchDossier(parsed.data, {
+  const { problems, checked, final, refusalMarks } = checkResearchDossier(parsed.data, {
     receipts, atlasSources, commentsRead: request.commentsRead, heldCardPlaces,
     ...(privacyReading === undefined ? {} : { privacyReading }),
     ...(request.cardFindings === undefined ? {} : { cardFindings: request.cardFindings }),
   });
-  if (checked === undefined) return insufficient(problems, "checks_failed", final);
+  // The thread already binds the account and target. Keep the same thread-wide key
+  // across fresh plain-answer registrations, omitted receipts and corrected answers.
+  const runKey = createHmac("sha256", request.secret)
+    .update(stableJson(["dossier-recheck-v1", threadKey, null])).digest("hex");
+  const history = (marks: DossierProblem[]) =>
+    store.privacyHistory({ accountKey: account.accountKey, threadKey, runKey, at: now(), marks });
+  const accountRefused = (error: unknown) =>
+    error instanceof Error && error.message === "RESEARCH_DOSSIER_ACCOUNT_REFUSED";
+  const recordRefusal = async (marks: DossierProblem[], result: ResearchDossierSaveOutcome): Promise<ResearchDossierSaveOutcome> => {
+    if (marks.length === 0) return result;
+    try {
+      await history(marks);
+    } catch (error) {
+      if (accountRefused(error)) {
+        return { disposition: { status: "consent_blocked", reason: "account_not_eligible" },
+          ...(final ? { note: YOUTUBE_REFUSAL } : {}) };
+      }
+      // Keep the refusal (especially a final YouTube exclusion) even if diagnostics cannot be written.
+      return { ...result, note: result.note + " The private refusal mark could not be confirmed." };
+    }
+    return result;
+  };
+  if (checked === undefined) {
+    return recordRefusal(refusalMarks, insufficient(problems, "checks_failed", final));
+  }
 
   // A reader's verdict covers exactly this submission. Never persist a failed attempt or reuse
   // an earlier pass on a new one, even when the store might later return a duplicate.
@@ -1075,13 +1123,15 @@ export async function saveResearchDossier(
       reading = { status: "unavailable", reason: "error" };
     }
     if (reading.status === "refuse") {
-      const refused = [{ path: reading.path ?? "research_dossier", rule: `privacy_reading_${reading.reason}` }];
-      return {
+      const path = dossierReadingTexts(checked.input).find((field) => field.path === reading.path)?.path;
+      const reason = DOSSIER_PRIVACY_REFUSALS.includes(reading.reason) ? reading.reason : "other_personal_detail";
+      const refused = [{ path: path ?? "research_dossier", rule: `privacy_reading_${reason}` }];
+      return recordRefusal(refused, {
         disposition: { status: "insufficient", reason: "privacy_reading", problems: refused,
           explanations: dossierProblemExplanations(refused) },
         note: `Research dossier not saved, nothing of it was stored: AskRigor's privacy reading found ${
-          reading.reason.replaceAll("_", " ")}${reading.path === undefined ? "" : ` in ${reading.path}`}. ${PRIVACY_RECHECK}`,
-      };
+          reason.replaceAll("_", " ")}${path === undefined ? "" : ` in ${path}`}. ${PRIVACY_RECHECK}`,
+      });
     }
     if (reading.status === "unavailable") {
       return {
@@ -1095,9 +1145,20 @@ export async function saveResearchDossier(
   }
 
   const cardNumber = request.cardId === undefined ? null : Number(/^ARF-0*([1-9][0-9]*)$/u.exec(request.cardId)?.[1]);
+  let prior: DossierProblem[];
+  try {
+    prior = await history([]);
+  } catch (error) {
+    if (accountRefused(error)) {
+      return { disposition: { status: "consent_blocked", reason: "account_not_eligible" } };
+    }
+    return { disposition: { status: "unavailable", reason: "store_unavailable" } };
+  }
   const savedAt = now();
   const payload = storedResearchDossier(checked, {
     saved_at: savedAt.toISOString(),
+    ...(prior.length ? { prior_privacy_refusals: prior.map(({ rule, path }) => ({ rule, path })) } : {}),
+    ...(privacyPassed && checked.privacyReferrals.length ? { privacy_reading_referrals: checked.privacyReferrals } : {}),
     askrigor_version: request.versions.askrigor,
     askrigor_build: request.versions.build,
     ...(request.versions.hrp === undefined ? {} : { hrp: request.versions.hrp }),
@@ -1121,7 +1182,7 @@ export async function saveResearchDossier(
   const dossierKey = researchDossierKey(request.secret, account.accountKey, target, checked.input.question);
   const identifiers = [...new Map([...checked.studies.values()].flatMap(({ identifiers: own }) => own)
     .map((identifier) => [identifierKey(identifier), identifier])).values()];
-  // Nothing is written before the append: a store that fails here leaves nothing behind. From the append on, a failure
+  // No version is written before the append. From the append on, a failure
   // may come after the write landed, so the save is unconfirmed, never unavailable (Codex's review, finding 10).
   let latest: Awaited<ReturnType<ResearchDossierStore["latestVersion"]>>;
   try {
@@ -1140,7 +1201,7 @@ export async function saveResearchDossier(
     appended = await store.append({
       accountKey: account.accountKey,
       dossierKey,
-      threadKey: findingsThreadKey(request.secret, account.accountKey, target),
+      threadKey,
       requestKey: researchDossierRequestKey(dossierKey, answer, inputSha256),
       inputSha256,
       payload,

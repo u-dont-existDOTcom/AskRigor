@@ -147,6 +147,17 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
     const recorded = await admin.query(`SELECT migration_sha256 FROM ${SCHEMA}.schema_migrations
       WHERE migration_id = '0040_research_dossier_publications'`);
     assert(recorded.rowCount === 1, "MIGRATION_0040_NOT_APPLIED");
+    // A second startup must keep the existing constraints, even on a database with no rows yet.
+    const basisConstraints = async () => (await admin.query(`
+      SELECT oid, pg_get_constraintdef(oid) AS definition FROM pg_constraint
+      WHERE (conrelid = '${SCHEMA}.atlas_finding_versions'::regclass
+          AND conname = 'atlas_finding_versions_verified_bases_check')
+         OR (conrelid = '${SCHEMA}.held_youtube_findings'::regclass
+          AND conname = 'held_youtube_findings_verified_bases_check')
+      ORDER BY oid`)).rows;
+    const beforeRestart = await basisConstraints();
+    assert(beforeRestart.length === 2 && beforeRestart.every(row => row.definition.includes("zero_record_search")),
+      "MIGRATION_0072_BASIS_MISSING");
     const again = new PostgresEvidenceRepository({ connectionString: adminUrl, schema: SCHEMA });
     try {
       await again.migrate();
@@ -154,6 +165,8 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       await again.close();
     }
     checks.push("migration_0040_applied_and_safe_to_run_again");
+    assert(stableJson(await basisConstraints()) === stableJson(beforeRestart), "MIGRATION_0072_REBUILT_CONSTRAINTS");
+    checks.push("migration_0072_keeps_both_constraint_oids_on_restart");
 
     // No role reads or writes a table; the reader reads only the two views; each function goes to exactly one role.
     for (const table of ["research_dossier_owner_accounts", "research_dossier_public_notices", "research_dossier_publications",

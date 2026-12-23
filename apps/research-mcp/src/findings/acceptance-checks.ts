@@ -4,6 +4,7 @@ import {
   ATLAS_DISAGREEMENTS,
   ATLAS_VERIFIED_BASES,
   hasAtlasSearchOnlyBasis,
+  hasStoredAtlasSearchScope,
   type AtlasLinkRelation,
 } from "@askrigor/evidence-repository";
 
@@ -94,12 +95,12 @@ export function atlasBasesOf(
   return { from: "card", record: card, finding: own, bases: [], entryKind: "lead" };
 }
 
-export const ATLAS_COMMUNITY_STATES = ["none", "mixed", "community_only", "forum_only"] as const;
+export const ATLAS_COMMUNITY_STATES = ["none", "mixed", "community_only", "forum_only", "zero_record_proof_missing"] as const;
 export type AtlasCommunityState = typeof ATLAS_COMMUNITY_STATES[number];
 
 export interface AtlasCommunityCheck {
   state: AtlasCommunityState;
-  /** community_only: the finding is refused. */
+  /** Community-only material and an earlier search without zero-record proof are refused separately. */
   refused: boolean;
   /** mixed: accepting it needs the owner's confirm. */
   needsConfirmation: boolean;
@@ -118,13 +119,15 @@ export function communityState(
   if (!finding.sources.some((source) => parseAtlasSource(source) !== undefined)) {
     const noComments = (finding.youtube_videos ?? 0) === 0 && !finding.tags.includes("community_checked") &&
       !(finding.verified_bases ?? []).includes("comment_audit");
-    if (noComments && hasAtlasSearchOnlyBasis({ kind: finding.kind, direction: finding.direction,
-      searches: finding.searches, verifiedBases: finding.verified_bases })) {
+    const search = { kind: finding.kind, direction: finding.direction,
+      searches: finding.searches, verifiedBases: finding.verified_bases };
+    if (noComments && hasAtlasSearchOnlyBasis(search)) {
       return { state: "none", refused: false, needsConfirmation: false };
     }
     const forumOnly = finding.forum_signal !== undefined && (finding.verified_bases ?? []).includes("forum_read") && noComments;
-    return forumOnly ? { state: "forum_only", refused: false, needsConfirmation: false }
-      : { state: "community_only", refused: true, needsConfirmation: false };
+    if (forumOnly) return { state: "forum_only", refused: false, needsConfirmation: false };
+    return { state: noComments && hasStoredAtlasSearchScope(search) ? "zero_record_proof_missing" : "community_only",
+      refused: true, needsConfirmation: false };
   }
   const community = (finding.youtube_videos ?? 0) > 0 || (finding.verified_bases ?? []).includes("comment_audit") ||
     finding.tags.includes("community_checked");

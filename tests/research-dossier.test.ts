@@ -470,6 +470,7 @@ describe("a research dossier's record and its checks", () => {
   it("confirms only a version read back with its digest, and keeps the account's own versions to it", async () => {
     const inner = new InMemoryResearchDossierStore();
     const tampered: ResearchDossierStore = {
+      privacyHistory: (input) => inner.privacyHistory(input),
       latestVersion: (account, key) => inner.latestVersion(account, key),
       append: (input) => inner.append(input),
       readVersion: async (account, id) => {
@@ -482,6 +483,9 @@ describe("a research dossier's record and its checks", () => {
     const [version] = inner.snapshot();
     expect(await inner.readVersion("b".repeat(64), version!.versionId)).toBeNull();
     const refusing = new InMemoryResearchDossierStore({ eligible: () => false });
+    await expect(refusing.privacyHistory({ accountKey: "a".repeat(64), threadKey: "b".repeat(64),
+      runKey: "c".repeat(64), at: new Date(), marks: [{ rule: "personal_relation", path: "studies[0].design" }] }))
+      .rejects.toThrow("RESEARCH_DOSSIER_ACCOUNT_REFUSED");
     expect((await saveResearchDossier(refusing, request()))?.disposition)
       .toEqual({ status: "consent_blocked", reason: "account_not_eligible" });
     // A store that fails before anything is written leaves nothing behind: unavailable, said in the answer.
