@@ -201,6 +201,47 @@ describe("visual read depth",()=>{
       async u=>page(u,u.endsWith(".png")?graph():partial),undefined,["B"]);
     expect(result.image).toBeUndefined();
   });
+  it("refuses a public HTML copy with no article identity (V14)",async()=>{
+    const copy = Buffer.from('<figure><figcaption>Figure 1. Outcome</figcaption><img src="/chart.png"></figure>');
+    const fetcher = vi.fn(async (u:string)=>page(u,u.endsWith(".png")?graph():copy));
+    const result = await acquireStudyVisual(doc.source,"1",["https://copy.example/paper"],fetcher);
+    expect(result.image).toBeUndefined();
+    expect(result.attempts).toContain("identity_missing");
+    expect(fetcher.mock.calls.every(([u])=>!u.endsWith(".png"))).toBe(true);
+    const admitted = Buffer.concat([Buffer.from('<meta name="citation_doi" content="10.1000/fixture">'),copy]);
+    expect((await acquireStudyVisual(doc.source,"1",[],async u=>page(u,u.endsWith(".png")?graph():admitted))).image).toBeDefined();
+  });
+  it("refuses a public HTML copy declaring another DOI even on a known PMCID route (V15)",async()=>{
+    const pmcid = "PMC1234567";
+    const canonical = "https://pmc.ncbi.nlm.nih.gov/articles/"+pmcid+"/";
+    const wrong = Buffer.from('<meta name="citation_doi" content="10.1000/other"><figure><figcaption>Figure 1. Outcome</figcaption><img src="/chart.png"></figure>');
+    const fetcher = vi.fn(async (u:string)=>page(canonical,u.endsWith(".png")?graph():wrong));
+    const result = await acquireStudyVisual({...doc.source,pmcid},"1",[],fetcher);
+    expect(result.image).toBeUndefined();
+    expect(result.attempts).toContain("identity_conflict");
+    expect(fetcher.mock.calls.every(([u])=>!u.endsWith(".png"))).toBe(true);
+  });
+  it("refuses a PDF copy of another paper despite a matching figure label (V16)",async()=>{
+    const makePdf = (doi:string) => {
+      const pdf = new PDFDocument();
+      const c = pdf.beginPage(450,350);
+      c.font = "16px sans-serif";
+      c.fillText("Invented study",20,25);
+      c.fillText("DOI: "+doi,20,48);
+      c.fillStyle = "blue"; c.fillRect(60,80,100,150);
+      c.fillStyle = "black"; c.fillText("Figure 1. Study results",20,300);
+      pdf.endPage();
+      return pdf.close();
+    };
+    const wrong = makePdf("10.1000/other");
+    const result = await acquireStudyVisual(doc.source,"1",[],async u=>page(u,wrong));
+    expect(result.attempts).toContain("pdf_identity_or_label_missing");
+    expect(result.image).toBeUndefined();
+    const right = makePdf("10.1000/fixture");
+    const accepted = await acquireStudyVisual(doc.source,"1",[],async u=>page(u,right));
+    expect(accepted.image).toBeDefined();
+    expect(accepted.page).toBe(1);
+  });
   it("renders the labeled PDF page in the admitted copy",async()=>{
     const pdf = new PDFDocument();
     const c = pdf.beginPage(450,350);
