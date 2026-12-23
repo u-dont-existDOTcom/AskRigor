@@ -1753,8 +1753,8 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       later_inputs: { asked: SOURCE.asked } }, "auth0|person");
     expect(registered.isError).not.toBe(true);
     expect(memory.seen).toHaveLength(0);
-    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined) });
-    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined)} Fill in menu_outline for your plan_research call.` });
+    expect(registered.content[0]).toEqual({ type: "text", text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
+    expect(registered.structuredContent).toMatchObject({ next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)} Fill in menu_outline for your plan_research call.` });
     for (const field of ["research_plan", "planned_later_inputs", "research_plan_not_used"]) {
       expect(registered.structuredContent).not.toHaveProperty(field);
     }
@@ -1771,10 +1771,10 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       const sentence = plannerNotUsedSentence(reason, 10);
       // The result is the one every account gets, with the sentence after its first text.
       expect(registered.content[0], reason).toEqual({ type: "text",
-        text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined) });
+        text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined, false, false, false) });
       expect(registered.content[1], reason).toEqual({ type: "text", text: sentence });
       expect(registered.structuredContent, reason).toMatchObject({ ok: true, research_plan_not_used: reason,
-        next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined)}${forPerson ? ` ${sentence}` : ""} ` +
+        next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, undefined, false, false, true)}${forPerson ? ` ${sentence}` : ""} ` +
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");

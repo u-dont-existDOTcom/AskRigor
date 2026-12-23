@@ -2292,7 +2292,7 @@ async function registerPlainAnswer(
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
   // becomes of HRP's core. Its receipt, its menu and its outline are the ones made for it.
   const resultWith = (held: AskRigorHolds | undefined, status: HrpCoreStatus | undefined,
-    review?: Review, omitTrialRequest = false, plain = plainGuidance): CallToolResult => {
+    review?: Review, omitTrialRequest = false, plain = plainGuidance, coverageInstruction = true): CallToolResult => {
   const handed = status === "here" ? unheldCore : undefined;
   const improved = review?.improvement;
   const added = improved?.details;
@@ -2328,7 +2328,7 @@ async function registerPlainAnswer(
   const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made, review?.compact !== true)
-    : framingGuidance(account.steering, framing, accounting, plain);
+    : framingGuidance(account.steering, framing, accounting, plain, coverageInstruction && chatGpt);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2394,7 +2394,7 @@ async function registerPlainAnswer(
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
       next_step: `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
-        : `${framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+        : `${framingNextStep(account.steering, framing, accounting, plain, coverageInstruction && !chatGpt)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (additionsSaid === undefined ? "" : ` ${additionsSaid}`) +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
@@ -2454,14 +2454,20 @@ async function registerPlainAnswer(
     // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
     // exists nowhere else in the conversation (the review of 24 Nov 2026, F4). W45: the original wording decides.
     if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
-      const result = fittingCoreResult((plain) => resultWith(heldAll, "here", candidate, false, plain), shown, chatGpt,
-        plainGuidance);
-      if (result !== undefined) return result;
+      // The optional coverage instructions never displace HRP's core. Fit the original registration first,
+      // then try one copy on the surface that the client reads, using the same byte limits.
+      const result = fittingCoreResult((plain) => resultWith(heldAll, "here", candidate, false, plain, false), shown,
+        chatGpt, plainGuidance);
+      if (result !== undefined) return fittingCoreResult(
+        (plain) => resultWith(heldAll, "here", candidate, false, plain, true), shown, chatGpt, plainGuidance) ?? result;
     }
     for (const held of variants) {
       const result = resultWith(held, coreElsewhere, candidate);
-      if (callerPlan !== undefined || plannerTrial?.status === "pending" ? fits(result)
-        : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES) return result;
+      const useful = (candidateResult:CallToolResult) => callerPlan !== undefined || plannerTrial?.status === "pending"
+        ? fits(candidateResult) : clientResultBytes(candidateResult) <= MCP_RESULT_MAX_BYTES;
+      if (useful(result)) return result;
+      const original = resultWith(held, coreElsewhere, candidate, false, plainGuidance, false);
+      if (useful(original)) return original;
     }
   }
   if (callerPlan !== undefined) {

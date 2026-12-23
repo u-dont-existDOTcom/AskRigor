@@ -387,10 +387,10 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
     expect(text(registered)).toContain("Ask the person these questions now");
     expect(text(registered)).toContain(`Research target, as signed: ${JSON.stringify(TARGET)}.`);
     // 11 Nov 2026: the next step comes first (after any tool-list notice), and as a runtime field too.
-    expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing))).toBe(true);
+    expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing, false, false, false))).toBe(true);
     expect(registered.content[0]!.text).not.toContain("Plain answer registered");
     expect(registered.structuredContent).toMatchObject({
-      next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing)} Fill in menu_outline for your plan_research call.` });
+      next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing, false, false, true)} Fill in menu_outline for your plan_research call.` });
     expect((registered.structuredContent as { next_step: string }).next_step).toEqual(expect.any(String));
     const without = await manage({ action: "register_plain_answer", plainAnswer: PLAIN });
     expect(text(without)).toContain("Give later_inputs.framing with the plain answer next time");
@@ -416,12 +416,12 @@ describe("the framing given with the plain answer (owner answer 279a)", () => {
     const given = { likely_question: framing.likely_question, premise_doubts: framing.premise_doubts,
       redirecting_questions: ["Did you mean lowering it?"] };
     for (const result of [listed, sentence]) {
-      expect(ending(result).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, given))).toBe(true);
+      expect(ending(result).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, given, false, false, false))).toBe(true);
     }
     // A blank text is no doubt and no question, so nothing is asked.
     const blank = await register({ premise_doubts: " ", redirecting_questions: "" });
     expect(blank.isError).not.toBe(true);
-    expect(ending(blank).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, { likely_question: framing.likely_question })))
+    expect(ending(blank).endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, { likely_question: framing.likely_question }, false, false, false)))
       .toBe(true);
     // Anything else is still refused, with the field named.
     for (const premise_doubts of [7, [""], "x".repeat(301), ["a", "b", "c", "d"]]) {
@@ -2662,11 +2662,11 @@ describe("a dev account's refused menu marks the question's place, and an answer
         const screens = `${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN} ${OPEN_DISCOVERY_AT_THE_SCREEN}`;
         const step = framingNextStep(steering, framing);
         const coverage = " Add a task with coverage {kind: historical_route or regional_product, target} " +
-          "or {kind: principal_community, target, why, exposure, route, duration, outcome} when those searches matter.";
-        expect(step.endsWith(coverage)).toBe(true);
-        const beforeCoverage = step.slice(0, -coverage.length);
-        expect(beforeCoverage.endsWith(`screen and call action plan_research. ${screens}`) ||
-          beforeCoverage.endsWith(`its result says whether to ask the person first. ${screens}`))
+          "or {kind: principal_community, target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer.";
+        expect(step).not.toContain(coverage);
+        expect(framingNextStep(steering, framing, false, false, true).endsWith(coverage)).toBe(true);
+        expect(step.endsWith(`screen and call action plan_research. ${screens}`) ||
+          step.endsWith(`its result says whether to ask the person first. ${screens}`))
           .toBe(true);
       }
     }
@@ -2679,7 +2679,7 @@ describe("a dev account's refused menu marks the question's place, and an answer
     // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
     const coverage = "coverage {kind: historical_route or regional_product, target} or " +
-      "{kind: principal_community, target, why, exposure, route, duration, outcome} when those searches matter; ";
+      "{kind: principal_community, target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer; ";
     expect(RESEARCH_MENU_SHAPE.split(coverage)).toHaveLength(2);
     expect(createHash("sha256").update(RESEARCH_MENU_SHAPE.replace(coverage, ""), "utf8").digest("hex"))
       .toBe("fd74b3e534d04b86481bf2b92be18ec896f67e922498f871bf3b067e7b731053");
@@ -2693,10 +2693,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
         const registered = await manage({ action: "register_plain_answer", plainAnswer: PLAIN,
           ...(framing === undefined ? {} : { later_inputs: { framing } }) });
         expect(registered.isError, subject).not.toBe(true);
-        expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing)), subject)
+        expect(registered.content[0]!.text.endsWith(framingGuidance(DEFAULT_RESEARCH_STEERING, framing, false, false, false)), subject)
           .toBe(true);
         expect(registered.structuredContent, subject).toMatchObject({
-          next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing)} Fill in menu_outline for your plan_research call.` });
+          next_step: `${framingNextStep(DEFAULT_RESEARCH_STEERING, framing, false, false, true)} Fill in menu_outline for your plan_research call.` });
         // No account is asked for the question before its first menu (owner answer 298b).
         expect(text(registered), subject).not.toContain("steering_choice");
         expect(text(registered), subject).not.toContain(STEERING_CHOICE);

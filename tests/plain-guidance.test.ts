@@ -163,11 +163,9 @@ describe("ASKRIGOR_PLAIN_GUIDANCE's modes", () => {
 describe("with the switch off, nothing a model sees changes", () => {
   it("keeps main’s exact wording plus the approved coverage instructions", async () => {
     const shape = "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, " +
-      "target, why, exposure, route, duration, outcome} when those searches matter";
+      "target, why, exposure, route, duration, outcome} when older routes, regional products or specialist communities could change the answer";
     const expected = Object.fromEntries(Object.entries(MAIN).map(([key, text]) => [
-      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ")
-        : key.startsWith("framingNextStep.") ? text.replace("urgent action comes first.", "$& Add a task with " + shape + ".")
-        : text,
+      key, key.startsWith("framingGuidance.") ? text.replace("always recommends too; ", "$&" + shape + "; ") : text,
     ]));
     expect(Object.keys(MAIN).length).toBeGreaterThan(190);
     // dev too: the cases' load_protocol calls have no account, so dev holds for none of them.
@@ -263,14 +261,16 @@ describe("where the switch holds", () => {
       return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
         nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
     }
-    // Coverage adds 170 bytes to the text and 186 to next_step. Keep the original targets too.
-    for (const [targetLength, status] of [[369, "here"], [411, "load_it"], [725, "load_it"], [767, "load_it"]] as const) {
+    // Coverage is optional and never displaces the core; preserve the original 725 / 767 boundary.
+    for (const [targetLength, status] of [[369, "here"], [411, "here"], [725, "here"], [767, "load_it"]] as const) {
       const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
       const old = await registration("off", target);
       expect(old.status).toBe(status);
       const plain = await registration("on", target);
       expect(plain.status).toBe(status);
-      expect(plain.nextStep).toContain("Add a task with coverage {kind: historical_route or regional_product");
+      expect(plain.nextStep).not.toContain("Add a task with coverage");
+      expect(plain.text.split("coverage {kind: historical_route or regional_product").length).toBeLessThanOrEqual(2);
+      if (targetLength === 369) expect(plain.text).toContain("coverage {kind: historical_route or regional_product");
       expect(plain.core).toEqual(old.core);
       expect(plain.claims).toEqual(old.claims);
       if (status === "here") {
