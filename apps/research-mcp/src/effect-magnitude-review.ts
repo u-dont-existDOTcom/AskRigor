@@ -41,7 +41,7 @@ const textReadings = new Set<string>([
 ]);
 
 const markdown = new MarkdownIt({ html: true });
-type MarkdownToken = ReturnType<MarkdownIt["parse"]>[number];
+type MarkdownToken = ReturnType<typeof markdown.parse>[number];
 const collapse = (text: string) => text.replace(/\s+/gu, " ").trim();
 type DisplayedBlock = { text: string; row: boolean };
 
