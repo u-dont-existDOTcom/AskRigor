@@ -183,7 +183,7 @@ function expectExpired(page: { response: Response; body: string }) {
 }
 
 describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
-  it("shows the current notice verbatim with optional learning checked and failed searches unchecked", async () => {
+  it("shows the current notice verbatim with optional learning and failed searches both unchecked", async () => {
     const { base, store, answers } = await start();
     const token = await actionToken();
     const page = await visit(base, { session_token: token, state: STATE });
@@ -211,11 +211,11 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(page.body).toContain("You can use AskRigor with both off.");
     expect(page.body).toContain('<input type="hidden" name="learning_offer" value="v2">');
     expect(page.body).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
-      'aria-describedby="learning-disclosure" checked>');
+      'aria-describedby="learning-disclosure">');
     expect(page.body).toContain("These counts contain no chat text or account ID.");
     expect(page.body).toContain("Minimal keeps counts only.");
     expect(page.body).toContain('<p id="learning-disclosure">');
-    expect(page.body).toContain("You can change this anytime on your Atlas account page.");
+    expect(page.body).toContain("Tick the box to opt in. You can change this anytime on your Atlas account page.");
     expect(page.body).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" aria-describedby="failed-searches-disclosure"> ' +
       'Help fix AskRigor: keep my failed searches for 30 days</label>\n' +
       '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>\n</div>\n<div class="buttons">');
@@ -426,8 +426,8 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
   });
 
   it.each([
-    ["default", "learning_offer=v2&conversation_learning=true", true],
-    ["opt-out", "learning_offer=v2", false],
+    ["explicit opt-in", "learning_offer=v2&conversation_learning=true", true],
+    ["unticked default", "learning_offer=v2", false],
     ["legacy", "", undefined],
     ["stale submission", "learning_offer=v1&conversation_learning=true", undefined],
     ["missing offer", "conversation_learning=true", undefined],
@@ -472,7 +472,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
       const notice = await visit(base, { session_token: token, state: STATE });
       expect(notice.body).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
         'aria-describedby="learning-disclosure">');
-      expect(notice.body).toContain("Leave unchecked to opt out.");
+      expect(notice.body).toContain("Tick the box to opt in.");
       expect(store.allAccounts()).toEqual([earlier]);
       expect(answers.size).toBe(0);
       const accepted = await post(base, { session_token: token, state: STATE, notice_version: RESEARCH_USE_NOTICE_VERSION,

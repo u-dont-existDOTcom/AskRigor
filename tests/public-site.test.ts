@@ -795,7 +795,7 @@ describe("AskRigor public site", () => {
 
 it.each(["privacy", "terms"])("explains the independent follow-up choice in %s", async name => {
   const page = await pageHtml(`site/${name}/index.html`);
-  for (const term of ["starts checked", "Minimal keeps counts only", "Balanced (the default) and Personalized",
+  for (const term of ["starts unchecked", "You can leave it unchecked and still use AskRigor.", "Tick it only if you want to opt in.", "Minimal keeps counts only", "Balanced (the default) and Personalized",
     "made-up example", "private review", "paid private accounts do not share automatically",
     "https://askrigor.com/atlas/account#conversation-learning", "turning", "expiry"]) {
     expect(page.toLowerCase()).toContain(term.toLowerCase());

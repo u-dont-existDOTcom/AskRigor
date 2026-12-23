@@ -45,12 +45,11 @@ export const NOTICE_STEP_AFTER = "Either answer goes on to that choice. If you d
  * this interaction's notice form token and the version shown to the notice step. changed: shown again because the
  * notice changed while the page was open.
  */
-export function noticeStepPage(input: { uid: string; formToken: string; noticeVersion: string; changed?: boolean; learningOff?: boolean; defaultLearningOn?: boolean }): string {
+export function noticeStepPage(input: { uid: string; formToken: string; noticeVersion: string; changed?: boolean; learningOff?: boolean }): string {
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   return freeUseNoticePage({
     action: noticeStepPath(input.uid),
     learningOff: input.learningOff,
-    defaultLearningOn: input.defaultLearningOn,
     fields: [["form_token", input.formToken]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),

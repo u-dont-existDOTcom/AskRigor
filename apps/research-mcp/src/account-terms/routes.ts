@@ -111,7 +111,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     const answer = await recordedNoticeAnswer(access, check.visit.subject);
     if (typeof answer !== "string") return await goBack(response, check.visit, answer, secret);
     write(response, 200, noticePage({ token: token!, state: check.visit.state, noticeVersion: RESEARCH_USE_NOTICE_VERSION,
-      learningOff: answer === "ask_learning_off", defaultLearningOn: answer === "ask_new_account" }));
+      learningOff: answer === "ask_learning_off" }));
   };
 
   const decide = async (form: URLSearchParams, response: ServerResponse, settings: AccountTermsSettings,

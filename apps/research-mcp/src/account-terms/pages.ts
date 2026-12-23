@@ -94,11 +94,10 @@ export function wayOnHref(continueUrl: URL, state: string): string {
  * notice version shown, so a yes is recorded only for the notice the person read. changed: shown again because the
  * notice changed while the page was open.
  */
-export function noticePage(input: { token: string; state: string; noticeVersion: string; changed?: boolean; learningOff?: boolean; defaultLearningOn?: boolean }): string {
+export function noticePage(input: { token: string; state: string; noticeVersion: string; changed?: boolean; learningOff?: boolean }): string {
   return freeUseNoticePage({
     action: ACCOUNT_TERMS_PATH,
     learningOff: input.learningOff,
-    defaultLearningOn: input.defaultLearningOn,
     fields: [[TERMS_TOKEN_FIELD, validToken(input.token)], ["state", checkedState(input.state)]],
     noticeVersion: input.noticeVersion,
     ...(input.changed === true ? { changed: true } : {}),
@@ -125,7 +124,6 @@ export function freeUseNoticePage(input: {
   noticeVersion: string;
   changed?: boolean;
   learningOff?: boolean;
-  defaultLearningOn?: boolean;
   lead?: string;
   after?: string;
 }): string {
@@ -137,13 +135,12 @@ export function freeUseNoticePage(input: {
   const notice = RESEARCH_USE_NOTICE_SENTENCES.map((sentence) => `<p>${escapeHtml(sentence)}</p>`).join("\n");
   const fields = input.fields.map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}">\n`)
     .join("");
-  // Only a freshly read missing account row can request a default-on box. Stale forms stay unchecked.
-  const checked = input.defaultLearningOn === true && input.changed !== true;
+  // Owner answer 553a: every offered learning box starts unticked, even on a new account.
   const learning = input.learningOff
     ? "<p>Learning from your follow-up questions stays off. You can change this on your Atlas account page.</p>"
     : `<input type="hidden" name="${LEARNING_OFFER_FIELD}" value="${LEARNING_OFFER_VERSION}">
-<label><input type="checkbox" name="${CONVERSATION_LEARNING_FIELD}" value="true" aria-describedby="learning-disclosure"${checked ? " checked" : ""}> ${escapeHtml(CONVERSATION_LEARNING_LABEL)}</label>
-<p id="learning-disclosure">${escapeHtml(CONVERSATION_LEARNING_DISCLOSURE)} ${checked ? "Uncheck to opt out." : "Leave unchecked to opt out."} You can change this anytime on your Atlas account page.</p>`;
+<label><input type="checkbox" name="${CONVERSATION_LEARNING_FIELD}" value="true" aria-describedby="learning-disclosure"> ${escapeHtml(CONVERSATION_LEARNING_LABEL)}</label>
+<p id="learning-disclosure">${escapeHtml(CONVERSATION_LEARNING_DISCLOSURE)} Tick the box to opt in. You can change this anytime on your Atlas account page.</p>`;
   return page("AskRigor's free-use notice", `<h1>AskRigor's free-use notice</h1>
 ${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>\n`}${input.changed === true ? '<p class="changed">The notice changed while this page was open. This is the current one.</p>\n' : ""}${notice}
 <p class="links"><a href="${SITE}/terms" target="_blank" rel="noopener noreferrer">Terms</a> ·

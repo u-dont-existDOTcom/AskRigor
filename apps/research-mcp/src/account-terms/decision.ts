@@ -45,7 +45,7 @@ export const CONVERSATION_LEARNING_FIELD = "conversation_learning";
 export const LEARNING_OFFER_FIELD = "learning_offer";
 export const LEARNING_OFFER_VERSION = "v2";
 
-/** Only the current form offers this choice. Unchecking the box is an explicit opt-out.
+/** Only the current form offers this choice. Leaving the box unchecked records an explicit opt-out.
  * A legacy form never enables learning or changes a previously saved choice. */
 export function conversationLearningFromNoticeForm(form: URLSearchParams): boolean | undefined {
   const offers = form.getAll(LEARNING_OFFER_FIELD);
@@ -77,14 +77,13 @@ function answerWithoutAsking(status: SignInNoticeStatus): TermsAnswer | undefine
 }
 
 /**
- * What is recorded for the account behind a verified subject. Ask when needed, but offer a checked learning box only when no account exists.
+ * What is recorded for the account behind a verified subject. Ask when needed; every offered learning box starts unticked (owner answer 553a).
  * Preserve an explicit opt-out. If the store fails, return "not recorded". Only reads.
  */
-export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string): Promise<TermsAnswer | "ask" | "ask_new_account" | "ask_learning_off"> {
+export async function recordedNoticeAnswer(access: AccountTermsAccess, subject: string): Promise<TermsAnswer | "ask" | "ask_learning_off"> {
   try {
     const { status, account } = await access.readSignInNotice(subject);
-    return answerWithoutAsking(status) ?? (account === null ? "ask_new_account"
-      : account.conversationLearning === false ? "ask_learning_off" : "ask");
+    return answerWithoutAsking(status) ?? (account?.conversationLearning === false ? "ask_learning_off" : "ask");
   } catch {
     return { notRecorded: "account_store_unavailable" };
   }

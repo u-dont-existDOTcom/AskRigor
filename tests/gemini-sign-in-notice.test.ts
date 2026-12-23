@@ -204,7 +204,8 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     expect(page.html).toContain("Minimal keeps counts only.");
     expect(page.html).toContain('<input type="hidden" name="learning_offer" value="v2">');
     expect(page.html).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
-      'aria-describedby="learning-disclosure" checked>');
+      'aria-describedby="learning-disclosure">');
+    expect(page.html).toContain("Tick the box to opt in. You can change this anytime on your Atlas account page.");
     expect(page.html).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" ' +
       'aria-describedby="failed-searches-disclosure"> Help fix AskRigor: keep my failed searches for 30 days</label>\n' +
       '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>');
@@ -273,7 +274,7 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
       const notice = await begin(browser);
       expect(notice.html).toContain('<input type="checkbox" name="conversation_learning" value="true" ' +
         'aria-describedby="learning-disclosure">');
-      expect(notice.html).toContain("Leave unchecked to opt out.");
+      expect(notice.html).toContain("Tick the box to opt in.");
       expect(store.allAccounts()).toEqual([earlier]);
       expect(answers.size).toBe(0);
       const accepted = await answer(browser, notice.html, "accept", { learning_offer: "v2" });
