@@ -1161,6 +1161,7 @@ it("distinguishes the credited collaboration from unestablished writing-team mem
   for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
     expect(page).toMatch(/PubMed lists (David Chelmow|a panel member) alongside Catherine T Witkop and JoAnn V Pinkerton/u);
     expect(page).toContain("does not expressly identify him as a member of the writing team");
+    expect(page).not.toContain("and an external subject-matter expert");
     expect(page).not.toContain("names him as a coauthor of the 2021 ACOG guideline");
   }
 });
