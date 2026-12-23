@@ -40,6 +40,8 @@ END $body$;
 REVOKE ALL ON FUNCTION dossier_save_allowed(text) FROM PUBLIC;
 
 -- Reapply 0037's append with the account check factored out. Preserve the existing signature and grants.
+-- This replaces the 0037 definition on every start. Put any future change to
+-- append_research_dossier_version in a new migration numbered after 0071.
 CREATE OR REPLACE FUNCTION append_research_dossier_version(
   target_account_key text,
   target_dossier_key text,

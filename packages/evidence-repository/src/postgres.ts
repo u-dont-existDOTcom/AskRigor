@@ -210,6 +210,8 @@ export class PostgresEvidenceRepository {
     // Releases A and B), which may land before or after it: each migration runs on every start, in this list's order,
     // and none of those reads the news tables. 0044 (owner answer 419a) widens 0031's check for a yes given on AskRigor's
     // terms page at sign-in, so it runs after 0031.
+    // 0071 replaces the append function from 0037 on every start. Keep installed SQL
+    // hashes intact and change append_research_dossier_version in a new migration after 0071.
     const migrations = await Promise.all([
       "0001_living_evidence",
       "0002_research_frontier",
