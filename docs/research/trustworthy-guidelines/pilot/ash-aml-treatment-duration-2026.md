@@ -513,7 +513,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-abbvie-de">AbbVie Germany, FSA disclosure link, HTTP 403</a></li>
 <li><a href="#src-form-1-373-1">ASH participant declaration, PDF p. 373</a></li>
 <li><a href="#src-australian-register-march-2023">Medicines Australia (payments from drug companies to health professionals), AbbVie, March-2023</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Mikkael A. Sekeres — Clinical co-chair · 88 payments listed · USD 150,316.24 (US Dollar) · 16 with amount unknown</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Mikkael A. Sekeres — Clinical co-chair · 88 payment records listed · USD 150,316.24 (US Dollar) · 16 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-0">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-117-4">ASH participant declaration, PDF p. 117</a></li>
@@ -525,16 +525,16 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-0">Participant form, PDF p. 102</a></li>
 <li><a href="#src-form-date-0">Participant form, PDF p. 114</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 22 payments listed · USD 50,949.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 22 payment records listed · USD 50,949.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2021">CMS general payments, 2021, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 7 payments listed · USD 15,635.13 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 7 payment records listed · USD 15,635.13 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2022">CMS general payments, 2022, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 8 payments listed · USD 19,279.24 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 8 payment records listed · USD 19,279.24 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2023">CMS general payments, 2023, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 18 payments listed · USD 44,820.91 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 18 payment records listed · USD 44,820.91 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-0-2024">CMS general payments, 2024, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 17 payments listed · USD 19,631.78 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 17 payment records listed · USD 19,631.78 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
@@ -1547,7 +1547,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>22 May 2025 · USD 1110.00 · Payment record 1222845997<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Andrew Artz — Guideline panel member · 30 payments listed · USD 37,673.81 (US Dollar) · 5 with amount unknown</summary><ul>
+<li><a href="#src-register-0-2025">CMS general payments, 2025, Mikkael A. Sekeres (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Andrew Artz — Guideline panel member · 30 payment records listed · USD 37,673.81 (US Dollar) · 5 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-1">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-133-4">ASH participant declaration, PDF p. 133</a></li>
@@ -1559,18 +1559,18 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-1">Participant form, PDF p. 118</a></li>
 <li><a href="#src-form-date-1">Participant form, PDF p. 130</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 2 payments listed · USD 48.11 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 2 payment records listed · USD 48.11 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2021">CMS general payments, 2021, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 2 payments listed · USD 2,210.19 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 2 payment records listed · USD 2,210.19 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-1-2022">CMS general payments, 2022, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 2 payments listed · USD 163.63 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 2 payment records listed · USD 163.63 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2023">CMS general payments, 2023, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payments listed · USD 276.18 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payment records listed · USD 276.18 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-1-2024">CMS general payments, 2024, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 16 payments listed · USD 34,975.70 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 16 payment records listed · USD 34,975.70 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-label-vanflyta">FDA label for Vanflyta, indications and usage</a></li>
@@ -1951,7 +1951,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 May 2025 · USD 19.11 · Payment record 1206502062<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Maria R. Baer — Guideline panel member · 14 payments listed · USD 231.83 (US Dollar) · 7 with amount unknown</summary><ul>
+<li><a href="#src-register-1-2025">CMS general payments, 2025, Andrew Artz (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Maria R. Baer — Guideline panel member · 14 payment records listed · USD 231.83 (US Dollar) · 7 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-2">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-150-4">ASH participant declaration, PDF p. 150</a></li>
@@ -1963,16 +1963,16 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-2">Participant form, PDF p. 134</a></li>
 <li><a href="#src-form-date-2">Participant form, PDF p. 147</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment listed · USD 43.36 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment record listed · USD 43.36 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Maria R. Baer (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 1 payment listed · USD 32.98 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 1 payment record listed · USD 32.98 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 3 payments listed · USD 100.90 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 3 payment records listed · USD 100.90 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 1 payment listed · USD 33.07 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 1 payment record listed · USD 33.07 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment listed · USD 21.52 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment record listed · USD 21.52 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria R. Baer — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Abbvie.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-139-1">ASH participant declaration, PDF p. 139</a></li>
@@ -2161,7 +2161,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>21 May 2025 · USD 21.52 · Payment record 1228978728<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Chong Chyn Chua — Guideline panel member · 14 payments listed · AUD 3,002.28 (Australian Dollar) · 11 with amount unknown</summary><ul>
+<li><a href="#src-register-2-2025">CMS general payments, 2025, Maria R. Baer (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Chong Chyn Chua — Guideline panel member · 14 payment records listed · AUD 3,002.28 (Australian Dollar) · 11 records with amount unknown</summary><ul>
 <li>Took part in deciding: No. Took part in the discussion: Yes. Counted in the decision for the scale: No.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-member-3">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-168-4">ASH participant declaration, PDF p. 168</a></li>
@@ -2431,7 +2431,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-australian-register-september-2022">Medicines Australia (payments from drug companies to health professionals), AstraZeneca Australia, September-2022</a></li>
 <li><a href="#src-australian-practice">Participant form, PDF p. 151</a></li>
 <li><a href="#src-hospital-address">Northern Hospital Epping, contact details</a></li>
-<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li></ul></details><details><summary>Roberta Demichelis — Guideline panel member · 18 payments listed · 9 with amount unknown · 9 with currency unknown</summary><ul>
+<li><a href="#src-form-1-154-2">ASH participant declaration, PDF p. 154</a></li></ul></details></li></ul></details><details><summary>Roberta Demichelis — Guideline panel member · 18 payment records listed · 9 records with amount unknown · 9 records with currency unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-4">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-185-4">ASH participant declaration, PDF p. 185</a></li>
@@ -2712,7 +2712,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>685 (currency unknown)<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li></ul></details><details><summary>Pamela C. Egan — Guideline panel member · 8 payments listed · USD 471.18 (US Dollar) · 1 with amount unknown</summary><ul>
+<li><a href="#src-form-1-184-4">ASH participant declaration, PDF p. 184</a></li></ul></details></li></ul></details><details><summary>Pamela C. Egan — Guideline panel member · 8 payment records listed · USD 471.18 (US Dollar) · 1 record with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-5">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-202-4">ASH participant declaration, PDF p. 202</a></li>
@@ -2724,15 +2724,15 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-5">Participant form, PDF p. 186</a></li>
 <li><a href="#src-form-date-5">Participant form, PDF p. 199</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment listed · USD 11.07 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment record listed · USD 11.07 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2021">CMS general payments, 2021, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payments listed · USD 123.97 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payment records listed · USD 123.97 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment listed · USD 99.55 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment record listed · USD 99.55 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 1 payment listed · USD 97.19 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 1 payment record listed · USD 97.19 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment listed · USD 139.40 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment record listed · USD 139.40 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>Pamela C. Egan — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Puretech.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-191-1">ASH participant declaration, PDF p. 191</a></li>
@@ -2867,7 +2867,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>20 November 2025 · USD 139.40 · Payment record 1200188681<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luke Fletcher — Guideline panel member · 81 payments listed · USD 43,629.37 (US Dollar) · 15 with amount unknown</summary><ul>
+<li><a href="#src-register-5-2025">CMS general payments, 2025, Pamela C. Egan (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luke Fletcher — Guideline panel member · 81 payment records listed · USD 43,629.37 (US Dollar) · 15 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-6">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-218-4">ASH participant declaration, PDF p. 218</a></li>
@@ -2879,21 +2879,21 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-6">Participant form, PDF p. 203</a></li>
 <li><a href="#src-form-date-6">Participant form, PDF p. 215</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 15 payments listed · USD 4,978.50 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 15 payment records listed · USD 4,978.50 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 21 payments listed · USD 20,912.84 (US Dollar).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 21 payment records listed · USD 20,912.84 (US Dollar).<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 11 payments listed · USD 4,080.72 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 11 payment records listed · USD 4,080.72 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 19 payments listed · USD 13,657.31 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 19 payment records listed · USD 13,657.31 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
@@ -4009,7 +4009,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>12 October 2025 · USD 64.60 · Payment record 1184686157<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Charles Foucar — Guideline panel member · 14 payments listed · USD 10,828.75 (US Dollar) · 5 with amount unknown · 1 with currency unknown</summary><ul>
+<li><a href="#src-register-6-2025">CMS general payments, 2025, Luke Fletcher (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Charles Foucar — Guideline panel member · 14 payment records listed · USD 10,828.75 (US Dollar) · 5 records with amount unknown · 1 record with currency unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-7">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-237-4">ASH participant declaration, PDF p. 237</a></li>
@@ -4021,11 +4021,11 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-7">Participant form, PDF p. 219</a></li>
 <li><a href="#src-form-date-7">Participant form, PDF p. 233</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 8 payments listed · USD 10,828.75 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 8 payment records listed · USD 10,828.75 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>Charles Foucar — paid to the person (money, travel, meals or gifts). Company, organisation or study: Binaytara Foundation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-222-1">ASH participant declaration, PDF p. 222</a></li>
@@ -4208,7 +4208,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>25 October 2025 · USD 123.46 · Payment record 1211404074<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Jacqueline S. Garcia — Guideline panel member · 86 payments listed · USD 62,963.81 (US Dollar) · 26 with amount unknown</summary><ul>
+<li><a href="#src-register-7-2025">CMS general payments, 2025, Charles Foucar (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Jacqueline S. Garcia — Guideline panel member · 86 payment records listed · USD 62,963.81 (US Dollar) · 26 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-8">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-255-4">ASH participant declaration, PDF p. 255</a></li>
@@ -4220,23 +4220,23 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-8">Participant form, PDF p. 238</a></li>
 <li><a href="#src-form-date-8">Participant form, PDF p. 252</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 11 payments listed · USD 14,751.64 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 11 payment records listed · USD 14,751.64 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-8-2021">CMS general payments, 2021, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 11 payments listed · USD 10,443.47 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 11 payment records listed · USD 10,443.47 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register-8-2022">CMS general payments, 2022, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 10 payments listed · USD 6,712.66 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 10 payment records listed · USD 6,712.66 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-8-2023">CMS general payments, 2023, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li>
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 12 payments listed · USD 13,795.51 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 12 payment records listed · USD 13,795.51 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-8-2024">CMS general payments, 2024, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 16 payments listed · USD 17,260.53 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 16 payment records listed · USD 17,260.53 (US Dollar).<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-register-8-2025">CMS general payments, 2025, Jacqueline S. Garcia (includes payment record numbers)</a></li>
 <li><a href="#src-label-revuforj">FDA label for Revuforj, indications and usage</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
@@ -5329,7 +5329,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-member-9">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-271-4">ASH participant declaration, PDF p. 271</a></li>
 <li><a href="#src-signed-form-9">Participant form, PDF p. 256</a></li>
-<li><a href="#src-form-date-9">Participant form, PDF p. 268</a></li></ul></details></li></ul></details><details><summary>Andres Gomez De Leon — Guideline panel member · 9 payments listed · 9 with amount unknown</summary><ul>
+<li><a href="#src-form-date-9">Participant form, PDF p. 268</a></li></ul></details></li></ul></details><details><summary>Andres Gomez De Leon — Guideline panel member · 9 payment records listed · 9 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-10">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-287-4">ASH participant declaration, PDF p. 287</a></li>
@@ -5471,7 +5471,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-286-2">ASH participant declaration, PDF p. 286</a></li>
-<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><details><summary>Jeffrey Lancet — Guideline panel member · 48 payments listed · USD 29,817.24 (US Dollar) · 19 with amount unknown · 2 with currency unknown</summary><ul>
+<li><a href="#src-label-tibsovo">FDA label for Tibsovo, indications and usage</a></li></ul></details></li></ul></details><details><summary>Jeffrey Lancet — Guideline panel member · 48 payment records listed · USD 29,817.24 (US Dollar) · 19 records with amount unknown · 2 records with currency unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-11">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-303-4">ASH participant declaration, PDF p. 303</a></li>
@@ -5483,21 +5483,21 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-11">Participant form, PDF p. 288</a></li>
 <li><a href="#src-form-date-11">Participant form, PDF p. 300</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 13 payments listed · USD 19,392.94 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 13 payment records listed · USD 19,392.94 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-register-11-2021">CMS general payments, 2021, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li>
 <li><a href="#src-field">FDA approval package, p. 1</a></li>
 <li><a href="#src-label-rydapt">FDA label for Rydapt, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 5 payments listed · USD 6,602.34 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 5 payment records listed · USD 6,602.34 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2022">CMS general payments, 2022, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 2 payments listed · USD 800.00 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 2 payment records listed · USD 800.00 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2023">CMS general payments, 2023, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-venclexta">FDA label for Venclexta, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 4 payments listed · USD 2,316.29 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 4 payment records listed · USD 2,316.29 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2024">CMS general payments, 2024, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 3 payments listed · USD 705.67 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 3 payment records listed · USD 705.67 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li>
 <li><a href="#src-label-xospata">FDA label for Xospata, indications and usage</a></li></ul></details></li>
 <li>Jeffrey Lancet — paid to the person (money, travel, meals or gifts). Company, organisation or study: AbbVie.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
@@ -6176,7 +6176,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>28 February 2025 · USD 486.37 · Payment record 1184913356<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Kah Poh Loh — Guideline panel member · 4 payments listed · USD 2,888.25 (US Dollar)</summary><ul>
+<li><a href="#src-register-11-2025">CMS general payments, 2025, Jeffrey Lancet (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Kah Poh Loh — Guideline panel member · 4 payment records listed · USD 2,888.25 (US Dollar)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-12">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-319-4">ASH participant declaration, PDF p. 319</a></li>
@@ -6188,14 +6188,14 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-12">Participant form, PDF p. 304</a></li>
 <li><a href="#src-form-date-12">Participant form, PDF p. 316</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment listed · USD 2,525.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 1 payment record listed · USD 2,525.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment listed · USD 127.64 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment record listed · USD 127.64 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2023">CMS general payments, 2023, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 1 payment listed · USD 143.43 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 1 payment record listed · USD 143.43 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2024">CMS general payments, 2024, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment listed · USD 92.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 1 payment record listed · USD 92.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>Kah Poh Loh — paid to the person (money, travel, meals or gifts). Company, organisation or study: PFIZER INC.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-12-2021">CMS general payments, 2021, Kah Poh Loh (includes payment record numbers)</a></li>
@@ -6252,7 +6252,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>1 June 2025 · USD 92.18 · Payment record 1211529172<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luca Malcovati — Guideline panel member · 1 payment listed · 1 with amount unknown (EUR, Euro)</summary><ul>
+<li><a href="#src-register-12-2025">CMS general payments, 2025, Kah Poh Loh (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Luca Malcovati — Guideline panel member · 1 payment record listed · 1 record with amount unknown (EUR, Euro)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-13">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-336-4">ASH participant declaration, PDF p. 336</a></li>
@@ -6322,7 +6322,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Dates in AskRigor’s entry: “Reported 2/19/24”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li></ul></details><details><summary>Bernard Marini — Guideline panel member · 2 payments listed · 2 with amount unknown</summary><ul>
+<li><a href="#src-form-1-335-2">ASH participant declaration, PDF p. 335</a></li></ul></details></li></ul></details><details><summary>Bernard Marini — Guideline panel member · 2 payment records listed · 2 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-14">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-353-4">ASH participant declaration, PDF p. 353</a></li>
@@ -6356,7 +6356,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li></ul></details><details><summary>Ryan Mattison — Guideline oversight subcommittee ex-officio member · 9 payments listed · USD 4,441.58 (US Dollar) · 3 with amount unknown</summary><ul>
+<li><a href="#src-form-1-340-2">ASH participant declaration, PDF p. 340</a></li></ul></details></li></ul></details><details><summary>Ryan Mattison — Guideline oversight subcommittee ex-officio member · 9 payment records listed · USD 4,441.58 (US Dollar) · 3 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-15">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-369-4">ASH participant declaration, PDF p. 369</a></li>
@@ -6368,13 +6368,13 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-15">Participant form, PDF p. 354</a></li>
 <li><a href="#src-form-date-15">Participant form, PDF p. 366</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payments listed · USD 364.32 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payment records listed · USD 364.32 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2022">CMS general payments, 2022, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment listed · USD 47.76 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment record listed · USD 47.76 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2023">CMS general payments, 2023, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 2 payments listed · USD 4,029.50 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 2 payment records listed · USD 4,029.50 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>Ryan Mattison — paid to the person (money, travel, meals or gifts). Company, organisation or study: Nkarta.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-1-357-1">ASH participant declaration, PDF p. 357</a></li>
@@ -6483,7 +6483,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 October 2025 · USD 2929.50 · Payment record 1234299626<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Uwe Platzbecker — Guideline panel member · 13 payments listed · 13 with amount unknown</summary><ul>
+<li><a href="#src-register-15-2025">CMS general payments, 2025, Ryan Mattison (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Uwe Platzbecker — Guideline panel member · 13 payment records listed · 13 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-16">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-386-4">ASH participant declaration, PDF p. 386</a></li>
@@ -6705,7 +6705,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-form-1-376-2">ASH participant declaration, PDF p. 376</a></li>
-<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li></ul></details><details><summary>Mohamed L. Sorror — Guideline panel member · 14 payments listed · USD 30,024.26 (US Dollar) · 2 with amount unknown</summary><ul>
+<li><a href="#src-form-1-375-1">ASH participant declaration, PDF p. 375</a></li></ul></details></li></ul></details><details><summary>Mohamed L. Sorror — Guideline panel member · 14 payment records listed · USD 30,024.26 (US Dollar) · 2 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-17">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-403-4">ASH participant declaration, PDF p. 403</a></li>
@@ -6717,14 +6717,14 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li><a href="#src-signed-form-17">Participant form, PDF p. 387</a></li>
 <li><a href="#src-form-date-17">Participant form, PDF p. 400</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 6 payments listed · USD 24,944.75 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 6 payment records listed · USD 24,944.75 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-17-2023">CMS general payments, 2023, Mohamed L. Sorror (includes payment record numbers)</a></li>
 <li><a href="#src-label-vyxeos">FDA label for Vyxeos, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payments listed · USD 3,479.51 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payment records listed · USD 3,479.51 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2024">CMS general payments, 2024, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 3 payments listed · USD 1,600.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2025: 3 payment records listed · USD 1,600.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>Mohamed L. Sorror — paid to the person (money, travel, meals or gifts). Company, organisation or study: Jazz Pharmaceuticals Canada.<details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-form-1-390-2">ASH participant declaration, PDF p. 390</a></li>
@@ -6885,7 +6885,7 @@ The American Society of Hematology suggests that older adults whose acute myeloi
 <li>7 November 2025 · USD 400.00 · Payment record 1249235385<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Sara Tinsley-Vance — Guideline panel member · 7 payments listed · 7 with amount unknown</summary><ul>
+<li><a href="#src-register-17-2025">CMS general payments, 2025, Mohamed L. Sorror (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Sara Tinsley-Vance — Guideline panel member · 7 payment records listed · 7 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-member-18">Panel and methodology roster, PDF p. 99</a></li>
 <li><a href="#src-form-1-419-4">ASH participant declaration, PDF p. 419</a></li>

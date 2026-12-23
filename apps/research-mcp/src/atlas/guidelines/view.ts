@@ -22,7 +22,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 export const PEOPLE_NOTE = "AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
-export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.";
+export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.";
 export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
 export const OVERDUE = "AskRigor’s next check is overdue.";
 export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in the publisher’s index",
@@ -58,15 +58,15 @@ function paymentSummary(rows: Payment[]) {
     const cents = BigInt(whole!) * 100n + BigInt(fraction.padEnd(2, "0"));
     totals.set(currency, (totals.get(currency) ?? 0n) + cents);
   }
-  const parts = [`${rows.length} payment${rows.length === 1 ? "" : "s"} listed`];
+  const parts = [`${rows.length} payment record${rows.length === 1 ? "" : "s"} listed`];
   for (const [currency, cents] of [...totals].sort(([a], [b]) => a.localeCompare(b))) {
     parts.push(`${currency} ${(cents / 100n).toLocaleString("en-US")}.${String(cents % 100n).padStart(2, "0")} (${currencyNames.of(currency)})`);
   }
   for (const [currency, count] of unknownAmounts) {
     const unit = currency ? ` (${currency}, ${currencyNames.of(currency)})` : "";
-    parts.push(`${count} with amount unknown${unit}`);
+    parts.push(`${count} record${count === 1 ? "" : "s"} with amount unknown${unit}`);
   }
-  if (noCurrency) parts.push(`${noCurrency} with currency unknown`);
+  if (noCurrency) parts.push(`${noCurrency} record${noCurrency === 1 ? "" : "s"} with currency unknown`);
   return parts.join(" · ");
 }
 export function sourceLead(e: GuidelineEntry, id: string) {

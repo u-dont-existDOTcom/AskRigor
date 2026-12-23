@@ -95,7 +95,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Taoufik Alsaadi — Development group member · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Taoufik Alsaadi — Development group member · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
@@ -179,7 +179,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Andy Marso — Development group member with lived experience · 1 payment listed · USD 500.00 (US Dollar)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Andy Marso — Development group member with lived experience · 1 payment record listed · USD 500.00 (US Dollar)</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li>
@@ -254,7 +254,7 @@ The World Health Organization advises a Gram stain \[a dye test for bacteria\] o
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
-<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Tom Solomon — Development group member · 3 payments listed · 3 with amount unknown</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Tom Solomon — Development group member · 3 payment records listed · 3 records with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
 <li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>

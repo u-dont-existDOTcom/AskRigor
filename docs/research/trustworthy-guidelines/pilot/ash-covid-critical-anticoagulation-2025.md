@@ -306,7 +306,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-swiss-retention">Key figures by company and calendar year</a></li>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Pantep Angchaisuksiri — Guideline panel member · 2 payments listed · 2 with amount unknown</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Pantep Angchaisuksiri — Guideline panel member · 2 payment records listed · 2 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-0">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-0">Participant form, PDF p. 2</a></li>
@@ -348,7 +348,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>The May 2021 list names this panel member. The form does not show the person’s vote on 7 April.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-may-roster-1">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-1">Participant form, PDF p. 17</a></li>
-<li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li></ul></details></li></ul></details><details><summary>Adam Cuker — Clinical co-chair at the April 2021 decision · 28 payments listed · USD 40,245.48 (US Dollar) · 7 with amount unknown</summary><ul>
+<li><a href="#src-may-date-1">Participant form, PDF p. 29</a></li></ul></details></li></ul></details><details><summary>Adam Cuker — Clinical co-chair at the April 2021 decision · 28 payment records listed · USD 40,245.48 (US Dollar) · 7 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
@@ -360,23 +360,23 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
 <li><a href="#src-may-date-2">Participant form, PDF p. 44</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payments listed · USD 1,786.52 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payment records listed · USD 1,786.52 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-602495079">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495079; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602495083">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602495083; professional payment fields projected from the row</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 1 payment listed · USD 12.75 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 1 payment record listed · USD 12.75 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2019">CMS general payments, 2019, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 4 payments listed · USD 5,476.41 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 4 payment records listed · USD 5,476.41 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2020">CMS general payments, 2020, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 3 payments listed · USD 149.85 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 3 payment records listed · USD 149.85 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-2-2021">CMS general payments, 2021, Adam Cuker (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 2 payments listed · USD 6,450.67 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 2 payment records listed · USD 6,450.67 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2022">CMS general payments, 2022, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 5 payments listed · USD 9,841.78 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 5 payment records listed · USD 9,841.78 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2023">CMS general payments, 2023, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payments listed · USD 15,277.50 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payment records listed · USD 15,277.50 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-2-2024">CMS general payments, 2024, Adam Cuker (includes payment record numbers)</a></li>
 <li><a href="#src-label-kcentra">FDA label for Kcentra, indications and usage</a></li></ul></details></li>
 <li>The records leave relevance to this advice unknown for 3 personal payment records; AskRigor has not counted an unconfirmed link as direct when setting the step.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
@@ -761,7 +761,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li>
 <li>Paid by a health company: No. About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li></ul></details><details><summary>Kathryn Dane — Guideline panel member · 7 payments listed · USD 200.00 (US Dollar) · 6 with amount unknown</summary><ul>
+<li><a href="#src-narrative-42">Participant form, PDF p. 42</a></li></ul></details></li></ul></details><details><summary>Kathryn Dane — Guideline panel member · 7 payment records listed · USD 200.00 (US Dollar) · 6 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-3">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-3">Participant form, PDF p. 47</a></li>
@@ -914,7 +914,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li></ul></details><details><summary>Jennifer Davila — Guideline panel member · 95 payments listed · USD 90,308.79 (US Dollar) · 5 with amount unknown</summary><ul>
+<li><a href="#src-form-16-56-2">ASH participant declaration, PDF p. 56</a></li></ul></details></li></ul></details><details><summary>Jennifer Davila — Guideline panel member · 95 payment records listed · USD 90,308.79 (US Dollar) · 5 records with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-4">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-4">Participant form, PDF p. 63</a></li>
@@ -926,21 +926,21 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-date-4">Participant form, PDF p. 75</a></li>
 <li><a href="#src-acknowledged-panel">Executive summary, PDF p. 11</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payments listed · USD 27.43 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payment records listed · USD 27.43 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-583188785">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583188785; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-583167705">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 583167705; professional payment fields projected from the row</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 8 payments listed · USD 4,469.62 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 8 payment records listed · USD 4,469.62 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2019">CMS general payments, 2019, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 1 payment listed · USD 2,000.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 1 payment record listed · USD 2,000.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2020">CMS general payments, 2020, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 7 payments listed · USD 7,966.83 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 7 payment records listed · USD 7,966.83 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2021">CMS general payments, 2021, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 20 payments listed · USD 13,787.05 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 20 payment records listed · USD 13,787.05 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-4-2022">CMS general payments, 2022, Jennifer Davila (includes payment record numbers)</a></li>
 <li><a href="#src-label-pradaxa">FDA label for Pradaxa, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 19 payments listed · USD 20,512.10 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 19 payment records listed · USD 20,512.10 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2023">CMS general payments, 2023, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 33 payments listed · USD 41,545.76 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 33 payment records listed · USD 41,545.76 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-4-2024">CMS general payments, 2024, Jennifer Davila (includes payment record numbers)</a></li></ul></details></li>
 <li>Jennifer Davila — paid to the person (money, travel, meals or gifts). Company, organisation or study: Octapharma.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-67-1">ASH participant declaration, PDF p. 67</a></li>
@@ -1751,7 +1751,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li>
 <li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li></ul></details><details><summary>Maria DeSancho — Guideline panel member · 20 payments listed · USD 41,276.70 (US Dollar) · 3 with amount unknown</summary><ul>
+<li><a href="#src-narrative-73">Participant form, PDF p. 73</a></li></ul></details></li></ul></details><details><summary>Maria DeSancho — Guideline panel member · 20 payment records listed · USD 41,276.70 (US Dollar) · 3 records with amount unknown</summary><ul>
 <li>Took part in deciding: No. Took part in the discussion: No. Counted in the decision for the scale: No.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-5">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-5">Participant form, PDF p. 78</a></li>
@@ -1763,18 +1763,18 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-75-7">ASH participant declaration, PDF p. 75</a></li>
 <li><a href="#src-may-date-5">Participant form, PDF p. 90</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 1 payment listed · USD 24.36 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 1 payment record listed · USD 24.36 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 4 payments listed · USD 207.35 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 4 payment records listed · USD 207.35 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2019">CMS general payments, 2019, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 1 payment listed · USD 5,393.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 1 payment record listed · USD 5,393.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2020">CMS general payments, 2020, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payments listed · USD 305.22 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 3 payment records listed · USD 305.22 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2022">CMS general payments, 2022, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 5 payments listed · USD 16,841.30 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 5 payment records listed · USD 16,841.30 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2023">CMS general payments, 2023, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payments listed · USD 18,505.47 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payment records listed · USD 18,505.47 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-5-2024">CMS general payments, 2024, Maria DeSancho (includes payment record numbers)</a></li></ul></details></li>
 <li>Maria DeSancho — paid to the person (money, travel, meals or gifts). Company, organisation or study: Apellis Pharmaceutical.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-82-1">ASH participant declaration, PDF p. 82</a></li>
@@ -2073,7 +2073,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 August 2018 · USD 24.36 · Payment record 595356085<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>David Diuguid — Guideline panel member · 12 payments listed · USD 299.54 (US Dollar) · 1 with amount unknown</summary><ul>
+<li><a href="#src-archive-2018-595356085">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 595356085; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>David Diuguid — Guideline panel member · 12 payment records listed · USD 299.54 (US Dollar) · 1 record with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-6">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-6">Participant form, PDF p. 93</a></li>
@@ -2085,21 +2085,21 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-92-7">ASH participant declaration, PDF p. 92</a></li>
 <li><a href="#src-may-date-6">Participant form, PDF p. 105</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 3 payments listed · USD 113.32 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 3 payment records listed · USD 113.32 (US Dollar).<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-archive-2018-549089299">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089299; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-549089303">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549089303; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 3 payments listed · USD 84.28 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 3 payment records listed · USD 84.28 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-register-6-2019">CMS general payments, 2019, David Diuguid (includes payment record numbers)</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 1 payment listed · USD 20.09 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 1 payment record listed · USD 20.09 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2022">CMS general payments, 2022, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment listed · USD 24.82 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 1 payment record listed · USD 24.82 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2023">CMS general payments, 2023, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payments listed · USD 57.03 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 3 payment records listed · USD 57.03 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-6-2024">CMS general payments, 2024, David Diuguid (includes payment record numbers)</a></li></ul></details></li>
 <li>David Diuguid — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: GBT Therapeutics.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-98-1">ASH participant declaration, PDF p. 98</a></li>
@@ -2271,7 +2271,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-549450977">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549450977; professional payment fields projected from the row</a></li>
-<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><details><summary>Daniel Griffin — Guideline panel member · 21 payments listed · USD 41,973.26 (US Dollar)</summary><ul>
+<li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li></ul></details></li></ul></details><details><summary>Daniel Griffin — Guideline panel member · 21 payment records listed · USD 41,973.26 (US Dollar)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-7">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-7">Participant form, PDF p. 108</a></li>
@@ -2283,16 +2283,16 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-109-7">ASH participant declaration, PDF p. 109</a></li>
 <li><a href="#src-may-date-7">Participant form, PDF p. 120</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 1 payment listed · USD 18.55 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 1 payment record listed · USD 18.55 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 6 payments listed · USD 14,822.81 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 6 payment records listed · USD 14,822.81 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2021">CMS general payments, 2021, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 5 payments listed · USD 8,908.50 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 5 payment records listed · USD 8,908.50 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2022">CMS general payments, 2022, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 3 payments listed · USD 6,672.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 3 payment records listed · USD 6,672.00 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2023">CMS general payments, 2023, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 6 payments listed · USD 11,551.40 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 6 payment records listed · USD 11,551.40 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>Daniel Griffin — paid to the person (money, travel, meals or gifts). Company, organisation or study: Gilead Sciences, Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-7-2019">CMS general payments, 2019, Daniel Griffin (includes payment record numbers)</a></li>
@@ -2515,7 +2515,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>8 October 2024 · USD 16.24 · Payment record 1089557886<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Susan R. Kahn — Guideline panel member · 3 payments listed · 3 with amount unknown</summary><ul>
+<li><a href="#src-register-7-2024">CMS general payments, 2024, Daniel Griffin (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Susan R. Kahn — Guideline panel member · 3 payment records listed · 3 records with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-8">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-8">Participant form, PDF p. 122</a></li>
@@ -2566,7 +2566,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li></ul></details><details><summary>Frederikus A. Klok (listed as F.A. “Eric” Klok) — Guideline panel member · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-form-21-123-3">ASH participant declaration, PDF p. 123</a></li></ul></details></li></ul></details><details><summary>Frederikus A. Klok (listed as F.A. “Eric” Klok) — Guideline panel member · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-9">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-9">Participant form, PDF p. 136</a></li>
@@ -2616,7 +2616,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li>
 <li>About the same illness or treatment: Yes. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li></ul></details><details><summary>Alfred Lee — Guideline panel member · 2 payments listed · USD 214.03 (US Dollar)</summary><ul>
+<li><a href="#src-form-16-125-3">ASH participant declaration, PDF p. 125</a></li></ul></details></li></ul></details><details><summary>Alfred Lee — Guideline panel member · 2 payment records listed · USD 214.03 (US Dollar)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-10">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-10">Participant form, PDF p. 151</a></li>
@@ -2628,7 +2628,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-144-7">ASH participant declaration, PDF p. 144</a></li>
 <li><a href="#src-may-date-10">Participant form, PDF p. 163</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payments listed · USD 214.03 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 2 payment records listed · USD 214.03 (US Dollar).<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-archive-2018-569325809">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 569325809; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li>
 <li>Alfred Lee — had already spoken or written about this in public. Company, organisation or study: Yale New Haven Health System.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
@@ -2672,7 +2672,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>9 March 2018 · USD 94.28 · Payment record 602513203<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: No. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), archived 2018 general payments file.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>Reem Mustafa — Methodology co-chair at the April 2021 decision (one of the people who led the work on research methods) · 6 payments listed · USD 1,069.34 (US Dollar)</summary><ul>
+<li><a href="#src-archive-2018-602513203">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 602513203; professional payment fields projected from the row</a></li></ul></details></li></ul></details><details><summary>Reem Mustafa — Methodology co-chair at the April 2021 decision (one of the people who led the work on research methods) · 6 payment records listed · USD 1,069.34 (US Dollar)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-11">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-11">Participant form, PDF p. 166</a></li>
@@ -2684,13 +2684,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-161-7">ASH participant declaration, PDF p. 161</a></li>
 <li><a href="#src-may-date-11">Participant form, PDF p. 178</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 6 payments listed · USD 1,069.34 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 6 payment records listed · USD 1,069.34 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-11-2019">CMS general payments, 2019, Reem Mustafa (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payments listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payment records listed.</li>
 <li>Reem Mustafa — other link to the subject. Company, organisation or study: Boehringer Ingelheim.<details class="guideline-sources"><summary>Sources (7)</summary><ul>
 <li><a href="#src-form-21-171-1">ASH participant declaration, PDF p. 171</a></li>
 <li><a href="#src-form-21-167-0">ASH participant declaration, PDF p. 167</a></li>
@@ -2758,7 +2758,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-roster-12">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-12">Participant form, PDF p. 181</a></li>
 <li><a href="#src-form-16-179-7">ASH participant declaration, PDF p. 179</a></li>
-<li><a href="#src-may-date-12">Participant form, PDF p. 193</a></li></ul></details></li></ul></details><details><summary>Ashok Pai — Guideline panel member · 4 payments listed · USD 155.44 (US Dollar)</summary><ul>
+<li><a href="#src-may-date-12">Participant form, PDF p. 193</a></li></ul></details></li></ul></details><details><summary>Ashok Pai — Guideline panel member · 4 payment records listed · USD 155.44 (US Dollar)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-13">Participant form, PDF p. 196</a></li>
@@ -2770,14 +2770,14 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-196-9">ASH participant declaration, PDF p. 196</a></li>
 <li><a href="#src-may-date-13">Participant form, PDF p. 208</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 2 payments listed · USD 36.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 2 payment records listed · USD 36.18 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 2 payments listed · USD 119.26 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 2 payment records listed · USD 119.26 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payments listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payment records listed.</li>
 <li>Ashok Pai — paid to the person (money, travel, meals or gifts). Company, organisation or study: Philips Electronics North America Corporation.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-register-13-2021">CMS general payments, 2021, Ashok Pai (includes payment record numbers)</a></li>
 <li><a href="#src-may-roster-13">May 2021 panel roster, PDF p. 1</a></li>
@@ -2821,7 +2821,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>20 March 2023 · USD 59.63 · Payment record 1042994447<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li>
 <li>About the same illness or treatment: No. Within the reporting period: No. This link began after the panel decided on the advice. AskRigor checked: CMS Open Payments (the US government register of payments from health companies), general payments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Marc Righini — Guideline panel member · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-register-13-2023">CMS general payments, 2023, Ashok Pai (includes payment record numbers)</a></li></ul></details></li></ul></details><details><summary>Marc Righini — Guideline panel member · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-14">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-14">Participant form, PDF p. 211</a></li>
@@ -2843,7 +2843,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li></ul></details><details><summary>Kristen Sanfilippo — Guideline panel member · 48 payments listed · USD 24,418.14 (US Dollar) · 1 with amount unknown · 6 with currency unknown</summary><ul>
+<li><a href="#src-form-21-216-1">ASH participant declaration, PDF p. 216</a></li></ul></details></li></ul></details><details><summary>Kristen Sanfilippo — Guideline panel member · 48 payment records listed · USD 24,418.14 (US Dollar) · 1 record with amount unknown · 6 records with currency unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-15">Participant form, PDF p. 226</a></li>
@@ -2855,7 +2855,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-form-16-233-7">ASH participant declaration, PDF p. 233</a></li>
 <li><a href="#src-may-date-15">Participant form, PDF p. 241</a></li></ul></details></li>
 <li>The yearly totals include payments for any product. Some may fall outside the reporting period.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 24 payments listed · USD 10,895.23 (US Dollar).<details class="guideline-sources"><summary>Sources (26)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2018: 24 payment records listed · USD 10,895.23 (US Dollar).<details class="guideline-sources"><summary>Sources (26)</summary><ul>
 <li><a href="#src-archive-2018-549356217">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 549356217; professional payment fields projected from the row</a></li>
 <li><a href="#src-label-xarelto">FDA label for Xarelto, indications and usage</a></li>
 <li><a href="#src-archive-2018-559717355">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 559717355; professional payment fields projected from the row</a></li>
@@ -2882,13 +2882,13 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-archive-2018-615394953">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 615394953; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245407">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245407; professional payment fields projected from the row</a></li>
 <li><a href="#src-archive-2018-618245409">2018 archive, OP_DTL_GNRL_PGYR2018_P01302025_01212025.csv, record 618245409; professional payment fields projected from the row</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 5 payments listed · USD 154.09 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2019: 5 payment records listed · USD 154.09 (US Dollar).<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-register-15-2019">CMS general payments, 2019, Kristen Sanfilippo (includes payment record numbers)</a></li></ul></details></li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 0 payments listed.</li>
-<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payments listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2020: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2021: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2022: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2023: 0 payment records listed.</li>
+<li>CMS Open Payments (the US government register of payments from health companies), general payments in 2024: 0 payment records listed.</li>
 <li>Kristen Sanfilippo — paid to the person (money, travel, meals or gifts). Company, organisation or study: Amgen Inc.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-form-21-231-1">ASH participant declaration, PDF p. 231</a></li>
 <li><a href="#src-may-roster-15">May 2021 panel roster, PDF p. 1</a></li>
@@ -3590,7 +3590,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>Dates in AskRigor’s entry: “Ongoing as declared”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li>
 <li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Yes. AskRigor checked: The participant’s ASH declaration of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li></ul></details><details><summary>Deborah Siegal — Panel member at the April 2021 decision; clinical co-chair from March 2022 · 15 payments listed · CAD 7,554.50 (Canadian Dollar) · 9 with amount unknown · 2 with currency unknown</summary><ul>
+<li><a href="#src-form-21-250-1">ASH participant declaration, PDF p. 250</a></li></ul></details></li></ul></details><details><summary>Deborah Siegal — Panel member at the April 2021 decision; clinical co-chair from March 2022 · 15 payment records listed · CAD 7,554.50 (Canadian Dollar) · 9 records with amount unknown · 2 records with currency unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
 <li><a href="#src-may-roster-17">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
@@ -3864,7 +3864,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>The May 2021 list names this panel member. The form does not show the person’s vote on 7 April.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-may-roster-18">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-18">Participant form, PDF p. 275</a></li>
-<li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li></ul></details></li></ul></details><details><summary>Deirdra Terrell — Ex officio, Guideline Oversight Subcommittee · 2 payments listed · 2 with amount unknown</summary><ul>
+<li><a href="#src-may-date-18">Participant form, PDF p. 287</a></li></ul></details></li></ul></details><details><summary>Deirdra Terrell — Ex officio, Guideline Oversight Subcommittee · 2 payment records listed · 2 records with amount unknown</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-19">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-19">Participant form, PDF p. 289</a></li>
@@ -3910,7 +3910,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li>The May 2021 list names this panel member. The form does not show the person’s vote on 7 April.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
 <li><a href="#src-may-roster-20">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-20">Participant form, PDF p. 304</a></li>
-<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></li></ul></details><details><summary>Eric Tseng — Panel writer · 7 payments listed · CAD 5,450.00 (Canadian Dollar) · USD 4,100.00 (US Dollar)</summary><ul>
+<li><a href="#src-may-date-20">Participant form, PDF p. 316</a></li></ul></details></li></ul></details><details><summary>Eric Tseng — Panel writer · 7 payment records listed · CAD 5,450.00 (Canadian Dollar) · USD 4,100.00 (US Dollar)</summary><ul>
 <li>Took part in deciding: Yes. Took part in the discussion: Yes. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
 <li><a href="#src-may-roster-21">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-21">Participant form, PDF p. 319</a></li>

@@ -129,7 +129,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li><a href="#src-summary">Archive PDF p. 2, heading (p. 1 is the repository cover)</a></li>
 <li><a href="#src-employer">Archive PDF p. 3, Genevay, Grants</a></li>
 <li><a href="#src-travel">Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Jasmeer Singh Virdee — Patient partner · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Jasmeer Singh Virdee — Patient partner · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -173,7 +173,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Behnam Sadeghirad — Methodologist (research methods expert) · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Behnam Sadeghirad — Methodologist (research methods expert) · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -196,7 +196,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Stéphane Genevay — Clinical expert, clinical co-chair · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Stéphane Genevay — Clinical expert, clinical co-chair · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li>
 <li><a href="#src-chairs">MAGIC v1.0, p. 26, guideline team</a></li></ul></details></li>
@@ -240,7 +240,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason Friedrich — Clinical expert · 2 payments listed · USD 291.23 (US Dollar)</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Jason Friedrich — Clinical expert · 2 payment records listed · USD 291.23 (US Dollar)</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -272,7 +272,7 @@ BMJ Rapid Recommendations advises against epidural injections \[injections into 
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hilde Verbeke — Clinical expert · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li></ul></details><details><summary>Hilde Verbeke — Clinical expert · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster">p. 8, acknowledgements and named panel roster</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

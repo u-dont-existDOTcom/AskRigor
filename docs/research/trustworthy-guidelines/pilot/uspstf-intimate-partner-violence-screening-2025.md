@@ -117,7 +117,7 @@ The US Preventive Services Task Force recommends that health professionals check
 <li><a href="#src-cms-965334923">General payments, reporting year 2022, record 965334923</a></li>
 <li><a href="#src-cms-1125146554">General payments, reporting year 2024, record 1125146554</a></li>
 <li><a href="#src-cms-research">Example of 2020–2025 searches of CMS Open Payments (the US government register of payments from health companies): 2023 research data, first principal investigator field</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Michael Silverstein — Task Force chair at publication · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Michael Silverstein — Task Force chair at publication · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li>
 <li><a href="#src-chair">Announcement dated 12 March 2025</a></li></ul></details></li>
@@ -143,7 +143,7 @@ The US Preventive Services Task Force recommends that health professionals check
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Ericka Gibson — Named Task Force member · 1 payment listed · USD 92.60 (US Dollar)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Ericka Gibson — Named Task Force member · 1 payment record listed · USD 92.60 (US Dollar)</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -170,7 +170,7 @@ The US Preventive Services Task Force recommends that health professionals check
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Sei Lee — Named Task Force member · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -187,7 +187,7 @@ The US Preventive Services Task Force recommends that health professionals check
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Goutham Rao — Named Task Force member · 1 payment listed · USD 18.10 (US Dollar)</summary><ul>
+<li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li></ul></details><details><summary>Goutham Rao — Named Task Force member · 1 payment record listed · USD 18.10 (US Dollar)</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-roster-silverstein">Task Force members, p. E8</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

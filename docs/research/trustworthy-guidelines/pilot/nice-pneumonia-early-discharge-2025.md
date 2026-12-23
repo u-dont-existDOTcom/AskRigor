@@ -107,13 +107,13 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-register">Public interests register, p. 1</a></li>
 <li><a href="#src-period">September 2022 policy, Declaring interests, p. 8</a></li>
 <li><a href="#src-uk">Disclosure UK (a public list of payments reported by drug companies), health professional search; 2023–2025 download years</a></li></ul></details>
-<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Tessa Lewis — Chair · company payments: not fully checked</summary><ul>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.</p><p>The totals include listed payments to people and workplaces, including goods and research support. A payment record may represent more than one actual payment, for example a form entry that names several fees or grants. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Tessa Lewis — Chair · company payments: not fully checked</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
 <li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-lewis">Committee member list, p. 2</a></li>
-<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li></ul></details><details><summary>Sumiah Al-Azeib — Paediatric pharmacist · 1 payment listed · GBP 62.50 (British Pound)</summary><ul>
+<li><a href="#src-lewis">Tessa Lewis, declared November 2024, p. 3</a></li></ul></details></li></ul></details><details><summary>Sumiah Al-Azeib — Paediatric pharmacist · 1 payment record listed · GBP 62.50 (British Pound)</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-al-azeib">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -143,7 +143,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-furmedge">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
-<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Alastair Hay — General practitioner · 1 payment listed · 1 with amount unknown</summary><ul>
+<li><a href="#src-member-furmedge">Committee member list, p. 2</a></li></ul></details></li></ul></details><details><summary>Alastair Hay — General practitioner · 1 payment record listed · 1 record with amount unknown</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-hay">Committee member list, p. 2</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
@@ -204,7 +204,7 @@ The National Institute for Health and Care Excellence says to consider letting a
 <li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
 <li><a href="#src-member-thomas-alan">Committee member list, p. 3</a></li>
-<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li></ul></details><details><summary>Avril Tucker — Primary care antimicrobial pharmacist · 1 payment listed · GBP 480.70 (British Pound)</summary><ul>
+<li><a href="#src-alan">Alan Thomas, May 2023 declaration, p. 40</a></li></ul></details></li></ul></details><details><summary>Avril Tucker — Primary care antimicrobial pharmacist · 1 payment record listed · GBP 480.70 (British Pound)</summary><ul>
 <li>The record does not say whether this member joined the discussion or decision. Counted in the decision for the scale: Yes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
 <li><a href="#src-member-tucker">Committee member list, p. 3</a></li></ul></details></li>
 <li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>

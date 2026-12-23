@@ -255,13 +255,25 @@ describe("the words and payment lists readers see", () => {
     expect(shown).not.toMatch(/\bstep [1-5] of 5\b/iu);
   });
 
+  it("labels one form-derived record as a record, not a count of actual payments", () => {
+    const e = readGuidelines().find(e => e.slug.startsWith("esge-"))!;
+    const p = e.people.find(p => p.ties.some(t => t.refs.includes("bisschops")))!;
+    const m = memberView(e, p);
+    expect(m.summary).toContain("1 payment record listed · 1 record with amount unknown");
+    expect(m.summary).not.toContain("1 payment listed");
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      expect(page).toContain(escapeHtml(m.summary));
+      expect(page).toContain("A payment record may represent more than one actual payment");
+    }
+  });
+
   it("adds only the listed amounts, by person and currency, and puts each person's records inside their fold", () => {
     const e = paymentsFixture();
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const members = [...page.matchAll(/<details><summary>([^<]*Invented [^<]+)<\/summary>([\s\S]*?)(?=<details><summary>Invented |<\/section>|### Who paid|$)/gu)];
       const first = members.find(m => m[1]!.includes(e.people[0]!.name))!;
       const other = members.find(m => m[1]!.includes(e.people[1]!.name))!;
-      expect(first[1]).toBe("Invented Junia Stell — Patient partner · 4 payments listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) · 1 with amount unknown");
+      expect(first[1]).toBe("Invented Junia Stell — Patient partner · 4 payment records listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) · 1 record with amount unknown");
       expect(first[2]).toContain("Unnamed amount company");
       expect(first[2]).toContain("Amount unknown");
       expect(first[2]).toContain("linked to a study this advice rests on.");
@@ -843,10 +855,10 @@ describe("the words and payment lists readers see", () => {
     const e = atStep(2);
     e.people[0]!.ties[0]!.dates = "2025-07-01 USD 1,200.45 (record 8901), 2025-07-02 USD 12.35 (record 8902)";
     e.people[0]!.ties.push({ ...e.people[0]!.ties[0]!, payments: [{ amount: "50", currency: null }] });
-    expect(renderGuideline(e, day, false)).toContain("3 payments listed · USD 1,212.80 (US Dollar) · 1 with currency unknown");
+    expect(renderGuideline(e, day, false)).toContain("3 payment records listed · USD 1,212.80 (US Dollar) · 1 record with currency unknown");
     e.people[0]!.ties[0]!.payments = [{ amount: null, currency: "EUR" }, { amount: "0.00", currency: "USD" }];
     expect(renderGuideline(e, day, false)).toContain(
-      "3 payments listed · USD 0.00 (US Dollar) · 1 with amount unknown (EUR, Euro) · 1 with currency unknown",
+      "3 payment records listed · USD 0.00 (US Dollar) · 1 record with amount unknown (EUR, Euro) · 1 record with currency unknown",
     );
   });
 });
