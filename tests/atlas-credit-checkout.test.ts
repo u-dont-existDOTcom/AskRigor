@@ -1,6 +1,7 @@
 import { afterEach,describe,expect,it } from "vitest";
 import { fixture,closeAtlasServers,SUBJECT,rawRequest,tokenFor } from "./helpers/atlas-participation-fixture.js";
 import { CREDIT_CHECKOUT_PATH } from "../apps/research-mcp/src/atlas/credit-checkout.js";
+import { ATLAS_SESSION_SECONDS } from "../apps/research-mcp/src/atlas/participation.js";
 afterEach(closeAtlasServers);
 describe("credit checkout route is absent unless explicitly injected as sandbox",()=>{
   it("ordinary AskRigor account never exposes a funding control or route",async()=>{
@@ -78,6 +79,38 @@ describe("credit checkout route is absent unless explicitly injected as sandbox"
     expect(refused.status).toBe(403);
     expect(await refused.text()).toContain("Sign in again");
     expect(reads).toBe(2);
+    expect(starts).toBe(0);
+  });
+  it("refuses when the session expires after the second read but the quote is still valid",async()=>{
+    let tick=Date.now(),posting=false,reads=0,starts=0;
+    const sessionExpiry=tick+ATLAS_SESSION_SECONDS*1000;
+    const f=await fixture({now:()=>tick,creditCheckout:{
+      mode:"sandbox",view:async()=>({available:0,offers:[{id:"test_v1",amountMinor:100,currency:"USD",units:40}],orders:[]}),
+      start:async()=>{starts++;return "created";}
+    },wrapStore:store=>new Proxy(store,{get(target,prop){
+      if(prop==="sessionCurrent")return async(...args:Parameters<typeof store.sessionCurrent>)=>{
+        const current=await target.sessionCurrent(...args);
+        if(posting && ++reads===2) {
+          expect(current).toBe(true);
+          expect(tick).toBeLessThan(sessionExpiry);
+          tick=sessionExpiry;
+        }
+        return current;
+      };
+      const value=Reflect.get(target,prop);return typeof value==="function"?value.bind(target):value;
+    }})});
+    const cookie=await f.signIn(SUBJECT);
+    tick=sessionExpiry-60*1000;
+    const page=await f.get(CREDIT_CHECKOUT_PATH,cookie);
+    const fields=Object.fromEntries(["offer","request","expires","price","currency","units","csrf"].map(name=>[
+      name,new RegExp('name="'+name+'" value="([^"]+)"').exec(page.body)![1]!
+    ]));
+    posting=true;
+    const refused=await f.post(CREDIT_CHECKOUT_PATH,fields,{cookie});
+    expect(refused.status).toBe(403);
+    expect(reads).toBe(2);
+    expect(tick).toBe(sessionExpiry);
+    expect(Number(fields.expires)).toBeGreaterThan(tick);
     expect(starts).toBe(0);
   });
   it("binds the rendered token to both the amount and units of the offer",async()=>{
