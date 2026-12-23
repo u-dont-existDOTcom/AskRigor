@@ -1995,3 +1995,10 @@ it("G: every visible listing row contains only the shared title, maker, advice, 
     expect(article).not.toMatch(/Links the records show|Assumptions for|Earlier positions|What could not be checked/u);
   }
 });
+
+it("small 1: the COVID funder wording does not imply that all possible gains were ruled out",()=>{
+  const e=readGuidelines().find(e=>e.slug.startsWith("ash-covid"))!, funder=e.payers[0]!;
+  expect(funder).toMatchObject({direct:"no",indirect:"unknown"});
+  expect(funder.control).toContain("Other possible financial gains were not established.");
+  expect(funder.control).not.toContain("advice .");
+});
