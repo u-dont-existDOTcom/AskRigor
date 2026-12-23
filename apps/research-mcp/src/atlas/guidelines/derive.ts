@@ -4,7 +4,8 @@ export const MARK = "Process and disclosure checks met for this recommendation";
 export const INTRO = "The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.";
 export const DISCLAIMER = "This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.";
 export const MARK_NOTE = "All 12 checks are met. This does not mean the advice is right or safe for you.";
-export const MONEY_QUESTION = "Was anyone on the panel paid personally by, or a part-owner of, a drug, device or other health company, in the years the guideline's makers asked members to report?";
+export function moneyQuestion() { return "Was anyone on the panel paid personally by" + (METHOD_EXTENSIONS.ownershipFirstCheck ? ", or a part-owner of," : "") + " a drug, device or other health company, in the years the guideline's makers asked members to report?"; }
+export const MONEY_QUESTION = "Was anyone on the panel paid personally by, or a part-owner of, a drug, device or other health company, in the years the guideline’s makers asked members to report?";
 export const STUDY_QUESTION = "Did anyone on the panel also run, or pay for, a study this advice rests on?";
 export const MISSING_WORDING = "AskRigor could not read the guideline's own text.";
 export const STATUS = { Documented: "Shown in the record", Unclear: "Not stated", "Falls short": "Shown, and it falls short", "Does not apply": "Does not apply" } as const;
@@ -21,19 +22,19 @@ export type Scenario = "record" | "threeYears" | "employer" | "wider";
 type Fact = Tie["inField"];
 
 // The six coordinator extensions are deliberately isolated for the release decision.
-export const METHOD_EXTENSIONS = {
+export const METHOD_EXTENSIONS: Record<"declaredUndatedBeyondRelatedPersonal" | "showUnplacedResult" | "ownershipFirstCheck" | "countSameBodyEarlierEdition" | "keepRelatedResearchRole" | "vagueRequiresKnownHealthCompany", boolean> = {
   declaredUndatedBeyondRelatedPersonal: true,
   showUnplacedResult: true,
   ownershipFirstCheck: true,
   countSameBodyEarlierEdition: true,
   keepRelatedResearchRole: true,
   vagueRequiresKnownHealthCompany: true,
-} as const;
+};
 export function dateAssumptionApplies(t: Tie, scenario: Scenario = "record"): boolean {
   return scenario !== "threeYears" && t.provenance === "guideline declaration" &&
     t.inPeriod === "unknown" && t.declarationTiming?.undated === true && t.declarationTiming.window !== "outside" &&
     !t.declarationTiming.cleared && !t.afterDecision &&
-    (METHOD_EXTENSIONS.declaredUndatedBeyondRelatedPersonal || (t.kind === "personal" && t.inField === "yes"));
+    (t.kind === "ownership" || METHOD_EXTENSIONS.declaredUndatedBeyondRelatedPersonal || (t.kind === "personal" && t.inField === "yes"));
 }
 function vagueAssumptionApplies(t: Tie): boolean {
   return t.kind === "ownership" && !!t.ownership && t.ownership.relationship === "too vague" &&
@@ -72,7 +73,7 @@ function both(left: Fact, right: Fact): Fact {
   return left === "yes" && right === "yes" ? "yes" : "unknown";
 }
 
-function money(t: Tie, scenario: Scenario): Fact {
+export function money(t: Tie, scenario: Scenario = "record"): Fact {
   if (t.afterDecision && scenario !== "threeYears") return "no";
   if (t.kind === "ownership" && METHOD_EXTENSIONS.ownershipFirstCheck) {
     return both(both(t.ownership!.healthCompany, t.ownership!.personalStake), effectivePeriod(t, scenario));
@@ -82,9 +83,13 @@ function money(t: Tie, scenario: Scenario): Fact {
 }
 function study(t: Tie): Fact { return t.kind === "study" && !t.afterDecision ? t.inField : "no"; }
 
+export function isEarlierStance(t: Tie) {
+  return t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition");
+}
+
 export function tieLevel(t: Tie, scenario: Scenario = "record") {
   if (t.afterDecision && (scenario !== "threeYears" || (t.kind !== "personal" && t.kind !== "employer"))) return "none";
-  if (t.kind === "earlier stance") return "none";
+  if (isEarlierStance(t)) return "none";
   if (t.relatedResearchRole && !METHOD_EXTENSIONS.keepRelatedResearchRole) return "none";
   if (t.kind === "ownership") {
     const own = t.ownership!;
@@ -244,7 +249,7 @@ export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "re
     (scenario === "threeYears" ? c.threeYears.complete : c.money.complete) && (scenario !== "employer" || c.wider.complete));
   const ranStudy = panelAnswer(ties.map(study), c.roster.complete && c.study.complete);
   const unmet: string[] = [];
-  if (industry !== "No") unmet.push(MONEY_QUESTION + " — " + industry);
+  if (industry !== "No") unmet.push(moneyQuestion() + " — " + industry);
   if (ranStudy !== "No") unmet.push(STUDY_QUESTION + " — " + ranStudy);
   for (const [key, label] of Object.entries(CHECKS)) {
     const check = e.checks[key as keyof typeof CHECKS];

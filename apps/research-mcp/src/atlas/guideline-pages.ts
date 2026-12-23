@@ -4,7 +4,7 @@ import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
-import { ABOUT, CHECK_RESULT_NOTE, LINK_NOTE, LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, METHOD_NOTE } from "./guidelines/reader-copy.js";
+import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, METHOD_NOTE } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, markListNote, MARK_RULE, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, PAYMENT_RECORD_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
@@ -121,7 +121,7 @@ export function readerSections(e: GuidelineEntry, v: View) {
   return [
     { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
 ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
-    { title: "What did AskRigor check?", body: html`<p>${ABOUT}</p><p>${REPORTING_YEARS}</p><p>${METHOD_NOTE}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
+    { title: "What did AskRigor check?", body: html`<p>${aboutCopy()}</p><p>${REPORTING_YEARS}</p><p>${METHOD_NOTE}</p><p>${v.reportingPeriod.text}</p>${guidelineSources(e, v.reportingPeriod.refs)}` },
     { title: "Earlier positions", body: html`<ul>${v.earlierLines.map(l => item(e,l))}</ul>` },
     { title: "Links the records show", body: html`<ul>${v.readerEvidence.known.map(l => item(e, l))}</ul><p>${LINK_NOTE}</p>` },
     { title: "What could not be checked", body: html`<ul>${v.readerEvidence.gaps.map(l => item(e, l))}</ul>` },
@@ -137,7 +137,7 @@ export function renderGuidelineList(entries: readonly GuidelineEntry[], query: U
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
   const rows = filtered.map(e => ({ e, v: guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable") }));
   const markNotice = markListNote(rows.map(r => r.v));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><p>${REPORTING_YEARS}</p><p>${LIST_TWELVE}</p><p>${METHOD_NOTE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${listAboutCopy()}</p><p>${REPORTING_YEARS}</p><p>${listTwelveCopy()}</p><p>${METHOD_NOTE}</p><p>${MARK_RULE}${markNotice ? " " + markNotice : ""}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}

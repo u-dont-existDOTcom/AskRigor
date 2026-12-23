@@ -2,7 +2,7 @@ import { ABOUT, SCALE_TITLE, STATEMENTS } from "../apps/research-mcp/src/atlas/g
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryAtlasPersonClaims } from "@askrigor/evidence-repository";
 import * as catalog from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { derive, decisionGroup, decisionGroupWords, countedByDate, countedByVagueness, tieLevel, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, METHOD_EXTENSIONS, money, moneyQuestion, decisionGroup, decisionGroupWords, countedByDate, countedByVagueness, tieLevel, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { createAtlasPagesHandler, createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -480,4 +480,50 @@ it("uses one bounded decision group for unidentified members and unnamed ballots
   expect(renderMarkdown(e)).not.toContain("21 of 19 members");
   delete e.votingCount; e.recordGaps = [{ group: "maker", text: "Five members not named", refs: ["record"], unidentifiedMembers: 5 }];
   expect(decisionGroup(e, p => p.ties.length > 0, true)).toMatchObject({minimum:21, maximum:26, total:28});
+});
+
+it("isolates each of the six extensions in both positions", () => {
+  const baseline = { ...METHOD_EXTENSIONS };
+  const undated = { ...payment, provenance: "guideline declaration" as const, inPeriod: "unknown" as const, declarationTiming: { undated: true, window: "unknown" as const } };
+  const owned = { ...undated, kind: "ownership" as const, ownership: { healthCompany: "yes" as const, personalStake: "yes" as const, relationship: "same" as const, publicRecord: { text: "Invented related company", refs: ["record"] } } };
+  const run = (key: keyof typeof METHOD_EXTENSIONS, verify: (on: boolean) => void) => {
+    try { for (const on of [true, false]) { METHOD_EXTENSIONS[key] = on; verify(on); } }
+    finally { Object.assign(METHOD_EXTENSIONS, baseline); }
+  };
+  run("declaredUndatedBeyondRelatedPersonal", on => {
+    expect(tieLevel({ ...undated, inField: "no" })).toBe(on ? "indirect" : "unknown");
+    expect(tieLevel(undated)).toBe("direct");
+    expect(tieLevel(owned)).toBe("direct");
+  });
+  run("showUnplacedResult", on => {
+    const e = fixture(); e.people[0]!.ties.push({ ...payment, inPeriod: "unknown" });
+    expect(derive(e, day).result).toBe(on ? "Link found, not placed" : "No related link found");
+    expect(derive(e, day).industry).toBe("Can't tell");
+  });
+  run("ownershipFirstCheck", on => {
+    const e = fixture(); e.people[0]!.ties.push(owned);
+    const r = derive(e, day);
+    expect(r.step).toBe(2);
+    expect(r.industry).toBe(on ? "Yes" : "No");
+    expect(money(owned)).toBe(on ? "yes" : "no");
+    expect(moneyQuestion().includes("part-owner")).toBe(on);
+    expect(renderMarkdown(e).includes("personal ownership stakes in")).toBe(on);
+    expect(renderMarkdown(e).includes("A personal ownership stake in a health company also counts for the first check")).toBe(on);
+  });
+  run("countSameBodyEarlierEdition", on => {
+    const e = fixture(); e.people[0]!.ties.push({ ...payment, kind: "earlier stance", earlierStance: { kind: "earlier edition", direction: "same" } });
+    expect(derive(e, day).step).toBe(on ? 5 : 3);
+    expect(renderMarkdown(e).includes("earlier edition, same recommendation")).toBe(on);
+    expect(tieLevel({ ...payment, kind: "earlier stance", earlierStance: { kind: "other guideline", direction: "same" } })).toBe("none");
+  });
+  run("keepRelatedResearchRole", on => {
+    expect(tieLevel({ ...payment, kind: "other", relatedResearchRole: true })).toBe(on ? "indirect" : "none");
+    expect(tieLevel({ ...payment, kind: "study" })).toBe("direct");
+  });
+  run("vagueRequiresKnownHealthCompany", on => {
+    const vague = { ...owned, ownership: { ...owned.ownership, relationship: "too vague" as const, healthCompany: "unknown" as const } };
+    expect(tieLevel(vague)).toBe(on ? "unknown" : "direct");
+    expect(tieLevel({ ...vague, ownership: { ...vague.ownership, healthCompany: "yes" } })).toBe("direct");
+    expect(tieLevel(owned)).toBe("direct");
+  });
 });

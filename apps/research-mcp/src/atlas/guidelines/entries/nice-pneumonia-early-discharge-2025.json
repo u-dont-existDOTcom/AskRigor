@@ -362,6 +362,22 @@
       "depth": "extract",
       "date": "2026-12-12",
       "access": "opened"
+    },
+    "head-company": {
+      "url": "https://wainnovationcalendar.com.au/event/medtech-uk-market-entry-workshop/",
+      "page": "3 April 2025 MedTech UK Market Entry Workshop",
+      "date": "2026-12-23",
+      "quote": "Led by Jennifer Head, founder of Midnight Health, a seasoned expert with over 20 years of experience in Medtech Sales and Marketing.",
+      "depth": "extract",
+      "access": "opened"
+    },
+    "head-other-register": {
+      "url": "https://www.nice.org.uk/guidance/htg760/documents/register-of-interests#page=5",
+      "page": "Medical Technologies Advisory Committee interests register, p. 5, declared 11 December 2024",
+      "date": "2026-12-23",
+      "quote": "I run my own consultancy focused on the introduction of new medtech to the UK.",
+      "depth": "extract",
+      "access": "opened"
     }
   },
   "checks": {
@@ -633,7 +649,37 @@
         "head",
         "head-start"
       ],
-      "ties": [],
+      "ties": [
+        {
+          "kind": "ownership",
+          "provenance": "register",
+          "payer": "Midnight Health (medical-device consultancy)",
+          "purpose": "NICE’s pneumonia register declares ownership of a consultancy involved in commercialisation and marketing of medical devices; no work, payments or benefits in kind were reported in that row.",
+          "dates": "Interest arose November 2019; reviewed November 2022; separately declared December 2024.",
+          "inField": "unknown",
+          "inPeriod": "yes",
+          "inThreeYears": "yes",
+          "checkedAgainst": "NICE’s public register of interests and the public workshop organiser’s record",
+          "refs": [
+            "head-start",
+            "head",
+            "head-company",
+            "head-other-register"
+          ],
+          "ownership": {
+            "healthCompany": "yes",
+            "personalStake": "yes",
+            "relationship": "too vague",
+            "publicRecord": {
+              "text": "The public workshop identifies Head as Midnight Health’s founder; the other NICE register confirms the business introduces medical technologies to the UK. Neither identifies a product or client for pneumonia early discharge or establishes that the field excludes it.",
+              "refs": [
+                "head-company",
+                "head-other-register"
+              ]
+            }
+          }
+        }
+      ],
       "declarationRead": "no"
     },
     {

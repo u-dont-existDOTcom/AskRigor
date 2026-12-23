@@ -1,7 +1,7 @@
 import { type CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
-import { decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, METHOD_EXTENSIONS, participated, tieLevel, type Scenario } from "./derive.js";
+import { decisionGroup, decisionGroupWords, countedInDecision, countedByDate, countedByVagueness, dateAssumptionApplies, effectivePeriod, derive, isEarlierStance, money, participated, tieLevel, type Scenario } from "./derive.js";
 
-import { adviceSummary, countSentence, formCoverage, missingMoney, MONEY, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
+import { adviceSummary, countSentence, formCoverage, missingMoney, moneyStatement, OUTCOME, type Outcome, plainContext, plainRole, quoteGloss, readings, STATEMENTS, STUDY } from "./reader-copy.js";
 
 const formatDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 export function datesInWords(text: string) {
@@ -151,7 +151,7 @@ function tieLines(e: GuidelineEntry, p: Member, t: Tie): Line[] {
   if (t.declarationTiming?.cleared) lines.push(line("Not counted: " + (t.declarationTiming.cleared.register ?? t.declarationTiming.cleared.reason) + ".", t.declarationTiming.cleared.refs));
   if (t.ownership) lines.push(line("Ownership: " + t.ownership.relationship + "; personal stake: " + words[t.ownership.personalStake] +
     ". " + (countedByVagueness(t) ? "Counted because the declaration does not rule out an overlap. " : "") + t.ownership.publicRecord.text, [...t.refs, ...t.ownership.publicRecord.refs]));
-  if (t.earlierStance) lines.push(line("Earlier position: " + t.earlierStance.kind + ", " + t.earlierStance.direction + " direction; not counted for the step.", t.refs));
+  if (isEarlierStance(t)) lines.push(line("Earlier position: " + t.earlierStance!.kind + ", " + t.earlierStance!.direction + " direction; not counted for the step.", t.refs));
   if (t.countingNote) lines.push(line("AskRigor's note: " + t.countingNote.text, t.countingNote.refs));
   return lines;
 }
@@ -233,7 +233,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
     statement, outcome: checkOutcome(answer),
     ...line(reason, refs),
   });
-  const personal = e.people.flatMap(p => p.ties.filter(t => !t.afterDecision && effectivePeriod(t) === "yes" && ((t.kind === "personal" && (t.industryPayer ?? "yes") === "yes") || (t.kind === "ownership" && t.ownership?.healthCompany === "yes" && t.ownership.personalStake === "yes"))));
+  const personal = e.people.flatMap(p => p.ties.filter(t => money(t) === "yes"));
   const studies = e.people.flatMap(p => p.ties.filter(t => t.kind === "study" && tieLevel(t) === "direct"));
   const c = e.coverage;
   const first = personal.find(t => !dateAssumptionApplies(t)) ?? personal[0];
@@ -248,7 +248,7 @@ function checks(e: GuidelineEntry, result: Result): Check[] {
   if (result.ranStudy === "Yes" && ["nice-pneumonia-early-discharge-2025", "ash-aml-treatment-duration-2026"].includes(e.slug))
     studyReason += " AskRigor counts this role as a study link.";
   if (result.ranStudy === "No") studyReason = "The records checked for the whole panel show no such role. " + studyReason;
-  return [panelCheck(MONEY, result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${checkOutcome(result.withoutIndustry)}.` : ""), [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
+  return [panelCheck(moneyStatement(), result.industry, moneyReason + (result.industry !== result.withoutIndustry ? ` Without the links counted because of undated declarations or unresolved overlap, the first check would answer ${checkOutcome(result.withoutIndustry)}.` : ""), [...(first ? first.refs : [...c.money.refs, ...c.roster.refs]), ...result.counted.flatMap(t => t.refs)]),
     panelCheck(STUDY, result.ranStudy, studyReason, [...studies.flatMap(t => t.refs), ...c.study.refs]),
     ...Object.entries(STATEMENTS).map(([key, statement]) => {
       const c = e.checks[key as keyof typeof CHECKS];
@@ -302,7 +302,7 @@ function benefitGaps(e: GuidelineEntry) {
     `The records checked do not establish ${p.direct === "unknown" && p.indirect === "unknown" ? "direct or indirect benefit" : p.direct === "unknown" ? "direct benefit" : "indirect benefit"} for ${p.name}.`, p.refs));
 }
 function readerEvidence(e: GuidelineEntry) {
-  const rows = memberTies(e).filter(r => r.tie.kind !== "earlier stance");
+  const rows = memberTies(e).filter(r => !isEarlierStance(r.tie));
   const known: Line[] = [];
   const gaps: Line[] = [...sourceGapLines(e), ...benefitGaps(e)];
   if (!e.payers.length && !e.people.some(p => p.chair)) gaps.push(line("The records do not identify the funder or who led the panel.", [...e.coverage.funders.refs, ...e.coverage.roster.refs]));
@@ -474,7 +474,7 @@ export function guidelineView(e: GuidelineEntry, day: string, reopened: boolean 
     [t.undated && "counted because the dates were not published", t.vague && "counted because the declaration does not rule out an overlap"].filter(Boolean).join("; ") + ".", t.refs));
   if (result.step !== result.withoutStep || result.result !== result.withoutResult) assumptionLines.push(line("Without those links: " + (result.withoutStep ? "step " + result.withoutStep : result.withoutResult) + ".", result.counted.flatMap(t => t.refs)));
   const listCheckAssumptions = result.industry !== result.withoutIndustry ? [line("Without those links, the first check would answer " + checkOutcome(result.withoutIndustry) + ".", result.counted.flatMap(t => t.refs))] : [];
-  const earlier = e.people.flatMap(p => p.ties.filter(t => t.kind === "earlier stance" && (METHOD_EXTENSIONS.countSameBodyEarlierEdition || t.earlierStance?.kind !== "earlier edition")).map(t => ({ p, t })));
+  const earlier = e.people.flatMap(p => p.ties.filter(t => isEarlierStance(t)).map(t => ({ p, t })));
   const earlierPeople = [...new Set(earlier.map(({p}) => p))];
   const leaders = earlierPeople.filter(p => p.chair);
   const earlierGroup = decisionGroup(e, p => earlierPeople.includes(p));

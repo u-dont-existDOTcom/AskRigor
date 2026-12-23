@@ -6,7 +6,7 @@ import { MARK, MARK_NOTE } from "../apps/research-mcp/src/atlas/guidelines/deriv
 import type { GuidelineEntry } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, guidelineView, markListNote, MARK_RULE, PAGE_LIST, pathOf } from "../apps/research-mcp/src/atlas/guidelines/view.js";
 
-import { LIST_ABOUT, LIST_TWELVE, REPORTING_YEARS, SCALE_INTRO, SCALE_TITLE, METHOD_NOTE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { listAboutCopy, listTwelveCopy, REPORTING_YEARS, SCALE_INTRO, SCALE_TITLE, METHOD_NOTE } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { GUIDELINE_CSS, guidelineSources, readerSections, recordSections, renderGuideline, renderGuidelineList, scale, stepTitle } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 
 import { ATLAS_CSS } from "../apps/research-mcp/src/atlas/pages.js";

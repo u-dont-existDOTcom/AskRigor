@@ -1,13 +1,14 @@
 // Editorial copy for the pilot. The original recommendation and evidence remain in the entry.
 import type { CHECKS, GuidelineEntry } from "./entry.js";
+import { METHOD_EXTENSIONS } from "./derive.js";
 
 const PANEL = "The panel is the group responsible for developing the recommendation. Two checks cover payments and study roles. The other ten cover how the panel made and explained its decision.";
-const PAYMENT = "A personal payment means a health company paid the member directly. A personal ownership stake in a health company also counts for the first check. It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.";
+const paymentCopy = () => "A personal payment means a health company paid the member directly. " + (METHOD_EXTENSIONS.ownershipFirstCheck ? "A personal ownership stake in a health company also counts for the first check. " : "") + "It can include a fee, meals or travel. Money paid only to the member’s workplace does not count as a personal payment in this check. Workplace funding can still count as an indirect link on the scale. A missing record does not show that no one was paid.";
 export const REPORTING_YEARS = "The reporting years are the period the guideline maker asked members to disclose, not necessarily the three years before publication.";
-export const ABOUT = "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + PAYMENT;
-export const LIST_ABOUT = "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + PAYMENT;
+export const aboutCopy = () => "AskRigor checked how the advice was made. It did not judge whether the advice is right or whether you should follow it. " + PANEL + " " + paymentCopy();
+export const listAboutCopy = () => "Each page looks at one recommendation. AskRigor checks how it was made, without judging the advice or telling you whether to follow it. " + PANEL + " " + paymentCopy();
 export const CHECK_RESULT_NOTE = "True means the records support the statement. Not true means the records contradict it. Can't tell from the records checked means the available evidence was insufficient, whether the published material omitted a detail or AskRigor could not check it. The count is about how the advice was made and what was disclosed, not a ranking of the severity of links.";
-export const LIST_TWELVE = "The first two statements say the panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
+export const listTwelveCopy = () => "The first two statements say the panel was free of personal payments from" + (METHOD_EXTENSIONS.ownershipFirstCheck ? ", or personal ownership stakes in," : "") + " health companies during the years members had to report, and free of members with a role running or funding a study the panel used as direct evidence. " + CHECK_RESULT_NOTE + " The other checks cover who the advice is for, the search for studies, benefits and harms, confidence in the evidence, patients’ priorities, reported payments, voting, funding, outside review and plans to update the advice.";
 export const LINK_NOTE = "A link to a company or study is a reason to look more closely. It does not prove that the advice is wrong or that anyone acted improperly.";
 export const UNKNOWN = "Can't tell from the records checked";
 // One set of words for each of the 12 lines and for the count above them, so the count can never
@@ -46,7 +47,12 @@ export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
   review: "It shows how people outside the panel reviewed the advice and how disagreements were handled.",
   currency: "It gives a plan for keeping the advice up to date.",
 };
-export const MONEY = "The panel was free of personal payments from, or personal ownership stakes in, health companies during the years members had to report.";
+export const moneyStatement = () => "The panel was free of personal payments from" + (METHOD_EXTENSIONS.ownershipFirstCheck ? ", or personal ownership stakes in," : "") + " health companies during the years members had to report.";
+// Default text retained for existing consumers; renderers call the copy functions.
+export const ABOUT = aboutCopy();
+export const LIST_ABOUT = listAboutCopy();
+export const LIST_TWELVE = listTwelveCopy();
+export const MONEY = moneyStatement();
 export const STUDY = "The panel was free of members with a role running or funding a study used as direct evidence for this recommendation.";
 
 // Each sentence is also the complete recommendation summary used on the list.
