@@ -121,7 +121,7 @@ export const readings: Record<string, Record<string, Reading>> = {
     "form-21-264-1": { link: "BMS-Pfizer paid the member for consulting meetings and a presentation.", declaration: "The member declared this link." },
   },
   "bmj-2025-radicular-epidural-injection": {
-    "self-trial": { link: "The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that he ran it.", declaration: "The member declared this link." },
+    "self-trial": { link: "The member helped write a study of steroid injections for a narrowing around the spinal nerves, but the record does not establish that the member ran it.", declaration: "The member declared this link." },
   },
   "esge-2025-colonoscopy-polyp-detection": {
     inputs: { link: "The member led the NordICC bowel screening study, which supplied numbers for the panel’s calculations but did not test computer assistance.", declaration: "The record does not say whether the member declared this study link." },
@@ -130,7 +130,7 @@ export const readings: Record<string, Record<string, Reading>> = {
     study: { link: "The member led work on eFalls, a tool for predicting falls that the panel assessed.", declaration: "The member declared this link." },
   },
   "nice-pneumonia-early-discharge-2025": {
-    partial: { link: "The member helped design a study of leaving hospital early and collected data for it.", declaration: "He declared the link and was excluded from drafting this advice." },
+    partial: { link: "The member helped design a study of leaving hospital early and collected data for it.", declaration: "The member declared the link and was excluded from drafting this advice." },
   },
   "who-sickle-cell-transfusion-2025": {
     "member-oteng-ntim": { link: "The member led a study of preventive blood transfusions that the panel used.", declaration: "The member declared this link." },

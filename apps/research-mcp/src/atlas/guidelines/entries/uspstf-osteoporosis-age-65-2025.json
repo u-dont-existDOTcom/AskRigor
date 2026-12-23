@@ -466,7 +466,7 @@
         {
           "kind": "other",
           "payer": "Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists",
-          "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists him alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify his writing-team role.",
+          "purpose": "The two disclosed chair offices involved development of practice guidelines related to osteoporosis. These are related society offices, not a personal payment or a study role; PubMed lists the member alongside two other named contributors to the 2021 ACOG guideline, but does not expressly identify the member’s writing-team role.",
           "dates": "Committee roles disclosed January 2025; role dates not specified.",
           "inField": "yes",
           "inPeriod": "unknown",
@@ -508,7 +508,7 @@
         }
       ],
       "possibleEarlierRole": {
-        "text": "PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify him as a member of the writing team. USPSTF records its screening recommendation at age 65.",
+        "text": "PubMed lists David Chelmow alongside Catherine T Witkop and JoAnn V Pinkerton on the 2021 ACOG guideline. Its summary describes a writing team including two obstetrics and gynecology specialists, but the official record checked does not expressly identify the member as part of the writing team. USPSTF records its screening recommendation at age 65.",
         "refs": [
           "chelmow",
           "chelmow-acog-2021",

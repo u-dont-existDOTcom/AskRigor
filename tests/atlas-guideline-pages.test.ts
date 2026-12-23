@@ -1636,3 +1636,13 @@ it("states unresolved earlier roles and directions beside the established count 
     }
   }
 });
+
+it("does not infer member gender in AskRigor's own entry text", () => {
+  const gendered = /\b(?:he|his|him|himself|she|her|hers|herself)\b/iu;
+  for (const e of readGuidelines()) for (const p of e.people) {
+    const own = [...p.ties.flatMap(t => [t.purpose, t.countingNote?.text ?? ""]),
+      ...(p.notes ?? []).map(n => n.text), ...(p.memberMatches ?? []).map(n => n.text),
+      p.possibleEarlierRole?.text ?? ""];
+    for (const text of own) expect(text, e.slug + " " + e.people.indexOf(p)).not.toMatch(gendered);
+  }
+});
