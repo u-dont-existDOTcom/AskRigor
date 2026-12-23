@@ -139,9 +139,11 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
     const checked = coverageResultSchema.safeParse(value);
     if (!checked.success) {
       // Name the schema fields, never their submitted values or an arbitrary non-field key.
-      const fields = checked.error.issues.flatMap((issue) => issue.code === "unrecognized_keys"
-        ? issue.keys.map((key) => /^[a-zA-Z_][a-zA-Z_0-9]{0,39}$/u.test(key) ? key : "unrecognized field")
-        : [typeof issue.path[0] === "string" ? issue.path[0] : "entry"]);
+      const fields = checked.error.issues.map((issue) => {
+        if (issue.code === "unrecognized_keys") return "unrecognized field";
+        const field = issue.path[0];
+        return typeof field === "string" && Object.hasOwn(coverageResultSchema.shape, field) ? field : "entry";
+      });
       notes.push(`The search entry at research_coverage.results[${index}] is incomplete or invalid: ${[...new Set(fields)].join(", ")}.`);
       continue;
     }

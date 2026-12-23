@@ -223,7 +223,7 @@ describe("covering the source plan in the final check", () => {
       { research_coverage: { plan, results } }).limits).not.toContain(limit);
   });
 
-  it("names invalid entry keys without including the submitted values", () => {
+  it("names only known invalid entry fields without echoing unknown keys or values", () => {
     const plan = planResearchCoverage([{ coverage: { kind: "historical_route", target: "leaf infusion" } }],
       TARGET, "", SECRET)!;
     const result = check({}, { research_coverage: { plan, results: [
@@ -233,7 +233,9 @@ describe("covering the source plan in the final check", () => {
     const notes = advisoryNotes(result).filter((note) => note.includes("research_coverage.results["));
     expect(notes).toHaveLength(2);
     expect(notes[0]).toContain("task");
-    expect(notes[0]).toContain("task_number");
+    expect(notes[0]).toContain("unrecognized field");
+    expect(notes.join(" ")).not.toContain("task_number");
+    expect(notes.join(" ")).not.toContain("secret_value");
     expect(notes[1]).toContain("unrecognized field");
     expect(notes.join(" ")).not.toContain("not for an error message");
     expect(notes.join(" ")).not.toContain("private field with spaces");
