@@ -75,7 +75,7 @@ DECLARE
     {"findingNumber":3,"state":"unreviewed","shownBy":"automatic_showing","published":{"claim":"independent"}}
   ]';
 BEGIN
-  FOR i IN 0..11 LOOP
+  FOR i IN 0..12 LOOP
     account := encode(sha256(convert_to(gen_random_uuid()::text, 'UTF8')), 'hex');
     id_key := repeat('c', 63) || to_hex(i);
     card := 84220 + i;
@@ -107,7 +107,7 @@ BEGIN
         'saved_at',started,'privacy_reading','pass','card_number',card,'card_sha256',digest,'receipts_checked',3,
         'card_safety_findings','[]'::jsonb,
         'checks','["privacy_screen","receipts"]'::jsonb,'not_checked','["value_judgement"]'::jsonb));
-    IF i > 5 THEN
+    IF i BETWEEN 6 AND 11 THEN
       compared := '{}'::text[];
       expected_holds := ARRAY['safety_review_pending'];
       IF i=10 THEN
@@ -201,7 +201,7 @@ BEGIN
       END IF;
       CONTINUE;
     END IF;
-    IF i > 3 THEN
+    IF i IN (4,5) THEN
       -- A safety claim and missing signed safety positions must both fail closed.
       body := CASE WHEN i=4 THEN jsonb_set(body,'{stamp,card_safety_findings}','[1]'::jsonb)
         ELSE body #- '{stamp,card_safety_findings}' END;
@@ -225,7 +225,7 @@ BEGIN
       version := gen_random_uuid();
       body := body || jsonb_build_object('question','Synthetic comparison '||i||' revision '||revision);
       SELECT * INTO STRICT result FROM append_research_dossier_version(account,id_key,id_key,
-        repeat('a',62)||i||revision,repeat('b',62)||i||revision,body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
+        repeat('a',62)||to_hex(i)||revision,repeat('b',62)||to_hex(i)||revision,body,encode(sha256(convert_to(body::text,'UTF8')),'hex'),
         card,'[]'::jsonb,prior,version,clock_timestamp());
       ASSERT result.outcome='inserted', 'append failed';
       IF revision = 2 THEN
@@ -246,6 +246,18 @@ BEGIN
       END IF;
       ASSERT result.state='shown' AND result.outcome='published', 'dossier was not shown';
       page := result.public_number;
+      IF i=12 AND revision=2 THEN
+        -- Intervene after the new page is shown but before the worker can read it.
+        ASSERT EXISTS (SELECT 1 FROM atlas_publications WHERE card_number=card AND finding_number=1
+          AND state='withdrawn' AND dossier_withdrawal_marker IS NOT NULL), 'missing pre-readback marker';
+        SELECT * INTO STRICT result FROM decide_research_dossier_publication(page,revision,'hold',NULL,
+          '{}','read','{}',NULL,'{}',clock_timestamp());
+        ASSERT result.state='held' AND NOT EXISTS (SELECT 1 FROM atlas_publications
+          WHERE card_number=card AND dossier_withdrawal_marker IS NOT NULL), 'MODERATION_LEFT_RECOVERY_MARKER';
+        SELECT * INTO STRICT result FROM decide_research_dossier_publication(page,revision,'show',NULL,
+          '{}','read','{}',NULL,'{}',clock_timestamp());
+        ASSERT result.state='shown', 'review did not restore the dossier';
+      END IF;
       UPDATE dossier_publication_jobs SET due_at='-infinity' WHERE version_id=version;
       ticket := gen_random_uuid();
       SELECT * INTO STRICT job FROM claim_dossier_publication_job(ticket);
@@ -254,9 +266,17 @@ BEGIN
       PERFORM 1 FROM publish_verified_dossier_findings(version,ticket,revision,card,digest,drafts,clock_timestamp());
       ASSERT (SELECT cardinality(paired_publications)=2 FROM dossier_publication_jobs WHERE version_id=version),
         'independent publication adopted';
-      ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
-        'verified correction did not restore its finding';
+      IF i=12 AND revision=2 THEN
+        ASSERT (SELECT count(*)=2 FROM atlas_publications WHERE card_number=card AND state='withdrawn'),
+          'SHOW_REVIVED_MODERATED_PAIR';
+        ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=3),
+          'dossier hold withdrew independent finding';
+      ELSE
+        ASSERT (SELECT state='unreviewed' FROM atlas_publications WHERE card_number=card AND finding_number=1),
+          'verified correction did not restore its finding';
+      END IF;
     END LOOP;
+    IF i=12 THEN CONTINUE; END IF;
     ASSERT (SELECT state='withdrawn' FROM atlas_publications WHERE card_number=card AND finding_number=2),
       'independent moderation was overridden';
     IF i=0 THEN

@@ -113,16 +113,25 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = __SCHEMA__, 
 AS $function$
 DECLARE
   numbers text[];
+  pair uuid;
   marker uuid;
 BEGIN
   IF TG_TABLE_NAME = 'dossier_publication_jobs' THEN
     numbers := OLD.paired_publications;
+    pair := OLD.pair_token;
     IF TG_OP = 'UPDATE' AND NOT OLD.retired THEN marker := OLD.pair_token; END IF;
   ELSE
-    SELECT j.paired_publications, CASE WHEN NEW.state = 'superseded' AND NOT j.retired THEN j.pair_token END
-      INTO numbers, marker FROM dossier_publication_jobs j WHERE j.version_id = OLD.version_id FOR UPDATE;
+    SELECT j.paired_publications, j.pair_token, CASE WHEN NEW.state = 'superseded' AND NOT j.retired THEN j.pair_token END
+      INTO numbers, pair, marker FROM dossier_publication_jobs j WHERE j.version_id = OLD.version_id FOR UPDATE;
   END IF;
   IF coalesce(cardinality(numbers), 0) = 0 THEN RETURN NULL; END IF;
+  -- During correction the findings can already be withdrawn before readback.
+  -- Cancel only this pair's recovery, preserving the original withdrawal and any independent decisions.
+  IF marker IS NULL THEN
+    UPDATE atlas_publications p SET dossier_withdrawal_marker = NULL
+     WHERE p.publication_number = ANY(numbers) AND p.state = 'withdrawn'
+       AND p.dossier_withdrawal_marker = pair;
+  END IF;
   UPDATE atlas_publications p
      SET state = 'withdrawn', withdrawn_because = 'card_replaced', owner_reason = NULL,
          state_changed_at = greatest(clock_timestamp(), p.state_changed_at),
