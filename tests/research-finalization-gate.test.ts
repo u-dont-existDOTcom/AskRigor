@@ -4724,12 +4724,23 @@ describe("funding declarations at the final check", () => {
     }
   });
 
-  it.each([[source], [[null]], [["10.1000/not-cited"]]])("omits direction-dependent statements for unusable against_interest %j", (given) => {
+  it.each([[source], [[null]], [["10.1000/not-cited"]]])("keeps the caution for unusable against_interest %j", (given) => {
     const checked = fundingPanel(["interested_party"], { against_interest: given });
     expect(checked.status).toBe("ready_with_limits");
     expect(checked.next_steps).toEqual([]);
     expect(checked.limits).toContain("The direction of the result for the invented option could not be read from the declaration.");
-    expect(checked.limits.join(" ")).not.toMatch(/All the cited studies|No study cited for|No trial count backed by/u);
+    expect(checked.limits.join(" ")).toContain(noIndependent);
+    expect(checked.limits.join(" ")).toContain("All the cited studies were by parties who gain from the result.");
+    expect(checked.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
+  });
+
+  it("keeps the independence and trial-count limits when an unchecked cited study is named against interest", () => {
+    const checked = fundingPanel(["interested_party", "not_checked"], { against_interest: [second] });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual([]);
+    expect(checked.limits).toContain("The direction of the result for the invented option could not be read from the declaration.");
+    expect(checked.limits.join(" ")).toContain(noIndependent);
+    expect(checked.limits).toContain("No trial count backed by a matching registry search receipt was reported for the invented option.");
   });
 
   it("keeps the funding assessment but omits an unreadable trial count", () => {

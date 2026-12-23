@@ -175,9 +175,9 @@ export function checkStudyFunding({
     if (!directionReadable) {
       limits.push(`${FUNDING_DIRECTION_UNREADABLE}${label} could not be read from the declaration.`);
     }
-    const againstIds = new Set(against_interest?.map(normalizeId));
     // Only a readable declaration takes the card's caution off: an unreadable one removes nothing.
-    if (directionReadable) for (const id of againstIds) againstInterest.add(id);
+    const againstIds = new Set(directionReadable ? against_interest.map(normalizeId) : []);
+    for (const id of againstIds) againstInterest.add(id);
     const statuses = statusesFor(sources);
     const noStakeFound = statuses.includes("no_stake_found");
     if (!noStakeFound && statuses.includes("not_checked")) {
@@ -186,7 +186,7 @@ export function checkStudyFunding({
     if (!noStakeFound && statuses.includes("paper_doesnt_say")) {
       limits.push(`Some of the papers behind ${label} didn't say who paid.`);
     }
-    const assessSupport = !noStakeFound && directionReadable && againstIds.size === 0;
+    const assessSupport = !noStakeFound && againstIds.size === 0;
     const hasInterested = statuses.includes("interested_party");
     if (assessSupport) {
       const report = [`${NO_INDEPENDENT_STUDY}${label} was shown to be independent.`];

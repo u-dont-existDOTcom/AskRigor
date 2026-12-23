@@ -17,6 +17,10 @@ describe("declared direction of study funding", () => {
       const result = check([source("a", "interested_party"), source("b", status)], ["b"]);
       expect(result.hasAgainstInterest(["b"])).toBe(false);
       expect(result.limits.join(" ")).toContain("direction of the result");
+      if (status !== "no_stake_found") {
+        expect(result.limits.join(" ")).toContain("No study cited for synthetic recommendation was shown to be independent.");
+        expect(result.limits).toContain("No trial count backed by a matching registry search receipt was reported for synthetic recommendation.");
+      }
     });
   it.each(["interested_party", "lesser_tie"] as const)("recognizes a declared %s result against interest", status => {
     const result = check([source("a", status)], ["a"]);
@@ -32,6 +36,7 @@ it("keeps unreadable direction and trial count as panel-only limits, not AI note
   expect(result.notes).toEqual([]);
   expect(result.limits).toEqual([
     "The direction of the result for synthetic recommendation could not be read from the declaration.",
+    "No study cited for synthetic recommendation was shown to be independent. All the cited studies were by parties who gain from the result. The search found no study shown to be independent.",
     "The trial count supplied for synthetic recommendation could not be verified.",
   ]);
   expect(result.limits.every(isFundingLimit)).toBe(true);
