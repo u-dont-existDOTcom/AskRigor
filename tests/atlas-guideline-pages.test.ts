@@ -1875,7 +1875,7 @@ it("B4: individual forms and summaries are distinguished throughout every entry"
       if(t.provenance==="guideline declaration") {
         const record=p.declarationRead==="yes"?"Individual interest form":"Published summary of interests";
         expect(f.fields![0]!.text).toContain(record);
-        for(const quote of f.quotations??[]) expect(quote.record).toBe(record);
+        for(const quote of f.quotations??[]) expect(quote.record).toBe(record+(quote.text===t.declarationQuote!.text?"":" (member name omitted)"));
       }
     }
   }
