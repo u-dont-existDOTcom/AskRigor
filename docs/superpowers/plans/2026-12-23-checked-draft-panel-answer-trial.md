@@ -57,12 +57,12 @@ Report per-question on/off times and paired differences, successful exact copyin
 
 ## Offline deliberate-break evidence (23 December 2026)
 
-These were three independent, throwaway local mutations, not the live trial. All exited 1 on specific assertions (not a compile error or timeout); the original bytes were restored in a finally block before the next mutation and none of the mutations is committed.
+These three independent, throwaway local mutations were rerun on 23 December 2026 after the account-window gate replaced the old availability predicate, not in the live trial. All exited 1 on specific assertions (not a compile error or timeout); the original bytes were restored in a finally block before the next mutation and none of the mutations is committed.
 
 | Break | Focused test and observed failure |
 |---|---|
 | Accept `javascript:` from the URL parser (remove the host restriction for that scheme) | `final-check-panel.test.ts`, "keeps unsafe and unsupported destinations literal": the href list included two `javascript:alert(1)` links where only the HTTP URL was expected; 1 failed. |
-| Treat a non-development account as development in the availability predicate | `checked-draft-panel-answer.test.ts`, "admits only an affirmative per-call server-side signal for the verified dev ChatGPT route": expected false, received true; 1 failed. |
+| Treat a non-development account as development in the account-window gate | `checked-draft-panel-answer.test.ts`, "admits only an active window for the verified dev ChatGPT route": expected false, received true; 1 failed. |
 | Render and copy `answer_draft` instead of fingerprinted `checked_answer` | `final-check-panel.test.ts`, "C's checked Markdown view": all three cases failed the exact-copy assertion, actual `NOT CHECKED` instead of the original checked bytes. |
 
 Restored and then ran the same focused coverage without mutations; the complete hosted gate will be recorded on the draft at its exact final head.

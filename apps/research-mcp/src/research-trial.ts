@@ -185,6 +185,7 @@ export function ownAiPlanAdditionsTrial(modes: ResearchSwitchModes, window: Rese
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
   const shown = SWITCH_NAMES.filter((name) => name === "sameDepth" ? (modes.sameDepth ?? "off") !== "off"
     : (name !== "geminiFinalCheck" || modes[name] === "trial" ||
+      // switch: checked-draft-panel-answer, gemini-final-check
       (modes.panelAnswer === "trial" && switchHolds(modes[name], true, false))) &&
       (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {

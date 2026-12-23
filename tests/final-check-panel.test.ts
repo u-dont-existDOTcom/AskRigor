@@ -1088,16 +1088,16 @@ describe("evidence explorer switch and text fallback", () => {
     const service = new ResearchContributorAccessService({
       store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 9),
     });
-    for (const subject of ["dev", "other"]) await service.acceptFreeContributor(subject, {
+    for (const subject of ["dev", "dev2", "other"]) await service.acceptFreeContributor(subject, {
       noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
       prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true,
     });
     const account = service.accountKeyForSubject("dev");
-    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", account);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [account, service.accountKeyForSubject("dev2")].join(","));
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", undefined);
     const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
-    const windows = createResearchTrialWindows();
+    const windows = trial?.researchTrialWindows ?? createResearchTrialWindows();
     register({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) =>
       Promise<CallToolResult>) => handlers.set(name, execute) } as unknown as McpServer, {
       mcpSurface: surface, researchAccessRequired: false, researchContributorAccessService: service, findingsLibrary: false,
@@ -1119,6 +1119,23 @@ describe("evidence explorer switch and text fallback", () => {
     }, subject, true);
     return { finish, setPanelWindow, account, judge, fullText, abstract, windows };
   }
+
+  it("uses another app's window for this account only, and not for another development account", async () => {
+    const windows = createResearchTrialWindows();
+    const trial = { signIn: { state: "accepted" as const }, researchTrialWindows: windows };
+    const chat = await connector("/mcp", SECRET, registerTools, trial);
+    const claude = await connector("/mcp/claude", SECRET, registerTools, trial);
+    vi.stubEnv("ASKRIGOR_CHECKED_DRAFT_PANEL_ANSWER", "trial");
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    expect((await claude.setPanelWindow(30, true, "dev2")).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: true } });
+    expect((await chat.finish(input, "dev", true)).structuredContent).not.toHaveProperty("panel_answer");
+    expect((await chat.finish(input, "dev2", true)).structuredContent).toMatchObject({ panel_answer: { state: "checked" } });
+    expect((await claude.setPanelWindow()).structuredContent).toMatchObject({ ok: true, researchTrial: { panelAnswer: true } });
+    expect((await chat.finish(input, "dev", true)).structuredContent).toMatchObject({ panel_answer: { state: "checked" } });
+    expect((await claude.finish(input, "dev", true)).structuredContent).not.toHaveProperty("panel_answer");
+    expect((await claude.setPanelWindow(30, true, "other")).structuredContent).toMatchObject({ ok: false, error: { code: "dev_account_required" } });
+    expect((await chat.finish(input, "other", true)).structuredContent).not.toHaveProperty("panel_answer");
+  });
 
   it("C sends ONE fingerprinted text to the opened answer and exact copy in the signed-in synthetic call", async () => {
     const trial = { signIn: { state: "accepted" as const } };

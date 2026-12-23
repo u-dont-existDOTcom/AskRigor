@@ -3295,6 +3295,7 @@ function defineResearchOperations(
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const panelTrialEnabled = checkedDraftPanelAnswerEnabled({
         surface: options.mcpSurface, lean: options.leanCatalog, signIn: options.signIn,
+        // switch: checked-draft-panel-answer
         developmentAccount: devResearcher, inTrial: devResearcher && researcher !== undefined &&
           (options.researchTrialWindows ?? researchTrialWindows).window(researcher.accountKey)?.panelAnswer === true,
       }, extra);
