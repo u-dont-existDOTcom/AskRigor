@@ -8,7 +8,22 @@ const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new
 const sentence = (text: string) => /[.!?]$/u.test(text) ? text : text + ".";
 const count = (n: number, singular: string, plural = singular + "s") => n + " " + (n === 1 ? singular : plural);
 const list = (values: string[]) => new Intl.ListFormat("en", {type: "conjunction"}).format([...new Set(values)]);
-export const readerTitle = (e: GuidelineEntry) => e.title;
+// Scope first-use expansions to a reader surface; no source quotation or
+// record field is changed. Maker-specific strength meanings live in readerContext.
+export function readerWords(e:GuidelineEntry) {
+  const seen=new Set<string>(), terms=e.readerTerms??{};
+  const tokens=Object.keys(terms).sort((a,b)=>b.length-a.length);
+  const pattern=tokens.length?new RegExp("(?<![\\p{L}\\p{N}])(?:"+tokens.map(escapeRegex).join("|")+")(?![\\p{L}\\p{N}])","gu"):undefined;
+  return (text:string)=>!pattern?text:text.replace(pattern,(token:string,offset:number,original:string)=>{
+    if(seen.has(token))return token;
+    seen.add(token);
+    const meaning=terms[token]!;
+    // The original may already put the explanation immediately before or after the token.
+    if(original.slice(0,offset).toLowerCase().endsWith((meaning+" (").toLowerCase())||original.slice(offset+token.length).toLowerCase().startsWith((" ("+meaning+")").toLowerCase()))return token;
+    return token+" ("+meaning+")";
+  });
+}
+export const readerTitle = (e: GuidelineEntry) => readerWords(e)(e.title);
 
 type ReaderView = ReturnType<typeof guidelineView>;
 type LinkRow = { p: Member; t: Tie };

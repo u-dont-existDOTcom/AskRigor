@@ -7177,5 +7177,12 @@
         "reader-strength"
       ]
     }
+  },
+  "readerTerms": {
+    "ASH": "American Society of Hematology",
+    "COVID-19": "coronavirus disease",
+    "IMPACT": "trial of blood thinning in critically ill patients",
+    "VTE": "blood clot in a vein",
+    "TTP": "thrombotic thrombocytopenic purpura"
   }
 }

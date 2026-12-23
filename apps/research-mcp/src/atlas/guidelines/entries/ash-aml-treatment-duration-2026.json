@@ -11132,5 +11132,11 @@
         "reader-strength"
       ]
     }
+  },
+  "readerTerms": {
+    "ASH": "American Society of Hematology",
+    "AML": "acute myeloid leukemia",
+    "HMA": "hypomethylating drug",
+    "LDAC": "low-dose cytarabine"
   }
 }

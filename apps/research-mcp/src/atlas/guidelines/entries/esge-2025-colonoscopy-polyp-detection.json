@@ -1608,5 +1608,11 @@
         "reader-strength"
       ]
     }
+  },
+  "readerTerms": {
+    "ESGE": "European Society of Gastrointestinal Endoscopy",
+    "BMJ": "medical journal",
+    "CADe": "computer-aided detection",
+    "AI": "artificial intelligence"
   }
 }

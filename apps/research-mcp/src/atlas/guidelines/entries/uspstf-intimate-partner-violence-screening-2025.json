@@ -903,5 +903,10 @@
         "reader-strength"
       ]
     }
+  },
+  "readerTerms": {
+    "USPSTF": "US Preventive Services Task Force",
+    "AHRQ": "Agency for Healthcare Research and Quality",
+    "CMS": "US government payment register"
   }
 }

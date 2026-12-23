@@ -639,5 +639,10 @@
         "reader-strength"
       ]
     }
+  },
+  "readerTerms": {
+    "BMJ": "medical journal",
+    "MAGIC": "nonprofit research programme",
+    "CADe": "computer-aided detection"
   }
 }

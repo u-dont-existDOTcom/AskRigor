@@ -3,7 +3,7 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { anonymousText, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
+import { anonymousText, readerWords, readerTitle, readerListRow, READER_LIST_INTRO, READER_LIST_SCALE, readerSummary, readerRecommendation, readerChecked, readerDocumentRows, readerDeclarationRead, readerRegisterCoverage, readerFacts, readerPanelFacts, readerTable, readerTally, readerGaps, readerShortGaps, readerMeaning, readerScaleIntro, readerDefinitions, readerParticipationRule, readerChecks, readerCheckReason, readerLinkReasons, READER_CHECKS_INTRO } from "./guidelines/reader-first.js";
 import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
 import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy, REPORTING_YEARS, timingRuleCopy, ownershipRuleCopy, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN, methodNote } from "./guidelines/reader-copy.js";
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
@@ -137,26 +137,28 @@ ${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.t
   ];
 }
 const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousText(e,l.text)});
-function visibleFacts(e: GuidelineEntry, v: View) {
+function visibleFacts(e: GuidelineEntry, v: View, words:(text:string)=>string) {
   const table=readerTable(e,v.step), tally=readerTally(e);
-  return html`<ul>${tally.lines.map(l=>visibleItem(e,l))}</ul><p>${REPORTING_YEARS.replace("the guideline maker",e.issuer)}</p><p>${v.reportingPeriod.text}${guidelineSources(e,v.reportingPeriod.refs)}</p>
-${table.length?html`<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; other named records (count)</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${r.kind}</td><td>${r.source}; ${r.timing}</td><td>${anonymousText(e,r.companyText)}</td><td>${r.outcome.sentence}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>`:html`<p>No recorded member links to group.</p>`}
+  return html`<ul>${tally.lines.map(l=>visibleItem(e,{...l,text:words(l.text)}))}</ul><p>${words(REPORTING_YEARS.replace("the guideline maker",e.issuer))}</p><p>${words(v.reportingPeriod.text)}${guidelineSources(e,v.reportingPeriod.refs)}</p>
+${table.length?html`<table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Related-product companies; other named records (count)</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}; ${r.timing}</td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>A member can appear in more than one row. The tally counts each member once.</p>`:html`<p>No recorded member links to group.</p>`}
 `;
 }
 export function readerFirstSections(e: GuidelineEntry, v: View) {
   const meaning=readerMeaning(e,v);
-  const paragraph=(l:Line)=>html`<p>${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}</p>`;
+  const words=readerWords(e);words(e.title);
+  const displayItem=(l:Line)=>visibleItem(e,{...l,text:words(l.text)});
+  const paragraph=(l:Line)=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`;
   return [
     { title:"In short", body:html`${readerSummary(e,v).map(paragraph)}` },
     { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
 ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
     { title:"What the guideline says", body:html`${readerRecommendation(e,v).map(paragraph)}` },
-    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<ul>${readerChecked(e).map(l=>visibleItem(e,l))}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
-    { title:"What the records show", body:visibleFacts(e,v) },
-    { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(l=>visibleItem(e,l))}</ul>` },
-    { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<h3>${g.heading}</h3><p>${g.lines.map((l,i)=>html`${i?"; ":""}${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}`)}</p>`)}` },
-    { title:"What would change the result", body:html`<ul>${meaning.steps.map(l=>visibleItem(e,l))}</ul><details><summary>How the step is worked out</summary><p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}</details>` },
-    { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome=== "Can't tell from the records checked"?"Can't tell":c.outcome}</strong> — ${c.statement} ${readerCheckReason(e,v,i).map(l=>html`${anonymousText(e,l.text)}${guidelineSources(e,l.refs)}`)}</li>`)}</ol>${mark(v)}` },
+    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
+    { title:"What the records show", body:visibleFacts(e,v,words) },
+    { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(displayItem)}</ul>` },
+    { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<h3>${g.heading}</h3><p>${g.lines.map((l,i)=>html`${i?"; ":""}${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}`)}</p>`)}` },
+    { title:"What would change the result", body:html`<ul>${meaning.steps.map(displayItem)}</ul><details><summary>How the step is worked out</summary><p>${readerScaleIntro}</p>${scale(v.step||undefined)}${readerDefinitions.map(t=>html`<p>${t}</p>`)}</details>` },
+    { title:"The 12 checks", body:html`<p>${READER_CHECKS_INTRO(e)}</p><ol class="guideline-checks">${v.checks.map((c,i)=>html`<li><strong>${c.outcome=== "Can't tell from the records checked"?"Can't tell":c.outcome}</strong> — ${words(c.statement)} ${readerCheckReason(e,v,i).map(l=>html`${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}`)}</li>`)}</ol>${mark(v)}` },
   ];
 }
 export function moreDetail(e: GuidelineEntry,v: View) {
@@ -170,9 +172,9 @@ export function readerListIntro() {
   return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
-  const row=readerListRow(e,v);
-  return html`<article><h2>${row.title}</h2><p class="guideline-list-maker">${row.maker} · ${row.year}</p><p class="guideline-list-advice">${row.advice}</p>
-<p>${row.summary[0]!.text}</p><p><strong>Result:</strong> ${row.result}</p>${row.gaps?html`<p>Gaps: ${row.gaps}.</p>`:""}<p>Checked ${row.checked}. <a href="${href}">Full page</a></p></article>`;
+  const row=readerListRow(e,v), words=readerWords(e);
+  return html`<article><h2>${words(row.title)}</h2><p class="guideline-list-maker">${words(row.maker)} · ${row.year}</p><p class="guideline-list-advice">${words(row.advice)}</p>
+<p>${words(row.summary[0]!.text)}</p><p><strong>Result:</strong> ${row.result}</p>${row.gaps?html`<p>Gaps: ${words(row.gaps)}.</p>`:""}<p>Checked ${row.checked}. <a href="${href}">Full page</a></p></article>`;
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[]) {
   const markNotice=markExplanation(views);

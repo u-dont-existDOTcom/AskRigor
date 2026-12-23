@@ -128,10 +128,11 @@ function visibleText(markup:string):string {
   }
   return text.split("\n").map(l=>l.replace(/\s+/gu," ").trim()).filter(Boolean).join("\n");
 }
+const unexpand=(e:ReturnType<typeof readGuidelines>[number],text:string)=>Object.entries(e.readerTerms??{}).reduce((s,[term,meaning])=>s.replaceAll(term+" ("+meaning+")",term),text);
 const wordCount=(s:string)=>(s.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)??[]).length;
 it("G: mandatory reader content stays visible, with one reason for each check and no long repeated sentence",()=>{
   for(const e of readGuidelines()){
-    const v=guidelineView(e,e.checked), preview=renderMarkdown(e), visible=visibleText(preview);
+    const v=guidelineView(e,e.checked), preview=renderMarkdown(e), visible=unexpand(e,visibleText(preview));
     for(const label of ["In short","Why this result","What the records show","What could not be checked","What would change the result","The 12 checks"])expect(visible).toContain(label);
     expect(visible).toContain(readerSummary(e,v)[1]!.text);
     for(const g of readerShortGaps(e)){
@@ -165,7 +166,7 @@ it("list: scale and rows expose the facts, all method explanations stay folded",
   expect(preview).toContain("How these results are worked out");
   for(const e of entries){
     const row=readerListRow(e,guidelineView(e,e.checked));
-    for(const t of [row.title,row.maker,row.year,row.advice,row.summary[0]!.text,row.result,row.gaps,row.checked])expect(before).toContain(t);
+    for(const t of [row.title,row.maker,row.year,row.advice,row.summary[0]!.text,row.result,row.gaps,row.checked])expect(unexpand(e,visibleText(readerListArticle(e,guidelineView(e,e.checked),e.slug+".md").value))).toContain(unexpand(e,t));
   }
   expect(renderGuidelineList(entries,new URLSearchParams(),entries[0]!.checked,new Set())).toContain("How these results are worked out");
 });
@@ -240,6 +241,26 @@ it("small 5: list and detail use the same day-month-year date format",()=>{
     for(const text of [detail,listRow]){
       expect(text).toContain("Checked "+row.checked+".");
       expect(text).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4}\b/u);
+    }
+  }
+});
+
+it("small 6: each uppercase term is stored and explained on first use, or is a recorded company/product name",()=>{
+  for(const e of readGuidelines()){
+    expect(Object.keys(e.readerTerms??{}).length).toBeGreaterThan(0);
+    expect(e.readerContext?.strengthMeaning.text).toBeTruthy();
+    const v=guidelineView(e,e.checked);
+    for(const visible of [visibleText(renderMarkdown(e)),visibleText(readerListArticle(e,v,e.slug+".md").value)]){
+      const named=e.people.flatMap(p=>p.ties.flatMap(t=>[t.payer,...(t.companyProductChecks??[]).map(c=>c.company)])).join(" ");
+      for(const m of visible.matchAll(/\b[A-Z][A-Z0-9]{2,}(?:-\d+)?\b/gu)){
+        const token=m[0]!;
+        expect(Object.hasOwn(e.readerTerms??{},token)||named.toUpperCase().includes(token),e.slug+" "+token).toBe(true);
+      }
+      for(const [term,meaning] of Object.entries(e.readerTerms??{})){
+        const match=new RegExp("(?<![\\p{L}\\p{N}])"+term.replace(/[.*+?^$${}()|[\]\\]/gu,"\\$&")+"(?![\\p{L}\\p{N}])","u").exec(visible);
+        if(!match)continue;
+        expect(visible.slice(match.index+term.length).startsWith(" ("+meaning+")")||visible.slice(0,match.index).toLowerCase().endsWith((meaning+" (").toLowerCase()),e.slug+" "+term+" first use").toBe(true);
+      }
     }
   }
 });

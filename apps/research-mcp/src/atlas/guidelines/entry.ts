@@ -102,6 +102,7 @@ export const guidelineSchema = z.object({
   slug, title: text, issuer: text, topic: text, country: text, edition: text, publicationDate: day,
   language: text, url, lastSearch: text, wording: text.nullable(), translation: z.object({ text, by: text }).nullable(),
   population: text, strength: text, certainty: text, recommendationRefs: refs,
+  readerTerms: z.record(text,text).optional(),
   readerContext: z.object({ maker: z.object({ text, refs: cited }), advice: z.object({ text, refs: cited }), strengthMeaning: z.object({ text, refs: cited }) }).optional(),
   sources: z.record(text, z.object({
     url, page: text, date: day, quote: text.nullable(),

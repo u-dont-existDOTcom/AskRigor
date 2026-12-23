@@ -986,5 +986,12 @@
         "strength"
       ]
     }
+  },
+  "readerTerms": {
+    "WHO": "World Health Organization",
+    "HRP": "Human Reproduction Programme",
+    "UNDP": "United Nations Development Programme",
+    "UNFPA": "United Nations Population Fund",
+    "UNICEF": "United Nations Children’s Fund"
   }
 }

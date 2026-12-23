@@ -1175,5 +1175,8 @@
         "reader-strength"
       ]
     }
+  },
+  "readerTerms": {
+    "NICE": "National Institute for Health and Care Excellence"
   }
 }
