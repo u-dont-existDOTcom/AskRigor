@@ -153,6 +153,11 @@ export class DurableCreditFixture {
   async inboxAttention(now:number){return this.withFixtureRole("owner",async c=>(await c.query("SELECT * FROM credit_fixture.inbox_attention($1)",[now])).rows);}
   async inboxReviewItems(){return this.withFixtureRole("stripeReview",async c=>(await c.query("SELECT * FROM credit_fixture.inbox_review_items()")).rows);}
   async requeueInbox(event:string,now:number){return this.withFixtureRole("stripeReview",async c=>(await c.query("SELECT credit_fixture.requeue_inbox($1,$2) AS result",[event,now])).rows[0].result as string);}
+  // Test-only inspection of the actual stored rows, not a filtered projection.
+  async inboxStoredRows(event:string){return this.tx(async c=>({
+    inbox:(await c.query("SELECT * FROM processor_inbox WHERE event=$1",[event])).rows,
+    audit:(await c.query("SELECT * FROM processor_inbox_audit WHERE event=$1",[event])).rows
+  }));}
   async inboxAudit(event:string){return this.tx(async c=>(await c.query("SELECT generation,transition,reason,actor FROM processor_inbox_audit WHERE event=$1 ORDER BY at_tick,generation",[event])).rows);}
   checkoutRuntime():SandboxCreditCheckout{
     return {mode:"sandbox",start:async(account,request,offer)=>this.withFixtureRole("stripeCheckout",async c=>(await c.query("SELECT credit_fixture.start_checkout($1,$2,$3,$4,$5,$6) AS result",[account,request,offer.id,offer.amountMinor,offer.currency,offer.units])).rows[0].result),

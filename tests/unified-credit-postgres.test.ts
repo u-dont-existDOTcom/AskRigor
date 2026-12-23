@@ -86,6 +86,14 @@ describe("official Stripe SDK offline notification boundary",()=>{
     expect(await reconcile({...evt,header:evt.header+",v1="+ "0".repeat(64)})).toBe("accepted");
     expect([reads,writes]).toEqual([1,1]);
   });
+  it("refuses an otherwise valid synthetic notification signed with an empty secret",async()=>{
+    const {raw}=stripeEvent("evt_empty_secret","pi_empty_secret");
+    const mac=createHmac("sha256","").update(stripeNow+"."+raw.toString()).digest("hex");
+    let reads=0,writes=0;
+    await expect(reconcileStripeFixture({raw,header:"t="+stripeNow+",v1="+mac},"",stripeNow,
+      async()=>{reads++;return stripeSnapshot("pi_empty_secret");},async()=>{writes++;return "accepted";})).rejects.toThrow();
+    expect([reads,writes]).toEqual([0,0]);
+  });
   it("does not trust the signed payload as the current payment or accept incomplete canonical receipts",async()=>{
     const evt=stripeEvent("evt_current","pi_current");
     let values:unknown[]=[];
@@ -354,6 +362,11 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     let tick=stripeNow,lookups=0;
     const run=(f:()=>Promise<Snapshot>)=>processStripeInboxOnce(db,async()=>{lookups++;return f();},()=>tick);
     expect(await run(async()=>{throw Error("sensitive provider detail");})).toBe("retry");
+    const stored=await db.inboxStoredRows("evt_inbox");
+    expect(stored.inbox).toHaveLength(1);
+    expect(stored.inbox[0]).toMatchObject({state:"retry",reason:"lookup_unavailable"});
+    expect(stored.audit).toEqual(expect.arrayContaining([expect.objectContaining({transition:"retry",reason:"lookup_unavailable"})]));
+    expect(JSON.stringify(stored)).not.toContain("sensitive provider detail");
     expect(await run(async()=>stripeSnapshot("pi_inbox"))).toBe("empty");
     expect(lookups).toBe(1);
     tick+=5;
@@ -652,11 +665,14 @@ describe.skipIf(!url || phase !== "initial")("isolated durable credit journal â€
     await expect(db.reserve("unusable","op-u2","unusable-quote",30)).rejects.toThrow();
     expect(await db.poolView("unusable-a")).toEqual({held:0,spent:3});
   });
-  it("simultaneous abandon and settlement serialize; late unusable result never charges",async()=>{
+  it("simultaneous abandon and usable settlement have only the two serial outcomes",async()=>{
     await setup("late");
     await db.reserve("late","op-l","late-quote",30); await db.dispatch("late","op-l");
-    await Promise.all([db.abandon("late","op-l"),db.finish("late","op-l",false,{"late-a":3,"late-b":4})]);
-    expect(await db.balance("late")).toBe(100);
+    await Promise.all([db.abandon("late","op-l"),db.finish("late","op-l",true,{"late-a":3,"late-b":4})]);
+    // Settlement first: debit 30 and no abandon entry; abandonment first: no debit.
+    const abandoned=await db.journalCount("late","abandon");
+    expect([0,1]).toContain(abandoned);
+    expect(await db.balance("late")).toBe(abandoned===1?100:70);
     expect(await db.poolView("late-b")).toEqual({held:0,spent:4});
     expect(await db.journalCount("late","settle")).toBe(1);
   });
