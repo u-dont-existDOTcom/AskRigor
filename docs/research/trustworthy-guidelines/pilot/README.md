@@ -26,7 +26,7 @@ Of the 12 checks, the published record shows that 8 are true and 2 are not true.
 
 **Step 2 · Direct link involving a panel member**
 
-This could be step 1 if any of the 3 personal payment records for the co-chair established a direct link (the records leave relevance to this advice unknown).
+This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).
 
 ## [Using a computer to help find polyps during routine colonoscopy](<bmj-2025-colonoscopy-polyp-detection.md>)
 
@@ -44,7 +44,7 @@ Of the 12 checks, the published record shows that 6 are true. For 6, AskRigor ca
 
 **Step 3 · Indirect link to the recommendation**
 
-This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payments fall within the reporting years unknown).
+This could be step 1 if the funder were found to benefit directly (the records do not establish this); or step 2 if the personal payment record for one panel member established a direct link (the records leave relevance to this advice and whether the payment falls within the reporting years unknown).
 
 ## [Using a computer to help find polyps during screening and follow-up checks](<esge-2025-colonoscopy-polyp-detection.md>)
 
@@ -54,7 +54,7 @@ Of the 12 checks, the published record shows that 5 are true. For 7, AskRigor ca
 
 **Step 3 · Indirect link to the recommendation**
 
-This could be step 2 if any of the personal payment records for 3 panel members established a direct link (the records leave relevance to this advice and whether the payments fall within the reporting years unknown).
+This could be step 2 if any of the personal payment records for 3 panel members established a direct link (for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years; for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years).
 
 ## [Tools for predicting who is likely to fall](<nice-falls-risk-prediction-2025.md>)
 
@@ -108,7 +108,7 @@ Of the 12 checks, the published record shows that 7 are true and 2 are not true.
 
 **Step 2 · Direct link involving a panel member**
 
-This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payments fall within the reporting years, and whether the payer was a health company unknown).
+This could be step 1 if the personal payment record for one panel leader established a direct link (the records leave relevance to this advice, whether the payment falls within the reporting years, and whether the payer was a health company unknown).
 
 ## What would change under different rules?
 

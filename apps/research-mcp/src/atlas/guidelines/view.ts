@@ -141,13 +141,33 @@ function unknownDirectTies(p: Member) {
   return p.ties.filter(t => (t.kind === "study" || t.kind === "personal") && tieLevel(t) === "unknown" &&
     t.inField !== "no" && (t.kind === "study" || (t.inPeriod !== "no" && t.industryPayer !== "no")));
 }
-function unknownFacts(ties: Tie[]) {
-  const facts = [
-    ties.some(t => t.inField === "unknown") && "relevance to this advice",
-    ties.some(t => t.kind === "personal" && t.inPeriod === "unknown") && "whether the payments fall within the reporting years",
-    ties.some(t => t.kind === "personal" && t.industryPayer === "unknown") && "whether the payer was a health company",
+/** Unknown direct-link facts are grouped by record, not merged across records with different evidence. */
+function unknownFacts(ties: Tie[], includeCount = false) {
+  const groups = new Map<string, { field: boolean; period: boolean; payer: boolean; ties: Tie[] }>();
+  for (const tie of ties) {
+    const field = tie.inField === "unknown";
+    const period = tie.kind === "personal" && tie.inPeriod === "unknown";
+    const payer = tie.kind === "personal" && tie.industryPayer === "unknown";
+    const key = `${field}:${period}:${payer}`;
+    if (!groups.has(key)) groups.set(key, { field, period, payer, ties: [] });
+    groups.get(key)!.ties.push(tie);
+  }
+  const labels = (group: { field: boolean; period: boolean; payer: boolean; ties: Tie[] }) => [
+    group.field && "relevance to this advice",
+    group.period && (group.ties.length === 1 ? "whether the payment falls within the reporting years" : "whether the payments fall within the reporting years"),
+    group.payer && "whether the payer was a health company",
   ].filter(Boolean) as string[];
-  return new Intl.ListFormat("en").format(facts);
+  const listing = new Intl.ListFormat("en");
+  if (groups.size === 1) {
+    const group = [...groups.values()][0]!;
+    return `the records leave ${listing.format(labels(group))} unknown` +
+      (includeCount ? ` for ${ties.length} ${unknownLinkKind(ties)}` : "");
+  }
+  return [...groups.values()].map(group => {
+    const facts = labels(group);
+    return `for ${group.ties.length} of the ${ties.length} ${unknownLinkKind(ties)}, ` +
+      (facts.length === 1 ? "the only unresolved direct-link fact is " : "the unresolved direct-link facts are ") + listing.format(facts);
+  }).join("; ");
 }
 function unknownLinkKind(ties: Tie[]) {
   const kind = ties.every(t => t.kind === "personal") ? "personal payment record"
@@ -182,14 +202,16 @@ function possibleHigherStep(e: GuidelineEntry, day: string, step: number): Line 
     const n = hypothetical(group);
     if (n === 0 || n >= step) continue;
     const ties = group.flatMap(unknownDirectTies);
-    const who = group.length === 1 ? (group[0]!.chair && /co-chair/iu.test(group[0]!.role) ? "the co-chair" : "one " + role) : group.length + " " + role + "s";
+    const leaderCount = e.people.filter(p => p.chair).length;
+    const who = group.length === 1 ? (role === "panel leader" && leaderCount > 1
+      ? `one of the panel’s ${leaderCount} leaders` : "one " + role) : group.length + " " + role + "s";
     const records = ties.length === 1 ? "the " + unknownLinkKind(ties) : group.length === 1
       ? "any of the " + ties.length + " " + unknownLinkKind(ties) : "any of the " + unknownLinkKind(ties);
     const majority = role === "panel member" && n === 1;
     const condition = majority
       ? `enough of the ${unknownLinkKind(ties)} for ${who} established direct links to put more than half of those counted in the decision at a direct link`
       : `${records} for ${who} established a direct link`;
-    clauses.push({ step: n, condition: condition + ` (the records leave ${unknownFacts(ties)} unknown)`,
+    clauses.push({ step: n, condition: condition + ` (${unknownFacts(ties)})`,
       refs: [...group.flatMap(p => p.refs), ...ties.flatMap(t => t.refs)] });
   }
   if (!clauses.length) return;
@@ -224,7 +246,7 @@ export function memberView(e: GuidelineEntry, p: Member) {
     : `Took part in deciding: ${decision}. Took part in the discussion: ${tookPart[p.leftDiscussion]}.`;
   const unknown = p.chair ? unknownDirectTies(p) : [];
   const unresolved = unknown.length && derive(e, e.checked).step > 1
-    ? [line(`The records leave ${unknownFacts(unknown)} unknown for ${unknown.length} ${unknownLinkKind(unknown)}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
+    ? [line(`${unknownFacts(unknown, true).replace(/^./u, c => c.toUpperCase())}; AskRigor has not counted an unconfirmed link as direct when setting the step.`, unknown.flatMap(t => t.refs))] : [];
   return { summary: `${name} — ${p.role} · ${paymentCount}`, lines: [line(participation + ` Counted in the decision for the scale: ${counted}.`, p.refs), line(p.recusal, p.refs), ...(p.notes ?? []).map(n => line(n.text, n.refs)),
     ...(register.length ? [line("The yearly totals include payments for any product. Some may fall outside the reporting period.")] : []),
     ...register, ...unresolved, ...p.ties.flatMap(t => tieLines(e, p, t))] };

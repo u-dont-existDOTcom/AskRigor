@@ -477,7 +477,6 @@ describe("the words and payment lists readers see", () => {
           expect(area).toContain("This could be step " + pair[1]);
         }
         if (entry.slug === "ash-covid-critical-anticoagulation-2025") {
-          expect(area).toContain("3 personal payment records for the co-chair");
           const chair = entry.people.find(p => p.name === "Adam Cuker")!;
           const reason = memberView(entry, chair).lines.find(l => l.text.includes("AskRigor has not counted an unconfirmed link as direct"));
           expect(reason?.text).toContain("relevance to this advice unknown for 3 personal payment records");
@@ -485,6 +484,22 @@ describe("the words and payment lists readers see", () => {
           expect(page).toContain(escapeHtml(reason!.text));
         }
       }
+    }
+  });
+
+  it.each([
+    ["ash-covid-critical-anticoagulation-2025", ["3 personal payment records for one of the panel’s 3 leaders"]],
+    ["esge-2025-colonoscopy-polyp-detection", [
+      "for 2 of the 3 personal payment records, the only unresolved direct-link fact is whether the payments fall within the reporting years",
+      "for 1 of the 3 personal payment records, the unresolved direct-link facts are relevance to this advice and whether the payment falls within the reporting years",
+    ]],
+  ] as const)("describes the exact recorded groups of unknown facts and leaders for %s", (slug, expected) => {
+    const entry = readGuidelines().find(e => e.slug === slug)!;
+    const previews = renderPreviews([entry]);
+    for (const page of [renderGuideline(entry, day, false), renderGuidelineList([entry], new URLSearchParams(), day, new Set()),
+      previews.get(slug + ".md")!, previews.get("README.md")!]) {
+      for (const phrase of expected) expect(page).toContain(escapeHtml(phrase));
+      expect(page).not.toContain("for the co-chair");
     }
   });
 

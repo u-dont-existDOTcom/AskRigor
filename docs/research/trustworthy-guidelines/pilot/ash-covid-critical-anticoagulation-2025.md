@@ -79,7 +79,7 @@ The American Society of Hematology suggests a preventive dose of blood thinner o
 <li><a href="#src-may-form-17">Participant form, PDF p. 259</a></li>
 <li><a href="#src-form-16-274-7">ASH participant declaration, PDF p. 274</a></li>
 <li><a href="#src-may-date-17">Participant form, PDF p. 272</a></li>
-<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details><p><strong>This could be step 1 if any of the 3 personal payment records for the co-chair established a direct link (the records leave relevance to this advice unknown).</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-dated-siegal">Participant form, PDF p. 252</a></li></ul></details><p><strong>This could be step 1 if any of the 3 personal payment records for one of the panel’s 3 leaders established a direct link (the records leave relevance to this advice unknown).</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
 <li><a href="#src-may-roster-2">May 2021 panel roster, PDF p. 1</a></li>
 <li><a href="#src-may-form-2">Participant form, PDF p. 32</a></li>
 <li><a href="#src-form-16-38-7">ASH participant declaration, PDF p. 38</a></li>
