@@ -4543,6 +4543,31 @@ describe("funding declarations at the final check", () => {
     expect(checked.next_step_kinds).toEqual(["declaration"]);
   });
 
+  it("R9 cost: first record/abstract-only check holds without funding, and not_checked avoids that extra round", () => {
+    const record = "10.1000/invented-record";
+    // Explicit undefined overrides the shared fixture's default funding; the runtime sees an omitted declaration.
+    const keys = [{ id: record, status: "lead_only", read_depth: "metadata_only", answer_marker: "Study", funding: undefined },
+      { id: source, status: "lead_only", read_depth: "abstract_only", answer_marker: "Study", funding: undefined }];
+    const { key_sources: _keys, ...base } = request;
+    const input = { ...base, receipts: [sign("pubmed_record", { doi: record }), sign("pubmed_record", { doi: source }),
+      sign("full_text_lead", { doi: record, state: "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" }),
+      sign("full_text_lead", { doi: source, state: "ABSTRACT_ONLY" })] };
+    const missing = finalizeResearchRaw({ ...input, later_inputs: { key_sources: keys } }, options);
+    expect(missing.status).toBe("not_ready");
+    expect(missing.next_steps).toHaveLength(2);
+    expect(missing.next_steps.every(step => step.startsWith("Give key_sources.funding for "))).toBe(true);
+    expect(missing.next_step_kinds).toEqual(["declaration", "declaration"]);
+    const declared = finalizeResearchRaw({ ...input, later_inputs: {
+      key_sources: keys.map(key => ({ ...key, funding: "not_checked" })),
+    } }, options);
+    expect(declared.status).toBe("ready_with_limits");
+    expect(declared.next_steps).toEqual([]);
+    expect(declared.round).toEqual(missing.round);
+    expect(declared.round.number).toBe(1);
+    expect(declared.sources.lead_only).toEqual(keys.map(key => key.id));
+    for (const key of keys) expect(declared.limits.some(limit => limit.startsWith("Who paid wasn't checked for ") && limit.includes(key.id))).toBe(true);
+  });
+
   it.each([1, 2])("does not pass after a partial later funding list drops one of %i key sources", (count) => {
     const other = "10.1000/invented-funding-second";
     const top = [{ ...request.key_sources[0]!, funding: undefined },

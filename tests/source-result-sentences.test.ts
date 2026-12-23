@@ -27,7 +27,7 @@ const { createAskRigorServer } = await import("../apps/research-mcp/src/server.j
 const SECRET = "source-result-sentences-test-secret-0123456789";
 const DOI = "10.5555/invented.partial";
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
-const FUNDING_POINTER = "Declare who paid for key studies; finalize_research gives the funding fields.";
+const FUNDING_POINTER = "Declare who paid for key studies in later_inputs.key_sources (funding: not_checked if unchecked); finalize_research gives the other fields.";
 const entry = (reading: string) => ", and give finalize_research, from its first call, an entry in " +
   "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
   `${reading}, and quote those words as answer_draft has them. The final check holds back an answer that cites this ` +
