@@ -2056,3 +2056,17 @@ it("small 6: the public article route history states how it was fetched and what
   expect(h.text).toContain("Nothing was retried past a refusal.");
   expect(h.text).toContain("not the separate member forms");
 });
+
+
+it("reader result explicitly distinguishes counted assumptions from established participation and overlap",()=>{
+  for(const e of readGuidelines()){
+    const v=guidelineView(e,e.checked), m=readerMeaning(e,v), counted=stepLinks(e,v.step).counted;
+    if(counted.some(row=>row.p.leftDiscussion==="unknown"&&row.p.decided==="unknown"))
+      expect(m.rules.some(l=>l.text.includes("actual participation is not established"))).toBe(true);
+    if(counted.some(row=>row.ties.some(t=>countedByVagueness(t))))
+      expect(m.rules.some(l=>l.text.includes("too vague to rule out a connection"))).toBe(true);
+    if(counted.some(row=>row.ties.some(t=>countedByDate(t))))
+      expect(m.rules.some(l=>l.text.includes("assumes links reported"))).toBe(true);
+    if(v.step===2||v.step===3) expect(m.why.text).toContain("step");
+  }
+});

@@ -189,7 +189,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
     const fields=[
       line("Record: "+basisLabel(p,t)+".",t.refs),
       line("Recorded relationship: "+sentence(anonymousText(e,t.companyProductChecks?.length?t.purpose:t.readerDescription??t.purpose)),t.refs),
-      ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line(t.payer.includes(",")||t.payer.includes(" and ")?"At least one listed company sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
+      ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line(t.payer.includes(",")||t.payer.includes(" and ")?"At least one listed payer is a company that sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
       ...(t.inField==="unknown"?[line(countedByVagueness(t)?"The records are too vague to rule out overlap with this advice.":"The relationship of this link to the advice is not established.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
       line("Timing: "+sentence(t.kind==="employer"?t.dates.replace("dates of payments absent","dates of funding absent"):t.dates),t.refs),
@@ -331,23 +331,26 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const status=statusLines.join(" ");
   const setting=stepLinks(e,v.step);
   const blocks=list(setting.counted.map(m=>String(memberBlockNumber(e,m.p))));
+  const participationAssumed=setting.counted.some(m=>m.p.leftDiscussion==="unknown"&&m.p.decided==="unknown");
+  const timingAssumed=setting.counted.some(m=>m.ties.some(t=>countedByDate(t)));
+  const overlapAssumed=setting.counted.some(m=>m.ties.some(t=>countedByVagueness(t)));
   const rule=v.step===1?(setting.payers.length?"A funder has a qualifying potential gain.":setting.leaders.length?"The step is set by a panel leader's direct link.":"The step is set by a majority of the decision group with direct links."):
-    v.step===2?"At least one member counted as taking part has a direct link.":v.step===3?"At least one member counted as taking part or a funder has an indirect link, with no established direct link among the members counted as taking part.":
-    v.step===4?"All qualifying links belong to members who stayed out of both discussion and decision.":v.step===5?"The complete records establish no qualifying link.":"The available records do not establish enough about the links or panel to assign a step.";
+    v.step===2?"The step counts "+count(setting.counted.length,"member")+" with direct links"+(timingAssumed||overlapAssumed?" under the assumptions below":"")+".":v.step===3?(setting.counted.length?"The step counts "+list(setting.counted.flatMap(m=>m.ties.map(t=>linkKind(t))))+" as indirect links"+(participationAssumed||timingAssumed?" under the assumptions below":"")+".":"The step is set by a funder's indirect link.") :
+    v.step===4?"All qualifying links belong to members who stayed out of both discussion and decision.":v.step===5?"The complete records establish no qualifying link.":"There is not enough information about the links or panel to assign a step.";
   const why=line(rule,v.headline.refs);
-  const basis=blocks?line("The member blocks used for this step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
+  const basis=blocks?line("Numbered member records used for this step: "+blocks+".",setting.counted.flatMap(m=>m.ties.flatMap(t=>t.refs))):undefined;
   const selecting=setting.counted.flatMap(m=>m.ties);
   const rules=[
-    ...(setting.counted.some(m=>m.p.leftDiscussion==="unknown"&&m.p.decided==="unknown")?[line("When there is no record of an individual vote or withdrawal, AskRigor counts a listed member as taking part unless the record establishes otherwise.",setting.counted.flatMap(m=>m.p.refs))]:[]),
-    ...(selecting.some(t=>countedByDate(t))?[line("AskRigor treats undated links reported for this guideline as inside the reporting years, unless a record clears them.",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
-    ...(selecting.some(t=>countedByVagueness(t))?[line("A company founding or set-up link is treated as related if the reported relationship and public records are too vague to rule out overlap.",selecting.filter(t=>countedByVagueness(t)).flatMap(t=>t.refs))]:[]),
+    ...(participationAssumed?[line("AskRigor counts the listed member as taking part when the record does not identify an individual vote or withdrawal; actual participation is not established.",setting.counted.flatMap(m=>m.p.refs))]:[]),
+    ...(timingAssumed?[line("AskRigor assumes links reported for this guideline without dates fall in the years members were asked to report, unless other evidence rules this out.",selecting.filter(t=>countedByDate(t)).flatMap(t=>t.refs))]:[]),
+    ...(overlapAssumed?[line("Under AskRigor’s rule, a reported company founding or set-up role counts as a direct link when the available records are too vague to rule out a connection to the advice; neither the product nor a financial stake is established by that assumption.",selecting.filter(t=>countedByVagueness(t)).flatMap(t=>t.refs))]:[]),
   ];
   const assumptions=v.listAssumptionLines.filter(l=>!l.text.startsWith("Without those links"));
   if(v.step!==v.withoutStep||v.result!==v.withoutResult){
     const rows=v.withoutStep?v.withoutStepBasis:v.withoutUnplaced;
     const names=rows.map(r=>e.people.find(p=>p.name===r.person)).filter((p):p is Member=>!!p);
     const remaining=list(names.map(p=>String(memberBlockNumber(e,p))));
-    assumptions.push(line("Without those links being counted under the stated assumptions, "+(v.withoutStep?"the result would be step "+v.withoutStep:"no step would be assigned")+"; "+(remaining?"the remaining records are in member blocks "+remaining:rows.length?"the remaining result rests on "+list(rows.map(r=>r.payer)):"no remaining qualifying link establishes a less uncertain result")+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
+    assumptions.push(line("Without those links counted under the stated assumptions, "+(v.withoutStep?"the result would be step "+v.withoutStep:"no step would be assigned")+"; "+(remaining?"the remaining records are in member blocks "+remaining:rows.length?"the remaining result rests on "+list(rows.map(r=>r.payer)):"no remaining qualifying link establishes a less uncertain result")+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
   }
   return {status,statusLines,why,basis,rules,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
