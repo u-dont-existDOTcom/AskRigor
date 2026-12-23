@@ -150,6 +150,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
   const paragraph=(l:Line)=>html`<p>${words(anonymousText(e,l.text))}${guidelineSources(e,l.refs)}</p>`;
   return [
     { title:"What the guideline says", body:html`<p>${e.issuer}, ${e.publicationDate.slice(0,4)}.</p>${readerRecommendation(e,v).map(paragraph)}${e.wording?html`<blockquote>${e.wording}</blockquote>${v.gloss?html`<p>${v.gloss}</p>`:""}${guidelineSources(e,e.recommendationRefs)}`:html`<p>${MISSING_WORDING}</p>`}${e.translation?html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`:""}` },
+    { title:"What this page is", body:html`<p>AskRigor checks public records about the people who write health guidelines. This page reports two things about one recommendation: links between its authors and companies, studies or organisations with a stake in it, and how the advice was made (the 12 checks at the end). It does not judge the medical evidence. ${LINK_NOTE}</p><p><a href="/terms/">AskRigor is a product operated by Mayan Roots LLC.</a></p>` },
     { title:"In short", body:html`${readerSummary(e,v).map(paragraph)}<p>The step concerns links, not medical evidence quality.</p>` },
     { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
 ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
@@ -166,7 +167,7 @@ export function moreDetail(e: GuidelineEntry,v: View) {
   return html`<details><summary>More detail</summary>
 ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section>`)}
 <section><h3>The full record</h3>${recordSections(e,v).map(s=>html`<section><h4>${s.title}</h4>${s.body}</section>`)}</section>
-<p>AskRigor is operated by Mayan Roots LLC. Its <a href="/support/">public support page</a> invites voluntary payments to support development; those payments go to the operator. It does not identify all operating funds.</p>
+
 </details>`;
 }
 export function readerListIntro() {
