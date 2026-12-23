@@ -1470,10 +1470,10 @@ it("states the actual timing, ownership and maker voting rules where the results
       const timing = page.indexOf("declared for this guideline without dates");
       expect(timing, e.slug).toBeGreaterThan(-1);
       expect(timing, e.slug).toBeGreaterThan(page.indexOf("How the step is worked out"));
-      expect(page, e.slug).toContain("even a dated register payment remains unplaced when the reporting years are unknown");
+      expect(page, e.slug).toContain("Even a dated register payment cannot be placed if those years are unknown");
       expect(page, e.slug).toContain("Founding, setting up or owning a health company");
-      expect(page, e.slug).toContain("too vague to rule out an overlap");
-      expect(page, e.slug).toContain("even if a personal ownership stake is not established");
+      expect(page, e.slug).toContain("too vague to rule out business related to the advice");
+      expect(page, e.slug).toContain("even if personal ownership is not established");
     }
     for (const p of e.people) {
       if (votingRuleApplies(e,p)) {
@@ -1856,8 +1856,8 @@ it("B4: individual forms and summaries are distinguished throughout every entry"
   for(const e of readGuidelines()){
     const read=readerDeclarationRead(e);
     expect(read.text).toContain(String(e.people.length));
-    if(e.people.every(p=>p.declarationRead==="yes"))expect(read.text).toContain(e.people.length+" members’ forms in full");
-    else if(e.unreadForms==="not obtained")expect(read.text).toContain("did not obtain individual forms");
+    if(e.people.every(p=>p.declarationRead==="yes"))expect(read.text).toContain(e.people.length+" member forms");
+    else if(e.unreadForms==="not obtained")expect(read.text).toContain("obtained no individual forms");
     for(const f of readerFacts(e).filter(f=>f.rows.length)){
       const {p,t}=f.rows[0]!;
       if(t.provenance==="guideline declaration") {
@@ -1904,7 +1904,7 @@ it("B7: each of the five steps has exactly one current, open, or closed line wit
       const row=m.steps[step-1]!;
       if(step===v.step) expect(row.text).toBe("Step "+step+": present result.");
       else if(m.moves.some(r=>r.step===step)) expect(row).toEqual(m.moves.find(r=>r.step===step));
-      else expect(row.text).toMatch(new RegExp("^Step "+step+" is not open on the recorded facts: .+"));
+      else expect(row.text).toMatch(new RegExp("^Step "+step+" is ruled out: .+"));
     }
   }
   const e=readGuidelines().find(e=>e.slug.startsWith("esge-"))!;
@@ -2053,7 +2053,7 @@ it("reader result explicitly distinguishes counted assumptions from established 
       expect(m.rules.some(l=>l.text.includes("relevance to the advice cannot be ruled out"))).toBe(true);
     if(counted.some(row=>row.ties.some(t=>countedByDate(t))))
       expect(m.rules.some(l=>l.text.includes("treats undated declarations"))).toBe(true);
-    if(v.step===2||v.step===3) expect(m.why.text).toContain("step");
+    if(v.step===2||v.step===3) expect(m.why.text.toLowerCase()).toContain("step");
   }
 });
 

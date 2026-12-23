@@ -24,7 +24,7 @@ const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 const DECLARATION_ENTRY_NOTE = "A declaration entry can list several fees, grants or companies; it is not a count of actual payments.";
 export const TOTALS_NOTE = "The totals include listed payments to people and workplaces, including goods and research support. Only amounts given are added, separately for each currency.";
-export const PAGE_LIST = "Guidelines: how the advice was made and who was paid";
+export const PAGE_LIST = "Guidelines: how the advice was made and what connections were recorded";
 export const OVERDUE = "AskRigor’s next check is overdue.";
 export const sourceAccess = { opened: "AskRigor opened the source", "official index": "Listed in an official index",
   "labelled copy": "AskRigor read a copy", "indexed extract": "Found in an index", "not reached": "AskRigor could not open the source" };
@@ -614,7 +614,7 @@ export function markListNote(views: readonly { mark: boolean }[]) {
 export const COMPARISON_NOTE = "This comparison asks what would change if one calculation rule changed, not which recommendation is better. Each row changes one rule at a time. The change columns count recommendations whose final mark or step changes, not changes to each individual check or link. A zero in a change column does not mean there was no workplace funding or that no individual check changed. The last column counts recommendations with no assigned step or an unanswered payment or study-role check under either rule. In the row about other personal interests it also counts recommendations where evidence for those interests is incomplete. The third row therefore includes recommendations with incomplete evidence for other personal interests, even when they have an assigned step and both answers; this is why that row can include all eleven recommendations.";
 export const COMPARISON_COLUMNS = ["Rule changed", "Mark changes", "Step changes", "Mark, step or both change", "Unresolved step or link evidence under either rule"];
 export function markExplanation(views: readonly { mark: boolean }[]) {
-  return views.some(v => v.mark) ? MARK_RULE : markListNote(views);
+  return views.some(v=>v.mark) ? MARK_RULE : views.length ? "In the comparison, a mark means all 12 checks were met, the original advice was readable and step 3, 4 or 5 was assigned. "+markListNote(views) : "";
 }
 export function comparisons(entries: readonly GuidelineEntry[]) {
   return [

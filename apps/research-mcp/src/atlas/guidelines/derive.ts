@@ -104,7 +104,7 @@ const LINK_REASONS = {
   dateForm: ["unknown", "Not placed: the form date is missing, so this record cannot be matched to reporting years."],
   dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
   dateReporting: ["unknown", "Not placed: the reporting years are missing, preventing comparison with this record."],
-  dateLink: ["unknown", "Not placed: a date is reported, but the link date within reporting years is unknown."],
+  dateLink: ["unknown", "Not placed: the reported date leaves the link date within reporting years unknown."],
   healthUnknown: ["unknown", "Not placed: the payer’s health-company status is unknown."],
   noStake: ["indirect", "Indirect: the health-company role carries no personal stake."],
   otherHealthField: ["indirect", "Indirect: the company works in another health field."],
@@ -175,7 +175,7 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number, 
   const suffix = selected ? "; it sets the step" : use === "no-step" ? "; no step is established" :
     use === "outside-decision" ? "; the member neither led nor counted for the decision" : use === "withdrew-both" ? "; the member stayed out of both discussion and decision" : use === "participation-unestablished" ? "; the member’s participation is unestablished" :
     use === "other-link" ? "; it does not set this step" : "";
-  const dateSentence = assumedDate ? "; AskRigor assumes overlap for this undated declaration" : "";
+  const dateSentence = assumedDate ? "; AskRigor counts this undated link within reporting years" : "";
   return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
     money:money(t),sentence:base.slice(0,-1)+dateSentence+suffix+"."};
 }

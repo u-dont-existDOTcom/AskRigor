@@ -1,6 +1,6 @@
 {
   "slug": "nice-pneumonia-early-discharge-2025",
-  "title": "Early discharge to a virtual ward or hospital at home",
+  "title": "Early discharge for pneumonia to a virtual ward or hospital at home",
   "issuer": "National Institute for Health and Care Excellence",
   "topic": "Community-acquired pneumonia",
   "country": "England",
@@ -1191,7 +1191,7 @@
       ]
     },
     "advice": {
-      "text": "The National Institute for Health and Care Excellence says to consider letting adults leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
+      "text": "The National Institute for Health and Care Excellence says to consider letting adults with community-acquired pneumonia leave hospital early for a virtual ward or hospital at home [services that provide hospital care at home] if they are getting better but still need checks or treatment.",
       "refs": [
         "rec",
         "rationale"

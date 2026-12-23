@@ -386,7 +386,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.",
+      "reason": "The archived declaration extract and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel.",
       "refs": [
         "self-trial",
         "less",

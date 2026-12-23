@@ -51,7 +51,7 @@ it("B: document groups and detailed rows count the same documents once",()=>{
   }
 });
 
-import { readerTable, readerTally, readerMeaning, basisLabel } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+import { readerTable, readerTally, readerMeaning, readerMoves, basisLabel } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
 import { isEarlierStance } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 it("C: lettered rows partition links exactly; the tally counts people once",()=>{
   for(const e of readGuidelines()){
@@ -192,9 +192,9 @@ it("small 1: counterfactual names the actual result, never calls removed rows re
     const text=change[0]!.text;
     expect(text).toContain(v.withoutStep?"step "+v.withoutStep:v.withoutResult);
     const removed=table.filter(g=>g.rows.some(({p,t})=>v.stepCounted.some(r=>r.person===p.name&&r.payer===t.payer&&r.purpose===t.purpose&&r.refs.some(id=>t.refs.includes(id))))).map(g=>g.letter);
-    const remaining=text.split(/other unresolved links: |result would rest on /u)[1]?.split(/[;.]/u)[0]??"";
+    const remaining=text.split(/Other unresolved links: |result would rest on /u)[1]?.split(/[;.]/u)[0]??"";
     for(const letter of removed)expect(remaining).not.toMatch(new RegExp("\\b"+letter+"\\b","u"));
-    if(!v.withoutStep)expect(text).toMatch(/step 5 requires|would not establish a step or show that all qualifying links are absent/u);
+    if(!v.withoutStep)expect(text).toMatch(/[Ss]tep 5 requires|would not establish a step or show that all qualifying links are absent/u);
   }
 });
 
@@ -272,8 +272,8 @@ it("small 7: forms read are plain words with the correct member denominator",()=
   for(const e of readGuidelines()){
     const forms=e.people.filter(p=>p.declarationRead==="yes").length;
     const text=readerDeclarationRead(e).text;
-    if(!forms)expect(text).toContain("AskRigor did not obtain individual forms for "+e.people.length+(e.coverage.roster.complete?" member":" identified member"));
-    else if(forms===e.people.length)expect(text).toContain("AskRigor read all "+forms+" members’ forms");
+    if(!forms)expect(text).toContain("AskRigor obtained no individual forms for "+e.people.length+(e.coverage.roster.complete?" member":" identified member"));
+    else if(forms===e.people.length)expect(text).toContain("AskRigor fully read all "+forms+" member forms");
     else expect(text).toContain("AskRigor read "+forms+" of the "+e.people.length+" members’ forms");
     expect(text).not.toMatch(/\b0 of \d+ listed individual/gu);
   }
@@ -471,7 +471,7 @@ it("round 4 item 17: list scale states all three assumptions used by step-settin
     const names=readerAssumptionNames(e,v);
     expect(names).toEqual([...(selected.some(t=>countedByDate(t))?["undated declarations"]:[]),...(selected.some(t=>countedByVagueness(t))?["uncertain company relevance"]:[]),...(possible?["possible participation"]:[])]);
     expect(row.summary[0]!.text.includes("Assumed:")).toBe(names.length>0);
-    for(const name of names)expect(row.summary[0]!.text).toContain(name);
+    for(const name of names)expect(row.summary[0]!.text).toContain(({"undated declarations":"undated declarations count","uncertain company relevance":"possibly related company","possible participation":"members could participate"} as Record<string,string>)[name]!);
   }
 });
 
@@ -479,7 +479,7 @@ import { readerWords, READER_LIST_LINK_TERM } from "../apps/research-mcp/src/atl
 it("review 8: distinguish forms from source documents, explain abbreviations once and enumerate every fixed step-one blocker",()=>{
   for(const e of readGuidelines()){
     const v=guidelineView(e,e.checked), visible=visibleText(renderMarkdown(e));
-    expect(visible).toContain("Counts group documents, not forms.");
+    expect(visible).toContain("One document may contain several forms.");
     expect(visible).toContain("The 12 checks do not determine the step");
     expect(visible).not.toContain("The 12 checks do not determine that step");
     for(const [term,meaning] of Object.entries(e.readerTerms??{})){
@@ -487,7 +487,7 @@ it("review 8: distinguish forms from source documents, explain abbreviations onc
       expect(words(term)).toBe(term);
     }
     if(v.step===1){
-      const lines=readerMeaning(e,v).steps.filter(l=>l.text.includes("is not open"));
+      const lines=readerMeaning(e,v).steps.filter(l=>l.text.includes("is ruled out"));
       if(stepLinks(e,v.step).leaders.length&&stepLinks(e,v.step).majority){
         for(const line of lines)expect(line.text).toMatch(/leader’s direct link.*direct-link majority/u);
       }
@@ -501,10 +501,10 @@ it("closed-fold reader follow-up: assumed timing is not reported as known, and p
     const v=guidelineView(e,e.checked), m=readerMeaning(e,v), page=visibleText(renderMarkdown(e));
     expect(m.why.text).not.toContain("assumed to have taken part");
     for(const row of readerTable(e,v.step)){
-      if(row.outcome.reason==="dateLink")expect(row.outcome.sentence).toContain("a date is reported, but the link date");
+      if(row.outcome.reason==="dateLink")expect(row.outcome.sentence).toContain("the reported date leaves the link date");
       if(row.outcome.reason==="roleRelated"&&row.outcome.assumedDate){
         expect(row.outcome.sentence).not.toContain("falls within reporting years");
-        expect(row.outcome.sentence).toContain("AskRigor assumes overlap for this undated declaration");
+        expect(row.outcome.sentence).toContain("AskRigor counts this undated link within reporting years");
       }
       if(row.rows.every(({t})=>t.kind!=="personal"&&t.kind!=="employer"))
         expect(row.companyText).not.toMatch(/non-company payer|\bpayers?, product unknown/u);
@@ -570,7 +570,7 @@ it("round 4 item 4: health-company payment with unknown product relation remains
 it("round 4 item 5: both reader scales and link-table use the same complete definitions",()=>{
   const entries=readGuidelines(),list=visibleText(renderPreviews(entries).get("README.md")!);
   for(const d of readerLinkDefinitions)expect(list).toContain(d);
-  expect(readerLinkDefinitions[0]).toContain("overlap and a personal stake not ruled out");
+  expect(readerLinkDefinitions[0]).toContain("related business and a personal stake are not ruled out");
   for(const e of entries)if(readerTable(e,derive(e,e.checked).step).length){
     const page=visibleText(renderMarkdown(e));
     for(const d of readerLinkDefinitions)expect(page).toContain(d);
@@ -595,7 +595,7 @@ it("round 4 item 7: the form-access distinction comes from stored facts",()=>{
     const forms=readerFormsRead(e).text;
     if(e.people.some(p=>p.declarationRead==="no")){
       expect(e.unreadForms).toBeTruthy();
-      expect(forms).toContain(e.unreadForms==="not obtained"?"did not obtain":"obtained but did not read");
+      expect(forms).toContain(e.unreadForms==="not obtained"?"obtained no":"obtained but did not read");
     }
     if(e.people.some(p=>p.declarationRead==="none published"))expect(forms).toContain("no individual form published");
     expect(forms).not.toContain("read none");
@@ -712,4 +712,28 @@ it("round 4 item 16: the scope reason stands without its folded quotation",()=>{
   for(const e of readGuidelines())expect(e.checks.scope.reason).not.toMatch(/in the quotation|\[\.\.\.\]|\[…\]/u);
   const e=readGuidelines().find(e=>e.slug==="bmj-2025-radicular-epidural-injection")!;
   expect(e.checks.scope.reason).toContain("This entry covers those injections");
+});
+
+
+it("fresh reader: possible indirect-only move rows are not assumed to record payments",()=>{
+ for(const e of readGuidelines()){
+  const v=guidelineView(e,e.checked);
+  for(const m of readerMoves(e,v)){
+   if(m.text.includes("Clarifying ")){expect(m.text).toContain("these links could count as indirect, not direct");expect(m.text).not.toContain("those payments");}
+  }
+ }
+});
+
+it("fresh reader: specific source-bound wording and comparison mark are consistent with recorded facts",()=>{
+  const entries=readGuidelines();
+  const epi=entries.find(e=>e.slug.includes("radicular-epidural"))!;
+  expect(epi.unreadForms).toBe("not obtained");
+  expect(epi.coverage.study.reason).toContain("archived declaration extract");
+  expect(epi.sources["self-trial"]!.depth).toBe("extract");
+  const pneumonia=entries.find(e=>e.slug.includes("pneumonia"))!;
+  expect(pneumonia.readerContext!.advice.text).toContain("community-acquired pneumonia");
+  expect(pneumonia.sources["rationale"]!.page).toContain("Community-acquired pneumonia");
+  const all=renderPreviews(entries).get("README.md")!;
+  expect(all).toContain("In the comparison, a mark means all 12 checks were met");
+  expect(all).not.toMatch(/<li>[^<]+: <\/li>/u);
 });

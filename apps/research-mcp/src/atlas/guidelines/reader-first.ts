@@ -94,7 +94,8 @@ export function readerDecidingFact(e:GuidelineEntry,v:ReaderView):Line {
     counts[v.step===1||v.step===2?"direct":v.step===3?"indirect":"qualifying"].listed.members:
     v.result==="Link found, not placed"?counts.recorded.listed.members:[];
   const other=memberCount("members with other recorded links",e.people,p=>!shown.includes(p)&&p.ties.some(t=>!isEarlierStance(t)));
-  const withAssumptions=assumptions.length?fact.text+" Assumed: "+list(assumptions)+".":fact.text;
+  const assumptionText:Record<string,string>={"undated declarations":"undated declarations count","uncertain company relevance":"possibly related company","possible participation":"members could participate"};
+  const withAssumptions=assumptions.length?fact.text+" Assumed: "+list(assumptions.map(a=>assumptionText[a]!))+".":fact.text;
   return line(withAssumptions+(other.numerator?" "+count(other.numerator,"other member")+(other.numerator===1?" has":" have")+" recorded links.":""),[...fact.refs,...other.members.flatMap(p=>p.ties.filter(t=>!isEarlierStance(t)).flatMap(t=>t.refs))]);
 }
 function readerDecidingFactBase(e: GuidelineEntry,v:ReaderView): Line {
@@ -137,7 +138,7 @@ export function readerSummary(e: GuidelineEntry,v:ReaderView):Line[] {
   const gaps=e.recordGaps??[];
   const owners=list(gaps.map(g=>gapOwner(e,g.group)));
   return [readerDecidingFact(e,v),line(readerResultSentence(v),v.headline.refs),
-    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The links fix the step; records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
+    line(v.recordsComplete?"The records meet AskRigor’s requirements for completeness.":(readerMoves(e,v).length?"The result is not final because of gaps in ":"The step cannot change on current facts; records remain incomplete: ")+(owners||"the available records")+".",gaps.flatMap(g=>g.refs))];
 }
 // The list reports the same forms sentence and counts stored gap records by owner.
 export function readerListGaps(e:GuidelineEntry) {
@@ -161,7 +162,7 @@ export const READER_LIST_SCALE=[
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
   "No related link found: the records checked show no qualifying link; incomplete records cannot establish step 5.",
 ];
-export const READER_LIST_LINK_TERM="A qualifying link meets the rules below for a direct or indirect link.";
+export const READER_LIST_LINK_TERM="A qualifying link is direct or indirect under the rules below.";
 export const READER_LIST_ASSUMPTIONS=[
   "AskRigor counts links declared without dates within reporting years unless evidence rules them out; dated records need evidence of overlap.",
   "AskRigor counts listed members as able to decide unless the record says otherwise. A member who left the decision still counts unless the record also establishes withdrawal from discussion.",
@@ -256,9 +257,9 @@ export function readerFormsRead(e:GuidelineEntry):Line {
   const unpublished=memberCount("listed members",e.people,p=>p.declarationRead==="none published").numerator;
   const unread=memberCount("listed members",e.people,p=>p.declarationRead==="no").numerator;
   const parts=[
-    ...(forms.numerator?[forms.numerator===forms.denominator?"AskRigor read all "+forms.numerator+" members’ forms in full":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
+    ...(forms.numerator?[forms.numerator===forms.denominator?"AskRigor fully read all "+forms.numerator+" member forms":"AskRigor read "+forms.numerator+" of "+forms.denominator+" members’ forms in full"]:[]),
     ...(unpublished?[count(unpublished,"member")+" with no individual form published in the records reached"]:[]),
-    ...(unread?[e.unreadForms==="not obtained"?"AskRigor did not obtain individual forms for "+count(unread,e.coverage.roster.complete?"member":"identified member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,e.coverage.roster.complete?"member":"identified member"):"For "+count(unread,e.coverage.roster.complete?"member":"identified member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
+    ...(unread?[e.unreadForms==="not obtained"?"AskRigor obtained no individual forms for "+count(unread,e.coverage.roster.complete?"member":"identified member"):e.unreadForms==="obtained but not read in full"?"AskRigor obtained but did not read individual forms in full for "+count(unread,e.coverage.roster.complete?"member":"identified member"):"For "+count(unread,e.coverage.roster.complete?"member":"identified member")+", full reading is not established; whether individual forms were obtained is unrecorded"]:[]),
   ];
   return line((parts.length?parts.join("; "):"No members identified whose individual forms could be checked")+".",[...e.coverage.money.refs,...e.people.flatMap(p=>p.refs)]);
 }
@@ -341,7 +342,7 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
       ...(companies.nonHealth.length?[count(companies.nonHealth.length,entity)+", not a health company"]:[]),
       ...(companies.unnamed?[count(companies.unnamed,"record")+(paymentKind?", payer unnamed":", organization unnamed")]:[]),
       ...(companies.additional?["additional payers unnamed"]:[])].filter(Boolean).join("; ")||"No company named";
-    const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, direction unestablished",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
+    const kinds=distinct(g.rows.map(({t})=>t.readerKind==="society guideline roles"?"society guideline offices: "+t.payer:t.readerKind??({personal:"payments",employer:"workplace funding",study:"study roles",ownership:"company roles",practice:"treatment income",position:"earlier role, view on advice unknown",other:t.relatedResearchRole?"related research roles":"other relationships","earlier stance":"earlier positions"}[t.kind])));
     const refs=distinct(g.rows.flatMap(({t})=>[...t.refs,...(t.companyProductChecks??[]).flatMap(c=>c.refs)]));
     return {letter:rowLetter(i),key,rows:g.rows,members:members(g.rows).length,kind:list(kinds),source:({ "Individual interest form":"Form","Published summary of interests":"Published summary","Public register":"Register","Other public record":"Other record" } as Record<string,string>)[g.source]??g.source,timing,companyText,relatedCompanies,otherNames,outcome:g.outcome,refs};
   });
@@ -506,15 +507,15 @@ export function readerMoves(e: GuidelineEntry,v:ReaderView): ReaderMove[] {
       step===2 ? all.filter(r=>uncertainRow(r) && canSet(r,"direct") && mayTakePart(r.p) || isBetter && canSet(r,"direct") && r.p.chair) :
       step===3 ? all.filter(r=>uncertainRow(r) && (canSet(r,"indirect")||isBetter&&canSet(r,"direct")) && mayTakePart(r.p) || isBetter && fixedDirect(r) && canSitOut(r.p)) :
       all.filter(r=>canSet(r,"direct")||canSet(r,"indirect"));
-    let what = step===1 ? "A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half of the members who decided." :
-      step===2 ? (isBetter ? "Records ruling out a direct link at the top or a direct-link majority, while establishing at least one participating member with a direct link." : "Records establishing a direct link for a member who joined the discussion or decision.") :
+    let what = step===1 ? "A record establishing a direct link for a panel leader, a funder that stands to gain, or more than half the members counted for the decision." :
+      step===2 ? (isBetter ? "Records ruling out step 1 and establishing a direct link for a participating member." : "Records establishing a direct link for a member who joined the discussion or decision.") :
       step===3 ? (isBetter ? "Records showing that no direct link remained among those who took part, and establishing at least one indirect link for a participating member or funder." : "Records establishing an indirect link for a participating member or an indirect benefit for a funder.") :
       step===4 ? "Complete records, no qualifying funder link, and proof that every member with a qualifying link stayed out of both the discussion and the decision; none may be a leader." :
       "Complete records establishing that no member or funder had a qualifying link.";
     // The same link rows and gap owners are used in the facts and in all affected move bullets.
     const evidence = rows.length ? " See "+rowWords(tableLetters(table,rows))+"." : "";
     const blocked = step===4 ? rows.filter(r=>tieLevel(r.t)==="unknown" && v.step===3 && !canSet(r,"direct") && canSet(r,"indirect")) : [];
-    const block = blocked.length ? " Clarifying "+rowWords(tableLetters(table,blocked))+" alone cannot change step 3: those payments concern other products, so even if in-period they are indirect. They could prevent step 4 if the members took part." : "";
+    const block = blocked.length ? " Clarifying "+rowWords(tableLetters(table,blocked))+" alone cannot change step 3: these links could count as indirect, not direct. They could prevent step 4 if the members took part." : "";
     const relevant = gaps.filter(g=>!g.checks?.length || g.checks.some(k=>k==="first"||k==="second") || g.leader&&step===1 || g.funder&&step===1 || g.funderIndirect&&step===3);
     const owners = rows.length&&relevant.length ? " Unresolved gaps may also matter." : "";
     return {step,rows,...line("What would move it to step "+step+": "+what+evidence+block+owners,[...rows.flatMap(({p,t})=>[...p.refs,...t.refs]),...relevant.flatMap(g=>g.refs)])};
@@ -548,7 +549,7 @@ export function readerStepLines(e: GuidelineEntry,v:ReaderView,moves=readerMoves
       step>=3&&fixedPersonal.some(r=>!canSitOut(r.p)) ? "a participating member’s direct link remains ("+rowWords(tableLetters(table,fixedPersonal.filter(r=>!canSitOut(r.p))))+")" :
       v.recordsComplete ? "the complete records establish the present result" :
       "none of the recorded missing facts would meet this step's conditions";
-    return line("Step "+step+" is not open on the recorded facts: "+reason+".",[...currentRefs,...fixed.flatMap(r=>r.t.refs),...(funder?.refs??[]),...e.coverage.roster.refs]);
+    return line("Step "+step+" is ruled out: "+reason+".",[...currentRefs,...fixed.flatMap(r=>r.t.refs),...(funder?.refs??[]),...e.coverage.roster.refs]);
   });
 }
 export const openStepSentence = (moves: ReaderMove[]) => moves.length ? "Fuller records could move it to "+(moves.length===1?"step "+moves[0]!.step:moves.slice(0,-1).map(m=>"step "+m.step).join(", ")+" or step "+moves.at(-1)!.step)+"." : "Fuller records could clarify the evidence, but the recorded facts leave no other step open.";
@@ -567,8 +568,8 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   const timingAssumed=setting.counted.some(m=>m.ties.some(t=>countedByDate(t)));
   const overlapAssumed=setting.counted.some(m=>m.ties.some(t=>countedByVagueness(t)));
   const rule=v.step===1?(setting.payers.length?"A funder has a qualifying potential gain.":setting.leaders.length?(setting.majority?"A leader’s direct link or a direct-link majority sets step 1; both are present.":"A leader’s direct link sets step 1."):"A direct-link majority sets step 1."):
-    v.step===2?(setting.counted.every(m=>m.p.leftDiscussion==="no")?"A direct link for a member who joined the discussion sets step 2.":"A direct link for a member counted for discussion or decision sets step 2."):
-    v.step===3?"An indirect link for a member counted for discussion or decision, or for a funder, sets step 3 if no direct link sets a stronger step.":
+    v.step===2?(setting.counted.every(m=>m.p.leftDiscussion==="no")?"A direct link for a member who joined the discussion sets step 2.":"Step 2 counts a direct link for a member who took part or could have taken part."):
+    v.step===3?"Step 3 counts an indirect link for a funder or a member who took part or could have taken part, unless step 1 or 2 applies.":
     v.step===4?"All qualifying links belong to members who stayed out of discussion and decision.":
     v.step===5?"Complete records establish no qualifying member or funder link.":
     v.result==="Link found, not placed"?"The recorded links cannot set a step because required facts are missing.":
@@ -598,7 +599,7 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
     const result=v.withoutStep?"step "+v.withoutStep:v.withoutResult;
     const reason=v.withoutStep===5?"the complete remaining records establish no qualifying link":
       v.withoutStep?remainingWords?"the result would rest on "+remainingWords:"a remaining funder link would set the step":
-      v.withoutResult==="Link found, not placed"?"no step would be assigned; the assumed links would remain recorded but unplaced"+(remainingWords?"; other unresolved links: "+remainingWords:"")+"; step 5 requires complete records showing no qualifying link":
+      v.withoutResult==="Link found, not placed"?"no step would be assigned. Those links would still be recorded but could not set a step"+(remainingWords?". Other unresolved links: "+remainingWords:"")+". Step 5 requires complete records showing no qualifying link":
       "the remaining records would not establish a step or show that all qualifying links are absent"+(remainingWords?"; see "+remainingWords:"");
     assumptions.push(line( "Without those links counted under the assumptions ("+removedWords+"), the result would be "+result+": "+reason+".",[...v.stepCounted.flatMap(t=>t.refs),...rows.flatMap(r=>r.refs)]));
   }
@@ -644,7 +645,7 @@ export function readerChecks(v: ReaderView) {
     checks:v.checks.filter(c=>c.outcome===outcome),
   }));
 }
-export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The 12 checks do not determine the step: two concern member links, ten the making and reporting of advice.";
+export const READER_CHECKS_INTRO = (e:GuidelineEntry) => "The 12 checks do not determine the step. Two assess member links, ten how the advice was made and reported.";
 
 // Each classified kind has a concrete reason, not a pointer to a separate method page.
 export function readerLinkReasons(e: GuidelineEntry) {

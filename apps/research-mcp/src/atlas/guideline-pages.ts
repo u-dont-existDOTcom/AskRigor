@@ -9,7 +9,7 @@ import { aboutCopy, CHECK_RESULT_NOTE, LINK_NOTE, listAboutCopy, listTwelveCopy,
 import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, registerPaymentGroups, markExplanation, OVERDUE, PAGE_LIST, pathOf, sourceAccess, sourceDepth, sourceLead, votingRuleApplies, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
-  description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
+  description: "How the guideline advice was made and what connections were recorded.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
 const sourceLabel = (s: string) => s.replace("CMS Open Payments API queries", "searches of CMS Open Payments").replace(/CMS Open Payments(?! \(the US government|, the US government)/gu,"CMS Open Payments (the US government register of payments from health companies)")
   .replace("Medicines Australia, healthcare professional payments", "Medicines Australia (payments from drug companies to health professionals)")
   .replace("UK Disclosure, health professional search", "Disclosure UK (a public list of payments reported by drug companies), health professional search")
@@ -140,7 +140,7 @@ const visibleItem = (e: GuidelineEntry, l: Line) => item(e,{...l,text:anonymousT
 function visibleFacts(e: GuidelineEntry, v: View, words:(text:string)=>string) {
   const table=readerTable(e,v.step), tally=readerTally(e);
   return html`<ul>${tally.lines.map(l=>visibleItem(e,{...l,text:words(l.text)}))}</ul><p>${words(REPORTING_YEARS.replace("the guideline maker",e.issuer))}</p><p>${words(v.reportingPeriod.text)}${guidelineSources(e,v.reportingPeriod.refs)}</p>
-${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>Form means individual interest form; payments are personal. Counts describe records.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}</td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
+${table.length?html`${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<p>Form means individual interest form. Payment rows report personal payments.</p><table class="guideline-link-table"><thead><tr><th scope="col">Row</th><th scope="col">Members</th><th scope="col">Link</th><th scope="col">Record and timing</th><th scope="col">Companies and organizations</th><th scope="col">Outcome</th></tr></thead><tbody>${table.map(r=>html`<tr id="link-${r.letter}"><th scope="row">${r.letter}</th><td>${r.members}</td><td>${words(r.kind)}</td><td>${r.source}${r.timing?"; "+r.timing:""}</td><td>${words(anonymousText(e,r.companyText))}</td><td>${words(r.outcome.sentence)}${guidelineSources(e,r.refs)}</td></tr>`)}</tbody></table><p>Members may appear in several rows; the tally counts each once.</p>`:html`<p>No links recorded for the ${e.coverage.roster.complete?"listed":"identified"} ${e.people.length===1?"member":"members"}.</p>`}
 `;
 }
 export function readerFirstSections(e: GuidelineEntry, v: View) {
@@ -153,7 +153,7 @@ export function readerFirstSections(e: GuidelineEntry, v: View) {
     { title:"Why this result", body:html`${paragraph(meaning.why)}${meaning.basis?paragraph(meaning.basis):""}
 ${meaning.rules.map(paragraph)}${meaning.assumptions.filter(l=>l.text.startsWith("Without those links")).map(paragraph)}<p>${LINK_NOTE}</p>` },
     { title:"What the guideline says", body:html`${readerRecommendation(e,v).map(paragraph)}` },
-    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<p>Counts group documents, not forms.</p><ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
+    { title:"What AskRigor checked", body:html`<p>Checked ${datesInWords(e.checked)}.</p>${paragraph(readerDeclarationRead(e))}<p>One document may contain several forms.</p><ul>${readerChecked(e).map(displayItem)}</ul><details><summary>Documents read and why (${readerDocumentRows(e).length})</summary><ul>${readerDocumentRows(e).map(l=>visibleItem(e,l))}${readerRegisterCoverage(e).map(l=>visibleItem(e,l))}</ul></details>` },
     { title:"What the records show", body:visibleFacts(e,v,words) },
     { title:"Panel discussion and decision", body:html`<ul>${readerPanelFacts(e,v.step).map(displayItem)}</ul>` },
     { title:"What could not be checked", body:html`${readerShortGaps(e).map(g=>html`<p><strong>${g.heading}</strong></p><ul>${g.lines.map(displayItem)}</ul>`)}` },
@@ -169,7 +169,7 @@ ${readerSections(e,v).map(s=>html`<section><h3>${s.title}</h3>${s.body}</section
 </details>`;
 }
 export function readerListIntro() {
-  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p>${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>An entry names any assumptions used by links setting its step, even if other links would set the same step. The full page compares results without date and company-role assumptions; it does not remove the participation rule.</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
+  return html`${READER_LIST_INTRO.map(t=>html`<p>${t}</p>`)}<h2>How to read the result</h2><p>${READER_LIST_LINK_TERM}</p>${readerLinkDefinitions.map(t=>html`<p>${t}</p>`)}<ul>${READER_LIST_SCALE.map(t=>html`<li>${t}</li>`)}</ul><p>Each entry names assumptions used in its result, even if the result would be the same without them. The full page compares results without date and company-role assumptions; it does not remove the participation rule.</p><ul>${READER_LIST_ASSUMPTIONS.map(t=>html`<li>${t}</li>`)}</ul>`;
 }
 export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
   const row=readerListRow(e,v), words=readerWords(e);
@@ -178,7 +178,7 @@ export function readerListArticle(e:GuidelineEntry,v:View,href:string) {
 }
 export function readerListMethod(entries:readonly GuidelineEntry[],views:View[]) {
   const markNotice=markExplanation(views);
-  return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${ownershipRuleCopy()}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}${scale()}<ul>${entries.map((e,i)=>html`<li>${readerTitle(e)}: ${mark(views[i]!)}</li>`)}</ul>
+  return html`<details><summary>How these results are worked out</summary><p>${listAboutCopy()}</p><p>${REPORTING_YEARS} ${timingRuleCopy()}</p><p>${listTwelveCopy()}</p><p>${methodNote(entries)}</p><p>${ownershipRuleCopy()}</p><p>Earlier positions are shown separately on detail pages.</p>${markNotice?html`<p>${markNotice}</p>`:""}${scale()}${views.some(v=>v.mark||v.hold)?html`<ul>${entries.flatMap((e,i)=>views[i]!.mark||views[i]!.hold?[html`<li>${readerTitle(e)}: ${mark(views[i]!)}</li>`]:[])}</ul>`:""}
 <h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
 <table><thead><tr>${COMPARISON_COLUMNS.map(h=>html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
 ${comparisons(entries).map(([title,...counts])=>html`<tr><th scope="row">${title}</th>${counts.map(n=>html`<td>${n}</td>`)}</tr>`)}</tbody></table></details>`;
