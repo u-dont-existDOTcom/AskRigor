@@ -265,7 +265,20 @@ export function readerDeclarationRead(e: GuidelineEntry): Line {
   return line((summary?e.issuer+" published a summary of interests that AskRigor read. ":"")+forms.text,forms.refs);
 }
 export type ReaderFact = Line & { rows: LinkRow[]; fields?: Line[]; quotations?: (Line & {record: string})[] };
-const basisLabel = (p: Member,t: Tie) => t.provenance === "guideline declaration" ? p.declarationRead === "yes" ? "Individual interest form" : "Published summary of interests" : t.provenance === "register" && t.kind!=="study" ? "Public register" : "Other public record";
+export const basisLabel = (e:GuidelineEntry,p: Member,t: Tie) => {
+  const source=e.sources[t.refs[0]!],host=source?new URL(source.url).hostname:"";
+  if(t.provenance==="guideline declaration"){
+    if(host==="www.nice.org.uk"&&source?.memberRecord==="maker")return "NICE interests register";
+    return p.declarationRead==="yes"?"Individual interest form":"Published summary of interests";
+  }
+  if(t.provenance==="register"){
+    if(host==="openpaymentsdata.cms.gov"||host==="download.cms.gov")return "CMS Open Payments";
+    if(host==="search.disclosureuk.org.uk")return "Disclosure UK";
+    if(host==="www.disclosureaustralia.com.au")return "Medicines Australia";
+    return "Public register";
+  }
+  return "Other public record";
+};
 export type ReaderTableRow = {letter:string;key:string;rows:LinkRow[];members:number;kind:string;source:string;timing:string;companyText:string;relatedCompanies:string[];otherNames:string[];outcome:ReturnType<typeof linkOutcome>;refs:string[]};
 const rowLetter=(index:number):string=>index<26?String.fromCharCode(65+index):rowLetter(Math.floor(index/26)-1)+rowLetter(index%26);
 // A recorded product/relationship is not proof that the entire company has
@@ -303,7 +316,7 @@ export function readerTable(e:GuidelineEntry,step:number):ReaderTableRow[] {
   const setting=stepLinks(e,step);
   const groups=new Map<string, {rows:LinkRow[];outcome:ReturnType<typeof linkOutcome>;source:string}>();
   for(const r of links(e)){
-    const {p,t}=r, outcome=linkOutcome(e,p,t,step,setting), source=basisLabel(p,t);
+    const {p,t}=r, outcome=linkOutcome(e,p,t,step,setting), source=basisLabel(e,p,t);
     const key=JSON.stringify([outcome.code,t.kind,source]);
     const group=groups.get(key);
     if(group) group.rows.push(r); else groups.set(key,{rows:[r],outcome,source});
@@ -379,7 +392,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
   const step=derive(e,e.checked).step, setting=stepLinks(e,step);
   for (const {p,t} of links(e)) {
     const fields=[
-      line("Record: "+basisLabel(p,t)+".",t.refs),
+      line("Record: "+basisLabel(e,p,t)+".",t.refs),
       line("Recorded relationship: "+sentence(anonymousText(e,t.companyProductChecks?.length?t.purpose:t.readerDescription??t.purpose)),t.refs),
       ...(t.kind==="personal"&&t.inField==="yes"&&(t.industryPayer??"yes")==="yes"?[line(t.payer.includes(",")||t.payer.includes(" and ")?"At least one listed payer is a company that sells a product this advice is about.":"The payment comes from a company that sells a product this advice is about.",t.refs)]:[]),
       ...(t.companyProductChecks??[]).map(c=>line("Product check: "+sentence(c.company+": "+c.text),c.refs)),
@@ -389,7 +402,7 @@ export function readerFacts(e: GuidelineEntry): ReaderFact[] {
     ];
     const quote=t.declarationQuote;
     const quoted=quote?anonymousText(e,quote.text,"[member name omitted]"):"";
-    const quotations=quote?[{...line(quoted,quote.refs),record:basisLabel(p,t)+(quoted!==quote.text?" (member name omitted)":"")}]:[];
+    const quotations=quote?[{...line(quoted,quote.refs),record:basisLabel(e,p,t)+(quoted!==quote.text?" (member name omitted)":"")}]:[];
 
     facts.push({...fact(anonymousText(e,t.payer),t.refs,[{p,t}]),fields,quotations});
   }

@@ -686,7 +686,7 @@
       "ties": [
         {
           "kind": "ownership",
-          "provenance": "register",
+          "provenance": "guideline declaration",
           "payer": "Unnamed consultancy specialising in commercialisation and marketing of innovative medical devices",
           "purpose": "NICE’s pneumonia register declares ownership of a consultancy specialising in commercialisation and marketing of innovative medical devices. It reports no work for respiratory-related products or companies since formation, and no payments or benefits in kind.",
           "dates": "Interest arose November 2019; register reviewed November 2022.",
@@ -954,7 +954,7 @@
             "partial",
             "contribution"
           ],
-          "provenance": "register",
+          "provenance": "guideline declaration",
           "readerDescription": "Helped design the early-discharge trial and collect its data. NICE included that trial and excluded the member from drafting the recommendation."
         }
       ],

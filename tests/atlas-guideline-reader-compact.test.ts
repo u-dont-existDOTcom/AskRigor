@@ -647,3 +647,14 @@ export function readerLinkReasons(e: GuidelineEntry) {
     return {key,rows,...line(count(members(rows).length,"member")+" with "+level+" links of this kind: "+reason+" ("+list(rows.map(r=>r.t.payer))+").",rows.flatMap(r=>r.t.refs))};
   });
 }
+
+it("round 4 item 9: makers’ declarations and outside registers have distinct provenance and labels",()=>{
+  for(const e of readGuidelines())for(const p of e.people)for(const t of p.ties){
+    const primary=e.sources[t.refs[0]!]!;
+    if(t.provenance==="register")expect(primary.memberRecord).toBe("outside");
+    if(primary.memberRecord==="maker"&&new URL(primary.url).hostname==="www.nice.org.uk"){
+      expect(t.provenance).toBe("guideline declaration");
+      expect(basisLabel(e,p,t)).toBe("NICE interests register");
+    }
+  }
+});
