@@ -568,6 +568,10 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   return {status,statusLines,why,basis,rules,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
 export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";
+export const readerLinkDefinitions = [
+  "A direct link is a personal payment from a company selling a related product, a related company founding or ownership link, or a role running or funding a study used as evidence.",
+  "An indirect link includes a health-company payment about other products, workplace funding, a company role outside the advice or without a personal stake, or other related work, including society and research roles.",
+];
 export const readerDefinitions = [
   "A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.",
   "An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person's other work and funding can shape how they approach the question; it weighs less than a direct link.",

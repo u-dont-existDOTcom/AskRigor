@@ -1914,7 +1914,7 @@ it("B8: every row has its actual use or omission reason and only unknown levels 
       const {p,t}=f.rows[0]!, use=readerUse(e,p,t,v.step);
       expect(f.fields!.some(l=>l.text===use)).toBe(true);
       expect(use.startsWith("Not placed")).toBe(tieLevel(t)==="unknown");
-      if(stepLinks(e,v.step).counted.some(m=>m.p===p&&m.ties.includes(t))) expect(use).toContain("; sets step");
+      if(stepLinks(e,v.step).counted.some(m=>m.p===p&&m.ties.includes(t))) expect(use).toContain("; this link sets the step");
     }
     if(v.checks[0]!.outcome===OUTCOME.unknown){
       const reasons=readerCheckReason(e,v,0);

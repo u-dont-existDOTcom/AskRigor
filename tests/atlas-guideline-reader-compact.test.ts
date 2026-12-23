@@ -12,7 +12,7 @@ describe("compact reader: one rules-owned outcome per link", () => {
         expect(o.level).toBe(tieLevel(t));
         expect(o.selected).toBe(stepLinks(e,step).counted.some(m=>m.p===p&&m.ties.includes(t)));
         expect(o.code).toBeTruthy();
-        if(step===1&&o.level==="direct"&&!p.chair&&!countedInDecision(p))expect(o.sentence).toContain("not a leader or counted for the decision");
+        if(step===1&&o.level==="direct"&&!p.chair&&!countedInDecision(p))expect(o.sentence).toContain("this member did not lead the panel and was not counted in the decision");
         expect(o.sentence).toBeTruthy();
         if (sentences.has(o.code)) expect(o.sentence).toBe(sentences.get(o.code));
         sentences.set(o.code,o.sentence);
@@ -409,5 +409,24 @@ it("review 4: no-link register coverage counts exactly the no-link group",()=>{
     const n=(status:string)=>tally.none.filter(p=>p.registerSearch?.status===status).length;
     expect(row.text).toContain("Of these "+tally.none.length+" members");
     expect(row.text).toContain("searched for "+n("searched")+"; "+n("not covered")+" not covered; "+n("not searched")+" not searched");
+  }
+});
+
+import { readerLinkDefinitions } from "../apps/research-mcp/src/atlas/guidelines/reader-first.js";
+it("review 5: outcome copy consists of plain clauses and definitions precede each nonempty table",()=>{
+  for(const e of readGuidelines()){
+    const table=readerTable(e,derive(e,e.checked).step);
+    for(const row of table){
+      expect(row.outcome.sentence).not.toMatch(/in-period related role|outside-record overlap unknown|reporting-year overlap unknown|the overlap rule|sets a stronger step|not a leader or counted/u);
+      expect(row.outcome.sentence).toMatch(/\.$/u);
+      if(row.outcome.selected)expect(row.outcome.sentence).toContain("this link sets the step");
+    }
+    if(table.length){
+      const page=renderMarkdown(e);
+      for(const definition of readerLinkDefinitions){
+        expect(page.indexOf(definition)).toBeGreaterThanOrEqual(0);
+        expect(page.indexOf(definition)).toBeLessThan(page.indexOf("guideline-link-table"));
+      }
+    }
   }
 });

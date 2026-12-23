@@ -94,34 +94,34 @@ export function isEarlierStance(t: Tie) {
 // The classifier owns both the level and the reason. Reader copy never reinterprets
 // a missing field independently of the branch that actually classified the link.
 const LINK_REASONS = {
-  afterDecision: ["none", "Not counted: after the decision."],
-  earlier: ["none", "Earlier position, shown separately; not a step-setting link."],
-  researchExcluded: ["none", "Not counted under the alternative rule excluding related research roles."],
-  outsideYears: ["none", "Not counted: outside the reporting years."],
-  notHealth: ["none", "Not counted: payer is not a health company."],
-  dateOutside: ["unknown", "Not placed: outside-record overlap with reporting years missing."],
-  dateDeclared: ["unknown", "Not placed: reporting-year overlap not established."],
-  dateForm: ["unknown", "Not placed: member’s form date missing; reporting-year overlap unknown."],
+  afterDecision: ["none", "Not counted: this link came after the decision."],
+  earlier: ["none", "This earlier position is shown separately and does not set a step."],
+  researchExcluded: ["none", "The alternative rule excludes this related research role."],
+  outsideYears: ["none", "Not counted: this link falls outside the reporting years."],
+  notHealth: ["none", "Not counted: the payer is not a health company."],
+  dateOutside: ["unknown", "Not placed: whether this outside record falls within reporting years is not established."],
+  dateDeclared: ["unknown", "Not placed: whether this link falls within reporting years is not established."],
+  dateForm: ["unknown", "Not placed: the form date is missing, so the reporting period is unclear."],
   dateDecision: ["unknown", "Not placed: the day of the decision is not published, so AskRigor cannot tell whether this record came before or after it."],
-  dateReporting: ["unknown", "Not placed: reporting years missing; outside-record overlap unknown."],
-  dateLink: ["unknown", "Not placed: exact link date missing; reporting-year overlap unknown."],
-  healthUnknown: ["unknown", "Not placed: payer’s health-company status not established."],
-  noStake: ["indirect", "Indirect: health-company role without a personal stake."],
-  otherHealthField: ["indirect", "Indirect: company role in another health field."],
-  ownershipRelated: ["direct", "Direct: related company founding or ownership role."],
-  ownershipVague: ["direct", "Direct link under the overlap rule: the recorded health-company role is too vague to rule out overlap with the advice; a personal stake is not established."],
-  ownershipUnknown: ["unknown", "Not placed: whether the company’s business overlaps the advice is missing."],
-  studyEvidence: ["direct", "Direct: role running or funding evidence study."],
-  studyUnknown: ["unknown", "Not placed: study’s use as evidence not established."],
-  studyOther: ["none", "Not counted: study not used as evidence."],
-  personalRelated: ["direct", "Direct: personal fee from a related-product company."],
-  personalOther: ["indirect", "Indirect: health-company payment, different subject."],
-  workplace: ["indirect", "Indirect: workplace support, not personal payment."],
-  productUnknown: ["unknown", "Not placed: payer’s related-product status not established."],
-  personalUnknown: ["unknown", "Not placed: whether personal payment occurred not established."],
-  otherSubject: ["none", "Not counted: work concerns another subject."],
-  roleRelated: ["indirect", "Indirect: in-period related role."],
-  roleUnknown: ["unknown", "Not placed: role’s connection to advice not established."],
+  dateReporting: ["unknown", "Not placed: the reporting years are missing, so this record cannot be dated against them."],
+  dateLink: ["unknown", "Not placed: the link date is missing, so it cannot be placed within reporting years."],
+  healthUnknown: ["unknown", "Not placed: whether the payer is a health company is not established."],
+  noStake: ["indirect", "Indirect: the member has a health-company role without a personal stake."],
+  otherHealthField: ["indirect", "Indirect: the company works in a different health field."],
+  ownershipRelated: ["direct", "Direct: the member has a founding or ownership role in a related company."],
+  ownershipVague: ["direct", "Direct: the health-company role is too vaguely described to rule out overlap with the advice; a personal stake is not established."],
+  ownershipUnknown: ["unknown", "Not placed: whether the company’s business relates to the advice is not established."],
+  studyEvidence: ["direct", "Direct: the member runs or funds a study used as evidence."],
+  studyUnknown: ["unknown", "Not placed: whether the study was used as evidence is not established."],
+  studyOther: ["none", "Not counted: the study was not used as evidence."],
+  personalRelated: ["direct", "Direct: the member received a fee from a company selling a related product."],
+  personalOther: ["indirect", "Indirect: the health-company payment concerns another subject."],
+  workplace: ["indirect", "Indirect: this funding went to the workplace, not the member."],
+  productUnknown: ["unknown", "Not placed: whether the payer sells a related product is not established."],
+  personalUnknown: ["unknown", "Not placed: whether a personal payment occurred is not established."],
+  otherSubject: ["none", "Not counted: this work concerns another subject."],
+  roleRelated: ["indirect", "Indirect: this related role falls within reporting years."],
+  roleUnknown: ["unknown", "Not placed: whether this role relates to the advice is not established."],
 } as const;
 type LinkReason = keyof typeof LINK_REASONS;
 function linkReason(t: Tie, scenario: Scenario = "record"): LinkReason {
@@ -171,10 +171,10 @@ export function linkOutcome(e: GuidelineEntry, p: Member, t: Tie, step: number) 
   const timing = assumedDate ? "declared-undated" : t.provenance === "guideline declaration" ? "declared" : "outside-record";
   const use = selected ? "used" : level === "unknown" ? "not-placed" : level === "none" ? "not-counted"
     : !step ? "no-step" : step===1 && level==="direct" && !p.chair && !countedInDecision(p) ? "outside-decision" : !participated(p) && !p.chair ? "not-participating" : "other-link";
-  const suffix = selected ? "; sets step" : use === "no-step" ? "; no step established" :
-    use === "outside-decision" ? "; not a leader or counted for the decision" : use === "not-participating" ? "; not used: participation absent or unestablished" :
-    use === "other-link" ? "; does not set step" : "";
-  const dateSentence = assumedDate ? "; undated declaration assumed within reporting years" : "";
+  const suffix = selected ? "; this link sets the step" : use === "no-step" ? "; the records do not establish a step" :
+    use === "outside-decision" ? "; this member did not lead the panel and was not counted in the decision" : use === "not-participating" ? "; the member’s participation was absent or not established" :
+    use === "other-link" ? "; this link does not set the step" : "";
+  const dateSentence = assumedDate ? "; AskRigor counts this undated declaration within reporting years" : "";
   return {code:[reason,use,timing,money(t)].join(":"),level,selected,reason,timing,assumedDate,assumedOverlap:countedByVagueness(t),
     money:money(t),sentence:base.slice(0,-1)+dateSentence+suffix+"."};
 }
