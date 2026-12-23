@@ -1114,14 +1114,34 @@ describe("evidence explorer switch and text fallback", () => {
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
         expect.arrayContaining(decemberLessonGuidance(off!.result)),
       );
+      // R2 intentionally adds a panel-only declaration count. For a base that predates funding, check its
+      // exact field and summary line against these synthetic study declarations before comparing the rest.
+      const declaredStudies = (call.key_sources as FinalizeResearchInput["key_sources"] | undefined) ?? [];
+      const interested = declaredStudies.filter(({ funding }) => funding === "interested_party").length;
+      const lesser = declaredStudies.filter(({ funding }) => funding === "lesser_tie").length;
+      const expectedCount = interested + lesser === 0 ? undefined :
+        `Study funding declarations: ${interested} of ${declaredStudies.length} key studies by interested parties; ` +
+        `${lesser} of ${declaredStudies.length} with a lesser tie.`;
+      const countLine = expectedCount === undefined ? undefined : `${expectedCount} (For the panel; no further check.)`;
+      if (baseFundingGuidance === undefined) {
+        expect(base.result.structuredContent?.study_funding_count).toBeUndefined();
+        expect(off!.result.structuredContent?.study_funding_count).toBe(expectedCount);
+        const summary = first?.type === "text" ? first.text.split("\n") : [];
+        expect(summary.filter((line) => line.startsWith("Study funding declarations:")))
+          .toEqual(countLine === undefined ? [] : [countLine]);
+        expect(off!.result.content).toContainEqual({ type: "text", text: JSON.stringify(off!.result.structuredContent) });
+      }
       const comparableWire = (run: typeof base, fromBase = false) => {
         // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
         // for everything else, including every other text block and every provider call.
         const guidance = decemberLessonGuidance(run.result);
         // W55's own_reading is put aside here, and its three wordings in the wire (W55_WORDINGS).
-        const result = withoutPanel(run.result, "own_reading");
+        const beforeFunding = run === off && baseFundingGuidance === undefined && expectedCount !== undefined;
+        const withoutOwnReading = withoutPanel(run.result, "own_reading");
+        const result = beforeFunding ? withoutPanel(withoutOwnReading, "study_funding_count") : withoutOwnReading;
         const content = result.content.map((block, index) => index === 0 && block.type === "text"
-          ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          ? { ...block, text: block.text.split("\n")
+            .filter((line) => !guidance.includes(line) && !(beforeFunding && line === countLine)).join("\n") }
           : block);
         let wire = JSON.stringify({ ...run, result: { ...result, content } });
         if (run === off) wire = withBaseFundingWordings(wire);
