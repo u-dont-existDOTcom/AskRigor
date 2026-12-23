@@ -45,7 +45,7 @@ export async function dispatchPaidChain(chain: ModelChain, env: NodeJS.ProcessEn
 }
 
 /** Two search uses per provider attempt, including each permitted Claude fallback.
- * Output includes reasoning. A provider's reviewed maximum input includes retrieved pages and cache tokens.
+ * Output includes reasoning. The reviewed input estimate includes retrieved pages and cache tokens.
  * Charge the dearest input category for every possible input token; never assume a cache hit.
  */
 export const PAID_SEARCH_LIMIT = 2;
@@ -55,7 +55,7 @@ export function chainReservation(chain: ModelChain): number {
   // Use the ceiling for unrecognized response model IDs too. The validated file cannot raise the server ceiling.
   const p = chain.ceiling;
   return models.reduce((total, model) => total + (model.maxInputTokens *
-    Math.max(p.input, p.cacheWrite, p.cacheRead) + PAID_OUTPUT_LIMIT * p.output) / 1e6 +
+    Math.max(p.input, p.cacheWrite, p.cacheRead) + PAID_OUTPUT_LIMIT * (model.provider === "anthropic" ? PAID_SEARCH_LIMIT + 1 : 1) * p.output) / 1e6 +
     PAID_SEARCH_LIMIT * p.search, 0);
 }
 

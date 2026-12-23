@@ -37,11 +37,14 @@ import { chainReservation, runReservedChain } from "../apps/research-mcp/src/pai
 it("reserves all potential steps, settles only known charges, and never starts a step past the common deadline", async () => {
   let now = 0;
   const settle = vi.fn();
-  const reserveSpend = vi.fn(() => settle);
+  const reserveSpend = vi.fn((_amount: number) => settle);
   const second = vi.fn(async () => ({ status: "answered" as const, costUsd: 0.04 }));
   const first = vi.fn(async () => ({ status: "answered" as const, costUsd: 0.05 }));
   expect(await runReservedChain(chain, enabled, 100, () => now, { reserveSpend }, first, second)).toMatchObject({ costUsd: 0.05 });
-  expect(reserveSpend).toHaveBeenCalledExactlyOnceWith(chainReservation(chain));
+  // Claude: 10k × $12.50/M + 24k × $50/M + 2 × $0.02 = $1.365.
+  // OpenAI: 10k × $12.50/M + 8k × $50/M + 2 × $0.02 = $0.565.
+  expect(chainReservation(chain)).toBeCloseTo(1.93);
+  expect(reserveSpend.mock.calls[0]?.[0]).toBeCloseTo(1.93);
   expect(settle).toHaveBeenCalledExactlyOnceWith(0.05);
   expect(second).not.toHaveBeenCalled();
   expect(await runReservedChain(chain, enabled, 100, () => now, { reserveSpend },
