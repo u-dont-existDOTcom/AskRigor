@@ -1412,3 +1412,18 @@ it("counts unresolved results rather than every incomplete record in the rule co
     expect(page).toContain("It does not count all recommendations with incomplete records.");
   }
 });
+
+it("labels founding and setting up a company without asserting that a personal stake is known", () => {
+  for (const e of readGuidelines()) {
+    const v = guidelineView(e, day);
+    for (const p of e.people) for (const t of p.ties.filter(t => t.kind === "ownership")) {
+      const label = "Company founding, set-up or ownership link (" + t.payer + ")";
+      expect(v.readerEvidence.known.some(l => l.text.includes(label)), e.slug).toBe(true);
+      expect(memberView(e, p).lines.some(l => l.text.includes("company founding, set-up or ownership link")), e.slug).toBe(true);
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) {
+        expect(page, e.slug).toContain(escapeHtml(label));
+        expect(page, e.slug).not.toContain("Ownership interest (");
+      }
+    }
+  }
+});

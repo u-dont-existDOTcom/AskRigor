@@ -20,7 +20,7 @@ const tieKinds = { personal: "paid to the person (money, travel, meals or gifts)
   employer: "paid to the person's workplace or research organisation (for example for a study the person runs)",
   study: "linked to a study this advice rests on", practice: "earns income from doing the treatment",
   position: "had already spoken or written about this in public", other: "other link to the subject",
-  ownership: "ownership interest", "earlier stance": "earlier position" };
+  ownership: "company founding, set-up or ownership link", "earlier stance": "earlier position" };
 const end = (s: string) => /[.!?]$/u.test(s) ? s : s + ".";
 export const EMPTY_SECTION = "AskRigor has no details to list here.";
 export const PEOPLE_NOTE = "A listed member is eligible for the scale unless the record says they did not take part in deciding. Being counted does not establish who voted or how. Where no vote is recorded, do not infer one from this count.";
@@ -328,7 +328,7 @@ function readerEvidence(e: GuidelineEntry, result: Result) {
   for (const r of rows) {
     const t = r.tie;
     if (t.kind === "ownership") {
-      known.push(line(`Ownership interest (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
+      known.push(line(`Company founding, set-up or ownership link (${t.payer}); ${tieLevel(t)} link. ${t.ownership!.publicRecord.text}` + (countedByVagueness(t) ? " Counted because the declaration does not rule out an overlap." : ""), [...t.refs, ...t.ownership!.publicRecord.refs]));
       continue;
     }
     if (t.inField === "unknown" && !namedUnderResult(r)) continue;
@@ -455,7 +455,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
   const join = `Known related personal payment records from health companies: ${personCount(distinctPeople(related).length)}; ${directPayments.length} meet the direct payment rule (a payment within or counted as within the reporting years, not after the decision). Qualifying study roles established in the records checked: ${personCount(studyPeople.length)}.` +
     (directPeople.length ? ` Counting each person once gives ${directPeople.length} distinct ${directPeople.length === 1 ? "person" : "people"} with direct links.` : "");
   const ownershipPeople = distinctPeople(directRows.filter(({ tie }) => tie.kind === "ownership"));
-  const ownershipCount = ownershipPeople.length ? ` Qualifying ownership interests: ${personCount(ownershipPeople.length)}.` : "";
+  const ownershipCount = ownershipPeople.length ? ` Qualifying company founding, set-up or ownership links: ${personCount(ownershipPeople.length)}.` : "";
   const used = step === 1 ? ` ${directPeople.filter(countedInDecision).length} of those people are eligible to count toward the decision total; a leader’s direct link can set step 1 whether or not that leader is eligible.`
     : step === 2 ? ` ${n} of those people count for this step: they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.`
     : step === 3 ? ` Indirect links: ${personCount(members.length)}; ${n} ${n === 1 ? "counts" : "count"} for this step because they are eligible to count toward the decision total or withdrew from the decision without a recorded withdrawal from the discussion.`
