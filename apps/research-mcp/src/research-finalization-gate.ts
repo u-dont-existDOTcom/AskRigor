@@ -5971,14 +5971,12 @@ export function finalizeResearch(
     : input.carried_state !== undefined ? "The supplied state has a valid AskRigor signature."
     : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
   if (stateInputNote !== undefined) {
-    output.carry_forward_note = input.carried_state === undefined && !parsed.droppedCarriedState
-      ? stateInputNote + " Keep the last verified state from before this retry. " +
-        "Use a state returned here only if the signed-in account and conversation match and there was no prior state. " +
-        "If the match is uncertain, report that continuity could not be verified."
-      : stateInputNote +
-      " On a retry or follow-up, attach the exact state returned by the latest matching check in this signed-in " +
-      "conversation. If the client cannot establish that match, say that continuity could not be verified and " +
-      "keep the last verified state. An answer check and a continuation check each report their own result.";
+    output.carry_forward_note = stateInputNote +
+      " On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest " +
+      "matching check in this chat, never one from a different conversation. A client carrying state between " +
+      "requests must establish the signed-in account and conversation match. If that provenance is uncertain, " +
+      "say that continuity could not be verified and keep the last verified state. An answer check and a " +
+      "continuation check each report their own result.";
   }
   if (carry === "too_large") {
     output.carry_forward_note = output.carry_forward_note === undefined ? CARRIED_STATE_TOO_LARGE

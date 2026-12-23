@@ -87,7 +87,10 @@ receipts. Remove duplicates before the 300-receipt limit. Use a round token only
 retry omitted conversation state, keep the last verified state from before that retry. A research ID does
 not let another chat read an account. A private download of one research can point to an unfinished check
 and up to 16 later steps with receipt candidates absent from that submission. Review the complete data
-and any later corrections. The pointers do not establish relevance, validity or permission to save.
+and any later corrections. An omitted, malformed or cut receipt list does not establish what was
+submitted (unlike an explicit empty list), so no later receipt candidates are claimed automatically.
+Use the complete data to establish that boundary. The pointers do not establish relevance, validity
+or permission to save.
 
 A failed or interrupted check cannot authorize saving. Inspect any earlier save before repeating a write.
 Follow `full_research_next` when present. Respect the account setting, any saving-off instruction and the

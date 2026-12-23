@@ -967,9 +967,11 @@ describe("evidence explorer switch and text fallback", () => {
       "it carried still holds; otherwise pass this one, in this turn or a later one: ";
     const updatedHint = "This call passed no carried_state. If an earlier final check in this conversation returned " +
       "carry_forward, pass the latest verified value as carried_state on the next permitted " +
-      "finalize_research call, in this turn or a later one. If the client cannot verify the signed-in " +
-      "account and conversation, keep the last verified state and report that continuity could not be verified. " +
-      "Only for a verified match with no prior state, use this value: ";
+      "finalize_research call, in this turn or a later one. An AI in the same signed-in chat uses the " +
+      "state returned in this chat, never from another. A client carrying state between requests must verify " +
+      "the signed-in account and conversation match. If that provenance is uncertain, keep the last " +
+      "verified state and report that continuity could not be verified. " +
+      "If this is the first check in this conversation, use this value: ";
     const missing = lines.findIndex(line => line.startsWith(oldHint + "cs2~"));
     if (missing >= 0) lines[missing] = updatedHint + lines[missing]!.slice(oldHint.length);
     return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };

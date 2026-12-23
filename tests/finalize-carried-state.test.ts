@@ -40,10 +40,7 @@ describe("conversation state carried between final checks", () => {
     expect(previous.carry_forward).toBeDefined();
     const result = check({ carried_state: previous.carry_forward });
     expect(result.carry_forward_note).toBe(
-      "The supplied state has a valid AskRigor signature. On a retry or follow-up, attach the exact state returned by the " +
-      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
-      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
-      "check each report their own result.",
+      "The supplied state has a valid AskRigor signature. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
     );
     expect(result.status).toBe(previous.status);
     expect(result.next_steps).toEqual(previous.next_steps);
@@ -67,10 +64,7 @@ describe("conversation state carried between final checks", () => {
     expect(result.status).toMatch(/^ready/u);
     expect(result.next_steps).toEqual([]);
     expect(result.carry_forward_note).toBe(
-      "The supplied state did not verify. On a retry or follow-up, attach the exact state returned by the " +
-      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
-      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
-      "check each report their own result.",
+      "The supplied state did not verify. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
     );
     expect(result.carry_forward).toBeUndefined();
   });
@@ -82,9 +76,7 @@ describe("conversation state carried between final checks", () => {
     const result = check({ round_token: previous.round_token });
     expect(result.status).toBe(previous.status);
     expect(result.carry_forward_note).toBe(
-      "This retry supplied no conversation state. Keep the last verified state from before this retry. " +
-      "Use a state returned here only if the signed-in account and conversation match and there was no prior state. " +
-      "If the match is uncertain, report that continuity could not be verified.",
+      "This retry supplied no conversation state. On a retry or follow-up, an AI in the same signed-in chat attaches the exact state returned by its latest matching check in this chat, never one from a different conversation. A client carrying state between requests must establish the signed-in account and conversation match. If that provenance is uncertain, say that continuity could not be verified and keep the last verified state. An answer check and a continuation check each report their own result.",
     );
   });
 

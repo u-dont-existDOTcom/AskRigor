@@ -2054,6 +2054,15 @@ describe("finalize_research, save_research_findings and the findings library", (
     // Declaring it public after the check does not get it saved: that is not the card the check signed.
     const relabeled = await save({ findings_card: CHECKED_CARD, finalization_receipt: receipt, user_consent: "yes_to_this_save" }, "auth0|paid");
     expect(relabeled.structuredContent).toMatchObject({ status: "card_not_checked", reason_code: "card_changed" });
+    expect(JSON.stringify(relabeled)).not.toContain(receipt);
+    expect(JSON.stringify(relabeled)).not.toContain(CHECKED_CARD.question);
+    const privateCard = { ...CHECKED_CARD, question: "Synthetic private question for refusal leak test" };
+    const invalidReceipt = "rr1~finalization~status=ready~1790000000~AAAAAAAAAAAAAAAAAAAAAA";
+    const invalid = await save({ findings_card: privateCard, finalization_receipt: invalidReceipt,
+      user_consent: "yes_to_this_save" }, "auth0|paid");
+    expect(invalid.structuredContent).toMatchObject({ status: "card_not_checked", reason_code: "receipt_invalid" });
+    expect(JSON.stringify(invalid)).not.toContain(invalidReceipt);
+    expect(JSON.stringify(invalid)).not.toContain(privateCard.question);
     expect(github.writes).toEqual([]);
     // With no offer made, the map is not filed with this receipt either.
     const map = await connectorTool("submit_research_contribution", options)({
