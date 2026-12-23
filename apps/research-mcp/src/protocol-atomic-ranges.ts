@@ -301,6 +301,20 @@ export function atomicDeliverySections(protocol: ProtocolName, sections: readonl
     });
     seen.add(name);
   }
+  // These two screening lists are complete lists, not a sampling of known
+  // markers. Refuse a changed inventory rather than silently omitting a new
+  // canonical rank or triage condition. The exact name-to-text binding is
+  // separately pinned by the canonical audit fixture.
+  if (protocol === "hrp") {
+    for (const [parent, tag] of [["CoreHierarchy", "Rule"], ["SafetyAndScopeGate", "Condition"]]) {
+      const named = aliases.filter(({ name }) => atomicParent(protocol, name) === parent);
+      const canonical = protocolNamedElements(text, tag!).filter(({ section }) => section === parent);
+      if (canonical.length !== named.length || canonical.some((range) =>
+        !named.some((alias) => alias.byte_start === range.byte_start && alias.byte_end_exclusive === range.byte_end_exclusive))) {
+        throw new Error(`Atomic protocol elements changed: ${parent}`);
+      }
+    }
+  }
   return [...sections, ...aliases];
 }
 

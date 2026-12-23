@@ -125,12 +125,12 @@ const COMMUNITY_MODULES = new Set([
 // Operational leaves share their workflow's timing context. A selected
 // conditional/interpretive leaf alone does not require all steps in its parent
 // and need not precede an unrelated operation already performed.
-const COMMUNITY_AUDIT_LEAVES = new Set([
+export const COMMUNITY_AUDIT_LEAVES: ReadonlySet<string> = new Set([
   "QueryBoundedYouTubeSearchIsDiscoveryOnly", "YouTubeCreatorCommentCorpusHandling",
   "SelectedVideoTreatmentRecord", "AggregateLandscapeSynthesisLock", "VideoCommentMap",
 ]);
-const ACQUISITION_LEAVES = new Set(["MandatoryProviderNeutralFullTextEscalation", "AccessibleFullTextFirst"]);
-const METHOD_AUDIT_LEAVES = new Set(["DecisionImportantStudyAudit"]);
+export const ACQUISITION_LEAVES: ReadonlySet<string> = new Set(["MandatoryProviderNeutralFullTextEscalation", "AccessibleFullTextFirst"]);
+export const METHOD_AUDIT_LEAVES: ReadonlySet<string> = new Set(["DecisionImportantStudyAudit"]);
 
 function relevantStep(section: string, receipts: RunReceipt[]): RunReceipt[] | undefined {
   if (COMMUNITY_MODULES.has(section)) return receipts.filter(({ tool }) => tool.includes("youtube"));
