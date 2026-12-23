@@ -52,6 +52,7 @@ describe("optional prospective dossier publication", () => {
     const publicationStatus = vi.fn(async () => [
       { started: when, stage: "verified", publicNumber: "D-8234", version: 3, paired: true },
       { started: when, stage: "card_pending", publicNumber: "D-8235", version: 1, paired: true },
+      { started: when, stage: "retired_link", publicNumber: "D-8238", version: 2, paired: true },
       { started: when, stage: "held", publicNumber: "D-8236", version: 1, paired: true },
       { started: when, stage: "page_missing", publicNumber: "D-8237", version: 2, paired: false },
     ]);
@@ -67,6 +68,8 @@ describe("optional prospective dossier publication", () => {
     expect(body).toContain("Some findings still await");
     expect(body).toContain("Dossier held for review");
     expect(body).not.toMatch(/D-823[67]/u);
+    expect(body).toContain('href="/atlas/dossiers/D-8238"');
+    expect(body).toContain("This page changed after automatic checks stopped");
   });
 
   it("requires a current session, a current notice and exactly one affirmative choice", async () => {

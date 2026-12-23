@@ -57,8 +57,9 @@ BEGIN
     IF NEW.version_id IS NULL THEN
       IF TG_OP = 'UPDATE' THEN DELETE FROM dossier_publication_jobs WHERE version_id = OLD.version_id; END IF;
     ELSIF EXISTS (SELECT 1 FROM dossier_publication_jobs WHERE version_id = NEW.version_id AND retired) THEN
-      -- A changed page invalidates the old link. A retired job must never run again.
-      UPDATE dossier_publication_jobs SET stage = 'held' WHERE version_id = NEW.version_id AND retired;
+      -- Preserve the fact that this stable public number passed readback. 0076 joins only a
+      -- currently shown copy and distinguishes later review changes. Never restart the job.
+      RETURN NULL;
     ELSIF NEW.state IN ('shown', 'held') THEN
       UPDATE dossier_publication_jobs
          SET stage = CASE WHEN NEW.state = 'shown' THEN 'readback' ELSE 'held' END,

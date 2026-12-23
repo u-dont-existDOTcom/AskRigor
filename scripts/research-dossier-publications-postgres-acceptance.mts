@@ -1755,6 +1755,28 @@ async function verify(adminUrl: string, accessUrl: string, reviewUrl: string, re
       "RESTORED_SAVING_IS_NOT_PERMISSION");
     assert(await dossiers.setPublicationConsent(ineligibleFirst.accountKey, true, SUPPLEMENT, null) === undefined,
       "FIRST_FORM_SURVIVED_SAVING_OFF");
+    const reviewedPause = await account("paused-reviewed");
+    const reviewedKey = reviewedPause.accountKey;
+    const pausedVersion = await probe("paused-reviewed", undefined, reviewedKey);
+    const pausedCopy = await publisher.publish(await copy(reviewedKey, pausedVersion));
+    assert(pausedCopy.outcome === "published" && pausedCopy.state === "shown", "PAUSED_REVIEW_SETUP");
+    const pausedNumber = pausedCopy.publicNumber;
+    await admin.query(`UPDATE ${SCHEMA}.dossier_publication_jobs SET stage = 'verified' WHERE version_id = $1`, [pausedVersion]);
+    await service.setFindingsSave(reviewedPause.subject, false);
+    const pausedStatus = async () => (await dossiers.publicationStatus(reviewedKey))[0];
+    await review.decide({ publicNumber: pausedNumber, versionNumber: 1, decision: "hold", reason: "Review", at: AT });
+    assert(await pausedStatus() === undefined, "PAUSED_HELD_LINK_EXPOSED");
+    await review.decide({ publicNumber: pausedNumber, versionNumber: 1, decision: "accept", reason: null, at: AT });
+    assert((await pausedStatus())?.publicNumber === pausedNumber && (await pausedStatus())?.stage === "retired_link",
+      "PAUSED_ACCEPTED_LINK_MISSING");
+    const changedMark = await review.reviseImportance({ ...revision, publicNumber: pausedNumber });
+    assert(changedMark.outcome === "revised" && (await pausedStatus())?.version === 2 &&
+      (await pausedStatus())?.publicNumber === pausedNumber, "PAUSED_REVISED_LINK_MISSING");
+    const stopped = await admin.query(`SELECT 1 FROM ${SCHEMA}.dossier_publication_jobs
+      WHERE version_id = $1 AND retired AND lease IS NULL AND due_at IS NULL`, [pausedVersion]);
+    assert(stopped.rowCount === 1, "PAUSED_REVIEW_RESTARTED_JOB");
+    checks.push("retired_verified_link_follows_shown_revision_but_never_exposes_held_content");
+
     for (const interruption of ["saving", "plan"]) {
       const former = await account(`pause-${interruption}`);
       const key = former.accountKey;

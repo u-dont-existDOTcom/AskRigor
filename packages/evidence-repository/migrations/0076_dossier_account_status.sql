@@ -2,13 +2,17 @@ SET search_path TO __SCHEMA__, public;
 
 -- The authenticated account sees its last ten current attempts or earlier verified links.
 -- A retired job never authorizes a write or exposes an unverified public number.
--- The trigger resets the verified state on every version or review change. A private number,
+-- An active job needs fresh verification on every change. A stopped job can keep a previously verified
+-- link while a version of the same private record is shown, without claiming a fresh check. A private number,
 -- unpublished public number, title or piece of somebody else's work never leaves this function.
 CREATE OR REPLACE FUNCTION own_dossier_publication_status(target_account_key text)
 RETURNS TABLE (started timestamptz, stage text, paired boolean, public_number text, displayed integer)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = __SCHEMA__, pg_catalog, pg_temp
 AS $function$
-  SELECT v.created_at, CASE WHEN j.stage = 'repair' AND v.payload_json #>> '{stamp,card_pending}' = 'true'
+  SELECT v.created_at, CASE
+    WHEN j.retired AND (p.revision_of IS NOT NULL OR p.accepted_at IS NOT NULL OR p.decided_at <> p.created_at)
+      THEN 'retired_link'
+    WHEN j.stage = 'repair' AND v.payload_json #>> '{stamp,card_pending}' = 'true'
       THEN 'card_repair' ELSE j.stage END,
     v.card_number IS NOT NULL OR coalesce(v.payload_json #>> '{stamp,card_pending}' = 'true', false),
     p.public_number, p.version_number
