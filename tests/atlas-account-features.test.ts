@@ -1,3 +1,4 @@
+import { apifyMonitorRows } from "./fixtures/apify-read-monitor.js";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -145,6 +146,28 @@ async function atlas(options: { server?: AtlasServerFeatures; dev?: string[]; fa
 }
 
 describe("Your AskRigor features on the account page", () => {
+  it("renders injected Apify credit-monitor rows only for the authenticated owner", async () => {
+    const at=Date.parse(NOW),start=at-1000,end=at+1000000;
+    const ownerCreditRows=apifyMonitorRows({
+      limits:{at,value:{start,end,cap:"10",used:"9"}},
+      month:{at,value:{start,end,cost:"8"}},
+      variance:{read_at:String(at),account_usage_usd:"8",known_run_usd:"0.02",variance_usd:"7.98",
+        known_count:"1",unresolved_count:"2",outside_count:"1"}
+    },at);
+    const {f}=await atlas({server:{...SERVER,ownerCreditRows},dev:[OTHER_SUBJECT]});
+    const owner=await f.get("/atlas/account",await f.signIn(OWNER));
+    expect(owner.response.headers.get("cache-control")).toContain("private");
+    expect(owner.response.headers.get("vary")).toContain("Cookie");
+    expect(atlasPageProblems(owner.body)).toEqual([]);
+    expect(featureOf(owner.body,"credit-apify-limit").forYou).toContain("$1 remaining");
+    expect(featureOf(owner.body,"credit-apify-reconciliation").forYou).toContain("$7.98");
+    for(const other of [await f.get("/atlas/account"),await f.get("/atlas/account",await f.signIn(SUBJECT)),
+      await f.get("/atlas/account",await f.signIn(OTHER_SUBJECT))]){
+      expect(other.body).not.toContain("feature-credit-apify");
+      expect(other.body).not.toContain("$7.98");
+    }
+  });
+
   it("keeps a developer account's findings in the private review queue in the research-access row", async () => {
     const { f, service } = await atlas({ dev: [SUBJECT] });
     await service.acceptFreeContributor(SUBJECT, agreement());

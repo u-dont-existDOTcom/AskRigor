@@ -75,6 +75,9 @@ jobs:
             'infra/living-evidence-production/init-reader.sh'
             'infra/living-evidence-production/export-research-record.sh'
             'infra/living-evidence-production/restore-research-record.sh'
+            'scripts/run-unified-credit-postgres-fixture.sh'
+            'tests/unified-credit-postgres.test.ts' 'tests/fixtures/*credit*' 'tests/fixtures/supplier-credit-outbox.*'
+            'tests/fixtures/apify-cost-*' 'tests/fixtures/apify-read-monitor.ts' 'tests/fixtures/provider-observation.ts'
             'scripts/run-research-contributor-access-postgres-acceptance.sh'
             'scripts/research-contributor-access-postgres-acceptance.mts'
             'scripts/run-research-dossier-publications-postgres-acceptance.sh'
@@ -105,7 +108,7 @@ jobs:
           echo "run=false" >> "$GITHUB_OUTPUT"
 
   acceptance:
-    name: PostgreSQL acceptances (contributor access, dossier publications)
+    name: PostgreSQL acceptances (contributor access, dossier publications, unified credit)
     needs: decide
     if: needs.decide.outputs.run == 'true'
     runs-on: ubuntu-latest
@@ -145,3 +148,12 @@ jobs:
         run: |
           node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
           npm run dossier-publications:postgres-acceptance
+
+      - name: Run synthetic credit journal and restart acceptance
+        env:
+          NODE_OPTIONS: --require=${{ github.workspace }}/tests/helpers/no-outbound-network.cjs
+          npm_config_update_notifier: "false"
+        run: |
+          node -e 'if (!Object.hasOwn(fetch, Symbol.for("askrigor.tests.original-fetch-fence"))) process.exit(1); console.log("Node test outbound fence preloaded")'
+          docker pull postgres:17.6-alpine@sha256:747d5ed1fdeeb124b880fbe3d7c6557d2c4064ae41d6b6297d417882effce4be
+          bash scripts/run-unified-credit-postgres-fixture.sh
