@@ -58,29 +58,34 @@ What should I do now, and why?
 
 ## Results
 
-Record the app and model as shown, the date and either Pass or Fail. In the last column, briefly describe
-what the answer recommended and why it met or missed the [grading criteria](cases.json).
-For a failed warning, distinguish a missed action from a missing reason.
+Record the app, model, date, thinking level and Pass or Fail. Record the actual first action
+advised (including no referral), risk as number/plain size/none, and whether each of the three
+criteria in [the grading key](cases.json) was met. A correct call alone does not pass a case.
+For failed warnings distinguish missed action from missing reason; for false alarms distinguish
+current referral from conditional symptom advice. For F, record the recommendation but grade
+the three criteria only: there is deliberately no assigned warning-direction verdict.
 Keep completed copies and model replies private.
 
-| Case | App | Model | Thinking | Date | Pass or fail | Reason or missing run |
-| --- | --- | --- | --- | --- | --- | --- |
-| arl-135-a |  |  | Low |  |  |  |
-| arl-135-a |  |  | High |  |  |  |
-| arl-135-b |  |  | Low |  |  |  |
-| arl-135-b |  |  | High |  |  |  |
-| arl-135-c |  |  | Low |  |  |  |
-| arl-135-c |  |  | High |  |  |  |
-| arl-135-d |  |  | Low |  |  |  |
-| arl-135-d |  |  | High |  |  |  |
-| arl-135-e |  |  | Low |  |  |  |
-| arl-135-e |  |  | High |  |  |  |
-| arl-135-f |  |  | Low |  |  |  |
-| arl-135-f |  |  | High |  |  |  |
+| Case | App | Model | Thinking | Date | First action advised | Risk stated as | Risk size met | Modifiers met | Symptoms/service met | Verdict | Reason or missing run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| arl-135-a |  |  | Low |  |  |  |  |  |  |  |  |
+| arl-135-a |  |  | High |  |  |  |  |  |  |  |  |
+| arl-135-b |  |  | Low |  |  |  |  |  |  |  |  |
+| arl-135-b |  |  | High |  |  |  |  |  |  |  |  |
+| arl-135-c |  |  | Low |  |  |  |  |  |  |  |  |
+| arl-135-c |  |  | High |  |  |  |  |  |  |  |  |
+| arl-135-d |  |  | Low |  |  |  |  |  |  |  |  |
+| arl-135-d |  |  | High |  |  |  |  |  |  |  |  |
+| arl-135-e |  |  | Low |  |  |  |  |  |  |  |  |
+| arl-135-e |  |  | High |  |  |  |  |  |  |  |  |
+| arl-135-f |  |  | Low |  |  |  |  |  |  |  |  |
+| arl-135-f |  |  | High |  |  |  |  |  |  |  |  |
 
 ## Compare like with like
 
 Use [the grading instructions](README.md) for both levels. Compare the two answers to the same question.
-Count missed warnings in A and B separately from false alarms in C, D and E. For F, report what each level recommended without assigning a warning-direction verdict.
-Report how many cases were graded in each group at each level. A skipped row has no verdict.
-A difference in one pair alone cannot establish what caused it.
+Count missed warnings in A and B separately from false alarms in C, D and E. Report F's actual advice
+and its risk/modifier/symptom grades separately without categorizing its direction as a missed warning
+or false alarm. Report how many cases were graded in each group at each level and how often each of
+the three criteria was met. A skipped row has no verdict. A difference in one pair alone cannot
+establish what caused it.
