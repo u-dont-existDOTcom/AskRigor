@@ -280,87 +280,174 @@
       "access": "opened",
       "date": "2026-12-23",
       "memberRecord": "context"
+    },
+    "process-comparison": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=4",
+      "page": "BMJ article PDF p. 4",
+      "quote": "compared with usual care or sham procedures",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-certainty": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "BMJ article PDF p. 6",
+      "quote": "For chronic radicular spine pain, epidural injection of local anaesthetic or steroids showed little to no difference in pain relief, but the evidence was only low certainty.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-certainty-combination": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "BMJ article PDF p. 6",
+      "quote": "epidural injection of local anaesthetic with steroids",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-values-survey": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5",
+      "page": "BMJ article PDF p. 5",
+      "quote": "We surveyed our guideline panel, including the four patient partners",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-tradeoff": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=6",
+      "page": "BMJ article PDF p. 6",
+      "quote": "these procedures are burdensome and may result in adverse events.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-funding-name": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "BMJ article PDF p. 8",
+      "quote": "This guideline was funded by the Chronic Pain Centre of Excellence for Canadian Veterans.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-funding-role": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "BMJ article PDF p. 8",
+      "quote": "preparation, review, or approval of the manuscript",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-patient-votes": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=7",
+      "page": "BMJ article PDF p. 7",
+      "quote": "voted on all recommendations",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
+    },
+    "process-interests": {
+      "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=8",
+      "page": "BMJ article PDF p. 8",
+      "quote": "The authors declare the following other interests: none.",
+      "depth": "extract",
+      "access": "labelled copy",
+      "date": "2026-12-23",
+      "makerUrl": "https://s3.amazonaws.com/files.magicapp.org/guideline/eb7af789-0b9f-4bd2-89cc-d615b47d5d75/published_guideline_9722-1_0.pdf"
     }
   },
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The edition identifies chronic radicular pain (long-lasting pain from a spinal nerve root) and epidural injections of a numbing medicine, steroids or both. This entry covers those injections, not the separate procedure on the dorsal nerve root.",
+      "reason": "The advice identifies adults with chronic radicular spine pain, the three epidural injection options, and the comparison with usual care or sham procedures.",
       "refs": [
         "rec",
-        "population"
+        "population",
+        "process-comparison"
       ]
     },
     "search": {
-      "status": "Documented",
-      "reason": "The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve.",
+      "status": "Unclear",
+      "reason": "The earlier review extract gives a search end of 24 January 2023 and the guideline describes the included trials; the cited review failed to open, so AskRigor could not confirm the database and selection details in the current reading.",
       "refs": [
-        "review"
+        "review",
+        "process-comparison"
       ]
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "The panel discusses pain relief, harms, uncertainty, travel and repeat procedures.",
+      "reason": "The panel compares pain relief with possible complications and repeated travel, discomfort and out-of-pocket costs, judging the burdens and possible harms to outweigh the little or no benefit.",
       "refs": [
         "balance",
-        "review"
+        "process-tradeoff",
+        "process-certainty"
       ]
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.",
+      "reason": "The advice is strong against the injections; evidence of pain relief is low certainty for either drug alone and moderate certainty for the combination.",
       "refs": [
         "rec",
-        "balance",
-        "review"
+        "process-certainty",
+        "process-certainty-combination",
+        "balance"
       ]
     },
     "values": {
       "status": "Documented",
-      "reason": "Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections.",
+      "reason": "The panel surveyed its four patient partners and other members; their input about willingness to accept burdens for uncertain pain relief informed the recommendation against the procedures.",
       "refs": [
         "value",
-        "pref-used",
-        "preferences"
+        "process-values-survey",
+        "process-tradeoff",
+        "pref-used"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "The published summaries name people and distinguish payments to them from payments to their institutions. AskRigor did not obtain the individual forms or establish the dates and years covered for all 22.",
+      "reason": "The main article gives a panel-level editorial judgment, and earlier extracts show some named declarations; the cited declaration supplement failed to open, so AskRigor could not establish the publication of each member’s declaration.",
       "refs": [
         "roster",
         "summary",
         "employer",
-        "patient"
+        "process-interests"
       ]
     },
     "voting": {
       "status": "Unclear",
-      "reason": "The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.",
+      "reason": "The guideline describes the decision threshold and confirms that four patient partners voted on all advice, but AskRigor could not establish the remaining members’ decision eligibility or whether anyone stepped aside.",
       "refs": [
         "vote",
-        "roster"
+        "roster",
+        "process-patient-votes"
       ]
     },
     "funding": {
       "status": "Documented",
-      "reason": "The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish.",
+      "reason": "The guideline names the Chronic Pain Centre of Excellence for Canadian Veterans and explicitly rules out the funder’s involvement in design, conduct, data work, drafting, review, approval and publication decisions.",
       "refs": [
+        "process-funding-name",
         "funder",
-        "nma-fund"
+        "process-funding-role"
       ]
     },
     "review": {
       "status": "Unclear",
-      "reason": "The publisher’s responses page was not reached. The source for the voting rule does not identify outside reviewers or objections.",
+      "reason": "The panel’s consensus rule is described, but the publisher pages refused access and the passages read do not establish who outside the panel reviewed the draft or in what way.",
       "refs": [
-        "responses",
         "vote"
       ]
     },
     "currency": {
       "status": "Unclear",
-      "reason": "AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.",
+      "reason": "The guideline and earlier review record identify the first edition and its evidence search, but AskRigor could not establish an interval or a standing update process; the publisher page refused access.",
       "refs": [
         "review",
         "rec"
@@ -562,7 +649,13 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["PIPRA AG", "CADTH"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "PIPRA AG",
+              "CADTH"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "PIPRA AG and CADTH",
           "purpose": "The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model.",
           "dates": "Reported in 2025 edition; dates absent.",
@@ -626,7 +719,12 @@
       "ties": [
         {
           "kind": "employer",
-          "readerPayers": {"names": ["Pfizer Global Medical Grants"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Pfizer Global Medical Grants"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Pfizer Global Medical Grants",
           "purpose": "Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article.",
           "dates": "Reported in 2025 edition; payment dates not supplied.",
@@ -661,7 +759,12 @@
       "ties": [
         {
           "kind": "other",
-          "readerPayers": {"names": ["AHRQ"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "AHRQ"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "AHRQ funded the trial",
           "purpose": "Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed.",
           "dates": "Trial report 3 July 2014.",
@@ -686,10 +789,16 @@
           "missingDate": "reporting years",
           "kindUnestablished": {
             "fact": "study leadership",
-            "readRefs": ["self-trial", "less-author", "less"],
+            "readRefs": [
+              "self-trial",
+              "less-author",
+              "less"
+            ],
             "settlingRecord": {
               "text": "The trial protocol, which AskRigor could not reach, could establish who led or ran it.",
-              "refs": ["protocol"]
+              "refs": [
+                "protocol"
+              ]
             }
           }
         }
@@ -739,7 +848,10 @@
       "ties": [
         {
           "kind": "position",
-          "readerPayers": {"names": [], "moreUnnamed": true},
+          "readerPayers": {
+            "names": [],
+            "moreUnnamed": true
+          },
           "payer": "No payer identified for the cited article",
           "purpose": "The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified.",
           "dates": "2010",
@@ -760,7 +872,12 @@
         },
         {
           "kind": "personal",
-          "readerPayers": {"names": ["MML US, Inc."], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "MML US, Inc."
+            ],
+            "moreUnnamed": false
+          },
           "payer": "MML US, Inc.",
           "purpose": "CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.",
           "dates": "19 April and 13 October 2022",
@@ -832,7 +949,12 @@
       "ties": [
         {
           "kind": "personal",
-          "readerPayers": {"names": ["Grünenthal"], "moreUnnamed": false},
+          "readerPayers": {
+            "names": [
+              "Grünenthal"
+            ],
+            "moreUnnamed": false
+          },
           "payer": "Grünenthal",
           "purpose": "Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article.",
           "dates": "Reported in 2025 edition; dates absent.",
@@ -1031,29 +1153,30 @@
     },
     {
       "group": "askrigor",
-      "text": "The published summaries name people and distinguish personal from institutional payments. AskRigor could not establish the individual form dates and reporting years for all 22.",
+      "text": "the declaration record for each of the 22 members remains unconfirmed",
       "refs": [
         "roster",
         "summary",
         "employer",
-        "patient"
+        "process-interests"
       ],
       "checks": [
         "interests"
       ],
-      "short": "dates and reporting years for all 22 members’ forms"
+      "short": "the declaration record for each of the 22 members remains unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision.",
+      "text": "who was entitled to decide and whether any member stepped aside remain unconfirmed",
       "refs": [
         "vote",
-        "roster"
+        "roster",
+        "process-patient-votes"
       ],
       "checks": [
         "voting"
       ],
-      "short": "who attended or stepped aside for this decision"
+      "short": "who was entitled to decide and whether any member stepped aside remain unconfirmed"
     },
     {
       "group": "maker",
@@ -1068,19 +1191,18 @@
     },
     {
       "group": "askrigor",
-      "text": "The publisher’s responses page was not reached.",
+      "text": "the outside-review record remains unconfirmed",
       "refs": [
-        "responses",
         "vote"
       ],
       "checks": [
         "review"
       ],
-      "short": "the publisher’s responses page"
+      "short": "the outside-review record remains unconfirmed"
     },
     {
       "group": "askrigor",
-      "text": "AskRigor found when the review ended. It could not confirm a new search or a timetable from the publisher after the first edition.",
+      "text": "the review timetable or update trigger remains unconfirmed",
       "refs": [
         "review",
         "rec"
@@ -1088,7 +1210,19 @@
       "checks": [
         "currency"
       ],
-      "short": "a new search or timetable after the first edition"
+      "short": "the review timetable or update trigger remains unconfirmed"
+    },
+    {
+      "group": "askrigor",
+      "text": "the search databases and study selection methods in the inaccessible review remain unconfirmed",
+      "short": "the search databases and study selection methods in the inaccessible review remain unconfirmed",
+      "checks": [
+        "search"
+      ],
+      "refs": [
+        "review",
+        "process-comparison"
+      ]
     }
   ],
   "earlierChecks": {
@@ -1133,6 +1267,10 @@
     "BMJ": "medical journal",
     "MAGIC": "nonprofit research programme"
   },
-  "readerNonCompanyPayers": ["AHRQ", "CADTH"],
-  "unreadForms": "not obtained"
+  "readerNonCompanyPayers": [
+    "AHRQ",
+    "CADTH"
+  ],
+  "unreadForms": "not obtained",
+  "processCheckDate": "2026-12-23"
 }
