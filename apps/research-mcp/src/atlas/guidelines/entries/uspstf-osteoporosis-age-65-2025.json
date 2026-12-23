@@ -212,7 +212,7 @@
     },
     "lee-nia-k24": {
       "url": "https://reporter.nih.gov/quickSearch/K24AG066998",
-      "page": "NIH RePORTER indexed award title, K24AG066998 (not the full award record)",
+      "page": "NIH RePORTER indexed current award title, K24AG066998 (checked December 2026; not the full award record)",
       "date": "2026-12-23",
       "quote": "Mentoring Patient-Oriented Research to Individualize Care for Hospitalized Older Adults with and without Alzheimer's Disease and Related Dementias",
       "depth": "extract",
@@ -514,7 +514,7 @@
         {
           "kind": "other",
           "payer": "US National Institute on Aging",
-          "purpose": "Two US federal research grants reported outside the submitted work: the indexed NIH record describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
+          "purpose": "Two US federal research grants reported outside the submitted work: the current (2026) indexed NIH award title describes mentoring research to individualise hospital care (K24AG066998); the indexed NIH award record describes prognosis of hospitalised older adults with or without dementia (R01AG079982). Neither award is for osteoporosis screening. The disclosure does not establish that the funds were paid personally.",
           "dates": "At publication; the declaration does not give a payment date.",
           "inField": "no",
           "inPeriod": "unknown",

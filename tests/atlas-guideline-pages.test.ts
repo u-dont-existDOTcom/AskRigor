@@ -1204,3 +1204,9 @@ it("uses PubMed's spelling of the named ACOG collaborator", () => {
   expect(e.sources["chelmow-acog-2021"]!.page).toContain("JoAnn V Pinkerton");
   expect(renderMarkdown(e)).not.toContain("Jo Ann V. Pinkerton");
 });
+
+it("dates the current K24 grant title rather than attributing it to every award year", () => {
+  const e = readGuidelines().find(e => e.slug === "uspstf-osteoporosis-age-65-2025")!;
+  expect(e.sources["lee-nia-k24"]!.page).toContain("current award title, K24AG066998 (checked December 2026");
+  for (const page of [renderGuideline(e, day, false), renderMarkdown(e), renderGuidelineList([e], new URLSearchParams(), day, new Set()), renderPreviews([e]).get("README.md")!]) expect(page).toContain("current (2026) indexed NIH award title");
+});
