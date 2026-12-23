@@ -564,3 +564,13 @@ it("round 4 item 4: health-company payment with unknown product relation remains
     }
   }
 });
+
+it("round 4 item 5: both reader scales and link-table use the same complete definitions",()=>{
+  const entries=readGuidelines(),list=visibleText(renderPreviews(entries).get("README.md")!);
+  for(const d of readerLinkDefinitions)expect(list).toContain(d);
+  expect(readerLinkDefinitions[0]).toContain("too vaguely described to rule out overlap or a personal stake");
+  for(const e of entries)if(readerTable(e,derive(e,e.checked).step).length){
+    const page=visibleText(renderMarkdown(e));
+    for(const d of readerLinkDefinitions)expect(page).toContain(d);
+  }
+});

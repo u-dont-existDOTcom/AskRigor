@@ -1,7 +1,7 @@
 import type { GuidelineEntry, Member, Tie } from "./entry.js";
 import { derive, isEarlierStance, tieLevel, stepLinks, possibleLevels, dateAssumptionApplies, effectivePeriod, countedByDate, countedByVagueness, money, decisionGroup, countedInDecision, participated, linkOutcome } from "./derive.js";
 import { guidelineView, votingRuleApplies, datesInWords, type Line } from "./view.js";
-import { SCALE, SCALE_INTRO, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
+import { SCALE, SCALE_INTRO, DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION, LINK_NOTE, OUTCOME, timingRuleCopy, ownershipRuleCopy, REPORTING_YEARS, STATEMENTS, methodNote, gapOwner, gapText, gapSummary, checkGaps } from "./reader-copy.js";
 
 // Reader-facing facts are assembled from entry fields; the long record remains available in full.
 const line = (text: string, refs: string[] = []): Line => ({ text, refs: [...new Set(refs)] });
@@ -144,9 +144,9 @@ export const READER_LIST_INTRO=[
   "Different guideline makers may reach different recommendations. The result concerns their links, not whether the advice is right or whether you should follow it.",
 ];
 export const READER_LIST_SCALE=[
-  "Step 1 (most concern): a leader has a direct link, a majority counted for the decision have direct links, or a funder stands to gain. Direct links include personal fees from companies selling related products, qualifying company roles or roles running or funding studies used as evidence.",
+  "Step 1 (most concern): a leader has a direct link, a majority counted for the decision have direct links, or a funder stands to gain.",
   "Step 2: a member with a direct link counts for the decision or discussion; an individual vote need not be established.",
-  "Step 3: an indirect link involving a participating or potentially participating member or funder, such as fees about other products, workplace funding or a related professional role.",
+  "Step 3: an indirect link involving a participating or potentially participating member or funder.",
   "Step 4: complete records, no qualifying funder link; all members with qualifying links stayed out of discussion and decision, and none led the panel.",
   "Step 5 (least concern): complete records show no qualifying link.",
   "Link found, not placed: a link is recorded but the missing facts prevent assigning a step.",
@@ -573,13 +573,9 @@ export function readerMeaning(e: GuidelineEntry,v:ReaderView) {
   return {status,statusLines,why,basis,rules,moves,assumptions,steps:readerStepLines(e,v,moves)};
 }
 export const readerScaleIntro = "Step 1 is the most concern and step 5 the least. The step is about members’ and funders’ links, not whether the recommendation is correct.";
-export const readerLinkDefinitions = [
-  "Direct links include personal fees from related-product companies, qualifying company founding or ownership roles, and roles running or funding evidence studies.",
-  "Indirect links include health-company fees about other products, workplace funding, unrelated company roles or roles without stakes, and related work such as society or research roles.",
-];
+export const readerLinkDefinitions = [DIRECT_LINK_DEFINITION, INDIRECT_LINK_DEFINITION];
 export const readerDefinitions = [
-  "A direct link is a personal payment from a health company whose product relates to the advice, a qualifying company founding or ownership link, or a role running or funding a study used as evidence for the advice.",
-  "An indirect link can be a payment from a health company about something else, company funding paid to a member’s workplace, ownership in a different health field, a related society or research role not used as direct evidence, an earlier role or text whose position on this exact advice is not established, or a recorded interest in providing the treatment. An indirect link matters because a person's other work and funding can shape how they approach the question; it weighs less than a direct link.",
+  ...readerLinkDefinitions,
   ownershipRuleCopy(), REPORTING_YEARS+" "+timingRuleCopy(),
 ];
 

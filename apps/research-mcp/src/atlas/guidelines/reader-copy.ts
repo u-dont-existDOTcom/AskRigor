@@ -35,7 +35,10 @@ export const SCALE = [
   "Members with links that count for the step sat out both the discussion and the decision — none of them led the panel.",
   "No relevant link found in the records checked — the records cover the panel and its funders.",
 ] as const;
-export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. A direct link can mean a personal payment from a health company related to the advice, a qualifying company founding or ownership link, or helping run or fund a study the panel used as direct evidence. Earlier positions are shown on their own line.";
+// The same complete definitions accompany the scale, list, and link table.
+export const DIRECT_LINK_DEFINITION = "Direct links include personal payments from health companies selling related products, founding or ownership roles in related health companies with a personal stake not ruled out, roles in health companies too vaguely described to rule out overlap or a personal stake, and recorded research roles in studies used as direct evidence.";
+export const INDIRECT_LINK_DEFINITION = "Indirect links include personal payments about other products from health companies, health-company funding for a member’s workplace, company roles in another health field or without a personal stake, related professional or research roles, earlier roles with a direction not established, and an interest in providing the treatment.";
+export const SCALE_INTRO = "Step 1 means the most concern and step 5 the least. The step depends on who had a link and what part they played. Earlier positions are shown on their own line. "+DIRECT_LINK_DEFINITION+" "+INDIRECT_LINK_DEFINITION;
 export const METHOD_NOTE = "Broadcast and social media are not searched.";
 export const methodNote = (entries: readonly GuidelineEntry[]) => (entries.some(e => e.people.some(p => p.ties.some(t => t.kind === "practice"))) ? "The scale counts clinical income from providing the recommended treatment only when the records identify it as a relevant practice link. " : "") + METHOD_NOTE;
 export const STATEMENTS: Record<keyof typeof CHECKS, string> = {
