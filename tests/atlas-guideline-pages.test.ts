@@ -1257,3 +1257,15 @@ it("chooses a dated ordinary personal payment before an earlier ownership link o
   for (const page of [renderMarkdown(e), renderGuideline(e, day, false)])
     expect(page).toContain("The records identify at least one personal payment in those years from Invented dated payment.");
 });
+
+it("distinguishes the guideline maker’s declaration register from an outside payment register", () => {
+  const e = atStep(2);
+  e.people[0]!.ties[0]!.provenance = "register";
+  for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
+    expect(page).toContain("The member declared this link.");
+    expect(page).not.toContain("The record does not say whether the member declared this link");
+  }
+  e.sources.record!.memberRecord = "external";
+  e.people[0]!.ties[0]!.checkedAgainst = "External payment record";
+  expect(renderMarkdown(e)).toContain("The record does not say whether the member declared this link.");
+});

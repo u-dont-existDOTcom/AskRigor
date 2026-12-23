@@ -401,7 +401,7 @@ function stepEvidence(e: GuidelineEntry, step: number) {
     const t = ties[0]!;
     const key = t.refs[0]!;
     const reading = readings[e.slug]?.[key];
-    const declaration = reading?.declaration ?? (t.provenance === "guideline declaration" || sourceLead(e, key) === "The form says" || t.checkedAgainst === "Person’s form"
+    const declaration = reading?.declaration ?? (t.provenance === "guideline declaration" || (t.provenance === "register" && e.sources[key]?.memberRecord === "maker") || sourceLead(e, key) === "The form says" || t.checkedAgainst === "Person’s form"
       ? "The member declared this link." : "The record does not say whether the member declared this link.");
     witnesses.push({ name: p.name, role: plainRole[p.role] ?? p.role,
       ...line(reading?.link ?? `The record lists a link to ${t.payer}: ${end(t.purpose)}`, [...t.refs, ...p.refs]),
