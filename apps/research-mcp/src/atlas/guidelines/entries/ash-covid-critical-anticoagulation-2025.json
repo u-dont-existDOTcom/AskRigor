@@ -2311,7 +2311,7 @@
     },
     "funding": {
       "status": "Falls short",
-      "reason": "ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.",
+      "reason": "This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. This does not show that ASH changed a recommendation.",
       "refs": [
         "original-funding",
         "original-panel",
@@ -2375,7 +2375,7 @@
     },
     "funders": {
       "complete": true,
-      "reason": "ASH funded the guideline, formed its panel and gave final approval through committees in 2025. Under the self-funded guideline rule this goes beyond funding; it does not show ASH changed advice.",
+      "reason": "This check is not true when a funder, including the maker itself, guided panel selection, helped develop or draft the advice, or controlled final approval. ASH funded the guideline, formed its panel and gave final approval through committees in 2025. This does not show that ASH changed a recommendation.",
       "refs": [
         "original-funding",
         "original-panel",
